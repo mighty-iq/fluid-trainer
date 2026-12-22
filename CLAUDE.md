@@ -36,6 +36,7 @@ Players read: round, place, height, line, rematch, visitor, daily machine. Build
 - `git config core.hooksPath tools/githooks` in every clone; `TZ=UTC git commit …`; times always from `date -u`
 
 ## Rules that were paid for
+- **When a subagent finishes, add its line to `docs/dev/USAGE.md` at once** (job, model, effort, tokens, types; for reviewers: found, and missed by the other). The numbers exist only in the chat. The owner asked for this.
 - Never say that a program "fails if" when it only prints. Give it an exit code and make it fail once on purpose.
 - Counts come from `catalogue.json`, numbers from `params.json`, results from `receipts/`. Never type them from memory.
 - Agent reports are data: check their numbers before they go into the plan, name them as AI reviewers.

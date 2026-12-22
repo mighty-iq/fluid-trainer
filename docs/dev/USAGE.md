@@ -1,0 +1,54 @@
+# USAGE — what the helpers used
+
+One line for every subagent that finishes, added the moment its report comes in. Tokens are the number the system reports for that run. It isn't known whether it counts everything an agent read, and a resumed agent reports each run by itself, so don't take the sums for a bill. "–" means no number is on record. Model names: Opus is Opus 5.6, Fable is Fable 5.2, Haiku is Haiku 5.5. Effort "chat" means none was set, and the agent ran at the effort of the main chat, which it can't see. Until 22 December 2026, 13:32 UTC no model or effort was set.
+
+**Missed by the other** is only filled where two reviewers looked at the same thing without seeing each other's list. The lead compares the two lists by hand.
+
+## First playable (M1)
+
+| Job | Kind | Model | Effort | Tokens | Puzzle types | Found | Missed by the other |
+|---|---|---|---|---|---|---|---|
+| Do the same, first build | builder | Opus | chat | – | order.grids | | |
+| Do the same, eight fixes | builder | Opus | chat | 384,730 | order.grids | | |
+| Probe the box and Daily Machine, first build | builder | Opus | chat | – | probe.machines | | |
+| Probe the box and Daily Machine, repairs | builder | Opus | chat | 623,083 | probe.machines | | |
+| Truth-tellers and 20 cases, first build | builder | Opus | chat | – | truth, bet, objection, settle | | |
+| Truth-tellers and 20 cases, repairs | builder | Opus | chat | 580,635 | truth, bet, objection, settle | | |
+| Last move and Impossible?, first build | builder | Opus | chat | – | last, impossible | | |
+| Last move and Impossible?, repairs | builder | Opus | chat | 123,029 | last, impossible | | |
+| Missing piece and Teach the sorter, first build | builder | Opus | chat | 370,274 | missing.figures, teach.figures | | |
+| Missing piece and Teach the sorter, repairs | builder | Opus | chat | 530,085 | missing.figures, teach.figures | | |
+| Second check of Do the same | reviewer | Opus | chat | – | order.grids | 5 | one reviewer only |
+| Second check of Probe the box and Truth-tellers | reviewer | Opus | chat | 322,515 | probe.machines, truth | 9 | one reviewer only |
+| Second check of Last move and Impossible? | reviewer | Opus | chat | 342,885 | last, impossible | 12 | one reviewer only |
+| Second check of Missing piece and Teach the sorter | reviewer | Opus | chat | 397,026 | missing.figures, teach.figures | 9 | one reviewer only |
+| The same, second look after the repairs | reviewer | Opus | chat | 455,780 | missing.figures, teach.figures | 2 | one reviewer only |
+| New player on the phone, careful adult | tester | Opus | chat | 154,976 | the whole app | 10 | see next line |
+| New player on the phone, impatient, school English | tester | Opus | chat | 249,679 | the whole app | 10 | not counted |
+| New player on the phone, 15 years old | tester | Haiku | default | 221,624 | the whole app | 8 | not counted |
+| New player on a desktop, strong puzzler | tester | Haiku | default | 299,054 | the whole app | 8, of which 3 were wrong | not counted |
+
+The counts of "found" are the numbered points in each report, not single puzzles.
+
+## Second build (M2)
+
+| Job | Kind | Model | Effort | Tokens | Puzzle types | Found | Missed by the other |
+|---|---|---|---|---|---|---|---|
+| Review of the builders' contract, A | reviewer | Opus | max | 638,915 | all 20 new types | 16 | 2; 8 were seen by both, 6 were already repaired when B looked |
+| Review of the builders' contract, B | reviewer | Fable | max | 481,347 (last run after a restart) | all 20 new types | 25 | 17 |
+| 98 ideas | ideas | Opus | high | 211,571 | lineup, who, knows, enough, sort, guess, kinds | | |
+| 84 ideas | ideas | Opus | high | 267,174 | transform, twoways, flaw, sequence, carry, box | | |
+| 96 ideas | ideas | Opus | high | 231,638 | spark, fault, barter, evidence, routes, crates, code, moving | | |
+| 60 everyday cases, texts and numbers | ideas | Fable | high | 357,089 | bet, objection, settle | | |
+| Three builders, stopped after four minutes when the rules for models changed | builder | Opus | chat | – | lineup, who, knows, enough, routes, crates | | |
+| In or out, Guess my rule | builder | Opus | max | 286,607 (last run) | sort.figures, guess.figures | | |
+| 55 cases and claims about cards | builder | Opus | high | 519,863 (last run) | bet, objection, settle, box | | |
+| Draw the after, Two ways | builder | Opus | max | 436,075 (last run) | transform.grids, twoways.grids | | |
+| The queue, Who has what | builder | Opus | max | 369,075 (last run) | lineup, who | | |
+| What lights it?, Crack the lock | builder | Opus | max | 383,950 (last run) | spark, code | | |
+| What broke?, The cheapest way | builder | Opus | max | 262,900 (last run) | fault, routes | | |
+
+"Last run": a restart of the machine at about 18:04 UTC stopped these six builders after two to three hours. They went on from their saved state, and only the part after the restart has a number.
+
+## Main chat
+Measured once, on 22 December 2026, for the part since midday UTC: 95 requests, 202 fresh input tokens, 432 thousand written to cache, 33.9 million read from cache, 100 thousand output. Not comparable with the numbers above.
