@@ -23,11 +23,12 @@
   function one(shape, fill, x, y, d) {
     const line = Math.max(1.5, Math.min(3, d * 0.075)), r = d / 2 - line / 2;
     let path, chord;                                                   // chord(dx) → [top, bottom] of the figure at this distance from the middle
-    if (shape === 0) { path = `M${f1(x - r)} ${f1(y)}a${f1(r)} ${f1(r)} 0 1 0 ${f1(2 * r)} 0a${f1(r)} ${f1(r)} 0 1 0 ${f1(-2 * r)} 0z`; chord = q => { const c = Math.sqrt(Math.max(0, r * r - q * q)); return [-c, c]; }; }
+    if (shape === 0) { chord = q => { const c = Math.sqrt(Math.max(0, r * r - q * q)); return [-c, c]; }; }
     else if (shape === 1) { const a = r * 0.9; path = `M${f1(x - a)} ${f1(y - a)}h${f1(2 * a)}v${f1(2 * a)}h${f1(-2 * a)}z`; chord = q => Math.abs(q) < a ? [-a, a] : [0, 0]; }
     else if (shape === 2) { const a = r * 1.06, t = -r * 0.98, b = r * 0.82; path = `M${f1(x)} ${f1(y + t)}L${f1(x + a)} ${f1(y + b)}H${f1(x - a)}z`; chord = q => [t + (b - t) * Math.abs(q) / a, b]; }
     else { const a = r * 1.06; path = `M${f1(x)} ${f1(y - a)}L${f1(x + a * 0.86)} ${f1(y)}L${f1(x)} ${f1(y + a)}L${f1(x - a * 0.86)} ${f1(y)}z`; chord = q => { const c = a * (1 - Math.abs(q) / (a * 0.86)); return [-c, c]; }; }
-    let html = `<path d="${path}" fill="${fill === 2 ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="${f1(line)}" stroke-linejoin="round"/>`;
+    const ink = `fill="${fill === 2 ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="${f1(line)}" stroke-linejoin="round"/>`;
+    let html = shape === 0 ? `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" ${ink}` : `<path d="${path}" ${ink}`;
     if (fill === 1) {
       const gap = Math.max(3.3, d / 5.4), bar = Math.max(1.3, gap * 0.4), n = Math.floor((r - bar) / gap); let s = '';
       for (let i = -n; i <= n; i++) { const c = chord(i * gap); if (c[1] - c[0] > bar) s += `M${f1(x + i * gap)} ${f1(y + c[0])}V${f1(y + c[1])}`; }

@@ -86,7 +86,7 @@
   function found() {
     for (const p of ['teach', 'order']) { const x = C.place(S, p); if (!x.lit) x.lit = F.day(); if (!x.gauge) x.gauge = 1; }
     S.tally = null; if (!S.plan) C.start(S, F.day()); save(); TR.sound.play('place');
-    U.full(root, `<h1 class="come">This is your map.</h1><p class="come" style="animation-delay:.15s">Two places so far. Every place you crack rises out of the paper, and the lines around it show how deep you got.</p><div class="come" style="animation-delay:.3s">${TR.map.svg(S, { crop: [0, 0, 360, 300] })}</div><p class="mute sm come" style="animation-delay:.5s">You play in rounds of about five minutes. Stop whenever you like. Nothing is lost if you stay away.</p>`, 'Start the first round', () => step());
+    U.full(root, `<h1 class="come">This is your map.</h1><p class="come" style="animation-delay:.15s">Two places so far. Every place you crack rises out of the paper, and the lines around it show how deep you got.</p><div class="come" style="animation-delay:.3s">${TR.map.svg(S, { crop: [0, 0, 360, 300], grow: true })}</div><p class="mute sm come" style="animation-delay:.5s">You play in rounds of about five minutes. Stop whenever you like. Nothing is lost if you stay away.</p>`, 'Start the first round', () => step());
   }
   const dots = () => [S.plan.slots.length, S.plan.i];
   /** The first puzzle of a new type is preceded by an easy one that shows how the screen works. */
@@ -138,7 +138,7 @@
   F.card = function () {
     show(); document.body.dataset.at = 'card'; const c = S.card, s = c.sentence, w = Math.min(innerWidth, 560) - 66, crop = cropFor(s), stop = S.visit.rounds >= TR.params.round.suggest_stop_after;
     const invite = !c.hard && (s.kind === 'named' || s.kind === 'mark') ? `<p class="sm">Show it to the people who built this: <a href="${TR.brand.chimera}" target="_blank" rel="noopener">Chimera on Discord</a></p>` : '';
-    root.innerHTML = `<div class="full"><div class="in" style="align-content:safe center"><div class="card come"><div class="see">${TR.map.svg(S, { crop, line: S.shownLine })}</div><div class="txt"><p class="big">${esc(s.text)}</p>${stop ? '<p class="mute sm">Four rounds in a row. This is a good place to stop.</p>' : ''}${invite}</div>
+    root.innerHTML = `<div class="full"><div class="in" style="align-content:safe center"><div class="card come"><div class="see">${TR.map.svg(S, { crop, line: S.shownLine, grow: ['lit', 'gauge', 'mark'].includes(s.kind) })}</div><div class="txt"><p class="big">${esc(s.text)}</p>${stop ? '<p class="mute sm">Four rounds in a row. This is a good place to stop.</p>' : ''}${invite}</div>
       <div class="next"><span class="sm mute">Next</span><div class="peek" aria-hidden="true"><div>${F.peek(w - 18, 168)}</div></div></div></div></div>
       <div class="foot"><div class="two"><button class="btn" data-go="stop">Enough for now</button><button class="btn go" data-go="on">On</button></div><div class="pace"><button class="link sm" data-go="easier">Easier</button><button class="link sm" data-go="harder">Harder</button>${S.settings.playtest ? '<button class="link sm" data-go="rate">Rate this round</button>' : ''}</div></div></div>`;
     F.fitPeek(168); const on = U.$('[data-go=on]', root); on.focus({ preventScroll: true });

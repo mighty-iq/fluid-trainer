@@ -1,0 +1,40 @@
+/* Last move: the board and the Rival. Yours is colour 1, the Rival's colour 2; the Rival's pieces also carry a hat or a dark rim. */
+.lm-board{display:grid}.lm{overflow:visible;display:block}
+.lm-hit{fill:transparent}.lm [data-do]{cursor:pointer}.lm [data-do]:focus-visible{outline:none}.lm [data-do]:focus-visible .lm-hit{stroke:var(--mark);stroke-width:2.5}
+.lm-through{pointer-events:none}
+.lm-cell{fill:var(--panel);stroke:var(--edge);stroke-width:1.4}.lm-cell.sel{fill:var(--mark2);stroke:var(--mark);stroke-width:2.4}
+.lm-thin{stroke:var(--line);stroke-width:1.5}.lm-ground{stroke:var(--ink);stroke-width:2}
+.lm-name{font-size:11px;font-weight:700}.lm-name.yo{fill:var(--c1)}.lm-name.rv{fill:var(--c2)}
+.lm-off{opacity:.24}
+.lm-stone{fill:var(--ink);stroke:var(--ink);stroke-width:1.5}.lm-stone.off{fill:transparent;stroke-dasharray:3 3;stroke:var(--mark);stroke-width:2}.lm-stone.yo{fill:var(--c1);stroke:var(--c1)}.lm-stone.rv{fill:var(--c2);stroke:var(--ink);stroke-width:1}
+.lm-shine{fill:none;stroke:var(--bg);stroke-width:2;stroke-linecap:round;opacity:.55}
+.lm-plank{stroke:var(--ink);stroke-width:1.4}.lm-plank.yo{fill:var(--c1)}.lm-plank.rv{fill:var(--c2)}.lm-plank.spare{fill:var(--panel)}
+.lm-grain{fill:none;stroke:var(--bg);stroke-width:1.6;stroke-linecap:round;opacity:.7}
+.lm-spot{fill:var(--panel);stroke:var(--ink);stroke-width:1.8}
+.lm-arrow line{stroke:var(--edge);stroke-width:2}.lm-arrow path{fill:var(--edge)}.lm-arrow.on line{stroke-width:4}.lm-arrow.yo line{stroke:var(--c1)}.lm-arrow.yo path{fill:var(--c1)}.lm-arrow.rv line{stroke:var(--c2)}.lm-arrow.rv path{fill:var(--c2)}
+.lm-road{fill:none;stroke:var(--line);stroke-width:10;stroke-linejoin:round;stroke-linecap:round}
+.lm-flag{fill:var(--mark);stroke:var(--ink);stroke-width:2;stroke-linejoin:round}.lm-hole{fill:var(--ink);opacity:.85}
+.lm-trail{stroke-width:4;stroke-linecap:round;opacity:.6}.lm-trail.yo{stroke:var(--c1)}.lm-trail.rv{stroke:var(--c2);stroke-dasharray:2 7}
+.lm-pawn{stroke:var(--bg);stroke-width:1}.lm-pawn.ink{fill:var(--ink)}.lm-pawn.yo{fill:var(--c1)}.lm-pawn.rv{fill:var(--c2)}.lm-pawnhat{fill:var(--ink);stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.lm-was{fill:none;stroke:var(--c1);stroke-width:1.6;stroke-dasharray:3 3}
+.lm-choc{fill:color-mix(in srgb,var(--c2) 52%,var(--edge));stroke:var(--ink);stroke-width:1.2}.lm-chocin{fill:none;stroke:color-mix(in srgb,var(--c2) 30%,var(--panel));stroke-width:1.6}.lm-choc.burnt{fill:var(--ink);stroke:var(--mark);stroke-width:2.2}
+.lm-smoke{fill:none;stroke:var(--panel);stroke-width:2.6;stroke-linecap:round}
+.lm-knife path{fill:var(--panel);stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round}.lm-knife.on path{fill:var(--mark);stroke:var(--mark)}.lm-cut{stroke:var(--mark);stroke-width:3;stroke-dasharray:5 4}
+.lm-wall{fill:none;stroke:var(--line);stroke-width:18}
+.lm-gate .arch{fill:var(--panel);stroke:var(--ink);stroke-width:1.8;stroke-linejoin:round}.lm-gate .in{fill:var(--line);stroke:none}.lm-gate .bars{fill:none;stroke:var(--panel);stroke-width:2}.lm-gate.shut .arch{fill:var(--mute)}.lm-gate.shut.yo .arch{fill:var(--c1)}.lm-gate.shut.rv .arch{fill:var(--c2)}
+.lm-gate.stuck .arch{stroke:var(--edge);stroke-dasharray:3 2.5}.lm-gate .no{fill:none;stroke:var(--edge);stroke-width:2.2;stroke-linecap:round}.lm-gate.stuck .in{opacity:.6}
+.lm-star{fill:var(--lamp);stroke:var(--ink);stroke-width:1.2;stroke-linejoin:round}
+.lm-brickwall{fill:var(--edge)}.lm-mortar{fill:none;stroke:var(--bg);stroke-width:1.5}
+.lm-crate{fill:var(--panel);stroke:var(--ink);stroke-width:2.2}.lm-crateline{fill:none;stroke:var(--ink);stroke-width:1.6}
+.lm-brick{fill:color-mix(in srgb,var(--c2) 14%,var(--panel));stroke:var(--ink);stroke-width:1.3}.lm-brick.red{fill:var(--mark)}.lm-brickin{stroke:var(--edge);stroke-width:1.6;stroke-linecap:round}
+.lm-shelf{fill:color-mix(in srgb,var(--c2) 40%,var(--panel));stroke:var(--ink);stroke-width:1.2}.lm-place{fill:var(--edge)}
+.lm-cup{fill:var(--panel);stroke:var(--ink);stroke-width:1.8;stroke-linejoin:round}.lm-cup.yo{fill:var(--c1)}.lm-cup.rv{fill:var(--c2)}.lm-ear{fill:none;stroke:var(--ink);stroke-width:2}.lm-three{fill:none;stroke:var(--mark);stroke-width:2.5}
+.lm-bead{fill:var(--c3);stroke:var(--ink);stroke-width:1.3}.lm-bead.gold{fill:var(--panel);stroke-width:2.2}.lm-thread{fill:none;stroke:var(--edge);stroke-width:2}
+.lm-tools{display:grid;gap:8px;align-content:start;padding-top:2px}
+.lm-rival{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;min-height:62px}
+.lm-face{width:58px;height:62px;display:block}
+.lm-face .head{fill:color-mix(in srgb,var(--c2) 16%,var(--panel));stroke:var(--ink);stroke-width:2}.lm-face .hat{fill:var(--ink);stroke:var(--ink);stroke-width:1.5;stroke-linejoin:round}.lm-face .ln{fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round}.lm-face .dot{fill:var(--ink)}.lm-face .tie{fill:var(--c2);stroke:var(--ink);stroke-width:1.4;stroke-linejoin:round}
+.lm-bubble{position:relative;margin:0;background:var(--bg);border:1.5px solid var(--edge);border-radius:12px;padding:6px 10px;font-size:calc(14.500px*var(--fs));line-height:1.28;font-weight:500}
+.lm-bubble::before{content:"";position:absolute;left:-7px;top:50%;width:11px;height:11px;background:var(--bg);border:solid var(--edge);border-width:0 0 1.5px 1.5px;transform:translateY(-50%) rotate(45deg)}
+.lm-bubble.talk{font-weight:650}
+.lm-none{width:100%;font-size:calc(15px*var(--fs))}

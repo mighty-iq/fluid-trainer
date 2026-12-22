@@ -9,7 +9,7 @@
    cards[id]              { vals, tray, name(val), short(val), act(state, val) }            icon(card)   small svg for the card */
 (function () {
   'use strict';
-  const TR = globalThis.TR, W = TR.worlds.grids = {}, U = 20, PAD = 2, LAMP = 15;
+  const TR = globalThis.TR, W = TR.worlds.grids = {}, U = 20, PAD = 2, LAMP = 16;
   const STEP = { right: [1, 0], left: [-1, 0], top: [0, -1], bottom: [0, 1] }, BACK = { right: 'left', left: 'right', top: 'bottom', bottom: 'top' };
   const COLOUR = { b: 'blue', o: 'orange', g: 'green' }, SIDES = ['right', 'left', 'top', 'bottom'];
   W.colours = COLOUR; W.sides = SIDES; W.back = BACK;
@@ -106,7 +106,7 @@
   W.tile = c => `<g class="gr-p gr-${c}">${body(c)}</g>`;
   const lampAt = (s, flare) => {
     const w = s.w * U, h = s.h * U, turn = { bottom: 0, left: 90, top: 180, right: 270 }[s.lamp], x = s.lamp === 'left' ? 0 : s.lamp === 'right' ? w : w / 2, y = s.lamp === 'top' ? 0 : s.lamp === 'bottom' ? h : h / 2, half = (s.lamp === 'left' || s.lamp === 'right' ? h : w) / 2;
-    return `<g class="gr-lamp${flare ? ' gr-flare' : ''}" transform="translate(${x} ${y}) rotate(${turn})"><path class="gr-glow" d="M${-half} 0H${half}"/><g class="gr-bulb"><path class="gr-rays" d="M-11 5.5-14.5 4M11 5.5 14.5 4M-8.5 10.6-11 13.2M8.5 10.6 11 13.2"/><path d="M-7 2.4H7V5a7 7 0 0 1-14 0z"/></g></g>`;
+    return `<g class="gr-lamp${flare ? ' gr-flare' : ''}" transform="translate(${x} ${y}) rotate(${turn})"><path class="gr-glow" d="M${-half} 0H${half}"/><g class="gr-bulb"><path class="gr-rays" d="M-11.500 4-15.500 2.800M11.500 4 15.500 2.800M-9 10-12.200 12.600M9 10 12.200 12.600"/><path d="M-4 1.500H4V3.200A6 6 0 1 1-4 3.200z"/></g></g>`;
   };
   W.draw = function (s, box, o) {
     o = o || {};

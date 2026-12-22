@@ -1,0 +1,154 @@
+/* Teach the sorter. The player knows a rule, the Sorter doesn't, and only a few cards may be shown to it.
+   data: { rule, cards: [figure…], given: [index…] cards it has seen already, budget: how many the player may add, habit: null | 'shape' | 'accident' | 'but' | 'deaf',
+           most: the highest count on a card, why, talk: true if it says what it believes while the player is still choosing }
+   answer: the numbers of the shown cards, sorted, without the given ones.
+
+   What the Sorter believes (`belief`): the lightest rule that fits the cards it has seen. Rules that would send all cards on the screen the same way don't come up.
+   If a rule as light as the true one fits as well, it believes the other one: a tie is not taught. Among equals it thinks of size first, then shape, number, filling. */
+(function () {
+  'use strict';
+  const TR = globalThis.TR, W = TR.worlds.figures, Y = W.yes, cap = W.cap, low = s => s[0].toLowerCase() + s.slice(1);
+  const bits = n => { let c = 0; while (n) { n &= n - 1; c++; } return c; }, mask = list => list.reduce((m, i) => m | 1 << i, 0), clean = list => list.slice().sort((a, b) => a - b);
+  const HABITS = {
+    shape: { say: 'It tries shapes first, always.', w: r => (r[1] === 0 && (r[0] === 'is' || r[0] === 'not')) || r[0] === 'two' ? Y.weight(r) / 100 : Y.weight(r) },
+    but: { say: 'It says “anything but” first.', w: r => r[0] === 'not' ? 0.5 : Y.weight(r) },
+    accident: { say: 'One card against it? “An accident.”', w: Y.weight },
+    deaf: { say: 'It only looks at cards that go in.', w: Y.weight }
+  };
+
+  /* ---------- the Sorter's head ---------- */
+  const S = {};
+  const memo = new Map();
+  /** Every rule that could come before the true one or stand beside it, with the cards on which the two differ. Null if one of them can't be told from the true rule here. */
+  S.rivals = function (d) {
+    const key = JSON.stringify([d.rule, d.cards, d.habit]); if (memo.has(key)) return memo.get(key);
+    const n = d.cards.length, all = (1 << n) - 1, ext = r => { let m = 0; for (let i = 0; i < n; i++) if (Y.fits(r, d.cards[i])) m |= 1 << i; return m; };
+    const wt = d.habit ? HABITS[d.habit].w : Y.weight, truth = ext(d.rule), own = wt(d.rule), list = []; let res = null, same = false;
+    if (truth !== 0 && truth !== all) {
+      for (const r of Y.list()) { const w = wt(r); if (w > own || TR.same(r, d.rule)) continue; const e = ext(r); if (e === 0 || e === all) continue; if (e === truth) { same = true; break; } list.push({ r, w, diff: e ^ truth }); }
+      if (!same) res = { truth, list: d.habit ? list.sort((a, b) => a.w - b.w) : list };
+    }
+    if (memo.size > 60) memo.clear();
+    memo.set(key, res); return res;
+  };
+  const seen = (d, R, m) => d.habit === 'deaf' ? m & R.truth : m, slack = d => d.habit === 'accident' ? 1 : 0;
+  /** What it believes after these cards (a mask). Null before the first one that counts. */
+  S.belief = function (d, m) {
+    const R = S.rivals(d), s = seen(d, R, m); if (!s) return null;
+    const x = R.list.find(q => bits(q.diff & s) <= slack(d)); return x ? x.r : d.rule;
+  };
+  /** Tries every set of cards. { par, wins: masks of the smallest sets that teach the rule } or null. */
+  S.par = function (d) {
+    const R = S.rivals(d); if (!R) return null;
+    const g = mask(d.given || []), free = d.cards.map((_, i) => i).filter(i => !(g >> i & 1)), k = slack(d), diffs = [...new Set(R.list.map(x => seen(d, R, x.diff)))].sort((a, b) => bits(a) - bits(b));
+    if (diffs.some(x => bits(x) <= k)) return null;
+    let par = 99, wins = [];
+    for (let q = 1; q < 1 << free.length; q++) { const n = bits(q); if (n > par) continue; let m = 0; for (let i = 0; i < free.length; i++) if (q >> i & 1) m |= 1 << free[i]; if (!seen(d, R, m | g)) continue; let good = true; for (const x of diffs) if (bits(x & (m | g)) <= k) { good = false; break; } if (!good) continue; if (n < par) { par = n; wins = []; } wins.push(m); }
+    return par < 99 ? { par, wins, free, truth: R.truth, given: g } : null;
+  };
+  /** Does this set of cards (a mask, without the given ones) teach it the rule? */
+  S.taught = (d, m) => { const R = S.rivals(d), g = mask(d.given), s = seen(d, R, m | g); return !!s && R.list.every(x => bits(x.diff & s) > slack(d)); };
+  S.list = m => { const l = []; for (let i = 0; m >> i; i++) if (m >> i & 1) l.push(i); return l; };
+  S.mask = mask; S.bits = bits;
+
+  /* ---------- drawing ---------- */
+  let last = { w: 336, h: 350 };                                       // the box the plate was last drawn for: the run draws into the same one
+  const FACE = {
+    wait: ['<circle cx="35" cy="34" r="8.5"/><circle cx="61" cy="34" r="8.5"/>', '<circle cx="36" cy="38" r="3.6"/><circle cx="62" cy="38" r="3.6"/>', 'M41 54h14M25 21q8-5 16-1M55 22q8-3 16 1'],
+    think: ['<circle cx="35" cy="35" r="8.5"/><circle cx="61" cy="35" r="8.5"/>', '<circle cx="38" cy="30" r="3.6"/><circle cx="64" cy="30" r="3.6"/>', 'M42 55q6-4 13 0M25 22q8-6 17-2M55 19q9-4 16 2'],
+    sure: ['<path d="M26 32h18a9 9 0 0 1-18 0zM52 32h18a9 9 0 0 1-18 0z"/>', '<circle cx="35" cy="35.5" r="3.4"/><circle cx="61" cy="35.5" r="3.4"/>', 'M36 51q12 9 25-3M24 24l19 3M72 24l-19 3'],
+    oops: ['<circle cx="35" cy="35" r="10"/><circle cx="61" cy="35" r="10"/>', '<circle cx="35" cy="35" r="2.2"/><circle cx="61" cy="35" r="2.2"/>', 'M42 56a6 5 0 0 1 12 0a6 5 0 0 1-12 0zM24 19q7-6 15-4M72 19q-7-6-15-4'],
+    glad: ['', '', 'M26 37q9-12 18 0M52 37q9-12 18 0M33 48q15 15 30 0z']
+  };
+  const head = mood => `<svg class="head ${mood}" viewBox="0 0 96 70" aria-hidden="true"><path class="ant" d="M48 12V6"/><circle class="bulb" cx="48" cy="5" r="4"/><path class="skull" d="M12 70V26q0-14 14-14h44q14 0 14 14v44z"/><path class="ear" d="M12 34H6v14h6M84 34h6v14h-6"/><g class="white">${FACE[mood][0]}</g><g class="pupil">${FACE[mood][1]}</g><path class="lines" d="${FACE[mood][2]}"/></svg>`;
+  function geometry(d, box) {
+    const w = Math.min(box.w, 460), tray = d.cards.length - d.given.length, cols = Math.max(3, Math.ceil(tray / 2)), rows = Math.ceil(tray / cols), gap = 6;
+    const ch = Math.round(TR.clamp(box.h * 0.148, 44, 88)), cw = Math.floor(Math.min((w - gap * (cols - 1)) / cols, ch * 1.3)), lines = box.h > 470 ? 2 : 1, pw = Math.floor((w - 4 - 18) / 2);
+    const pc = Math.round(Math.min(ch, 64, (pw - gap) / 2)), pw1 = Math.min(cw, Math.round(pc * 1.2), Math.floor((pw - gap) / 2));
+    return { w, cols, rows, gap, ch, cw, pw, pc, pw1, ph: lines * (pc + gap) - gap, lines, th: rows * (ch + gap) - gap, x0: (w - cols * (cw + gap) + gap) / 2 };
+  }
+  const card = (d, i, x, y, w, h, o) => `<${o.tap ? 'button' : 'div'} class="fcard${o.cls ? ' ' + o.cls : ''}" ${o.tap ? `data-do="c${i}" aria-label="${W.say(d.cards[i])}"` : ''} data-at="c${i}" data-k="c${i}" style="left:${Math.round(x)}px;top:${Math.round(y)}px;width:${Math.round(w)}px;height:${Math.round(h)}px">${W.draw(d.cards[i], { w: w - 8, h: h - 8 }, { most: d.most, max: 54 })}</${o.tap ? 'button' : 'div'}>`;
+  /** v: { ins, outs: card numbers in the order in which they came · mood, says · wrong: a card in the wrong pocket · tap: cards can be tapped } */
+  function inner(d, v, box) {
+    const g = geometry(d, box), away = new Set(v.ins.concat(v.outs));
+    const pocket = (list, side) => {
+      let per = Math.floor((g.pw + g.gap) / (g.pw1 + g.gap)), k = 1; const rows = Math.min(g.lines, Math.ceil(list.length / per)) || 1; per = Math.max(1, Math.ceil(list.length / rows)); k = Math.min(g.pw1 + g.gap, per > 1 ? (g.pw - g.pw1) / (per - 1) : 0);
+      return `<div class="pocket ${side}"><b>${side === 'in' ? 'IN' : 'OUT'}</b><div class="well" style="height:${g.ph}px">${list.map((i, n) => card(d, i, (n % per) * k, Math.floor(n / per) * (g.pc + g.gap), g.pw1, g.pc, { tap: v.tap && !d.given.includes(i), cls: (v.wrong === i ? 'wrong ' : '') + (d.given.includes(i) ? 'given' : '') })).join('')}</div></div>`;
+    };
+    let n = 0; const tray = d.cards.map((_, i) => { if (d.given.includes(i)) return ''; const x = g.x0 + (n % g.cols) * (g.cw + g.gap), y = Math.floor(n / g.cols) * (g.ch + g.gap); n++;
+      return away.has(i) ? `<${v.tap ? `button data-do="c${i}" aria-label="Take back: ${W.say(d.cards[i])}"` : 'div'} class="hole" style="left:${Math.round(x)}px;top:${Math.round(y)}px;width:${g.cw}px;height:${g.ch}px"></${v.tap ? 'button' : 'div'}>` : card(d, i, x, y, g.cw, g.ch, { tap: v.tap }); }).join('');
+    return `<div class="rule"><small>Only you know:</small> <b>${Y.tell(d.rule)}</b>${d.habit ? `<br><small>Its habit:</small> <b>${HABITS[d.habit].say}</b>` : ''}</div>
+      <div class="who">${head(v.mood)}<p class="bubble">${v.says}</p></div>
+      <div class="belly">${pocket(v.ins, 'in')}${pocket(v.outs, 'out')}</div>
+      <div class="tray" style="height:${g.th}px">${tray}</div>`;
+  }
+  const board = (d, v, box) => `<div class="sorter${box.h > 480 ? ' tall' : ''}" data-at="board" style="width:${Math.min(box.w, 460)}px">${inner(d, v, box)}</div>`;
+  const goes = (d, i) => Y.fits(d.rule, d.cards[i]), side = (d, list) => ({ ins: list.filter(i => goes(d, i)), outs: list.filter(i => !goes(d, i)) });
+  const SEEN = n => n === 0 ? 'I know nothing yet. Show me!' : n === 1 ? 'I’ve seen one card.' : `I’ve seen ${W.nums(n)} cards.`;
+  const talk = r => `<b>${Y.tell(r)}</b> I’m sure.`;
+
+  const P = TR.place({
+    id: 'teach', name: 'Teach the sorter', version: 1,
+    how: 'Tap a card to show it, tap it again to take it back. The Sorter believes the simplest rule that fits; if two are as simple, it picks the wrong one.',
+    levels: ['One look decides', 'Look-alikes', 'Anything but', 'Two looks together', 'One look against another', 'A Sorter with a habit'],
+    ideas: [], script: {}, controls: () => null, S, HABITS,
+
+    start: () => ({ given: [] }),
+    plate(it, w, box) {
+      last = box; const d = it.data, all = d.given.concat(w.given), n = all.length;
+      let says = w.note === 'full' ? `${cap(W.nums(d.budget))} ${d.budget > 1 ? 'cards' : 'card'}. That was the deal.` : w.said && !w.note ? `“${w.said}” … So I thought.` : SEEN(n), mood = w.note === 'full' ? 'think' : 'wait';
+      if (d.talk) { const b = S.belief(d, mask(all)); says = (w.given.length ? 'Oh. ' : '') + talk(b); mood = 'sure'; }
+      return board(d, Object.assign({ mood, says, tap: true }, side(d, all)), box);
+    },
+    tools(it, w) {
+      const d = it.data, left = d.budget - w.given.length;
+      return `<div class="deal" aria-label="${left} more">${Array.from({ length: d.budget }, (_, i) => `<i class="${i < w.given.length ? 'used' : ''}"></i>`).join('')}<span>${left === 0 ? 'No card left' : `${left} ${left === 1 ? 'card' : 'cards'}${w.given.length ? ' left' : ''}`}</span></div>`;
+    },
+    toolsHeight: () => 44,
+    tap(it, w, id) {
+      const m = /^c(\d+)$/.exec(id), i = m ? +m[1] : -1, d = it.data; if (i < 0 || i >= d.cards.length || d.given.includes(i)) return w;
+      if (w.given.includes(i)) return { given: w.given.filter(x => x !== i) };
+      if (w.given.length >= d.budget) return w.note === 'full' ? w : { given: w.given, note: 'full' };
+      return { given: w.given.concat(i) };
+    },
+    main: (it, w) => ({ label: 'Set', ready: w.given.length > 0, final: true }),
+    value: (it, w) => clean(w.given),
+    fill: (it, a) => ({ given: a.slice() }),
+    judge: (it, a) => ({ right: a.length <= it.data.budget && S.taught(it.data, mask(a)) }),
+    same: (it, a, b) => TR.same(clean(a), clean(b)),
+    keys(it) { const k = {}; let n = 0; it.data.cards.forEach((_, i) => { if (!it.data.given.includes(i)) k[++n] = 'c' + i; }); return k; },
+
+    /** Which cards it sorts after Set, and where it goes wrong. */
+    sorting(it, a) {
+      const d = it.data, shown = d.given.concat(a), b = S.belief(d, mask(shown)) || S.rivals(d).list[0].r, rest = d.cards.map((_, i) => i).filter(i => !shown.includes(i));
+      const wrong = rest.filter(i => Y.fits(b, d.cards[i]) !== goes(d, i)), good = rest.filter(i => !wrong.includes(i));
+      return { shown, b, rest, wrong: wrong.length ? wrong[0] : null, order: wrong.length ? good.slice(0, 2).concat(wrong[0]) : rest };
+    },
+    run(it, a, w) {
+      const d = it.data, q = this.sorting(it, a), box = last, right = this.judge(it, a).right, v = side(d, q.shown), steps = [];
+      const show = (o, ok) => steps.push({ at: 'board', show: inner(d, Object.assign({ ins: v.ins.slice(), outs: v.outs.slice() }, o), box), ok });
+      show({ mood: 'think', says: 'Hmm …' }, true); show({ mood: 'sure', says: talk(q.b) }, true); show({ mood: 'sure', says: talk(q.b) }, true);
+      for (const i of q.order) { (Y.fits(q.b, d.cards[i]) ? v.ins : v.outs).push(i); show({ mood: 'sure', says: talk(q.b) }, true); }
+      const rule = Y.tell(q.b), long = rule.split(' ').length > 8;
+      if (right) { show({ mood: 'glad', says: `<b>${rule}</b> I knew it.` }, true); return { end: 'right', say: `It learned your rule: ${low(rule)}`, steps, work: w }; }
+      show({ mood: 'oops', says: `<b>${rule}</b> I’m … oh.`, wrong: q.wrong }, false);
+      return { end: 'breaks', say: `“${rule}” But this one ${goes(d, q.wrong) ? (long ? 'goes in.' : 'goes in too.') : 'stays out.'}`, steps, work: { given: w && w.given ? w.given.slice() : a.slice(), said: rule } };
+    },
+    tell(it) {
+      const d = it.data, box = last, steps = [], a = it.answer.slice().sort((x, y) => goes(d, y) - goes(d, x)), show = (o, list) => steps.push({ at: 'board', show: inner(d, Object.assign(side(d, list), o), box), ok: true });
+      for (let k = 1; k <= a.length; k++) { const list = d.given.concat(a.slice(0, k)), b = S.belief(d, mask(list)); show({ mood: k === a.length ? 'sure' : 'think', says: b ? k === a.length ? `<b>${Y.tell(b)}</b>` : `${Y.tell(b).replace(/\.$/, '')}?` : 'So far, nothing.' }, list); }
+      show({ mood: 'glad', says: `<b>${Y.tell(d.rule)}</b> I knew it.` }, d.given.concat(a, d.cards.map((_, i) => i).filter(i => !d.given.includes(i) && !a.includes(i))));
+      return { say: this.why(it), steps, work: { given: a } };
+    },
+    refuted(it, a) { if (this.judge(it, a).right) return null; const q = this.sorting(it, a); return q.wrong === null ? null : { at: 'c' + q.wrong }; },
+    why: it => it.data.why,
+    words(it, w) {
+      const d = it.data, v = side(d, d.given.concat(w.given)), say = l => l.length ? l.map(i => W.say(d.cards[i])).join(', ') : 'nothing';
+      return `Your rule: ${Y.tell(d.rule)} ${d.habit ? 'Its habit: ' + HABITS[d.habit].say + ' ' : ''}In: ${say(v.ins)}. Out: ${say(v.outs)}. On the tray: ${say(d.cards.map((_, i) => i).filter(i => !d.given.includes(i) && !w.given.includes(i)))}. You may show ${W.nums(d.budget - w.given.length)} more.`;
+    },
+    thumb(it, box) {
+      const d = it.data, v = side(d, d.given.concat(it.answer)), half = (list, x, t) => { const n = Math.max(1, list.length), s = Math.min(34, 72 / n - 3); return `<rect x="${x + 1}" y="14" width="76" height="56" rx="7" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="${x + 39}" y="10" font-size="10" font-weight="700" text-anchor="middle">${t}</text>` + list.map((i, k) => `<g transform="translate(${(x + 39 + (k - (n - 1) / 2) * (s + 3) - s / 2).toFixed(1)} ${(42 - s / 2).toFixed(1)})">${W.marks(d.cards[i], { w: s, h: s }, { most: d.most })}</g>`).join(''); };
+      return `<svg viewBox="0 0 160 72" width="${box.w}" height="${box.h}" aria-hidden="true">${half(v.ins, 0, 'IN')}${half(v.outs, 82, 'OUT')}</svg>`;
+    }
+  });
+})();

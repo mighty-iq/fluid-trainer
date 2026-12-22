@@ -19,7 +19,7 @@
   const exPic = (it, i, cards, n, o) => {
     o = o || {};
     const e = it.data.ex[i], play = W.play(cards.slice(0, n), before(e)), last = play[play.length - 1], id = i + 1;
-    const mid = o.mark ? '<span class="gr-mid no"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9.500H19M5 15H19M15.500 4 8.500 20.500"/></svg></span>' : o.tick ? '<span class="gr-mid ok"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="m4.500 12.500 5 5L20 6.500"/></svg></span>' : o.step && last ? `<span class="gr-mid on">${W.icon(last.card)}</span>` : `<span class="gr-mid">${W.arrow()}</span>`;
+    const mid = o.mark ? '<span class="gr-mid no"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9.500H19M5 15H19M15.500 4 8.500 20.500"/></svg></span>' : o.all ? `<span class="gr-mid all">${cards.map(W.icon).join('')}</span>` : o.tick ? '<span class="gr-mid ok"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="m4.500 12.500 5 5L20 6.500"/></svg></span>' : o.step && last ? `<span class="gr-mid on">${W.icon(last.card)}</span>` : `<span class="gr-mid">${W.arrow()}</span>`;
     return W.draw(last ? last.state : before(e), null, { id: 'e' + id, step: o.step && last ? { prev: last.prev, card: last.card } : null, mark: o.mark }) + mid + W.draw(after(e), null, { id: 'a' + id, mark: o.mark });
   };
   const MID = 28, GAP = 12;
@@ -27,7 +27,7 @@
   function layout(it, box) {
     const E = it.data.ex.map(e => W.size(before(e))), N = it.data.news.map(e => W.size(before(e))), most = (l, k) => Math.max(...l.map(z => z[k])), ew = most(E, 'w'), eh = TR.sum(E.map(z => z.h)), nw = most(N, 'w'), nh = most(N, 'h');
     let best = null;
-    const see = (kind, cols, c, C) => { C = Math.floor(Math.min(C, 2 * c, 58) * 4) / 4; if (C < c) return; const s = Math.min(c, 34) + 0.45 * C; if (!best || s > best.s + 0.01) best = { s, kind, cols, c, C }; };
+    const see = (kind, cols, c, C) => { C = Math.floor(Math.min(C, (kind === 'side' ? 2 : 1.35) * c, 58) * 4) / 4; if (C < c) return; const s = Math.min(c, 34) + 0.6 * C; if (!best || s > best.s + 0.01) best = { s, kind, cols, c, C }; };
     for (let c = 8; c <= 40; c += 0.25) {
       const w = c * ew * 2 + MID, h = c * eh + GAP * (E.length - 1);
       if (w > box.w || h > box.h) break;
@@ -72,11 +72,11 @@
     it.data.ex.forEach((e, i) => steps.push({ at: 'e' + (i + 1), show: exPic(it, i, cards, cards.length, { tick: true }), ok: true, t: 'end' }));
     return steps;
   }
-  /** The examples together, then the new pictures together. */
-  function playInTurn(it, cards) {
+  /** The examples together, then the new pictures together. all: at the end the whole order stands between before and after. */
+  function playInTurn(it, cards, all) {
     const steps = news(it, i => ({ at: newId(i), show: newPic(it, i, []), ok: true, t: 0 }));
     for (let n = 1; n <= cards.length; n++) it.data.ex.forEach((e, i) => steps.push({ at: 'e' + (i + 1), show: exPic(it, i, cards, n, { step: true }), ok: true, t: n }));
-    it.data.ex.forEach((e, i) => steps.push({ at: 'e' + (i + 1), show: exPic(it, i, cards, cards.length, { tick: true }), ok: true, t: 'half' }));
+    it.data.ex.forEach((e, i) => steps.push({ at: 'e' + (i + 1), show: exPic(it, i, cards, cards.length, all ? { all } : { tick: true }), ok: true, t: 'half' }));
     for (let n = 1; n <= cards.length; n++) news(it, i => steps.push({ at: newId(i), show: newPic(it, i, cards.slice(0, n), true), ok: true, t: 'n' + n }));
     return steps;
   }
@@ -104,9 +104,9 @@
         `<div class="gr-news" style="grid-template-columns:repeat(${L.cols},auto)">${news(it, i => `<div class="gr-new" data-at="${newId(i)}">${newPic(it, i, D.deep && !w.shown ? [] : w.cards, add && !D.deep)}</div>`).join('')}</div></div>`;
     },
     tools(it, w, box) {
-      const n = w.cards.length, flat = box.h < 192, count = {}, rows = flat ? 2 : box.h < 240 ? 3 : 4;
+      const n = w.cards.length, flat = box.h < 192, count = {}, rows = flat ? 2 : box.h < 240 ? 3 : 4, one = Math.floor((box.h - 6 - 6 - 5 * (rows - 1)) / (rows + 1));
       const chips = w.cards.map((c, i) => { const k = c.join('.'), nth = count[k] = (count[k] || 0) + 1; return `<button class="gr-chip" data-do="cut-${i}" data-k="c-${k}-${nth}" aria-label="Take out: ${esc(W.name(c))}">${n < 4 ? W.icon(c) : ''}<span>${esc(n < 3 ? W.name(c) : W.short(c))}</span></button>`; }).join('');
-      return `<div class="gr-tools${flat ? ' flat' : ''}" style="--rows:${rows};--cols:${8 / rows > 2 ? Math.ceil(8 / rows) : 2}"><div class="gr-row">${chips}${n < it.data.max ? `<span class="gr-next${n ? '' : ' first'}">${n ? '' : 'Your cards stand here'}</span>` : ''}</div><div class="gr-tray">${cells(it, w).map(c => c[1]).join('')}</div></div>`;
+      return `<div class="gr-tools${flat ? ' flat' : ''}" style="--row:${one}px;--rows:${rows};--cols:${Math.ceil(8 / rows)}"><div class="gr-row">${chips}${n < it.data.max ? `<span class="gr-next${n ? '' : ' first'}">${n ? '' : 'Your cards stand here'}</span>` : ''}</div><div class="gr-tray">${cells(it, w).map(c => c[1]).join('')}</div></div>`;
     },
     toolsHeight: (it, v) => v.wide ? (v.h < 350 ? 148 : 198) : v.h < 600 ? 247 : v.h < 700 ? 274 : 282,
     tap(it, w, id) {
@@ -133,7 +133,7 @@
       const p = playExamples(it, a);
       return p.at ? { end: 'breaks', say: p.say, steps: p.steps, work } : { end: 'heavier', say: 'That fits too. A simpler rule gives something else.', steps: p.steps, work };
     },
-    tell(it) { return { say: it.data.why, steps: playInTurn(it, it.answer), work: { cards: it.answer, open: null, shown: true } }; },
+    tell(it) { return { say: it.data.why, steps: playInTurn(it, it.answer, true), work: { cards: it.answer, open: null, shown: true } }; },
     refuted(it, a) { const p = playExamples(it, a); return p.at ? { at: p.at, cell: p.cell } : null; },
     why: it => it.data.why,
     words(it, w) {

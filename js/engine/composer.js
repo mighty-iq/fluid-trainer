@@ -26,7 +26,7 @@
     const fits = (i, lv) => lv >= i.lv[0] && lv <= i.lv[1], pool = TR.places[id].ideas.filter(i => !i.held);
     let c = [], at = level;
     if (law) for (let d = 0; d <= 3 && !c.length; d++) for (const lv of [level - d, level + d]) if (!c.length && lv >= 1 && lv <= top) { c = pool.filter(i => i.law && i.law.id === law && !i.law.open && fits(i, lv)); at = lv; }
-    if (!c.length) { law = null; for (let d = 0; d < top && !c.length; d++) for (const lv of [level - d, level + d]) if (!c.length && lv >= 1 && lv <= top) { c = pool.filter(i => !i.law && fits(i, lv)); if (!c.length) c = pool.filter(i => fits(i, lv)); at = lv; } }
+    if (!c.length) { law = null; for (const plain of [true, false]) for (let d = 0; d < (plain ? 3 : top) && !c.length; d++) for (const lv of [level - d, level + d]) if (!c.length && lv >= 1 && lv <= top) { c = pool.filter(i => !(plain && i.law) && fits(i, lv)); at = lv; } }
     const seen = i => m[i.id] || { n: 0, won: 0, at: -99 }, fresh = c.filter(i => seen(i).won < retire); if (fresh.length) c = fresh;
     const least = c.map(i => [seen(i).won * 1.5 + seen(i).n + (S.puzzles - seen(i).at < 12 ? 3 : 0) + r() * 0.9, i]).sort((a, b) => a[0] - b[0])[0][1];
     return { idea: least.id, level: at, law: least.law && !least.law.open ? least.law.id : null, dry: !fresh.length };

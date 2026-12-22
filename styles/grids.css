@@ -1,0 +1,44 @@
+/* World Grids and the place Give the order. Everything here starts with gr- or gi-. */
+.gr-b{--p:var(--c1)}.gr-o{--p:var(--c2)}.gr-g{--p:var(--c3)}.gr-n{--p:var(--ink)}
+.gr-p rect{fill:var(--p)}.gr-p>:not(rect){fill:var(--bg)}
+.gr-pic{display:block;overflow:visible;flex:none}
+.gr-sheet{fill:var(--panel);stroke:var(--ink);stroke-width:1.6}.gr-lines{fill:none;stroke:var(--line);stroke-width:1}
+.gr-lamp path{fill:var(--lamp)}.gr-lamp .gr-glow{stroke:var(--lamp);stroke-width:3.6;stroke-linecap:round}.gr-lamp .gr-rays{fill:none;stroke:var(--lamp);stroke-width:2;stroke-linecap:round}
+.gr-mark{fill:none;stroke:var(--bad);stroke-width:3.4;animation:gr-mark .5s ease-in-out 3}
+@keyframes gr-mark{50%{opacity:.15}}
+
+/* what a card does, besides moving pieces (the screen glides those) */
+.gr-bye{opacity:0;animation:gr-bye .3s ease-in}@keyframes gr-bye{0%{opacity:1;transform:none}30%{opacity:1;transform:scale(1.14)}100%{opacity:0;transform:scale(.2)}}
+.gr-pop{animation:gr-pop .3s cubic-bezier(.2,.75,.25,1)}@keyframes gr-pop{0%{transform:scale(.2)}60%{transform:scale(1.08)}}
+.gr-dyed{animation:gr-dyed .3s ease-out}@keyframes gr-dyed{0%{transform:scaleX(0)}70%{transform:scale(1.1)}}
+.gr-from-right{--dx:-20px}.gr-from-left{--dx:20px}.gr-from-top{--dy:20px}.gr-from-bottom{--dy:-20px}
+[class*=gr-from-]{animation:gr-from .3s cubic-bezier(.2,.75,.25,1)}@keyframes gr-from{0%{transform:translate(var(--dx,0),var(--dy,0))}}
+.gr-turn{animation:gr-turn .3s cubic-bezier(.3,.1,.25,1)}@keyframes gr-turn{0%{transform:rotate(-90deg)}}
+.gr-half{animation:gr-half .3s cubic-bezier(.3,.1,.25,1)}@keyframes gr-half{0%{transform:rotate(-180deg)}}
+.gr-flare .gr-bulb{animation:gr-flare .34s ease-out}@keyframes gr-flare{35%{transform:scale(1.5)}}
+
+/* the plate */
+.gr{display:flex;align-items:center;justify-content:center}.gr-side{gap:18px}.gr-stack{flex-direction:column;gap:16px}
+.gr-exs{display:grid;gap:12px;--g:var(--c)}.gr-ex{display:flex;align-items:center;justify-content:center}
+.gr-news{display:grid;gap:12px;--g:var(--n);justify-items:center;align-items:center}
+.gr-mid{width:28px;flex:none;display:grid;place-items:center;color:var(--mute)}.gr-mid .gi{width:22px;height:22px}
+.gr-mid.on{color:var(--mark)}.gr-mid.ok{color:var(--ok)}.gr-mid.no{color:var(--bad)}.gr-mid.ok .gi,.gr-mid.no .gi{stroke-width:3}
+.gr-mid.all{color:var(--ink);gap:3px}.gr-mid.all .gi{width:20px;height:20px}
+.gr-new .gr-sheet{stroke:var(--mark);stroke-width:1.8}
+
+/* small pictures on cards */
+.gi{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.gi .gr-p,.gi .gi-lamp{stroke:none}.gi .gi-lamp{fill:var(--lamp)}.gi .gi-fill{fill:currentColor;stroke:none}.gi .gi-hole{stroke-dasharray:2.600 2.600;stroke-width:1.6}.gi .gi-dash{stroke-dasharray:2.600 3;stroke-width:1.6}.gi .gi-axis,.gi .gi-soft{stroke-width:1.4;opacity:.6}.gi .gi-wall{stroke-width:3}.gi .gi-cut{stroke:var(--bad);stroke-width:2.4}
+
+/* the tray */
+.gr-tools{height:100%;display:grid;grid-template-rows:var(--row) minmax(0,1fr);gap:6px}
+.gr-row{display:flex;gap:5px;align-items:stretch}
+.gr-chip,.gr-next{border-radius:9px;min-width:44px;display:flex;align-items:center;gap:6px;font-size:calc(13.5px*var(--fs));line-height:1.12;text-align:left}
+.gr-chip{flex:1 1 0;max-width:50%;background:var(--mark2);border:1.5px solid var(--mark);padding:2px 7px;font-weight:650;color:var(--ink)}
+.gr-next{flex:0 0 44px;border:1.5px dashed var(--edge);color:var(--mute);justify-content:center}.gr-next.first{flex:1;font-size:calc(14px*var(--fs))}
+.gr-tray{display:grid;grid-template:repeat(var(--rows),minmax(0,1fr))/repeat(var(--cols),minmax(0,1fr));gap:5px}
+.gr-card{display:flex;align-items:center;gap:7px;padding:1px 7px;min-height:0;font-size:calc(14px*var(--fs));line-height:1.12;overflow:hidden}
+.gr-card:disabled{opacity:.4}
+.gr-card .gi,.gr-chip .gi{width:clamp(0px,calc((1.22 - var(--fs))*1000px),24px);margin-right:clamp(-7px,calc((1.22 - var(--fs))*1000px),0px);clip-path:inset(0 clamp(-2px,calc((var(--fs) - 1.22)*1000px),24px) 0 -2px)}
+.gr-blank{display:inline-block;width:.95em;height:.95em;border:1.5px solid currentColor;border-radius:3px;vertical-align:-.12em}
+.flat .gr-card{font-size:12.500px;padding:1px 5px;line-height:1.08}.flat .gr-card .gi{display:none}

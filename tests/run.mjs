@@ -1,0 +1,8 @@
+/* Runs every test: node tests/run.mjs [--browser]. Exit 1 if one fails. */
+import { spawnSync } from 'node:child_process'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+const here = path.dirname(fileURLToPath(import.meta.url)), root = path.join(here, '..'), browser = process.argv.includes('--browser'), jobs = [['node', ['tools/build.mjs', '--check']]];
+for (const f of fs.readdirSync(here).filter(f => f.endsWith('.test.mjs')).sort()) jobs.push(['node', ['tests/' + f]]);
+jobs.push(['python3', ['tools/workshop/opening_check.py']], ['python3', ['tools/plan_check.py']]);
+if (browser) { const types = JSON.parse(fs.readFileSync(path.join(root, 'data/live.json'))).types.concat('bet', 'objection', 'settle'); jobs.push(['python3', ['tests/e2e/item_test.py']], ['python3', ['tests/e2e/save_test.py']], ...['phone', 'small', 'side', 'desk'].map(s => ['python3', ['tests/e2e/flow_test.py', '--rounds', '6', '--size', s]]), ...types.map(t => ['python3', ['tools/shot.py', 'fit', t]])); }
+let bad = 0; for (const [c, a] of jobs) { const t = Date.now(), r = spawnSync(c, a, { cwd: root, encoding: 'utf8', env: Object.assign({}, process.env, { PYTHONDONTWRITEBYTECODE: '1' }), maxBuffer: 1e8 }), out = (r.stdout + r.stderr).trim().split('\n'); console.log((r.status ? 'FAIL ' : 'ok   ') + a.join(' ') + '  ' + ((Date.now() - t) / 1000).toFixed(1) + ' s  ' + out[out.length - 1].slice(0, 140)); if (r.status) { bad++; console.log(out.filter(l => /FAIL|Error|complaint/.test(l)).slice(0, 12).map(l => '       ' + l.slice(0, 200)).join('\n')); } }
+console.log(bad ? bad + ' of ' + jobs.length + ' failed' : 'all ' + jobs.length + ' passed'); process.exit(bad ? 1 : 0);

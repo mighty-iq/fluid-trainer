@@ -45,5 +45,11 @@
 .steps{display:grid;gap:7px;margin:0;padding:0;list-style:none}.steps li{display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:center;font-size:calc(15px*var(--fs));color:var(--mute)}.steps li.on{color:var(--ink);font-weight:650}.steps i{height:9px;border-radius:5px;border:1.5px solid var(--edge);display:block;background:linear-gradient(90deg,var(--ink) var(--f,0%),transparent var(--f,0%))}.steps li.held i{border-color:var(--mark)}
 .noteb{position:fixed;right:10px;bottom:70px;z-index:20;width:44px;height:44px;border-radius:12px;border:1.5px solid var(--edge);background:var(--panel);display:grid;place-items:center;padding:0}.noteb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
 .taps{display:grid;gap:10px}.taps .t{display:grid;grid-template-columns:78px 1fr;align-items:center;gap:8px;font-weight:600}.taps .seg button{flex:1;padding:0;min-width:44px}.taps .seg{width:100%}
-body[data-at=item] .noteb{right:auto;bottom:auto;top:0;left:48px;border-color:transparent;background:none}body[data-at=card] .noteb{bottom:auto;top:8px}@media(max-height:480px) and (orientation:landscape){body[data-at=item] .noteb{left:calc(100vw - 312px)}}
+body[data-at=item] .noteb{right:auto;bottom:auto;top:0;left:48px;border-color:transparent;background:none}body:has(.full) .noteb{bottom:auto;top:8px}@media(max-height:480px) and (orientation:landscape){body[data-at=item] .noteb{left:calc(100vw - 312px)}}
 @media(max-height:480px){.page{grid-template-rows:minmax(0,1fr) 46px}}
+
+.grow .near path{stroke-dasharray:1;animation:draw 1s ease-out both;animation-delay:calc(var(--i)*70ms)}@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.grow .line{animation:come .5s ease-out both;animation-delay:.9s}
+.hero .in{padding-top:0;align-content:start;gap:4px}.hero .art{width:calc(100% + 32px);max-width:640px;margin:0 -16px;-webkit-mask-image:linear-gradient(#000 72%,transparent);mask-image:linear-gradient(#000 72%,transparent)}
+.hero h1{font-size:calc(44px*var(--fs));letter-spacing:-.02em}.hero .lead{font-size:calc(20px*var(--fs));line-height:1.3;font-weight:600}.hero .go{min-height:58px;font-size:calc(19px*var(--fs))}
+@media(max-height:600px){.hero .art .map{max-height:32dvh}}@media(max-height:420px){.hero .art{display:none}.hero .in{padding-top:14px}}
