@@ -8,6 +8,9 @@
   W.padTap = (v, old, id, most) => id === 'del' ? (v === null || old || v < 10 ? null : Math.floor(v / 10)) : /^d\d$/.test(id) ? (v === null || old || v === 0 || String(v).length >= (most || 2) ? +id[1] : v * 10 + +id[1]) : undefined;
   W.padKeys = () => Object.assign(Object.fromEntries([...'0123456789'].map(k => [k, 'd' + k])), { Delete: 'del' });
 
+  /** Ten keys, 1 to 9 and delete, 106 px high: for rows of number cards. most: the highest number there is. */
+  W.digits = most => `<div class="nu-pad nu-five">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(k => `<button class="key num" data-do="d${k}"${k > (most || 9) ? ' disabled' : ''}>${k}</button>`).join('')}<button class="key" data-do="del" aria-label="delete"><svg viewBox="0 0 24 18" width="24" height="18" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 2H22V16H8L2 9ZM12 6.500l5 5M17 6.500l-5 5"/></svg></button></div>`;
+
   /* ---------- words ---------- */
   const WORD = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'], NTH = ['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth'];
   W.word = n => WORD[n] || String(n); W.nth = n => NTH[n] || n + 'th';
@@ -26,8 +29,14 @@
       add('turns', p, Math.min(p, 3), p === 2 ? 'two steps take turns' : `the same ${WORD[p]} steps again and again`, (h, i) => i > p ? h[i - 1] + h[i - p] - h[i - p - 1] : undefined);
       add('again', p, Math.min(p, 3), p === 2 ? 'two numbers take turns' : `the same ${WORD[p]} numbers again and again`, (h, i) => i >= p ? h[i - p] : undefined);
     }
+    for (let q = 1; q < 4; q++) for (let p = 2; p <= 5; p++) if (n > q + p + 1) add('later', p + 1, 3, `the same ${WORD[p]} again, after a start`, (h, i) => i >= p + q ? h[i - p] : undefined);
+    /* two or three doings take turns, and one of them is double or half */
+    for (const p of [2, 3]) {
+      const at = c => a.map((_, i) => i).filter(i => i && (i - 1) % p === c), kinds = Array.from({ length: p }, (_, c) => { const l = at(c); if (l.length < 2) return null; const d = step(l[0]); if (l.every(i => step(i) === d)) return x => x + d; const f = [x => 2 * x, x => Math.floor(x / 2), x => Math.ceil(x / 2)].find(g => l.every(i => g(a[i - 1]) === a[i])); return f || null; });
+      if (kinds.every(Boolean)) add('doings', p + 1, 3, `${WORD[p]} different steps take turns`, (h, i) => i ? kinds[(i - 1) % p](h[i - 1]) : undefined);
+    }
     for (const q of [2, 3]) add('rows', q + 1, q, `${WORD[q]} rows take turns`, (h, i) => i >= 2 * q ? 2 * h[i - q] - h[i - 2 * q] : undefined);
-    for (const c of bends) if (c) { const up = step(n - 1) > 0; add('grow', 3, 2, `each step ${WORD[Math.abs(c)]} ${c > 0 === up ? 'longer' : 'shorter'}`, (h, i) => i > 1 ? 2 * h[i - 1] - h[i - 2] + c : undefined); }
+    for (const c of bends) if (c && Math.abs(c) < 7) { const up = step(n - 1) > 0; add('grow', 3, 2, `each step ${WORD[Math.abs(c)]} ${c > 0 === up ? 'longer' : 'shorter'}`, (h, i) => i > 1 ? 2 * h[i - 1] - h[i - 2] + c : undefined); }
     add('sum', 4, 2, 'the last two together', (h, i) => i > 1 ? h[i - 1] + h[i - 2] : undefined);
     return out;
   };
@@ -61,6 +70,7 @@
     pot2: '<path class="p" d="M-15-27H15L11 0H-11Z"/><path class="f1" d="M-13.500-17H13.500L11 0H-11Z"/><circle class="k" cx="-4" cy="-22" r="1.700"/><circle class="k" cx="4" cy="-22" r="1.700"/>',
     pot3: '<path class="p" d="M-15-27H15L11 0H-11Z"/><path class="f1" d="M-13.500-17H13.500L11 0H-11Z"/><circle class="k" cx="-7" cy="-22" r="1.700"/><circle class="k" cx="0" cy="-22" r="1.700"/><circle class="k" cx="7" cy="-22" r="1.700"/>',
     beetle1: '<path class="n" d="M-9-3-12 0M-1-3V0M7-3 10 0M15-11 19-16"/><path class="f2" d="M-15-3C-15-22 12-22 12-3Z"/><path class="k" d="M12-3C12-7 12-11 10-13 16-14 19-9 18-3Z"/><circle class="k" cx="-8" cy="-9" r="2.200"/><circle class="k" cx="-1" cy="-13.500" r="2.200"/><circle class="k" cx="4" cy="-7" r="2.200"/>',
+    beetle3: '<path class="n" d="M-9-3-12 0M-1-3V0M7-3 10 0M15-11 19-16"/><path class="f4" d="M-15-3C-15-22 12-22 12-3Z"/><path class="k" d="M12-3C12-7 12-11 10-13 16-14 19-9 18-3Z"/><path class="n" d="M-13-9 11-9M-8-14.500H6"/>',
     beetle2: '<path class="n" d="M-9-3-12 0M-1-3V0M7-3 10 0M15-11 19-16"/><path class="f1" d="M-15-3C-15-22 12-22 12-3Z"/><path class="k" d="M12-3C12-7 12-11 10-13 16-14 19-9 18-3Z"/><path class="n" d="M-9-13V-3M-1.500-17V-3M6-13.500V-3"/>',
     guest: '<path class="n" d="M-12 0V-32M-12-12H9V0"/><path class="f4" d="M-8-24H3L4-13H-9Z"/><path class="n" d="M1-13H10L9 0M2-21 9-27"/><circle class="p" cx="-2" cy="-30" r="5.600"/><path class="n" d="M-4.500-31H0"/>'
   };

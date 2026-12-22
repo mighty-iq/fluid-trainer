@@ -20,8 +20,8 @@
     sum: () => [(x, y) => x + y, 'the last two together', 3], gap: () => [(x, y) => abs(x - y), 'how far apart the two are', 3], first: c => [(x, y) => y + c, c ? `${word(abs(c))} ${c > 0 ? 'higher' : 'lower'} than the first` : 'the first one again', 2], low: () => [(x, y) => Math.min(x, y), 'the lower of the two', 2], high: () => [(x, y) => Math.max(x, y), 'the higher of the two', 2]
   };
   R.parrot = p => {
-    const at = (h, i) => i % p.q === p.q - 1, make = ([k, c], own) => { const [f, say, w] = SAID[k](c); return { id: own ? 'parrot' : k + (c || ''), w: w + 1, need: 2, say, next: one((h, i) => at(h, i) ? f(h[i - 1], h[i - 2]) : undefined), tag: (h, i) => [at(h, i) ? k === 'more' ? signed(c) : k === 'double' ? '×2' : k === 'make' ? '=' + c : k === 'gap' ? 'gap' : k : null] }; };
-    const all = [['double'], ['half']]; for (let c = -6; c <= 6; c++) all.push(['more', c]); for (let t = 5; t <= 40; t++) all.push(['make', t]); if (p.q > 2) { all.push(['sum'], ['gap'], ['low'], ['high']); for (let c = -3; c <= 3; c++) all.push(['first', c]); }
+    const at = (h, i) => i % p.q === p.q - 1, make = ([k, c], own) => { const [f, say, w] = SAID[k](c); return { id: own ? 'parrot' : k + (c || ''), w: w + 1, need: 2, shy: !own && k !== 'more' && k !== 'double', say, next: one((h, i) => at(h, i) ? f(h[i - 1], h[i - 2]) : undefined), tag: (h, i) => [at(h, i) ? k === 'more' ? signed(c) : k === 'double' ? '×2' : k === 'make' ? '=' + c : k === 'gap' ? 'gap' : k : null] }; };
+    const all = [['double'], ['half']]; for (let c = -6; c <= 6; c++) if (c) all.push(['more', c]); for (let t = 5; t <= 40; t++) all.push(['make', t]); if (p.q > 2) { all.push(['sum'], ['gap'], ['low'], ['high']); for (let c = -3; c <= 3; c++) all.push(['first', c]); }
     return [make(p.f, true)].concat(all.filter(f => !TR.same(f, p.f)).map(f => make(f)));
   };
 
@@ -40,13 +40,13 @@
 
   /* ---------- a call that arrives late ---------- */
   R.moon = (p, D) => {
-    const f = (q, d, own) => ({ id: own ? 'moon' : `late${q}_${d}`, w: 1 + (q ? 1 : 0) + (d ? 1.5 : 0) + q / 4, need: 3, say: (q ? `${word(q)} ${q > 1 ? 'steps' : 'step'} late` : 'at once') + (d ? `, and ${word(abs(d))} ${d > 0 ? 'higher' : 'lower'}` : ''), next: (h, i, c) => { const x = q ? i >= q ? h[i - q][0] : undefined : D.v[0][c]; return x === undefined ? null : [undefined, x + d]; } }), l = [f(p.q, p.d, true)];
+    const f = (q, d, own) => ({ id: own ? 'moon' : `late${q}_${d}`, shy: !own && !!d, w: 1 + (q ? 1 : 0) + (d ? 1.5 : 0) + q / 4, need: 3, say: (q ? `${word(q)} ${q > 1 ? 'steps' : 'step'} late` : 'at once') + (d ? `, and ${word(abs(d))} ${d > 0 ? 'higher' : 'lower'}` : ''), next: (h, i, c) => { const x = q ? i >= q ? h[i - q][0] : undefined : D.v[0][c]; return x === undefined ? null : [undefined, x + d]; } }), l = [f(p.q, p.d, true)];
     for (let q = 0; q < 5; q++) for (let d = -3; d < 4; d++) if (q !== p.q || d !== p.d) l.push(f(q, d)); return l;
   };
 
   /* ---------- too many: some leave ---------- */
   R.waiting = p => {
-    const f = (T, own) => ({ id: own ? 'waiting' : 'over' + T, w: 3, need: 4, say: `over ${T} some leave`, next: one((h, i) => i ? h[i - 1] > T ? h[i - 1] - p.b : h[i - 1] + p.a : undefined), tag: h => [h[h.length - 1][0] > T ? '>' + T : '+' + p.a] }), l = [f(p.T, true)];
+    const f = (T, own) => ({ id: own ? 'waiting' : 'over' + T, shy: true, w: 3, need: 4, say: `over ${T} some leave`, next: one((h, i) => i ? h[i - 1] > T ? h[i - 1] - p.b : h[i - 1] + p.a : undefined), tag: h => [h[h.length - 1][0] > T ? '>' + T : '+' + p.a] }), l = [f(p.T, true)];
     for (let T = Math.max(1, p.T - 12); T <= p.T + 12; T++) if (T !== p.T) l.push(f(T)); return l;
   };
 
@@ -58,14 +58,14 @@
   const TWO = (id, w, say, next, more) => Object.assign({ id, w, need: 3, say, next }, more), gift = (h, i) => { const [x, y] = h[i - 1]; return x > y; };
   const on = TWO('on', 2, 'the same one keeps giving', (h, i) => i > 1 ? h[i - 1].map((x, l) => 2 * x - h[i - 2][l]) : null);
   R.purses = p => [TWO('purses', 3, 'the richer one gives', (h, i) => i ? gift(h, i) ? [h[i - 1][0] - p.k, h[i - 1][1] + p.k] : [h[i - 1][0] + p.k, h[i - 1][1] - p.k] : null, { tag: (h, i) => gift(h, i) ? ['−' + p.k, '+' + p.k] : ['+' + p.k, '−' + p.k] }), on,
-    TWO('back', 3, 'then it goes all the way back', (h, i) => { if (i < 2) return null; const d = h.map((q, j) => j ? Math.sign(q[0] - h[j - 1][0]) : 0); let turned = false; for (let j = 2; j < i; j++) if (d[j] !== d[j - 1]) turned = true; if (!turned) return gift(h, i) === d[i - 1] < 0 ? h[i - 1].map((x, l) => 2 * x - h[i - 2][l]) : h[i - 2].slice(); return TR.same(h[i - 1], h[0]) ? h[i - 2].slice() : h[i - 1].map((x, l) => 2 * x - h[i - 2][l]); })];
+    TWO('back', 3, 'then it goes all the way back', (h, i) => { if (i < 2) return null; const d = h.map((q, j) => j ? Math.sign(q[0] - h[j - 1][0]) : 0); let turned = false; for (let j = 2; j < i; j++) if (d[j] !== d[j - 1]) turned = true; if (!turned) return gift(h, i) === d[i - 1] < 0 ? h[i - 1].map((x, l) => 2 * x - h[i - 2][l]) : h[i - 2].slice(); return h[i - 1].map((x, l) => 2 * x - h[i - 2][l]); })];
   R.doubled = () => [TWO('doubled', 3, 'the richer one doubles the other', (h, i) => { if (!i) return null; const [x, y] = h[i - 1]; return x > y ? [x - y, 2 * y] : [2 * x, y - x]; }, { tag: (h, i) => gift(h, i) ? [null, '×2'] : ['×2', null] }), on,
     TWO('swap', 2, 'they swap purses', (h, i) => i ? h[i - 1].slice().reverse() : null), TWO('undo', 2, 'the last gift goes back', (h, i) => i > 1 ? h[i - 2].slice() : null)];
 
   /* ---------- a house without one digit ---------- */
   const lacks = (v, x) => !String(v).includes(String(x)), go = (v, d, bad) => { do v += d; while (v >= 0 && v <= 99 && bad(v)); return v < 0 || v > 99 ? undefined : v; };
   R.scared = p => {
-    const f = (id, w, say, bad, tag) => ({ id, w, need: 4, say, next: one((h, i) => i ? go(h[i - 1], p.d, bad) : undefined), tag: tag || undefined }), l = [f('scared', 3, `never a ${p.x}`, v => !lacks(v, p.x), (h, i) => { const v = h[i - 1][0], u = go(v, p.d, q => !lacks(q, p.x)); return [u - v === p.d ? signed(p.d) : 'no ' + p.x]; })];
+    const f = (id, w, say, bad, tag) => ({ id, w, need: 4, shy: true, say, next: one((h, i) => i ? go(h[i - 1], p.d, bad) : undefined), tag: tag || undefined }), l = [f('scared', 3, `never a ${p.x}`, v => !lacks(v, p.x), (h, i) => { const v = h[i - 1][0], u = go(v, p.d, q => !lacks(q, p.x)); return [u - v === p.d ? signed(p.d) : 'no ' + p.x]; })];
     for (let x = 0; x < 10; x++) if (x !== p.x) l.push(f('no' + x, 3, `never a ${x}`, v => !lacks(v, x))); for (let m = 3; m < 13; m++) l.push(f('table' + m, 4, `nothing from the ${m} times table`, v => v % m === 0)); return l;
   };
 
@@ -79,7 +79,7 @@
     const f = (id, w, say, dog, miss) => ({ id, w, need: 4, say, miss, next: (h, i, c) => { if (!i) return null; const x = dog(h[i - 1][1], D.v[0][c], h[i - 1][0]); return x === undefined ? null : [undefined, x]; } }), pull = q => (d, m) => m - d > q ? m - q : d - m > q ? m + q : d, was = (r, x) => `The dog was at ${r}, not at ${x}.`;
     const l = [f('leash', 3, 'only when the leash pulls', pull(p.q))]; l[0].tag = (h, i, c) => { const d = h[i - 1][1]; return [null, pull(p.q)(d, D.v[0][c]) === d ? 'zz' : 'pull']; };
     l.push(f('behind', 2, `always ${p.q} behind`, (d, m) => m - p.q, (r, x) => `“Always ${p.q} behind”? ` + was(r, x)), f('ahead', 2, `always ${p.q} ahead`, (d, m) => m + p.q, (r, x) => `“Always ${p.q} ahead”? ` + was(r, x)), f('along', 2, 'it takes every step along', (d, m, b) => d + m - b), f('stay', 1, 'it just stays there', d => d), f('heel', 3, 'it follows to where they were', (d, m, b) => b));
-    for (let q = 0; q < 8; q++) if (q !== p.q) l.push(f('leash' + q, 3, `a leash of ${q}`, pull(q))); return l;
+    for (let q = 0; q < 8; q++) if (q !== p.q) l.push(Object.assign(f('leash' + q, 3, `a leash of ${q}`, pull(q)), { shy: true })); return l;
   };
 
   /* ---------- every third number back to front ---------- */
@@ -92,17 +92,17 @@
 
   /* ---------- a heater: on until too warm, off until too cold ---------- */
   R.heater = p => {
-    const f = (H, L, own) => ({ id: own ? 'heater' : `heat${H}_${L}`, w: 5, need: 5, say: `up to over ${H}, down to under ${L}`, next: one((h, i) => { if (!i) return undefined; const v = h[i - 1], up = i > 1 ? h[i - 1] > h[i - 2] : p.up; return (up ? v <= H : v < L) ? v + p.a : v - p.b; }), tag: h => { const i = h.length, v = h[i - 1][0], up = i > 1 ? v > h[i - 2][0] : p.up; return [up && v > H ? '>' + H : !up && v < L ? '<' + L : (up ? '+' + p.a : '−' + p.b)]; } }), l = [f(p.H, p.L, true)];
+    const f = (H, L, own) => ({ id: own ? 'heater' : `heat${H}_${L}`, shy: true, w: 5, need: 5, say: `up to over ${H}, down to under ${L}`, next: one((h, i) => { if (!i) return undefined; const v = h[i - 1], up = i > 1 ? h[i - 1] > h[i - 2] : p.up; return (up ? v <= H : v < L) ? v + p.a : v - p.b; }), tag: h => { const i = h.length, v = h[i - 1][0], up = i > 1 ? v > h[i - 2][0] : p.up; return [up && v > H ? '>' + H : !up && v < L ? '<' + L : (up ? '+' + p.a : '−' + p.b)]; } }), l = [f(p.H, p.L, true)];
     for (let H = p.H - 6; H <= p.H + 6; H++) for (let L = p.L - 6; L <= p.L + 6; L++) if ((H !== p.H || L !== p.L) && H > L) l.push(f(H, L));
-    for (let m = p.L - 2; m <= p.H + 2; m++) l.push({ id: 'mid' + m, w: 3, need: 4, say: `over ${m} down, else up`, next: one((h, i) => i ? h[i - 1] > m ? h[i - 1] - p.b : h[i - 1] + p.a : undefined) }); return l;
+    for (let m = p.L - 2; m <= p.H + 2; m++) l.push({ id: 'mid' + m, shy: true, w: 3, need: 4, say: `over ${m} down, else up`, next: one((h, i) => i ? h[i - 1] > m ? h[i - 1] - p.b : h[i - 1] + p.a : undefined) }); return l;
   };
 
   /* ---------- all grow, the tallest is cut ---------- */
   const top = q => q.indexOf(Math.max(...q));
-  R.flowers = () => {
-    const f = (id, w, say, cut) => ({ id, w, need: 3, say, next: (h, i) => { if (!i) return null; const q = h[i - 1], k = cut(q, h, i); return k === undefined ? null : q.map((x, l) => (typeof k === 'number' ? l === k : k(x)) ? 1 : x + 1); } }), l = [f('flowers', 3, 'all grow, the tallest is cut', q => top(q)), f('grow', 1, 'all of them grow', () => -1)];
-    l[0].tag = h => { const q = h[h.length - 1], k = top(q); return q.map((_, l) => l === k ? 'cut' : '+1'); };
-    for (let X = 3; X < 14; X++) l.push(f('at' + X, 2, `whoever has reached ${X} is cut`, () => x => x >= X)); l.push(f('low', 3, 'the smallest is cut', q => q.indexOf(Math.min(...q))));
+  R.flowers = p => {
+    const f = (id, w, say, cut, shy) => ({ id, w, need: 3, shy, say, next: (h, i) => { if (!i) return null; const q = h[i - 1], k = cut(q, h, i); return k === undefined ? null : q.map((x, l) => (typeof k === 'number' ? l === k : k(x)) ? 1 : x + p.g[l]); } }), l = [f('flowers', 3, 'all grow, the tallest is cut', q => top(q)), f('grow', 1, 'all of them grow', () => -1)];
+    l[0].tag = h => { const q = h[h.length - 1], k = top(q); return q.map((_, l) => l === k ? 'cut' : '+' + p.g[l]); };
+    for (let X = 3; X < 16; X++) l.push(f('at' + X, 2, `whoever has reached ${X} is cut`, () => x => x >= X, true)); l.push(f('low', 3, 'the smallest is cut', q => q.indexOf(Math.min(...q))));
     l.push(f('next', 3, 'the next one is cut', (q, h, i) => { if (i < 2) return undefined; const was = h[i - 1].findIndex((x, l) => x <= h[i - 2][l]); return was < 0 ? undefined : (was + 1) % q.length; })); return l;
   };
 
@@ -110,11 +110,15 @@
   R.pots = p => [TWO('pots', 4, 'each gives what it has', (h, i) => { if (!i) return null; const [x, y, z] = h[i - 1], g = Math.min(p.q1, x), k = Math.min(p.q2, y); return [x - g, y + g - k, z + k]; }, { tag: h => { const [x, y] = h[h.length - 1], g = Math.min(p.q1, x), k = Math.min(p.q2, y); return [g ? '−' + g : null, (g ? '+' + g : '') + (k ? '−' + k : '') || null, k ? '+' + k : null]; } }),
     TWO('alone', 4, 'each pot goes on by itself', (h, i) => { if (i < 2) return null; const a = h[i - 1], b = h[i - 2]; return [Math.max(0, a[0] - p.q1), Math.max(0, 2 * a[1] - b[1]), a[2] + p.q2]; }, { sum: true, need: 9 }), TWO('through', 4, 'it runs through at once', (h, i) => { if (!i) return null; const [x, y, z] = h[i - 1], g = Math.min(p.q1, x), k = Math.min(p.q2, y + g); return [x - g, y + g - k, z + k]; }), TWO('turns', 4, 'first one pot, then the other', (h, i) => { if (!i) return null; const [x, y, z] = h[i - 1], g = Math.min(p.q1, x), k = g ? 0 : Math.min(p.q2, y); return [x - g, y + g - k, z + k]; })];
 
-  /* ---------- two beetles on a stick ---------- */
+  /* ---------- two or three beetles on a stick ---------- */
   R.beetles = p => {
-    const f = (id, w, say, meet) => ({ id, w, need: 5, say, next: (h, i) => { if (i < 2) return null; let [x, y] = h[i - 1], a = Math.sign(x - h[i - 2][0]), b = Math.sign(y - h[i - 2][1]); if (y - x === 1 && a > 0 && b < 0) { const m = meet(a, b, x, y); if (m.length > 2) return m.slice(0, 2); [a, b] = m; } const go = (v, d) => v + d < 1 || v + d > p.M ? v - d : v + d; return [go(x, a), go(y, b)]; } });
-    const l = [f('beetles', 4, 'they turn when they meet', (a, b) => [-a, -b]), f('through', 3, 'they walk through each other', (a, b) => [a, b]), f('wait', 4, 'they stand still when they meet', (a, b, x, y) => [x, y, 0]), f('left', 5, 'only the left one turns', (a, b) => [-a, b]), f('right', 5, 'only the right one turns', (a, b) => [a, -b])];
-    l[0].tag = (h, i) => { if (i < 2) return [null, null]; const [x, y] = h[i - 1], a = x - h[i - 2][0], b = y - h[i - 2][1], m = y - x === 1 && a > 0 && b < 0; return [m ? 'met' : x === 1 && a < 0 ? 'end' : null, m ? 'met' : y === p.M && b > 0 ? 'end' : null]; }; return l;
+    const f = (id, w, say, meet) => ({ id, w, need: 5, say, next: (h, i) => {
+      if (i < 2) return null; const x = h[i - 1], d = x.map((v, l) => Math.sign(v - h[i - 2][l])), e = d.slice(), stay = x.map(() => false);
+      for (let l = 0; l + 1 < x.length; l++) if (x[l + 1] - x[l] === 1 && d[l] > 0 && d[l + 1] < 0) { const m = meet(l); if (m === 'wait') stay[l] = stay[l + 1] = true; else { e[l] *= m[0]; e[l + 1] *= m[1]; } }
+      return x.map((v, l) => stay[l] ? v : v + e[l] < 1 || v + e[l] > p.M ? v - e[l] : v + e[l]);
+    } }), l = [f('beetles', 4, 'they turn when they meet', () => [-1, -1]), f('through', 3, 'they walk through each other', () => [1, 1]), f('wait', 4, 'they stand still when they meet', () => 'wait'), f('left', 5, 'only the left one turns', () => [-1, 1]), f('right', 5, 'only the right one turns', () => [1, -1])];
+    l.push({ id: 'same', w: 3, need: 5, say: 'each turns where it turned before', next: (h, i) => i < 2 ? null : h[i - 1].map((v, k) => { const d = Math.sign(v - h[i - 2][k]); let was = false; for (let j = 1; j < i - 1; j++) if (h[j][k] === v && Math.sign(v - h[j - 1][k]) === d && Math.sign(h[j + 1][k] - v) === -d) was = true; return was || v + d < 1 || v + d > p.M ? v - d : v + d; }) });
+    l[0].tag = (h, i) => { if (i < 2) return h[0].map(() => null); const x = h[i - 1], d = x.map((v, k) => v - h[i - 2][k]); return x.map((v, k) => x[k + 1] - v === 1 && d[k] > 0 && d[k + 1] < 0 || v - x[k - 1] === 1 && d[k] < 0 && d[k - 1] > 0 ? 'met' : v === 1 && d[k] < 0 || v === p.M && d[k] > 0 ? 'end' : null); }; return l;
   };
 
   /* ---------- shy guests ---------- */
@@ -129,14 +133,14 @@
   P.ideas.push(...[
     { id: 'snail', lv: [1, 2], say: 'Up by day, down by night: two steps take turns.',
       draw(r, level) {
-        const a = r.range(2, 6), b = r.range(1, a - 1), day = r.chance(0.6), s = day ? [a, -b] : [-b, a], n = day ? 7 : 8, v = play(R.steps({ s })[0], [r.range(day ? 0 : b, 8)], n + level, 0); if (!inside(v)) return null; const x = v[0][n - 1], d = x - v[0][n - 2];
+        const a = r.range(2, 6), b = r.range(1, a - 1), day = r.chance(0.6), s = day ? [a, -b] : [-b, a], n = day ? 7 : 8, v = play(R.steps({ s })[0], [r.range(day ? 0 : b, 14)], n + level, 0); if (!inside(v)) return null; const x = v[0][n - 1], d = x - v[0][n - 2];
         return P.build({ th: 'snail', v, n, rule: ['steps', { s }], say: level === 1 ? 'A snail climbs a wall. How high is it next?' : 'A snail climbs a wall. How high is it the next two times?', trap: level === 1 ? [x + d] : [x + d, x + 2 * d], why: `By day it climbs ${a}, by night it slips back ${b}.`, win: `Up ${a} by day, down ${b} by night.` });
       } },
-    { id: 'sheep', lv: [1, 3], say: 'It counts on evenly, but every third one is counted twice, or not at all.',
+    { id: 'sheep', lv: [1, 3], say: 'It counts on evenly, but every third number comes twice, or not at all.',
       draw(r, level) {
-        const twice = level === 1 || r.chance(0.5), e = level === 1 ? r.pick([2, 3]) : level === 2 ? 3 : r.pick([3, 4]), d = level === 1 ? 1 : level === 2 ? r.range(1, 3) : r.pick([2, 3, 4, 5, -1, -2, -3, -4]), lap = twice ? Array(e).fill(d).concat(0) : Array(e - 2).fill(d).concat(2 * d), L = lap.length, ph = level === 1 ? 1 : r.int(L), s = lap.map((_, i) => lap[(i + ph) % L]), q = level === 1 ? 1 : level === 2 ? 2 : r.pick([2, 3]), n = 2 * L + 1 + r.int(L), first = d > 0 ? r.range(1, 12) : r.range(40, 70);
-        const v = play(R.steps({ s })[0], [first], n + q); if (!inside(v, 90) || n > 12) return null; const st = stepsOf(v[0]).slice(n - 1), x = v[0][n - 1]; if (st.every(y => y === d) || st[0] === d && q > 1 && r.chance(0.5)) return null;
-        return P.build({ th: 'sheep', v, n, rule: ['steps', { s, zz: twice ? 0 : 2 * d }], say: 'Somebody counts sheep, half asleep. What comes next?', trap: Array.from({ length: q }, (_, i) => x + d * (i + 1)), why: twice ? `Every ${nth(e)} sheep is counted twice.` : `Every ${nth(e)} sheep slips by and is not counted.`, win: twice ? `Every ${nth(e)} sheep twice. Good night.` : `Every ${nth(e)} sheep slips by. Good night.` });
+        const twice = level === 1 || r.chance(0.5), e = level === 1 ? r.pick([2, 3]) : level === 2 ? 3 : r.pick([3, 4]), d = r.range(level === 3 ? 2 : 1, level === 3 ? 5 : 3), lap = twice ? Array(e).fill(d).concat(0) : Array(e - 2).fill(d).concat(2 * d), L = lap.length, ph = level === 1 ? 1 : r.int(L), s = lap.map((_, i) => lap[(i + ph) % L]), q = level === 1 ? 1 : level === 2 ? 2 : r.pick([2, 3]), n = 2 * L + 1 + r.int(L);
+        const v = play(R.steps({ s })[0], [r.range(1, 40)], n + q); if (!inside(v, 90) || n > 12) return null; const st = stepsOf(v[0]).slice(n - 1), x = v[0][n - 1]; if (level > 1 ? st.every(y => y === d) || (st[0] === d && r.chance(0.5)) : st[0] === d && (v[0][n - 1] !== v[0][n - 2] || r.chance(0.4))) return null;
+        return P.build({ th: 'sheep', v, n, rule: ['steps', { s, zz: twice ? 0 : 2 * d }], say: 'Somebody counts sheep, half asleep. What comes next?', trap: st.every(y => y === d) ? [x] : Array.from({ length: q }, (_, i) => x + d * (i + 1)), needs: true, why: twice ? `It counts up by ${d}, but every ${nth(e)} number comes twice.` : `It counts up by ${d}, but every ${nth(e)} number is slept through.`, win: twice ? `Every ${nth(e)} number twice. Good night.` : `Every ${nth(e)} number slept through. Good night.` });
       } },
     { id: 'parrot', lv: [2, 4], say: 'Nobody can know what the person says next. But every answer of the parrot is made from what it has just heard.',
       draw(r, level) {
@@ -147,13 +151,13 @@
       } },
     { id: 'mouse', lv: [3, 4], say: 'Each step is shorter than the last, until the mouse is wound up again.',
       draw(r, level) {
-        const [n0, c] = r.pick(level === 3 ? [[3, 1], [3, 1], [3, 2]] : [[4, 1], [3, 2], [3, 3]]), m = (n0 - 1) * c + r.range(1, 3), s = Array.from({ length: n0 }, (_, k) => m - c * k), n = 2 * n0 + r.pick([1, n0]), dir = r.chance(0.75) ? 1 : -1, sd = s.map(x => x * dir), v = play(R.steps({ s: sd })[0], [dir > 0 ? r.range(0, 6) : r.range(50, 75)], n + 2); if (!inside(v, 90)) return null;
+        const [n0, c] = r.pick(level === 3 ? [[3, 1], [3, 1], [3, 2]] : [[4, 1], [3, 2], [3, 3]]), m = (n0 - 1) * c + r.range(1, 3), s = Array.from({ length: n0 }, (_, k) => m - c * k), n = 2 * n0 + r.pick([1, n0]), dir = r.chance(0.75) ? 1 : -1, sd = s.map(x => x * dir), v = play(R.steps({ s: sd })[0], [dir > 0 ? r.range(0, 40) : r.range(45, 90)], n + 2); if (!inside(v, 90)) return null;
         const x = v[0][n - 1], d = x - v[0][n - 2]; if (abs(d) !== s[n0 - 1]) return null; const f = abs(d) - c, f2 = Math.max(0, f - c); if (f < 0) return null;
         return P.build({ th: 'mouse', v, n, rule: ['steps', { s: sd }], say: 'A wind-up mouse runs along a line. Where does it stop next?', trap: f > 0 && f2 === f - c ? [x + dir * f, x + dir * (f + f2)] : 'auto', why: `Its steps are ${names(s)} long. Then somebody winds it up again.`, win: 'Wound up again, and off it goes.' });
       } },
     { id: 'jar', lv: [3, 5], say: 'Some come in by day; by night half of all go, not always the same number.',
       draw(r, level) {
-        const k = r.range(4, 14), odd = level === 5, ph = r.int(2), n = ph ? 7 : 8, first = r.range(6, 64), p = { k, ph }, v = play(R.jar(p)[0], [first], n + 2); if (!v || !inside(v, 70)) return null;
+        const k = r.range(3, 30), odd = level === 5, ph = r.int(2), n = ph ? 7 : 8, first = r.range(4, 90), p = { k, ph }, v = play(R.jar(p)[0], [first], n + 2); if (!v || !inside(v, 99)) return null;
         const a = v[0], nights = a.map((x, i) => i).filter(i => i && (i + ph) % 2 === 0), drops = nights.map(i => a[i - 1] - a[i]), was = nights.filter(i => i < n).length, asked = nights.filter(i => i >= n), odds = nights.map(i => a[i - 1] % 2);
         if (was < 3 || !asked.length || new Set(drops.slice(0, was + 1)).size < was + 1 || a.slice(1).some((x, i) => x === a[i])) return null; if (!odd && odds.some(Boolean)) return null; if (odd && (!odds[was] || !odds.slice(0, was).some(Boolean) || odds.slice(0, was).every(Boolean))) return null;
         return P.build({ th: 'jar', v, n, rule: ['jar', p], say: 'Cookies in a jar, by day and by night. How many are there next?', trap: 'drop', needs: true, why: `By day ${k} are baked. By night half of all are eaten${odd ? ', and the dog gets the odd one' : ''}.`, win: odd ? 'Half of them, and the odd one for the dog.' : 'Half of them, every night. Who was it?' });
@@ -162,6 +166,7 @@
       draw(r, level) {
         const a = r.range(2, 5), b = level === 4 ? a : r.range(1, 5), up = r.chance(0.6), n = level === 4 ? 9 : 10, q = level === 6 ? 3 : 2, K = n + q, lamp = Array(K).fill(0); let c = r.range(1, 3); while (c < K) { lamp[c] = 1; c += r.pick(level === 6 ? [1, 2, 3, 4] : [2, 3, 4]); } const shown = lamp.slice(0, n - 1).reduce((x, y) => x + y, 0); if (shown < 3 || (level === 6 && !lamp.slice(n - 1, K - 1).includes(1))) return null; if (level > 4 && a === b) return null;
         const p = { a, b, up }, v = play(R.flash(p, { lamp })[0], [r.range(4, 24)], K); if (!inside(v, 50)) return null;
+        const w = v[0].slice(0, n), s = stepsOf(w), at = (x, y) => w.filter((_, i) => i && i < n - 1 && Math.sign(s[i - 1]) === x && Math.sign(s[i]) === y), clash = (turned, passed, d) => turned.length && passed.length && turned.some(t => passed.some(q => d * q >= d * t)); if (!clash(at(1, -1), at(1, 1), 1) && !clash(at(-1, 1), at(-1, -1), -1)) return null;      // it once flew on where it turned another time
         return P.build({ th: 'moth', v, n, lamp, rule: ['flash', p], say: 'A moth and a flashing light. Where does the moth fly next?', trap: 'once', needs: true, why: 'Every flash turns it round: up becomes down, and down becomes up.', win: 'It turned round at every flash.' });
       } },
     { id: 'moon', lv: [4, 6], say: 'What is heard has nothing to do with the number above it: it was said some steps earlier.',
@@ -172,14 +177,14 @@
       } },
     { id: 'waiting', lv: [5, 7], say: 'The row of steps never repeats evenly: how many are there now decides whether some leave.',
       draw(r, level) {
-        const a = level === 5 ? r.range(2, 4) : r.range(3, 8), b = r.range(3, level === 5 ? 6 : 11), T = level === 5 ? r.range(8, 15) : r.range(12, 30), n = level === 5 ? 10 : 11, q = level === 7 ? 3 : 2, p = { a, b, T }; if (a === b) return null; const v = play(R.waiting(p)[0], [r.range(1, 14)], n + q); if (!inside(v, 60)) return null;
+        const a = level === 5 ? r.range(2, 6) : r.range(3, 8), b = r.range(3, level === 5 ? 9 : 11), T = level === 5 ? r.range(8, 20) : r.range(12, 30), n = level === 5 ? 10 : 11, q = level === 7 ? 3 : 2, p = { a, b, T }; if (a === b) return null; const v = play(R.waiting(p)[0], [r.range(1, 14)], n + q); if (!inside(v, 60)) return null;
         const x = v[0], st = stepsOf(x), down = st.map((d, i) => d < 0 ? i : -1).filter(i => i >= 0), was = down.filter(i => i < n - 1), gaps = was.slice(1).map((d, i) => d - was[i]); if (was.length < 3 || new Set(gaps).size < 2) return null;
-        const U = Math.max(...x.slice(0, n - 1).filter((_, i) => st[i] > 0)), O = Math.min(...x.slice(0, n - 1).filter((_, i) => st[i] < 0)); if (x.slice(n - 1, n + q - 1).some(y => y > U && y < O)) return null;
+        const U = Math.max(...x.slice(0, n - 1).filter((_, i) => st[i] > 0)), O = Math.min(...x.slice(0, n - 1).filter((_, i) => st[i] < 0)); if (x.slice(n - 1, n + q - 1).some(y => y > U && y < O)) return null; if (x.slice(0, n - 1).includes(x[n - 1]) && r.chance(0.8)) return null; const low = Math.max(...x.slice(1, n - 1).filter((_, i) => st[i] < 0 && st[i + 1] > 0)); if (x.slice(n - 1, n + q - 1).some((y, i) => st[n - 2 + i] < 0 && y <= U && y > low)) return null;
         return P.build({ th: 'bench', v, n, rule: ['waiting', p], say: 'A waiting room, every ten minutes. How many people are there next?', trap: 'turns', needs: true, why: `When more than ${T} are waiting, ${b} leave. Otherwise ${a} more come in.`, win: `More than ${T} is too many.` });
       } },
     { id: 'swing', lv: [5, 6], say: 'Two things at once: to and fro, and each swing shorter until the next push.',
       draw(r, level) {
-        const n0 = level === 5 ? 3 : 4, c = r.pick([1, 2]), m = (n0 - 1) * c + r.range(2, 5), up = r.chance(0.6), n = 2 * n0 + r.pick([1, 2]), p = { m, c, r: n0, up }, v = play(R.swing(p)[0], [up ? r.range(0, 9) : r.range(9, 24)], n + 2); if (!inside(v, 45)) return null; const at = i => (i - 1) % n0; if (at(n) && at(n + 1)) return null;
+        const n0 = level === 5 ? 4 : r.pick([4, 5]), c = r.pick([1, 2]), m = (n0 - 1) * c + r.range(2, 5), up = r.chance(0.6), n = 2 * n0 + r.pick([1, 2]), p = { m, c, r: n0, up }, v = play(R.swing(p)[0], [up ? r.range(0, 30) : r.range(9, 45)], n + 2); if (!inside(v, 60)) return null; const at = i => (i - 1) % n0; if (at(n) && at(n + 1)) return null;
         return P.build({ th: 'swing', v, n, rule: ['swing', p], say: 'A child on a swing. Where does it turn next?', trap: 'fade', needs: true, why: `It swings ${names(Array.from({ length: n0 }, (_, k) => m - k * c))} wide, to and fro. Then it gets a push and starts at ${m} again.`, win: 'Another push, and up it goes.' });
       } },
     { id: 'purses', lv: [5, 6], say: 'The richer one gives, so it never comes to rest.', draw: (r, level) => pair(r, level, 'purses', { k: level === 5 ? r.range(2, 4) : r.range(3, 7) }) },
@@ -192,7 +197,7 @@
       } },
     { id: 'climb', lv: [9, 11], say: 'It looks like the same round again and again, but every round is a little higher, so here the rounds do count.', law: { id: 'round', turned: true },
       draw(r, level) {
-        const p = level === 9 ? 3 : 4, g = level === 9 ? 1 : r.range(1, 3), tones = r.sample([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], p), n = 2 * p + r.range(1, p - 1), most = Math.floor((98 - Math.max(...tones)) / g) * p, N = r.range(18, Math.min(60, most)), k = Math.floor((N - 1) / p), base = tones[(N - 1) % p], v = [Array.from({ length: n }, (_, i) => tones[i % p] + g * Math.floor(i / p)).concat([base + g * k])]; if (new Set(tones.map((x, i) => x - tones[(i + 1) % p])).size < 2) return null;
+        const p = level === 9 ? 3 : 4, g = level === 9 ? 1 : r.range(1, 3), tones = r.sample([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], p), n = 2 * p + r.range(1, p - 1), most = Math.floor((98 - Math.max(...tones)) / g) * p, N = r.range(18, Math.min(60, most)), k = Math.floor((N - 1) / p), base = tones[(N - 1) % p], v = [Array.from({ length: n }, (_, i) => tones[i % p] + g * Math.floor(i / p)).concat([base + g * k])]; if (new Set(tones.map((x, i) => tones[(i + 1) % p] + (i === p - 1 ? g : 0) - x)).size < p) return null;
         return P.build({ th: 'bird', v, n, far: N, rule: ['climb', { p, g }], say: `A bird sings on and on. What is its ${P.ord(N)} tone?`, trap: [base], needs: true, law: {}, why: `Every round of ${word(p)} is ${g} higher. ${N} is in round ${k + 1}, so it is ${base} and ${k === 1 ? '' : k + ' times '}${g} more.`, win: 'Every round is a little higher.' });
       } },
     { id: 'leash', lv: [7, 9], say: 'The dog doesn’t follow: it lies still until the leash pulls, from whichever side.',
@@ -204,38 +209,41 @@
       } },
     { id: 'acrobat', lv: [7, 9], say: 'It counts on evenly, but every third number is said back to front.',
       draw(r, level) {
-        const e = level === 7 ? r.pick([2, 3]) : level === 8 ? 3 : r.pick([3, 4]), o = r.int(e), d = r.pick([2, 3, 4, 5, 6, 7, -3, -4, -5]), s = d > 0 ? r.range(11, 40) : r.range(60, 96), n = e === 4 ? 10 : e === 3 ? r.pick([8, 9]) : 7, all = Array.from({ length: n + 2 }, (_, i) => s + d * i); if (all.some(x => x < 11 || x > 98)) return null;
+        const e = level === 7 ? r.pick([2, 3]) : level === 8 ? 3 : r.pick([3, 4]), o = r.int(e), d = r.pick([2, 3, 4, 5, 6, 7, -3, -4, -5]), s = d > 0 ? r.range(11, 70) : r.range(40, 97), n = e === 4 ? 10 : e === 3 ? r.pick([8, 9]) : 7, all = Array.from({ length: n + 2 }, (_, i) => s + d * i); if (all.some(x => x < 11 || x > 98)) return null;
         const flip = all.map((_, i) => i % e === o); if (o === 0 || all.some((x, i) => flip[i] && (x % 10 === 0 || x % 11 === 0 || turn(x) === x)) || !flip.slice(n).includes(true) || flip.slice(0, n).filter(Boolean).length < 2) return null; if (all.filter((x, i) => flip[i] && abs(turn(x) - x) < 12).length > 1) return null;
         const p = { s, d, e, o }; return P.build({ th: 'acrobat', v: [all.map((x, i) => flip[i] ? turn(x) : x)], n, rule: ['acrobat', p], say: 'An acrobat counts aloud. What comes next?', trap: 'plain', needs: true, why: `It goes ${d > 0 ? 'up' : 'down'} by ${abs(d)}, but every ${nth(e)} number is said back to front.`, win: 'One of them was said back to front.' });
       } },
     { id: 'wound', lv: [8, 9], say: 'It looks as if the last run comes again, but each time it is wound up one turn more.',
       draw(r, level) {
-        const j = level === 8 ? 2 : r.pick([1, 1, 3]), u = r.pick(j === 3 ? [1, 1, -1] : [1, 1, 2, -1, -2]), full = level === 8 ? 9 : j === 1 ? 10 : 12, n = full + 1, v = play(R.wound({ j, u })[0], [u > 0 ? r.range(0, 9) : r.range(50, 80)], n + 2); if (!inside(v, 99)) return null; const J = level === 8 ? 4 : j === 1 ? 4 : 5;
+        const j = level === 8 ? 2 : r.pick([1, 1, 3]), u = r.pick(j === 3 ? [1, 1, -1] : [1, 1, 2, -1, -2]), full = level === 8 ? 9 : j === 1 ? 10 : 12, n = full + 1, v = play(R.wound({ j, u })[0], [u > 0 ? r.range(0, 70) : r.range(30, 99)], n + 2); if (!inside(v, 99)) return null; const J = level === 8 ? 4 : j === 1 ? 4 : 5;
         return P.build({ th: 'mouse', v, n, rule: ['wound', { j, u }], say: 'A wind-up mouse, wound up again and again. Where does it stop next?', trap: 'last', needs: true, why: `It is wound up one turn more each time: first ${word(j)} ${j > 1 ? 'steps' : 'step'}, now ${word(J + 1)}, the longest first.`, win: 'One turn more, and off it goes.' });
       } },
     { id: 'heater', lv: [8, 10], say: 'The same number once goes up and once goes down: it matters where it comes from.',
       draw(r, level) {
         const a = r.range(2, 6), b = r.range(2, 6), L = r.range(12, 18), H = L + r.range(4, 9), up = r.chance(0.6), n = level === 8 ? 12 : 13, q = level === 10 ? 3 : 2, p = { a, b, H, L, up }; if (a === b) return null; const v = play(R.heater(p)[0], [up ? r.range(L - 3, L + 2) : r.range(H - 2, H + 3)], n + q); if (!inside(v, 50)) return null;
-        const x = v[0], st = stepsOf(x).map(Math.sign), turns = st.map((d, i) => i && d !== st[i - 1] ? i : 0).filter(Boolean), was = turns.filter(i => i < n - 1), lens = was.slice(1).map((t, i) => t - was[i]); if (was.length < 3 || new Set(lens).size < 2 || !turns.some(i => i >= n - 1)) return null; if (new Set(was.map(i => x[i])).size < 3) return null;
+        const x = v[0], st = stepsOf(x).map(Math.sign), turns = st.map((d, i) => i && d !== st[i - 1] ? i : 0).filter(Boolean), was = turns.filter(i => i < n - 1), lens = was.slice(1).map((t, i) => t - was[i]); if (was.length < 3 || new Set(lens).size < 2 || !turns.some(i => i >= n - 1)) return null; if (new Set(was.map(i => x[i])).size < 3) return null; if (x.some((y, i) => i && i < n - 1 && y === x[n - 1] && st[i - 1] === st[n - 2]) && r.chance(0.8)) return null;
         return P.build({ th: 'heater', v, n, rule: ['heater', p], say: 'A room with a heater. How warm is it next?', trap: 'auto', needs: true, why: `It heats by ${a} until it is over ${H}, then cools by ${b} until it is under ${L}.`, win: `Over ${H} it goes off, under ${L} it goes on.` });
       } },
     { id: 'flowers', lv: [9, 11], say: 'Each day another one is cut: always the tallest, however tall it is.',
       draw(r, level) {
-        const N = level === 9 ? 3 : 4, n = level === 11 ? 6 : 5, first = r.sample([1, 2, 3, 4, 5, 6, 7, 8, 9], N), v = play(R.flowers()[0], first, n + 1); if (!v) return null; const col = c => v.map(l => l[c]), ties = c => col(c).filter(x => x === Math.max(...col(c))).length > 1; for (let c = 0; c < n; c++) if (ties(c)) return null;
-        const cuts = Array.from({ length: n - 1 }, (_, c) => Math.max(...col(c))); if (new Set(cuts).size < 2) return null; const k = top(col(n - 1)), ask = N === 3 ? [0, 1, 2] : [k, ...r.sample([0, 1, 2, 3].filter(l => l !== k), 2)].sort(), th = ['flower3', 'flower1', 'flower2', 'flower4'].slice(0, N);
-        return P.build({ th, v, n, ask: ask.map(l => [l, n]), rows: ['blue flower', 'orange flower', 'purple flower', 'yellow flower'].slice(0, N), rule: ['flowers', {}], say: `${cap(word(N))} flowers, measured every day. How tall are they next?`, trap: 'auto', needs: true, why: 'All of them grow by one every day, and the tallest one is cut down to one.', win: 'The tallest is cut, every day.' });
+        const N = level === 10 ? 3 : 4, n = level === 9 ? r.pick([5, 6]) : r.pick([6, 7]), g = Array.from({ length: N }, () => level === 9 ? 1 : r.range(1, 3)); if (level > 9 && new Set(g).size < 2) return null; const first = r.sample([1, 2, 3, 4, 5, 6, 7, 8, 9], N), v = play(R.flowers({ g })[0], first, n + 1); if (!v) return null; const col = c => v.map(l => l[c]), high = c => Math.max(...col(c)); for (let c = 0; c < n; c++) if (col(c).filter(x => x === high(c)).length > 1) return null;
+        const k = top(col(n - 1)), was = Array.from({ length: n - 1 }, (_, c) => c).filter(c => top(col(c)) === k); if (new Set(Array.from({ length: n - 1 }, (_, c) => high(c))).size < 2 || !was.length || was.every(c => high(c) === high(n - 1))) return null;      // the one that is cut now was cut before, at another height
+        const ask = N === 3 ? [0, 1, 2] : [k, ...r.sample([0, 1, 2, 3].filter(l => l !== k), 2)].sort(), th = ['flower3', 'flower1', 'flower2', 'flower4'].slice(0, N);
+        return P.build({ th, v, n, ask: ask.map(l => [l, n]), rows: ['blue flower', 'orange flower', 'purple flower', 'yellow flower'].slice(0, N), rule: ['flowers', { g }], say: `${cap(word(N))} flowers, measured every day. How tall are they next?`, trap: 'auto', needs: true, why: level === 9 ? 'All of them grow by one every day, and the tallest one is cut down to one.' : 'Each grows at its own pace, and every day the tallest one is cut down to one.', win: 'The tallest is cut, every day.' });
       } },
     { id: 'pots', lv: [10, 12], say: 'Nothing gets lost: what one pot gives, the next one gets, and no pot gives more than it has.',
       draw(r, level) {
-        const q1 = r.range(3, 6), q2 = r.range(2, q1 + 1), A = r.range(10, level === 10 ? 18 : 28), p = { q1, q2 }; if (q1 === q2) return null; const n = r.range(4, level === 10 ? 5 : 7), v = play(R.pots(p)[0], [A, 0, 0], n + 1); if (!v) return null; const y = v[1], dry = c => v[0][c] < q1 || v[1][c] < q2; if (!dry(n - 1) || v[0][n - 1] + v[1][n - 1] < 2 || y[n - 1] === y[n]) return null; if (v[0].slice(0, n).filter(x => x > 0).length < 3) return null;
+        const q1 = r.range(3, 7), q2 = r.range(2, q1 + 1), A = r.range(10, level === 10 ? 24 : 38), p = { q1, q2 }; if (q1 === q2) return null; const n = r.range(4, level === 10 ? 5 : 7), v = play(R.pots(p)[0], [A, 0, 0], n + 1); if (!v) return null; const y = v[1], dry = c => v[0][c] < q1 || v[1][c] < q2; if (!dry(n - 1) || v[0][n - 1] + v[1][n - 1] < 2 || y[n - 1] === y[n]) return null; if (v[0].slice(0, n).filter(x => x > 0).length < 3) return null;
         return P.build({ th: ['pot1', 'pot2', 'pot3'], v, n, ask: [[0, n], [1, n], [2, n]], rows: ['first pot', 'second pot', 'third pot'], rule: ['pots', p], say: 'Three pots. Water runs from one to the next. How much is in them next?', trap: 'alone', needs: true, why: `Each step ${q1} run from the first pot to the second and ${q2} to the third, or what is left.`, win: 'Not a drop was lost.' });
       } },
-    { id: 'beetles', lv: [11, 12], say: 'Each of them turns the other round, so neither can be understood alone.',
+    { id: 'beetles', lv: [11, 12], say: 'Each of them turns the other round, so none of them can be understood alone.',
       draw(r, level) {
-        const M = r.range(7, level === 11 ? 9 : 12), x = r.range(1, M - 3), y = r.range(x + 1, M), a = r.pick([1, -1]), b = r.pick([1, -1]); if ((y - x) % 2 === 0) return null; const rule = R.beetles({ M })[0], go = (v, d) => v + d < 1 || v + d > M ? v - d : v + d; if (y - x === 1 && a > 0 && b < 0) return null;
-        const n = r.range(9, 10), h = [[x, y], [go(x, a), go(y, b)]]; while (h.length < 40) h.push(rule.next(h, h.length)); const met = i => h[i][1] - h[i][0] === 1 && h[i][0] > h[i - 1][0] && h[i][1] < h[i - 1][1]; let s = -1; for (let i = 0; i + n < 40; i++) if (met(i + n - 1) && Array.from({ length: n - 2 }, (_, k) => i + k + 1).some(met)) { s = i; break; } if (s < 0) return null;
-        const cut = h.slice(s, s + n + 1), v = [0, 1].map(l => cut.map(q => q[l])); const meets = []; for (let i = 1; i < n; i++) if (cut[i][1] - cut[i][0] === 1 && cut[i][0] > cut[i - 1][0]) meets.push(cut[i][0]); if (new Set(meets).size < 2 && level === 12) return null;
-        return P.build({ th: ['beetle2', 'beetle1'], face: true, v, n, ask: [[0, n], [1, n]], rows: ['blue beetle', 'orange beetle'], rule: ['beetles', { M }], say: `Two beetles walk on a stick with ${M} places. Where are they next?`, trap: 'through', needs: true, why: 'They walk one place a step. They turn round at the ends of the stick, and when they meet.', win: 'They met and turned round.' });
+        const N = level === 11 && r.chance(0.6) ? 2 : 3, M = N === 2 ? r.range(6, 11) : level === 11 ? r.range(7, 9) : r.range(8, 13), rule = R.beetles({ M })[0], n = N === 2 ? r.range(Math.max(8, M), 12) : r.range(7, 9), x = r.sample(Array.from({ length: M }, (_, i) => i + 1), N).sort((a, b) => a - b); if (x.some((v, i) => i && (v - x[i - 1]) % 2 === 0)) return null;
+        const d = x.map((v, i) => { const y = r.pick([1, -1]); return v + y < 1 || v + y > M ? -y : y; }), h = [x, x.map((v, i) => v + d[i])]; if (h[1].some((v, i) => i && v <= h[1][i - 1])) return null; while (h.length < 60) h.push(rule.next(h, h.length));
+        const pairs = i => { const l = []; for (let k = 0; k + 1 < N; k++) if (h[i][k + 1] - h[i][k] === 1 && h[i][k] > h[i - 1][k] && h[i][k + 1] < h[i - 1][k + 1]) l.push(k); return l; }, starts = [], free = N === 2 && r.chance(0.5), came = (j, k) => h[j][k] - h[j - 1][k];
+        for (let i = 1; i + n < 60; i++) { let was = 0; const e = i + n - 1; for (let k = i + 1; k < e; k++) was += pairs(k).length; if (was < N - 1) continue; if (!free ? pairs(e).length : !pairs(e).length && [0, 1].some(k => h[e][k] !== 1 && h[e][k] !== M && Array.from({ length: n - 2 }, (_, j) => i + 1 + j).some(j => h[j][k] === h[e][k] && came(j, k) === came(e, k) && pairs(j).length))) starts.push(i); } if (!starts.length) return null;
+        const s = r.pick(starts), cut = h.slice(s, s + n + 1), v = x.map((_, l) => cut.map(q => q[l])), one = N === 2 ? 'Two beetles walk' : 'Three beetles walk';
+        return P.build({ th: ['beetle2', 'beetle1', 'beetle3'].slice(0, N), face: true, v, n, ask: x.map((_, l) => [l, n]), rows: ['blue beetle', 'orange beetle', 'purple beetle'].slice(0, N), rule: ['beetles', { M }], say: `${one} on a stick with ${M} places. Where are they next?`, trap: free ? 'same' : 'through', needs: true, why: 'They walk one place a step. They turn round at the ends of the stick, and when two of them meet.', win: free ? 'Nobody was there to turn it round.' : 'Two of them met and turned round.' });
       } },
     { id: 'guests', lv: [11, 12], say: 'The next seat depends on everybody who sits there already, not on the last one.',
       draw(r, level) {
@@ -244,19 +252,19 @@
       } }
   ]);
 
-  /** Two purses on two days. The first day shows how it ends, the second one is asked for. */
+  /** Two purses on two days. The first day shows how it ends; on the second one the first turn is asked for, or what comes after it. */
   function pair(r, level, id, p) {
-    const rule = R[id](p)[0], run = (n) => { const T = id === 'purses' ? r.range(9, 24) : r.range(9, 40), x = r.range(1, T - 1); return play(rule, [x, T - x], n); }, tie = v => v[0].some((x, c) => x === v[1][c] || x === 0 || v[1][c] === 0), rich = v => v[0].map((x, c) => x > v[1][c]);
-    const m = r.range(4, 5), a = run(id === 'purses' ? r.range(5, 6) : 6), b = run(m + 1); if (!inside(a, 60) || !inside(b, 60) || tie(a) || tie(b)) return null; const A = rich(a), B = rich(b), flips = l => l.slice(1).filter((x, i) => x !== l[i]).length; if (TR.sum(a.map(l => l[0])) === TR.sum(b.map(l => l[0])) || flips(A) < 2 || !flips(B)) return null; if (id === 'purses' && (A[0] !== A[1] || B[0] !== B[1])) return null;
-    const cut = a[0].length, v = [0, 1].map(l => a[l].concat(b[l])), n = cut + m; if (id === 'doubled' && B[m - 1] === B[m - 2] && r.chance(0.7)) return null;
-    return P.build({ th: ['purse', 'bag'], v, n, cut, names: ['Monday', 'Tuesday'], ask: [[0, n], [1, n]], rows: ['blue purse', 'orange purse'], rule: [id, p], say: 'Two friends and their purses. How much has each of them next?', trap: id === 'purses' ? (B[m - 1] === B[m - 2] ? 'on' : 'back') : 'auto', needs: true,
+    const rule = R[id](p)[0], run = n => { const T = id === 'purses' ? r.range(9, 26) : r.range(9, 40), x = r.range(1, T - 1); return play(rule, [x, T - x], n); }, tie = v => v[0].some((x, c) => x === v[1][c] || x === 0 || v[1][c] === 0), rich = v => v[0].map((x, c) => x > v[1][c]), flips = l => l.slice(1).filter((x, i) => x !== l[i]).length;
+    const m = r.range(3, 4), a = run(id === 'purses' ? r.range(5, 6) : 6), b = run(m + 2); if (!inside(a, 60) || !inside(b, 60) || tie(a) || tie(b) || a[0][0] + a[1][0] === b[0][0] + b[1][0]) return null; const A = rich(a), B = rich(b), turn = B[m - 1] !== B[m - 2], late = flips(B.slice(0, m - 1)) > 0; if (flips(A) < 2 || !turn || (id === 'purses' ? A[0] !== A[1] || B[0] !== B[1] : new Set(a[0]).size < 4) || late !== r.chance(0.3)) return null;
+    const cut = a[0].length, v = [0, 1].map(l => a[l].concat(b[l])), n = cut + m;
+    return P.build({ th: ['purse', 'bag'], v, n, cut, names: ['Monday', 'Tuesday'], ask: [[0, n], [1, n], [0, n + 1]], veil: [[1, n + 1]], rows: ['blue purse', 'orange purse'], rule: [id, p], say: 'Two friends and their purses. How much is in them next?', trap: id === 'purses' ? r.pick(['back', 'on']) : 'auto', needs: true,
       why: id === 'purses' ? `The richer one always gives ${p.k} to the poorer one.` : 'The richer one always doubles what the poorer one has.', win: id === 'purses' ? 'Kind, but it never comes to rest.' : 'And soon the other one is rich.' });
   }
 
   /** Every stretch of numbers without a certain digit in which the gap shows twice before it is asked for. */
   let windows = null;
   function scared(r, level) {
-    if (!windows) { windows = { 6: [], 7: [], 8: [] }; for (let x = 1; x < 10; x++) for (let s = 1; s < 7; s++) for (const dir of [1, -1]) for (let o = 0; o < s; o++) { const base = []; for (let v = o; v < 100; v += s) if (lacks(v, x)) base.push(v); if (dir < 0) base.reverse(); for (const n of [8, 9, 10]) for (let i = 0; i + n + 2 <= base.length; i++) { const w = base.slice(i, i + n + 2), st = stepsOf(w).map(abs), odd = st.map(d => d !== s), was = st.slice(0, n - 1).filter((d, k) => odd[k]), asked = odd.slice(n - 1); if (was.length < 2 || new Set(was).size < 2 || !asked.includes(true) || Math.max(...w) < 20) continue; windows[s === 1 ? 6 : n === 10 || dir < 0 ? 8 : 7].push({ x, d: s * dir, w, n }); } } }
+    if (!windows) { windows = { 6: [], 7: [], 8: [] }; for (let x = 1; x < 10; x++) for (let s = 1; s < 10; s++) for (const dir of [1, -1]) for (let o = 0; o < s; o++) { const base = []; for (let v = o; v < 100; v += s) if (lacks(v, x)) base.push(v); if (dir < 0) base.reverse(); for (const n of [7, 8, 9, 10]) for (let i = 0; i + n + 2 <= base.length; i++) { const w = base.slice(i, i + n + 2), st = stepsOf(w).map(abs), odd = st.map(d => d !== s), was = st.slice(0, n - 1).filter((d, k) => odd[k]), asked = odd.slice(n - 1); if (was.length < 2 || new Set(was).size < 2 || !st.includes(s) || !asked.includes(true) || Math.max(...w) < 20 || !odd.slice(n - 6, n - 1).includes(true)) continue; windows[s < 4 && dir > 0 ? 6 : dir < 0 ? 8 : 7].push({ x, d: s * dir, w, n }); } } }
     const { x, d, w, n } = r.pick(windows[level]), v = w[n - 1];
     return P.build({ th: 'lift', v: [w], n, rule: ['scared', { x, d }], say: 'An old lift in an odd house. On which floors does it stop next?', trap: [v + d, v + 2 * d], needs: true, why: `No floor has a ${x} in it. Somebody must be afraid of that number.`, win: `No ${x} in this house. Somebody is afraid of it.` });
   }

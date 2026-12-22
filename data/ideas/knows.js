@@ -63,7 +63,7 @@
     for (const s of x.talk) if (s.t === 'could') { s.f = d.people[1 - s.by].sees; s.v = W.val(d, d.cards[s.x], s.f); delete s.x; }      // what "it could be a 3" is about is known only now
     Object.assign(d, { talk: x.talk, rule: x.rule || null, miss: x.miss || null, ask: x.ask || null, voices: !!x.voices }); if (x.who !== undefined) d.who = x.who;
     const S = W.solve(d); if (!single(S)) return null; const c = first(S);
-    if (o.needed !== false && d.talk.length > 1) for (let i = 0; i < d.talk.length; i++) if (!d.ask && !d.voices && W.solve(Object.assign({}, d, { talk: d.talk.filter((s, j) => j !== i) })) === S) return null;      // every sentence counts
+    if (o.needed !== false && d.talk.length > 1) { const count = d.talk.map((s, i) => i).filter(i => d.talk[i].by !== null && !(d.ask === 'late' && d.miss.includes(i))); if (count.length > 1) for (const i of count) if (W.without(d, i) === S) return null; }      // every sentence counts
     if (W.misread(d).length) return null;
     if (x.trap === c || x.trap === undefined) return null;
     d.why = o.why(d, c, m, x); if (d.why.split(/\s+/).length > 25) return null; const w = o.win && o.win(d, c, m, x); if (w) d.win = w;
@@ -153,7 +153,7 @@
 
   /* 5–6: somebody missed it, and halves of digits */
   add('late', [5, 8], 'The same words tell something else to somebody who missed the sentence before.', {
-    third: 'none', needed: false, size: l => l < 7 ? [[4, 4, 7], [4, 5, 8], [4, 6, 9]] : [[4, 4, 8], [4, 5, 9], [4, 6, 10], [4, 5, 10]], plan: r => ({ late: r.chance(0.5) }),
+    third: 'none', size: l => l < 7 ? [[4, 4, 7], [4, 5, 8], [4, 6, 9]] : [[4, 4, 8], [4, 5, 9], [4, 6, 10], [4, 5, 10]], plan: r => ({ late: r.chance(0.5) }),
     make(T, G, m, r, level) {
       const p = r.int(2), q = 1 - p, three = level > 6, talk = three ? [say('no', p), { t: 'in', by: null, who: 2 }, say('no', q), say('yes', p)] : [say('no', p), { t: 'in', by: null, who: 2 }, say('yes', q)];
       const run = l => { let S = T.all; for (const s of l) if (s.t !== 'in') { const u = one(G[s.by], S); S = s.t === 'no' ? S & ~u : u; } return S; }, real = run(talk), cem = run(talk.slice(1)); if (!single(real) || !single(cem) || real === cem) return null;
@@ -187,7 +187,7 @@
         const talk = k.split(' ').map((v, i) => v === 'yes' ? say('yes', who(i)) : i && k === 'yes too' ? say('now', who(i), { w: 'too' }) : v === 'now' ? say('now', who(i)) : say('no', who(i), v === 'no' ? {} : { w: v }));
         const G = W.groups(d), all = (1 << D.length) - 1, from = d.people.map(p => p.sees === 'top' ? 'from above' : 'from below'), q = talk[talk.length - 1].by, sols = W.solve(Object.assign({}, d, { talk })), near = one(G[q], all) & ~sols; if (!single(sols) || !near) continue;
         o.why = (e, c) => { const p = talk[0].by, u = one(G[p], all), S = W.play(e), digits = m => list(bits(m).map(i => String(D[i])).sort()); return k === 'yes too' ? `Only ${digits(u)} look like no other digit ${from[p]}. Among these, ${D[c]} is the one ${name(e, q)} needed help with.` : talk.length === 2 ? `${cap(from[p])}, only ${digits(u)} ${pop(u) > 1 ? 'look' : 'looks'} like no other digit. Without ${pop(u) > 1 ? 'them' : 'it'}, ${name(e, q)} knows the ${D[c]} ${from[q]}.` : `After the last “I don’t know it”, ${digits(S[S.length - 2])} are left. Now only the ${D[c]} looks like that ${from[q]}.`; };
-        const part = finish(r, o, d, { talk, trap: first(near) }, {}, level); if (part) return part;
+        const part = finish(r, o, d, { talk, trap: first(near), rule: 'Neither of them sees the middle bar.' }, {}, level); if (part) return part;
       }
       return null;
     }
@@ -258,7 +258,7 @@
     }
   });
   add('tea', [10, 12], 'Who goes out for a moment hears a different story, sentence by sentence.', {
-    third: 'none', needed: false, size: () => [[4, 4, 8], [4, 5, 9], [4, 6, 10], [4, 5, 10]], plan: r => ({ late: r.chance(0.5) }),
+    third: 'none', size: () => [[4, 4, 8], [4, 5, 9], [4, 6, 10], [4, 5, 10]], plan: r => ({ late: r.chance(0.5) }),
     make(T, G, m, r) {
       const p = r.int(2), q = 1 - p, talk = [say('no', p), { t: 'out', by: null, who: 2 }, say('no', q, { w: 'too' }), say('no', p, { w: 'still' }), { t: 'in', by: null, who: 2, back: true }, say('yes', q)];
       const run = l => { let S = T.all; for (const s of l) if (s.by !== null) { const u = one(G[s.by], S); if (s.t === 'no' && !u) return 0; S = s.t === 'no' ? S & ~u : u; } return S; }, real = run(talk), cem = run([talk[0], talk[5]]); if (!single(real) || !single(cem) || real === cem) return null;

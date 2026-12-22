@@ -10,7 +10,7 @@ const SEG = [0x3f, 0x06, 0x5b, 0x4f, 0x66, 0x6d, 0x7d, 0x07, 0x7f, 0x6f];
 function read(it) {
   const h = P.plate(it, P.start(it), BOX), cut = h.indexOf('class="knows-table"');
   const cards = [...h.matchAll(/<button class="knows-card[^"]*" style="grid-area:(\d+)\/(\d+)" data-do="c(\d+)"[^>]*aria-label="([^",]*)(, taken away)?[^"]*"/g)].map(m => ({ at: [+m[1], +m[2]], id: +m[3], words: m[4], taken: !!m[5] }));
-  const people = [...h.matchAll(/<b>([A-Z][a-z]+)<\/b><em>sees (?:only )?the ([a-z ]+)<\/em>/g)].map(m => ({ name: m[1], sees: m[2] }));
+  const people = [...h.matchAll(/<b>([A-Z][a-z]+)<\/b>\s*<em>sees (?:only )?the ([a-z ]+)<\/em>/g)].map(m => ({ name: m[1], sees: m[2] }));
   const talk = h.slice(0, cut).split(/data-at="s\d+">/).slice(1).map(x => ({ who: (/<b>([A-Z][a-z]+)<\/b><p/.exec(x) || [])[1] || null, text: /<p[^>]*>([^<]*)<\/p>/.exec(x)[1], hidden: /stroke-dasharray/.test(x) }));
   return { cards, people, talk, rule: (/knows-rule">([^<]*)</.exec(h) || [])[1] || null, ask: it.ask };
 }

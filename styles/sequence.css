@@ -6,7 +6,7 @@
 .sequence-c>b{display:grid;place-items:center;font-size:min(calc(19px*var(--fs)),var(--f));font-weight:650;line-height:1}
 .rows2 .row0,.rows3 .row0,.rows4 .row0{border-top-color:var(--c1)}.rows2 .row1,.rows3 .row1,.rows4 .row1{border-top-color:var(--c2)}.rows3 .row2,.rows4 .row2{border-top-color:var(--c4)}.rows4 .row3{border-top-color:var(--lamp)}
 .sequence-p.given{background:none;border-color:var(--line);border-top-width:3.5px}
-.sequence-p.quiet{border:0;background:none}
+.sequence-p.quiet{border:0;background:none}.sequence-p.veil{border:1.5px solid var(--line);background:repeating-linear-gradient(135deg,var(--line) 0 2px,transparent 2px 9px)}
 .sequence-p.ask{background:var(--mark2);border:2px dashed var(--mark);border-top-width:3.5px}.sequence-p.ask.now{border-style:solid}
 .sequence-c>b.mine{color:var(--mark);font-weight:750}.sequence-c>b.old{opacity:.6}
 .sequence-p.ok{border-top-color:var(--ok);border-top-style:solid}.sequence-c.gap .sequence-p.ok{border:2px solid var(--ok);border-top-width:3.5px;background:var(--ok2)}.sequence-c.gap .sequence-p.ok~b{color:var(--ok)}
@@ -20,7 +20,9 @@
 .sequence-way{position:absolute;left:0;top:0;fill:none;stroke:var(--edge);stroke-width:1.5;stroke-dasharray:3 4;stroke-linejoin:round}
 .sequence-me{position:absolute;inset:0;pointer-events:none}
 .sequence-t{position:absolute;width:var(--T);height:var(--T)}.sequence-t .back .nu-thing{transform:scaleX(-1)}
-.sequence-t.hop>div{animation:sequence-hop .28s ease-out}.sequence-t.fall>div{transform-origin:50% 88%;transform:rotate(98deg);animation:sequence-fall .34s cubic-bezier(.4,0,.9,.6)}
+.sequence-t.hop>div{animation:sequence-hop .28s ease-out}.sequence-t.fall>div{transform-origin:50% 88%;transform:translateY(-34%) rotate(98deg);animation:sequence-fall .34s cubic-bezier(.4,0,.9,.6)}
+.sequence-t.over>div{transform:translateY(-34%) rotate(-96deg);animation-name:sequence-over}
+@keyframes sequence-over{0%{transform:translateX(38%)}30%{transform:translateX(45%) rotate(10deg)}}
 @keyframes sequence-hop{45%{transform:translateY(-32%)}}
 @keyframes sequence-fall{0%{transform:none}25%{transform:translateY(-14%) rotate(12deg)}}
 .sequence-me.lit,.sequence-c.lit{filter:none}

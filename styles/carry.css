@@ -1,0 +1,18 @@
+/* Same rule, new things. Everything here starts with carry-. */
+.carry{display:grid;justify-items:center;gap:9px}
+.carry-rows{position:relative;display:grid}
+.carry-row{position:relative;border-bottom:1px solid var(--line)}.carry-row:last-child{border-bottom:0}.carry-row.lit{filter:none}
+.carry-f{position:absolute;top:4px;display:grid;place-items:center;border:1px solid var(--line);border-radius:6px;background:var(--panel)}.carry-f.new{opacity:0}.carry-f.wrong{border-color:var(--bad)}.carry-f.wrong .fig,.carry-f.wrong .carry-num{color:var(--bad)}
+.carry-num{font-weight:700;line-height:1}
+.carry-mid{position:absolute;top:3px;width:30px;display:grid;place-items:center;color:var(--mute)}.carry-mid svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.carry-mid .carry-mark{stroke:var(--ok);stroke-width:3.4}.carry-mid.two{grid-template-rows:1fr 1fr}.carry-mid.two svg{width:14px;height:14px}.carry-mid .carry-mark.no{stroke:var(--bad)}
+.carry-clash{position:absolute;top:2px;display:grid;grid-template-rows:1fr 1fr;align-items:center;justify-items:start}.carry-clash>span{position:relative;display:flex;gap:1px;padding:0 1px}.carry-clash i{display:grid;place-items:center;font-style:normal}
+.carry-clash>span:first-child{background:color-mix(in srgb,var(--bad) 9%,transparent);border-radius:5px}.carry-clash>span:first-child .fig,.carry-clash>span:first-child .carry-num{color:var(--bad)}
+.carry-clash>span:last-child{outline:1.5px solid var(--ok);border-radius:5px;background:var(--panel)}
+
+.carry-q{position:relative;width:100%}
+.carry-card{position:absolute;display:grid;place-items:center;padding:0;border:1.5px solid var(--edge);border-radius:8px;background:var(--panel);color:var(--ink);font-weight:700;line-height:1;font-variation-settings:"MONO" 1}
+.carry-card.mine{border:2px solid var(--mark);background:var(--mark2);color:var(--mark)}.carry-card.mine u{position:absolute;right:12%;text-decoration:none;opacity:.6}
+.carry-card.slot{border:2px dashed var(--mark);background:none}.carry-card.at{box-shadow:0 0 0 2.5px color-mix(in srgb,var(--mark) 45%,transparent)}.carry-card.slot.at{background:var(--mark2);box-shadow:none;border-style:solid}
+.carry-card.right{border-color:var(--ok);background:var(--ok2);color:var(--ok)}.carry-card.new{opacity:0}
+.carry-down{position:absolute;width:20px;height:20px;fill:none;stroke:var(--mute);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.carry-strip{display:grid;border:1.5px solid var(--edge);border-radius:6px;overflow:hidden;height:22px;background:var(--panel)}.carry-strip i{display:grid;place-items:center;font-style:normal;font-weight:600;font-size:min(calc(13px*var(--fs)),16px);line-height:1;color:var(--mute);border-left:1px solid var(--line)}.carry-strip i:first-child{border-left:0}

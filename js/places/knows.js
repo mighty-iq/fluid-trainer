@@ -66,6 +66,9 @@
   /** The cards that fit everything that is asked about. */
   W.solve = function (d, G) { return d.voices ? last(play(d, null, false, G)) | last(play(d, null, true, G)) : last(play(d, d.ask === 'late' ? d.miss : null, false, G)); };
 
+  /** The same without sentence i. */
+  W.without = (d, i) => { const skip = (d.ask === 'late' ? d.miss : []).concat(i); return d.voices ? last(play(d, skip, false)) | last(play(d, skip, true)) : last(play(d, skip)); };
+
   /* ---------- words ---------- */
   const NOUN = { shape: v => [W.shapes[v], W.shapes[v] + 's'], fill: v => [W.fills[v] + ' card', W.fills[v] + ' cards'], num: v => [String(v), v + 's'] };
   W.noun = (sees, v, k) => NOUN[sees][k === 1 || k === undefined ? 0 : 1](v).toString();
@@ -100,7 +103,7 @@
       case 'out': return `${name(d, s.who)} goes out to get tea.`;
     }
   };
-  const SEES = { shape: ['the shape', 'sees only the shape'], fill: ['the filling', 'sees only the filling'], num: ['the number', 'sees only the number'], top: ['the top half', 'sees only the top half'], bottom: ['the bottom half', 'sees only the bottom half'], all: ['the whole card', 'sees the whole card'], none: ['only the table', 'sees only the table'] };
+  const SEES = { shape: 'only the shape', fill: 'only the filling', num: 'only the number', top: 'only the top half', bottom: 'only the bottom half', all: 'the whole card', none: 'only the table' }, sees = p => 'sees ' + SEES[p.sees];
 
   /* ---------- how the run stops ---------- */
   /** Why this card is out at this sentence: at most fourteen words, about this puzzle. mind: told for somebody who missed something. */
@@ -149,7 +152,7 @@
   const BAR = { a: 'M9 6h18', b: 'M30 9v18', c: 'M30 33v18', d: 'M9 54h18', e: 'M6 33v18', f: 'M6 9v18', g: 'M9 30h18' };
   const digit = (n, only, cls) => `<svg class="knows-d${cls ? ' ' + cls : ''}" viewBox="0 0 36 60" aria-hidden="true"><path d="${[...BARS[n]].filter(b => !only || only.includes(b)).map(b => BAR[b]).join('')}" stroke="currentColor" stroke-width="6" stroke-linecap="round" fill="none"/></svg>`;
   const half = (n, sees) => `<svg class="knows-h" viewBox="0 ${sees === 'top' ? 0 : 27} 36 33" aria-hidden="true"><path d="${[...part(n, sees === 'top' ? 'abf' : 'cde')].map(b => BAR[b]).join('')}" stroke="currentColor" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M0 30h36" stroke="var(--edge)" stroke-width="5"/></svg>`;
-  const PAW = '<svg class="knows-paw" viewBox="0 0 60 60" aria-hidden="true"><g stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M60 24C48 21 38 14 27 14 15 14 9 21 9 29s7 16 19 15c11 0 21-3 32 1Z" fill="var(--mute)"/><path d="M12 21c4 1 6 3 7 6M8 29c4-1 8 0 10 2M13 38c2-3 5-4 8-3" fill="none"/></g></svg>';
+  const PUSS = '<svg class="knows-cat" viewBox="0 0 44 40" aria-hidden="true"><g stroke="currentColor" stroke-width="2.600" stroke-linejoin="round" stroke-linecap="round"><path d="M6 20 7.500 3l9 6.500h11L36.500 3 38 20c1.500 11-7 17-16 17S4.500 31 6 20Z" fill="var(--mute)"/><path d="M15 19v2.500M29 19v2.500" stroke="var(--panel)" stroke-width="3.600"/><path d="M19.500 27.500 22 30l2.500-2.500" fill="none" stroke="var(--panel)"/><path d="M2 24.500l7 .5M2 31l7-2M42 24.500l-7 .5M42 31l-7-2" fill="none"/></g></svg>';
   const EYE = '<svg class="knows-eye" viewBox="0 0 24 14" aria-hidden="true"><path d="M1 7C6 .5 18 .5 23 7 18 13.500 6 13.500 1 7Z" fill="var(--panel)" stroke="currentColor" stroke-width="1.900"/><circle cx="12" cy="7" r="3.200" fill="currentColor"/></svg>';
   /** What somebody sees of the cards on this table, as small pictures. */
   function view(d, p) {
@@ -185,33 +188,33 @@
       const out = o ? !(o.S >> c & 1) : w.down.includes(c), falls = o && out && o.was >> c & 1, taken = cat && cat.x === c, mine = w.pick === c, won = o && o.won && o.S >> c & 1;
       const cls = ['card', !taken && out && 'down', !taken && falls && 'falls', stop(c) && !o && 'gone', taken && 'taken', won && 'won', o && mine && out && 'miss'].filter(Boolean).map(k => 'knows-' + k).join(' ');
       const inner = d.set === 'digits' ? digit(x[0]) : glyph(x[0], x[1]) + (d.nums ? `<b>${x[2]}</b>` : '');
-      return `<button class="${cls}" style="grid-area:${x[3] + 1}/${x[4] + 1}" data-do="c${c}"${stop(c) || taken ? ' disabled' : ''} aria-pressed="${mine}" aria-label="${esc(card(d, c, true))}${taken ? ', taken away' : stop(c) ? ', tried' : out ? ', lies down' : ''}"><span class="knows-face">${inner}</span>${taken ? PAW : ''}</button>`;
+      return `<button class="${cls}" style="grid-area:${x[3] + 1}/${x[4] + 1}" data-do="c${c}"${stop(c) || taken ? ' disabled' : ''} aria-pressed="${mine}" aria-label="${esc(card(d, c, true))}${taken ? ', taken away' : stop(c) ? ', tried' : out ? ', lies down' : ''}"><span class="knows-face">${inner}</span>${taken ? PUSS : ''}</button>`;
     }).join('');
   }
   /** Who sees what. */
-  const strip = d => d.people.map((p, i) => `<div class="knows-p" data-sees="${p.sees}"><span class="knows-head">${face(p, null, false)}</span><span class="knows-sees"><b>${esc(p.name)}</b><em>${SEES[p.sees][1]}</em><span class="knows-view">${EYE}${view(d, p)}</span></span></div>`).join('');
+  const strip = d => d.people.map(p => `<div class="knows-p"><span class="knows-head">${face(p, null, false)}</span><span class="knows-sees"><b>${esc(p.name)}</b> <em>${sees(p)}</em><span class="knows-view">${EYE}${view(d, p)}</span></span></div>`).join('');
   const talk = d => (d.rule ? `<p class="knows-rule">${esc(d.rule)}</p>` : '') + d.talk.map((s, i) => `<div class="knows-row" data-at="s${i}">${row(d, i)}</div>`).join('');
 
-  /** Everything is sized by the box: the talk takes what it needs, the cards get the rest. */
+  /** Everything is sized by the box: the words take what they need, the cards get the rest. On a phone held sideways the talk moves to the other side. */
   function sizes(d, box) {
-    const fs = TR.ui && TR.ui.fs || 1, wide = !!box.wide, w = Math.min(box.w, 560), n = d.people.length, R = d.rows, C = d.cols, tight = box.h < 400;
-    const said = (f, room) => TR.sum(d.talk.map(s => Math.max(tight ? 21 * fs : 30, lines(text(d, s), (event(s) ? room - 34 : room - (tight ? 78 : 96)) / (f * fs)) * f * fs * 1.2 + (tight ? 6 : 12)) + (tight ? 3 : 6))) + (d.rule ? lines(d.rule, (room - 20) / (f * fs)) * f * fs * 1.2 + (tight ? 8 : 12) : 0);
-    const head = wide ? 46 * fs : tight ? 44 * fs : n > 2 ? 92 : 82, gap = tight ? 3 : 6, edge = tight ? 10 : 18, least = 37; let f = 16;
-    if (!wide) for (f of tight ? [14.5, 14, 13.5, 13, 12.5] : [16.5, 16, 15.5, 15, 14.5]) if (head + said(f, w) + edge + R * (least + gap) + 8 <= box.h) break;
-    const room = box.h - head - (wide ? 0 : said(f, w)) - edge - 8, cw = Math.floor(Math.min((w - edge - 4) / C - gap, wide ? 62 : tight ? 76 : 92)), ch = Math.floor(Math.min(room / R - gap, cw * 1.18, wide ? 60 : 96));
+    const fs = TR.ui && TR.ui.fs || 1, wide = !!box.wide, w = Math.min(box.w, 560), n = d.people.length, R = d.rows, C = d.cols, tight = wide || box.h < 440 * fs, gap = tight ? 3 : 6, edge = tight ? 13 : 24, least = 36;
+    const tall = (t, room, f) => lines(t, room / (f * fs)) * f * fs * (tight ? 1.17 : 1.2), said = f => TR.sum(d.talk.map(s => Math.max(tight ? 21 : 31, tall(text(d, s), event(s) ? w - (tight ? 38 : 50) : w - (tight ? 58 + 27 * fs : 78 + 30 * fs), f) + (event(s) ? 2 : tight ? 7 : 15)) + (tight ? 3 : 6))) + (d.rule ? tall(d.rule, w - 26, f) + (tight ? 9 : 16) : 0);
+    const head = tight ? Math.max(33, ...d.people.map(p => tall(p.name + ' ' + sees(p), w / n - (n > 2 ? 32 : 42), n > 2 ? 11.5 : 12.5))) + 4 : 14 + (n > 1 ? 4 : 3) * 15.5 * fs + 20;
+    const list_ = tight ? [15, 14.5, 14, 13.5, 13, 12.5, 12] : [16.5, 16, 15.5, 15, 14.5], f = wide ? 13 : list_.find(f => head + said(f) + edge + R * (least + gap) + 10 <= box.h) || list_[list_.length - 1];
+    const room = box.h - head - (wide ? 0 : said(f)) - edge - 10, cw = Math.floor(Math.min((w - (tight ? 13 : 20)) / C - gap, wide ? 60 : tight ? 76 : 92)), ch = Math.floor(Math.min(room / R - gap, cw * 1.18, wide ? 60 : 96));
     return { w, f, cw: Math.max(36, cw), ch: Math.max(36, ch), gap, tight, wide, flat: ch < cw * 0.92 };
   }
   W.sizes = sizes;
   function plate(d, w, box) {
     const z = sizes(d, box);
-    return `<div class="knows-box${z.tight || z.wide ? ' knows-tight' : ''}${z.flat ? ' knows-flat' : ''}" data-n="${d.people.length}" style="width:${z.w}px;min-height:${Math.min(box.h, 700)}px;--cols:${d.cols};--rows:${d.rows};--cw:${z.cw}px;--ch:${z.ch}px;--gap:${z.gap}px;--f:${z.f}px">`
+    return `<div class="knows-box${z.tight ? ' knows-tight' : ''}${z.flat ? ' knows-flat' : ''}" data-n="${d.people.length}" style="width:${z.w}px;min-height:${Math.min(box.h, 700)}px;--cols:${d.cols};--rows:${d.rows};--cw:${z.cw}px;--ch:${z.ch}px;--gap:${z.gap}px;--f:${z.f}px">`
       + `<div class="knows-people">${strip(d)}</div>${z.wide ? '' : `<div class="knows-talk">${talk(d)}</div>`}<div class="knows-table" data-at="table">${table(d, w)}</div></div>`;
   }
   const KEY = { pick: `<svg viewBox="0 0 34 30" aria-hidden="true"><rect x="8" y="2" width="18" height="25" rx="3" fill="var(--panel)" stroke="var(--mark)" stroke-width="3"/><path d="m12.500 15 3.500 3.500 6-7" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg>`, lay: '<svg viewBox="0 0 34 30" aria-hidden="true"><path d="M9 17h16l7 9H2Z" fill="var(--panel)" stroke="currentColor" stroke-width="2.300" stroke-linejoin="round"/><path d="M17 3v9M13.500 8.500 17 12l3.500-3.500" fill="none" stroke="currentColor" stroke-width="2.300" stroke-linecap="round" stroke-linejoin="round"/></svg>', up: '<svg viewBox="0 0 34 30" aria-hidden="true"><rect x="5" y="4" width="11" height="17" rx="2" fill="var(--panel)" stroke="currentColor" stroke-width="2.300"/><rect x="18" y="4" width="11" height="17" rx="2" fill="var(--panel)" stroke="currentColor" stroke-width="2.300"/><path d="M4 26.500h26" stroke="currentColor" stroke-width="2.300" stroke-linecap="round"/></svg>' };
   function tools(d, w, box) {
-    const key = (id, icon, label, on, off) => `<button class="key knows-key" data-do="${id}"${on === null ? '' : ` aria-pressed="${on}"`}${off ? ' disabled' : ''}>${KEY[icon]}<b>${label}</b></button>`;
-    return (box.wide ? `<div class="knows-side" style="--f:${[14.5, 14, 13.5, 13, 12.5].find(f => TR.sum(d.talk.map(s => Math.max(19, lines(text(d, s), (event(s) ? 300 : 246) / f) * f * 1.16 + 4) + 1)) + (d.rule ? lines(d.rule, 310 / f) * f * 1.16 + 6 : 0) <= 95) || 12}px">${talk(d)}</div>` : '')
-      + `<div class="knows-keys">${key('lay0', 'pick', 'Choose', !w.lay)}${key('lay1', 'lay', 'Lay down', !!w.lay)}${key('up', 'up', 'All up', null, !w.down.length)}</div>`;
+    const key = (id, icon, label, on, off) => `<button class="key knows-key" data-do="${id}" aria-label="${label}"${on === null ? '' : ` aria-pressed="${on}"`}${off ? ' disabled' : ''}>${KEY[icon]}${box.wide ? '' : `<b>${label}</b>`}</button>`, keys = `<div class="knows-keys">${key('lay0', 'pick', 'Choose', !w.lay)}${key('lay1', 'lay', 'Lay down', !!w.lay)}${key('up', 'up', 'All up', null, !w.down.length)}</div>`; if (!box.wide) return keys;
+    const f = [14.5, 14, 13.5, 13, 12.5].find(f => TR.sum(d.talk.map(s => Math.max(21, lines(text(d, s), (event(s) ? 246 : 194) / f) * f * 1.17 + 6) + 2)) + (d.rule ? lines(d.rule, 256 / f) * f * 1.17 + 8 : 0) <= 140) || 12;
+    return `<div class="knows-wide"><div class="knows-side" style="--f:${f}px">${talk(d)}</div>${keys}</div>`;
   }
 
   /* ---------- the run ---------- */
@@ -278,7 +281,7 @@
     why: it => it.data.why,
     words(it, w) {
       const d = it.data, say = l => l.map(c => card(d, c, true)).join(', ');
-      return `On the table: ${say(range(d.cards.length))}. ` + d.people.map(p => `${p.name} ${SEES[p.sees][1]}.`).join(' ') + (d.rule ? ' ' + d.rule : '') + ' '
+      return `On the table: ${say(range(d.cards.length))}. ` + d.people.map(p => `${p.name} ${sees(p)}.`).join(' ') + (d.rule ? ' ' + d.rule : '') + ' '
         + d.talk.map((s, i) => event(s) ? text(d, s) + (s.t === 'cat' ? ` It takes the ${card(d, s.x, true)}.` : '') : `${d.voices ? 'Voice ' + (i + 1) : name(d, s.by)}: ${text(d, s)}`).join(' ') + (w.pick === null ? '' : ` You chose the ${card(d, w.pick, true)}.`) + (w.down.length ? ` Laid down: ${say(w.down)}.` : '') + (w.gone.length ? ` Tried: ${say(w.gone)}.` : '');
     },
     looks: it => { const o = range(it.data.cards.length).filter(c => c !== it.answer); return [{ pick: it.answer, down: o.slice(0, 3), gone: [], lay: true }, { pick: null, down: [], gone: [o[0]], lay: false }]; },

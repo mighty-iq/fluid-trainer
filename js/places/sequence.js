@@ -1,11 +1,11 @@
 /* Keep it going. A thing runs along a strip of pillars. Every pillar is one step, the number in its foot says how high it is. The player types the next one to three numbers.
-   item.data { th: the thing of every row of numbers, v: rows of numbers over all columns (null: asked for, -1: nothing there yet), n: columns that are shown,
+   item.data { th: the thing of every row of numbers, v: rows of numbers over all columns (null: asked for, -1: nothing there, or not shown), n: columns that are shown,
                ask: [[row, column], …] in the order in which they are filled, lamp: [0, 1, …] a light over every column, cut: the column with which a second run begins, names: captions of the two runs,
                far: the one asked column is this step, max: digits (2), rule: [family, settings], door: the reading behind the wrong door, why, win }
    answer     [numbers, in the order of ask]     work { a: [number or null], i: the gap that is being filled, old: [1 = from the last try: the first digit replaces it], again }
    P.rules    families of readings { name: (settings, data) → [{ id, w, need, say, next(h, i, column), miss?, tag? }] }. The first one is the rule, the others are what else one may think.
               h are the columns of this run that stand before place i, every column a list with one number per row; next gives such a list (undefined: it says nothing about this row).
-              say: at most seven words · miss(real, mine) → a sentence of its own · tag(h, i, column) → what is written on a pillar when the rule is played
+              say: at most seven words · shy: true: it has to come out right once before it can be somebody’s reason · miss(real, mine) → a sentence of its own · tag(h, i, column) → what is written on a pillar when the rule is played
    P.build    makes a puzzle; throws it away if any reading that fits everything shown says something else. Ideas: data/ideas/sequence.js */
 (function () {
   'use strict';
@@ -26,7 +26,7 @@
     const end = D.far ? D.far - 1 : D.v[0].length - 1; let says = [];
     for (let c = D.n; c <= end; c++) {
       const p = r.next(h, c - s, c); if (!p) return { good: n, stop, says: null };
-      h.push(D.v.map((l, k) => { const given = D.far ? null : l[c]; return given === null || given === undefined ? p[k] : given; }));
+      h.push(D.v.map((l, k) => { const given = D.far ? null : l[c]; return given === null || given === undefined || given < 0 ? p[k] : given; }));
     }
     for (const [l, c] of D.ask) says.push(h[(D.far ? end : c) - s][l]);
     if (!says.every(good)) says = null;
@@ -50,7 +50,7 @@
     let h = [], s = 0, n = 0, stop = null;
     for (let c = 0; c < D.n; c++) { if (c === D.cut) { h = []; s = c; } const now = real(D, c); if (!stop) { const p = next(h, c - s); if (p) { if (p[l] === now[l]) n++; else stop = { c, l, p: p[l] }; } } h.push(now); }
     const says = [], end = D.far ? D.far - 1 : D.v[0].length - 1;
-    for (let c = D.n; c <= end; c++) { const p = next(h, c - s), given = D.far ? null : D.v[l][c], o = D.v.map(() => 0); o[l] = given === null || given === undefined ? (p ? p[l] : NaN) : given; h.push(o); }
+    for (let c = D.n; c <= end; c++) { const p = next(h, c - s), given = D.far ? null : D.v[l][c], o = D.v.map(() => 0); o[l] = given === null || given === undefined || given < 0 ? (p ? p[l] : NaN) : given; h.push(o); }
     for (const [k, c] of D.ask) if (k === l) says.push(h[(D.far ? end : c) - s][l]);
     return { good: n, stop, says: says.every(good) ? says : null };
   }
@@ -58,7 +58,7 @@
   /** Why this answer? right · breaks (q: the reading, it stops at q.stop) · heavier: a reading that fits everything shown · none (off: how many numbers no reading gives) */
   function reason(it, a) {
     const D = it.data; if (same(a, it.answer)) return { end: 'right' };
-    const L = readings(D), score = q => Math.min(q.good, 5) - q.r.w + (q.own !== undefined ? 1.5 : 0) + (D.door === q.r.id ? 9 : 0), best = l => l.slice().sort((x, y) => score(y) - score(x))[0];
+    const L = readings(D).filter(q => !q.r.shy || q.good > 0), score = q => Math.min(q.good, 5) - q.r.w + (q.own !== undefined ? 1.5 : 0) + (D.door === q.r.id ? 9 : 0), best = l => l.slice().sort((x, y) => score(y) - score(x))[0];
     const full = L.filter(q => q.row === undefined ? q.says && same(q.says, a) : D.v.length === 1 && q.says && same(q.says, a)), fits = full.filter(q => !q.stop && q.good > 1), stops = full.filter(q => q.stop);
     if (fits.length) return { end: 'heavier', q: best(fits) };
     if (stops.length) return { end: 'breaks', q: best(stops) };
@@ -72,12 +72,12 @@
   /* ---------- where everything stands ---------- */
   const single = D => D.v.length === 1;
   function layout(D, box) {
-    const rows = D.v.length, K = D.v[0].length, w = Math.floor(Math.min(box.w, 620)), asked = c => c >= D.n, capH = D.names ? 17 : 0, lampH = D.lamp ? 22 : 0;
+    const rows = D.v.length, K = D.v[0].length, w = Math.floor(Math.min(box.w, 620)), room = box.h - (D.far ? 18 : 0), asked = c => c >= D.n, capH = D.names ? 16 : 0, lampH = D.lamp ? 22 : 0;
     const cut = R => { if (D.cut) return [[0, D.cut], [D.cut, K]]; const per = Math.ceil(K / R); return Array.from({ length: R }, (_, r) => [r * per, Math.min(K, (r + 1) * per)]).filter(b => b[0] < b[1]); };
     const width = B => { let cw = 58; for (const [a, b] of B) { const n = b - a, q = Math.max(0, b - Math.max(a, D.n)), free = w - (n - 1) * GAP - (D.far && b === K ? 26 : 0); cw = Math.min(cw, free / n < 41 && q ? (free - q * 41) / (n - q) : free / n); } return cw; };
-    const see = R => { const B = cut(R), cw = width(B), laneH = (box.h - B.length * (capH + lampH) - (B.length - 1) * 12 - (rows - 1) * 5 * B.length) / (rows * B.length); return { B, cw, laneH }; };
+    const see = R => { const B = cut(R), cw = width(B), laneH = (room - B.length * (capH + lampH) - (B.length - 1) * 12 - (rows - 1) * 5 * B.length) / (rows * B.length); return { B, cw, laneH }; };
     let S = see(1); if (!D.cut) for (let R = 2; R < 4 && S.cw < (single(D) ? 39 : 25); R++) { const t = see(R); if (t.laneH < 74) break; S = t; }
-    const cw = Math.floor(S.cw), wide = Math.max(41, cw), foot = Math.max(25, Math.min(34, Math.round(18 + cw / 4))), T = Math.round(TR.clamp(Math.min(cw * 1.2, S.laneH - foot - 12), 25, rows > 2 ? 40 : 54)), rise = Math.round(TR.clamp(S.laneH - foot - T, 10, single(D) ? (S.B.length > 1 ? 74 : 110) : 64)), laneH = T + rise + foot;
+    const cw = Math.floor(S.cw), wide = Math.max(41, cw), foot = Math.round(TR.clamp(Math.min(18 + cw / 4, S.laneH * 0.48), 24, 34)), T = Math.round(TR.clamp(Math.min(cw * 1.2, S.laneH - foot - 12), 21, rows > 2 ? 40 : 54)), rise = Math.round(TR.clamp(S.laneH - foot - T, 6, single(D) ? (S.B.length > 1 ? 74 : 110) : 64)), laneH = T + rise + foot;
     const seen = D.v.flat().filter((x, i) => x !== null && x >= 0), lo = Math.min(...seen), hi = Math.max(...seen), X = [], Y = []; let y = 0;
     S.B.forEach(([a, b], r) => {
       const q = Math.max(0, b - Math.max(a, D.n)), far = D.far && b === K ? 26 : 0, all = (b - a - q) * cw + q * wide + (b - a - 1) * GAP + far; let x = Math.round((w - all) / 2); if (S.B.length > 1) x = Math.min(...S.B.map(([c, d]) => { const p = Math.max(0, d - Math.max(c, D.n)); return Math.round((w - ((d - c - p) * cw + p * wide + (d - c - 1) * GAP + (D.far && d === K ? 26 : 0))) / 2); }));
@@ -85,7 +85,7 @@
       y += capH + lampH + rows * laneH + (rows - 1) * 5 + (r < S.B.length - 1 ? 12 : 0);
     });
     const font = Math.floor(Math.min(21, (cw - 3) / 1.24) * 10) / 10;
-    return { w, h: y, X, Y, B: S.B, T, foot, rise, laneH, lo, hi, font, wide, capH, lampH, ground: (l, c) => Y[X[c].b] + capH + lampH + (l + 1) * laneH + l * 5, high: v => foot + (v === null || v < 0 ? 0 : Math.round(TR.clamp(hi > lo ? (v - lo) / (hi - lo) * 0.88 : 0.5, 0, 1.12) * rise)) };
+    return { w, h: y + (D.far ? 18 : 0), X, Y, B: S.B, T, foot, rise, laneH, lo, hi, font, wide, capH, lampH, ground: (l, c) => Y[X[c].b] + capH + lampH + (l + 1) * laneH + l * 5, high: v => foot + (v === null || v < 0 ? 0 : Math.round(TR.clamp(hi > lo ? (v - lo) / (hi - lo) * 0.88 : 0.5, 0, 1.12) * rise)) };
   }
 
   /* ---------- drawing ---------- */
@@ -93,23 +93,23 @@
   /** What stands in one column of one row. o: { v: the number, ask, old, ok, tag, ghost: the height that a wrong rule wanted, clash } */
   function pillar(D, g, l, c, o) {
     const v = o.v, blank = v === null || v === undefined, h = g.high(blank ? null : v), quiet = v === -1;
-    const cls = `sequence-p row${l}${o.ask ? ' ask' : ''}${o.old ? ' old' : ''}${o.now ? ' now' : ''}${o.ok ? ' ok' : ''}${quiet ? ' quiet' : ''}${D.given && D.given.includes(l) ? ' given' : ''}`;
-    const ghost = o.ghost === undefined ? '' : `<i class="sequence-ghost${o.clash ? ' clash' : ''}" style="height:${g.high(TR.clamp(Math.round(o.ghost), 0, 99))}px"></i><s class="sequence-no" style="bottom:${Math.max(h, g.high(TR.clamp(Math.round(o.ghost), 0, 99))) + 1}px">${Number.isInteger(o.ghost) ? o.ghost : Math.floor(o.ghost) + '½'}</s>`;
-    return `<i class="${cls}" style="height:${h}px"></i>${ghost}<b class="num${o.ask ? ' mine' : ''}${o.old ? ' old' : ''}" style="height:${g.foot}px">${quiet ? '–' : blank ? '?' : v}</b>${o.tag ? `<em style="bottom:${h + 2}px">${o.tag}</em>` : ''}`;
+    const cls = `sequence-p row${l}${o.ask ? ' ask' : ''}${o.old ? ' old' : ''}${o.now ? ' now' : ''}${o.ok ? ' ok' : ''}${quiet ? c < D.n ? ' quiet' : ' veil' : ''}${D.given && D.given.includes(l) ? ' given' : ''}`;
+    const ghost = o.ghost === undefined ? '' : `<i class="sequence-ghost${o.clash ? ' clash' : ''}" style="height:${g.high(TR.clamp(Math.round(o.ghost), 0, 99))}px"></i><s class="sequence-no" style="bottom:${Math.max(h + (o.clash && o.ghost > v ? Math.round(g.T * 0.74) : 0), g.high(TR.clamp(Math.round(o.ghost), 0, 99))) + 1}px">${shown(o.ghost)}</s>`;
+    return `<i class="${cls}" style="height:${h}px"></i>${ghost}<b class="num${o.ask ? ' mine' : ''}${o.old ? ' old' : ''}" style="height:${g.foot}px">${quiet ? c < D.n ? '–' : '' : blank ? '?' : v}</b>${o.tag ? `<em style="bottom:${h + 2}px">${o.tag}</em>` : ''}`;
   }
-  /** The things, each on its row. at: [column per row], v(l, c): the number there; o: { hop, fall: row, high: { row: height } } */
+  /** The things, each on its row. at: [column per row], v(l, c): the number there; o: { hop, fall: row, back: it fell backwards, high: { row: height }, over: { row: true } it stands above what is written there } */
   function things(D, g, at, val, o) {
     o = o || {};
     return D.th.map((name, l) => {
       if (!name || at[l] === null || at[l] < 0) return '';
-      const c = at[l], X = g.X[c], v = val(l, c), up = o.high && o.high[l] !== undefined ? g.high(TR.clamp(o.high[l], 0, 99)) : g.high(v), y = g.ground(l, c) - up - g.T, x = X.x + X.w / 2 - g.T / 2, back = D.face && c > 0 && c !== D.cut && val(l, c) !== null && val(l, c - 1) !== null && val(l, c) < val(l, c - 1);
-      return `<div class="sequence-t${o.hop ? ' hop' : ''}${o.fall === l ? ' fall' : ''}" data-k="me${l}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px"><div${back ? ' class="back"' : ''}>${W.thing(name, g.T)}</div></div>`;
+      let c = at[l]; if (c >= D.n) while (val(l, c) === -1) c--; const X = g.X[c], v = val(l, c), up = o.high && o.high[l] !== undefined ? g.high(TR.clamp(o.high[l], 0, 99)) : g.high(v), y = g.ground(l, c) - up - g.T - (o.over && o.over[l] ? 13 : 0), x = X.x + X.w / 2 - g.T / 2, back = D.face && c > 0 && c !== D.cut && val(l, c) !== null && val(l, c - 1) !== null && val(l, c) < val(l, c - 1);
+      return `<div class="sequence-t${o.hop ? ' hop' : ''}${o.fall === l ? o.back ? ' fall over' : ' fall' : ''}" data-k="me${l}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px"><div${back ? ' class="back"' : ''}>${W.thing(name, g.T)}</div></div>`;
     }).join('');
   }
   const value = (D, a) => (l, c) => { const j = D.ask.findIndex(q => q[0] === l && q[1] === c); return j < 0 ? D.v[l][c] : a ? a[j] : null; };
   /** Where the things stand while one types: on the last pillar of their row that has a number; one whose numbers are given goes ahead to the gap. */
   function stand(D, a) {
-    const val = value(D, a), K = D.v[0].length, on = l => { let c = D.n - 1; while (c + 1 < K && val(l, c + 1) !== null) c++; return c; }, own = D.v.map((_, l) => D.given && D.given.includes(l) ? null : on(l)), first = Math.min(...own.filter(x => x !== null));
+    const val = value(D, a), K = D.v[0].length, on = l => { let c = D.n - 1; while (c + 1 < K && val(l, c + 1) !== null && val(l, c + 1) !== -1) c++; return c; }, own = D.v.map((_, l) => D.given && D.given.includes(l) ? null : on(l)), first = Math.min(...own.filter(x => x !== null));
     return own.map(c => c === null ? Math.min(K - 1, first + 1) : c);
   }
   function plate(it, w, box, o) {
@@ -118,16 +118,16 @@
     if (D.names) D.names.forEach((n, r) => parts.push(`<small style="top:${g.Y[r]}px;left:${g.X[g.B[r][0]].x}px;height:${g.capH}px">${n}</small>`));
     if (D.lamp) for (let c = 0; c < K; c++) parts.push(`<span class="sequence-l" data-at="b${c}" style="left:${g.X[c].x}px;top:${g.Y[g.X[c].b] + g.capH}px;width:${g.X[c].w}px" aria-label="${D.lamp[c] ? 'flash' : 'dark'}">${W.light(D.lamp[c], D.lamp[c] ? 21 : 15)}</span>`);
     if (D.far) parts.push(`<span class="sequence-dots" style="left:${g.X[K - 1].x - 26 - GAP}px;top:${g.ground(0, K - 1) - g.foot}px;height:${g.foot}px">…</span>`);
-    if (D.marks || D.far) for (let c = 0; c < K; c++) if (!(D.far && c === K - 1)) parts.push('');
     for (let l = 0; l < D.v.length; l++) for (let c = 0; c < K; c++) {
       const j = D.ask.findIndex(q => q[0] === l && q[1] === c), X = g.X[c], pos = `left:${X.x}px;top:${g.ground(l, c) - g.laneH}px;width:${X.w}px;height:${g.laneH}px`, at = `c${l}_${c}`;
       if (j < 0) parts.push(`<div class="sequence-c" data-at="${at}" style="${pos}">${pillar(D, g, l, c, { v: D.v[l][c] })}</div>`);
       else parts.push(`<button class="sequence-c gap" data-do="s${j}" data-at="${at}" style="${pos}" aria-label="gap ${j + 1}${D.far ? ', step ' + D.far : ''}: ${w.a[j] === null ? 'empty' : w.a[j]}">${pillar(D, g, l, c, { v: w.a[j], ask: true, old: w.old && w.old[j], now: w.i === j && D.ask.length > 1 })}</button>`);
     }
-    if (D.far) parts.push(`<small class="sequence-far" style="left:${g.X[K - 1].x - 12}px;width:${g.X[K - 1].w + 24}px;top:${g.ground(0, K - 1) - g.foot - 19}px">${ord(D.far)}</small>`);
+    if (D.far) parts.push(`<small class="sequence-far" style="left:${g.X[K - 1].x - 12}px;width:${g.X[K - 1].w + 24}px;top:${g.ground(0, K - 1) + 2}px">${ord(D.far)}</small>`);
     parts.push(`<div class="sequence-me" data-at="me">${things(D, g, o && o.at || stand(D, w.a), val)}</div>`);
     return `<div class="sequence rows${D.v.length}" style="width:${g.w}px;height:${g.h}px;--f:${g.font}px;--T:${g.T}px">${parts.join('')}</div>`;
   }
+  const shown = x => { const v = Math.abs(x), w = Math.floor(v); return (x < 0 ? '−' : '') + (v === w ? w : (w || '') + '½'); };
   const ord = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
 
   /* ---------- the run ---------- */
@@ -142,11 +142,12 @@
       if (bad) {
         const high = { [stop.l]: stop.p };
         steps.push({ at: 'me', show: things(D, g, D.v.map(() => c), val, { hop: true, high }), ok: true, t: 'x' }, { at: `c${stop.l}_${c}`, show: pillar(D, g, stop.l, c, { v: now[stop.l], ghost: stop.p }), ok: true, t: 'x' });
-        steps.push({ at: 'me', show: things(D, g, D.v.map(() => c), val, { fall: stop.l }), ok: true, t: 'y' }, { at: `c${stop.l}_${c}`, show: pillar(D, g, stop.l, c, { v: now[stop.l], ghost: stop.p, clash: true }), ok: false, t: 'y' });
+        const wall = stop.p < now[stop.l] && c > s;                          // the pillar is higher than the rule wants: it runs into it
+        steps.push({ at: 'me', show: things(D, g, D.v.map((_, l) => wall && l === stop.l ? c - 1 : c), val, { fall: stop.l, back: wall }), ok: true, t: 'y' }, { at: `c${stop.l}_${c}`, show: pillar(D, g, stop.l, c, { v: now[stop.l], ghost: stop.p, clash: true }), ok: false, t: 'y' });
         break;
       }
-      steps.push({ at: 'me', show: things(D, g, D.v.map(() => c), val, { hop: true }), ok: true, t });
-      now.forEach((v, l) => { const ask = D.ask.some(p => p[0] === l && p[1] === c), end = stop && stop.sum && c === stop.c; steps.push({ at: `c${l}_${c}`, show: pillar(D, g, l, c, { v, ask, ok: !stop || !ask, tag: tags ? tags[l] : null }), ok: true, t }); });
+      steps.push({ at: 'me', show: things(D, g, D.v.map(() => c), val, { hop: true, over: tags && tags.map(Boolean) }), ok: true, t });
+      now.forEach((v, l) => { const ask = D.ask.some(p => p[0] === l && p[1] === c), end = stop && stop.sum && c === stop.c; steps.push({ at: `c${l}_${c}`, show: pillar(D, g, l, c, { v, ask, ok: !stop || !ask, tag: tags && v !== -1 ? tags[l] : null }), ok: true, t }); });
       h.push(now);
     }
     if (stop && stop.sum) { const c = Math.min(stop.c, K - 1), l = stop.l; steps.push({ at: `c${l}_${c}`, show: pillar(D, g, l, c, { v: val(l, c), ask: true }), ok: false, t: 'y' }); }
@@ -155,7 +156,7 @@
   /** What is said when a reading breaks. All of it is worked out from the numbers shown. */
   function broken(it, q) {
     const D = it.data, { c, l, p } = q.stop; if (q.stop.sum) return `That makes ${p} in all. There are always ${q.stop.sum}.`;
-    const was = D.v[l][c], none = Number.isInteger(p) ? p : Math.floor(p) + '½'; if (q.r.miss) return q.r.miss(was, none, l);
+    const was = D.v[l][c], none = shown(p); if (q.r.miss) return q.r.miss(was, none, l);
     const say = `“${cap(q.r.say)}”?`; return single(D) && c > 0 && c !== D.cut ? `${say} After ${D.v[l][c - 1]} came ${was}, not ${none}.` : `${say} Here it was ${was}, not ${none}.`;
   }
   const NONE = [null, ['I know no rule that gives this number.'], ['One of your two numbers doesn’t fit.', 'Neither number fits a rule I know.'], ['One of your three numbers doesn’t fit.', 'Two of your three numbers don’t fit.', 'None of the three fits a rule I know.']];
@@ -198,7 +199,7 @@
     refuted(it, a) { const q = reason(it, a); return q.end === 'breaks' ? { at: `c${q.q.stop.l}_${Math.min(q.q.stop.c, it.data.v[0].length - 1)}` } : null; },
     why: it => it.data.why,
     words(it, w) {
-      const D = it.data, val = value(D, w.a), K = D.v[0].length, names = D.rows || ['Numbers'], say = (l, c) => { const v = val(l, c); return D.ask.some(q => q[0] === l && q[1] === c) ? (v === null ? 'gap' : 'gap, now ' + v) : v === -1 ? 'nothing' : v; };
+      const D = it.data, val = value(D, w.a), K = D.v[0].length, names = D.rows || ['Numbers'], say = (l, c) => { const v = val(l, c); return D.ask.some(q => q[0] === l && q[1] === c) ? (v === null ? 'gap' : 'gap, now ' + v) : v === -1 ? c < D.n ? 'nothing' : 'not asked' : v; };
       const run = (l, a, b) => { const x = []; for (let c = a; c < b; c++) x.push((D.far && c === K - 1 ? 'number ' + D.far + ': ' : '') + say(l, c) + (D.lamp && D.lamp[c] ? ' with a flash' : '')); return x.join(', '); };
       return D.v.map((_, l) => (D.cut ? D.names.map((n, r) => `${n}, ${names[l]}: ${run(l, r ? D.cut : 0, r ? K : D.cut)}.`).join(' ') : `${cap(names[l])}: ${run(l, 0, K)}.`)).join(' ');
     },
@@ -212,11 +213,11 @@
   });
 
   /* ---------- making a puzzle ---------- */
-  /** o: { th, v: every number of every row, n, ask: how many columns, or [[row, column]…], rule, trap: the reading behind the wrong door, its name or the numbers it gives ('auto': the most tempting one), needs: a wrong door must exist, law, … } */
+  /** o: { th, v: every number of every row, n, ask: how many columns, or [[row, column]…], veil: cells at the end that are neither shown nor asked for, rule, trap: the reading behind the wrong door, its name or the numbers it gives ('auto': the most tempting one), needs: a wrong door must exist, law, … } */
   P.build = function (o) {
     const K = o.v[0].length, ask = o.ask || Array.from({ length: K - o.n }, (_, i) => [0, o.n + i]), D = { th: [].concat(o.th), v: o.v.map(l => l.slice()), n: o.n, ask, rule: o.rule };
     if (!o.v.every(l => l.every(x => x === -1 || good(x)))) return null;
-    const answer = ask.map(([l, c]) => D.v[l][c]); for (const [l, c] of ask) D.v[l][c] = null; if (answer.includes(-1)) return null;
+    const answer = ask.map(([l, c]) => D.v[l][c]); for (const [l, c] of ask) D.v[l][c] = null; for (const [l, c] of o.veil || []) D.v[l][c] = -1; if (answer.includes(-1)) return null;
     for (const k of ['lamp', 'cut', 'names', 'far', 'given', 'rows', 'face', 'lone', 'why', 'win']) if (o[k] !== undefined) D[k] = o[k];
     const L = readings(D), t = L[0]; if (t.stop || !t.says || !same(t.says, answer)) return null;
     for (const q of L) {                                                 // one rule behind it
@@ -226,7 +227,7 @@
     const item = { ask: o.say, data: D, answer, trap: null };
     if (o.trap) {
       const open = q => q.stop && q.says && !same(q.says, answer) && (q.row === undefined || D.v.length === 1);
-      const door = o.trap === 'auto' ? L.filter(open).sort((x, y) => (y.good - y.r.w) - (x.good - x.r.w))[0] : L.find(q => open(q) && (Array.isArray(o.trap) ? same(q.says, o.trap) : q.r.id === o.trap));
+      const door = o.trap === 'auto' ? L.filter(open).sort((x, y) => (y.good - y.r.w) - (x.good - x.r.w))[0] : L.filter(q => open(q) && (Array.isArray(o.trap) ? same(q.says, o.trap) : q.r.id === o.trap)).sort((x, y) => y.good - x.good)[0];
       if (door) { D.door = door.r.id; kept.delete(D); if (reason(item, door.says).end !== 'breaks') return null; item.trap = { move: 'fits', answer: door.says }; } else if (o.needs) return null;
     }
     if (o.law) { if (!item.trap) return null; item.law = Object.assign({ without: item.trap.answer }, o.law); }
