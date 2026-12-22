@@ -1,0 +1,237 @@
+/* Keep it going. A thing runs along a strip of pillars. Every pillar is one step, the number in its foot says how high it is. The player types the next one to three numbers.
+   item.data { th: the thing of every row of numbers, v: rows of numbers over all columns (null: asked for, -1: nothing there yet), n: columns that are shown,
+               ask: [[row, column], …] in the order in which they are filled, lamp: [0, 1, …] a light over every column, cut: the column with which a second run begins, names: captions of the two runs,
+               far: the one asked column is this step, max: digits (2), rule: [family, settings], door: the reading behind the wrong door, why, win }
+   answer     [numbers, in the order of ask]     work { a: [number or null], i: the gap that is being filled, old: [1 = from the last try: the first digit replaces it], again }
+   P.rules    families of readings { name: (settings, data) → [{ id, w, need, say, next(h, i, column), miss?, tag? }] }. The first one is the rule, the others are what else one may think.
+              h are the columns of this run that stand before place i, every column a list with one number per row; next gives such a list (undefined: it says nothing about this row).
+              say: at most seven words · miss(real, mine) → a sentence of its own · tag(h, i, column) → what is written on a pillar when the rule is played
+   P.build    makes a puzzle; throws it away if any reading that fits everything shown says something else. Ideas: data/ideas/sequence.js */
+(function () {
+  'use strict';
+  const TR = globalThis.TR, W = TR.worlds.numbers, cap = s => s[0].toUpperCase() + s.slice(1), GAP = 3;
+  let last = { w: 336, h: 300 };                                         // the box the strip was last drawn for: the run draws into the same places
+
+  /* ---------- reading: what a rule expects, where it breaks, what it says for the gaps ---------- */
+  const real = (D, c) => D.v.map(l => l[c]), good = x => Number.isInteger(x) && x >= 0 && x <= 99;
+  /** Follows one reading over everything shown: { good: columns that came out right, stop: { c, l, p } | null, says: [answers] | null }. */
+  function follow(D, r) {
+    let h = [], s = 0, n = 0, stop = null;
+    for (let c = 0; c < D.n; c++) {
+      if (c === D.cut) { h = []; s = c; }
+      const now = real(D, c);
+      if (!stop) { const p = r.next(h, c - s, c); if (p) { let told = 0; for (let l = 0; l < now.length && !stop; l++) if (p[l] !== undefined && now[l] !== -1) { if (p[l] === now[l]) told++; else stop = { c, l, p: p[l] }; } if (!stop && told) n++; } }
+      h.push(now);
+    }
+    const end = D.far ? D.far - 1 : D.v[0].length - 1; let says = [];
+    for (let c = D.n; c <= end; c++) {
+      const p = r.next(h, c - s, c); if (!p) return { good: n, stop, says: null };
+      h.push(D.v.map((l, k) => { const given = D.far ? null : l[c]; return given === null || given === undefined ? p[k] : given; }));
+    }
+    for (const [l, c] of D.ask) says.push(h[(D.far ? end : c) - s][l]);
+    if (!says.every(good)) says = null;
+    if (says && !stop && r.sum) { const t = TR.sum(real(D, 0)), k = h.findIndex((q, i) => i + s >= D.n && TR.sum(q) !== t); if (k >= 0) stop = { c: k + s, l: D.v.length - 1, p: TR.sum(h[k]), sum: t }; }      // water that comes from nowhere
+    return { good: n, stop, says };
+  }
+  const kept = new WeakMap();
+  /** Everything one may read here: the family of the rule, then what one may read in one row of numbers alone (row: which one). */
+  function readings(D) {
+    let list = kept.get(D); if (list) return list; list = [];
+    P.rules[D.rule[0]](D.rule[1], D).forEach((r, k) => list.push(Object.assign({ r, own: k }, follow(D, r))));
+    if (D.v.length === 1 || !D.lone) D.v.forEach((v, l) => {
+      if (!D.ask.some(q => q[0] === l) || v.slice(0, D.n).includes(-1)) return;
+      const seen = v.slice(0, D.n), at = D.cut ? D.cut : 0;
+      for (const r of W.readings(D.cut ? seen.slice(at) : seen)) { const next = (h, i) => { const x = r.next(h.map(q => q[l]), i); if (x === undefined) return null; const o = D.v.map(() => undefined); o[l] = x; return o; }; list.push(Object.assign({ r: Object.assign({}, r, { next }), row: l }, alone(D, l, next, r))); }
+    });
+    kept.set(D, list); return list;
+  }
+  /** The same for a reading that looks at one row only: it says something about the gaps of this row. */
+  function alone(D, l, next, r) {
+    let h = [], s = 0, n = 0, stop = null;
+    for (let c = 0; c < D.n; c++) { if (c === D.cut) { h = []; s = c; } const now = real(D, c); if (!stop) { const p = next(h, c - s); if (p) { if (p[l] === now[l]) n++; else stop = { c, l, p: p[l] }; } } h.push(now); }
+    const says = [], end = D.far ? D.far - 1 : D.v[0].length - 1;
+    for (let c = D.n; c <= end; c++) { const p = next(h, c - s), given = D.far ? null : D.v[l][c], o = D.v.map(() => 0); o[l] = given === null || given === undefined ? (p ? p[l] : NaN) : given; h.push(o); }
+    for (const [k, c] of D.ask) if (k === l) says.push(h[(D.far ? end : c) - s][l]);
+    return { good: n, stop, says: says.every(good) ? says : null };
+  }
+  const truth = D => readings(D)[0], mine = (D, a, l) => l === undefined ? a : a.filter((_, j) => D.ask[j][0] === l), same = TR.same;
+  /** Why this answer? right · breaks (q: the reading, it stops at q.stop) · heavier: a reading that fits everything shown · none (off: how many numbers no reading gives) */
+  function reason(it, a) {
+    const D = it.data; if (same(a, it.answer)) return { end: 'right' };
+    const L = readings(D), score = q => Math.min(q.good, 5) - q.r.w + (q.own !== undefined ? 1.5 : 0) + (D.door === q.r.id ? 9 : 0), best = l => l.slice().sort((x, y) => score(y) - score(x))[0];
+    const full = L.filter(q => q.row === undefined ? q.says && same(q.says, a) : D.v.length === 1 && q.says && same(q.says, a)), fits = full.filter(q => !q.stop && q.good > 1), stops = full.filter(q => q.stop);
+    if (fits.length) return { end: 'heavier', q: best(fits) };
+    if (stops.length) return { end: 'breaks', q: best(stops) };
+    if (D.v.length > 1) {                                                // every row for itself: each wrong one needs a reading of its own
+      const rows = [...new Set(D.ask.map(q => q[0]))].filter(l => !same(mine(D, a, l), mine(D, it.answer, l))), by = rows.map(l => L.filter(q => q.row === l && q.says && same(q.says, mine(D, a, l)) && q.stop));
+      if (by.every(l => l.length)) return { end: 'breaks', q: best(by.map(best)) };
+    }
+    return { end: 'none', off: a.filter((x, j) => x !== it.answer[j]).length };
+  }
+
+  /* ---------- where everything stands ---------- */
+  const single = D => D.v.length === 1;
+  function layout(D, box) {
+    const rows = D.v.length, K = D.v[0].length, w = Math.floor(Math.min(box.w, 620)), asked = c => c >= D.n, capH = D.names ? 17 : 0, lampH = D.lamp ? 22 : 0;
+    const cut = R => { if (D.cut) return [[0, D.cut], [D.cut, K]]; const per = Math.ceil(K / R); return Array.from({ length: R }, (_, r) => [r * per, Math.min(K, (r + 1) * per)]).filter(b => b[0] < b[1]); };
+    const width = B => { let cw = 58; for (const [a, b] of B) { const n = b - a, q = Math.max(0, b - Math.max(a, D.n)), free = w - (n - 1) * GAP - (D.far && b === K ? 26 : 0); cw = Math.min(cw, free / n < 41 && q ? (free - q * 41) / (n - q) : free / n); } return cw; };
+    const see = R => { const B = cut(R), cw = width(B), laneH = (box.h - B.length * (capH + lampH) - (B.length - 1) * 12 - (rows - 1) * 5 * B.length) / (rows * B.length); return { B, cw, laneH }; };
+    let S = see(1); if (!D.cut) for (let R = 2; R < 4 && S.cw < (single(D) ? 39 : 25); R++) { const t = see(R); if (t.laneH < 74) break; S = t; }
+    const cw = Math.floor(S.cw), wide = Math.max(41, cw), foot = Math.max(25, Math.min(34, Math.round(18 + cw / 4))), T = Math.round(TR.clamp(Math.min(cw * 1.2, S.laneH - foot - 12), 25, rows > 2 ? 40 : 54)), rise = Math.round(TR.clamp(S.laneH - foot - T, 10, single(D) ? (S.B.length > 1 ? 74 : 110) : 64)), laneH = T + rise + foot;
+    const seen = D.v.flat().filter((x, i) => x !== null && x >= 0), lo = Math.min(...seen), hi = Math.max(...seen), X = [], Y = []; let y = 0;
+    S.B.forEach(([a, b], r) => {
+      const q = Math.max(0, b - Math.max(a, D.n)), far = D.far && b === K ? 26 : 0, all = (b - a - q) * cw + q * wide + (b - a - 1) * GAP + far; let x = Math.round((w - all) / 2); if (S.B.length > 1) x = Math.min(...S.B.map(([c, d]) => { const p = Math.max(0, d - Math.max(c, D.n)); return Math.round((w - ((d - c - p) * cw + p * wide + (d - c - 1) * GAP + (D.far && d === K ? 26 : 0))) / 2); }));
+      Y.push(y); for (let c = a; c < b; c++) { if (D.far && c === K - 1) x += far; const cwc = asked(c) ? wide : cw; X[c] = { x, w: cwc, b: r }; x += cwc + GAP; }
+      y += capH + lampH + rows * laneH + (rows - 1) * 5 + (r < S.B.length - 1 ? 12 : 0);
+    });
+    const font = Math.floor(Math.min(21, (cw - 3) / 1.24) * 10) / 10;
+    return { w, h: y, X, Y, B: S.B, T, foot, rise, laneH, lo, hi, font, wide, capH, lampH, ground: (l, c) => Y[X[c].b] + capH + lampH + (l + 1) * laneH + l * 5, high: v => foot + (v === null || v < 0 ? 0 : Math.round(TR.clamp(hi > lo ? (v - lo) / (hi - lo) * 0.88 : 0.5, 0, 1.12) * rise)) };
+  }
+
+  /* ---------- drawing ---------- */
+  const TICK = '<svg class="sequence-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 13 5 5L19 7"/></svg>';
+  /** What stands in one column of one row. o: { v: the number, ask, old, ok, tag, ghost: the height that a wrong rule wanted, clash } */
+  function pillar(D, g, l, c, o) {
+    const v = o.v, blank = v === null || v === undefined, h = g.high(blank ? null : v), quiet = v === -1;
+    const cls = `sequence-p row${l}${o.ask ? ' ask' : ''}${o.old ? ' old' : ''}${o.now ? ' now' : ''}${o.ok ? ' ok' : ''}${quiet ? ' quiet' : ''}${D.given && D.given.includes(l) ? ' given' : ''}`;
+    const ghost = o.ghost === undefined ? '' : `<i class="sequence-ghost${o.clash ? ' clash' : ''}" style="height:${g.high(TR.clamp(Math.round(o.ghost), 0, 99))}px"></i><s class="sequence-no" style="bottom:${Math.max(h, g.high(TR.clamp(Math.round(o.ghost), 0, 99))) + 1}px">${Number.isInteger(o.ghost) ? o.ghost : Math.floor(o.ghost) + '½'}</s>`;
+    return `<i class="${cls}" style="height:${h}px"></i>${ghost}<b class="num${o.ask ? ' mine' : ''}${o.old ? ' old' : ''}" style="height:${g.foot}px">${quiet ? '–' : blank ? '?' : v}</b>${o.tag ? `<em style="bottom:${h + 2}px">${o.tag}</em>` : ''}`;
+  }
+  /** The things, each on its row. at: [column per row], v(l, c): the number there; o: { hop, fall: row, high: { row: height } } */
+  function things(D, g, at, val, o) {
+    o = o || {};
+    return D.th.map((name, l) => {
+      if (!name || at[l] === null || at[l] < 0) return '';
+      const c = at[l], X = g.X[c], v = val(l, c), up = o.high && o.high[l] !== undefined ? g.high(TR.clamp(o.high[l], 0, 99)) : g.high(v), y = g.ground(l, c) - up - g.T, x = X.x + X.w / 2 - g.T / 2, back = D.face && c > 0 && c !== D.cut && val(l, c) !== null && val(l, c - 1) !== null && val(l, c) < val(l, c - 1);
+      return `<div class="sequence-t${o.hop ? ' hop' : ''}${o.fall === l ? ' fall' : ''}" data-k="me${l}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px"><div${back ? ' class="back"' : ''}>${W.thing(name, g.T)}</div></div>`;
+    }).join('');
+  }
+  const value = (D, a) => (l, c) => { const j = D.ask.findIndex(q => q[0] === l && q[1] === c); return j < 0 ? D.v[l][c] : a ? a[j] : null; };
+  /** Where the things stand while one types: on the last pillar of their row that has a number; one whose numbers are given goes ahead to the gap. */
+  function stand(D, a) {
+    const val = value(D, a), K = D.v[0].length, on = l => { let c = D.n - 1; while (c + 1 < K && val(l, c + 1) !== null) c++; return c; }, own = D.v.map((_, l) => D.given && D.given.includes(l) ? null : on(l)), first = Math.min(...own.filter(x => x !== null));
+    return own.map(c => c === null ? Math.min(K - 1, first + 1) : c);
+  }
+  function plate(it, w, box, o) {
+    const D = it.data, g = layout(D, box), K = D.v[0].length, val = value(D, w.a), parts = []; last = box;
+    if (g.B.length > 1 && !D.cut) { let d = ''; for (let r = 0; r + 1 < g.B.length; r++) { const a = g.X[g.B[r][1] - 1], b = g.X[g.B[r + 1][0]], y = g.Y[r + 1] - 7; d += `M${a.x + a.w / 2} ${y - 5}v5H${b.x + b.w / 2}v6`; } parts.push(`<svg class="sequence-way" width="${g.w}" height="${g.h}" aria-hidden="true"><path d="${d}"/></svg>`); }
+    if (D.names) D.names.forEach((n, r) => parts.push(`<small style="top:${g.Y[r]}px;left:${g.X[g.B[r][0]].x}px;height:${g.capH}px">${n}</small>`));
+    if (D.lamp) for (let c = 0; c < K; c++) parts.push(`<span class="sequence-l" data-at="b${c}" style="left:${g.X[c].x}px;top:${g.Y[g.X[c].b] + g.capH}px;width:${g.X[c].w}px" aria-label="${D.lamp[c] ? 'flash' : 'dark'}">${W.light(D.lamp[c], D.lamp[c] ? 21 : 15)}</span>`);
+    if (D.far) parts.push(`<span class="sequence-dots" style="left:${g.X[K - 1].x - 26 - GAP}px;top:${g.ground(0, K - 1) - g.foot}px;height:${g.foot}px">…</span>`);
+    if (D.marks || D.far) for (let c = 0; c < K; c++) if (!(D.far && c === K - 1)) parts.push('');
+    for (let l = 0; l < D.v.length; l++) for (let c = 0; c < K; c++) {
+      const j = D.ask.findIndex(q => q[0] === l && q[1] === c), X = g.X[c], pos = `left:${X.x}px;top:${g.ground(l, c) - g.laneH}px;width:${X.w}px;height:${g.laneH}px`, at = `c${l}_${c}`;
+      if (j < 0) parts.push(`<div class="sequence-c" data-at="${at}" style="${pos}">${pillar(D, g, l, c, { v: D.v[l][c] })}</div>`);
+      else parts.push(`<button class="sequence-c gap" data-do="s${j}" data-at="${at}" style="${pos}" aria-label="gap ${j + 1}${D.far ? ', step ' + D.far : ''}: ${w.a[j] === null ? 'empty' : w.a[j]}">${pillar(D, g, l, c, { v: w.a[j], ask: true, old: w.old && w.old[j], now: w.i === j && D.ask.length > 1 })}</button>`);
+    }
+    if (D.far) parts.push(`<small class="sequence-far" style="left:${g.X[K - 1].x - 12}px;width:${g.X[K - 1].w + 24}px;top:${g.ground(0, K - 1) - g.foot - 19}px">${ord(D.far)}</small>`);
+    parts.push(`<div class="sequence-me" data-at="me">${things(D, g, o && o.at || stand(D, w.a), val)}</div>`);
+    return `<div class="sequence rows${D.v.length}" style="width:${g.w}px;height:${g.h}px;--f:${g.font}px;--T:${g.T}px">${parts.join('')}</div>`;
+  }
+  const ord = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+
+  /* ---------- the run ---------- */
+  const signed = d => d > 0 ? '+' + d : d < 0 ? '−' + -d : '0';
+  /** The thing goes along the strip by a reading, until the end or until the pillar it wants isn't there. */
+  function walk(it, q, a, slow) {
+    const D = it.data, g = layout(D, last), val = value(D, a), K = D.v[0].length, stop = q ? q.stop : null, steps = [], own = q && q.own === 0, r = q && q.r; let h = [], s = 0;
+    const cols = stop ? Math.min(stop.c, K - 1) : K - 1, pack = slow ? Math.ceil((cols + 1) / 8) : 1;
+    for (let c = 0; c <= cols; c++) {
+      if (c === D.cut) { h = []; s = c; }
+      const now = D.v.map((_, l) => val(l, c)), t = 'c' + (c < D.n ? Math.floor(c / pack) : c), bad = stop && c === stop.c && !stop.sum, tags = own && r.tag && c > s ? r.tag(h, c - s, D.far && c === K - 1 ? D.far - 1 : c, now) : null;
+      if (bad) {
+        const high = { [stop.l]: stop.p };
+        steps.push({ at: 'me', show: things(D, g, D.v.map(() => c), val, { hop: true, high }), ok: true, t: 'x' }, { at: `c${stop.l}_${c}`, show: pillar(D, g, stop.l, c, { v: now[stop.l], ghost: stop.p }), ok: true, t: 'x' });
+        steps.push({ at: 'me', show: things(D, g, D.v.map(() => c), val, { fall: stop.l }), ok: true, t: 'y' }, { at: `c${stop.l}_${c}`, show: pillar(D, g, stop.l, c, { v: now[stop.l], ghost: stop.p, clash: true }), ok: false, t: 'y' });
+        break;
+      }
+      steps.push({ at: 'me', show: things(D, g, D.v.map(() => c), val, { hop: true }), ok: true, t });
+      now.forEach((v, l) => { const ask = D.ask.some(p => p[0] === l && p[1] === c), end = stop && stop.sum && c === stop.c; steps.push({ at: `c${l}_${c}`, show: pillar(D, g, l, c, { v, ask, ok: !stop || !ask, tag: tags ? tags[l] : null }), ok: true, t }); });
+      h.push(now);
+    }
+    if (stop && stop.sum) { const c = Math.min(stop.c, K - 1), l = stop.l; steps.push({ at: `c${l}_${c}`, show: pillar(D, g, l, c, { v: val(l, c), ask: true }), ok: false, t: 'y' }); }
+    return steps;
+  }
+  /** What is said when a reading breaks. All of it is worked out from the numbers shown. */
+  function broken(it, q) {
+    const D = it.data, { c, l, p } = q.stop; if (q.stop.sum) return `That makes ${p} in all. There are always ${q.stop.sum}.`;
+    const was = D.v[l][c], none = Number.isInteger(p) ? p : Math.floor(p) + '½'; if (q.r.miss) return q.r.miss(was, none, l);
+    const say = `“${cap(q.r.say)}”?`; return single(D) && c > 0 && c !== D.cut ? `${say} After ${D.v[l][c - 1]} came ${was}, not ${none}.` : `${say} Here it was ${was}, not ${none}.`;
+  }
+  const NONE = [null, ['I know no rule that gives this number.'], ['One of your two numbers doesn’t fit.', 'Neither number fits a rule I know.'], ['One of your three numbers doesn’t fit.', 'Two of your three numbers don’t fit.', 'None of the three fits a rule I know.']];
+
+  const P = TR.place({
+    id: 'sequence', name: 'Keep it going', version: 1, ruleFits: true,
+    how: 'Every pillar is one step, and its number says how high it is. Everything you see is true. Type what comes next. With more than one gap, tap the gap you want to fill, or tap Next.',
+    levels: ['Two steps take turns', 'A longer round', 'Something turns it round', 'It breaks late', 'It remembers', 'Each waits for the other'],
+    ideas: [], script: {}, controls: () => null, rules: {},
+
+    start: it => ({ a: it.data.ask.map(() => null), i: 0 }),
+    plate: (it, w, box) => plate(it, w, box),
+    tools: (it, w) => W.pad(w.a[w.i]),
+    toolsHeight: () => 106,
+    tap(it, w, id) {
+      const n = w.a.length, open = w.a.findIndex((x, j) => x === null && j > w.i), other = open >= 0 ? open : w.a.indexOf(null);
+      if (id === 'main') return other < 0 || other === w.i ? w : { a: w.a, i: other, old: w.old };
+      if (/^s\d$/.test(id)) { const j = +id[1]; return j >= n || (j === w.i && (w.again || w.a[j] === null || (w.old && w.old[j]))) ? w : { a: w.a, i: j, old: w.old, again: w.a[j] !== null }; }
+      const v = w.a[w.i], over = !!(w.old && w.old[w.i]) || !!w.again, put = (j, x) => ({ a: w.a.map((y, k) => k === j ? x : y), i: j, old: w.old ? w.old.map((y, k) => k === j ? 0 : y) : undefined });
+      if (/^d\d$/.test(id) && v !== null && v > 9 && !over && open >= 0) return put(open, +id[1]);      // a third digit belongs to the next gap
+      const x = W.padTap(v, over, id, 2); return x === undefined || (x === v && !over) ? w : put(w.i, x);
+    },
+    main(it, w) {
+      if (!w.a.includes(null)) return { label: 'Check', ready: true, final: true };
+      if (w.a[w.i] !== null) return { label: 'Next', ready: true, final: false };
+      return { label: 'Check', ready: false, final: true, why: w.a.some(x => x !== null) ? 'Type the other number too.' : 'Type a number first.' };
+    },
+    value: (it, w) => w.a.slice(),
+    fill: (it, a) => ({ a: a.slice(), i: a.length - 1 }),
+    judge: (it, a) => ({ right: same(a, it.answer) }),
+    keys(it, w) { const k = W.padKeys(), n = w.a.length; if (n > 1) { k.ArrowRight = 's' + Math.min(n - 1, w.i + 1); k.ArrowLeft = 's' + Math.max(0, w.i - 1); } return k; },
+    run(it, a, w) {
+      const D = it.data, q = reason(it, a), next = { a: a.slice(), i: 0, old: a.map(() => 1) };
+      if (q.end === 'right') return { end: 'right', say: D.win, steps: walk(it, truth(D), a), work: w };
+      if (q.end === 'heavier') return { end: 'heavier', say: 'That fits too. A simpler rule gives something else.', steps: walk(it, q.q, a), work: next };
+      if (q.end === 'breaks') return { end: 'breaks', say: broken(it, q.q), steps: walk(it, q.q, a), work: next };
+      return { end: 'none', say: NONE[a.length][q.off - 1], steps: [], work: next };
+    },
+    tell(it) { return { say: it.data.why, steps: walk(it, truth(it.data), it.answer, true), work: this.fill(it, it.answer) }; },
+    refuted(it, a) { const q = reason(it, a); return q.end === 'breaks' ? { at: `c${q.q.stop.l}_${Math.min(q.q.stop.c, it.data.v[0].length - 1)}` } : null; },
+    why: it => it.data.why,
+    words(it, w) {
+      const D = it.data, val = value(D, w.a), K = D.v[0].length, names = D.rows || ['Numbers'], say = (l, c) => { const v = val(l, c); return D.ask.some(q => q[0] === l && q[1] === c) ? (v === null ? 'gap' : 'gap, now ' + v) : v === -1 ? 'nothing' : v; };
+      const run = (l, a, b) => { const x = []; for (let c = a; c < b; c++) x.push((D.far && c === K - 1 ? 'number ' + D.far + ': ' : '') + say(l, c) + (D.lamp && D.lamp[c] ? ' with a flash' : '')); return x.join(', '); };
+      return D.v.map((_, l) => (D.cut ? D.names.map((n, r) => `${n}, ${names[l]}: ${run(l, r ? D.cut : 0, r ? K : D.cut)}.`).join(' ') : `${cap(names[l])}: ${run(l, 0, K)}.`)).join(' ');
+    },
+    demo(it) { const D = it.data, w = this.start(it), g = layout(D, last), val = value(D, w.a), ahead = D.v.map((_, l) => D.given && D.given.includes(l)); return Array.from({ length: D.n }, (_, c) => ({ at: 'me', show: things(D, g, ahead.map(() => c), val, { hop: true }), ok: true, t: c })); },
+    looks: it => [{ a: it.answer.map(() => 88), i: 0 }],
+    thumb(it, box) {
+      const D = it.data, val = value(D, it.answer), K = D.v[0].length, R = D.v.length, all = D.v.map((_, l) => Array.from({ length: K }, (_, c) => val(l, c))), hi = Math.max(...all.flat()), lo = Math.min(...all.flat().filter(x => x >= 0)), w = 156 / K, h = 68 / R; let s = '';
+      all.forEach((row, l) => row.forEach((v, c) => { if (v < 0) return; const k = Math.max(3, (0.25 + 0.7 * (hi > lo ? (v - lo) / (hi - lo) : 0.5)) * (h - 3)), x = 2 + c * w, y = 2 + (l + 1) * h - k - 1, ask = D.ask.some(q => q[0] === l && q[1] === c); s += `<rect x="${(x + 0.8).toFixed(1)}" y="${y.toFixed(1)}" width="${(w - 1.6).toFixed(1)}" height="${k.toFixed(1)}" rx="1.500" fill="${ask ? 'var(--mark)' : 'currentColor'}" fill-opacity="${ask ? 1 : 0.62}"/>`; }));
+      return `<svg viewBox="0 0 160 72" width="${box.w}" height="${box.h}" aria-hidden="true">${s}</svg>`;
+    }
+  });
+
+  /* ---------- making a puzzle ---------- */
+  /** o: { th, v: every number of every row, n, ask: how many columns, or [[row, column]…], rule, trap: the reading behind the wrong door, its name or the numbers it gives ('auto': the most tempting one), needs: a wrong door must exist, law, … } */
+  P.build = function (o) {
+    const K = o.v[0].length, ask = o.ask || Array.from({ length: K - o.n }, (_, i) => [0, o.n + i]), D = { th: [].concat(o.th), v: o.v.map(l => l.slice()), n: o.n, ask, rule: o.rule };
+    if (!o.v.every(l => l.every(x => x === -1 || good(x)))) return null;
+    const answer = ask.map(([l, c]) => D.v[l][c]); for (const [l, c] of ask) D.v[l][c] = null; if (answer.includes(-1)) return null;
+    for (const k of ['lamp', 'cut', 'names', 'far', 'given', 'rows', 'face', 'lone', 'why', 'win']) if (o[k] !== undefined) D[k] = o[k];
+    const L = readings(D), t = L[0]; if (t.stop || !t.says || !same(t.says, answer)) return null;
+    for (const q of L) {                                                 // one rule behind it
+      if (q.stop || !q.says || q.good < (q.r.need || 2)) continue;
+      if (!same(q.says, q.row === undefined ? answer : mine(D, answer, q.row))) return null;
+    }
+    const item = { ask: o.say, data: D, answer, trap: null };
+    if (o.trap) {
+      const open = q => q.stop && q.says && !same(q.says, answer) && (q.row === undefined || D.v.length === 1);
+      const door = o.trap === 'auto' ? L.filter(open).sort((x, y) => (y.good - y.r.w) - (x.good - x.r.w))[0] : L.find(q => open(q) && (Array.isArray(o.trap) ? same(q.says, o.trap) : q.r.id === o.trap));
+      if (door) { D.door = door.r.id; kept.delete(D); if (reason(item, door.says).end !== 'breaks') return null; item.trap = { move: 'fits', answer: door.says }; } else if (o.needs) return null;
+    }
+    if (o.law) { if (!item.trap) return null; item.law = Object.assign({ without: item.trap.answer }, o.law); }
+    if (o.d !== undefined) item.d = o.d;
+    return item;
+  };
+  Object.assign(P, { readings, reason, follow, layout, truth, signed, ord, cap });
+})();

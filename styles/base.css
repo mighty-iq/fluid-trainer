@@ -65,4 +65,4 @@ svg text{font-family:"Recursive",system-ui,sans-serif;fill:currentColor}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 :root[data-calm] *{animation:none!important;transition:none!important}
 
-.guided .tools{padding-top:6px;margin-top:-6px}
+.guided .tools{height:calc(var(--tools-h) + 6px);padding-top:6px;margin-top:-6px}

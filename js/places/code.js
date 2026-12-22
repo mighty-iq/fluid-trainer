@@ -81,7 +81,7 @@
   /** The last key of the player, if what stood there before it already said that it can't be the one: { i: the row that says so, if it is one row, say }. It may have been a good question all the same. */
   function vain(d, w) {
     const n = w.own.length, i = n && !w.won ? against(d, w.own[n - 1], w.own.slice(0, n - 1)) : -1; if (i === -1) return null;
-    const why = { fact: MISS[d.fact], heap: 'the tags would be others', none: 'no answer would be a lie' }[i] || (d.liar !== null && i < d.rows.length ? 'two answers would be lies' : null);
+    const why = { fact: MISS[d.fact], heap: 'other tags', none: 'no lie' }[i] || (d.liar !== null && i < d.rows.length ? 'two lies' : null);
     return { i: why ? null : i, say: `Key ${d.rows.length + n} couldn’t fit: ${why || 'see key\u00a0' + (i + 1)}.` };
   }
   const speech = (d, w) => { const v = vain(d, w), small = v ? v.say : d.note || d.heap ? RULE[d.lock] : ''; return (d.heap ? `<p>My tags fell off: <b>${and(d.heap)}</b>. Which belongs where?</p>` : d.note ? `<p>My answers are torn off. Each key fitted all the answers before it.</p>` : `<p>${RULE[d.lock]}</p>`) + (d.fact ? `<p><b>${PRINT[d.fact](d)}</b></p>` : '') + (d.liar !== null ? '<p><b>One answer here is a lie.</b></p>' : '') + (small ? `<p class="code-small">${small}</p>` : ''); };
@@ -93,8 +93,8 @@
   /* ---------- the plate ---------- */
   function layout(d, w, box) {
     const n = d.rows.length + Math.max(1, d.keys + (w.more || 0), w.own.length + 1), tall = box.h > 330, W = Math.min(box.w, 470), cw = TR.clamp((Math.min(W, 380) - X0 - 62) / d.n, 28, 58), long = d.note || d.heap, most = tall ? 42 : 34;
-    const head = long ? TR.clamp(box.h * 0.31, 84, box.w > 480 ? 150 : 126) : Math.max(58, box.h * 0.25, Math.min(160, box.h * 0.42, box.h - 27 - n * most)), rh = TR.clamp((box.h - head - 27) / n, 22, most);      // a long speech needs the width, else the lock gets what the rack leaves
-    return { W: Math.floor(W), cw: Math.floor(cw), rh: f1(rh), H: f1(Math.min(rh - 3, 34)), head: Math.floor(head), lock: Math.floor(W < 300 ? Math.min(74, head * 0.84) : head * 0.84), h: Math.floor(head + 27 + rh * n + 2) };      // in a box that is too small it gets taller, the preview scales it down
+    const slim = W < 300, few = slim && long ? 20 : 22, head = slim && long ? Math.max(84, Math.min(112, box.h - 29 - n * few)) : long ? TR.clamp(box.h * 0.31, 84, box.w > 480 ? 150 : 126) : Math.max(58, box.h * 0.25, Math.min(160, box.h * 0.42, box.h - 27 - n * most)), rh = TR.clamp((box.h - head - 29) / n, few, most);      // a long speech needs the width, else the lock gets what the rack leaves
+    return { W: Math.floor(W), cw: Math.floor(cw), rh: f1(rh), H: f1(Math.min(rh - 3, 34)), head: Math.floor(head), slim, lock: Math.floor(slim ? Math.min(long ? 58 : 74, head * 0.84) : head * 0.84), h: Math.floor(head + 27 + rh * n + 2) };      // in a box that is too small it gets taller, the preview scales it down
   }
   const line = (d, k, no, t, L, o) => `${key(d, k, Object.assign({ cw: L.cw, H: L.H, no }, o))}<span class="code-ans">${t}</span>`;
   const rowOf = (d, w, i) => i < d.rows.length ? d.rows[i] : { k: w.own[i - d.rows.length], a: says(d, w.own[i - d.rows.length]) };
@@ -106,7 +106,7 @@
     const rows = seq(n + w.own.length).map(i => { const r = rowOf(d, w, i); return `<div class="code-row${i >= n ? ' code-own' : ''}${w.fresh && i === n + w.own.length - 1 ? ' code-new' : ''}${v && v.i === i ? ' code-see' : ''}" data-at="r${i}" data-k="r${i}">${line(d, r.k, i + 1, tag(d, w.won ? says(d, r.k) : r.a), L, w.won ? { hit: hits(d, d.code, r.k) } : {})}</div>`; });
     if (w.won) rows.push(`<div class="code-row" data-at="new">${line(d, w.k, n + w.own.length + 1, tag(d, 'open'), L, { hit: w.k.map(() => 1) })}</div>`);
     else for (let j = 0; j < Math.max(1, l); j++) { const no = n + w.own.length + j + 1; rows.push(`<div class="code-row code-blank${l < 1 ? ' code-dim' : ''}" data-at="${j ? 'b' + j : 'new'}" data-k="r${no - 1}"><svg class="code-key" viewBox="0 0 ${X0 + d.n * L.cw} ${L.H}" width="${X0 + d.n * L.cw}" height="${L.H}" aria-hidden="true"><circle class="code-ghost" cx="${f1(Math.min(L.H * 0.44, 14.5) + 1)}" cy="${f1(L.H - Math.min(L.H * 0.44, 14.5) - 1)}" r="${f1(Math.min(L.H * 0.44, 14.5) - 1)}"/><path class="code-ghost" d="M${X0} ${L.H - 2}V${f1(L.H - Math.min(17, L.H * 0.5))}H${X0 + d.n * L.cw - 1}V${L.H - 2}Z"/></svg><span class="code-ans"></span></div>`); }
-    return `<div class="code" style="width:${L.W}px;height:${L.h}px;--rh:${L.rh}px;--rack:${X0 + d.n * L.cw + 60}px;--head:${L.head}px;--lock:${L.lock}px"><div class="code-top"><div class="code-face0" data-at="lock">${lock(d, mood(d, w), w.fresh)}</div><div class="code-says" data-at="says">${speech(d, w)}</div></div>`
+    return `<div class="code${L.slim ? ' code-slim' : ''}" style="width:${L.W}px;height:${L.h}px;--rh:${L.rh}px;--rack:${X0 + d.n * L.cw + 60}px;--head:${L.head}px;--lock:${L.lock}px"><div class="code-top"><div class="code-face0" data-at="lock">${lock(d, mood(d, w), w.fresh)}</div><div class="code-says" data-at="says">${speech(d, w)}</div></div>`
       + `<div class="code-rack"><div class="code-head"><span data-at="cap">${w.won ? 'It opens.' : cap(d, l)}</span><span class="code-unit">${UNIT[d.lock]}</span></div>${rows.join('')}</div></div>`;
   }
 

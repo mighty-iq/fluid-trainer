@@ -1,2 +1,6 @@
 /* World Numbers. Classes start with nu-. */
 .nu-pad{display:grid;grid-template-columns:repeat(6,minmax(44px,1fr));gap:6px}.nu-pad .key{height:48px;font-size:calc(18px*var(--fs))}
+.nu-thing{display:block;overflow:visible;fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.nu-thing .p{fill:var(--panel)}.nu-thing .k{fill:var(--ink);stroke:none}.nu-thing .n{fill:none}.nu-thing .w{fill:none;stroke:var(--panel);stroke-width:1.6}
+.nu-thing .f1{fill:color-mix(in srgb,var(--c1) 72%,var(--panel))}.nu-thing .f2{fill:color-mix(in srgb,var(--c2) 78%,var(--panel))}.nu-thing .f3{fill:color-mix(in srgb,var(--c3) 72%,var(--panel))}.nu-thing .f4{fill:color-mix(in srgb,var(--c4) 66%,var(--panel))}.nu-thing .fl{fill:var(--lamp)}
+.nu-light{display:block;overflow:visible;fill:none;stroke:var(--edge);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.nu-light.on{stroke:var(--ink)}.nu-light.on .glass{fill:var(--lamp)}.nu-light .ray{stroke:var(--lamp);stroke-width:2.2}

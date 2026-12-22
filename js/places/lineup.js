@@ -248,7 +248,7 @@
     start: it => ({ line: it.data.people.map(() => null), hand: null, spot: null }),
     plate: (it, w, box) => plate(it.data, w, box),
     tools: (it, w, box) => `<div class="lineup-tray" style="--n:${it.data.people.length}">` + it.data.people.map((x, i) => { const at = w.line.indexOf(i); return `<button class="key lineup-key${at < 0 ? '' : ' lineup-there'}" data-do="p${i}" aria-pressed="${w.hand === i}" aria-label="${esc(x.name)}${at < 0 ? '' : ', place ' + (at + 1)}">${L.face(x, null, true)}<b>${esc(x.name)}</b></button>`; }).join('') + '</div>' + (box.wide ? `<div class="lineup-side">${board(it.data)}</div>` : ''),
-    toolsHeight: (it, v) => v.wide ? 60 + (it.data.sign || it.data.note ? L.lines(it.data.note || L.plain(it.data, it.data.sign), 21) * 18 + 14 : 0) + (stripsOf(it.data).length ? 60 : 0) : v.h < 600 ? 60 : 72,
+    toolsHeight: (it, v) => v.wide ? 60 + (it.guide ? 7 : 0) + (it.data.sign || it.data.note ? L.lines(it.data.note || L.plain(it.data, it.data.sign), 21) * 18 + 14 : 0) + (stripsOf(it.data).length ? 60 : 0) : v.h < 600 ? 60 : 72,
     tap(it, w, id) {
       const n = w.line.length, i = +id.slice(1), line = w.line.slice(), done = (hand, spot) => ({ line, hand: hand === undefined ? null : hand, spot: spot === undefined ? null : spot });
       if (id === 'left' || id === 'right') {      // from the keyboard: whoever is picked up moves by one place

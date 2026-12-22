@@ -82,7 +82,7 @@
     luggage: Object.assign({ label: 'luggage', things: ['box', 'basket', 'suitcase', 'bag'] }, has),
     toy: Object.assign({ label: 'thing', things: ['ball', 'book', 'kite', 'key'] }, has),
     food: Object.assign({ label: 'food', things: ['egg', 'bread', 'cake', 'cheese'] }, has),
-    platform: Object.assign({ label: 'platform', things: ['platform:1', 'platform:2', 'platform:3', 'platform:4'] }, nth('platform', ['waits at', 'doesn’t wait at', 'at'])),
+    platform: Object.assign({ label: 'waits at', things: ['platform:1', 'platform:2', 'platform:3', 'platform:4'] }, nth('platform', ['waits at', 'doesn’t wait at', 'at'])),
     door: Object.assign({ label: 'door', things: ['door:1', 'door:2', 'door:3', 'door:4', 'door:5'] }, nth('door', ['opens', 'doesn’t open', 'behind'])),
     left: Object.assign({ label: 'left over', things: ['tomatoes', 'onions', 'olives', 'mushrooms'], bare: true }, has, { have: (s, x) => `${s} left ${x}`, not: (s, x) => `${s} didn’t leave ${x}` }),
     umbrella: Object.assign({ label: 'umbrella', things: ['umbrella:0', 'umbrella:1', 'umbrella:2', 'umbrella:3'], owned: true }, has),
@@ -217,7 +217,7 @@
   const likes = (d, narrow) => !d.likes ? '' : `<div class="who-likes${narrow ? ' who-narrow' : ''}">${d.likes.map((l, p) => `<span class="who-like" aria-label="${esc(d.people[p].name)} likes, best first: ${l.map(x => word(d, 0, x)).join(', ')}">${L.face(d.people[p], null, true)}<b>${esc(d.people[p].name)}</b>${l.map((x, i) => `${i ? '<i>›</i>' : ''}${pic(d.kinds[0].things[x])}`).join('')}</span>`).join('')}</div>`;
   /** How large everything is in this box. need: the least height this board can have. */
   function sizes(d, box, scaled) {
-    const n = d.people.length, fs = scaled || TR.ui && TR.ui.fs || 1, Wd = Math.min(box.w, 620), icons = d.people.map(x => x.name).concat(d.kinds.flatMap((k, i) => k.things.map((_, x) => word(d, i, x)))), texts = d.clues.filter(c => !(c.rule && box.wide)).map(c => W.plain(d, c)), lists = d.likes ? Math.ceil(n / 2) * 36 : 0;
+    const n = d.people.length, fs = scaled || TR.ui && TR.ui.fs || 1, Wd = Math.min(box.w, 620), words = d.kinds.flatMap((k, i) => k.things.map((_, x) => word(d, i, x))), glue = t => words.reduce((s, x) => x.includes(' ') ? s.split(x).join(x.replace(' ', '\u00a0')) : s, t), icons = d.people.map(x => x.name).concat(words.map(glue)), texts = d.clues.filter(c => !(c.rule && box.wide)).map(c => glue(W.plain(d, c))), lists = d.likes ? Math.ceil(n / 2) * 36 : 0;
     const high = (f, lean) => texts.map(t => Math.max(26, L.lines(t, (Wd - 24) / (f * fs), lean ? icons.slice(n) : icons) * 1.3 * f * fs + 9));
     const seen = d.kinds.some(k => KIND[k.id].wordless) || !!d.prices, stage = (fig, th, free) => (d.seats ? 2 * (Math.max(fig + 15 * fs, d.kinds.length * th * 0.8) + 3) + 14 : fig + 15 * fs + th + 3) + (free ? Math.ceil(all / Math.floor((Wd + space) / (th + space))) * th + 14 : 8);
     const all = KIND[d.kinds[0].id].many ? n : TR.sum(d.kinds.map(k => k.things.length)), space = TR.clamp(Wd * 0.03, 4, 14);      // what still lies there can need two rows
@@ -270,7 +270,7 @@
       const d = it.data, one = d.kinds.length === 1, K = k => KIND[d.kinds[k].id];
       return `<div class="who-table${one ? ' who-single' : ''}" style="--n:${d.people.length};--k:${d.kinds.length}">${one ? '' : '<span></span>'}${d.people.map(x => `<span class="who-head">${esc(x.name)}${K(0).many ? '’s' : ''}</span>`).join('')}` + d.kinds.map((kd, k) => (one ? '' : `<span class="who-kind">${K(k).label}</span>`) + d.people.map((x, p) => { const v = w.rows[k][p], set = typeof v === 'number'; return `<button class="key who-field${w.last === k + '.' + p ? ' who-last' : ''}" data-do="f${k}.${p}" aria-label="${esc(x.name)}, ${K(k).label}: ${v === null ? 'empty' : v === '?' ? 'can’t be known' : esc(spoken(d, k, v))}">${set ? (K(k).many ? L.face(d.people[v], null, true) : pic(kd.things[v])) + (K(k).wordless ? '' : `<b>${esc(word(d, k, v))}</b>`) : v === '?' ? '<b class="who-q">?</b><small>can’t be known</small>' : '<i></i>'}</button>`; }).join('')).join('') + '</div>' + (box.wide && d.clues.some(c => c.rule) ? `<div class="who-side">${rows(d, c => c.rule)}</div>` : '');      // on a phone held sideways the rule stands under the table
     },
-    toolsHeight(it, v) { const k = it.data.kinds.length, low = v.h < 700 || v.wide, rule = v.wide ? it.data.clues.find(c => c.rule) : null; return (k === 1 ? low ? 74 : 86 : 16 + k * (low ? 46 : 54)) + (rule ? L.lines(W.plain(it.data, rule), 21) * 19 + 14 : 0); },
+    toolsHeight(it, v) { const k = it.data.kinds.length, low = v.h < 700 || v.wide, rule = v.wide ? it.data.clues.find(c => c.rule) : null; return (k === 1 ? low ? 74 : 86 : 16 + k * (low ? 46 : 54)) + (rule ? L.lines(W.plain(it.data, rule), 21) * 19 + 14 : 0) + (v.wide && it.guide ? 7 : 0); },
     tap(it, w, id) {
       const d = it.data, f = field(id === 'known' ? 'f' + w.last : id); if (!f || !w.rows[f[0]] || !(f[1] < d.people.length)) return w;
       const [k, p] = f, last = k + '.' + p, many = KIND[d.kinds[k].id].many, all = range(many ? d.people.length : d.kinds[k].things.length), known = id === 'known', again = !known && w.last === last && w.base, base = again ? w.base : w.rows[k].slice(), own = base[p], r = base.slice(), rows = w.rows.map((x, i) => i === k ? r : x.slice());

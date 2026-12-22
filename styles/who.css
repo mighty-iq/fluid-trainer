@@ -31,9 +31,9 @@
 .who-single{grid-template-columns:repeat(var(--n),minmax(44px,124px));gap:0 7px}
 .who-head{font-size:calc(12.5px*var(--fs));line-height:16px;font-weight:700;text-align:center;white-space:nowrap}
 .who-kind{align-self:center;font-size:calc(12.5px*min(var(--fs),1.12));line-height:1.1;font-weight:650;color:var(--mute);overflow-wrap:anywhere}
-.who-field{align-content:center;gap:0;height:100%;position:relative}.who-field .who-pic{width:27px;height:27px}.who-field .tt-p{width:27px;height:28px}
-.who-field b{font-size:calc(12px*var(--fs));line-height:1.02;font-weight:700;max-width:100%;overflow:hidden}
+.who-field{align-content:center;gap:0;height:100%;position:relative}.who-field .who-pic{width:25px;height:25px}.who-field .tt-p{width:27px;height:28px}
+.who-field b{font-size:calc(12px*var(--fs));line-height:1.24;margin-top:-.12em;font-weight:700;max-width:100%;overflow:hidden}
 .who-field.point{outline-offset:-3px}.who-field.who-last{border-color:var(--mark)}.who-field i{width:9px;height:9px;border-radius:50%;background:var(--line)}
-.who-single .who-field .who-pic{width:36px;height:36px}.who-single .who-field .tt-p{width:34px;height:35px}
+.who-single .who-field .who-pic{width:32px;height:32px}.who-single .who-field .tt-p{width:31px;height:32px}
 .who-field .who-q{font-size:21px;line-height:1}.who-field small{font-size:calc(9.500px*min(var(--fs),1.15));line-height:1;font-weight:650;color:var(--mute)}
 @media(min-height:700px){.who-table:not(.who-single) .who-field .who-pic{width:32px;height:32px}.who-single .who-field .who-pic{width:44px;height:44px}}

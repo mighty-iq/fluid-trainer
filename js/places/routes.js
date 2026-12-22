@@ -85,7 +85,7 @@
     return svg(`${has ? `<g transform="translate(15 3) scale(.72)">${THING.piano}</g>` : ''}<path class="in coat" d="M-8 10c0-12 3-15 8-15s8 3 8 15Z"/><path class="ink" d="M-3.500 10v7M3.500 10v7"/><circle class="in" cy="-10" r="6"/><path class="hat" d="M-9-12.500c5-2 13-2 18 0M-5-13.500c0-6 10-6 10 0Z"/>`, 'routes-fig');
   }
   const SIGN = { ok: 'M-4.500 .5-1.200 4 5-4', turn: 'M-1-5c5-2 7 5 1.500 5.500V3M.5 5.500v.1' };
-  const sign = k => `<i class="routes-sign ${k}"><svg viewBox="-8 -8 16 16" aria-hidden="true"><path d="${SIGN[k]}"/></svg></i>`;
+  const sign = (k, left) => `<i class="routes-sign ${k}${left ? ' left' : ''}"><svg viewBox="-8 -8 16 16" aria-hidden="true"><path d="${SIGN[k]}"/></svg></i>`;
 
   /* ---------- the map ---------- */
   /** The side of a stop where the walker stands and the thing lies: where no line leaves, no price is hidden and the map doesn't end. A direction [across, down]. */
@@ -120,7 +120,7 @@
   /** What stands in a stop. s: the walker's state (things that were taken are gone), mark: a sign after the run. */
   function stop(d, i, s, mark) {
     const t = d.things.findIndex(q => q[0] === i), there = t >= 0 && !(s && s.got >> t & 1), what = t >= 0 ? d.things[t][1] : null;
-    return (i === d.goal ? svg(THING.flag, 'routes-ico') : i === 0 ? svg(THING.house, 'routes-ico') : `<b>${letters(d)[i]}</b>`) + (what ? `<span class="routes-thing${there ? '' : ' gone'}" style="left:calc(50% + var(--u)*${f2(side(d, i)[0] * 0.56)} - var(--u)*.37);top:calc(50% + var(--u)*${f2(side(d, i)[1] * 0.56)} - var(--u)*.37)">${svg(THING[what])}</span>` : '') + (mark ? sign(mark) : '');
+    return (i === d.goal ? svg(THING.flag, 'routes-ico') : i === 0 ? svg(THING.house, 'routes-ico') : `<b>${letters(d)[i]}</b>`) + (what ? `<span class="routes-thing${there ? '' : ' gone'}" style="left:calc(50% + var(--u)*${f2(side(d, i)[0] * 0.56)} - var(--u)*.37);top:calc(50% + var(--u)*${f2(side(d, i)[1] * 0.56)} - var(--u)*.37)">${svg(THING[what])}</span>` : '') + (mark ? sign(mark, side(d, i)[0] > 0) : '');
   }
   const trail = (d, way) => { const n = {}; for (let i = 1; i < way.length; i++) { const k = [way[i - 1], way[i]].sort((a, b) => a - b).join('-'); n[k] = (n[k] || 0) + 1; } return `<svg class="routes-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${Object.entries(n).map(([k, c]) => { const [a, b] = k.split('-').map(i => d.n[i]); return `<path class="trail${c > 1 ? ' twice' : ''}" d="M${a[0]} ${a[1]}L${b[0]} ${b[1]}"/>${c > 1 ? `<path class="split" d="M${a[0]} ${a[1]}L${b[0]} ${b[1]}"/>` : ''}`; }).join('')}</svg>`; };
   const me = (d, s) => `<div class="routes-me" data-k="me" style="left:calc(${d.n[s.at][0]}% + var(--u)*${f2(side(d, s.at)[0] * 0.84)} - var(--m)/2);top:calc(${d.n[s.at][1]}% + var(--u)*${f2(side(d, s.at)[1] * 0.84)} - var(--m)/2)">${walker(d, s)}</div>`;
@@ -189,7 +189,7 @@
     levels: ['Add up the prices', 'Cheap now, dear later', 'Something to fetch', 'Is it worth fetching?', 'One-way lines', 'Prices that change'],
     ideas: [], script: {}, controls: () => null, map, walk, next, solve, rest, fork, step, first, done, list, letters, name, side,
     start: () => ({ way: [0] }), plate, tools,
-    toolsHeight(item, v) { const n = item.data.rule.length, low = v.wide || v.h < 600; return Math.max(low ? 50 : 54, Math.ceil(n / (low ? 31 : 22)) * (low ? 18.6 : 24.2) + 14) + 52; },
+    toolsHeight(item, v) { const n = item.data.rule.length, low = v.wide || v.h < 600; return Math.max(low ? 50 : 54, Math.ceil(n / (low ? 31 : 22)) * (low ? 18.6 : 24.2) + 14) + 52 + (item.guide ? 6 : 0); },
     tap(item, w, id) {
       if (id === 'anew') return w.way.length > 1 ? { way: [0] } : w; const i = +id.slice(1), d = item.data, s = walk(d, w.way).s; if (id[0] !== 's' || !(i >= 0)) return w;
       if (i === s.at) return w.way.length > 1 ? { way: w.way.slice(0, -1) } : w;

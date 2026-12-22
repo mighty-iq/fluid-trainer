@@ -25,7 +25,7 @@
 .routes-me{position:absolute;width:var(--m);height:var(--m);z-index:3}.routes-fig{width:100%;height:100%}
 .routes-fig .coat{fill:var(--mark)}.routes-fig .hat{fill:#17191c;stroke:var(--ink);stroke-width:1.500;stroke-linejoin:round}.routes-fig .lorry{fill:var(--mark)}.routes-fig .tyre{fill:#17191c;stroke:var(--ink);stroke-width:1.500}
 .routes-map>.routes-l[data-at=me]{z-index:3}.routes-map>.routes-l[data-at=trail]{z-index:0}
-.routes-sign{position:absolute;right:-9px;top:-9px;width:24px;height:24px;border-radius:50%;background:var(--ok);display:grid;place-items:center;border:1.500px solid var(--bg);z-index:4}.routes-sign.turn{background:var(--bad)}
+.routes-sign{position:absolute;right:-9px;top:-9px;width:24px;height:24px;border-radius:50%;background:var(--ok);display:grid;place-items:center;border:1.500px solid var(--bg);z-index:4}.routes-sign.turn{background:var(--bad)}.routes-sign.left{right:auto;left:-9px}
 .routes-sign svg{width:80%;height:80%;fill:none;stroke:var(--bg);stroke-width:2.500;stroke-linecap:round;stroke-linejoin:round}
 .routes-map .lit{filter:none}.routes-s.bad{box-shadow:0 0 0 4px var(--bad)}
 

@@ -38,13 +38,15 @@
   const MID = 20, SURE = ' I’m sure.';
   /** Height of the bubble when it may be so wide. */
   const tall = (words, w, fs) => Math.ceil(words.length / Math.max(6, (w - 46 - 8 * fs - 24) / (6.9 * fs)) * 1.12) * 16.5 * fs + 13;
+  /** Height of the cards of a way, with its name above them: about nine letters stand on one line. */
+  const chipsHigh = (cards, fs) => 15 * fs + TR.sum(cards.map(c => { let n = 1, k = 0; for (const x of W.short(c).split(' ')) { if (k && k + 1 + x.length > 9) { n++; k = 0; } k += (k ? 1 : 0) + x.length; } return Math.max(18, 13.5 * n * fs) + 13; }));
   /** c: cells of the shown pair, C: cells of the row below, side: the Voice stands beside the pair, not above it, say: width of the bubble, top: height of the upper part (it stays the same while things run) */
   function layout(it, box) {
     const D = it.data, me = pick(it), z = W.size(at(D.ex)), big = (me ? D.opts : [D.news]).map(at).map(W.size), w = Math.max(...big.map(q => q.w)), h = Math.max(...big.map(q => q.h)), fs = TR.ui ? TR.ui.fs : 1, chip = me ? 78 + 22 * fs : 0, words = me ? '' : W.tell(D.his) + '.' + SURE;
     let best = null;
     for (const side of me ? [true, false] : [true, false]) for (let C = 9; C <= 34; C += 0.25) {      // on the higher levels `side` only says whether the face has room
       if ((me ? w * C + 2 * Math.max(chip, w * C) : 3 * w * C) + 2 * MID > box.w) break;
-      const H = box.h - Math.max(h * C + 15 * fs, me ? 15 * fs + 38 * Math.max(...[D.his, D.mine].map(l => l.length)) * fs : 0) - 9;
+      const H = box.h - Math.max(h * C + 15 * fs, me ? Math.max(...[D.his, D.mine].map(l => chipsHigh(l, fs))) : 0) - 9;
       for (let c = 34; c >= 9; c -= 0.25) {
         const pw = 2 * z.w * c + MID, ph = z.h * c, say = side ? box.w - pw - 10 : box.w; if (3 * z.w * c + 2 * MID > box.w || (me && pw + (D.third ? 10 + Math.max(chip, w * c) : 0) + (side ? 56 + 8 * fs : 0) > box.w)) continue;
         if (!me && side && say < 46 + 92 * fs) continue; const b = me ? 0 : tall(words, say, fs), top = side ? Math.max(ph, b) : me ? Math.max(ph, D.third ? h * c + 15 * fs : 0) : b + 7 + ph; if (top > H) continue;
@@ -53,9 +55,9 @@
     }
     // a narrow plate, as on a sideways phone: the Voice's way and the player's stand below each other, the picture beside them, and what a friend says stands under the pair
     if (me && (!best || Math.min(best.c, best.C) < 11)) {
-      const block = (n, C) => Math.max(h * C, 38 * n * fs) + 15 * fs, n = Math.max(D.his.length, D.mine.length), face = 56 + 8 * fs;
+      const block = (l, C) => Math.max(h * C + 15 * fs, chipsHigh(l, fs)), face = 56 + 8 * fs;
       for (let C = 9; C <= 34 && Math.max(chip, w * C) + 16 + w * C <= box.w; C += 0.25) for (let c = 34; c >= 9; c -= 0.25) {
-        const top = z.h * c + (D.third ? 7 + block(1, C) : 0); if (3 * z.w * c + 2 * MID > box.w || 2 * z.w * c + MID + face > box.w || top + 9 + 2 * block(n, C) + 6 > box.h) continue;
+        const top = Math.max(z.h * c, 46 + 8 * fs) + (D.third ? 7 + block(D.third, C) : 0); if (3 * z.w * c + 2 * MID > box.w || 2 * z.w * c + MID + face > box.w || top + 9 + block(D.his, C) + block(D.mine, C) + 6 > box.h) continue;
         const v = Math.min(c, C) + 0.4 * Math.max(c, C); if (!best || v > best.v + 0.01) best = { v, c, C, side: true, say: 150, top: Math.ceil(top), narrow: true }; break;
       }
     }

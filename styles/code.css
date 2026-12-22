@@ -9,6 +9,7 @@
 .code-yes .code-shackle{transform:translateY(-12px)}
 .code-says{position:relative;justify-self:start;background:var(--panel);border:1.7px solid var(--ink);border-radius:13px;padding:5px 10px;font-size:calc(13.7px*min(1.18,var(--fs)));line-height:1.2;font-weight:550;text-align:left}
 .code-says p{margin:0}.code-says p+p{margin-top:2px}.code-says b{font-weight:750}.code-small{font-size:.9em;color:var(--mute)}
+.code-slim .code-top{gap:10px}.code-slim .code-says{font-size:12.3px;line-height:1.15;padding:3px 7px}
 .code-says::before{content:"";position:absolute;left:-7px;top:calc(50% - 6px);width:11px;height:11px;background:var(--panel);border:solid var(--ink);border-width:0 0 1.7px 1.7px;transform:rotate(45deg)}
 .code-says.bad{border-color:var(--bad)}.code-broken{color:var(--bad)}
 

@@ -228,18 +228,26 @@
     trap(d, a) { const s = d.says.filter(x => x.t === 'met' && !x.l.length && x.a !== a[0])[0], k = p => { const x = d.says.find(y => y.by === p && y.t === 'met'); return p === s.a ? -1 : x ? x.l.length : 1; }; return range(a.length).sort((x, y) => k(x) - k(y) || a.indexOf(x) - a.indexOf(y)); },
     why(d, a) { const s = d.says.find(x => x.t === 'met' && !x.l.length && x.a !== a[0]), g = a.slice(0, a.indexOf(s.a)); return `${name(d, s.a)} met nobody and still wasn’t first: ${names(d, g)} had gone home already. Whoever you do meet came just before you.`; }
   });
+  /** Two pairs of sentences with nobody in both, each pair fighting. */
+  const fights = (d, says) => { const p = range(says.length).flatMap(i => range(says.length).slice(i + 1).map(j => [i, j])).filter(([i, j]) => L.clash(d, says[i], says[j])); return p.flatMap((x, i) => p.slice(i + 1).filter(y => !y.some(k => x.includes(k))).map(y => [x, y])); };
   add('wrong', [9, 12], 'Find the sentences that fight. The wrong one is among them, so all the others can be trusted.', {
     n: 5, chat: 0, spare: false, ask: d => d.wrong > 1 ? 'Exactly two of these sentences are wrong. Who stands where?' : 'Exactly one of these sentences is wrong. Who stands where?',
     make(r, b) {
       const { d, z, n, level } = b, w = level > 10 ? 2 : 1, liars = r.sample(z, w), kinds = w > 1 ? ['behind', 'ahead', 'first', 'last', 'gap', 'front', 'back'] : ['behind', 'ahead', 'later', 'earlier', 'first', 'last', 'gap', 'next', 'front', 'back'], at = b.at;
       const honest = r.shuffle(z.filter(p => !liars.includes(p))), says = honest.map(p => tell(r, z, p, kinds));
-      liars.forEach((p, k) => { const one = says[k]; let s = null; for (let i = 0; i < 40 && !s; i++) { const x = tell(r, r.shuffle(z), p, kinds); if (x && !L.val(d, x, at) && (w < 2 && i % 2 || L.clash(d, one, x))) s = x; } says.push(s); });
-      if (says.some(x => !x)) return null; if (new Set(says.map(x => JSON.stringify([x.t, x.a, x.b, x.c, x.k]))).size < 5) return null;
+      if (says.some(x => !x) || L.count(Object.assign({}, d, { says })) !== 1) return null;      // the true ones alone have to settle the line; checked first, because it is cheap
+      const part = x => JSON.stringify([x.t, x.a, x.b, x.c, x.k]);
+      for (let go = 0; ; go++) {      // new false sentences for the same true ones, until one line is left
+        if (go > 24) return null; says.length = honest.length;
+        liars.forEach((p, k) => { const one = says[k]; let s = null; for (let i = 0; i < 40 && !s; i++) { const x = tell(r, r.shuffle(z), p, kinds); if (x && !L.val(d, x, at) && (w < 2 && i % 2 || L.clash(d, one, x))) s = x; } says.push(s); });
+        if (says.some(x => !x) || new Set(says.map(part)).size < 5 || L.count(Object.assign({}, d, { wrong: w, says })) !== 1) continue;
+        if (w > 1) { const l = fights(d, says).length; if (!l || l > 2) continue; } break;
+      }
       return { says, wrong: w, note: w > 1 ? 'Exactly two sentences are wrong.' : 'Exactly one sentence is wrong.', r: { liars } };
     },
     check(d, a, m, level, r) {
+      if (d.wrong === 2) { const two = fights(d, d.says); m.two = two[0]; return two.length > 0 && two.length < 3 && (!m.liars.includes(0) || r.chance(0.5)); }
       const ps = range(5), clash = l => !L.solve(Object.assign({}, d, { wrong: 0, says: l.map(i => d.says[i]) })).length, pairs = ps.flatMap(i => ps.slice(i + 1).map(j => [i, j])).filter(clash);
-      if (d.wrong === 2) { const two = pairs.flatMap((x, i) => pairs.slice(i + 1).filter(y => !y.some(k => x.includes(k))).map(y => [x, y])); m.two = two[0]; return two.length > 0 && two.length < 3 && (!m.liars.includes(0) || r.chance(0.5)); }
       const three = pairs.length ? [] : ps.flatMap(i => ps.slice(i + 1).flatMap(j => ps.slice(j + 1).map(k => [i, j, k]))).filter(clash), f = pairs.concat(three); m.fight = f[0]; return f.length === 1 && (!m.liars.includes(0) || r.chance(0.35));      // the wrong one shouldn't always be the first
     },
     need: 0.93,

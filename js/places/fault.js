@@ -188,8 +188,8 @@
   const sources = d => net(d).S.map(i => `<div class="fault-s" style="${at(d.n[i][0], d.n[i][1], 's')}">${svg(d.net === 'two' ? SOURCE[d.side[d.n[i][3]] ? 'house' : 'garden'] : SOURCE[d.set] || SOURCE.house)}</div>`).join('') + d.n.map((p, i) => p[2] === 'j' ? `<i class="fault-j" style="left:calc(${p[0]}% - 4px);top:calc(${p[1]}% - 4px)"></i>` : '').join('');
   function plate(item, w, box) {
     const d = item.data, [C, R] = d.size, tries = d.tries.length, side = tries ? LABEL : 0, high = Math.round(TR.clamp((box.h - R * 50) / Math.max(1, tries), TRY, 36)), foot = tries ? tries * high + 6 : 0;
-    const W = Math.max(C * COL, Math.min(box.w - side, C * (C < 4 ? 104 : 82))), H = Math.max(R * (tries ? 42 : ROW), Math.min(box.h - foot, R * 84, W * 1.5)), cw = W / C, ch = H / R, u = Math.max(36, Math.min(54, Math.round(Math.min(cw * 0.8, ch * 0.62)))), v = Math.max(36, Math.min(60, Math.round(Math.min(cw * 0.92, ch * 0.72))));
-    return `<div class="fault-board ${d.set} ${d.shape}" style="--u:${u}px;--w:${v}px;--t:${high}px;--s:${Math.round(u * 0.86)}px;width:${Math.round(W + side)}px;height:${Math.round(H + foot)}px;grid-template:${Math.round(H)}px${` ${high}px`.repeat(tries)}/${side}px ${Math.round(W)}px">`
+    const W = Math.max(C * (C > 5 && tries ? 36 : COL), Math.min(box.w - side, C * (C < 4 ? 104 : 82))), H = Math.max(R * (tries ? 42 : ROW), Math.min(box.h - foot, R * 84, W * 1.5)), cw = W / C, ch = H / R, u = Math.max(36, Math.min(54, Math.round(Math.min(cw * 0.8, ch * 0.62)))), v = Math.max(36, Math.min(60, Math.round(Math.min(cw * 0.92, ch * 0.72))));
+    return `<div class="fault-board ${d.set} ${d.shape}" style="--u:${u}px;--w:${v}px;--t:${high}px;--s:${Math.round(u * 0.86)}px;width:${Math.round(W + side)}px;margin:0 ${Math.min(0, Math.floor((box.w - W - side) / 2))}px;height:${Math.round(H + foot)}px;grid-template:${Math.round(H)}px${` ${high}px`.repeat(tries)}/${side}px ${Math.round(W)}px">`
       + (tries ? `<div class="fault-first"><span class="fault-lab" data-at="when">at first</span><span>${d.tries[0].x ? 'swapped' : 'new part'}</span></div>` : '<div></div>')
       + `<div class="fault-map">${back(d)}<div class="fault-l" data-at="wires">${wires(d)}</div>${sources(d)}<div class="fault-l" data-at="parts">${parts(d, { pick: w.set })}</div>${d.net === 'days' ? '' : wins(d, w)}</div>${tape(d)}</div>`;
   }
@@ -292,7 +292,7 @@
     ideas: [], script: {}, SET, net, stories, fits, trace, bits, mask, sets, list, LET, pair, after, clue, known,
     controls: () => null,
     start, plate, tools,
-    toolsHeight(item, v) { const n = (item.data.voice || item.data.rule).length, low = v.wide || v.h < 600; return Math.max(low ? 58 : 62, Math.ceil(n / (low ? 31 : 22)) * (low ? 18.6 : 24.2) + 16); },
+    toolsHeight(item, v) { const n = (item.data.voice || item.data.rule).length, low = v.wide || v.h < 600; return Math.max(low ? 58 : 62, Math.ceil(n / (low ? 31 : 22)) * (low ? 18.6 : 24.2) + 16) + (item.guide ? 6 : 0); },
     tap(item, w, id) {
       if (!/^[pw]\d$/.test(id)) return w; const one = item.data.ask !== 'broke';
       if (w.set.includes(id)) return { set: w.set.filter(x => x !== id) };

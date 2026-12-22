@@ -52,6 +52,8 @@ button.fault-w>svg .in{stroke:var(--ink)}.fault-w.on>svg .in{stroke:var(--mark);
 .fault-s{position:absolute;width:var(--s);height:var(--s)}.fault-s svg{width:100%;height:100%}
 .fault-j{position:absolute;width:8px;height:8px;border-radius:50%;background:var(--ink)}
 .fault-w>.fault-sign{right:auto;left:calc(50% + var(--w)*.18)}
+/* beside people the sign stands on the left, or it would hide what they said */
+.fault-board.news .fault-w>.fault-sign{left:calc(50% - var(--w)*.18 - 19px)}.fault-board.news .fault-c .fault-sign{right:auto;left:-6px}
 .fault-map .lit{filter:none}
 
 .fault-first{position:relative;font-size:12px;line-height:1.1;font-weight:650;color:var(--mute)}.fault-first span{position:absolute;left:0;right:4px;text-align:left}.fault-first span:first-child{bottom:28px;border:0;padding:0}.fault-first span:last-child{bottom:-4px;color:var(--ink)}
