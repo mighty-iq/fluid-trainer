@@ -21,7 +21,7 @@ Phase 1, research and plan. At the **plan gate** with **PLAN v4 (final)**, 22 De
 ## Open questions for the owner
 - GitHub repository name; name, look, language models in the app, the draw (board).
 - Credit for ideas from community work: ask the authors first? Links to other trainers: none unless named.
-- Before M1: `data/brand.js` needs the exact words of the Chimera welcome. Before M2: is a beta wanted? Before M4: a yes to the host kit and the monthly questions.
+- After M2: is a beta wanted? Before M4: a yes to the host kit and the monthly questions. (The words of the Chimera welcome are taken over from the earlier tools of the project.)
 - The picture that belongs to the community text discussed in R20 hasn't been seen; the note works from the words alone.
 
 ## Last verified (22 December 2026, UTC)
