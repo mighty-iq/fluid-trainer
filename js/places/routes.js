@@ -187,7 +187,7 @@
     id: 'routes', name: 'The cheapest way', version: 1,
     how: 'Tap the next stop, again and again, until the way is complete. Tap the stop you stand on to go back one. You may use a line more than once and pay each time. Walk it shows what your way costs.',
     levels: ['Add up the prices', 'Cheap now, dear later', 'Something to fetch', 'Is it worth fetching?', 'One-way lines', 'Prices that change'],
-    ideas: [], script: {}, controls: () => null, map, walk, next, solve, rest, fork, step, first, done, list, letters, name, side,
+    ideas: [], script: {}, controls: () => null, map, walk, next, solve, rest, fork, step, first, done, list, letters, nameOf: name, side,
     start: () => ({ way: [0] }), plate, tools,
     toolsHeight(item, v) { const n = item.data.rule.length, low = v.wide || v.h < 600; return Math.max(low ? 50 : 54, Math.ceil(n / (low ? 31 : 22)) * (low ? 18.6 : 24.2) + 14) + 52 + (item.guide ? 6 : 0); },
     tap(item, w, id) {

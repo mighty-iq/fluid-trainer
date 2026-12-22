@@ -2,7 +2,7 @@
    the habit named in `trap` costs more, and the best price is reached by one way or a few. js/places/routes.js searches every map completely. */
 (function () {
   'use strict';
-  const TR = globalThis.TR, P = TR.places.routes, { walk, next, solve, rest, step, first, done, list, name } = P;
+  const TR = globalThis.TR, P = TR.places.routes, { walk, next, solve, rest, step, first, done, list, nameOf: name } = P;
   const range = n => Array.from({ length: n }, (_, i) => i), many = (n, f) => { for (let i = 0; i < n; i++) { const x = f(i); if (x) return x; } return null; };
 
   /* ---------- a map: stops on a loose grid, lines that never cross, room for every price ---------- */

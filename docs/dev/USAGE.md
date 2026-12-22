@@ -50,7 +50,10 @@ The counts of "found" are the numbered points in each report, not single puzzles
 | Item review of Draw the after and Two ways, A | reviewer | Fable | max | 678,174 | transform.grids, twoways.grids | 10 | 5 of 10 (missed by Opus) |
 | Item review of Draw the after and Two ways, B | reviewer | Opus | max | 540,978 | transform.grids, twoways.grids | 13 | 9 of 13 (missed by Fable) |
 | Who knows?, Enough? | builder | Opus | max | 474,872 | knows, enough | | |
-| Item review of In or out and Guess my rule, B | reviewer | Opus | max | 498,262 (last number) | sort.figures, guess.figures | 18 | waits for the other list |
+| Item review of In or out and Guess my rule, A | reviewer | Fable | max | 534,563 (last number) | sort.figures, guess.figures | 12 | 6 of 12 (missed by Opus) |
+| Item review of In or out and Guess my rule, B | reviewer | Opus | max | 498,262 (last number) | sort.figures, guess.figures | 18 | 13 of 18 (missed by Fable) |
+| Item review of The queue and Who has what, A | reviewer | Fable | max | 369,125 (last number) | lineup, who | 12 | 5 of 12 (missed by Opus) |
+| Item review of The queue and Who has what, B | reviewer | Opus | max | 452,290 (last number) | lineup, who | 13 | 6 of 13 (missed by Fable) |
 | Sentences for nine laws | ideas | Fable | high | 348,219 (last number) | all with a law | | |
 
 "Last run": a restart of the machine at about 18:04 UTC stopped these six builders after two to three hours. They went on from their saved state, and only the part after the restart has a number.

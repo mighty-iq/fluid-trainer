@@ -106,6 +106,7 @@
   TR.lint = function (item) {
     const p = TR.places[item.place], bad = [], say = (ok, what) => { if (!ok) bad.push(what); };
     say(TR.same(item, TR.clone(item)), 'item is not plain JSON');
+    say(typeof p.name === 'string' && p.name.length <= 24, 'the place has no plain name');
     say(item.ask && item.ask.length <= 80, 'ask is longer than 80 characters: ' + item.ask);
     const w0 = p.start(item), box = { w: 336, h: 260 }, keep = JSON.stringify(w0);
     say(TR.same(w0, TR.clone(w0)), 'work is not plain JSON');
