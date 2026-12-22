@@ -1,11 +1,20 @@
 /* The map. Every place is a hill; its depth is the number of isolines around it. The hills are one height field, so neighbours grow together like real land. */
 (function () {
   'use strict';
-  const TR = globalThis.TR, U = TR.ui, W = 360, H = 520, M = TR.map = { W, H };
-  /* where the places of this build stand; regions without an open place are only named by their question once something there is lit */
-  const AT = { missing: [84, 92, 0.5], order: [262, 84, -0.4], teach: [120, 206, 0.9], probe: [242, 196, 0.2], truth: [70, 320, -0.7], last: [186, 344, 0.4], impossible: [292, 318, 1.2] };
-  const ASK = { next: [84, 34], done: [262, 28], rule: [184, 142], true: [70, 262], move: [186, 400], assume: [292, 262], life: [180, 498] };
-  const roadY = x => 452 + 11 * Math.sin(x / 41 + 0.5) + 5 * Math.sin(x / 17), ROAD = 'M' + Array.from({ length: 48 }, (_, i) => { const x = -8 + i * 8; return x + ' ' + roadY(x).toFixed(1); }).join('L');
+  const TR = globalThis.TR, U = TR.ui, W = 360, M = TR.map = { W, H: 456 }; let H = 456;
+  /* Where the places stand. Each question owns one piece of land; the paper grows downwards as places are lit, and the road (real life) always runs below the lowest hill. */
+  const AT = {
+    missing: [84, 92, 0.5], sequence: [46, 188, -0.3], flaw: [138, 184, 0.9], order: [262, 84, -0.4], transform: [226, 188, 0.4], carry: [314, 184, 1.1],
+    teach: [64, 292, 0.9], probe: [180, 286, 0.2], sort: [298, 294, -0.5], guess: [66, 388, 0.3], moving: [180, 386, 1.2], kinds: [300, 390, 0.6],
+    truth: [58, 500, -0.7], lineup: [70, 598, 0.4], who: [52, 698, 1.0], knows: [68, 798, -0.2], enough: [56, 896, 0.7],
+    last: [180, 512, 0.4], routes: [172, 610, -0.6], code: [188, 710, 0.2], crates: [176, 808, 1.1], barter: [184, 922, -0.3], evidence: [170, 1018, 0.6],
+    impossible: [300, 498, 1.2], twoways: [290, 598, 0.1], box: [304, 696, -0.6], spark: [292, 816, 0.5], fault: [302, 914, -0.4]
+  };
+  const ASK = { next: [84, 34], done: [262, 28], rule: [180, 240], true: [62, 446], move: [180, 462], assume: [298, 442], cause: [294, 762], much: [180, 872] };
+  const wave = x => 11 * Math.sin(x / 41 + 0.5) + 5 * Math.sin(x / 17); let base = 452;      // base: the height of the road, set by M.fit
+  const roadY = x => base + wave(x), road = () => 'M' + Array.from({ length: 48 }, (_, i) => { const x = -8 + i * 8; return x + ' ' + roadY(x).toFixed(1); }).join('L');
+  /** The paper of this player: as long as the lit land needs. Everybody who asks for points or crops calls this first. */
+  M.fit = S => { base = Math.max(388, ...Object.keys(AT).filter(id => S.places[id] && S.places[id].lit).map(id => AT[id][1] + 100)); M.H = H = Math.round(base + 68); return M; };
   const SETTINGS = ['money', 'work', 'health', 'home', 'travel', 'food', 'sport', 'school', 'news', 'repairs', 'friends', 'shopping'];
   M.at = AT;
 
@@ -37,27 +46,29 @@
   }
   let last = null;
   function land(S) {
-    const hills = Object.keys(AT).filter(id => S.places[id] && S.places[id].lit).map(id => ({ x: AT[id][0], y: AT[id][1], t: AT[id][2], g: Math.max(1, S.places[id].gauge) })), sig = JSON.stringify(hills);
+    const hills = Object.keys(AT).filter(id => S.places[id] && S.places[id].lit).map(id => ({ x: AT[id][0], y: AT[id][1], t: AT[id][2], g: Math.max(1, S.places[id].gauge) })), sig = H + JSON.stringify(hills), far = last && last.H === H ? last.far : null;
     if (last && last.sig === sig) return last;
-    const f = (x, y) => { let z = 0; for (const h of hills) { const dx = x - h.x, dy = y - h.y, u = dx * Math.cos(h.t) + dy * Math.sin(h.t), v = -dx * Math.sin(h.t) + dy * Math.cos(h.t), s = 17 + h.g * 1.35; z += (1.35 + h.g * 0.62) * Math.exp(-(u * u / (2.3 * s * s) + v * v / (1.3 * s * s))); } return z + noise(x, y) * 0.55 * Math.min(1, z + 0.1); };
+    const f = (x, y) => { let z = 0; for (const h of hills) { const dx = x - h.x, dy = y - h.y; if (dy > 130 || dy < -130 || dx > 150 || dx < -150) continue; const u = dx * Math.cos(h.t) + dy * Math.sin(h.t), v = -dx * Math.sin(h.t) + dy * Math.cos(h.t), s = 17 + h.g * 1.35; z += (1.35 + h.g * 0.62) * Math.exp(-(u * u / (2.3 * s * s) + v * v / (1.3 * s * s))); } return z + noise(x, y) * 0.55 * Math.min(1, z + 0.1); };
     const top = Math.max(0, ...hills.map(h => 1.35 + h.g * 0.62));
     const levels = []; for (let z = 0.45; z < top + 0.4; z += 0.62) levels.push(z);
-    last = { sig, lines: hills.length ? isolines(f, levels, 4) : [], far: last ? last.far : isolines(noise, [-0.3, -0.08, 0.14, 0.34], 6), hills };
+    last = { sig, H, lines: hills.length ? isolines(f, levels, 4) : [], far: far || isolines(noise, [-0.3, -0.08, 0.14, 0.34], 6), hills };
     return last;
   }
   const settingAt = k => { const x = (SETTINGS.indexOf(k) + 0.5) / 12 * W; return [x, roadY(x)]; };
   M.point = key => key.startsWith('life:') ? settingAt(key.slice(5)) : AT[key] && AT[key].slice(0, 2);
 
+  /** Long names stand on two lines, broken where the halves are most alike. */
+  const twoLines = n => { const w = n.split(' '); if (n.length < 13 || w.length < 2) return [n]; let best = null; for (let i = 1; i < w.length; i++) { const p = [w.slice(0, i).join(' '), w.slice(i).join(' ')], d = Math.max(p[0].length, p[1].length); if (!best || d < best[0]) best = [d, p]; } return best[1]; };
   /** A soft curve through points. */
   const curve = p => { if (p.length < 2) return ''; let d = `M${p[0][0]} ${p[0][1]}`; for (let i = 1; i < p.length; i++) { const [a, b] = [p[i - 1], p[i]], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, nx = -(b[1] - a[1]) * 0.16, ny = (b[0] - a[0]) * 0.16; d += `Q${(mx + nx).toFixed(1)} ${(my + ny).toFixed(1)} ${b[0]} ${b[1]}`; } return d; };
   M.lineOf = (S, law) => { const l = S.lines[law]; return l ? Object.keys(l.found).concat(Object.keys(l.stops)) : []; };
 
   /** A land for the first screen: four hills and one line. */
-  M.sample = () => ({ places: { missing: { lit: 1, gauge: 7 }, order: { lit: 1, gauge: 4 }, teach: { lit: 1, gauge: 3 }, probe: { lit: 1, gauge: 9 } }, lines: { key: { found: { missing: 1, order: 1, probe: 1 }, named: { name: '' }, stops: {} } } });
+  M.sample = () => ({ places: { missing: { lit: 1, gauge: 7 }, order: { lit: 1, gauge: 4 }, flaw: { lit: 1, gauge: 3 }, carry: { lit: 1, gauge: 8 } }, lines: { key: { found: { missing: 1, order: 1, carry: 1 }, named: { name: '' }, stops: {} } } });
 
   /** o: { line: law shown, tap: places can be tapped, crop: [x, y, w, h], bare: no names, grow: the isolines draw themselves } */
   M.svg = function (S, o) {
-    o = o || {}; const g = land(S), crop = o.crop || [0, 0, W, H], esc = TR.esc; let s = '';
+    o = o || {}; M.fit(S); const ROAD = road(), g = land(S), crop = o.crop || [0, 0, W, H], esc = TR.esc; let s = '';
     s += `<g class="far">${g.far.map(d => `<path d="${d}"/>`).join('')}</g>`;
     s += `<g class="near">${g.lines.map((d, i) => `<path pathLength="1" style="--i:${i}" d="${d}"${i % 4 === 3 ? ' class="fat"' : ''}/>`).join('')}</g>`;
     s += `<path class="road" d="${ROAD}"/><path class="road in" d="${ROAD}"/>`;
@@ -67,16 +78,16 @@
     if (l && (l.dotted || l.named)) {
       const keys = M.lineOf(S, law), pts = keys.map(M.point).filter(Boolean);
       s += `<path class="line${l.named ? '' : ' dotted'}" d="${curve(pts)}"/>`;
-      if (!l.named && pts.length === 2) { const a = pts[1], x = TR.clamp(a[0] + (180 - a[0]) * 0.55, 40, 320), y = TR.clamp(a[1] + 78, 60, 480); s += `<path class="line dotted open" d="M${a[0]} ${a[1]}Q${(a[0] + x) / 2 + 14} ${(a[1] + y) / 2} ${x} ${y}"/><g class="quest"><circle cx="${x}" cy="${y}" r="12"/><text x="${x}" y="${y + 6}" text-anchor="middle">?</text></g>`; }
+      if (!l.named && pts.length === 2) { const a = pts[1], x = TR.clamp(a[0] + (180 - a[0]) * 0.55, 40, 320), y = TR.clamp(a[1] + 78, 60, H - 40); s += `<path class="line dotted open" d="M${a[0]} ${a[1]}Q${(a[0] + x) / 2 + 14} ${(a[1] + y) / 2} ${x} ${y}"/><g class="quest"><circle cx="${x}" cy="${y}" r="12"/><text x="${x}" y="${y + 6}" text-anchor="middle">?</text></g>`; }
       for (let i = 0; i < pts.length; i++) { const st = l.stops[keys[i]]; s += `<circle class="stop${st && !st.first ? ' ring' : ''}" cx="${pts[i][0]}" cy="${pts[i][1]}" r="6.5"/>`; }
     }
-    for (const r of TR.regions) if (!o.bare && regions.has(r.id) && ASK[r.id]) s += `<text class="ask" x="${ASK[r.id][0]}" y="${ASK[r.id][1]}" text-anchor="middle">${esc(r.name)}</text>`;
+    for (const r of TR.regions) { const q = r.id === 'life' ? [180, H - 22] : ASK[r.id]; if (!bare && regions.has(r.id) && q) s += `<text class="ask" x="${q[0]}" y="${q[1]}" text-anchor="middle">${esc(r.name)}</text>`; }
     for (const id in AT) {
       const [x, y] = AT[id], p = S.places[id], name = TR.places[id] ? TR.places[id].name : ''; if (!lit(id) || (!TR.places[id] && !bare)) continue;
       if (bare) { s += `<path class="peak" d="M${x} ${y - 6}l6 10h-12z"/>`; continue; }
       const steps = TR.places[id].levels, held = p.held;
-      s += `<g class="hill" ${o.tap ? `data-place="${id}" tabindex="0" role="button" aria-label="${esc(name)}, height ${p.gauge}: ${esc(steps[(Math.max(1, p.gauge) - 1) >> 1])}"` : ''}><rect x="${x - 44}" y="${y - 30}" width="88" height="66" fill="transparent"/><path class="peak" d="M${x} ${y - 6}l6 10h-12z"/><text class="name" x="${x}" y="${y + 18}" text-anchor="middle">${esc(name)}</text><text class="deep" x="${x + 9}" y="${y + 3}">${p.gauge}${held ? '•' : ''}</text></g>`;
+      s += `<g class="hill" ${o.tap ? `data-place="${id}" tabindex="0" role="button" aria-label="${esc(name)}, height ${p.gauge}: ${esc(steps[(Math.max(1, p.gauge) - 1) >> 1])}"` : ''}><rect x="${x - 44}" y="${y - 30}" width="88" height="66" fill="transparent"/><path class="peak" d="M${x} ${y - 6}l6 10h-12z"/><text class="name" text-anchor="middle">${twoLines(name).map((n, i) => `<tspan x="${x}" y="${y + 18 + i * 13}">${esc(n)}</tspan>`).join('')}</text><text class="deep" x="${x + 9}" y="${y + 3}">${p.gauge}${held ? '•' : ''}</text></g>`;
     }
-    return `<svg class="map${o.grow ? ' grow' : ''}" viewBox="${crop.join(' ')}" role="img" aria-label="Your map">${s}${bare ? '' : '<g class="reg"><path d="M10 4v12M4 10h12M350 4v12M344 10h12M10 504v12M4 510h12M350 504v12M344 510h12"/></g>'}</svg>`;
+    return `<svg class="map${o.grow ? ' grow' : ''}" viewBox="${crop.join(' ')}" role="img" aria-label="Your map">${s}${bare ? '' : '<g class="reg"><path d="M10 4v12M4 10h12M350 4v12M344 10h12M10 ' + (H - 16) + 'v12M4 ' + (H - 10) + 'h12M350 ' + (H - 16) + 'v12M344 ' + (H - 10) + 'h12"/></g>'}</svg>`;
   };
 })();

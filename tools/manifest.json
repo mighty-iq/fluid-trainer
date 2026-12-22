@@ -9,7 +9,7 @@
     "js/places/last.js", "data/ideas/last.js", "js/places/impossible.js", "data/ideas/impossible.js",
     "js/places/truth.js", "data/ideas/truth.js",
     "js/cases/worlds.js", "js/cases/cases.js", "data/cases.js", "data/cases2.js",
-    "data/laws.js", "js/engine/composer.js", "js/engine/record.js"],
+    "data/laws.js", "data/lawlines.js", "js/engine/composer.js", "js/engine/record.js"],
   "ui": ["js/core/sound.js", "js/ui/dom.js", "js/ui/item.js", "js/ui/map.js", "js/ui/line.js", "js/ui/daily.js", "js/ui/you.js", "js/ui/playtest.js", "js/ui/install.js", "js/ui/flow.js", "js/ui/app.js"],
   "next": {
     "_about": "Being built for the second build. Only the bench and the tests load these; a type moves up when it has passed its checks.",

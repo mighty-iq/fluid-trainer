@@ -3,7 +3,7 @@
   'use strict';
   const TR = globalThis.TR, U = TR.ui, esc = TR.esc;
   const itemOf = recipe => { const i = TR.remake(recipe); return i && !i.guide ? i : i && Object.assign(i, { guide: null }); };
-  const lawOf = item => { if (item.law && item.law.holds) return item.law; const i = TR.places[item.place].ideas.find(x => x.id === item.idea); return i && i.law || { holds: [1, 1, 1, 1], breaks: {} }; };
+  const lawOf = item => TR.lines.law(item) || { holds: [1, 1, 1, 1], breaks: {} };
   const thumb = (item, cls) => `<div class="thumb ${cls || ''}">${TR.places[item.place].thumb(item, { w: 160, h: 72 })}<span>${esc(item.setting && item.title ? item.title : TR.places[item.place].name)}</span></div>`;
   U.thumb = thumb;
   const VOICE = '<svg viewBox="0 0 56 56" width="56" height="56" aria-hidden="true"><path d="M8 26c0-12 9-19 20-19s20 7 20 19-8 20-20 20c-4 0-8-1-11-3l-9 5 3-10c-2-3-3-7-3-12z" fill="var(--ink)"/><path d="M17 22l8 3M39 22l-8 3" stroke="var(--bg)" stroke-width="2.6" stroke-linecap="round"/><path d="M19 34c5 4 13 4 18-1" stroke="var(--bg)" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg>';
@@ -11,7 +11,7 @@
 
   /* ---------- what do the three have in common? ---------- */
   TR.lineScreen = function (root, S, law, done) {
-    const l = S.lines[law], L = TR.laws[law], items = Object.values(l.found).slice(0, 3).map(f => itemOf(f.recipe)).filter(Boolean), order = TR.rng(S.player + law).shuffle([0, 1, 2, 3]), gone = new Set(); let first = null, busy = false;
+    const l = S.lines[law], L = TR.laws[law], items = Object.values(l.found).slice(0, 3).map(f => itemOf(f.recipe)).filter(Boolean), order = TR.rng(S.player + law).shuffle([0, 1, 2, 3]).filter(k => !k || !items.every(i => lawOf(i).holds[k]))      /* a second sentence that is true in all three isn't offered */, gone = new Set(); let first = null, busy = false;
     root.innerHTML = `<div class="full"><div class="in"><h1>One thought solved all three. Which?</h1><div class="thumbs">${items.map(i => thumb(i)).join('')}</div><div class="says">${order.map(k => `<button data-k2="${k}">${esc(L.say[k])}</button>`).join('')}</div></div><div class="foot"><p class="mute sm" aria-live="polite" id="hint">Tap a sentence. The three puzzles show whether it is true for all of them.</p></div></div>`;
     const T = U.$$('.thumb', root), hint = U.$('#hint', root);
     root.onclick = async e => {

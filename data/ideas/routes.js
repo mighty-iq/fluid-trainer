@@ -148,7 +148,7 @@
   }
   /* ---------- the same errands in another order (law) ---------- */
   /** The four sentences of the line about order: which are true here. */
-  const ORDER = turned => turned ? { holds: [1, 1, 0, 1], breaks: { 2: 'Nothing goes away here.' } } : { holds: [1, 0, 0, 1], breaks: { 1: 'The piano doubles everything after it. Here it comes last.', 2: 'Nothing goes away here.' } };
+  const ORDER = turned => turned ? { holds: [1, 1, 0, 1], breaks: { 2: 'Nothing goes away here.' } } : { holds: [1, 0, 0, 1], breaks: { 1: 'The piano doubles what comes after it. It comes last.', 2: 'Nothing goes away here.' } };
   function piano(r, lv, turned) {
     const g = land(r, ...SIZE[lv < 7 ? 3 : 4]); if (!g) return null; const near = i => P.map(g2).near[i].map(x => x[0]).filter(q => q && q !== g.goal), g2 = data(g, () => 1), A = near(0), B = near(g.goal);
     const lead = (d, way) => { const W = way && walk(d, way), s = W && W.states.find(q => q.got); return s ? s.got === 3 ? -1 : s.got === 1 ? 0 : 1 : -1; };      // which of the two is fetched first

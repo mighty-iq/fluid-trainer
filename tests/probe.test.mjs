@@ -96,7 +96,7 @@ const ends = {}; { const r = TR.rng(5); let n = 0;
 for (const name of [...Object.keys(P.script), 'controls']) { const it = TR.scripted(TYPE, name); for (const b of lint(it)) ok(false, name + ': ' + b); ok(same(TR.remake(it.recipe), it), name + ' remake'); if (it.sister) ok(P.ideas.some(i => i.id === it.sister), name + ' sister'); }
 { const it = TR.scripted(TYPE, 'lamp'), x = lightest(it, []); ok(x.length === 1 && x[0][0] === 8, 'lamp: the shown runs alone say 8, they say ' + JSON.stringify(x)); ok(same(TR.scripted(TYPE, 'plusdouble').answer, lightest(TR.scripted(TYPE, 'plusdouble'), [])[0]), 'plusdouble'); }
 { const it = TR.scripted(TYPE, 'controls'); let w = P.start(it); for (const g of it.guide) { if (g.at !== 'main') ok((P.tools(it, w, { w: 336 }).match(new RegExp(`data-do="${g.at}"(?! disabled)`))), 'guide points at ' + g.at); if (g.at === 'main' && P.main(it, w).final) break; w = P.tap(it, w, g.at); } ok(P.judge(it, P.value(it, w)).right, 'the guide leads to the answer'); }
-for (const i of P.ideas.filter(i => i.law)) { const L = TR.laws[i.law.id]; ok(L && L.say.length === i.law.holds.length, i.id + ': one entry per sentence'); if (L && L.say.length) { ok(i.law.holds[0] === 1, i.id + ': the law holds'); i.law.holds.forEach((h, j) => ok(h || i.law.breaks[j], `${i.id}: no reason for sentence ${j}`)); } }
+for (const i of P.ideas.filter(i => i.law)) { const L = TR.laws[i.law.id], W = i.law.holds.length ? i.law : TR.lawlines['probe.' + i.id]; ok(L && W && L.say.length === W.holds.length, i.id + ': one entry per sentence'); if (L && W) { ok(W.holds[0] === 1, i.id + ': the law holds'); W.holds.forEach((h, j) => ok(h || W.breaks[j], `${i.id}: no reason for sentence ${j}`)); } }
 
 /* ---------- the Daily Machine ---------- */
 if (TR.dailyDays) {

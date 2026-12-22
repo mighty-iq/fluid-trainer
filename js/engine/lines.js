@@ -9,6 +9,11 @@
   const inLife = l => Object.keys(l.found).some(k => k.startsWith('life:'));
   E.of = (S, law) => S.lines[law] || (S.lines[law] = { found: {}, dotted: null, named: null, stops: {}, chances: [], yours: null });
   E.region = region;
+  /** What the four sentences of a law are worth in this puzzle: { holds, breaks }. The puzzle's own word counts first, then data/lawlines.js ('place.idea', or 'place.idea turned'), then the idea. */
+  E.law = item => {
+    if (!item.law) return null; const own = item.law, i = TR.places[item.place].ideas.find(x => x.id === item.idea), full = x => x && x.holds && x.holds.length ? x : null, at = TR.lawlines || {}, key = item.place + '.' + item.idea;
+    return full(own) || (own.turned && full(at[key + ' turned'])) || full(at[key]) || full(i && i.law);
+  };
 
   /** Laws a place could show now: not found there, not a stop there, not named today. The one met least comes first. */
   E.pick = (S, laws, key, day, r) => {
@@ -19,8 +24,8 @@
   };
   /** A law puzzle was left. Returns 'found' | 'stop?' | null. */
   E.met = (S, item, key, round, solved, first) => {
-    const law = item.law && item.law.id, idea = law && TR.places[item.place].ideas.find(i => i.id === item.idea), holds = law && (item.law.holds || (idea && idea.law && idea.law.holds));
-    if (!law || (holds && holds.length && !holds[0])) return null;      // here the thought itself doesn't hold: no place on the line
+    const law = item.law && item.law.id, says = law && E.law(item);
+    if (!law || (says && !says.holds[0])) return null;      // here the thought itself doesn't hold: no place on the line
     const l = E.of(S, law);
     if (!l.named) {
       if (!solved || l.found[key]) return null;

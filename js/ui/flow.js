@@ -87,7 +87,7 @@
   function found() {
     for (const p of ['teach', 'order']) { const x = C.place(S, p); if (!x.lit) x.lit = F.day(); if (!x.gauge) x.gauge = 1; }
     S.tally = null; if (!S.plan) C.start(S, F.day()); save(); TR.sound.play('place');
-    U.full(root, `<h1 class="come">This is your map.</h1><p class="come" style="animation-delay:.15s">Two places so far. Every place you crack rises out of the paper, and the more lines around it, the higher you got.</p><div class="come" style="animation-delay:.3s">${TR.map.svg(S, { crop: [0, 0, 360, 300], grow: true })}</div><p class="mute sm come" style="animation-delay:.5s">You play in rounds of about five minutes. Stop whenever you like. Nothing is lost if you stay away.</p>`, 'Start the first round', () => step());
+    U.full(root, `<h1 class="come">This is your map.</h1><p class="come" style="animation-delay:.15s">Two places so far. Every place you crack rises out of the paper, and the more lines around it, the higher you got.</p><div class="come" style="animation-delay:.3s">${TR.map.svg(S, { crop: [0, 0, 360, 350], grow: true })}</div><p class="mute sm come" style="animation-delay:.5s">You play in rounds of about five minutes. Stop whenever you like. Nothing is lost if you stay away.</p>`, 'Start the first round', () => step());
   }
   const dots = () => [S.plan.slots.length, S.plan.i];
   /** The first puzzle of a new type is preceded by an easy one that shows how the screen works. */
@@ -165,12 +165,12 @@
   F.fitPeek = max => { const d = U.$('.peek>div', root); if (!d) return; const k = Math.min(1, max / Math.max(1, d.scrollHeight), (d.parentNode.clientWidth - 12) / Math.max(1, d.scrollWidth)); if (k < 1) d.style.transform = `scale(${k})`; };
   /** The part of the map for the card: moved a little if it would cut through the name of a hill. */
   function cropFor(s) {
-    const c = cropAt(s), ys = Object.keys(S.places).filter(k => S.places[k].lit).map(TR.map.point).filter(Boolean).map(q => q[1]), cuts = y => [y, y + c[3]].some(e => ys.some(p => e > p - 14 && e < p + 26));
-    for (let d = 0; d <= 44; d += 4) for (const y of [c[1] - d, c[1] + d]) if (y >= 0 && y + c[3] <= TR.map.H && !cuts(y)) return [0, y, 360, c[3]];
+    TR.map.fit(S); const c = cropAt(s), ys = Object.keys(S.places).filter(k => S.places[k].lit).map(TR.map.point).filter(Boolean).map(q => q[1]), cuts = y => [y, y + c[3]].some(e => ys.some(p => e > p - 14 && e < p + 38));
+    for (let d = 0; d <= 44; d += 4) for (const y of [c[1] - d, c[1] + d]) if (y >= 0 && y + c[3] <= TR.map.H && !cuts(y)) return [c[0], y, c[2], c[3]];
     return c;
   }
   function cropAt(s) {
-    const H = TR.map.H, half = 96; if (s.law && S.lines[s.law]) { const p = TR.map.lineOf(S, s.law).map(TR.map.point).filter(Boolean), y = p.map(q => q[1]), a = Math.max(0, Math.min(...y) - 50), b = Math.min(H, Math.max(...y) + (S.lines[s.law].named ? 60 : 110)); return [0, a, 360, Math.max(170, Math.min(300, b - a))]; }
+    const H = TR.map.H, half = 96; if (s.law && S.lines[s.law]) { const p = TR.map.lineOf(S, s.law).map(TR.map.point).filter(Boolean), y = p.map(q => q[1]), a = Math.max(0, Math.min(...y) - 50), b = Math.min(H, Math.max(...y) + (S.lines[s.law].named ? 60 : 110)); const h = Math.max(170, b - a), w = Math.max(360, h * 1.15); return [(360 - w) / 2, a, w, h]; }
     const at = s.place && TR.map.point(s.place), y = at ? TR.clamp(at[1] - half, 0, H - 2 * half) : 20; return [0, y, 360, 2 * half];
   }
 
