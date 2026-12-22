@@ -1,0 +1,32 @@
+/* Three cups: the roll with every time so far, the Rival, and the cups on the table. Yours is colour 1, the Rival's colour 2. Classes start with moving-. */
+.moving{display:grid;justify-items:center}.moving-roll{display:block;overflow:visible}
+.moving-ground{fill:var(--panel)}.moving-ground.moving-own{fill:var(--line);opacity:.55}.moving-ask{fill:var(--panel);stroke:var(--mark);stroke-width:2.200;stroke-dasharray:5 4}
+.moving-lane{fill:none;stroke:var(--line);stroke-width:1.500}.moving-lane.moving-end{stroke:var(--ink);stroke-width:2}
+.moving-no{font-size:11px;font-weight:600;fill:var(--mute)}.moving-q{font-size:15px;font-weight:800;fill:var(--mark)}
+.moving-way{fill:none;stroke:var(--edge);stroke-width:1.800;stroke-linecap:round;opacity:.6}.moving-way.moving-a{stroke:var(--c1);stroke-width:4;opacity:1}.moving-way.moving-b{stroke:var(--c3);stroke-width:4;opacity:1;stroke-dasharray:1 6.500}
+.moving-stone{fill:var(--ink)}.moving-stone.moving-a{fill:var(--c1)}.moving-stone.moving-b{fill:var(--c3)}
+.moving-plan{fill:none;stroke:var(--c1);stroke-width:2.200;stroke-dasharray:3 2.500}
+.moving-ring{fill:none;stroke:var(--edge);stroke-width:1.800}.moving-ring.moving-own{stroke:var(--mark);stroke-width:2.400}
+.moving-ghost{fill:none;stroke:var(--ok);stroke-width:2.200;stroke-dasharray:3.500 3}.moving-ghost.moving-wrong{stroke:var(--bad);stroke-width:2.600}.moving-cross{fill:none;stroke:var(--bad);stroke-width:2.600;stroke-linecap:round}.moving-tick{fill:none;stroke:var(--ok);stroke-width:2.600;stroke-linecap:round;stroke-linejoin:round}
+.moving-row.lit{filter:none}.moving-row.bad{animation:none}.moving-row.bad .moving-ground{fill:var(--bad2);opacity:1}
+.moving-white{fill:var(--panel);stroke:var(--ink);stroke-width:1.600}.moving-ink{fill:var(--ink)}
+.moving-hat{fill:#17191c;stroke:var(--ink);stroke-width:1.500;stroke-linejoin:round}.moving-line{fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.moving-mini{fill:var(--panel);stroke:var(--edge);stroke-width:1.600;stroke-linejoin:round}.moving-crack{fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.moving-slot{fill:none;stroke:var(--edge);stroke-width:1.500}.moving-slot.moving-yo{fill:var(--c1);stroke:var(--c1)}.moving-slot.moving-rv{fill:var(--c2);stroke:var(--c2)}.moving-name{font-size:11.500px;font-weight:750}.moving-name.moving-yo{fill:var(--c1)}.moving-name.moving-rv{fill:var(--c2)}
+/* the Rival and the cups */
+.moving-tools{display:grid;justify-items:center;align-content:space-between;height:100%}
+.moving-rival{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;height:56px;width:100%;max-width:430px}
+.moving-face{width:46px;height:57px;display:block;overflow:visible}.moving-head{fill:var(--line);stroke:var(--ink);stroke-width:2}.moving-ln{fill:none;stroke:var(--ink);stroke-width:2.200;stroke-linecap:round}.moving-tie{fill:var(--c2);stroke:var(--ink);stroke-width:1.400;stroke-linejoin:round}.moving-hand{fill:var(--panel);stroke:var(--ink);stroke-width:1.800;stroke-linejoin:round}
+.moving-bubble{position:relative;margin:0;justify-self:start;background:var(--bg);border:1.500px solid var(--edge);border-radius:12px;padding:6px 10px;font-size:min(calc(14.500px*var(--fs)),17px);line-height:1.25;font-weight:500}.moving-bubble::before{content:"";position:absolute;left:-7px;top:50%;width:11px;height:11px;background:var(--bg);border:solid var(--edge);border-width:0 0 1.500px 1.500px;transform:translateY(-50%) rotate(45deg)}.moving-bubble.moving-talk{font-weight:650}
+.moving-cups{display:flex;position:relative;border-bottom:2.500px solid var(--ink)}
+.moving-cup{position:relative;background:none;border:0;padding:0;height:100%;display:block;color:var(--ink);border-radius:12px}.moving-cup svg{display:block;overflow:visible}
+.moving-body{fill:var(--panel);stroke:var(--ink);stroke-width:3;stroke-linejoin:round}.moving-band{fill:var(--c2);stroke:var(--ink);stroke-width:2}.moving-shine{fill:none;stroke:var(--line);stroke-width:4;stroke-linecap:round}.moving-shade{fill:var(--line)}
+.moving-break{fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.moving-gap{fill:var(--bg);stroke:var(--ink);stroke-width:2;stroke-linejoin:round}
+.moving-pebble{fill:var(--ink);opacity:0}.moving-open .moving-pebble{opacity:1}.moving-lift{transform-origin:18px 84px}
+.moving-open .moving-up .moving-lift{transform:translate(6px,-24px) rotate(-17deg)}.moving-called .moving-band{fill:var(--mark)}
+.moving-fresh .moving-up .moving-lift{animation:moving-lift .95s cubic-bezier(.3,.7,.3,1)}.moving-fresh .moving-pebble{animation:moving-peek .95s linear}.moving-fresh .moving-cup{animation:moving-go .95s cubic-bezier(.5,0,.3,1)}.moving-fresh .moving-called .moving-band{animation:moving-call .95s linear;fill:var(--c2)}
+@keyframes moving-lift{0%{transform:none}18%,62%{transform:translate(6px,-24px) rotate(-17deg)}84%,100%{transform:none}}
+@keyframes moving-peek{0%,76%{opacity:1}77%,100%{opacity:0}}
+@keyframes moving-go{0%,70%{transform:translateX(var(--dx))}100%{transform:none}}
+@keyframes moving-call{0%,80%{fill:var(--mark)}100%{fill:var(--c2)}}
+.moving-cups.lit,.moving-rival.lit{filter:none}

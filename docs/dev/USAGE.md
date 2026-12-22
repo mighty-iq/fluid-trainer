@@ -54,6 +54,7 @@ The counts of "found" are the numbered points in each report, not single puzzles
 | Item review of In or out and Guess my rule, B | reviewer | Opus | max | 498,262 (last number) | sort.figures, guess.figures | 18 | 13 of 18 (missed by Fable) |
 | Item review of The queue and Who has what, A | reviewer | Fable | max | 369,125 (last number) | lineup, who | 12 | 5 of 12 (missed by Opus) |
 | Item review of The queue and Who has what, B | reviewer | Opus | max | 452,290 (last number) | lineup, who | 13 | 6 of 13 (missed by Fable) |
+| How sure?, Three cups | builder | Opus | max | 500,242 (last number) | evidence, moving | | |
 | Sentences for nine laws | ideas | Fable | high | 348,219 (last number) | all with a law | | |
 
 "Last run": a restart of the machine at about 18:04 UTC stopped these six builders after two to three hours. They went on from their saved state, and only the part after the restart has a number.

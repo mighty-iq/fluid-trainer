@@ -1,0 +1,39 @@
+/* How sure? What the kinds are like on top, the four with their clues, a peg board under each. Classes start with evidence-. */
+.evidence{position:relative;display:grid;align-content:start;justify-items:center;color:var(--ink)}
+.evidence-i{fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block;flex:none}.evidence-obj{stroke-width:2.6}
+.evidence-i .evidence-a{fill:var(--c1)}.evidence-i .evidence-b{fill:var(--c2)}.evidence-i .evidence-c{fill:var(--c3)}.evidence-i .evidence-d{fill:var(--c4)}.evidence-i .evidence-w{fill:var(--panel)}.evidence-i .evidence-k,svg>.evidence-k{fill:var(--ink)}.evidence-i .evidence-l{fill:var(--lamp)}.evidence-i .evidence-n{fill:#17191c}.evidence-i .evidence-p{fill:#fffefa}
+.evidence-head{display:grid;place-items:center;flex:none}.evidence-head .tt-p{width:100%;height:100%}
+/* what to expect of each kind */
+.evidence-key{border:2px solid var(--ink);border-radius:12px;background:var(--panel);padding:3px 7px 4px;display:grid;align-content:space-evenly;gap:2px;overflow:hidden}
+.evidence-key p{margin:0}.evidence-title{height:17px;font-size:min(calc(13px*var(--fs)),14.500px);line-height:17px;font-weight:650;white-space:nowrap}
+.evidence-src{display:grid;align-items:center;gap:6px}.evidence-fact{grid-template-columns:28px minmax(0,1fr);justify-items:start}.evidence-tall{align-items:start}.evidence-fact>svg{justify-self:center}.evidence-src>svg{justify-self:start;overflow:visible}
+.evidence-name{display:flex;align-items:center;gap:5px;overflow:hidden}.evidence-name b{font-size:min(calc(14px*var(--fs)),16px);line-height:1;font-weight:750;white-space:nowrap}
+.evidence-start{font-size:min(calc(12.500px*var(--fs)),13.500px);line-height:16px;color:var(--mute);font-weight:550;white-space:nowrap}.evidence-two{white-space:normal;height:32px}
+.evidence-says{font-size:min(calc(13.500px*var(--fs)),14.500px);line-height:1.15;font-weight:600}
+.evidence-ten{display:flex}.evidence-ten i{display:block;opacity:.3}.evidence-ten i.evidence-of{opacity:1}
+.evidence-note{display:flex;gap:5px;align-items:center;height:20px;font-size:min(calc(12.500px*var(--fs)),13px);line-height:1.1;font-weight:600;white-space:nowrap}.evidence-note svg:nth-of-type(2){margin-left:7px}
+/* the four */
+.evidence-four{display:grid;margin-top:10px}.evidence-roomy .evidence-four{margin-top:26px}.evidence-wide .evidence-four{margin-top:0}
+.evidence-cell{display:grid;gap:6px;justify-items:center}
+.evidence-one{position:relative;width:100%;display:grid;justify-items:center;align-content:start;gap:4px;padding:3px 3px 0;background:var(--panel);border:1.800px solid var(--edge);border-radius:12px;color:var(--ink)}
+.evidence-one.evidence-mine{border-color:var(--mark);background:var(--mark2);box-shadow:inset 0 0 0 1.500px var(--mark)}
+.evidence-top{display:flex;align-items:center;justify-content:center;gap:5px;width:100%}
+.evidence-low .evidence-top{padding-left:20px;justify-content:flex-start}.evidence-wide .evidence-one{padding:2px 1px 0}
+.evidence-no{position:absolute;left:3px;top:3px;width:19px;height:19px;border-radius:50%;display:grid;place-items:center;border:1.800px solid var(--ink);background:var(--panel);font-style:normal;font-size:12px;line-height:1;font-weight:800;z-index:1}.evidence-mine .evidence-no{background:var(--mark);border-color:var(--mark);color:var(--onmark)}
+.evidence-hand{display:grid;justify-items:center}.evidence-hand>svg{display:block;overflow:visible}
+.evidence-of-n{font-size:12.500px;font-weight:750;fill:var(--ink)}.evidence-nil{stroke:var(--edge);stroke-width:2;fill:none;stroke-linecap:round}.evidence-fold{stroke:var(--line);stroke-width:1.500;fill:none}
+.evidence-rope{stroke:var(--ink);stroke-width:1.800;fill:none;stroke-linecap:round}.evidence-voice{fill:var(--panel);stroke:var(--ink);stroke-width:1.800}.evidence-voice.evidence-yes{fill:var(--ink)}.evidence-mark{fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.evidence-mark.evidence-yes{stroke:var(--panel)}
+.evidence-bead{stroke:var(--ink);stroke-width:1.600}.evidence-bead.evidence-w{fill:#fffefa}.evidence-bead.evidence-k{fill:#17191c}.evidence-link{stroke:var(--mark);stroke-width:3.4;stroke-linecap:round}
+.evidence-coach{fill:var(--panel);stroke:var(--ink);stroke-width:1.600}.evidence-packed{stroke-width:2.400}.evidence-coaches{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;align-content:start}.evidence-coaches svg,.evidence-name svg{display:block}
+/* a hundred of each */
+.evidence-field{display:grid;grid-template-rows:auto 19px;justify-items:center;align-items:center;position:relative}.evidence-field b{font-size:15px;line-height:1;font-weight:800;min-height:15px}
+.evidence-dots{fill:none;stroke:var(--ink);stroke-linecap:round}.evidence-peg{stroke:var(--line)}.evidence-hole{stroke:var(--edge)}.evidence-full{stroke:var(--c1)}.evidence-grey{stroke:var(--edge)}.evidence-ground{stroke:var(--ink);stroke-width:2;fill:none}
+.evidence-won .evidence-full{stroke:var(--ok)}.evidence-won .evidence-field b{color:var(--ok)}
+.evidence-tick{position:absolute;left:calc(50% + 14px);bottom:1px;width:17px;height:17px;fill:none;stroke:var(--ok);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}.evidence-cross{stroke:var(--bad)}
+.evidence-cap{margin:2px 0 0;height:17px;font-size:min(calc(12.500px*var(--fs)),13.500px);line-height:17px;color:var(--mute);font-weight:600;white-space:nowrap}.evidence-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c1);vertical-align:-0.500px}
+.evidence-cell.lit,.evidence-field.lit,.evidence-hand.lit,.evidence-cap.lit{filter:none}.evidence-cell.bad{animation:none}.evidence-cell.bad .evidence-one{border-color:var(--bad);box-shadow:inset 0 0 0 1.500px var(--bad);background:var(--bad2)}.evidence-cell.bad .evidence-no{background:var(--bad);border-color:var(--bad)}
+/* while it is explained: what counts and what doesn't */
+.evidence-off{opacity:.15}.evidence-dim{opacity:.5}.evidence-ring{fill:none;stroke:var(--mark);stroke-width:2}.evidence-turn{opacity:0}
+/* the lower part */
+.evidence-keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding-top:2px}.evidence-keys .key{height:48px;font-size:19px}
+.evidence-side{display:grid;gap:5px;justify-items:center;align-content:space-between;height:100%}.evidence-side .evidence-key{width:100%}.evidence-side .evidence-title{height:15px;line-height:15px}.evidence-side .evidence-key{gap:0;padding:2px 7px}.evidence-side .evidence-start{line-height:14px}.evidence-side .evidence-two{height:28px}.evidence-side .evidence-keys{width:100%}.evidence-side .evidence-keys .key{height:44px}
