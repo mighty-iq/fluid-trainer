@@ -91,7 +91,7 @@ Answer: 3 full squares. Full ones grow, empty ones shrink. No row starts like th
   Answer: 2 (95 %; the others 17 % and 0 %). Without: 1 as well, because the last answer was wrong. Needed: yes. Seven rights and then two misses would still be open (68 %).
 - **8c Against whom?** (*Read the rival*). Some rivals love rock (one time in two), some roll a die (one in three); as many of each. Rival A: rock 3 of 4. Rival B: rock 24 of 48. You may play paper against one. Whom? Answer: B (rock lover with 94 % against 72 %). Without: A, 75 against 50. Needed: yes.
 - **8d Six heads in a row** (*Objection*). "Six heads in a row: this coin is loaded!" Four facts. Sinks it: it was thrown 200 times that day. A fair coin shows such a run on 80 % of such days, and in 2 % of cases when it is thrown only six times. Without: lets it stand.
-- **8e The half that doesn't belong** (*Teach the sorter*). Rule: circles go in. After one full small circle the Sorter is torn between circle, full, small and "one on the card". After five more cards like it: the same four. After a card with two empty large circles, or one full small square that stays out: circle. Here many equal cards don't help and one different card does.
+- **8e The half that doesn't belong** (*Teach the sorter*). Rule: circles go in. After one full small circle the Sorter is torn between circle, full, small and "one on the card". After five more copies of that card: the same four. After a card with two empty large circles, or one full small square that stays out: circle. Here many equal cards don't help and one different card does.
 - **Everyday, Two cafés.**
   > Two cafés for tonight. Lido has 5.0 stars from 3 people, Mira 4.7 from 380. Most cafés in this town end up near 4.1. Where is a good evening more likely?
 
@@ -235,7 +235,7 @@ Answer: 3 full squares. Full ones grow, empty ones shrink. No row starts like th
 - **Same idea?** Yes in 3a, 3b, 3c and the case: something looks odd because two simple things lie on top of each other. 3d is looser, but the step is the same: stop looking for one story. Must not be told: if colours or sizes show the split at once, the law is not needed.
 
 ### Out of how many?
-- **12a More stripes** (*Objection*, Claims). On screen: 12 red cards, 6 striped; 4 blue cards, 3 striped. The Voice: "Red ones are striped more often." Does it stand? Answer: no, 6 of 12 against 3 of 4. Without: yes, 6 is more than 3. Needed: yes.
+- **12a More stripes** (*Objection*, Claims). On screen: 12 circles, 6 of them striped; 4 squares, 3 striped. The Voice: "Circles are striped more often." Does it stand? Answer: no, 6 of 12 against 3 of 4. Without: yes, 6 is more than 3. Needed: yes.
 - **12b When does it play rock?** (*Read the rival*).
 ```
  after your paper      R R R R R R S S S P P P

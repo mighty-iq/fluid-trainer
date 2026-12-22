@@ -30,7 +30,9 @@ c24 = rows[2][3]; c12 = rows[1][3]; says(f'At 24 rounds a week a player meets {c
 W = dict(zip(range(1, 13), 'one two three four five six seven eight nine ten eleven twelve'.split()))
 dot, name = map(int, re.search(r'first dotted line comes after (\d+) minutes of play, the first name after (\d+)', S).groups()); says(f'{W[dot]} to the first dotted line, {W[name]} to the first name', 'first minutes')
 says(f"mostly within {W[L['third_place_within_rounds']]} rounds, nine times in ten within {W[int(g(r'third place: median [0-9.]+, nine in ten within ([0-9]+)', S))]}", 'third place')
-says(f"noticed in about {W[round(int(g(r'really breaks down is noticed: ([0-9]+) %', S)) / 10)]} cases out of ten", 'slump'); says(f"{A['ideas']['in_grids']} in Grids, {A['ideas']['in_figures']} in Figures, {A['ideas']['in_each_other_world']} in each of the four other worlds", 'ideas per world')
+quoted, seen = int(g(r'really breaks down is noticed in ([0-9]+) % of cases', P)), int(g(r'really breaks down is noticed: ([0-9]+) %', S))      # the plan quotes 400 players, the receipt has 100: one standard error is 5 points
+if abs(quoted - seen) > 12: bad.append(f'slump: the plan says {quoted} %, the receipt {seen} %')
+says(f"{A['ideas']['in_grids']} in Grids, {A['ideas']['in_figures']} in Figures, {A['ideas']['in_each_other_world']} in each of the four other worlds", 'ideas per world')
 says(f"({A['ideas']['in_impossible']} in *Impossible?*, {A['ideas']['in_unspoken_rules']} in *Unspoken rules*)", 'ideas in two places')
 no, yes = map(int, re.search(r'mark held after twelve weeks: (\d+) for players who learn nothing, (\d+) for the others', S).groups())
 if abs(no - yes) <= 1: says('players who learn nothing hold as many marks after twelve weeks as the others', 'marks')

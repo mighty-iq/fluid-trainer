@@ -12,8 +12,8 @@
     "rounds": {
       "1": [["missing.figures", "new", 2], ["case", "few"], ["probe.machines", "new", "key", 3], ["order.grids", "again", 2]],
       "2": [["missing.figures", "again", "key", 3], ["line", "key"], ["last", "new", 2]],
-      "3": [["impossible", "new", "never", 3]],
-      "5": [["truth", "new", 3], ["case", "key"]],
+      "3": [["impossible", "new", "never", 2]],
+      "5": [["truth", "new", 2], ["case", "key"]],
       "6": [["order.grids", "again", "order", 4]],
       "7": [["probe.machines", "again", "order", 4]],
       "8": [["case", "order"]]

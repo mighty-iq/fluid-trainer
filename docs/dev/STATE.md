@@ -25,7 +25,7 @@ Phase 1, research and plan. At the **plan gate** with **PLAN v4 (final)**, 22 De
 - The picture that belongs to the community text discussed in R20 hasn't been seen; the note works from the words alone.
 
 ## Last verified (22 December 2026, UTC)
-- Season check, 100 players per cell: all 60 lines hold. Stuck rule: false notes for 0 and 4 % of players at 12 and 24 rounds a week, a slump noticed in about four cases out of ten (400 to 600 players: 42 and 43 %).
+- Season check, 100 players per cell: all 60 lines hold. Stuck rule with 400 players: false notes for 1 and 3 % at 12 and 24 rounds a week, a slump noticed in 45 % of cases.
 - Measurement check: as PLAN §9 says.
 - Catalogue: whichever three kinds a player gets late, every law has at least three places in two regions.
 - Opening puzzles, T5 and T9: exactly one lightest reading each; every other simple reading of the two tables says the same or leaves nothing to build.

@@ -142,10 +142,13 @@ class Player:
         elif not s.where or s.where[1].startswith('life:'): s.where = (x, place, ok, solved)               # one question a round: a puzzle goes before a case
 
     def dots(s):
-        """The card joins two places only when a third place with this law is open."""
+        """The card joins two places only when a third place with this law is open: a puzzle place, or a case if neither of the two is in Real life."""
         for x in sorted(s.pairs):
             if len(s.found[x]) >= 3: s.dotted.setdefault(x, s.rd); s.third_at.setdefault(x, s.rd)
-            elif x not in s.dotted and any(x in BY[i]['laws'] and BY[i]['place'] not in s.found[x] and i not in s.lateopen for i in s.open): s.dotted[x] = s.rd
+            elif x not in s.dotted and (s.puzzle_place(x) or not s.in_life(x)): s.dotted[x] = s.rd
+
+    def in_life(s, x): return any(p.startswith('life:') for p in s.found[x])
+    def puzzle_place(s, x): return any(x in BY[i]['laws'] and BY[i]['place'] not in s.found[x] and i not in s.lateopen for i in s.open)
 
     def notice(s):
         """The card: 'One of your lines ran through this round. Where?' Never after a hard round, and it counts as a question."""
@@ -237,7 +240,8 @@ class Player:
         place = s.r.choice(SETTINGS); s.case_now = place
         if held: return
         mine = [y for y in s.named if s.named[y][1] != s.day and place not in s.stops[y] and place not in s.found[y]]
-        x = law or (s.pick_law(mine, place) if mine and s.r.random() < A['lines']['cases_for_named_lines'] else s.pick_law(LAWS, place))
+        wait = [y for y in s.dotted if y not in s.named and len(s.found[y]) == 2 and not s.in_life(y) and not s.puzzle_place(y)]      # only a case can complete this line
+        x = law or (wait[0] if wait else None) or (s.pick_law(mine, place) if mine and s.r.random() < A['lines']['cases_for_named_lines'] else s.pick_law(LAWS, place))
         if x:
             ok = s.r.random() < (.75 if s.has[x] else A['lines']['wrong_door_avoided_by_luck_max'] + .1); s.law_result(x, place, ok, ok)
 

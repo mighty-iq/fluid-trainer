@@ -83,7 +83,7 @@ A = accepted, C = accepted in changed form, R = rejected. Numbers are the findin
 
 ## 6. What the lead checked before deciding
 Numbers of the final rules; both programs are in `tools/sims/`, their output in `docs/dev/receipts/`.
-- **Season check.** A round takes 5.3 minutes at middle solving times (3.8 quick, 7.6 slow). At 12 rounds a week, twelve weeks bring 12.9 hours, 489 puzzles, 93 cases, 38 types, all 22 kinds, 12 named lines and 34 stops; 12 % of the time is measured. At 24 rounds: 24.7 hours, 1,079 puzzles, 143 cases, all 53 open types, 9 % measured. Solving times are estimates, learning is assumed.
+- **Season check.** A round takes 5.2 minutes at middle solving times (3.8 quick, 7.6 slow). At 12 rounds a week, twelve weeks bring 12.9 hours, 489 puzzles, 93 cases, 38 types, all 22 kinds, 12 named lines and 34 stops; 12 % of the time is measured. At 24 rounds: 24.5 hours, 1,080 puzzles, 143 cases, all 53 open types, 9 % measured. Solving times are estimates, learning is assumed.
 - **The draw.** With six kinds, three early and three late, 60 files see a carry-over of 0.3 SD in 70 % of cases and 100 files in 92 %; 30 files see 0.5 SD in 81 %; 0.2 SD takes about 200 files. False alarms 6 %.
 - **One player's counts.** 18 never-practised puzzles before and 18 after about ten hours, 36 and 36 after about twenty. "Up" from +6 and from +8: 7 % false alarms over both looks (11 % if meeting a kind again helps more than assumed). A gain that reaches 1 SD by twenty hours shows for 18 % after ten hours and 47 % by twenty, 27 % if everything rises at once.
 - **Visitors with eight puzzles each:** the average change is known to ±0.21 SD with 60 files and ±0.15 SD with 100 (90 % interval).
@@ -132,11 +132,11 @@ V5's scores for the first draft, and with its changes: Far 10 → 11, Stay 21 �
 2. *The case that completes the second line never came* for people who play four rounds in a row, because of the limit of two cases a day. The script goes before the limit.
 3. *5 to 16 % of the players would have practised a closed kind before its "before" puzzles were done.* It stays closed until they are.
 4. *The level climbed on easy puzzles that are the same for everybody,* and round 3 was too hard for average players (54 % right instead of 76 %). A puzzle of the script counts for the climb only if this player was not expected to get it right anyway.
-5. *A dotted line could promise a third place that wasn't open.* It is only drawn when there is one; it then comes after 2 rounds (median), nine times in ten within 7.
+5. *A dotted line could promise a third place that wasn't open.* It is only drawn when there is one, a puzzle place or, if neither of the two is one, an everyday case; it then comes after 2 rounds (median), nine times in ten within 7.
 6. *Whoever plays one round at a time never met a visitor.* Now they do.
 7. *One puzzle needed five figures where the world has at most four; another had a tray of four cards where the contract asks for eight.* Both are rewritten and checked by `tools/workshop/opening_check.py`.
 8. *The board promised a classic study from 400 volunteers on* and named 250 to 500 finishers a group two lines below. It says about 1,000 now, and that the draw tells about new puzzles of the same kind, not about thinking in general.
 
-The season check had not noticed 2, 3, 4 and 6 because it quietly dropped or adapted what didn't fit. It now plays the script as written, knows people who come for one round at a time, and has a line for each of these.
+After the repairs the same agent read the changed places once more and found seven small things, all taken over. The season check had not noticed 2, 3, 4 and 6 because it quietly dropped or adapted what didn't fit. It now plays the script as written, knows people who come for one round at a time, and has a line for each of these.
 
 **What was wrong in the first draft of v4** (the lead's errors): lines and own laws that proved nothing; a season check described as failing when it could only print; closed kinds that opened before they were measured for anyone under ten rounds a week; 36 sealed puzzles that would have blocked every new type for three weeks; one law with all its homes in one region; three different descriptions of the first day; van Peppen et al. (2022) reported as if hints had helped.

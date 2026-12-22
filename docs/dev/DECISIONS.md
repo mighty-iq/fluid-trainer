@@ -92,7 +92,7 @@ Reasons and what was not followed: R22 §9. Where these lines differ from the bl
 **After the last check of the finished files (R22 §9, "The last check").** Where these lines differ from the ones above, these count.
 - **The script goes before every limit,** and its puzzles have their own fixed difficulty. They count for the climb only if this player was expected to get them right at most nine times in ten. The composer adds no case of its own before round 9.
 - **A closed kind stays closed** until round 120 and until its own first six sealed puzzles are done.
-- **A dotted line is drawn only when a third place is open.** The three places that made the line count towards the six stops; one noticed stop must be in Real life.
+- **A dotted line is drawn only when a third place is open:** a puzzle place, or an everyday case if neither of the two is in Real life. The three places that made the line count towards the six stops; one noticed stop must be in Real life.
 - **Visitors** from rounds 9, 18 and 27; people whose last five visits had one round each can meet one at the start of a visit.
 - **At least 360 trained ideas and 40 held back** at release. Twelve weeks at 24 rounds use up about 270, two monthly openings included.
 - **Who arrives by a link** plays that puzzle and then starts with the Sorter like everybody else.
