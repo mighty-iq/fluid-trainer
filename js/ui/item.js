@@ -65,6 +65,7 @@
       else if (!answering()) { kind = st.phase === 'right' ? 'ok' : st.phase === 'broke' ? st.free ? 'eq' : 'no' : st.phase === 'told' && !item.retry ? 'no' : ''; text = st.verdict; }
       E.line.className = 'line ' + kind;
       E.say.innerHTML = (kind ? `<i class="sign">${U.icon(kind)}</i>` : '') + `<span>${TR.esc(text)}</span>`;
+      E.say.style.fontSize = ''; for (let k = 0.95; k > 0.74 && E.say.scrollHeight > E.line.clientHeight; k -= 0.05) E.say.style.fontSize = k.toFixed(2) + 'em';      // a long verdict in large text
     }
 
     /* ---------- the run ---------- */
@@ -123,15 +124,16 @@
         const m = p.main(item, st.work); if (!m.ready || stuck()) return hint();
         if (m.final) return set();
       }
-      const w = p.tap(item, st.work, id);
+      let w = p.tap(item, st.work, id);
       if (w === st.work) { if (g) step(); return; }
-      if (w.fixed) undo = []; else { undo.push(st.work); if (undo.length > 50) undo.shift(); }
+      if (w.fixed) { undo = []; w = Object.assign({}, w); delete w.fixed; } else { undo.push(st.work); if (undo.length > 50) undo.shift(); }      // a test was made: no way back before it
       st.work = w; TR.sound.play('tap'); draw(); if (g) step(); else talk(); save();
+      if (p.main(item, w).now && !busy) set();
     }
     function step() { st.guide++; if (st.guide >= item.guide.length) st.guide = null; talk(); bar(); }
     function done(skipped) {
       clock(); dead = true;
-      const r = { recipe: item.recipe, first: st.first, end: st.end, second: st.tries > 1 ? st.phase === 'right' : null, solved: st.phase === 'right', skipped, ms: Math.round(st.ms), tapMs: st.tapMs, firstAnswer: st.firstAnswer, refuted: st.refuted, fits: st.fits, count: st.count, tries: st.tries, work: st.work,
+      const r = { recipe: item.recipe, first: st.first, end: st.end, second: st.tries > 1 ? st.phase === 'right' : null, solved: st.phase === 'right', skipped, ms: Math.round(st.ms), tapMs: st.tapMs, firstAnswer: st.firstAnswer, refuted: st.refuted, fits: st.fits, count: st.count, tries: st.tries, work: st.work, tests: p.tests ? p.tests(item, st.work) : undefined,
         trap: item.trap && st.firstAnswer !== null ? { move: item.trap.move, fell: alike(item.trap.answer, st.firstAnswer) } : null,
         without: item.law && item.law.without !== undefined && item.law.without !== null && st.firstAnswer !== null ? alike(item.law.without, st.firstAnswer) : null };
       destroy(); o.onDone(r);

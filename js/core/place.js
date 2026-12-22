@@ -12,7 +12,7 @@
      An item part is { ask, data, answer, trap?, law?, retry?, d?, guide?, level?, sister? }  (level and sister only for script and controls:
        their fixed level, and the idea whose puzzle comes back on the Rematch shelf after a miss):
        ask      the question, at most 80 characters          data    whatever the place needs, plain JSON
-       answer   the intended answer                          trap    { move: 'fits'|'settle'|'else', answer }: what the untaught habit gives
+       answer   the intended answer                          trap    { move: 'fits'|'settle'|'else'|'plan', answer }: what the untaught habit gives
        law      { id, without, open, turned }                retry   false if only one other answer is left
        d        0..1, how hard inside its level (0.5)        guide   [{ say, at }]: shown step by step; `at` is the data-do to tap, or 'main'
      `draw` may return null: the kit tries the next seed. The seed that worked goes into the recipe.
@@ -20,20 +20,24 @@
      start(item) → work                      the first state of the player's own work; plain JSON
      plate(item, work, box) → html           the puzzle, drawn for a box of box.w × box.h px
      tools(item, work, box) → html           the lower part: builder, tray, pad, options
-     toolsHeight(item, view) → px            how much height the tools want (default 140, at most 60 % of view.h)
-     tap(item, work, id) → work              a new work; the old one is never changed; the same object when nothing happened
-     main(item, work) → { label, ready, final, why? }   why: one short sentence, what is still missing (shown when the pale button is tapped) · final: false = the button only moves on inside the puzzle, then tap(item, work, 'main') is called
+     toolsHeight(item, view) → px            how much height the tools want (default 140; at most 284 at 360 × 560, 319 at 360 × 640 with large text, 148 at 640 × 300)
+     tap(item, work, id) → work              a new work; the old one is never changed; the same object when nothing happened. fixed: true in it = something was seen
+                                             (a test, the step to a second question): Undo does not go back before it. The screen takes the mark out again
+     main(item, work) → { label, ready, final, why?, now? }   now: true = this work ends the try by itself, no tap on the button (a push after which it can't be solved, the last guess) · why: one short sentence, what is still missing (shown when the pale button is tapped) · final: false = the button only moves on inside the puzzle, then tap(item, work, 'main') is called
      value(item, work) → answer              what the player says
      fill(item, answer) → work               the work in which this answer stands (the Voice and the explanation use it)
      judge(item, answer) → { right }         right if it looks right
      same?(item, a, b) → true                two answers mean the same (needed if they are not simply equal as JSON)
      keys?(item, work) → { key: data-do }    extra keys of the keyboard
      ruleFits?  true if a player can hold a rule of their own that fits (Missing piece, Do the same, Probe the box)
-     run(item, answer, work) → { end, say, steps, work }     end: right | breaks | none | heavier
+     run(item, answer, work) → { end, say, steps, work }     end: right · breaks: something on the screen says no, the last step has ok: false · none: no rule gives this answer; it shakes,
+                                             say how many parts don't fit, never which · heavier: fits everything shown, a simpler rule gives something else; costs nothing the first time. run and tell get no box
      tell(item) → { say, steps, work }       the right rule, played slowly; `say` is why(item)
      refuted(item, answer, work?) → { at } | null   the first visible thing the answer contradicts (work: the player's own tests, where there are some)
      why(item) → one sentence, at most 25 words
      words(item, work) → neutral words for what is on screen (screen readers)
+     tests?(item, work) → [0 … 1]            one number per test of the player: the share of ideas it was expected to remove, divided by that of the best test there was (goes into the log)
+     looks?(item) → [work]                   states in the middle of a puzzle that the fit test should look at (a full tape, an open choice)
      demo?(item) → steps                     optional: the examples move once on a small, empty plate (the card at the end of a round)
      thumb(item, box) → svg                  the solved puzzle, small
      helps(item) → [which question, where to look]        (second build)
@@ -125,6 +129,10 @@
     }
     const t = p.tell(item);
     say(t.steps && t.steps.length && t.steps.every(s => s.ok), 'tell plays only good steps');
+    const all = (w, attr) => new Set([...(p.plate(item, w, box) + p.tools(item, w, box)).matchAll(new RegExp('data-' + attr + '="([^"]+)"', 'g'))].map(m => m[1]));
+    for (const [what, steps, w] of [['the right run', good.steps, full], ['tell', t.steps, t.work || full]]) { const ats = all(w, 'at'); for (const s of steps) say(!s.at || ats.has(s.at), what + ' points at ' + s.at + ', which is not on the screen'); }
+    let g = w0; for (const s of item.guide || []) { say(s.at === 'main' || all(g, 'do').has(s.at), 'the guide points at ' + s.at + ', which can not be tapped then'); if (s.at !== 'main' || !p.main(item, g).final) g = p.tap(item, g, s.at); }
+    say(p.levels.length === 6 && p.levels.every(l => l.length <= 24), 'levels: six names of at most 24 characters'); say(p.how.length <= 420, 'how is longer than 420 characters');
     say(p.words(item, w0).length > 10, 'no words for the screen reader');
     say(/^<svg/.test(p.thumb(item, { w: 160, h: 72 })), 'thumb is not an svg');
     say(JSON.stringify(w0) === keep, 'something changed the work it was given');

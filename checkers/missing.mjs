@@ -6,7 +6,7 @@
      | one step per row or per column | read like a page, one step each time | diagonals | each once per row (and column)
      | another look decides it in the same piece | another look of the piece (or of the row, or of the piece before) decides the step | the piece before decides it
      | the last one: copies the first or the second, is the sum or the difference, the third one if two differ, or depends on whether two looks of the first two are the same
-     | every row has the same total | a row begins with the piece that ended the row above (one sentence for all four looks)
+     | every row has the same total | a row begins with the piece that ended the row above, the same or with one look one step on (one sentence for all four looks)
    The cost of a sentence is what one has to keep in mind: every value that is not explained (log2 of the choices), every entry of its little table, and a fixed price for the kind of sentence (PRICE).
    Each of the 144 pieces is put into the gap; the piece that makes the whole table cheapest is the simplest explanation. Its lead over the best other piece is the margin, in bits.
 
@@ -40,9 +40,9 @@ function explain(t, f, handed) {   // handed: every row begins with the whole pi
     const level = firsts.every(x => x[1] === firsts[0][1]), alt = (b, by) => { if (b < start) { start = b; startBy = by; } };
     if (level) alt(PRICE.same + entries(fv.map(v => ['', v]), val), ', all rows start the same');
     if (fv.length > 2 && level && ordered) { const d = fv.slice(1).map((v, i) => ['', v - fv[i]]); alt(PRICE.step + raw + entries(d, stepPrice), ', the starts go in steps'); alt(PRICE.step + PRICE.wrap + raw + entries(d.map(([k, v]) => [k, mod(v + 1, n) - 1]), stepPrice), ', the starts go in steps, round and round'); }
-    if (cols > 1 && rows > 1) { let ok = true, k = 0; for (let r = 1; r < rows; r++) { const a = V(r - 1, cols - 1), b = V(r, 0); if (a === null || b === null || a !== b) ok = false; else k++; } if (ok && k) alt((handed ? 0 : PRICE.chain) + raw, ', a row begins where the one above ended'); }
+    if (cols > 1 && rows > 1) { let ok = true, k = 0; for (let r = 1; r < rows; r++) { const a = V(r - 1, cols - 1), b = V(r, 0); if (a === null || b === null || a !== b) ok = false; else k++; } if (ok && k) alt((handed === 0 ? 0 : PRICE.chain) + raw, ', a row begins where the one above ended'); if (handed) alt(raw + stepPrice(handed), ', a row begins one step on from where the one above ended'); }
     const pre = (r, c) => { for (let k = c - 1; k >= 0; k--) if (T[r][k]) return k; return -1; };
-    if (way === 'along') { put('nothing explained', cells.length * raw + 1); if (startBy.includes('above')) put('a row begins where the one above ended, the rest is free', start + (cells.length - firsts.length) * raw); }
+    if (way === 'along') { put('nothing explained', cells.length * raw + 1); if (startBy.includes('above')) put(handed ? 'a row begins one step on from where the one above ended, the rest is free' : 'a row begins where the one above ended, the rest is free', start + (cells.length - firsts.length) * raw); }
     const later = cells.map(([r, c]) => [r, c, pre(r, c)]).filter(x => x[2] >= 0);
     if (!later.length) continue;
     const near = later.every(([r, c, p]) => c - p === 1);
@@ -59,6 +59,7 @@ function explain(t, f, handed) {   // handed: every row begins with the whole pi
     for (const g of others) put(`${way}: ${LOOK[g]} of the one before decides it${startBy}`, start + PRICE.before + entries(later.map(([r, c, p]) => [V(r, p, g), V(r, c)]), val));
     if (rows > 1 && cols > 1 && way === 'along') {   // like a page
       const d = cells.slice(1).map(([r, c], i) => V(r, c) - V(...cells[i])); if (ordered && cells.length === rows * cols) { put('page: one step each time', PRICE.page + raw + entries(d.map(x => ['', x]), stepPrice)); put('page: one step each time, round and round', PRICE.page + PRICE.wrap + raw + entries(d.map(x => ['', mod(x + 1, n) - 1]), stepPrice)); }
+      if (cells.length === rows * cols && cols === 3) for (const k of [2, 4]) put(`page: the same ${k === 2 ? 'two' : 'four'} again and again`, PRICE.page + entries(cells.map(([r, c]) => [(r * cols + c) % k, V(r, c)]), val));
       if (rows === 3 && cols === 3) for (const s of [1, 2]) put('diagonals ' + (s === 1 ? '\\' : '/'), PRICE.diag + entries(cells.map(([r, c]) => [(r * (3 - s) + c) % 3, V(r, c)]), val));
     }
     if (cols === 3 && cells.length === rows * 3) {
@@ -80,11 +81,12 @@ function explain(t, f, handed) {   // handed: every row begins with the whole pi
 }
 /* Four sentences for the four looks, cheapest together. Two looks may not explain each other in a circle. */
 const PLANS = []; for (let k = 0; k < 256; k++) { const on = [k & 3, k >> 2 & 3, k >> 4 & 3, k >> 6 & 3].map((x, f) => x === f ? -1 : x); let ok = true; for (let f = 0; f < 4; f++) { let g = on[f], j = 0; while (g >= 0 && j++ < 5) g = on[g]; if (g >= 0) ok = false; } if (ok) PLANS.push(on); }
-const handedOn = t => t.length > 2 && t[0].length > 2 && t.every((r, i) => !i || (r[0] && t[i - 1][r.length - 1] && r[0].join() === t[i - 1][r.length - 1].join()));
+/* Does every row begin with the piece that ended the row above, the same or with one look (never the shape) one step on? The step for every look, or null. */
+const handedOn = t => { if (t.length < 3 || t[0].length < 3) return null; let d = null; for (let i = 1; i < t.length; i++) { const a = t[i - 1][t[i].length - 1], b = t[i][0]; if (!a || !b) return null; const e = b.map((v, f) => v - a[f]); if (d && e.join() !== d.join()) return null; d = e; } return d[0] === 0 && d.reduce((x, y) => x + Math.abs(y), 0) < 2 ? d : null; };
 function whole(t) { const hand = handedOn(t);
-  const best = [0, 1, 2, 3].map(f => { const m = {}; for (const e of explain(t, f, hand)) if (!m[e.on] || e.bits < m[e.on].bits) m[e.on] = e; return m; });
+  const best = [0, 1, 2, 3].map(f => { const m = {}; for (const e of explain(t, f, hand ? hand[f] : null)) if (!m[e.on] || e.bits < m[e.on].bits) m[e.on] = e; return m; });
   let low = { bits: 999 }; for (const on of PLANS) { let bits = 0; for (let f = 0; f < 4; f++) bits += best[f][on[f]] ? best[f][on[f]].bits : 999; if (bits < low.bits) low = { bits, by: on.map((g, f) => best[f][g]) }; }
-  if (hand) low.bits += PRICE.whole; return low;
+  if (hand) low.bits += PRICE.whole + (hand.some(x => x) ? 1 : 0); return low;
 }
 /** What the first two columns cost, by the short sentences only. */
 function twoBits(two, f) { const raw = lg(SIZE[f]), rows = two.length, col = c => two.map(r => r[c][f]); let best = 2 * rows * raw; const try_ = b => { if (b < best) best = b; };
@@ -97,6 +99,8 @@ function solve(item, t0) {
   for (const p of PIECES) { t[r][c] = p; out.push({ p, bits: whole(t).bits }); }
   t[r][c] = null; return out.sort((a, b) => a.bits - b.bits);
 }
+/** True if the sentence behind piece x says nothing about the gap: x and another piece that differs from it in one look only cost the same, and neither is the app's. */
+const free = (s, x, app) => s.some(y => y !== x && Math.abs(y.bits - x.bits) < 0.01 && y.p.filter((v, f) => v !== x.p[f]).length === 1 && y.p.join() !== app.join());
 const reasons = (item, p) => { const t = table(item), [r, c] = item.data.gap; t[r][c] = p; return whole(t).by.map((e, f) => LOOK[f] + ': ' + e.by + ' ' + e.bits.toFixed(1)).join(' | '); };
 const show = item => table(item).map(r => '    ' + r.map(c => c === null ? ' ?? ' : c === 0 ? ' .  ' : NAME(c)).join('  ')).join('\n');
 
@@ -105,13 +109,13 @@ function* puzzles(n) { for (const i of P.ideas) { if (ONLY && !ONLY.split(',').i
 const scripts = () => ONLY || LV ? [] : [...Object.keys(P.script), 'controls'].map(n => TR.scripted(TYPE, n));
 const pair = l => Math.ceil(l / 2) * 2 - 1 + '-' + Math.ceil(l / 2) * 2, add = (o, k, n = 1) => { o[k] = (o[k] || 0) + n; };
 export { TR, P, table, explain, solve, reasons, show, puzzles, scripts, NAME, PIECES };
-if (!process.argv[1].endsWith('missing.mjs')) { /* used as a library */ } else {
+if (!(process.argv[1] || "").endsWith('missing.mjs')) { /* used as a library */ } else {
 const list = arg('recipe') ? [TR.remake(arg('recipe'))] : [...scripts(), ...puzzles(N)];
 const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 if (process.argv.includes('--spoil')) { const it = list[list.length - 1]; it.answer = it.answer.slice(); it.answer[3] = it.answer[3] % 4 + 1; }
 if (PART === 'solve') {
   const by = {}, eg = {}; let bad = 0;
-  for (const it of list) { const k = it.idea + ' L' + it.level, s = solve(it), b = by[k] = by[k] || { n: 0, other: 0, tie: 0, near: 0, margin: [] }; b.n++; const mine = s.find(x => eq(x.p, it.answer)), rival = s.find(x => !eq(x.p, it.answer)), m = rival.bits - mine.bits; b.margin.push(m);
+  for (const it of list) { const k = it.idea + ' L' + it.level, s = solve(it), b = by[k] = by[k] || { n: 0, other: 0, tie: 0, near: 0, margin: [] }; b.n++; const mine = s.find(x => eq(x.p, it.answer)), rival = s.find(x => !eq(x.p, it.answer) && !free(s, x, it.answer)), m = rival ? rival.bits - mine.bits : 99; b.margin.push(m);
     if (!P.judge(it, it.answer).right) { console.log('own answer judged wrong', it.recipe); bad++; }
     if (m < -0.01) { b.other++; bad++; (eg[k] = eg[k] || []).push([m, it, rival.p]); } else if (m < 0.01) { b.tie++; bad++; (eg[k] = eg[k] || []).push([m, it, rival.p]); } else if (m < 1.5) { b.near++; (eg[k] = eg[k] || []).push([m, it, rival.p]); } }
   console.log('idea | n | another piece is cheaper | tie | lead under 1.5 bits | lead: least, median'); for (const k in by) { const b = by[k]; b.margin.sort((x, y) => x - y); console.log(k.padEnd(16), b.n, b.other, b.tie, b.near, b.margin[0].toFixed(1), b.margin[b.margin.length >> 1].toFixed(1)); }
@@ -135,6 +139,8 @@ const READ = (() => {
   const ask = (name, key, only) => forLast(name, (seen, f) => { const m = new Map(), n = new Map(); for (const r of seen) { const k = key(rowVal(r), f); if (m.has(k) && m.get(k) !== r[2][f]) return null; m.set(k, r[2][f]); n.set(k, (n.get(k) || 0) + 1); } if (new Set(m.values()).size < 2) return null; if (seen.length - m.size < 2 && !/together/.test(name)) return null; return v => { const k = key(v, f); return m.has(k) && (n.get(k) > 1 || !/together/.test(name)) ? m.get(k) : undefined; }; }, only);
   for (const g of [0, 1, 2, 3]) { ask(`last: do the first two have the same ${LOOK[g]}?`, v => v(0, g) === undefined || v(1, g) === undefined ? 'x' : v(0, g) === v(1, g)); ask(`last: ${LOOK[g]} of the first decides`, v => v(0, g)); ask(`last: ${LOOK[g]} of the second decides`, v => v(1, g)); ask(`last: the two ${LOOK[g]}s together decide, in any order`, v => v(0, g) === undefined || v(1, g) === undefined ? 'x' : [v(0, g), v(1, g)].sort().join());
     for (let x = g === 3 ? 1 : 0; x < SIZE[g] + (g === 3 ? 1 : 0); x++) { ask(`last: is there one with ${LOOK[g]} ${x} among the first two?`, v => v(0, g) === x || v(1, g) === x); } }
+  L['the first two are always the same'] = (T, f) => { if (!whole3(T)) return null; const r = T.find(r => r.includes(null)), i = r.indexOf(null), rest = T.filter(q => q !== r); if (i > 1 || !rest.every(q => q[0][f] === q[1][f]) || new Set(rest.map(q => q[0][f])).size < 2) return null; return r[1 - i][f]; };
+  L['the same four again and again, like a page'] = (T, f) => { if (T[0].length !== 3 || T.some(r => r.includes(0))) return null; const l = T.flat(), i = l.indexOf(null), m = {}; for (let k = 0; k < l.length; k++) if (k !== i) { if (m[k % 4] !== undefined && m[k % 4] !== l[k][f]) return null; m[k % 4] = l[k][f]; } return new Set(Object.values(m)).size > 1 && m[i % 4] !== undefined ? m[i % 4] : null; };
   L['every row goes its own even step'] = (T, f) => { if (f === 0) return null; let want = null, k = 0; for (const r of T) { const i = r.indexOf(null), v = r.map(c => c ? c[f] : null); if (r.length !== 3 || r.includes(0)) return null; if (i < 0) { if (v[1] - v[0] !== v[2] - v[1]) return null; k++; } else want = i === 0 ? 2 * v[1] - v[2] : i === 2 ? 2 * v[1] - v[0] : Number.isInteger((v[0] + v[2]) / 2) ? (v[0] + v[2]) / 2 : null; } const low = f === 3 ? 1 : 0; return k > 1 && want !== null && want >= low && want < low + SIZE[f] ? want : null; };
   L['every row goes its own step, round and round'] = (T, f) => { if (f === 0) return null; const n = SIZE[f], low = f === 3 ? 1 : 0; let want = null, k = 0; for (const r of T) { const i = r.indexOf(null), v = r.map(c => c ? c[f] : null); if (r.length !== 3 || r.includes(0)) return null; if (i < 0) { if (mod(v[1] - v[0], n) !== mod(v[2] - v[1], n)) return null; k++; } else { const w = []; for (let x = low; x < low + n; x++) { const u = v.slice(); u[i] = x; if (mod(u[1] - u[0], n) === mod(u[2] - u[1], n)) w.push(x); } if (w.length !== 1) return null; want = w[0]; } } return k > 1 ? want : null; };
   L['the same three in every row'] = (T, f) => { if (T[0].length !== 3) return null; const full = T.filter(r => !r.includes(null) && !r.includes(0)).map(r => r.map(c => c[f]).sort()); if (full.length < 2 || full.some(k => k.join() !== full[0].join()) || new Set(full[0]).size < 2) return null; const g = T.find(r => r.includes(null)); if (!g || g.includes(0)) return null; const left = full[0].slice(); for (const c of g) if (c) { const i = left.indexOf(c[f]); if (i < 0) return null; left.splice(i, 1); } return left.length === 1 ? left[0] : null; };
@@ -201,6 +207,9 @@ if (PART === 'run') {
     if ((m = /^the last has the (first|second) one’s (\w+)/.exec(rule))) { const v = at(F[m[2]]); return v[2] === v[m[1] === 'first' ? 0 : 1]; }
     if ((m = /^(.+) each time(, going down)?$/.exec(rule)) && UP[m[1]]) { const [f, d] = UP[m[1]], v = at(f), b = v.findIndex(x => x !== null); return v.every((x, i) => x === null || x === v[b] + (i - b) * d); }
     if ((m = /^the last is (.+) than the second$/i.exec(rule)) && UP[m[1]]) { const [f, d] = UP[m[1]], v = at(f); return v[2] === v[1] + d; }
+    if ((m = /^the last has one (more|fewer) than the second$/i.exec(rule))) { const v = at(3); return v[2] === v[1] + (m[1] === 'more' ? 1 : -1); }
+    if (/^the last is the difference$/i.test(rule)) { const v = at(3); return Math.abs(v[0] - v[1]) === v[2]; }
+    if (/^even steps in every (row|column)$/i.test(rule)) { return [1, 2, 3].some(f => { const v = at(f); return v[1] - v[0] === v[2] - v[1]; }) && null; }
     if (/^the first two together make the last$/i.test(rule)) { const v = at(3); return v[0] + v[1] === v[2]; }
     if (/^the first without the second makes the last$/i.test(rule)) { const v = at(3); return v[0] - v[1] === v[2]; }
     if ((m = /^(\w+) in every (row|column)$/.exec(rule)) && NUM.includes(m[1])) return seen(3).reduce((a, b) => a + b, 0) === NUM.indexOf(m[1]);

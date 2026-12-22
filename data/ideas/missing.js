@@ -135,6 +135,7 @@
         const R = 4, s = r.shuffle([0, 1, 2, 3]), fl = r.shuffle([0, 1, 2]), sizes = Array.from({ length: R }, () => r.shuffle([0, 1, 2])), up = level === 11 || r.chance(0.4), n = z => up ? z + 1 : 3 - z;
         const byRow = r.chance(0.5), full = grid(R, 3, (i, j) => [byRow ? s[i] : s[j], byRow ? fl[j] : fl[0], sizes[i][j], j ? n(sizes[i][j - 1]) : r.range(1, 3)]);
         if (new Set(sizes.map(String)).size < 4) return null;
+        for (const [a, b] of [[0, 1], [1, 2], [0, 2]]) if (full.filter(w => w[a][3] === w[b][3]).length >= 3) return null;      // "these two always have the same number" is simpler
         return build(full, { gap: [r.int(4), r.range(1, 2)], quick: true, auto: 'must', needs: { 2: ['once'], 3: ['tells'] }, why: `The size tells how many come next: ${up ? 'big' : 'small'} calls three, medium two, ${up ? 'small' : 'big'} one.`, right: 'The size tells how many come next.' });
       } }
   ].map(guard));

@@ -24,7 +24,7 @@
     if (!step.shown) item.guide = item.idea === '_controls' ? item.guide : null;
     const day = F.day(), m = S.moves.fits; let info = o.before || null;
     show(); document.body.dataset.at = 'item';
-    const cue = step.role === 'practice' && m.step === 1 && item.trap ? 'Does it fit everything?' : null;
+    const cue = step.role === 'practice' && m.step === 1 && item.trap && item.trap.move === 'fits' ? 'Does it fit everything?' : null;
     F.screen = TR.itemScreen(root, item, {
       dots: o.dots, title: o.title, role: step.role, state: o.state, unlimited: o.unlimited, count: step.role === 'practice' && !step.shown, cue, onLabel: o.onLabel,
       onState: st => { const x = { step: o.keep || step, state: st, before: info, mode: o.mode || 'round' }; if (SIDE.includes(o.mode)) (S.side = S.side || {})[o.mode] = x; else S.now = x; F.touch(); save(); },
@@ -32,7 +32,7 @@
         if (step.role !== 'practice' || step.shown || o.mode === 'lesson') return { expected: null };
         const a = R.first(S, step, item, ok, day); info = { before: a.before, expected: a.expected, marks: a.marks, rose: a.rose };
         const t = tally(); t.n++; if (!ok) t.wrong++; for (const x of a.marks) t.marks.push({ place: item.place, level: x }); if (a.rose && !t.rose.includes(item.place)) t.rose.push(item.place);
-        if (m.step === 1 && item.trap) { if (++m.n >= TR.params.moves.cued) { m.step = 4; m.cue = day; } }
+        if (m.step === 1 && item.trap && item.trap.move === 'fits') { if (++m.n >= TR.params.moves.cued) { m.step = 4; m.cue = day; } }
         else if (m.step === 4 && item.trap && item.trap.move === 'fits') m.last = m.last.concat(TR.same(answer, item.trap.answer) ? 0 : 1).slice(-10);
         return { expected: a.expected };
       },
@@ -53,7 +53,7 @@
   }
   function row(step, item, r, info, o) {
     TR.store.addRow({ round: S.round, place: S.plan ? S.plan.i : S.intro, type: step.type, recipe: item.recipe, level: item.level, difficulty: +L.difficulty(item).toFixed(2), expected: info && info.expected !== null && info.expected !== undefined ? +info.expected.toFixed(3) : null,
-      role: o.mode === 'stay' || o.mode === 'round' || !o.mode ? step.shown ? 'lesson' : step.role : o.mode, view: innerWidth + 'x' + innerHeight, first: r.first, answer: r.firstAnswer, end: r.end, second: r.second, solved: r.solved, tapMs: r.tapMs, ms: r.ms, refuted: r.refuted, trap: r.trap, law: item.law ? { id: item.law.id, without: r.without, turned: item.law.turned, open: item.law.open } : null, skipped: r.skipped, fits: r.fits, setting: item.setting });
+      role: o.mode === 'stay' || o.mode === 'round' || !o.mode ? step.shown ? 'lesson' : step.role : o.mode, view: innerWidth + 'x' + innerHeight, first: r.first, answer: r.firstAnswer, end: r.end, second: r.second, solved: r.solved, tapMs: r.tapMs, ms: r.ms, refuted: r.refuted, trap: r.trap, tests: r.tests, law: item.law ? { id: item.law.id, without: r.without, turned: item.law.turned, open: item.law.open } : null, skipped: r.skipped, fits: r.fits, setting: item.setting });
   }
   const fewer = (t, then) => U.sheet(`<h2>Fewer of these?</h2><p>You skipped ${esc(TR.places[t.place].name)} three times.</p><div class="row"><button class="btn" data-act="no">Keep them</button><button class="btn go" data-act="yes">Fewer</button></div>`, { label: 'Fewer of these', on: (a, b, close) => { if (a === 'yes') (S.fewer = S.fewer || {})[t.kind] = true; close(); }, onClose: () => { save(); then(); } });
 

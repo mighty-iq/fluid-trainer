@@ -8,9 +8,9 @@
   const live = () => TR.registry.filter(t => t.status === 'live' && !t.case);
   const forms = () => TR.registry.filter(t => t.case);
   const GROUP = {
-    tests_teaches_orders_objects: t => ['tester', 'teacher', 'programmer', 'judge'].includes(t.role),
+    tests_teaches_orders_objects: t => ['tester', 'teacher', 'programmer', 'critic'].includes(t.role),
     plans_or_plays_the_rival: t => t.role === 'rival' || t.role === 'planner',
-    second_reading_or_not_enough: t => ['truth', 'impossible', 'two', 'enough'].includes(t.place)
+    second_reading_or_not_enough: t => ['truth', 'impossible', 'twoways', 'enough'].includes(t.place)
   };
   C.note = (S, text) => { S.debug = (S.debug || []).concat('r' + S.round + ' ' + text).slice(-120); };
   const rnd = (S, tag) => TR.rng(S.player + ':' + S.draws.seed + ':' + S.round + ':' + (S.count = (S.count || 0) + 1) + ':' + tag);
@@ -50,7 +50,7 @@
       S.recent = (S.recent || []).concat(lookOf(item)).slice(-400);
       const door = !!(item.law && !item.law.open), E = P().lines.right_first_time_expected; if (door && slot !== 'stay') S.plan.lawDone++;
       C.note(S, `${slot} ${type} ${x.idea} level ${item.level} p ${target.toFixed(2)}${door ? ' law ' + item.law.id : ''}`);
-      return { what: 'puzzle', type, recipe: item.recipe, role: role || 'practice', slot, p: +target.toFixed(3), law: door ? item.law.id : null, expected: door && law ? E[S.lines[item.law.id] && S.lines[item.law.id].named ? 'after' : 'before_the_name'] : null, dry: x.dry };
+      return { what: 'puzzle', type, recipe: item.recipe, role: role || 'practice', slot, p: +target.toFixed(3), law: door ? item.law.id : null, expected: door && law ? E[S.lines[item.law.id] && S.lines[item.law.id].named ? 'after' : 'before_the_name'] : null, dry: x.dry, controls: slot !== 'stay' && !place(S, item.place).n && !S.seen['c:' + type] };
     }
     return null;
   };

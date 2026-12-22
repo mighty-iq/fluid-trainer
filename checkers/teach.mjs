@@ -5,11 +5,13 @@
      two looks     "Full circles go in." | "Anything but big pairs goes in." | "Big ones go in, and so do full ones." | "Squares must be medium. Others go in." | "Single ones or striped ones go in, never both."
      a comparison  "As many figures as corners: it goes in."
    "It believes the simplest rule that fits; if two are as simple, it picks the wrong one": the hand-in succeeds if no rule as simple as the simplest that fits sorts the cards of the pocket differently.
-   What the words leave open is a switch here (`--order`): which sentences are as simple as which. ORDER.steps = the order of the depth names (one look, anything but, two together, ...); ORDER.looks = only the number of looks counts; and so on.
+   The "?" text says: simple rules first, in the order you meet them: one look, "anything but", two looks together, and so on. Read as a player reads it that is ORDER.stated: the order in which the levels bring the
+   sentences. Three of them come in the same last level (as many as corners, must be, never both), so the text does not say which of those is simpler: a hand-in where that decides is counted as "left open", not as agreement.
+   Other ideas of "simple" are a switch (`--order`): looks = only the number of looks counts, and so on.
    Habits: shape = a rule about shapes that fits comes before everything; but = "anything but" that fits comes before everything; deaf = only cards that go in are looked at;
            accident = one card against a rule does not count, two do.
 
-   node checkers/teach.mjs [--n 100] [--ideas a,b] [--levels 1,2] [--part solve|orders|players|planted|run] [--order steps]    exit 1 if solve, planted or run finds a mistake; `--spoil` shows that */
+   node checkers/teach.mjs [--n 100] [--ideas a,b] [--levels 1,2] [--part solve|orders|players|planted|run] [--order stated]    exit 1 if solve, planted or run finds a mistake; `--spoil` shows that */
 import { load } from '../tests/load.mjs';
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ? d : process.argv[i + 1]; };
 const N = +arg('n', 100), PART = arg('part', 'solve'), ONLY = arg('ideas', ''), LV = arg('levels', '');
@@ -25,8 +27,9 @@ const TEST = {
 };
 const goes = (rule, c) => TEST[rule[0]](c, rule);
 const ORDER = {
+  stated: { is: 1, not: 2, and: 3, nand: 4, or: 5, must: 6, xor: 6, corners: 6 },
   steps: { is: 1, not: 2, and: 3, nand: 4, or: 5, must: 6, xor: 7, corners: 8 },
-  tuned: { is: 1, not: 2, and: 3, nand: 4, or: 4, must: 5, xor: 5, corners: 5 },
+  before: { is: 1, not: 2, and: 3, nand: 4, or: 4, must: 5, xor: 5, corners: 5 },
   looks: { is: 1, not: 1, and: 2, nand: 2, or: 2, must: 2, xor: 2, corners: 2 },
   words: { is: 1, not: 2, and: 2, nand: 3, or: 2, must: 3, xor: 4, corners: 2 },
   pairs: { is: 1, not: 2, and: 3, nand: 4, or: 3, must: 4, xor: 5, corners: 4 },
@@ -58,18 +61,21 @@ const scripts = () => ONLY || LV ? [] : [...Object.keys(P.script), 'controls'].m
 const pair = l => Math.ceil(l / 2) * 2 - 1 + '-' + Math.ceil(l / 2) * 2, add = (o, k, n = 1) => { o[k] = (o[k] || 0) + n; };
 const tray = it => it.data.cards.map((c, k) => k + NAME(c) + (goes(it.data.rule, c) ? '+' : '-') + (it.data.given.includes(k) ? '!' : '')).join(' ');
 export { TR, P, goes, rules, beliefs, teaches, handins, ORDER, puzzles, scripts, NAME, tray, add, pair };
-if (!process.argv[1].endsWith('teach.mjs')) { /* used as a library */ } else {
+if (!(process.argv[1] || "").endsWith('teach.mjs')) { /* used as a library */ } else {
 const list = arg('recipe') ? [TR.remake(arg('recipe'))] : [...scripts(), ...puzzles(N)];
-const order = ORDER[arg('order', 'tuned')];
+const order = ORDER[arg('order', 'stated')];
+/* the three sentences of the last level in every order: [verdicts] of this hand-in */
+const PERMS = [[6, 7, 8], [6, 8, 7], [7, 6, 8], [7, 8, 6], [8, 6, 7], [8, 7, 6]].map(([must, xor, corners]) => ({ ...order, must, xor, corners }));
+const leftOpen = (it, a) => order === ORDER.stated && ['must', 'xor', 'corners'].includes(it.data.rule[0]) && new Set([teaches(it, a, order), ...PERMS.map(o => teaches(it, a, o))]).size > 1;
 if (process.argv.includes('--spoil')) list[list.length - 1].answer.pop();
 if (PART === 'solve') {
-  const by = {}, eg = {}; let bad = 0, n = 0;
+  const by = {}, eg = {}, open = {}, openIn = {}; let bad = 0, n = 0;
   for (const it of list) { const k = it.idea + ' L' + it.level, b = by[k] = by[k] || { n: 0, hands: 0, diff: 0, right: 0, one: 0, minBelow: 0, least: {} }; b.n++; const mine = []; let r = 0;
-    for (const a of handins(it)) { n++; b.hands++; const j = P.judge(it, a).right, m = teaches(it, a, order); if (m) { mine.push(a.length); r++; } if (j !== m) { b.diff++; bad++; (eg[k] = eg[k] || []).push(`${it.recipe} ${JSON.stringify(a)} app ${j} | ${tray(it)}`); } }
-    if (!teaches(it, it.answer, order)) { bad++; console.log('the app\'s own answer does not teach', it.recipe); }
+    for (const a of handins(it)) { n++; b.hands++; const j = P.judge(it, a).right, m = teaches(it, a, order); if (m) { mine.push(a.length); r++; } if (leftOpen(it, a)) { add(open, it.idea + (j ? ', app says right' : ', app says wrong')); (openIn[it.idea] = openIn[it.idea] || new Set()).add(it.recipe); } else if (j !== m) { b.diff++; bad++; (eg[k] = eg[k] || []).push(`${it.recipe} ${JSON.stringify(a)} app ${j} | ${tray(it)}`); } }
+    if (!teaches(it, it.answer, order) && !leftOpen(it, it.answer)) { bad++; console.log('the app\'s own answer does not teach', it.recipe); }
     b.right += r; const low = Math.min(...mine); add(b.least, low); if (low < it.data.budget) b.minBelow++; }
   console.log('idea | puzzles | hand-ins | judged differently | share of all hand-ins that teach | fewest cards needed'); for (const k in by) { const b = by[k]; console.log(k.padEnd(14), b.n, b.hands, b.diff, (100 * b.right / b.hands).toFixed(0) + ' %', JSON.stringify(b.least)); }
-  for (const k in eg) console.log(k + '\n  ' + eg[k].slice(0, +arg('show', 3)).join('\n  ')); console.log(`${list.length} puzzles, ${n} hand-ins, ${bad} disagreements`); if (bad) process.exitCode = 1;
+  for (const k in eg) console.log(k + '\n  ' + eg[k].slice(0, +arg('show', 3)).join('\n  ')); console.log('left open by the text (hand-ins; puzzles):', open, Object.fromEntries(Object.entries(openIn).map(([i, x]) => [i, x.size]))); console.log(`${list.length} puzzles, ${n} hand-ins, ${bad} disagreements`); if (bad) process.exitCode = 1;
 }
 if (PART === 'orders') {
   console.log('order | where | puzzles | hand-ins | judged differently | puzzles touched | share of the app\'s right ones that this Sorter would not learn | the reverse');
@@ -99,7 +105,7 @@ if (PART === 'players') {
     'clever: near pairs (one in, one out, as alike as possible)': (it, r, p) => { const o = [], pr = p.ins.flatMap(a => p.outs.map(b => [a, b])); for (const [a, b] of mix(pr, r).sort((x, y) => alike(p.c(y[0]), p.c(y[1])) - alike(p.c(x[0]), p.c(x[1])))) { for (const k of [a, b]) if (!o.includes(k) && o.length < p.b) o.push(k); } return o; },
     'clever: near pairs, no look twice': (it, r, p) => best(sets(p.free, Math.min(p.b, p.free.length)).filter(s => s.some(p.y) && s.some(k => !p.y(k))), s => { const I = s.filter(p.y), O = s.filter(k => !p.y(k)); return sum(O.map(o => Math.max(...I.map(i => alike(p.c(i), p.c(o)))))) - 0.6 * sum(pairsOf(I).map(([a, b]) => alike(p.c(a), p.c(b)))) - 0.6 * sum(pairsOf(O).map(([a, b]) => alike(p.c(a), p.c(b)))); }, r),
     'thinks only of rules with one look and beats them all': (it, r, p) => { const one = { is: 1, not: 1, and: 9, nand: 9, or: 9, must: 9, xor: 9, corners: 9 }, S = rules(it.data.cards).filter(q => q[0] === 'is' || q[0] === 'not'); return best(sets(p.free, Math.min(p.b, p.free.length)), s => -S.filter(q => !(q[0] === it.data.rule[0] && q.join() === it.data.rule.join()) && shownAll(it, s).every(k => goes(q, p.c(k)) === p.y(k))).length, r); },
-    'does not know the habit, else thinks it through': (it, r, p) => { const x = { ...it, data: { ...it.data, habit: null } }; const l = [...handins(x)].filter(a => teaches(x, a, ORDER.tuned)); return l.length ? l[r(l.length)] : mix(p.free, r).slice(0, p.b); },
+    'does not know the habit, else thinks it through': (it, r, p) => { const x = { ...it, data: { ...it.data, habit: null } }; const l = [...handins(x)].filter(a => teaches(x, a, order)); return l.length ? l[r(l.length)] : mix(p.free, r).slice(0, p.b); },
     'thinks it through, but takes every two-look rule for as simple': (it, r, p) => { const l = [...handins(it)]; return best(l, a => -beliefs(it, shownAll(it, a), ORDER.all2).filter(q => it.data.cards.some(c => goes(q, c) !== goes(it.data.rule, c))).length, r); },
     'gift: the right number of ins and outs': (it, r, p) => { const i = it.answer.filter(p.y).length; return [...mix(p.ins, r).slice(0, i), ...mix(p.outs, r).slice(0, it.answer.length - i)]; },
     'gift: the right answer, one card changed': (it, r, p) => { const a = mix(it.answer, r), o = p.free.filter(k => !a.includes(k)); a[0] = o[r(o.length)]; return a; },

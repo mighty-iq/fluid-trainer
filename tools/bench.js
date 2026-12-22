@@ -11,13 +11,15 @@
   B.show = (item, state) => { if (B.screen) B.screen.destroy(); B.item = item; B.result = null; B.screen = TR.itemScreen(app, item, { dots: [4, 1], role: 'practice', state, onDone: r => { B.result = r; app.innerHTML = '<pre>' + TR.esc(JSON.stringify(r, null, 1)) + '</pre>'; } }); };
   /** Shows the item with this answer already filled in: 'answer', 'trap', 'without' or an answer. */
   B.fill = what => { const it = Object.assign({}, B.item, { guide: null }), p = TR.places[it.place], a = what === 'answer' ? it.answer : what === 'trap' ? it.trap && it.trap.answer : what === 'without' ? it.law && it.law.without : what; if (a === undefined || a === null) return false; B.show(it, { recipe: it.recipe, work: p.fill(it, a), phase: 'answer', tries: 0, first: null, firstAnswer: null, end: null, ms: 0, tapMs: null, guide: null, verdict: null, fits: false, refuted: null }); return true; };
+  /** Shows the item in the middle of being played: work number k of looks(item), a full tape, an open choice … */
+  B.look = k => { const it = Object.assign({}, B.item, { guide: null }), p = TR.places[it.place], w = p.looks ? p.looks(it)[k] : null; if (!w) return false; B.show(it, { recipe: it.recipe, work: w, phase: 'answer', tries: 0, first: null, firstAnswer: null, end: null, ms: 0, tapMs: null, guide: null, verdict: null, fits: false, refuted: null }); return true; };
   /** What does not fit on this screen. */
   B.fit = () => {
     const bad = [], inside = (n, box, what) => { const a = n.getBoundingClientRect(), b = box.getBoundingClientRect(); if (a.left < b.left - 1 || a.right > b.right + 1 || a.top < b.top - 1 || a.bottom > b.bottom + 1) bad.push(what + ' ' + Math.round(a.width) + '×' + Math.round(a.height) + ' in ' + Math.round(b.width) + '×' + Math.round(b.height)); };
     const plate = app.querySelector('.plate'), stage = app.querySelector('.stage'), tools = app.querySelector('.tools'), say = app.querySelector('.say');
     for (const c of stage.children) inside(c, plate, 'plate content'); for (const c of tools.children) inside(c, tools, 'tools content');
     if (say.scrollHeight > say.parentElement.clientHeight + 1) bad.push('line too long: ' + say.textContent);
-    for (const n of app.querySelectorAll('[data-do]')) { const r = n.getBoundingClientRect(); if (r.width < 35.5 || r.height < 35.5) bad.push('small target ' + n.dataset.do + ' ' + Math.round(r.width) + '×' + Math.round(r.height)); }
+    for (const n of app.querySelectorAll('[data-do]')) { const r = n.getBoundingClientRect(); const least = n.closest('.tools') ? 43.5 : 35.5; if (r.width < least || r.height < least) bad.push('small target ' + n.dataset.do + ' ' + Math.round(r.width) + '×' + Math.round(r.height)); }
     for (const n of app.querySelectorAll('.tools button, .bar button')) if (n.scrollWidth > n.clientWidth + 1) bad.push('text cut in ' + (n.dataset.do || n.dataset.ui) + ': ' + n.textContent);
     return [...new Set(bad)];
   };
