@@ -98,7 +98,7 @@
       st.phase = 'run'; busy = true; E.say.innerHTML = ''; E.line.className = 'line'; bar(); if (o.onState) o.onState(Object.assign({}, st, { phase: right ? 'right' : first && item.retry && g === null ? 'broke' : 'told', work: right ? work : run.work || work }));
       await play(run.steps); if (dead) return;
       if (right) { st.phase = 'right'; TR.sound.play('right'); talk(); bar(); E.item.classList.add('won'); return save(); }
-      if (o.unlimited) { st.phase = 'broke'; st.next = run.work || work; talk(); bar(); return save(); }
+      if (o.unlimited) { if (o.onWrong) o.onWrong(); st.phase = 'broke'; st.next = run.work || work; talk(); bar(); return save(); }
       if (first && item.retry) { st.phase = 'broke'; st.next = run.work || work; talk(); bar(); return save(); }
       // the second miss: the right rule plays slowly
       st.phase = 'broke'; talk(); st.phase = 'told'; busy = true; bar(); stopRun = null;

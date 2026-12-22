@@ -76,7 +76,7 @@
   };
   U.file = async function (name, text) {
     try {
-      const c = globalThis.claude; if (c && c.downloads && c.downloads.save) { await c.downloads.save({ filename: name, content: text }); return true; }
+      const c = globalThis.claude, d = c && c.use ? await Promise.race([c.use('downloads'), U.wait(2500)]) : null; if (c && c.use) { if (!d) return false; await d.save({ filename: name, data: text }); return true; }
       const a = D.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = name; D.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 20000); return true;
     } catch (e) { return false; }
   };

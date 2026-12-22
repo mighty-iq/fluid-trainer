@@ -1,0 +1,83 @@
+/* The shell: loading, tabs, the welcome, settings. */
+(function () {
+  'use strict';
+  const TR = globalThis.TR, U = TR.ui, F = TR.flow, B = TR.brand, esc = TR.esc, root = document.getElementById('app');
+  let S = null, tab = 'play';
+  const A = TR.app = {
+    get state() { return S; },
+    save: () => TR.store.save(S),
+    apply() {
+      const s = S.settings, h = document.documentElement; if (s.look === 'auto') delete h.dataset.look; else h.dataset.look = s.look;
+      U.fs = s.text / 100; h.style.setProperty('--fs', U.fs); U.calm = !!s.calm; if (s.calm) h.dataset.calm = '1'; else delete h.dataset.calm; TR.sound.set(s.sound); note();
+    },
+    take(core) { S = core; F.bind(S, root); A.apply(); A.go('play'); },
+    async fresh() { S = TR.store.fresh(); F.bind(S, root); A.save(); A.apply(); welcome(); },
+    go(where, again) {
+      if (F.screen && F.screen.destroy) { F.screen.destroy(); F.screen = null; }
+      tab = where; document.body.dataset.at = 'page'; const y = again && U.$('.scroll', root) ? U.$('.scroll', root).scrollTop : 0;
+      root.innerHTML = `<div class="page"><div class="scroll">${where === 'map' ? map() : where === 'you' ? TR.you.html(S) : play()}</div><nav class="tabs">${[['play', 'Play'], ['map', 'Map'], ['you', 'You']].map(([k, n]) => `<button data-tab="${k}" ${k === where ? 'aria-current="page"' : ''}>${n}</button>`).join('')}</nav></div>`;
+      U.$('.scroll', root).scrollTop = again && where === 'you' ? y : 0; root.onclick = click; if (where === 'play') F.fitPeek(176);
+    }
+  };
+
+  /* ---------- the three tabs ---------- */
+  function play() {
+    const n = TR.dailyDays && TR.dailyDays.length ? TR.daily.number(Date.now() + (S.dayShift || 0) * 864e5) : 0, d = n && S.daily[n], open = S.now && S.now.step, w = Math.min(innerWidth, 560) - 66, early = S.rounds < 1;
+    const title = !S.intro && !open ? 'Start' : open ? 'Your open puzzle' : 'Next';
+    return `<div class="top"><b>${esc(B.name)}</b><a class="chip" href="${B.chimera}" target="_blank" rel="noopener">Chimera on Discord</a></div>
+      ${TR.store.persistent ? '' : `<p class="sm" role="status"><b>${TR.store.newer ? 'Your progress was saved by a newer version of the app.' : 'This page can’t save here.'}</b> ${TR.store.newer ? 'Reload to get it.' : 'You can play, but nothing is kept when you close it. Open it in your browser to keep your map.'}</p>`}
+      <div class="card"><div class="next" style="padding-top:14px"><span class="sm mute">${title}</span><div class="peek" aria-hidden="true"><div>${F.peek(w - 18, 172)}</div></div><button class="btn go" data-go="on" style="min-height:56px;font-size:calc(18px*var(--fs))">On</button><div class="pace"><button class="link sm" data-go="easier">Easier</button><button class="link sm" data-go="harder">Harder</button></div></div></div>
+      ${early ? '' : `<div class="row3"><button class="tile" data-go="daily">Daily Machine<small>${d && d.done ? 'Done. See your card' : d && (d.now || d.stage) ? 'Go on: ' + (d.stage + 1) + ' of 3' : 'New every day'}</small></button>
+        <button class="tile" data-go="rematch" ${S.rematch.length ? '' : 'disabled'}>Rematch<small>${S.rematch.length ? (S.rematch.length === 1 ? 'One is' : S.rematch.length + ' are') + ' waiting' : 'Nothing waits'}</small></button>
+        <button class="tile" data-go="wall" ${S.wall ? '' : 'disabled'}>The wall<small>${S.wall ? 'It beats almost everybody' : 'After the next round'}</small></button></div>`}
+      ${B.address ? '' : '<button class="link sm" data-go="code">Open a code from a friend</button>'}`;
+  }
+  function map() {
+    const lines = Object.entries(S.lines).filter(([, l]) => l.dotted || l.named), on = S.shownLine && S.lines[S.shownLine] && (S.lines[S.shownLine].dotted || S.lines[S.shownLine].named) ? S.shownLine : (lines[lines.length - 1] || [])[0];
+    return `<div class="top"><b>Your map</b><span class="mute sm">${Object.values(S.places).filter(p => p.lit).length} places</span></div>
+      ${lines.length ? `<div style="display:flex;gap:8px;flex-wrap:wrap">${lines.map(([k, l]) => `<button class="chip" data-line="${k}" aria-pressed="${k === on}" style="${k === on ? 'border-color:var(--mark);background:var(--mark2)' : ''}">${l.named ? esc(l.named.name) : 'Something links these two'}</button>`).join('')}</div>` : ''}
+      ${TR.map.svg(S, { line: on, tap: true })}
+      <p class="sm mute">${Object.values(S.places).some(p => p.lit) ? 'Tap a hill to see how deep you are and to play there. The road at the bottom is real life.' : 'The map is empty paper until you crack your first puzzle.'}</p>`;
+  }
+  function hill(id) {
+    const p = S.places[id], P = TR.places[id], t = TR.registry.find(x => x.place === id && !x.case);
+    U.sheet(`<h2>${esc(P.name)}</h2><ol class="steps">${P.levels.map((n, i) => { const f = TR.clamp((p.gauge - i * 2) / 2, 0, 1); return `<li class="${f > 0 ? 'on' : ''} ${p.held > i * 2 ? 'held' : ''}"><i style="--f:${f * 100}%"></i><span>${esc(n)}</span></li>`; }).join('')}</ol><p class="sm mute">${p.held ? 'A pink edge marks what you held on two different days. It stays.' : 'Four of five first tries right at one depth, on two days, and the mark stays for good.'}</p><div class="row"><button class="btn" data-act="close">Close</button><button class="btn go" data-act="stay" data-first>Stay here a while</button></div>`, { label: P.name, on: (a, b, close) => { if (a === 'stay') { close(); F.stay(t.id); } } });
+  }
+  function click(e) {
+    const t = e.target.closest('[data-tab]'); if (t) { TR.sound.play('tap'); return A.go(t.dataset.tab); }
+    const h = e.target.closest('[data-place]'); if (h) return hill(h.dataset.place);
+    const l = e.target.closest('[data-line]'); if (l && tab === 'map') { S.shownLine = l.dataset.line; A.save(); return A.go('map'); }
+    if (tab === 'you') return TR.you.click(e, S, A);
+    const g = e.target.closest('[data-go]'); if (!g) return; const a = g.dataset.go;
+    if (a === 'on') return F.on(); if (a === 'daily') return F.daily(); if (a === 'wall') return F.wall(); if (a === 'easier' || a === 'harder') return F.pace(a);
+    if (a === 'rematch') return rematch(); if (a === 'code') return code();
+  }
+  function rematch() {
+    U.sheet(`<h2>Rematch</h2><p class="sm">Not the same puzzles, but their sisters. The next rounds bring them back by themselves; here you can go now.</p><div class="cards">${S.rematch.map((x, i) => `<button class="card-btn" data-act="r" data-i="${i}">${esc(TR.places[x.type.split('.')[0]].name)}<small class="mute"> · ${esc(TR.places[x.type.split('.')[0]].levels[(x.level - 1) >> 1])}</small></button>`).join('')}</div><button class="btn" data-act="close">Close</button>`, { label: 'Rematch', on: (a, b, close) => { if (a === 'r') { close(); F.rematch(+b.dataset.i); } } });
+  }
+  function code() { U.sheet('<h2>Open a code</h2><input type="text" id="cd" data-first autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="missing.figures~1~…"><div class="row"><button class="btn" data-act="close">Cancel</button><button class="btn go" data-act="ok">Open</button></div>', { label: 'Open a code', on: (a, b, close, el) => { const m = /[a-z.]+~\d+~[A-Za-z0-9_.-]+~\d+~[0-9a-z]+/.exec(U.$('#cd', el).value); close(); if (m) F.sent(m[0]); else U.toast('That isn’t a code of this app.'); } }); }
+
+  /* ---------- the welcome ---------- */
+  function welcome() {
+    document.body.dataset.at = 'page';
+    root.innerHTML = `<div class="full"><div class="in"><div style="display:grid;gap:14px"><div class="come" style="margin:0 -16px -8px">${TR.map.svg({ places: {}, lines: {} }, { crop: [0, 60, 360, 150] })}</div><h1 style="font-size:calc(38px*var(--fs))">${esc(B.name)}</h1><p style="font-size:calc(19px*var(--fs));line-height:1.35">${esc(B.line)}</p><p>${esc(B.chimeraLine)} We play it, take it apart and compare maps. <a href="${B.chimera}" target="_blank" rel="noopener"><b>Join us</b></a>, it’s free.</p><p class="sm mute">You’ll get better at these puzzles. Whether that helps elsewhere is what we’re trying to find out.</p></div></div><div class="foot"><button class="btn go" data-ok style="min-height:58px;font-size:calc(19px*var(--fs))">Start</button><button class="link sm" data-old>I have saved progress</button></div></div>`;
+    root.onclick = e => { if (e.target.closest('[data-ok]')) { root.onclick = null; TR.sound.unlock(); TR.sound.play('set'); S.seen.welcome = 1; A.save(); F.on(); } else if (e.target.closest('[data-old]')) TR.you.restore(S, A); };
+  }
+  const hello = () => U.sheet(`<h2>${esc(B.name)}</h2><p>${esc(B.chimeraLine)}</p><div class="row"><a class="btn" style="text-align:center;text-decoration:none;display:grid;place-items:center" href="${B.chimera}" target="_blank" rel="noopener">Visit Chimera</a><button class="btn go" data-act="close" data-first>Play</button></div>`, { label: 'Welcome back' });
+  function note() {
+    let n = U.$('.noteb'); if (!S.settings.playtest) { if (n) n.remove(); return; } if (n) return;
+    n = U.el(`<button class="noteb" aria-label="Leave a note about this screen">${U.icon('note')}</button>`); document.body.append(n);
+    n.onclick = () => TR.playtest.note(S, { at: document.body.dataset.at || 'between', tab, recipe: F.screen && F.screen.item ? F.screen.item.recipe : S.now && S.now.step && S.now.step.recipe, phase: F.screen && F.screen.state ? F.screen.state.phase : null, round: S.round }, A.save);
+  }
+  document.addEventListener('pointerdown', () => TR.sound.unlock(), { capture: true });
+  document.addEventListener('keydown', e => { TR.sound.unlock(); if ((e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('[data-place]')) { e.preventDefault(); hill(e.target.closest('[data-place]').dataset.place); } });
+  TR.store.onConflict = async () => { const c = await TR.store.reload(); if (!c) return; A.take(c); U.sheet('<h2>Opened in another window</h2><p>You played on in another window. This one shows the newest state now.</p><button class="btn go" data-act="close">Go on here</button>', { label: 'Opened in another window' }); };
+  TR.store.onFull = () => U.toast('The storage of this browser is full. Save a backup under You.');
+
+  (async function boot() {
+    S = await TR.store.boot(); F.bind(S, root); A.apply(); TR.playtest.measure();
+    const m = /#p=([^&]+)/.exec(location.hash || ''); let sent = null; try { sent = m && decodeURIComponent(m[1]); if (m) history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* previews don’t allow it */ }
+    if (!S.seen.welcome) { welcome(); if (sent) { const old = root.onclick; root.onclick = e => { if (!e.target.closest('[data-ok]')) return old(e); S.seen.welcome = 1; A.save(); F.sent(sent); }; } return; }
+    A.go('play'); if (sent) return F.sent(sent); hello();
+  })();
+})();

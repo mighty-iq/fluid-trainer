@@ -5,6 +5,7 @@
   'use strict';
   const TR = globalThis.TR, P = () => TR.params.lines, E = TR.lines = {};
   const region = key => key.startsWith('life:') ? 'life' : TR.registry.find(t => t.place === key).region;
+  const hasWords = law => TR.laws[law] && TR.laws[law].say.length > 0;      // a law without sentences can't get a name in this build
   const inLife = l => Object.keys(l.found).some(k => k.startsWith('life:'));
   E.of = (S, law) => S.lines[law] || (S.lines[law] = { found: {}, dotted: null, named: null, stops: {}, chances: [], yours: null });
   E.region = region;
@@ -36,7 +37,7 @@
     const now = [];
     for (const law of Object.keys(S.lines).sort()) {
       const l = S.lines[law], keys = Object.keys(l.found);
-      if (l.dotted || l.named || keys.length < 2 || new Set(keys.map(region)).size < P().regions_min) continue;
+      if (l.dotted || l.named || keys.length < 2 || !hasWords(law) || new Set(keys.map(region)).size < P().regions_min) continue;
       if (keys.length >= P().places_to_find || puzzlePlace(S, law) || !inLife(l)) { l.dotted = round; now.push(law); }
     }
     return now;
@@ -47,7 +48,7 @@
   /** Lines that can get their name now. */
   E.ready = (S, round) => Object.keys(S.lines).filter(x => {
     const l = S.lines[x], keys = Object.keys(l.found);
-    return !l.named && keys.length >= P().places_to_find && new Set(keys.map(region)).size >= P().regions_min;
+    return !l.named && hasWords(x) && keys.length >= P().places_to_find && new Set(keys.map(region)).size >= P().regions_min;
   }).filter(() => round - (S.lastLineQuestion === undefined ? -99 : S.lastLineQuestion) >= P().rounds_between_questions);
   E.name = (S, law, name, round, day) => { const l = E.of(S, law); l.named = { round, day, name }; S.lastLineQuestion = round; };
   /** The answer to "Where?". */
