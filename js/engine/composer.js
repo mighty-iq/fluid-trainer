@@ -21,12 +21,12 @@
 
   /* ---------- which idea, which seed ---------- */
   /** The idea of this place that fits the level and was met least. With a law: one that carries it, at the nearest level that has one. */
-  C.idea = function (S, type, level, law, r) {
+  C.idea = function (S, type, level, law, r, up) {
     const id = type.split('.')[0], m = place(S, id).met, retire = P().ideas.retire_after_first_time, top = P().level.levels;
     const fits = (i, lv) => lv >= i.lv[0] && lv <= i.lv[1], pool = TR.places[id].ideas.filter(i => !i.held);
     let c = [], at = level;
     if (law) for (let d = 0; d <= 3 && !c.length; d++) for (const lv of [level - d, level + d]) if (!c.length && lv >= 1 && lv <= top) { c = pool.filter(i => i.law && i.law.id === law && !i.law.open && fits(i, lv)); at = lv; }
-    if (!c.length) { law = null; for (const plain of [true, false]) for (let d = 0; d < (plain ? 3 : top) && !c.length; d++) for (const lv of [level - d, level + d]) if (!c.length && lv >= 1 && lv <= top) { c = pool.filter(i => !(plain && i.law) && fits(i, lv)); at = lv; } }
+    if (!c.length) { law = null; for (const plain of [true, false]) for (let d = 0; d < (plain ? 3 : top) && !c.length; d++) for (const lv of up ? [level + d, level - d] : [level - d, level + d]) if (!c.length && lv >= 1 && lv <= top) { c = pool.filter(i => !(plain && i.law) && fits(i, lv)); at = lv; } }
     const seen = i => m[i.id] || { n: 0, won: 0, at: -99 }, fresh = c.filter(i => seen(i).won < retire); if (fresh.length) c = fresh;
     const least = c.map(i => [seen(i).won * 1.5 + seen(i).n + (S.puzzles - seen(i).at < 12 ? 3 : 0) + r() * 0.9, i]).sort((a, b) => a[0] - b[0])[0][1];
     return { idea: least.id, level: at, law: least.law && !least.law.open ? least.law.id : null, dry: !fresh.length };
@@ -45,12 +45,12 @@
   C.puzzle = function (S, type, slot, p, law, role) {
     const r = rnd(S, slot + type), target = L.target(S.level, S.round, p, targets(S).last), level = L.levelFor(S.level, type, target);
     for (let k = 0; k < 6; k++) {
-      const x = C.idea(S, type, level, law, r), item = make(S, type, x.idea, x.level, r);
+      const x = C.idea(S, type, level, law, r, slot === 'peak'), item = make(S, type, x.idea, x.level, r);
       if (!item) continue;
       S.recent = (S.recent || []).concat(lookOf(item)).slice(-400);
       const door = !!(item.law && !item.law.open), E = P().lines.right_first_time_expected; if (door && slot !== 'stay') S.plan.lawDone++;
       C.note(S, `${slot} ${type} ${x.idea} level ${item.level} p ${target.toFixed(2)}${door ? ' law ' + item.law.id : ''}`);
-      return { what: 'puzzle', type, recipe: item.recipe, role: role || 'practice', slot, p: +target.toFixed(3), law: door ? item.law.id : null, expected: door && law ? E[S.lines[item.law.id] && S.lines[item.law.id].named ? 'after' : 'before_the_name'] : null, dry: x.dry, controls: slot !== 'stay' && !place(S, item.place).n && !S.seen['c:' + type] };
+      return { what: 'puzzle', type, recipe: item.recipe, role: role || 'practice', slot, p: +target.toFixed(3), law: door ? item.law.id : null, expected: door ? Math.min(E[S.lines[item.law.id] && S.lines[item.law.id].named ? 'after' : 'before_the_name'], L.expected(S.level, type, L.difficulty(item))) : null, dry: x.dry, controls: slot !== 'stay' && !place(S, item.place).n && !S.seen['c:' + type] };
     }
     return null;
   };

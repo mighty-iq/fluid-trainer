@@ -30,7 +30,7 @@ def leaves(d, path=''):
         elif not k.startswith('_'): yield p
 # numbers the app needs and this sketch can't play, with the place where they get tested instead
 TEXT_ONLY = {
-    'level.catch_up.': 'played by the app, tests/season.test.mjs', 'round.visit_ends_after_minutes': 'screen test', 'round.suggest_stop_after': 'screen test', 'round.puzzles_min': 'reported, not steered',
+    'level.catch_up.': 'played by the app, tests/season.test.mjs', 'level.law_counts': 'played by the app, tests/season.test.mjs', 'round.visit_ends_after_minutes': 'screen test', 'round.suggest_stop_after': 'screen test', 'round.puzzles_min': 'reported, not steered',
     'round.harder.': 'played by check "harder"', 'round.easier.': 'screen test', 'goal_rounds_per_week': 'the three cells',
     'recovery.skips_of_a_kind_before_asking': 'screen test', 'novelty.own_tries_before_told': 'coin, pool file',
     'case.words_max': 'text test', 'case.bets_where_the_first_impulse_is_right': 'bank test', 'case.claims_that_stand': 'bank test', 'case.bank_per_month': 'bank test',
