@@ -1,25 +1,23 @@
 # STATE (rewrite at every milestone; under 100 lines)
 
-Phase 1, research and plan. At the **plan gate** with **PLAN v4 (final)**, 22 December 2026, UTC. Nothing is built before the owner's go.
+Phase 2, build. PLAN v4 is approved. Milestone M1, first playable. 22 December 2026, UTC.
 
 ## What stands
-- `docs/dev/PLAN.md` (v4): one clean text, no version history. `CATALOGUE.md` + `catalogue.json` (generated), `CONTRACTS.md`, `LAW-PUZZLES.md`, `params.json`, `receipts/`.
-- `tools/catalogue/catalogue.py --write` generates the catalogue and checks its tables.
-- `tools/sims/season_check.py` plays the parameters for 300 rounds, 60 checks, exit code, same output every time. `tools/sims/measure_check.py` holds PLAN §9. `tools/workshop/opening_check.py` checks the opening puzzles, `tools/plan_check.py` the numbers quoted in the plan. All pass; last output in `docs/dev/receipts/`.
-- Research notes R1 to R23; R22 is the synthesis of the final review (18 reviewers on v3.4, five on the first draft of v4, one on the finished files) with a decision per finding; R23 lists its sources with how much of each was read. `ACCESS.md`: what is still wanted.
-- Decision board v5: a private page with a small database. Its address and identifiers stand only in the project's status note. Answers land in its collection `answers`, document `latest`, payload v:5.
-- The git history starts with v4. The earlier local history was never published and is archived outside the repository.
+- The go came on 22 December 2026, 11:23 UTC, with the repository name. The board had no answers, so its recommendations stand: name Isoline, Field map look, World maker later, the draw for everyone. The name lives in `data/brand.js` only.
+- Repository: `main` has one commit (first line of the README), work happens on `build`.
+- **M0 stands:** `js/core` (base, place contract with `TR.make`, `TR.remake`, `TR.lint`, save, sound), `js/engine` (level, lines, composer, record), `js/ui` (item screen, map, line question, Where, first lesson, daily, playtest, flow, app, you), `tools/build.mjs`, `tools/shot.py` (pictures and fit test), tests with stand-in places (`tests/fake_places.js`).
+- `js/core/place.js` is the contract of a place now; CONTRACTS §3 describes it, the code wins.
 
 ## In progress
-- Waiting for the owner: go or changes; the four decisions on the board; the name of a GitHub repository.
+- **M1.** Five builders write the seven places, the everyday cases and the Daily Machine (briefs and notes in `scratch/build/`, git-ignored). Then: play-through with the real places, second checkers from the sentences alone, shortcut hunters, agents as new players, private test page for the owner.
 
-## Next three steps after the go
-1. Read the board's answers, write them word for word into BRIEF.md, log the decisions, put the name and the look into the plan.
-2. Attach the repository when it has a name and push `build`; `main` moves only after the owner's yes (locally it stands at the first version of v4); in a new container recreate the git-ignored `.privacy.local`, set `core.hooksPath` to `tools/githooks`.
-3. M0: contracts as code. Port `season_check.py` to the app's composer. The reviewer's working slice (two places, one case, the run, a round, save, five screen sizes) is in `scratch/final-review/V2/` and in the checkpoint zip; use it as a sketch, not as code to copy unread.
+## Next three steps
+1. Put the places in, run `node tests/run.mjs --browser`, look at every screen.
+2. Second checkers and new-player tests by agents that did not build the thing, then fixes.
+3. Private test page with playtest mode and database to the owner, one line on what to try; then M2 (engines, checkers, ideas first; new screens wait for the owner's playtest).
 
 ## Open questions for the owner
-- GitHub repository name; name, look, language models in the app, the draw (board).
+- Name, look, language models in the app, the draw: on the board, recommendations taken until the owner says otherwise.
 - Credit for ideas from community work: ask the authors first? Links to other trainers: none unless named.
 - After M2: is a beta wanted? Before M4: a yes to the host kit and the monthly questions. (The words of the Chimera welcome are taken over from the earlier tools of the project.)
 - The picture that belongs to the community text discussed in R20 hasn't been seen; the note works from the words alone.

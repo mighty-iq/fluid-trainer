@@ -1,6 +1,6 @@
 /* Play, Map, You, the card and the questions between puzzles. */
-#app{height:100dvh;overflow:hidden}
-.page{height:100dvh;display:grid;grid-template-rows:minmax(0,1fr) 58px}
+#app{height:100vh;height:100dvh;overflow:hidden}
+.page{height:100vh;height:100dvh;display:grid;grid-template-rows:minmax(0,1fr) 58px}
 .scroll{overflow:auto;padding:14px 16px 22px;display:grid;gap:16px;align-content:start;justify-items:center}
 .scroll>*{width:100%;max-width:560px}
 .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1.5px solid var(--ink);background:var(--panel);max-width:none;padding-inline:max(0px,calc(50vw - 290px))}

@@ -3,7 +3,7 @@
    A piece keeps its k through every card, so the screen can glide it. A card is ['mirror'] or ['slide', 'lamp']: a name and, if it has a blank, the value.
 
    parse(text, lamp)      '.b./o.g' -> state           text(state)   the way back           look(state)   equal exactly when two pictures look equal
-   draw(state, box, o)    svg. box { w, h } in px, or null: then the size comes from the css variable --g (one cell). o: { id, step: { prev, card }, mark: [x, y] }
+   draw(state, box, o)    svg. box { w, h } in px, or null: then the size comes from the css variable --g (one cell). o: { id, step: { prev, card }, mark: [x, y], from }: from = a state whose pieces come here once
    act(card, state)       the state after one card     run(cards, state)   after all        play(cards, state)   [{ card, prev, state }], one per card
    say(state)             neutral words                tell(cards)   the order in words     size(state)   { w, h } in cells, lamp included
    cards[id]              { vals, tray, name(val), short(val), act(state, val) }            icon(card)   small svg for the card */
@@ -117,21 +117,22 @@
     if (old) for (const q of st.prev.p) if (!now.has(q.k)) out.push(`<g transform="translate(${q.x * U + U / 2} ${q.y * U + U / 2})"><g class="gr-p gr-${q.c} gr-bye">${body(q.c)}</g></g>`);
     for (const q of s.p) {
       const was = old && old.get(q.k); let cls = '';
-      if (old && !was) cls = st.card[0] === 'twin' ? ' gr-from-' + st.card[1] : ' gr-pop'; else if (was && was.c !== q.c) cls = ' gr-dyed';
-      out.push(`<g data-k="${id}-${q.k}" transform="translate(${q.x * U + U / 2} ${q.y * U + U / 2})"><g class="gr-p gr-${q.c}${cls}">${body(q.c)}</g></g>`);
+      if (old && !was) cls = st.card[0] === 'twin' ? ' gr-from-' + st.card[1] : ' gr-pop'; else if (was && was.c !== q.c) { cls = ' gr-dyed'; out.push(`<g transform="translate(${q.x * U + U / 2} ${q.y * U + U / 2})"><g class="gr-p gr-${was.c} gr-was">${body(was.c)}</g></g>`); }
+      const f0 = o.from && o.from.p.find(a => a.k === q.k), far = f0 ? ` style="--dx:${(f0.x - q.x) * U}px;--dy:${(f0.y - q.y) * U}px"` : ''; if (f0) cls += ' gr-come';
+      out.push(`<g data-k="${id}-${q.k}" transform="translate(${q.x * U + U / 2} ${q.y * U + U / 2})"><g class="gr-p gr-${q.c}${cls}"${far}>${body(q.c)}</g></g>`);
     }
     const look = st && (st.card[1] === 'lamp' || st.card[0] === 'away' || st.card[0] === 'burn');
-    return `<svg class="gr-pic" viewBox="${-f.l} ${-f.t} ${vw} ${vh}" ${size} aria-hidden="true"><rect class="gr-sheet" x="-1" y="-1" width="${w + 2}" height="${h + 2}" rx="3"/><path class="gr-lines" d="${lines}"/>${s.lamp ? lampAt(s, look) : ''}<g class="gr-all${spin}" style="transform-origin:${w / 2}px ${h / 2}px">${out.join('')}</g>${o.mark ? `<rect class="gr-mark" x="${o.mark[0] * U + 0.5}" y="${o.mark[1] * U + 0.5}" width="${U - 1}" height="${U - 1}" rx="4"/>` : ''}</svg>`;
+    return `<svg class="gr-pic" viewBox="${-f.l} ${-f.t} ${vw} ${vh}" ${size} aria-hidden="true"><rect class="gr-sheet" x="-1" y="-1" width="${w + 2}" height="${h + 2}" rx="3"/><path class="gr-lines" d="${lines}"/>${s.lamp ? lampAt(s, look) : ''}${st && st.card[0] === 'crowd' && W.fullest(st.prev) ? `<path class="gr-full" d="${{ right: `M${w} 0V${h}`, left: `M0 0V${h}`, top: `M0 0H${w}`, bottom: `M0 ${h}H${w}` }[W.fullest(st.prev)]}"/>` : ''}<g class="gr-all${spin}" style="transform-origin:${w / 2}px ${h / 2}px">${out.join('')}</g>${o.mark ? `<rect class="gr-mark" x="${o.mark[0] * U + 0.5}" y="${o.mark[1] * U + 0.5}" width="${U - 1}" height="${U - 1}" rx="4"/>` : ''}</svg>`;
   };
 
   /* ---------- small pictures for the cards ---------- */
   const ARROW = 'M5 12H17M12.5 7.5 17 12 12.5 16.5', TURN = { right: 0, bottom: 90, left: 180, top: 270 };
   const mini = (c, x, y, z) => `<g transform="translate(${x} ${y}) scale(${z || 0.5})">${W.tile(c)}</g>`, hole = (x, y, r) => `<rect class="gi-hole" x="${x - r}" y="${y - r}" width="${2 * r}" height="${2 * r}" rx="2"/>`;
-  const bulb = (x, y, a) => `<g transform="translate(${x} ${y}) rotate(${a})"><path class="gi-lamp" d="M-4.5 0H4.5V1.5a4.5 4.5 0 0 1-9 0z"/></g>`;
+  const bulb = (x, y, a) => `<g transform="translate(${x} ${y}) rotate(${a})"><path class="gi-lamp" d="M-8-2H8V0H3V.6A4.300 4.300 0 1 1-3 .6V0H-8z"/></g>`;
   const crowd3 = '<path class="gi-fill" d="M18.5 3.5h4v4h-4zM18.5 10h4v4h-4zM18.5 16.5h4v4h-4z"/>';
   const ICON = {
-    slide: v => v === undefined ? '<path d="M12 9V3M9.5 5.5 12 3l2.5 2.5M12 15v6M9.5 18.5 12 21l2.5-2.5M9 12H3M5.500 9.500 3 12l2.500 2.500M15 12h6M18.500 9.500 21 12l-2.500 2.500"/>' : v === 'lamp' ? `<path d="M3 12H15M10.500 7.500 15 12 10.500 16.500"/>${bulb(18, 12, 270)}` : `<g transform="rotate(${TURN[v]} 12 12)"><path d="M3 12H15.500M11 7.500 15.500 12 11 16.500"/><path class="gi-wall" d="M20 4V20"/></g>`,
-    away: () => `<path d="M14.500 12H3M7.500 7.500 3 12 7.500 16.500"/>${bulb(18, 12, 270)}`,
+    slide: v => v === undefined ? '<path d="M12 9V3M9.5 5.5 12 3l2.5 2.5M12 15v6M9.5 18.5 12 21l2.5-2.5M9 12H3M5.500 9.500 3 12l2.500 2.500M15 12h6M18.500 9.500 21 12l-2.500 2.500"/>' : v === 'lamp' ? `<path d="M2 12H12.500M8 7.500 12.500 12 8 16.500"/>${bulb(17, 12, 270)}` : `<g transform="rotate(${TURN[v]} 12 12)"><path d="M3 12H15.500M11 7.500 15.500 12 11 16.500"/><path class="gi-wall" d="M20 4V20"/></g>`,
+    away: () => `<path d="M12.500 12H2M6.500 7.500 2 12 6.500 16.500"/>${bulb(17, 12, 270)}`,
     crowd: () => `<path d="M3 12H14M9.500 7.500 14 12 9.500 16.500"/>${crowd3}`,
     mirror: () => '<path class="gi-axis" d="M12 3V21"/><path d="M9 12H3M5.500 9.500 3 12l2.500 2.500M15 12h6M18.500 9.500 21 12l-2.500 2.500"/>',
     flip: () => '<path class="gi-axis" d="M3 12H21"/><path d="M12 9V3M9.500 5.500 12 3l2.500 2.500M12 15v6M9.500 18.500 12 21l2.500-2.500"/>',
@@ -144,7 +145,7 @@
     water: () => '<path class="gi-axis" d="M2 12H22"/><path class="gi-fill" d="M5 10 9 4l4 6zM15 6h4v4h-4z"/><path d="M5 14 9 20l4-6zM15 14h4v4h-4z"/>',
     toprow: () => '<path class="gi-soft" d="M4 10h16v10H4zM9.300 10v10M14.700 10v10M4 15h16"/><path class="gi-dash" d="M4 10V4H20V10"/>',
     leftcol: () => '<path class="gi-soft" d="M10 4h10v16H10zM10 9.300h10M10 14.700h10M15 4v16"/><path class="gi-dash" d="M10 4H4V20H10"/>',
-    burn: () => `<path class="gi-soft" d="M2 4h8v16H2zM2 9.300h8M2 14.700h8M6 4v16"/><path class="gi-dash" d="M10 4h5V20H10"/>${bulb(18, 12, 270)}`,
+    burn: () => `<path class="gi-soft" d="M1 4h8v16H1zM1 9.300h8M1 14.700h8M5 4v16"/><path class="gi-dash" d="M9 4h5V20H9"/>${bulb(17.500, 12, 270)}`,
     invert: () => '<rect x="4" y="4" width="16" height="16" rx="2"/><path class="gi-fill" d="M12 4H18a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H12z"/>'
   };
   W.icon = card => `<svg class="gi" viewBox="0 0 24 24" aria-hidden="true">${ICON[card[0]](card[1])}</svg>`;

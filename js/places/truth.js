@@ -143,10 +143,10 @@
   }
   const signHtml = (d, t) => `<div class="tt-sign${t ? t.ok ? ' fine' : ' clash' : ''}"><p>${rich(d, d.sign, null)}</p>${t ? `<em class="${t.v ? 'v1' : 'v0'}">${t.v ? 'true' : 'false'}</em>` : ''}</div>`;
   const plate = (d, marks, box) => {
-    const n = d.people.length, w = Math.min(box.w, 520), sign = d.sign ? 1 : 0, room = box.h - (sign ? Math.max(38, box.h * 0.15) : 0), h = Math.min(room / n, 128);
-    return `<div class="tt" style="width:${w}px;height:${Math.round(h * n + (sign ? Math.max(38, Math.min(box.h * 0.15, 60)) : 0))}px;--rows:${n}"${sign ? ' data-sign' : ''}>`
+    const n = d.people.length, w = Math.min(box.w, 520), sign = d.sign ? 1 : 0, room = box.h - (sign ? Math.max(38, box.h * 0.15) : 0), h = Math.min(room / n, 152), fig = Math.round(TR.clamp(h * 0.68, 54, 100));
+    return `<div class="tt" style="width:${w}px;height:${Math.round(h * n + (sign ? Math.max(38, Math.min(box.h * 0.15, 60)) : 0))}px;--rows:${n};--fig:${fig}px"${sign ? ' data-sign' : ''}><div class="tt-in0">`
       + (sign ? `<div class="tt-top" data-at="sign">${signHtml(d)}</div>` : '')
-      + d.people.map((_, i) => `<div class="tt-row" data-at="p${i}">${row(d, i, marks[i], null)}</div>`).join('') + '</div>';
+      + d.people.map((_, i) => `<div class="tt-row" data-at="p${i}">${row(d, i, marks[i], null)}</div>`).join('') + '</div></div>';
   };
 
   /* ---------- the run ---------- */
@@ -172,13 +172,13 @@
     ideas: [], script: {},
     controls() {
       return { ask: ASK, level: 1, data: { people: [{ name: 'Ada', hair: 'bob', col: 0, has: [] }, { name: 'Bo', hair: 'crop', col: 1, has: ['hat'] }], says: [{ t: 'look', p: 1, f: 'hat' }, { t: 'lies', p: 0 }], sign: null, why: 'Bo does have a hat, so Ada never lies. Bo calls Ada a liar, so Bo lies.' }, answer: ['T', 'L'],
-        guide: [{ say: 'Look: Bo does have a hat. So what Ada says is true. Mark Ada.', at: 'T0' }, { say: 'Bo says that Ada lies. That is false, so Bo lies. Mark Bo.', at: 'L1' }, { say: 'Everybody is marked. Set it.', at: 'main' }] };
+        guide: [{ say: 'Bo does have a hat, so Ada never lies. Mark Ada.', at: 'T0' }, { say: 'So what Bo says is false. Bo lies. Mark Bo.', at: 'L1' }, { say: 'Everybody has a mark. Set it.', at: 'main' }] };
     },
     start: item => ({ marks: item.data.people.map(() => null) }),
     plate: (item, w, box) => plate(item.data, w.marks, box),
     tools(item, w) {
       const d = item.data, rows = [['T', 'Never lies'], ['L', 'Lies'], ['?', 'Can’t be known']];
-      return `<div class="tt-pad" style="--n:${d.people.length}">` + rows.map(([m, name]) => `<span class="tt-lab">${name}</span>` + d.people.map((x, i) => `<button class="key" data-do="${m === '?' ? 'Q' : m}${i}" aria-pressed="${w.marks[i] === m}" aria-label="${x.name}: ${name}">${K.person(x, m === '?' ? '?' : m, true)}<b>${x.name}</b>${w.marks[i] === m ? badge(m) : ''}</button>`).join('')).join('') + '</div>';
+      return `<div class="tt-pad" data-n="${d.people.length}" style="--n:${d.people.length}">` + rows.map(([m, name]) => `<span class="tt-lab">${name}</span>` + d.people.map((x, i) => `<button class="key" data-do="${m === '?' ? 'Q' : m}${i}" aria-pressed="${w.marks[i] === m}" aria-label="${x.name}: ${name}">${K.person(x, m === '?' ? '?' : m, true)}<b>${x.name}</b></button>`).join('')).join('') + '</div>';
     },
     toolsHeight: () => 148,
     tap(item, w, id) {
@@ -229,5 +229,5 @@
   });
   const bits = marks => marks.reduce((m, x, i) => m | (x === 'T' ? 1 << i : 0), 0);
   const ASK = K.ASK = 'Some always lie, the others never do. Who is who?';
-  K.ASKSIGN = 'Some always lie, the others never do. The sign is true. Who is who?';
+  K.ASKSIGN = 'Some always lie, others never. The sign is true. Who is who?';
 })();

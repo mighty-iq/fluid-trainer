@@ -13,7 +13,7 @@
 
   function people(r, n) {
     const out = [], hairs = r.sample(K.hairs, n), cols = r.sample([0, 1, 2, 3], n);
-    for (const x of r.shuffle(NAMES)) if (out.length < n && !out.some(o => o.name[0] === x[0])) out.push({ name: x, hair: hairs[out.length], col: cols[out.length], has: [] });
+    for (const x of r.shuffle(NAMES)) if (out.length < n && (n < 4 || x.length < 4 && x !== 'Wen') && !out.some(o => o.name[0] === x[0])) out.push({ name: x, hair: hairs[out.length], col: cols[out.length], has: [] });
     return out;
   }
   /** Something to look at: who has what. `who` is a list of places in the row, or nothing for chance. */
@@ -33,7 +33,7 @@
   /** o: { n, make(r, d, roles, level) fills d.says (and d.sign), why(d, answer, path, roles), check?(d, sols, answer) } */
   function deal(o) {
     return function (r, level) {
-      const n = o.n || 3, late = level >= 5, open = late && r.chance(1 / 6), spare = late && r.chance(open ? 0.15 : 0.39), fool = r.chance(0.6);
+      const n = o.n || 3, late = level >= 5, open = late && r.chance(1 / 6), spare = late && r.chance(0.27), fool = r.chance(0.6);
       for (let i = 0; i < 400; i++) {
         const d = { people: people(r, n), says: [], sign: null }, roles = r.shuffle(others(n, -1));
         o.make(r, d, roles, level, spare); delete d.fixed;
@@ -51,7 +51,7 @@
         const path = K.path(d, sols); if (o.check && !o.check(d, sols, answer, path, roles, level)) continue;
         const work = path.reduce((s, x) => s + x.by.length * x.by.length, 0) + (open ? 3 : 0);
         d.why = open ? unknown(d, answer) : o.why(d, answer, path, roles);
-        return { ask: d.sign ? K.ASKSIGN : K.ASK, data: d, answer, trap: wrong && !open ? { move: 'fits', answer: believed } : null, d: TR.clamp((work - n) / (n * 5), 0.05, 0.95) };
+        return { ask: d.sign ? K.ASKSIGN : K.ASK, data: d, answer, trap: wrong && !open ? { move: 'fits', answer: believed } : null, d: TR.clamp(0.25 + (work - n) / (n * 3), 0.05, 0.95) };
       }
       return null;
     };

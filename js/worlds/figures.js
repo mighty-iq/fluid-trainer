@@ -113,7 +113,7 @@
      `piece` is what stands in the gap: rules about "what decides" need its other features. */
   const T = W.table = {}, OUT = -9;
   const OPS = { same: 0, up: 1, down: -1 };
-  T.weights = { all: 0, same: 1, map: 2.5, step: 2, ends: 2.5, second: 2.5, once: 3, sum: 3, less: 3, total: 3, text: 3.5, twins: 4, 'switch': 4, tells: 4.5, sets: 4.5, spot: 5 };
+  T.weights = { all: 0, same: 1, map: 2.5, step: 2, ends: 2.5, second: 2.5, line: 2, next: 3, relay: 3, opens: 4.5, once: 3, sum: 3, less: 3, total: 3, text: 3.5, twins: 4, 'switch': 4, tells: 4.5, sets: 4.5, spot: 5 };
   T.readings = function (t, gap, f, piece) {
     const R = t.length, C = t[0].length, ordered = f > 0, res = [], lo = W.lo[f], hi = W.hi[f];
     const seen = (i, j) => !!t[i][j], val = (i, j, g) => t[i][j] ? t[i][j][g === undefined ? f : g] : null;
@@ -142,12 +142,23 @@
         const pairs = (id, fn) => add(id, dir, {}, at => { for (const l of L) { const v = l.map(([i, j]) => val(i, j)); l.forEach(([i, j], k) => { const x = fn(v, k); if (x !== null && x !== undefined) at[i][j] = ok(x); }); } });
         pairs('ends', (v, k) => k === 2 ? v[0] : k === 0 && v[0] === null ? v[2] : v[k]);
         pairs('second', (v, k) => k === 2 ? v[1] : k === 1 && v[1] === null ? v[2] : v[k]);
+        if (ordered) for (const d of [1, -1]) add('next', dir, { d }, at => { for (const l of L) l.forEach(([i, j], k) => { const u = k === 2 ? l[1] : null; at[i][j] = u ? (seen(...u) ? ok(val(...u) + d) : undefined) : seen(i, j) ? val(i, j) : undefined; }); });
         if (f === 3) {
           pairs('sum', (v, k) => k === 2 ? (v[0] !== null && v[1] !== null ? v[0] + v[1] : null) : v[k] === null ? (v[2] !== null && v[1 - k] !== null ? v[2] - v[1 - k] : null) : v[k]);
           pairs('less', (v, k) => k === 2 ? (v[0] !== null && v[1] !== null ? v[0] - v[1] : null) : v[k] === null ? (v[2] !== null && v[1 - k] !== null ? (k ? v[0] - v[2] : v[1] + v[2]) : null) : v[k]);
         }
       }
       if (f === 3) { const whole = L.find(full); if (whole) { const k = TR.sum(whole.map(([i, j]) => val(i, j))); add('total', dir, { k }, at => { for (const l of L) { const hid = l.filter(([i, j]) => !seen(i, j)); if (hid.length > 1) continue; const e = hid[0] || l[n - 1], rest = TR.sum(l.filter(c => c !== e).map(([i, j]) => val(i, j))); for (const [i, j] of l) at[i][j] = val(i, j); at[e[0]][e[1]] = ok(k - rest); } }); } }
+      /* only the line of the gap is all the same */
+      if (L[home].filter(c => seen(...c)).length > 1) add('line', dir, {}, at => { walk(at, L[home], 0); });
+      /* a line ends as the next one starts */
+      if (L.length > 2 && n > 2) add('relay', dir, {}, at => { L.forEach((l, i) => { const a = l[n - 1], b = L[i + 1] && L[i + 1][0]; if (!b) return; const u = val(...a), v = val(...b); if (v !== null) at[a[0]][a[1]] = v; if (u !== null) at[b[0]][b[1]] = u; }); });
+      /* how a line starts decides how it ends */
+      if (n === 3 && at0 === 2 && seen(...L[home][0])) for (let g = 0; g < 4; g++) {
+        const v = val(...L[home][0], g), first = L.map(l => seen(...l[0]) ? val(...l[0], g) : null); if (first.filter(x => x === v).length < 2 || new Set(first).size < 2) continue;
+        const by = {}; let all = true; L.forEach((l, i) => { if (i === home || !seen(...l[2])) return; if (by[first[i]] === undefined) by[first[i]] = val(...l[2]); else if (by[first[i]] !== val(...l[2])) all = false; });
+        for (const x of new Set(L.filter((l, i) => i !== home && first[i] === v && seen(...l[2])).map(l => val(...l[2])))) { add('opens', dir, { g, v, x, all }, at => { L.forEach((l, i) => { if (first[i] === v) at[l[2][0]][l[2][1]] = x; }); }); const q = res[res.length - 1]; if (q && q.id === 'opens' && !all) q.fits = false; }
+      }
       /* what decides: every line has one value of g (or a first value of f), and that says which way it goes */
       if (ordered || n > 1) {
         const ops = ordered ? OPS : { same: 0 };
@@ -194,6 +205,10 @@
     switch (r.id) {
       case 'all': return 'the same ' + thing + ' everywhere';
       case 'same': return 'one ' + thing + ' for the whole ' + where;
+      case 'line': return 'the same ' + thing + ' in this ' + where;
+      case 'next': return 'the last is ' + STEP[r.d][r.f] + ' than the second';
+      case 'relay': return 'one ' + where + ' ends as the next starts';
+      case 'opens': return W.yes.noun(['is', r.g, r.v]) + ' first, ' + (r.f === 0 ? SHAPE[r.x] : W.word(r.f, r.x)) + ' last';
       case 'step': return STEP[r.d][r.f] + ' each time' + (r.dir === 'c' ? ', going down' : '');
       case 'once': return 'each ' + thing + ' once in a ' + where;
       case 'ends': return 'the last has the first one’s ' + thing;

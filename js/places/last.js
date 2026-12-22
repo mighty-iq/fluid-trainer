@@ -91,7 +91,7 @@
       const p = v.pick ? v.pick.split(':').map(Number) : null, mine = [], his = []; let o = '';
       s.r.forEach((n, i) => {
         const y = i * 44 + 21; o += `<line class="lm-thin" x1="4" x2="${W - 4}" y1="${y + 15}" y2="${y + 15}"/>`;
-        for (let j = 0; j < n; j++) { const x = 20 + j * 36, off = p && p[0] === i && j >= n - p[1], st = stone(i + '.' + j, x, y, off ? 'off' : ''); o += v.live ? hit(`s${i}.${j}`, x - 18, y - 21, 36, 43, `Row ${i + 1}: take ${n - j}`, st) : st; }
+        const x0 = 20 + ((d.x || [])[i] || 0) * 36; for (let j = 0; j < n; j++) { const x = x0 + j * 36, off = p && p[0] === i && j >= n - p[1], st = stone(i + '.' + j, x, y, off ? 'off' : ''); o += v.live ? hit(`s${i}.${j}`, x - 18, y - 21, 36, 43, `Row ${i + 1}: take ${n - j}`, st) : st; }
         s.o[i].forEach((w, k) => (w ? his : mine).push((x, y) => stone(i + '.' + (n + k), x, y, w ? 'rv' : 'yo', 4.6)));
       });
       return o + tray(d.r * 44, mine, his);
@@ -124,7 +124,7 @@
   };
 
   /* ---------- a pawn on a path to the flag ---------- */
-  const COL = 6, bend = (i, n, q) => { const r = Math.floor(i / COL), c = i % COL, rows = Math.ceil(n / COL); return [(r % 2 ? COL - 1 - c : c) * q + q / 2 + 2, (rows - 1 - r) * (q + 3) + q / 2 + 1]; };
+  const COL = 6, bend = (i, n, q, turn) => { const r = Math.floor(i / COL), c = i % COL, rows = Math.ceil(n / COL); return [((r + turn) % 2 ? COL - 1 - c : c) * q + q / 2 + 2, (turn & 2 ? r : rows - 1 - r) * (q + 3) + q / 2 + 1]; };
   G.path = {
     rule: d => `Move the pawn ${d.max === 2 ? 'one or two' : 'one to ' + num(d.max)} fields on${d.hole.length ? ', never onto a hole' : ''}. Who reaches the flag wins.`,
     key: (d, s) => String(s.at),
@@ -134,7 +134,7 @@
     tap: (d, s, pick, id) => id,
     big(d, s) { return this.moves(d, s).map(m => m[0]).reverse(); },
     draw(d, s, v) {
-      const at = v.pick ? +v.pick.slice(1) : s.at, way = v.pick ? s.way.concat(at) : s.way, P = i => bend(i, d.n, 42), can = this.moves(d, s).map(m => +m[0].slice(1)); let o = `<path class="lm-road" d="${Array.from({ length: d.n }, (_, i) => (i ? 'L' : 'M') + P(i).map(f).join(' ')).join('')}"/>`;
+      const at = v.pick ? +v.pick.slice(1) : s.at, way = v.pick ? s.way.concat(at) : s.way, P = i => bend(i, d.n, 42, d.turn || 0), can = this.moves(d, s).map(m => +m[0].slice(1)); let o = `<path class="lm-road" d="${Array.from({ length: d.n }, (_, i) => (i ? 'L' : 'M') + P(i).map(f).join(' ')).join('')}"/>`;
       for (let i = 0; i < d.n; i++) { const [x, y] = P(i), hole = d.hole.includes(i), cell = hole ? `<ellipse class="lm-hole" cx="${f(x)}" cy="${f(y)}" rx="14" ry="11"/>` : `<rect class="lm-cell" x="${f(x - 17)}" y="${f(y - 17)}" width="34" height="34" rx="8"/>` + (i === d.n - 1 ? `<path class="lm-flag" d="M${f(x - 7)} ${f(y + 12)}V${f(y - 12)}l17 6l-17 6"/>` : ''); o += v.live && can.includes(i) ? hit('f' + i, x - 21, y - 22, 42, 44, `Move ${i - s.at} on`, cell) : cell; }
       o += trail(way.map(P));
       const [x, y] = P(at);
@@ -179,18 +179,18 @@
       for (let y = s.y + 1; y <= s.Y; y++) cut('h' + y, y > s.by ? { x: c.x, X: c.X, y: c.y, Y: y - 1 } : { x: c.x, X: c.X, y, Y: c.Y });
       return o;
     },
-    q: d => 42, height: d => (d.h > 1 ? 40 : 40) + d.h * 42 + 28,
+    q: d => d.w > 5 && d.h > 1 || d.w > 6 || d.h > 4 ? 36 : 42, height(d) { return 40 + d.h * this.q(d) + 28; },
     tap: (d, s, pick, id) => id,
     big(d, s) { const m = this.moves(d, s).map(([id, n]) => [id, n.eat.length]).sort((a, b) => b[1] - a[1]); return m.map(x => x[0]); },
     draw(d, s, v) {
-      const q = 42, side = d.h > 1 ? 42 : 0, x0 = side ? 44 + (5 - d.w) * 21 : (W - d.w * q) / 2, y0 = 38, m = v.pick ? this.moves(d, s).find(x => x[0] === v.pick) : null, n = m ? m[1] : s, gone = [[], []]; let o = '';
+      const q = this.q(d), side = d.h > 1, x0 = side ? 40 + (216 - d.w * q) / 2 : (W - d.w * q) / 2, y0 = 38, m = v.pick ? this.moves(d, s).find(x => x[0] === v.pick) : null, n = m ? m[1] : s, gone = [[], []]; let o = '';
       for (let y = s.y; y <= s.Y; y++) for (let x = s.x; x <= s.X; x++) {
         const X = x0 + x * q, Y = y0 + y * q, off = x < n.x || x > n.X || y < n.y || y > n.Y, burnt = x === s.bx && y === s.by;
-        o += `<g data-k="c${x}.${y}" class="${off ? 'lm-off' : ''}"><rect class="lm-choc${burnt ? ' burnt' : ''}" x="${X + 1}" y="${Y + 1}" width="${q - 2}" height="${q - 2}" rx="4"/>${burnt ? `<path class="lm-smoke" d="M${X + 14} ${Y + 14}l14 14M${X + 28} ${Y + 14}l-14 14"/>` : `<rect class="lm-chocin" x="${X + 8}" y="${Y + 8}" width="${q - 16}" height="${q - 16}" rx="3"/>`}</g>`;
+        o += `<g data-k="c${x}.${y}" class="${off ? 'lm-off' : ''}"><rect class="lm-choc${burnt ? ' burnt' : ''}" x="${X + 1}" y="${Y + 1}" width="${q - 2}" height="${q - 2}" rx="4"/>${burnt ? `<path class="lm-smoke" d="M${X + 14} ${Y + 14}l${q - 28} ${q - 28}M${X + q - 14} ${Y + 14}l${28 - q} ${q - 28}"/>` : `<rect class="lm-chocin" x="${X + 8}" y="${Y + 8}" width="${q - 16}" height="${q - 16}" rx="3"/>`}</g>`;
       }
       const knife = (id, x, y, turn) => { const on = v.pick === id; return `<g class="lm-knife${on ? ' on' : ''}" transform="translate(${f(x)} ${f(y)})${turn ? ' rotate(-90)' : ''}"><path d="M-7-10h14v7l-7 9l-7-9z"/></g>`; };
-      for (let x = s.x + 1; x <= s.X; x++) { const X = x0 + x * q, id = 'v' + x, on = v.pick === id; if (v.live) o += hit(id, X - 21, 0, 42, 38, `Break left of column ${x + 1}`, knife(id, X, y0 - 13)); if (on) o += `<line class="lm-cut" x1="${X}" x2="${X}" y1="${y0 + s.y * q - 4}" y2="${y0 + (s.Y + 1) * q + 4}"/>`; }
-      if (side) for (let y = s.y + 1; y <= s.Y; y++) { const Y = y0 + y * q, id = 'h' + y, on = v.pick === id; if (v.live) o += hit(id, x0 - 44, Y - 21, 42, 42, `Break above row ${y + 1}`, knife(id, x0 - 13, Y, true)); if (on) o += `<line class="lm-cut" y1="${Y}" y2="${Y}" x1="${x0 + s.x * q - 4}" x2="${x0 + (s.X + 1) * q + 4}"/>`; }
+      for (let x = s.x + 1; x <= s.X; x++) { const X = x0 + x * q, id = 'v' + x, on = v.pick === id; if (v.live) o += hit(id, X - q / 2, 0, q, 38, `Break left of column ${x + 1}`, knife(id, X, y0 - 13)); if (on) o += `<line class="lm-cut" x1="${X}" x2="${X}" y1="${y0 + s.y * q - 4}" y2="${y0 + (s.Y + 1) * q + 4}"/>`; }
+      if (side) for (let y = s.y + 1; y <= s.Y; y++) { const Y = y0 + y * q, id = 'h' + y, on = v.pick === id; if (v.live) o += hit(id, x0 - 40, Y - q / 2, 38, q, `Break above row ${y + 1}`, knife(id, x0 - 13, Y, true)); if (on) o += `<line class="lm-cut" y1="${Y}" y2="${Y}" x1="${x0 + s.x * q - 4}" x2="${x0 + (s.X + 1) * q + 4}"/>`; }
       for (const [x, y, w] of s.eat) gone[w].push((a, b) => `<g data-k="c${x}.${y}"><rect class="lm-choc" x="${f(a - 4)}" y="${f(b - 4)}" width="8" height="8" rx="1.5"/></g>`);
       return o + tray(y0 + d.h * q + 6, gone[0], gone[1]);
     },
@@ -302,7 +302,7 @@
     big: (d, s) => ['L' + d.max, 'R' + d.max],
     draw(d, s, v) {
       const P = this.way(d), m = v.pick ? this.moves(d, s).find(x => x[0] === v.pick) : null, l = m ? m[1].l : s.l, r = m ? m[1].r : s.r, H = this.height(d), gone = [[], []]; let o = '';
-      const bead = (i, x, y, R, off) => `<g data-k="e${i}" class="${off ? 'lm-off' : ''}"><circle class="lm-bead${i === d.gold ? ' gold' : ''}" cx="${f(x)}" cy="${f(y)}" r="${R}"/>${i === d.gold && R > 6 ? star(x, y, 8) : ''}</g>`;
+      const bead = (i, x, y, R, off) => `<g data-k="e${i}" class="${off ? 'lm-off' : ''}"><circle class="lm-bead${i === d.gold ? ' gold' : d.tint && d.tint[i] ? ' two' : ''}" cx="${f(x)}" cy="${f(y)}" r="${R}"/>${i === d.gold && R > 6 ? star(x, y, 8) : ''}</g>`;
       if (s.r > s.l) o += `<path class="lm-thread" d="${P.slice(s.l, s.r + 1).map((p, i) => (i ? 'L' : 'M') + p.map(f).join(' ')).join('')}"/>`;
       for (let i = s.l; i <= s.r; i++) { const near = Math.min(i - s.l, s.r - i) < d.max, b = bead(i, P[i][0], P[i][1], 14, i < l || i > r); o += v.live && near ? hit('e' + i, P[i][0] - 18.5, P[i][1] - 18.5, 37, 37, i - s.l <= s.r - i ? `Take ${i - s.l + 1} from the left end` : `Take ${s.r - i + 1} from the right end`, b) : b; }
       for (const [i, w] of s.take) gone[w].push((x, y) => bead(i, x, y, i === d.gold ? 6 : 4.2));

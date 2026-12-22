@@ -1,7 +1,7 @@
 /* Field map (light) and Night map (dark): paper, ink, one loud colour. */
-:root{color-scheme:light dark;--bg:light-dark(#fbfbf8,#141618);--panel:light-dark(#ffffff,#1c1f22);--ink:light-dark(#121417,#ecebe6);--mute:light-dark(#5b6168,#a3a8ad);--line:light-dark(#dcddd7,#33383d);--edge:light-dark(#7b828a,#7d848b);--mark:light-dark(#d81b60,#ff5c93);--mark2:light-dark(#fdeaf1,#3a1f2a);--onmark:light-dark(#ffffff,#1a0a11);--ok:light-dark(#0b7a5e,#4fd1a5);--ok2:light-dark(#e3f4ee,#17332b);--bad:light-dark(#b3261e,#ff8a80);--bad2:light-dark(#fbe9e7,#3b1d1b);--lamp:light-dark(#b97900,#ffd23f);--fs:1;
-  --c1:light-dark(#0b63a5,#5fb0ea);--c2:light-dark(#c4620a,#ffa24d);--c3:light-dark(#00795a,#46c79c);--c4:light-dark(#8a3a86,#dd8fd6)}
-:root[data-look=light]{color-scheme:light}:root[data-look=dark]{color-scheme:dark}
+:root{color-scheme:light;--fs:1;--bg:#fbfbf8;--panel:#ffffff;--ink:#121417;--mute:#5b6168;--line:#dcddd7;--edge:#7b828a;--mark:#d81b60;--mark2:#fdeaf1;--onmark:#ffffff;--ok:#0b7a5e;--ok2:#e3f4ee;--bad:#b3261e;--bad2:#fbe9e7;--lamp:#b97900;--c1:#0b63a5;--c2:#c4620a;--c3:#00795a;--c4:#8a3a86;--veil:rgb(18 20 23/.45)}
+@media (prefers-color-scheme:dark){:root:not([data-look=light]){color-scheme:dark;--bg:#141618;--panel:#1c1f22;--ink:#ecebe6;--mute:#a3a8ad;--line:#33383d;--edge:#7d848b;--mark:#ff5c93;--mark2:#3a1f2a;--onmark:#1a0a11;--ok:#4fd1a5;--ok2:#17332b;--bad:#ff8a80;--bad2:#3b1d1b;--lamp:#ffd23f;--c1:#5fb0ea;--c2:#ffa24d;--c3:#46c79c;--c4:#dd8fd6;--veil:rgb(0 0 0/.62)}}
+:root[data-look=dark]{color-scheme:dark;--bg:#141618;--panel:#1c1f22;--ink:#ecebe6;--mute:#a3a8ad;--line:#33383d;--edge:#7d848b;--mark:#ff5c93;--mark2:#3a1f2a;--onmark:#1a0a11;--ok:#4fd1a5;--ok2:#17332b;--bad:#ff8a80;--bad2:#3b1d1b;--lamp:#ffd23f;--c1:#5fb0ea;--c2:#ffa24d;--c3:#46c79c;--c4:#dd8fd6;--veil:rgb(0 0 0/.62)}
 *{box-sizing:border-box;min-width:0}html,body{margin:0;height:100%}
 body{background:var(--bg);color:var(--ink);font:calc(16px*var(--fs))/1.45 "Recursive",system-ui,-apple-system,"Segoe UI",sans-serif;font-variation-settings:"CASL" 0,"MONO" 0;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none;-webkit-text-size-adjust:100%}
 h1,h2,h3{line-height:1.12;margin:0 0 .4em;font-weight:750;letter-spacing:-.005em}h1{font-size:calc(29px*var(--fs))}h2{font-size:calc(21px*var(--fs))}h3{font-size:calc(17px*var(--fs))}
@@ -49,7 +49,7 @@ input[type=text],textarea{font:inherit;font-size:max(16px,calc(16px*var(--fs)));
 .bad{animation:shake .4s}
 
 /* ---------- sheets ---------- */
-.sheet-back{position:fixed;inset:0;background:light-dark(rgb(18 20 23/.45),rgb(0 0 0/.62));display:grid;place-items:end center;z-index:50;padding:12px}
+.sheet-back{position:fixed;inset:0;background:var(--veil);display:grid;place-items:end center;z-index:50;padding:12px}
 @media(min-width:620px),(max-height:480px){.sheet-back{place-items:center}}
 .sheet{background:var(--panel);border:1.5px solid var(--ink);border-radius:18px;padding:20px 18px 18px;width:min(100%,460px);max-height:calc(100dvh - 24px);overflow:auto;display:grid;gap:10px}
 .sheet h2,.sheet p{margin:0}.sheet .row{display:flex;gap:10px;flex-wrap:wrap}.sheet .row>*{flex:1 1 130px}

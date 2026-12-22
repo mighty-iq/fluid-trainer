@@ -29,7 +29,7 @@
 .lm-brick{fill:color-mix(in srgb,var(--c2) 14%,var(--panel));stroke:var(--ink);stroke-width:1.3}.lm-brick.red{fill:var(--mark)}.lm-brickin{stroke:var(--edge);stroke-width:1.6;stroke-linecap:round}
 .lm-shelf{fill:color-mix(in srgb,var(--c2) 40%,var(--panel));stroke:var(--ink);stroke-width:1.2}.lm-place{fill:var(--edge)}
 .lm-cup{fill:var(--panel);stroke:var(--ink);stroke-width:1.8;stroke-linejoin:round}.lm-cup.yo{fill:var(--c1)}.lm-cup.rv{fill:var(--c2)}.lm-ear{fill:none;stroke:var(--ink);stroke-width:2}.lm-three{fill:none;stroke:var(--mark);stroke-width:2.5}
-.lm-bead{fill:var(--c3);stroke:var(--ink);stroke-width:1.3}.lm-bead.gold{fill:var(--panel);stroke-width:2.2}.lm-thread{fill:none;stroke:var(--edge);stroke-width:2}
+.lm-bead{fill:var(--c3);stroke:var(--ink);stroke-width:1.3}.lm-bead.gold{fill:var(--panel);stroke-width:2.2}.lm-thread{fill:none;stroke:var(--edge);stroke-width:2}.lm-bead.two{fill:var(--c4)}
 .lm-tools{display:grid;gap:8px;align-content:start;padding-top:2px}
 .lm-rival{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;min-height:62px}
 .lm-face{width:58px;height:62px;display:block}

@@ -10,12 +10,15 @@
 /* what a card does, besides moving pieces (the screen glides those) */
 .gr-bye{opacity:0;animation:gr-bye .3s ease-in}@keyframes gr-bye{0%{opacity:1;transform:none}30%{opacity:1;transform:scale(1.14)}100%{opacity:0;transform:scale(.2)}}
 .gr-pop{animation:gr-pop .3s cubic-bezier(.2,.75,.25,1)}@keyframes gr-pop{0%{transform:scale(.2)}60%{transform:scale(1.08)}}
-.gr-dyed{animation:gr-dyed .3s ease-out}@keyframes gr-dyed{0%{transform:scaleX(0)}70%{transform:scale(1.1)}}
+.gr-dyed{animation:gr-dyed .32s linear}@keyframes gr-dyed{0%,45%{transform:scaleX(0)}100%{transform:none}}.gr-was{transform:scaleX(0);animation:gr-was .32s linear}@keyframes gr-was{0%{transform:none}45%,100%{transform:scaleX(0)}}
+.gr-full{fill:none;stroke:var(--mark);stroke-width:5;stroke-linecap:round;opacity:0;animation:gr-full .6s ease-out}@keyframes gr-full{0%{opacity:0}30%,60%{opacity:1}}
 .gr-from-right{--dx:-20px}.gr-from-left{--dx:20px}.gr-from-top{--dy:20px}.gr-from-bottom{--dy:-20px}
 [class*=gr-from-]{animation:gr-from .3s cubic-bezier(.2,.75,.25,1)}@keyframes gr-from{0%{transform:translate(var(--dx,0),var(--dy,0))}}
 .gr-turn{animation:gr-turn .3s cubic-bezier(.3,.1,.25,1)}@keyframes gr-turn{0%{transform:rotate(-90deg)}}
 .gr-half{animation:gr-half .3s cubic-bezier(.3,.1,.25,1)}@keyframes gr-half{0%{transform:rotate(-180deg)}}
 .gr-flare .gr-bulb{animation:gr-flare .34s ease-out}@keyframes gr-flare{35%{transform:scale(1.5)}}
+/* the first puzzle of all: the examples show once what was done */
+.gr-come{animation:gr-come 1.500s cubic-bezier(.3,.1,.25,1) .3s backwards}@keyframes gr-come{0%,45%{transform:translate(var(--dx,0),var(--dy,0))}}
 
 /* the plate */
 .gr{display:flex;align-items:center;justify-content:center}.gr-side{gap:18px}.gr-stack{flex-direction:column;gap:16px}

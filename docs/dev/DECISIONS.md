@@ -99,3 +99,14 @@ Reasons and what was not followed: R22 §9. Where these lines differ from the bl
 - **The two-group study** needs about 1,000 adults on a list, not 400.
 - **Figures in every text:** circle, square, triangle, diamond; full, striped, empty; at most four in a field; no colours.
 - **Fourteen of the 55 law puzzles** have only two or three answers. They carry no law until they are dealt as a pair or ask for the reason.
+
+## 2026-12-22, build (M0 and M1)
+- **Board unanswered, go given:** all four recommendations taken. The name Isoline sits in one file, so that a rename costs minutes.
+- **An item is rebuilt by running its generator again** with type, version, idea, level and seed. No list of choices in the recipe: a generator that finds its puzzle in under 200 ms does not need it. A changed generator raises the version of its place.
+- **Items are plain JSON, places return html strings,** pieces with the same key glide by themselves. That keeps every place testable without a browser.
+- **A lesson has one test-out puzzle per type, two at most;** both clean means the lesson is over (PLAN §4.1).
+- **"Asked after" (What decided it?) waits for the second build;** shown, cued and silent are in the first.
+- **The wall takes one hard puzzle at a time** in the first playable; its sisters come in the second build.
+- **Depth is drawn as isolines:** every place is a hill in one height field; the number of lines is the depth. This replaces a separate gauge on the map; the names of the depths stand in the sheet of the place.
+- **Two windows:** the one that writes last wins, the other notices, shows the newest state and says so. Rows are never lost.
+- **A round never has fewer than three things,** also after a hard run: a plain puzzle fills the gap.

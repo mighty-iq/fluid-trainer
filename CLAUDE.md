@@ -1,4 +1,4 @@
-# Fluid-reasoning trainer (working title; working name in the plan: Isoline) — stable facts
+# Isoline (working name), a trainer for fluid reasoning — stable facts
 
 Built for the Chimera community on Discord (https://discord.gg/chmr). Owner: "the owner" in all public text.
 
@@ -21,9 +21,12 @@ Players read: round, place, depth, line, rematch, visitor, daily machine. Builde
 - `docs/research/` notes R1 to R23, `ACCESS.md`
 - `tools/catalogue/catalogue.py` the catalogue as data · `tools/sims/` season check, measurement check · `tools/workshop/` puzzle checks · `tools/privacy_check.py`, `tools/githooks/`
 - `scratch/` working files, git-ignored
-- App code: none yet; its folders are in CONTRACTS §1
+- App: `js/core` base, place contract, save, sound · `js/engine` level, lines, composer, record · `js/worlds`, `js/places`, `js/cases`, `data/ideas`, `data/cases.js`, `data/laws.js` puzzles · `js/ui` screens · `styles/` · `data/brand.js` name and addresses · `tools/manifest.json` load order
+- `tests/run.mjs` all tests · `tests/fake_places.js` stand-ins for fast tests of the flow
 
 ## Commands
+- `node tools/build.mjs` after every change that should be seen (writes `data/params.js`, `data/registry.js`, `index.html`, `dist/`); `node tests/run.mjs [--browser]`
+- `python3 tools/shot.py show <type> --script <name> --state start,trap,right --size phone,small,side,desk --look light,dark` · `python3 tools/shot.py fit <type>`
 - `python3 tools/catalogue/catalogue.py --write` — after every change of the tables
 - `python3 tools/sims/season_check.py 100 > docs/dev/receipts/season_check.txt` — after every change of `params.json` or the catalogue; must exit 0
 - `python3 tools/sims/measure_check.py > docs/dev/receipts/measure_check.txt` — after every change of the draw or the visitors

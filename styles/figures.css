@@ -5,6 +5,7 @@
 .sorter{display:grid;gap:6px;justify-items:stretch;text-align:left}
 .sorter.lit{filter:none}.sorter.bad{animation:none}
 .sorter .rule{background:var(--mark2);border:1.5px dashed var(--mark);border-radius:9px;padding:3px 10px;font-size:calc(16px*var(--fs));line-height:1.3;text-align:center;justify-self:center;max-width:100%}
+.sorter .rule b{display:inline-block}.bubble span{white-space:nowrap}
 .sorter .rule small{font-size:calc(13px*var(--fs));color:var(--mute);font-weight:600}
 .who{display:grid;grid-template-columns:var(--hd,80px) minmax(0,1fr);align-items:end;margin-bottom:-6px}
 .head{display:block;width:var(--hd,80px);height:calc(var(--hd,80px)*.7292);overflow:visible;stroke:var(--ink);stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
@@ -12,7 +13,7 @@
 .head.think .bulb,.head.sure .bulb{fill:var(--lamp)}.head.glad .bulb{fill:var(--ok)}.head.oops .bulb{fill:var(--bad)}
 .head.oops{animation:shake .4s}.head.glad{animation:hop .45s}
 @keyframes hop{30%{transform:translateY(-7px)}60%{transform:translateY(0)}80%{transform:translateY(-3px)}}
-.sorter.tall{--hd:118px;gap:9px}.tall .who{margin-bottom:-9px}.sorter.tall .rule{font-size:calc(18px*var(--fs));padding:6px 14px}.tall .bubble{font-size:calc(17px*var(--fs))}
+.sorter.tall{--hd:106px;gap:9px}.tall .who{margin-bottom:-9px}.sorter.tall .rule{font-size:calc(18px*var(--fs));padding:6px 14px}.tall .bubble{font-size:calc(17px*var(--fs))}
 .bubble{position:relative;margin:0 0 12px 10px;align-self:center;justify-self:start;background:var(--panel);border:1.5px solid var(--ink);border-radius:12px;padding:5px 11px;font-size:calc(15px*var(--fs));line-height:1.28;min-height:calc(31px*var(--fs))}
 .bubble::before{content:"";position:absolute;left:-7px;bottom:9px;width:11px;height:11px;background:var(--panel);border:1.5px solid var(--ink);border-width:0 0 1.5px 1.5px;transform:rotate(45deg)}
 .belly{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--ink);border-radius:12px;background:var(--panel)}
@@ -23,7 +24,22 @@
 .fcard{position:absolute;display:grid;place-items:center;padding:0;background:var(--bg);border:1.5px solid var(--edge);border-radius:8px;z-index:1}
 .well .fcard{z-index:2}.fcard.given{border-style:solid;border-color:var(--line)}
 .fcard.wrong{border-color:var(--bad);box-shadow:0 0 0 2.5px var(--bad);z-index:3;animation:shake .4s .1s}
+.fcard.keycard{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 .hole{position:absolute;border:1.5px dashed var(--line);border-radius:8px;background:none;padding:0}
 .deal{display:flex;align-items:center;justify-content:center;gap:7px;height:40px;font-weight:600;font-size:calc(15px*var(--fs));color:var(--mute)}
 .deal i{width:19px;height:25px;border:1.5px dashed var(--edge);border-radius:4px}.deal i.used{border:1.5px solid var(--ink);background:var(--ink)}
 .deal span{margin-left:4px}
+
+/* ---------- Missing piece ---------- */
+.ftable{display:grid;justify-content:center}
+.fcell{display:grid;place-items:center;border:1.5px solid var(--line);border-radius:9px;background:var(--panel);color:var(--ink)}
+.fcell.gap{border:2.5px dashed var(--mark);background:var(--mark2)}
+.fcell.covered{border-color:var(--line);background:repeating-linear-gradient(135deg,var(--line) 0 2px,transparent 2px 9px)}
+.fcell.lit{filter:none;border-color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}.fcell.gap.lit{border-color:var(--mark);box-shadow:none;border-style:solid}
+.fcell.bad{border-color:var(--bad);box-shadow:inset 0 0 0 1.5px var(--bad)}
+.clash{display:flex;align-items:center;gap:0}.clash.up{flex-direction:column}
+.clash .yours{position:relative;display:grid;place-items:center;font-weight:750;color:var(--bad)}.clash .yours .fig{color:var(--bad);opacity:.75}
+.clash .yours::after{content:"";position:absolute;inset:0;margin:auto;height:2.5px;background:var(--bad);transform:rotate(-24deg);width:86%}
+.fkeys{display:grid;gap:7px;justify-content:center;padding-top:1px}.frow{display:flex;gap:11px;justify-content:space-between}.frow>div{display:flex;gap:3px}
+.fkeys .key{width:44px;height:46px}.fkeys .key b{font-size:calc(19px*var(--fs))}
+@media(min-width:420px){.fkeys .key{width:52px}.item.wide .fkeys .key{width:44px}}

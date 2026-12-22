@@ -23,10 +23,10 @@
   const STEP = {
     '+': (v, k) => v + k, '-': (v, k) => Math.max(0, v - k), '*': (v, k) => v * k, '/': (v, k) => Math.floor(v / k),
     to: (v, k) => Math.max(0, k - v), gap: (v, k) => Math.abs(v - k), cap: (v, k) => Math.min(v, k), least: (v, k) => Math.max(v, k),
-    left: (v, k) => v % k, only: (v, k) => v - v % k, packs: (v, k) => Math.floor(v / k), '=': (v, k) => k, sq: v => v * v, id: v => v, up: (v, k) => v * Math.pow(2, k)
+    left: (v, k) => v % k, only: (v, k) => v - v % k, packs: (v, k) => Math.floor(v / k), '=': (v, k) => k, rate: (v, k) => Math.round(v * k[0] / k[1]), sq: v => v * v, id: v => v, up: (v, k) => v * Math.pow(2, k)
   };
   const chain = s => {
-    const f = s.map(([op, k]) => { const g = STEP[op], a = arg(k === undefined ? 0 : k); return typeof k === 'number' ? v => g(v, k) : (v, y, S) => g(v, a(y, S)); });
+    const f = s.map(([op, k]) => { const g = STEP[op], a = arg(k === undefined ? 0 : k); return typeof k === 'number' || Array.isArray(k) ? v => g(v, k) : (v, y, S) => g(v, a(y, S)); });
     return f.length === 1 ? f[0] : f.length === 2 ? (x, y, S) => f[1](f[0](x, y, S), y, S) : (x, y, S) => f.reduce((v, g) => g(v, y, S), x);
   };
   const when = c => {
@@ -225,7 +225,7 @@
     if (k === 'm') return { least: 'the biggest so far', '=': 'the biggest one before', '+': 'adds the biggest one before', gap: 'the gap to the biggest before' }[op];
     if (k === 't') return { '+': 'adds up everything so far', '=': 'everything before, added up' }[op];
     if (k === 'y') return { '+': 'adds the other one', '*': 'times the other one', gap: 'the gap between the two', least: 'the bigger one', cap: 'the smaller one', '=': 'gives the second one', '-': 'takes the other one away', up: 'doubles once more with the lamp' }[op];
-    return { '+': `adds ${k}`, '-': `takes ${k} away`, '*': k === 2 ? 'doubles' : k === 3 ? 'triples' : `times ${k}`, '/': k === 2 ? 'halves' : `one for every ${k}`, to: `gives what is missing to ${k}`, gap: `how far it is from ${k}`, cap: `never more than ${k}`, least: `never less than ${k}`, left: `what is left after packs of ${k}`, only: `only full packs of ${k}`, packs: `counts packs of ${k}`, '=': `always gives ${k}`, sq: 'times itself', id: 'gives the same back', up: 'doubles again and again' }[op];
+    return { '+': `adds ${k}`, '-': `takes ${k} away`, '*': k === 2 ? 'doubles' : k === 3 ? 'triples' : `times ${k}`, '/': k === 2 ? 'halves' : `one for every ${k}`, to: `gives what is missing to ${k}`, gap: `how far it is from ${k}`, cap: `never more than ${k}`, least: `never less than ${k}`, left: `what is left after packs of ${k}`, only: `only full packs of ${k}`, packs: `counts packs of ${k}`, '=': `always gives ${k}`, sq: 'times itself', rate: 'twice as many in, twice as many out', id: 'gives the same back', up: 'doubles again and again' }[op];
   };
   const whenSay = c => {
     const [n, a, b] = c;

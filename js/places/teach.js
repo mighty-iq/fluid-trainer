@@ -72,8 +72,9 @@
   function inner(d, v, box) {
     const g = geometry(d, box), away = new Set(v.ins.concat(v.outs));
     const pocket = (list, side) => {
-      let per = Math.floor((g.pw + g.gap) / (g.pw1 + g.gap)), k = 1; const rows = Math.min(g.lines, Math.ceil(list.length / per)) || 1; per = Math.max(1, Math.ceil(list.length / rows)); k = Math.min(g.pw1 + g.gap, per > 1 ? (g.pw - g.pw1) / (per - 1) : 0);
-      return `<div class="pocket ${side}"><b>${side === 'in' ? 'IN' : 'OUT'}</b><div class="well" style="height:${g.ph}px">${list.map((i, n) => card(d, i, (n % per) * k, Math.floor(n / per) * (g.pc + g.gap), g.pw1, g.pc, { tap: v.tap && !d.given.includes(i), cls: (v.wrong === i ? 'wrong ' : '') + (d.given.includes(i) ? 'given' : '') })).join('')}</div></div>`;
+      let per = Math.floor((g.pw + g.gap) / (g.pw1 + g.gap)); const rows = Math.min(g.lines, Math.ceil(list.length / per)) || 1; per = Math.max(per, Math.ceil(list.length / rows));
+      const cw = v.tap ? g.pw1 : Math.max(Math.min(g.pw1, (g.pw - 4 * (per - 1)) / per), 38), k = Math.min(cw + g.gap, per > 1 ? (g.pw - cw) / (per - 1) : 0);      // more cards than fit: narrower, and at last one over the other
+      return `<div class="pocket ${side}"><b>${side === 'in' ? 'IN' : 'OUT'}</b><div class="well" style="height:${g.ph}px">${list.map((i, n) => card(d, i, (n % per) * k, Math.floor(n / per) * (g.pc + g.gap), cw, g.pc, { tap: v.tap && !d.given.includes(i), cls: (v.wrong === i ? 'wrong ' : '') + (v.key && v.key.includes(i) ? 'keycard' : d.given.includes(i) ? 'given' : '') })).join('')}</div></div>`;
     };
     let n = 0; const tray = d.cards.map((_, i) => { if (d.given.includes(i)) return ''; const x = g.x0 + (n % g.cols) * (g.cw + g.gap), y = Math.floor(n / g.cols) * (g.ch + g.gap); n++;
       return away.has(i) ? `<${v.tap ? `button data-do="c${i}" aria-label="Take back: ${W.say(d.cards[i])}"` : 'div'} class="hole" style="left:${Math.round(x)}px;top:${Math.round(y)}px;width:${g.cw}px;height:${g.ch}px"></${v.tap ? 'button' : 'div'}>` : card(d, i, x, y, g.cw, g.ch, { tap: v.tap }); }).join('');
@@ -85,7 +86,7 @@
   const board = (d, v, box) => `<div class="sorter${box.h > 480 ? ' tall' : ''}" data-at="board" style="width:${Math.min(box.w, 460)}px">${inner(d, v, box)}</div>`;
   const goes = (d, i) => Y.fits(d.rule, d.cards[i]), side = (d, list) => ({ ins: list.filter(i => goes(d, i)), outs: list.filter(i => !goes(d, i)) });
   const SEEN = n => n === 0 ? 'I know nothing yet. Show me!' : n === 1 ? 'I’ve seen one card.' : `I’ve seen ${W.nums(n)} cards.`;
-  const talk = r => `<b>${Y.tell(r)}</b> I’m sure.`;
+  const add = t => `<span>${t}</span>`, talk = r => `<b>${Y.tell(r)}</b> ${add('I’m sure.')}`;
 
   const P = TR.place({
     id: 'teach', name: 'Teach the sorter', version: 1,
@@ -130,14 +131,14 @@
       show({ mood: 'think', says: 'Hmm …' }, true); show({ mood: 'sure', says: talk(q.b) }, true); show({ mood: 'sure', says: talk(q.b) }, true);
       for (const i of q.order) { (Y.fits(q.b, d.cards[i]) ? v.ins : v.outs).push(i); show({ mood: 'sure', says: talk(q.b) }, true); }
       const rule = Y.tell(q.b), long = rule.split(' ').length > 8;
-      if (right) { show({ mood: 'glad', says: `<b>${rule}</b> I knew it.` }, true); return { end: 'right', say: `It learned your rule: ${low(rule)}`, steps, work: w }; }
-      show({ mood: 'oops', says: `<b>${rule}</b> I’m … oh.`, wrong: q.wrong }, false);
+      if (right) { show({ mood: 'glad', says: `<b>${rule}</b> ${add('I knew it.')}` }, true); return { end: 'right', say: `It learned your rule: ${low(rule)}`, steps, work: w }; }
+      show({ mood: 'oops', says: `<b>${rule}</b> ${add('I’m … oh.')}`, wrong: q.wrong }, false);
       return { end: 'breaks', say: `“${rule}” But this one ${goes(d, q.wrong) ? (long ? 'goes in.' : 'goes in too.') : 'stays out.'}`, steps, work: { given: w && w.given ? w.given.slice() : a.slice(), said: rule } };
     },
     tell(it) {
-      const d = it.data, box = last, steps = [], a = it.answer.slice().sort((x, y) => goes(d, y) - goes(d, x)), show = (o, list) => steps.push({ at: 'board', show: inner(d, Object.assign(side(d, list), o), box), ok: true });
+      const d = it.data, box = last, steps = [], a = it.answer.slice().sort((x, y) => goes(d, y) - goes(d, x)), show = (o, list) => steps.push({ at: 'board', show: inner(d, Object.assign(side(d, list), { key: d.given.concat(a) }, o), box), ok: true });
       for (let k = 1; k <= a.length; k++) { const list = d.given.concat(a.slice(0, k)), b = S.belief(d, mask(list)); show({ mood: k === a.length ? 'sure' : 'think', says: b ? k === a.length ? `<b>${Y.tell(b)}</b>` : `${Y.tell(b).replace(/\.$/, '')}?` : 'So far, nothing.' }, list); }
-      show({ mood: 'glad', says: `<b>${Y.tell(d.rule)}</b> I knew it.` }, d.given.concat(a, d.cards.map((_, i) => i).filter(i => !d.given.includes(i) && !a.includes(i))));
+      show({ mood: 'glad', says: `<b>${Y.tell(d.rule)}</b> ${add('I knew it.')}` }, d.given.concat(a, d.cards.map((_, i) => i).filter(i => !d.given.includes(i) && !a.includes(i))));
       return { say: this.why(it), steps, work: { given: a } };
     },
     refuted(it, a) { if (this.judge(it, a).right) return null; const q = this.sorting(it, a); return q.wrong === null ? null : { at: 'c' + q.wrong }; },
