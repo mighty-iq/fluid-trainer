@@ -11,13 +11,16 @@ Phase 2, build. PLAN v4 is approved. M1 is with the owner, M2 (second build) has
 
 ## In progress
 - **M1 is out,** second round of the test page since 22 December 2026, 14:58 UTC (link in the project's status note; reports in its database, collection `reports`, empty so far). All fixes of the second checks and of two new-player tests are in.
-- **M2, first wave of builders** (Opus, maximum effort; brief `scratch/build/COMMON2.md`, reviewed by Opus and Fable; ideas `scratch/build/ideas-*.md`): transform + twoways · lineup + who · spark + code · fault + routes · sort + guess. Files: `js/places/<id>.js`, `data/ideas/<id>.js`, `styles/<id>.css`, `tests/<id>.test.mjs`. They stand under "next" in `tools/manifest.json`; only the bench and tests load them.
+- **M2, first wave done** (18:00 to 19:15 UTC, Opus at maximum effort): transform, twoways, lineup, who, spark, code, fault, routes, sort, guess, plus `box` (claims about cards) and 55 new cases in `data/cases2.js`. Their numbers: `scratch/build/<id>-notes.md`. They stand under "next" in `tools/manifest.json`; only bench and tests load them. The cases are in the engine list, so no test page goes out before their review.
+- **Second wave running:** sequence + carry · knows + enough · flaw + kinds · barter + crates · evidence + moving.
+- **Item reviews** (brief `scratch/build/REVIEW2.md`; each pair by one Fable and one Opus agent at maximum effort on a frozen copy, notes `scratch/build/review-<id>-<model>.md`): transform + twoways running; then lineup + who, spark + code, fault + routes, sort + guess, box + cases.
 - **Install on the phone** is built and tested in the browser; it needs a web address to be tried.
 
-## Next three steps
-1. Second wave: sequence + carry (also the rest of `js/worlds/numbers.js`) · flaw + kinds · knows + enough · barter + crates · evidence + moving. Then `objection.box` and 60 more cases.
+## Next steps
+1. Collect the second wave and the reviews; the builder of a place (resume by id) fixes what the reviewers prove.
 2. For each finished pair, on one frozen commit: two item reviewers who don't see each other's list (Fable and Opus, maximum effort), one new player (Haiku). Fixes by the builder. Then the type moves from "next" to `data/live.json`.
-3. New screens of M2 (moves 2 and 3, sealed puzzles, visitors, weekly goal, Climb) wait for the owner's playtest.
+3. When types go live: hills for them on a taller map, sentences for seven more laws in `data/laws.js` (proposals in the notes of the builders).
+4. New screens of M2 (moves 2 and 3, sealed puzzles, visitors, weekly goal, Climb) wait for the owner's playtest.
 
 ## Open questions for the owner
 - Name, look, language models in the app, the draw: on the board, recommendations taken until the owner says otherwise.
