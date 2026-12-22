@@ -31,12 +31,15 @@
     const least = c.map(i => [seen(i).won * 1.5 + seen(i).n + (S.puzzles - seen(i).at < 12 ? 3 : 0) + r() * 0.9, i]).sort((a, b) => a[0] - b[0])[0][1];
     return { idea: least.id, level: at, law: least.law && !least.law.open ? least.law.id : null, dry: !fresh.length };
   };
+  /** What the player sees, as a short key: two recipes can build the same picture. */
+  const lookOf = item => TR.hash(item.place + JSON.stringify(item.data));
   const make = (S, type, idea, level, r) => {
+    let spare = null;
     for (let i = 0; i < 6; i++) for (const lv of [level, level - 1, level + 1, level - 2, level + 2]) {
       const d = TR.places[type.split('.')[0]].ideas.find(x => x.id === idea); if (lv < d.lv[0] || lv > d.lv[1]) continue;
-      const item = TR.make(type, idea, lv, r.int(2 ** 31)); if (item && !(S.recent || []).includes(item.recipe)) return item;
+      const item = TR.make(type, idea, lv, r.int(2 ** 31)); if (!item) continue; if (!(S.recent || []).includes(lookOf(item))) return item; spare = spare || item;
     }
-    return null;
+    return spare;
   };
   /** One puzzle of this type, aimed at a chance p of being right first time. */
   C.puzzle = function (S, type, slot, p, law, role) {
@@ -44,7 +47,7 @@
     for (let k = 0; k < 6; k++) {
       const x = C.idea(S, type, level, law, r), item = make(S, type, x.idea, x.level, r);
       if (!item) continue;
-      S.recent = (S.recent || []).concat(item.recipe).slice(-60);
+      S.recent = (S.recent || []).concat(lookOf(item)).slice(-400);
       const door = !!(item.law && !item.law.open), E = P().lines.right_first_time_expected; if (door && slot !== 'stay') S.plan.lawDone++;
       C.note(S, `${slot} ${type} ${x.idea} level ${item.level} p ${target.toFixed(2)}${door ? ' law ' + item.law.id : ''}`);
       return { what: 'puzzle', type, recipe: item.recipe, role: role || 'practice', slot, p: +target.toFixed(3), law: door ? item.law.id : null, expected: door && law ? E[S.lines[item.law.id] && S.lines[item.law.id].named ? 'after' : 'before_the_name'] : null, dry: x.dry };

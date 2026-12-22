@@ -9,7 +9,7 @@
    Habits: shape = a rule about shapes that fits comes before everything; but = "anything but" that fits comes before everything; deaf = only cards that go in are looked at;
            accident = one card against a rule does not count, two do.
 
-   node checkers/teach.mjs [--n 100] [--ideas a,b] [--levels 1,2] [--part solve|orders|players|planted|run|facts] [--order steps]    exit 1 if solve, planted or run finds a mistake; `--spoil` shows that */
+   node checkers/teach.mjs [--n 100] [--ideas a,b] [--levels 1,2] [--part solve|orders|players|planted|run] [--order steps]    exit 1 if solve, planted or run finds a mistake; `--spoil` shows that */
 import { load } from '../tests/load.mjs';
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ? d : process.argv[i + 1]; };
 const N = +arg('n', 100), PART = arg('part', 'solve'), ONLY = arg('ideas', ''), LV = arg('levels', '');

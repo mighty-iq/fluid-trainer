@@ -11,8 +11,13 @@
       const s = S.settings, h = document.documentElement; if (s.look === 'auto') delete h.dataset.look; else h.dataset.look = s.look;
       U.size(s.text); U.calm = !!s.calm; if (s.calm) h.dataset.calm = '1'; else delete h.dataset.calm; TR.sound.set(s.sound); note();
     },
-    take(core) { S = core; F.bind(S, root); A.apply(); A.go('play'); },
-    async fresh() { S = TR.store.fresh(); F.bind(S, root); A.save(); A.apply(); welcome(); },
+    /** A recipe builds the same puzzle only within one build. After an update everything that was open is dealt anew; nothing that counted changes. */
+    renew(core) {
+      if (core.stamp === TR.stamp) return core; if (core.stamp !== undefined || core.now) { core.now = null; core.side = null; if (core.plan) core.plan.step = null; for (const n in core.daily) core.daily[n].now = null; if (core.wall && !TR.remake(core.wall.recipe)) core.wall = null; }
+      core.stamp = TR.stamp; return core;
+    },
+    take(core) { S = A.renew(core); F.bind(S, root); A.apply(); A.go('play'); },
+    async fresh() { S = A.renew(TR.store.fresh()); F.bind(S, root); A.save(); A.apply(); welcome(); },
     go(where, again) {
       if (F.screen && F.screen.destroy) { F.screen.destroy(); F.screen = null; }
       tab = where; document.body.dataset.at = 'page'; const y = again && U.$('.scroll', root) ? U.$('.scroll', root).scrollTop : 0;
@@ -76,7 +81,7 @@
   TR.store.onFull = () => U.toast('The storage of this browser is full. Save a backup under You.');
 
   (async function boot() {
-    S = await TR.store.boot(); F.bind(S, root); A.apply(); TR.playtest.measure();
+    S = A.renew(await TR.store.boot()); F.bind(S, root); A.apply(); TR.playtest.measure();
     const m = /#p=([^&]+)/.exec(location.hash || ''); let sent = null; try { sent = m && decodeURIComponent(m[1]); if (m) history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* previews don’t allow it */ }
     if (!S.seen.welcome) { welcome(); if (sent) { const old = root.onclick; root.onclick = e => { if (!e.target.closest('[data-ok]')) return old(e); S.seen.welcome = 1; A.save(); F.sent(sent); }; } return; }
     A.go('play'); if (sent) return F.sent(sent); hello();
