@@ -18,6 +18,7 @@
         <button class="act" data-you="file">Save a backup file</button>
         <button class="act" data-you="restore">Bring back a backup</button>
         <button class="act" data-you="wipe">Delete everything</button></div></div>
+      <div><h3>${esc(TR.brand.name)} as an app</h3><div class="set"><button class="act" data-in="page">On the home screen<small>${TR.install.line()}</small></button></div></div>
       <div><h3>Playtest</h3><div class="set">
         <div class="opt"><span>Test tools<small>Notes, ratings, any puzzle at any level</small></span>${seg('playtest', s.playtest, [[true, 'On'], [false, 'Off']])}</div>
         ${s.playtest ? `<button class="act" data-you="report"><b>Send the playtest report</b><small>Your ratings and notes, how you played, this device. Saved to this page if it can, otherwise copied.</small></button><button class="act" data-you="copyreport">Copy the playtest report</button><button class="act" data-you="open">Open any puzzle</button><button class="act" data-you="day">Jump to tomorrow<small>Now ${S.dayShift || 0} days ahead</small></button>` : ''}</div></div>

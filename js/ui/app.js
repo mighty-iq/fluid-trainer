@@ -18,6 +18,7 @@
     },
     take(core) { S = A.renew(core); F.bind(S, root); A.apply(); A.go('play'); },
     async fresh() { S = A.renew(TR.store.fresh()); F.bind(S, root); A.save(); A.apply(); welcome(); },
+    redraw() { if (U.$('.page', root)) A.go(tab, true); },
     go(where, again) {
       if (F.screen && F.screen.destroy) { F.screen.destroy(); F.screen = null; }
       tab = where; document.body.dataset.at = 'page'; const y = again && U.$('.scroll', root) ? U.$('.scroll', root).scrollTop : 0;
@@ -31,6 +32,7 @@
     const n = TR.dailyDays && TR.dailyDays.length ? TR.daily.number(Date.now() + (S.dayShift || 0) * 864e5) : 0, d = n && S.daily[n], open = S.now && S.now.step, w = Math.min(innerWidth, 560) - 66, early = S.rounds < 1;
     const title = !S.intro && !open ? 'Start' : open ? 'Your open puzzle' : 'Next';
     return `<div class="top"><b>${esc(B.name)}</b><a class="chip" href="${B.chimera}" target="_blank" rel="noopener">Chimera on Discord</a></div>
+      ${TR.install.notice(S)}
       ${TR.store.persistent ? '' : `<p class="sm" role="status"><b>${TR.store.newer ? 'Your progress was saved by a newer version of the app.' : 'This page can’t save here.'}</b> ${TR.store.newer ? 'Reload to get it.' : 'You can play, but nothing is kept when you close it. Open it in your browser to keep your map.'}</p>`}
       <div class="card"><div class="next" style="padding-top:14px"><span class="sm mute">${title}</span><div class="peek" aria-hidden="true"><div>${F.peek(w - 18, 172)}</div></div><button class="btn go" data-go="on" style="min-height:56px;font-size:calc(18px*var(--fs))">Continue</button><div class="pace"><button class="link sm" data-go="easier">Easier</button><button class="link sm" data-go="harder">Harder</button></div></div></div>
       ${early ? '' : `<div class="row3"><button class="tile" data-go="daily">Daily Machine<small>${d && d.done ? 'Done. See your card' : d && (d.now || d.stage) ? 'Go on: ' + (d.stage + 1) + ' of 3' : 'New every day'}</small></button>
@@ -50,6 +52,7 @@
     U.sheet(`<h2>${esc(P.name)}</h2><ol class="steps">${P.levels.map((n, i) => { const f = TR.clamp((p.gauge - i * 2) / 2, 0, 1); return `<li class="${f > 0 ? 'on' : ''} ${p.held > i * 2 ? 'held' : ''}"><i style="--f:${f * 100}%"></i><span>${esc(n)}</span></li>`; }).join('')}</ol><p class="sm mute">Height ${p.gauge} of 12. ${p.held ? 'What has a pink edge is yours for good.' : 'The black part goes up and down with how you play. Hold a height on two different days and it stays for good.'}</p><div class="row"><button class="btn" data-act="close">Close</button><button class="btn go" data-act="stay" data-first>Play here</button></div>`, { label: P.name, on: (a, b, close) => { if (a === 'stay') { close(); F.stay(t.id); } } });
   }
   function click(e) {
+    if (TR.install.click(e, S)) return;
     const t = e.target.closest('[data-tab]'); if (t) { TR.sound.play('tap'); return A.go(t.dataset.tab); }
     const h = e.target.closest('[data-place]'); if (h) return hill(h.dataset.place);
     const l = e.target.closest('[data-line]'); if (l) { if (tab === 'map') { S.shownLine = l.dataset.line; A.save(); A.go('map'); } return TR.lineSheet(S, l.dataset.line); }
@@ -66,7 +69,7 @@
   /* ---------- the welcome ---------- */
   function welcome() {
     document.body.dataset.at = 'page';
-    root.innerHTML = `<div class="full hero"><div class="in"><div class="art" aria-hidden="true">${TR.map.svg(TR.map.sample(), { crop: [0, 18, 360, 262], line: 'key', bare: true, grow: true })}</div><div class="come" style="display:grid;gap:12px;animation-delay:.25s"><h1>${esc(B.name)}</h1><p class="lead">${esc(B.line)}</p><p>${esc(B.name)} was built by the Chimera community on Discord. Say hi, share results, suggest puzzles: <a href="${B.chimera}" target="_blank" rel="noopener"><b>discord.gg/chmr</b></a></p><p class="sm mute">You’ll get better at these puzzles. Whether that helps with other thinking is what we’re trying to find out.</p></div></div><div class="foot"><button class="btn go" data-ok>Start</button><button class="link sm" data-old>I have saved progress</button></div></div>`;
+    root.innerHTML = `<div class="full hero"><div class="in"><div class="art" aria-hidden="true">${TR.map.svg(TR.map.sample(), { crop: [0, 18, 360, 262], line: 'key', bare: true, grow: true })}</div><div class="come" style="display:grid;gap:12px;animation-delay:.25s"><h1>${esc(B.name)}</h1><p class="lead">${esc(B.line)}</p><p>${esc(B.name)} was built by the Chimera community on Discord. Say hi, share results, suggest puzzles: <a href="${B.chimera}" target="_blank" rel="noopener"><b>discord.gg/chmr</b></a></p><p class="sm mute">You’ll get better at these puzzles. Whether that helps with other thinking is what we’re trying to find out.</p></div></div><div class="foot"><button class="btn go" data-ok>Start</button><button class="${TR.install.standalone() ? 'btn' : 'link sm'}" data-old>I have saved progress</button>${TR.install.standalone() ? '<p class="sm mute">Played in the browser before? The app on the home screen starts empty. Bring your progress over first.</p>' : ''}</div></div>`;
     root.onclick = e => { if (e.target.closest('[data-ok]')) { root.onclick = null; TR.sound.unlock(); TR.sound.play('set'); S.seen.welcome = 1; A.save(); F.on(); } else if (e.target.closest('[data-old]')) TR.you.restore(S, A); };
   }
   const hello = () => U.sheet(`<h2>${esc(B.name)}</h2><p>${esc(B.name)} was built by the Chimera community on Discord. Say hi, share results, suggest puzzles.</p><p class="sm">discord.gg/chmr</p><div class="row"><a class="btn" style="text-align:center;text-decoration:none;display:grid;place-items:center" href="${B.chimera}" target="_blank" rel="noopener">Join Chimera</a><button class="btn go" data-act="close" data-first>Play</button></div>`, { label: 'Welcome back' });
@@ -81,7 +84,7 @@
   TR.store.onFull = () => U.toast('The storage of this browser is full. Save a backup under You.');
 
   (async function boot() {
-    S = A.renew(await TR.store.boot()); F.bind(S, root); A.apply(); TR.playtest.measure();
+    S = A.renew(await TR.store.boot()); F.bind(S, root); A.apply(); TR.playtest.measure(); TR.install.boot();
     const m = /#p=([^&]+)/.exec(location.hash || ''); let sent = null; try { sent = m && decodeURIComponent(m[1]); if (m) history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* previews don’t allow it */ }
     if (!S.seen.welcome) { welcome(); if (sent) { const old = root.onclick; root.onclick = e => { if (!e.target.closest('[data-ok]')) return old(e); S.seen.welcome = 1; A.save(); F.sent(sent); }; } return; }
     A.go('play'); if (sent) return F.sent(sent); hello();

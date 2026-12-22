@@ -11,7 +11,7 @@ const params = strip(JSON.parse(read('docs/dev/params.json')));
 const makers = JSON.parse(read('tools/manifest.json')).engine.filter(f => has(f) && /^(js\/(worlds|places|cases)|data\/(ideas|cases|daily))/.test(f)), stamp = createHash('sha256').update(makers.map(read).join('\n')).digest('hex').slice(0, 10);
 out('data/params.js', '/* Made by tools/build.mjs from docs/dev/params.json. Do not edit. */\nglobalThis.TR.params = ' + JSON.stringify(params) + ';\n/* Changes when anything that makes puzzles changes: an open puzzle of an older build is dealt anew. */\nglobalThis.TR.stamp = ' + JSON.stringify(stamp) + ';\n');
 const cat = JSON.parse(read('docs/dev/catalogue.json')), live = JSON.parse(read('data/live.json'));
-const reg = live.types.map(id => { const t = cat.types.find(x => x.id === id); if (!t) throw new Error('not in the catalogue: ' + id); return { id, place: t.place, world: t.world.toLowerCase(), region: t.region, kind: t.kind, role: t.role, laws: t.laws, secs: t.secs, status: 'live' }; });
+const line = id => { const t = cat.types.find(x => x.id === id); if (!t) throw new Error('not in the catalogue: ' + id); return { id, place: t.place, world: t.world.toLowerCase(), region: t.region, kind: t.kind, role: t.role, laws: t.laws, secs: t.secs, status: 'live' }; }, reg = live.types.map(line);
 const places = Object.values(cat.places).map(p => ({ id: p.id, region: p.region, name: live.types.some(i => cat.types.find(t => t.id === i).place === p.id) ? p.name : null }));
 out('data/registry.js', '/* Made by tools/build.mjs from docs/dev/catalogue.json and data/live.json. Do not edit. */\nglobalThis.TR.registry = ' + JSON.stringify(reg, null, 1) + ';\nglobalThis.TR.regions = ' + JSON.stringify(cat.regions) + ';\nglobalThis.TR.landmarks = ' + JSON.stringify(places) + ';\n');
 
@@ -31,12 +31,21 @@ const head = `<!DOCTYPE html>
 <link rel="icon" href="data:image/svg+xml,${encodeURIComponent(read('assets/icon.svg').trim())}">`;
 const body = '\n</head>\n<body>\n<div id="app"><noscript>This app needs JavaScript.</noscript></div>\n';
 const linked = extra => head + '\n' + css.map(f => `<link rel="stylesheet" href="${f}">`).join('\n') + body + js.filter(f => !extra || f !== 'js/ui/app.js').map(f => `<script src="${f}"></script>`).join('\n') + (extra || '') + '\n</body>\n</html>\n';
-out('index.html', linked());
-out('dist/bench.html', linked('\n<script src="../tools/bench.js"></script>').replace(/(href|src)="(?!data:|\.\.)/g, '$1="../'), false);
+const web = '\n<link rel="manifest" href="manifest.webmanifest">\n<link rel="apple-touch-icon" href="assets/icon-180.png">';
+out('index.html', linked().replace('\n<link rel="stylesheet"', web + '\n<link rel="stylesheet"'));
+out('manifest.webmanifest', JSON.stringify({ name: brand.name, short_name: brand.name, description: brand.line + ' ' + brand.chimeraLine, id: './', start_url: './', scope: './', display: 'standalone', orientation: 'any', background_color: '#fbfbf8', theme_color: '#fbfbf8', lang: 'en', categories: ['games', 'education'],
+  icons: [['icon-192', '192x192', 'any'], ['icon-512', '512x512', 'any'], ['icon-maskable', '512x512', 'maskable']].map(([f, sizes, purpose]) => ({ src: 'assets/' + f + '.png', sizes, type: 'image/png', purpose })) }, null, 1) + '\n');
+if (!check || has('index.html')) {      // the service worker carries the hash of every file the page loads
+  const list = ['index.html', ...css, ...js, 'manifest.webmanifest', 'assets/fonts/recursive.woff2', 'assets/icon-180.png', 'assets/icon-192.png', 'assets/icon-512.png'].filter(has).map(f => [f, createHash('sha256').update(fs.readFileSync(at(f))).digest('hex').slice(0, 16)]);
+  out('sw.js', '/* Made by tools/build.mjs from js/pwa/worker.js. Do not edit. */\nconst FILES = ' + JSON.stringify({ prefix: 'tr-' + brand.file + '-', version: createHash('sha256').update(JSON.stringify(list) + read('js/pwa/worker.js')).digest('hex').slice(0, 12), list }) + ';\n' + read('js/pwa/worker.js'));
+}
+const nx = man.next || { types: [], css: [], engine: [] };
+out('dist/next.js', 'globalThis.TR.registry.push(...' + JSON.stringify(nx.types.map(line)) + ');\n', false);
+out('dist/bench.html', linked('\n' + nx.css.filter(has).map(f => `<link rel="stylesheet" href="${f}">`).concat(['dist/next.js', ...nx.engine.filter(has)].map(f => `<script src="${f}"></script>`)).join('\n') + '\n<script src="../tools/bench.js"></script>').replace(/(href|src)="(?!data:|\.\.)/g, '$1="../'), false);
 const font = `url("data:font/woff2;base64,${fs.readFileSync(at('assets/fonts/recursive.woff2')).toString('base64')}")`;
 const styles = css.map(read).join('\n').replace(/url\("\.\.\/assets\/fonts\/recursive\.woff2"\)/, font);
 const code = js.map(f => `/* ${f} */\n` + read(f)).join('\n').replace(/<\/script/gi, '<\\/script');
 const licence = '<!-- ' + brand.name + '. Code: MIT. Texts: CC BY-SA 4.0. Typeface Recursive: SIL Open Font License 1.1, copyright 2019 The Recursive Project Authors. -->';
-out('dist/' + brand.file + '.html', head + '\n' + licence + '\n<style>\n' + styles + '\n</style>' + body + '<script>\n' + code + '\n</script>\n</body>\n</html>\n', false);
+out('dist/' + brand.file + '.html', head + '\n' + licence + '\n<style>\n' + styles + '\n</style>' + body + '<script>\nglobalThis.TR_SINGLE = true;\n' + code + '\n</script>\n</body>\n</html>\n', false);
 if (!check) console.log('built ' + js.length + ' scripts, single file ' + Math.round(fs.statSync(at('dist/' + brand.file + '.html')).size / 1024) + ' KB');
 process.exit(stale ? 1 : 0);

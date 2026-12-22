@@ -1,6 +1,6 @@
-/* Plays the app's own composer with simulated players: node tests/season.test.mjs [players] [rounds]. Uses stand-in places, so only the choosing is tested. Exit 1 if a rule does not hold. */
+/* Plays the app's own composer with simulated players: node tests/season.test.mjs [players] [rounds]. Uses stand-in places, so only the choosing is tested; REAL=1 plays with the real ones (slow). Exit 1 if a rule does not hold. */
 import { load, ok, end } from './load.mjs';
-globalThis.TR_FAKE_ALL = true; const TR = load(['tests/fake_places.js']), C = TR.composer, R = TR.record, L = TR.level, N = TR.lines, P = TR.params;
+const real = !!process.env.REAL; if (!real) globalThis.TR_FAKE_ALL = true; const TR = load(real ? [] : ['tests/fake_places.js']), C = TR.composer, R = TR.record, L = TR.level, N = TR.lines, P = TR.params;
 const players = +(process.argv[2] || 60), rounds = +(process.argv[3] || 60), sum = TR.sum, mean = a => a.length ? sum(a) / a.length : 0, pc = x => Math.round(100 * x) + ' %';
 function play(seed, ability, sees, perVisit) {
   const r = TR.rng('p' + seed), S = TR.store.fresh(); S.player = 'sim' + seed; S.draws.seed = seed; const out = { S, hits: {}, first: [], runs: 0, maxrun: 0, named: {}, dotted: {}, third: {}, cases: [], law: [], types: [], rounds: [], where: [0, 0], skips: 0, rematch: 0, steps: [] };

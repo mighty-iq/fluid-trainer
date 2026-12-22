@@ -59,3 +59,4 @@ body:has(.noteb) .scroll{padding-bottom:80px}
 .done{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 6px;font-weight:600;color:var(--mute);font-size:calc(14.5px*var(--fs))}.tries{display:flex;gap:6px}.tries i{width:14px;height:14px;border-radius:50%;border:2px solid var(--ink)}.tries .m2{background:var(--ink)}.tries .m1{background:linear-gradient(90deg,var(--ink) 50%,transparent 50%)}
 .invite{display:flex;gap:18px;flex-wrap:wrap}.invite .link{display:inline-flex;align-items:center}
 .thumbs.one{grid-template-columns:minmax(0,220px);justify-content:center}
+.notice{display:grid;gap:10px;border:1.5px solid var(--mark);border-radius:14px;background:var(--mark2);padding:12px 14px;font-weight:600}.notice .row{display:flex;gap:8px;justify-content:flex-end}.btn.sm{min-height:44px;padding:0 14px;font-size:calc(15px*var(--fs));width:auto;justify-self:end}.how{margin:0;padding-left:1.3em;display:grid;gap:12px}

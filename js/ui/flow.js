@@ -118,7 +118,7 @@
   /* ---------- the end of a round ---------- */
   function finish() {
     const plan = S.plan, fin = C.finish(S), t = tally(); t.joined = fin.joined; if (fin.joined.length) { S.shownLine = fin.joined[0]; TR.sound.play('line'); }
-    S.visit.rounds++;
+    S.visit.rounds++; if (S.visit.rounds === 1) S.visits = (S.visits || 0) + 1;
     const go = () => {
       S.card = { sentence: R.sentence(S, t), round: S.round, types: [...new Set(plan.types)], marks: plan.items.filter(i => !i.skipped).map(i => i.one ? 2 : i.solved ? 1 : 0), wrong: t.wrong, n: t.n, hard: L.hard(S.level), items: plan.items.map(i => i.recipe) };
       S.tally = null; C.start(S, F.day()); save(); F.card();

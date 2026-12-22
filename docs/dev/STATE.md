@@ -16,7 +16,7 @@ Phase 2, build. PLAN v4 is approved. Milestone M1, first playable. 22 December 2
 ## Next three steps
 1. Put the builders' fixes in, all tests, look at every screen, update the test page. An open puzzle of an older build is dealt anew (`TR.stamp`).
 2. A second round of new-player tests: one school-age reader, one strong puzzler (levels 9 to 12), one on a desktop with the keyboard.
-3. M2: engines, checkers and ideas first; new screens wait for the owner's playtest.
+3. M2: engines, checkers and ideas first; new screens wait for the owner's playtest. From M2 on: model and effort per agent by the owner's table; the builders' contract is reviewed before the first builder starts; two reviewers from different models on one frozen commit for generators, scoring and measurement; review files name who built and who found.
 
 ## Open questions for the owner
 - Name, look, language models in the app, the draw: on the board, recommendations taken until the owner says otherwise.
