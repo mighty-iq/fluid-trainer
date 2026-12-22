@@ -1,0 +1,26 @@
+/* One is wrong. */
+.flaw-board{position:relative}
+.flaw-under,.flaw-scene{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}.flaw-over{position:absolute;inset:0;pointer-events:none}.flaw-over.lit{filter:none}.flaw-over .flaw-water{overflow:hidden}
+.flaw-cell{position:absolute;display:grid;place-items:center;padding:0;margin:0;background:var(--panel);border:1.5px solid var(--edge);border-radius:9px;color:var(--ink)}
+.flaw-wall .flaw-cell{border-radius:4px}
+.flaw-given{border-color:transparent;background:none}
+.flaw-on,.flaw-new{border:2.5px dashed var(--mark);background:var(--mark2)}.flaw-new{border-style:solid}
+.flaw-cell::before{content:"";position:absolute;inset:0;border-radius:inherit;opacity:0;pointer-events:none}
+.flaw-t1::before{background:var(--c1);opacity:.13}.flaw-t2::before{background:var(--c2);opacity:.17}.flaw-t3::before{background:var(--c3);opacity:.15}.flaw-t4::before{background:var(--lamp);opacity:.2}
+.flaw-cell .fig{position:relative}
+.flaw-cell.lit{filter:none;border-color:var(--ink)}.flaw-given.lit{border-color:var(--line)}.flaw-new.lit{border-color:var(--mark)}
+.flaw-cell.bad{border-color:var(--bad);box-shadow:0 0 0 2px var(--bad);z-index:2}
+.flaw-thread{fill:none;stroke:var(--edge);stroke-width:1.6;opacity:.75}.flaw-heads,.flaw-arrow{fill:none;stroke:var(--edge);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.flaw-arrow{stroke:var(--ink);stroke-width:2}
+.flaw-pen,.flaw-tick,.flaw-cross{position:absolute;display:grid;place-items:center;width:18px;height:18px;border-radius:50%}
+.flaw-pen{right:-6px;top:-6px;background:var(--mark);z-index:3}.flaw-pen svg{width:12px;height:12px;fill:var(--onmark)}
+.flaw-tick{right:-4px;bottom:-4px;background:var(--ok2);border:1px solid var(--ok);width:16px;height:16px}.flaw-tick svg{width:10px;height:10px;fill:none;stroke:var(--ok);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.flaw-cross{right:-6px;bottom:-6px;background:var(--bad);width:20px;height:20px}.flaw-cross svg{width:13px;height:13px;fill:none;stroke:var(--bg);stroke-width:3.6;stroke-linecap:round}
+.flaw-tag{position:absolute;top:-8px;left:50%;transform:translateX(-50%);min-width:16px;height:15px;padding:0 4px;border-radius:7px;background:var(--ok);color:var(--bg);font-size:11.500px;line-height:15px;font-weight:700;white-space:nowrap;z-index:3}
+.flaw-edges{position:absolute;left:0;top:0;pointer-events:none}.flaw-edges path{fill:var(--ok)}
+.flaw-sea{fill:var(--c1);opacity:.13}.flaw-wave{fill:none;stroke:var(--c1);stroke-width:2;opacity:.8}
+.flaw-fold{fill:none;stroke:var(--ok);stroke-width:2;stroke-dasharray:6 5}
+.flaw-path{fill:none;stroke:var(--ok);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;opacity:.38}
+.flaw-hint{display:grid;place-content:center;height:100%;margin:0;text-align:center;color:var(--mute);font-weight:600;font-size:calc(15.5px*var(--fs));line-height:1.35}
+/* a paler figure would look like another filling: guided puzzles only fade the frames */
+.guided .flaw-cell[data-do]:not(.point){opacity:1}.guided .flaw-cell:not(.point):not([aria-pressed=true]){border-color:var(--line)}
+@media(hover:hover){.flaw-cell[data-do]:hover{background:var(--mark2)}}

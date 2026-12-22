@@ -1,0 +1,24 @@
+/* Every jar its rule. */
+.kinds-shelf{position:relative}
+.kinds-jar{position:absolute;border:1.5px solid var(--ink);border-radius:8px 8px 15px 15px;background:var(--panel)}
+.kinds-new{border:2px dashed var(--mark);border-radius:8px 8px 17px 17px}
+.kinds-lid{position:relative;display:flex;align-items:center;gap:6px;padding:0 7px;border-bottom:1.5px solid var(--line);border-radius:6px 6px 0 0;overflow:hidden}
+.kinds-new .kinds-lid{border-bottom-color:var(--mark2)}
+.kinds-lid em{flex:none;font-style:normal;font-weight:750;font-size:12.500px;line-height:1;color:var(--mute)}.kinds-new em{color:var(--mark)}
+.kinds-label{flex:1;display:grid;align-items:center;justify-items:center;min-width:0;height:100%}
+.kinds-blank{display:block;width:100%;border-bottom:1.5px dotted var(--edge);opacity:.7;transform:translateY(5px)}
+.kinds-text{font-weight:750;line-height:1;white-space:nowrap;color:var(--ok)}.kinds-no{color:var(--bad)}.kinds-all{position:absolute;inset:0;display:grid;place-items:center;background:var(--panel);border-radius:6px 6px 0 0}
+.kinds-in{position:relative}
+.kinds-card{position:absolute;display:grid;place-items:center;border:1.5px solid var(--line);border-radius:7px;background:var(--bg)}
+.kinds-loose{border-color:transparent;background:none}
+.kinds-given{border-color:var(--edge)}.kinds-given.kinds-loose{border-color:transparent}
+.kinds-mine{border-color:var(--mark);background:var(--mark2)}
+.kinds-jar .lit{filter:none}.kinds-jar:has(>.bad){border-color:var(--bad);box-shadow:0 0 0 2px var(--bad)}.kinds-label.bad,.kinds-in.bad{animation:none}
+.kinds-mid{stroke:var(--line);stroke-width:1.2;fill:none}.kinds-to{stroke:var(--edge);stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.kinds-tag{fill:var(--panel);stroke:var(--edge);stroke-width:1.3}.kinds-fee{font-weight:750}
+.kinds-bar{stroke:var(--ok);stroke-width:2.6;stroke-linecap:round;fill:none}
+.kinds-keys{display:grid;gap:6px;justify-content:center;padding-top:1px}
+.kinds-key{display:grid;place-items:center;padding:0;border:1.5px solid var(--edge);border-radius:9px;background:var(--panel);color:var(--ink);min-width:44px;min-height:44px}
+.kinds-key[aria-pressed=true]{border-color:var(--mark);background:var(--mark2);box-shadow:inset 0 0 0 1.5px var(--mark)}
+/* a paler figure would look like another filling: guided puzzles only fade the frames */
+.guided .kinds-key[data-do]:not(.point){opacity:1}.guided .kinds-key:not(.point):not([aria-pressed=true]){border-color:var(--line)}
