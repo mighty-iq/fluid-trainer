@@ -1,0 +1,14 @@
+{
+  "_about": "Load order. The build joins these files; index.html links them. Places, ideas and laws are added by their owners in one line each.",
+  "css": ["styles/font.css", "styles/base.css", "styles/figures.css", "styles/grids.css", "styles/machines.css", "styles/last.css", "styles/impossible.css", "styles/truth.css", "styles/cases.css", "styles/app.css"],
+  "engine": ["js/core/base.js", "data/params.js", "data/registry.js", "data/brand.js", "js/core/place.js", "js/engine/level.js", "js/engine/lines.js", "js/core/store.js",
+    
+    "js/worlds/figures.js", "js/places/missing.js", "js/places/teach.js", "data/ideas/missing.js", "data/ideas/teach.js",
+    "js/worlds/grids.js", "js/places/order.js", "data/ideas/order.js",
+    "js/worlds/machines.js", "js/places/probe.js", "data/ideas/probe.js", "data/daily.js",
+    "js/places/last.js", "data/ideas/last.js", "js/places/impossible.js", "data/ideas/impossible.js",
+    "js/places/truth.js", "data/ideas/truth.js",
+    "js/cases/worlds.js", "js/cases/cases.js", "data/cases.js",
+    "data/laws.js", "js/engine/composer.js"],
+  "ui": ["js/core/sound.js", "js/ui/dom.js", "js/ui/item.js", "js/ui/map.js", "js/ui/line.js", "js/ui/daily.js", "js/ui/you.js", "js/ui/playtest.js", "js/ui/flow.js", "js/ui/app.js"]
+}
