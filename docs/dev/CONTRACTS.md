@@ -1,6 +1,19 @@
 # CONTRACTS — what a builder needs before the first line
 
-Part of PLAN v4, 22 December 2026, UTC. M0 turns this into code; from then on the code is right and this file follows it. It answers the 17 open questions from F08 (last section) and closes the ten gaps V2 found when it built a slice from the first draft (two places, one case, the run, a round, save and links; it played through on all five screen sizes).
+Part of PLAN v4, 22 December 2026, UTC. M0 turned this into code; the code is right, and where they differ the block "As built" says so. It answers the 17 open questions from F08 (last section) and closes the ten gaps V2 found when it built a slice from the first draft (two places, one case, the run, a round, save and links; it played through on all five screen sizes).
+
+## As built (M1, 22 December 2026)
+The contract of a place is the comment at the top of `js/core/place.js` plus `TR.lint`; `tools/manifest.json` is the load order. Different from the sections below:
+- `recipe = type~version~idea~level~seed`. No dials, no choices: the app rebuilds an item by running the generator again (all are fast enough; tests watch the time). An item is plain JSON.
+- `main()` may return `why`, what is still missing; the pale button says it when it is tapped. `refuted(item, answer, work)`. Optional: `same`, `keys`, `ruleFits`, `demo` (the examples move once on the card at the end of a round).
+- `heavier` the first time costs nothing: neutral sign, no miss, the try is still open.
+- `item.retry: false` for a bet: one try, then the better choice is named.
+- "My rule fits too" (or "Something is wrong here") asks once whether it fits everything, and takes a few words if the player likes. The puzzle then counts neither way.
+- A bet can be a stop of a line but never a filled one: one of two is right by luck.
+- Every law puzzle of a round counts towards the limit of one, also a rematch and a puzzle from the script. A puzzle in which the law's first sentence isn't true (`law.holds[0] = 0`) never becomes one of the three.
+- The card says "Round n is done", shows one mark per puzzle (full: first try, half: second, empty: not yet), then the sentence.
+- Players read *height*, not depth: the places are hills. *Set* became *Check*, *On* became *Next* or *Continue*, *Give the order* became *Do the same* (new-player tests).
+- A large window (900 × 800 and more) gets a larger picture and 15 % more text.
 
 ## 1. House rules
 - Plain JavaScript, classic scripts, one neutral global `TR` until the tool has its name. What a player sees of the name, the Chimera texts, the address and day one of the Daily stand in `data/brand.js`; the lead fills it before M1. Also neutral: database `tr-save`, cache prefix `tr-`.
@@ -103,7 +116,7 @@ Everything is written after every tap. Without a database, rows stay in memory a
 - **Rows** (append only), written once, when the player leaves the puzzle: id, UTC time, round, place in the round, type, version, recipe, dials, difficulty, expected, role of the item (practice, lesson, sealed, visitor, held, wall, daily, climb, sent), display, help steps, first try right or wrong, `answer` (the first one; leaves the device only in the playtest report), `end` (right, breaks, none, heavier), second try, seconds to the first tap and to the answer, tests with their worth, refuted (yes/no), trap (which, fell or not), law (which, `without` given or not, turned), told before or after, `skipped`, "my rule fits too", interrupted, app version. Cases: type `case.bet`, `case.objection` or `case.settle`, `choice`, `first` = better option chosen or right verdict.
 - **Events** (append only): lesson, dotted line, question about a line with the first tap, "Where?" with what was tapped and how many pictures were shown, stop, mark held, opening, update, install notice.
 
-Level, gauge, climb and the count of misses move at the first try. `before` holds their old values; "My rule fits too" puts them back. *Skip* before the first try is no try and moves nothing. After a first miss the miss stands. The second try starts from the player's own answer; *Set* stays off until it differs.
+Level, gauge, climb and the count of misses move at the first try. `before` holds their old values; "My rule fits too" puts them back. *Skip* before the first try is no try and moves nothing. After a first miss the miss stands. The second try starts from the player's own answer; the button stays pale until it differs.
 
 Merging two saves is a union by id. A backup holds everything. Import checks, shows what will change, and can be undone. Rows are never edited; a later correction is an event.
 
@@ -121,9 +134,9 @@ Merging two saves is a union by id. A backup holds everything. Import checks, sh
 **Bad runs:** "a type the player has solved before" is, on the first day, the type with the most wins on either try, one level lower.
 
 ## 9. The item screen
-States: `reading → answering → set → right | broke → second try → right | told → on`. Header 44, plate, slot 200 (168 on short screens, up to 60 % of the height for builders and cases; one height per puzzle), bar 56. The plate sits on the slot, spare height goes to the top.
+States: `reading → answering → set → right | broke → second try → right | told → next`. Header 44, plate, slot 200 (168 on short screens, up to 60 % of the height for builders and cases; one height per puzzle), bar 56. The plate sits on the slot, spare height goes to the top.
 - **The slot has two parts.** The *line*: two rows, at most 80 characters, first the question, later the verdict. The *tools* below it. After a second miss the line takes the whole slot (25 words need four rows). Cards and boards on the plate keep their contrast while taps are off.
-- **The main button** has a fixed width: 112 px, 134 at 130 % text, and never moves. Labels: *Set* (*Run it* in Do the same), *Try again, On*. *Undo* is an icon, at 130 % *Show me* too. Undo belongs to the screen: it keeps the last 50 `work` values. A test that was made can't be undone; the place marks that `work` with `fixed: true`.
+- **The main button** has a fixed width: 112 px, 134 at 130 % text, and never moves. Labels: *Check* (*Run it* in Do the same, *Predict* in Probe the box, *Play* in Last move), *Try again, Next*. *Undo* is an icon, at 130 % *Show me* too. Undo belongs to the screen: it keeps the last 50 `work` values. A test that was made can't be undone; the place marks that `work` with `fixed: true`.
 - **Wider than high and under 480 px:** two columns, plate on the left, slot and bar on the right, 360 px wide.
 - **Transform:** pairs and the new before in two columns, example cells at least 12 px, the frame enlarged in the tools, 3 × 44 px, with the palette beside it; its place is outlined on the new before.
 
@@ -176,7 +189,7 @@ What plays after a wrong answer stands in the catalogue ("The run"). What counts
 - **Objection:** `claim`, `facts` (4, each `sinks`, `helps` or `nothing`; none sinks = let it stand). One claim in three stands.
 - **Settle it:** two explanations, three checks, which check tells them apart.
 
-A case moves no level and has no gauge. A tap selects, *Set* commits. A Bet has no second try, an Objection has one.
+A case moves no level and has no gauge. A tap selects, *Check* commits. A Bet has no second try, an Objection has one.
 
 ## 12. Shared things
 Every shared text ends with the app link and, in angle brackets, the Chimera link. No player id, no free text except a name the player typed for it.

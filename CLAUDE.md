@@ -14,7 +14,7 @@ Built for the Chimera community on Discord (https://discord.gg/chmr). Owner: "th
 - Privacy: commits as `Claude <noreply@anthropic.com>` with `TZ=UTC`; no owner data, paths, time zone, chat links in committed files; privacy check before every push.
 
 ## Words
-Players read: round, place, depth, line, rematch, visitor, daily machine. Builders also say: law, move, wrong door, sealed puzzle, the draw.
+Players read: round, place, height, line, rematch, visitor, daily machine. Builders also say: law, move, wrong door, sealed puzzle, the draw.
 
 ## Map of the repository
 - `docs/dev/` plan, catalogue (generated), contracts, law puzzles, parameters, receipts, decisions (append-only), state

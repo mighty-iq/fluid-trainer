@@ -134,7 +134,7 @@
   F.peek = function (w, h) {
     const s = S.now && S.now.step ? S.now.step : S.plan && S.plan.step; if (!s) return '';
     if (s.what === 'line') return '<p style="font-weight:750;text-align:center">Three puzzles, one thought.<br>What do they have in common?</p>'; if (s.what === 'lesson') return `<div class="voice" style="max-width:300px">${U.voice}<p>I’ll show you how it’s done. I’m sure.</p></div>`;
-    try { const it = TR.remake(s.recipe), p = TR.places[it.place], work = S.now && S.now.state && S.now.state.work && S.now.mode !== 'controls' ? S.now.state.work : p.start(it); return p.plate(it, work, { w, h }).replace(/data-(do|at|k)="[^"]*"/g, ''); } catch (e) { return ''; }
+    try { const it = TR.remake(s.recipe), p = TR.places[it.place], work = S.now && S.now.state && S.now.state.work && S.now.mode !== 'controls' ? S.now.state.work : p.start(it); return p.plate(it, work, { w, h }).replace(/data-(do|k)="[^"]*"/g, ''); } catch (e) { return ''; }
   };
   F.card = function () {
     show(); document.body.dataset.at = 'card'; const c = S.card, s = c.sentence, w = Math.min(innerWidth, 560) - 66, crop = cropFor(s), stop = S.visit.rounds >= TR.params.round.suggest_stop_after;
@@ -143,7 +143,7 @@
     root.innerHTML = `<div class="full"><div class="in" style="align-content:safe center"><div class="card come"><div class="see">${TR.map.svg(S, { crop, line: S.shownLine, grow: ['lit', 'gauge', 'mark'].includes(s.kind) })}</div><div class="txt"><p class="done"><span>Round ${c.round} is done</span>${row ? `<span class="tries" role="img" aria-label="${got} of ${c.marks.length} solved">${row}</span>` : ''}</p><p class="big">${esc(s.text)}</p>${stop ? `<p class="mute sm">${['', '', '', '', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'][S.visit.rounds] || S.visit.rounds} rounds in a row. This is a good place to stop.</p>` : ''}${invite}</div>
       <div class="next"><span class="sm mute">Next</span><div class="peek" aria-hidden="true"><div>${F.peek(w - 18, 168)}</div></div></div></div></div>
       <div class="foot"><div class="two"><button class="btn" data-go="stop">Enough for now</button><button class="btn go" data-go="on">Continue</button></div><div class="pace"><button class="link sm" data-go="easier">Easier</button><button class="link sm" data-go="harder">Harder</button></div></div></div>`;
-    F.fitPeek(168); const on = U.$('[data-go=on]', root); on.focus({ preventScroll: true });
+    F.fitPeek(168); F.demo(); const on = U.$('[data-go=on]', root); on.focus({ preventScroll: true });
     if (S.settings.playtest) TR.playtest.send(S, true);
     root.onclick = e => {
       const b = e.target.closest('[data-go]'); if (!b) return; const a = b.dataset.go;
@@ -153,6 +153,13 @@
       if (a === 'tell') return U.give(s.kind === 'named' ? TR.shareLine(S, s.law) : `${s.text.replace(/\.$/, '')} in ${TR.brand.name}, height ${S.places[s.place].gauge} of 12.\n${TR.brand.chimera}`, 'Copied. Paste it anywhere.');
       F.pace(a);
     };
+  };
+  /** The examples of the next puzzle move once on the card. */
+  F.demo = async function () {
+    const s = S.now && S.now.step ? null : S.plan && S.plan.step, it = s && s.recipe ? TR.remake(s.recipe) : null, p = it && TR.places[it.place], box = U.$('.peek', root); if (!it || !p.demo || !box || U.reduced()) return;
+    const put = (x, ms) => { const n = U.$('[data-at="' + CSS.escape(x.at) + '"]', box); if (n) U.swap(n, x.show, ms); }, steps = p.demo(it);
+    for (const x of steps) if (x.t === 0) put(x, 0);
+    await U.wait(900); for (const x of steps) if (x.t !== 0 && box.isConnected) { put(x, 380); await U.wait(620); }
   };
   F.fitPeek = max => { const d = U.$('.peek>div', root); if (!d) return; const k = Math.min(1, max / Math.max(1, d.scrollHeight), (d.parentNode.clientWidth - 12) / Math.max(1, d.scrollWidth)); if (k < 1) d.style.transform = `scale(${k})`; };
   /** The part of the map for the card: moved a little if it would cut through the name of a hill. */

@@ -62,7 +62,7 @@
       if (answering() && g) text = g.say;
       else if (st.phase === 'answer' && o.cue) text = item.ask + ' ' + o.cue;
       else if (stuck()) text = 'Your answer is still there. Change it.';
-      else if (!answering()) { kind = st.phase === 'right' ? 'ok' : st.phase === 'broke' ? st.free ? 'eq' : 'no' : ''; text = st.verdict; }
+      else if (!answering()) { kind = st.phase === 'right' ? 'ok' : st.phase === 'broke' ? st.free ? 'eq' : 'no' : st.phase === 'told' && !item.retry ? 'no' : ''; text = st.verdict; }
       E.line.className = 'line ' + kind;
       E.say.innerHTML = (kind ? `<i class="sign">${U.icon(kind)}</i>` : '') + `<span>${TR.esc(text)}</span>`;
     }
