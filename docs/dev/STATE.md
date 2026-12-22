@@ -23,6 +23,8 @@ Phase 2, build. PLAN v4 is approved. M1 is with the owner, M2 (second build) has
 3. `box` needs its row in the catalogue (`objection.box` there).
 4. New screens of M2 (moves 2 and 3, sealed puzzles, visitors, weekly goal, Climb) wait for the owner's playtest.
 
+**Then pause.** When M2 is finished (types live, new test page, everything pushed, status note saved), stop and wait for the owner; don't start M3.
+
 ## Open questions for the owner
 - Name, look, language models in the app, the draw: on the board, recommendations taken until the owner says otherwise.
 - Credit for ideas from community work: ask the authors first? Links to other trainers: none unless named.

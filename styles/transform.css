@@ -30,3 +30,5 @@
 .transform-cell.shut{background:var(--panel)}.transform-cell.some:empty,.transform-cell.some{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--edge) 30%,var(--mark2)) 0 3px,var(--mark2) 3px 8px)}
 .transform-inks{display:grid;gap:6px;align-content:center}.transform-ink{width:100%;height:46px}.transform-ink svg{width:32px;height:32px;border-radius:5px}
 .transform-tools .point{outline-offset:-3px;animation:none}
+/* cells that are covered until the end */
+.transform-fog path{fill:color-mix(in srgb,var(--edge) 22%,var(--bg));stroke:color-mix(in srgb,var(--edge) 22%,var(--bg));stroke-width:1}

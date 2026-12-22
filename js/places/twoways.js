@@ -2,7 +2,7 @@
    differently on the new picture. From level 7 on two readings (or three) stand there, and the player finds the one picture of four on which they part.
    item.data  { ex: { before, after, lamp }, his: cards, why, win } and either
                 build  { news: { before, lamp }, tray, max }                                 answer: the cards, any second reading that fits and ends differently
-                pick   { mine: cards, third: cards or null, opts: [{ before, lamp } × 4], truth: 0 the Voice | 1 you | 2 the third }     answer: the number of the picture
+                pick   { mine: cards, third: cards or null, opts: [{ before, lamp } × 4] }     answer: the number of the picture
    work       build { cards, open } as in Do the same · pick { at: number or null }
    P.build, P.pick make and check the puzzles of data/ideas/twoways.js: see there */
 (function () {
@@ -20,7 +20,7 @@
   const blank = e => { const z = W.size(at(e)); return `<span class="twoways-blank" style="width:calc(var(--g)*${z.w});height:calc(var(--g)*${z.h})">?</span>`; };
   const three = (l, m, r, a, b) => `<div class="twoways-three"><div class="twoways-l">${l}</div>${a}<div class="twoways-m">${m}</div>${b}<div class="twoways-r">${r}</div></div>`;
   const voice = mood => TR.cases && TR.cases.voice ? TR.cases.voice(mood) : '';
-  const bubble = (it, mood) => `<div class="twoways-say">${voice(mood || 'sure')}<p>${mood === 'sunk' ? 'Oh. That fits, too.' : esc(Up(W.tell(it.data.his)) + '.' + SURE)}</p></div>`;
+  const bubble = (it, mood, cards) => `<div class="twoways-say${cards ? ' named' : ''}${cards && W.tell(cards).length > W.tell(it.data.his).length + 5 ? ' long' : ''}">${voice(mood || 'sure')}<p>${cards ? esc('Oh. ' + Up(W.tell(cards)) + '.') : mood === 'sunk' ? 'Oh. That fits, too.' : esc(Up(W.tell(it.data.his)) + '.' + SURE)}</p></div>`;
   const face = mood => `<span class="twoways-face">${voice(mood || 'sure')}</span>`, friend = it => it.data.third ? `<div data-at="third">${cap(2, chips(it.data.third), 'friend')}</div>` : '';
   /** Above, on the higher levels: the Voice's face, the shown pair, and what a friend says. */
   const ahead = (it, mood) => `<div class="twoways-talk">${face(mood)}${pairOf(it)}${friend(it)}</div>`;
@@ -119,8 +119,7 @@
       const D = it.data, right = this.judge(it, a).right;
       if (pick(it)) {
         const e = D.opts[a], list = [{ at: 'his', who: 0, cards: D.his }, { at: 'mine', who: 1, cards: D.mine }].concat(D.third ? [{ at: 'third', who: 2, cards: D.third }] : []), pair = onPair(it, D.his, D.mine).steps, steps = pair.concat({ at: 'ex', show: ahead(it), ok: true }, onNew(it, e, list, { quiet: !right }));
-        // the picture is tried: one of them was right all along
-        if (right) return { end: 'right', say: D.win + ' ' + ['The Voice was right, though.', 'And you were right.', 'And your friend was right.'][D.truth], steps: D.third ? steps : steps.concat({ at: 'ex', show: ahead(it, D.truth ? 'sunk' : 'proud'), ok: true }) };
+        if (right) return { end: 'right', say: D.win, steps };
         const l = list.map(x => res(x.cards, e)), [i, j] = l[0] === l[1] ? [0, 1] : l[0] === l[2] ? [0, 2] : [1, 2];
         steps.push({ at: list[j].at, show: null, ok: false });
         return { end: 'breaks', say: D.third ? `Here ${WHO[i]} and ${WHO[j]} end the same. It can’t tell them apart.` : 'Here both end the same. This picture can’t decide.', steps };
@@ -133,7 +132,7 @@
     },
     tell(it) {
       const D = it.data; if (pick(it)) { const r = this.run(it, it.answer); return { say: D.why, steps: r.steps, work: this.fill(it, it.answer) }; }
-      return { say: D.why, steps: onPair(it, D.his, it.answer).steps.concat(onNew(it, D.news, [{ at: 'his', who: 0, cards: D.his }, { at: 'mine', who: 1, cards: it.answer }])), work: this.fill(it, it.answer) };
+      return { say: D.why, steps: onPair(it, D.his, it.answer).steps.concat(onNew(it, D.news, [{ at: 'his', who: 0, cards: D.his }, { at: 'mine', who: 1, cards: it.answer }]), { at: 'ex', show: `<div class="twoways-talk">${bubble(it, 'sunk', it.answer)}${pairOf(it)}</div>`, ok: true }), work: this.fill(it, it.answer) };
     },
     demo: it => [{ at: 'ex', show: pairOf(it, { blank: true }), ok: true, t: 0 }, { at: 'ex', show: pairOf(it, { arrive: true }), ok: true }],
     refuted(it, a) { if (this.judge(it, a).right) return null; if (pick(it)) return { at: 'new' }; const cell = W.differ(run(a, it.data.ex), goal(it.data.ex)); return cell ? { at: 'ex', cell } : { at: 'mine' }; },
@@ -157,9 +156,15 @@
       no shorter reading fits the pair; nobody meets a tie for "most common" or "fullest"; and at most one card in four is right by luck */
   P.build = function (sp) {
     if (!sp.ex || !sp.new) return null;
-    const ex = pic(sp.ex), nw = pic(sp.new), { his, mine, tray } = sp, max = his.length, end = res(his, ex);
+    const ex = pic(sp.ex), { his, mine, tray } = sp, max = his.length, end = res(his, ex); let nw;
+    if (typeof sp.new === 'function') {      // many new pictures: one on which "ends differently" has to be looked at, because another way that fits the pair ends like the Voice's there
+      const others = singles(tray).map(c => [c]).filter(c => res(c, ex) === end && !TR.same(c, his)); let any = null;
+      for (let i = 0; i < 60 && !(nw && others.length > 1); i++) { const e = pic(sp.new()), v = res(his, e); if (diff(v, res(mine, e)) < 2 || diff(v, e.before) < 2 || e.before === ex.before) continue; any = any || e; if (others.some(c => res(c, e) === v)) nw = e; else if (others.length < 2) nw = e; }
+      nw = nw || any; if (!nw) return null;
+    } else nw = pic(sp.new);
     if (ex.before === nw.before || end !== res(mine, ex) || diff(end, ex.before) < 3 || diff(res(his, nw), res(mine, nw)) < 2 || diff(res(his, nw), nw.before) < 2) return null;
     if (!calm([ex, nw], asks(tray)) || ![his, mine].every(c => steady(c, ex) && steady(c, nw) && busy(c, ex))) return null;
+    if (max > 1 && asks(tray).length && singles(tray).some(c => asks(tray).some(q => [[c, q], [q, c]].some(w => !steady(w, ex) || !steady(w, nw))))) return null;      // no way that somebody can lay meets a tie
     const all = O.search(tray, at(ex), W.parse(end, ex.lamp), max), good = all.filter(c => res(c, nw) !== res(his, nw)); if (max > 1 && all.some(c => c.length < max)) return null;
     const ones = singles(tray); if (max === 1 && good.length / ones.length > 0.25) return null;
     // the nearest miss: ends differently, and nearly fits: as many pieces, few of them in the wrong place
@@ -175,9 +180,10 @@
     if (opts.some(e => ways.some(c => !steady(c, e)))) return null;
     const parts2 = opts.map(e => new Set(ways.map(c => res(c, e))).size); if (parts2.some((n, i) => (n === ways.length) !== (i === sp.right))) return null;
     const e = opts[sp.right], ends = ways.map(c => res(c, e)); if (ends.some((a, i) => ends.some((b, j) => j > i && diff(a, b) < 2))) return null;
+    if (sp.odd) { const top = opts.map(o => W.most(at(o))); if (top.every((c, i) => i === sp.right || (c && c !== top[sp.right])) && new Set(top.filter((_, i) => i !== sp.right)).size === 1) return null; }      // odd: the right picture must not be the only one with another colour in the lead
     // the most tempting of the others: the one that looks least like the shown picture
     const trap = opts.map((o, i) => ({ i, n: (o.lamp !== ex.lamp ? 6 : 0) + diff(o.before, ex.before) })).filter(o => o.i !== sp.right).sort((a, b) => b.n - a.n)[0].i;
-    return { ask: sp.third ? 'All three fit. On which picture do they all end differently?' : 'Both ways fit the pair. On which picture do they end differently?', answer: sp.right, trap: { move: 'settle', answer: trap }, d: sp.d === undefined ? 0.5 : sp.d, data: { ex: { before: ex.before, after: end, lamp: ex.lamp }, his: sp.his, mine: sp.mine, third: sp.third || null, opts, truth: sp.truth, why: sp.why, win: sp.win } };
+    return { ask: sp.third ? 'All three fit. On which picture do they all end differently?' : 'Both ways fit the pair. On which picture do they end differently?', answer: sp.right, trap: { move: 'settle', answer: trap }, d: sp.d === undefined ? 0.5 : sp.d, data: { ex: { before: ex.before, after: end, lamp: ex.lamp }, his: sp.his, mine: sp.mine, third: sp.third || null, opts, why: sp.why, win: sp.win } };
   };
   Object.assign(P, { res: (cards, e) => res(cards, pic(e)), calm, steady: (cards, e) => steady(cards, pic(e)) });
 })();
