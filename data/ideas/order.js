@@ -54,7 +54,7 @@
       return P.build({ order: [['invert']], tray: TRAY.ink, ex: [b(), b()], news: [b()], d: 0.4, why: 'Every full cell becomes empty, and every empty cell becomes full.', win: 'Full is empty now, and empty is full.' });
     } },
     { id: 'wall', lv: [3, 4], say: 'Everything slides to one wall.', draw(r, lv) {
-      const s = r.pick(SIDES), z = lv === 3 ? 4 : 5, b = () => [scatter(r, z, z, hues(r, r.range(5, 7), lv === 3 ? ['b', 'o'] : C3))];
+      const s = r.pick(SIDES), z = lv < 4 ? 4 : 5, b = () => [scatter(r, z, z, hues(r, r.range(5, 7), lv < 4 ? ['b', 'o'] : C3))];
       return P.build({ order: [['slide', s]], tray: TRAY.colour, ex: [b(), b()], news: [b()], d: 0.4, why: `Everything slides ${TO[s]} until something stops it.`, win: 'Everything slid as far as it could.' });
     } },
     { id: 'twins', lv: [3, 5], say: 'Every piece gets a twin beside it.', draw(r, lv) {
@@ -79,8 +79,8 @@
     } },
     { id: 'lampwall', lv: [4, 10], say: 'The lamp decides to which wall everything slides.', law: { id: 'key', holds: [1, 1, 0, 1], breaks: { 2: 'Nothing gets more or fewer here.' } }, draw(r, lv) {
       const [l1, l2, l3] = r.sample(SIDES, 3), p = pair(r), t = r.pick(['mirror', 'flip', 'turn']), said = { mirror: 'left and right swap', flip: 'top and bottom swap', turn: 'the picture turns right' }[t];
-      const how = lv === 4 ? 'alone' : lv < 7 ? 'trade' : lv < 9 ? 'first' : r.pick(['first', 'last']), wrap = c => how === 'alone' ? [c] : how === 'trade' ? [c, ['trade', p]] : how === 'first' ? [[t], c] : [c, [t]];
-      const b = l => [scatter(r, 5, 5, hues(r, r.range(6, 8), lv === 4 ? ['b', 'o'] : C3)), l], wrong = wrap(['slide', l2]);
+      const how = lv < 5 ? 'alone' : lv < 7 ? 'trade' : lv < 9 ? 'first' : r.pick(['first', 'last']), wrap = c => how === 'alone' ? [c] : how === 'trade' ? [c, ['trade', p]] : how === 'first' ? [[t], c] : [c, [t]];
+      const b = l => [scatter(r, 5, 5, hues(r, r.range(6, 8), lv < 5 ? ['b', 'o'] : C3)), l], wrong = wrap(['slide', l2]);
       const why = { alone: 'The lamp decides: everything slides to its wall.', trade: `The lamp decides: everything slides to its wall. And ${NAME[p[0]]} and ${NAME[p[1]]} swap.`, first: `First ${said}. Then everything slides to the lamp, wherever it is.`, last: `First everything slides to the lamp, wherever it is. Then ${said}.` }[how];
       return P.build({ order: wrap(['slide', 'lamp']), tray: TRAY.lamp, ex: [b(l1), b(l2)], news: [b(l3)], trap: { move: 'fits', answer: wrong }, law: { without: wrong }, d: how === 'last' ? 0.8 : 0.5, why, win: 'Everything goes to the light.' });
     } },
@@ -110,12 +110,12 @@
       const cs = r.shuffle(C3), z = lv < 8 ? 4 : 5, n = () => z === 4 ? r.range(7, 9) : r.range(9, 12), b = c => [scatter(r, z, z, lead(r, n(), c))], s = r.pick(SIDES), t = r.pick(['mirror', 'flip', 'turn']);
       const second = lv < 8 ? [t] : ['slide', s], last = lv === 10 && r.chance(0.5), wrap = v => last ? [second, ['gone', v]] : [['gone', v], second], wrong = wrap(cs[1]);
       const said = lv < 8 ? { mirror: 'left and right swap', flip: 'top and bottom swap', turn: 'the picture turns right' }[t] : `everything slides ${TO[s]}`;
-      return P.build({ order: wrap('most'), tray: TRAY.count, ex: [b(cs[0]), b(cs[1])], news: [b(cs[2])], trap: { move: 'fits', answer: wrong }, law: { without: wrong }, d: lv < 8 ? 0.5 : 0.6, why: last ? `First ${said}. Then the colour there is most of goes away, whichever it is.` : `The colour there is most of goes away, whichever it is. Then ${said}.`, win: 'Too many of them: out they go.' });
+      return P.build({ order: wrap('most'), tray: TRAY.count, ex: [b(cs[0]), b(cs[1])], news: [b(cs[2])], trap: { move: 'fits', answer: wrong }, law: { without: wrong }, d: lv < 8 ? 0.5 : 0.6, why: last ? `First ${said}. Then the most common colour goes away, whichever it is.` : `The most common colour goes away, whichever it is. Then ${said}.`, win: 'Too many of them: out they go.' });
     } },
     { id: 'election', lv: [6, 10], say: 'The colour there is most of wins: all pieces take it.', law: { id: 'key', holds: [1, 1, 0, 0], breaks: { 2: 'No piece comes and no piece goes here.', 3: 'There is no lamp here.' } }, draw(r, lv) {
       const cs = r.shuffle(C3), z = lv < 9 ? 4 : 5, b = c => [scatter(r, z, z, lead(r, z === 4 ? r.range(6, 8) : r.range(8, 11), c))], s = r.pick(SIDES), t = r.pick(['mirror', 'flip', 'turn']), second = lv < 8 ? [t] : ['slide', s], wrong = [['dye', cs[1]], second];
       const said = lv < 8 ? { mirror: 'left and right swap', flip: 'top and bottom swap', turn: 'the picture turns right' }[t] : `everything slides ${TO[s]}`;
-      return P.build({ order: [['dye', 'most'], second], tray: TRAY.count, ex: [b(cs[0]), b(cs[1])], news: [b(cs[2])], trap: { move: 'fits', answer: wrong }, law: { without: wrong }, d: 0.5, why: `The colour there is most of wins: all pieces take it. And ${said}.`, win: 'An election: the most win, and all take their colour.' });
+      return P.build({ order: [['dye', 'most'], second], tray: TRAY.count, ex: [b(cs[0]), b(cs[1])], news: [b(cs[2])], trap: { move: 'fits', answer: wrong }, law: { without: wrong }, d: 0.5, why: `The most common colour wins: all pieces take it. And ${said}.`, win: 'An election: the most common colour takes it all.' });
     } },
     { id: 'flee', lv: [8, 12], say: 'Everything runs away from the lamp.', law: { id: 'key', holds: [1, 1, 0, 1], breaks: { 2: 'Nothing gets more or fewer here.' } }, draw(r, lv) {
       const [l1, l2, l3, l4] = r.shuffle(SIDES), deep = lv > 10, z = deep ? 4 : 5, p = pair(r), t = r.pick(['mirror', 'flip', 'turn']), said = { mirror: 'left and right swap', flip: 'top and bottom swap', turn: 'the picture turns right' }[t];
@@ -141,7 +141,7 @@
     } },
     { id: 'twokeys', lv: [11, 12], say: 'Two things decide: the colour there is most of leaves, the rest goes to the lamp.', law: { id: 'key', holds: [1, 1, 0, 1], breaks: { 2: 'Only one colour gets fewer. The others stay.' } }, draw(r, lv) {
       const cs = r.shuffle(C3), l = r.shuffle(SIDES), b = (c, s) => [scatter(r, 4, 4, lead(r, r.range(9, 10), c)), s], last = lv === 12 && r.chance(0.5), wrap = (v, w) => last ? [['slide', w], ['gone', v]] : [['gone', v], ['slide', w]], wrong = wrap(cs[1], 'lamp');
-      return P.build({ order: wrap('most', 'lamp'), tray: TRAY.both, ex: [b(cs[0], l[0]), b(cs[1], l[1])], news: [b(cs[2], l[2]), b(cs[0], l[3]), b(cs[1], l[0])], deep: true, trap: { move: 'fits', answer: wrong }, law: { without: wrong }, d: 0.6, why: last ? 'Everything slides to the lamp. Then the colour there is most of goes away, whichever it is.' : 'The colour there is most of goes away, whichever it is. Then the rest slides to the lamp.', win: 'The most must go. The rest get the light.' });
+      return P.build({ order: wrap('most', 'lamp'), tray: TRAY.both, ex: [b(cs[0], l[0]), b(cs[1], l[1])], news: [b(cs[2], l[2]), b(cs[0], l[3]), b(cs[1], l[0])], deep: true, trap: { move: 'fits', answer: wrong }, law: { without: wrong }, d: 0.6, why: last ? 'Everything slides to the lamp. Then the most common colour goes away, whichever it is.' : 'The most common colour goes away, whichever it is. Then the rest slides to the lamp.', win: 'The most common must go. The rest get the light.' });
     } }
   ];
 
@@ -149,7 +149,7 @@
   const fixed = o => { const part = P.build(Object.assign({ tray: TRAY.ink }, o)); if (!part) throw new Error('a fixed puzzle of Give the order is broken'); const m = Object.assign({}, o.more); if (m.intro) part.data.intro = true; delete m.intro; return Object.assign(part, m); };
   const shown = () => fixed({
     order: [['slide', 'bottom']], ex: [['.#../#.#./...#/.#..'], ['##../..#./..../#..#']], news: [['#..#/.#../...#/..#.']], why: 'Everything falls to the bottom.', win: 'Everything falls.',
-    more: { level: 1, sister: 'wall', d: 0.2, trap: null, intro: true, guide: [{ say: 'Two pictures, before and after: everything fell. Tap “slide to”.', at: 'c-slide' }, { say: 'Where to? Tap “the bottom”.', at: 'v-bottom' }, { say: 'The new picture fell too. Now run your card on the examples.', at: 'main' }] }
+    more: { level: 1, sister: 'wall', d: 0.2, trap: null, intro: true, guide: [{ say: 'Before and after: everything fell. Tap “slide to”.', at: 'c-slide' }, { say: 'Where to? Tap “the bottom”.', at: 'v-bottom' }, { say: 'The new picture fell too. Now run your card on the examples.', at: 'main' }] }
   });
   P.script = {
     shown,

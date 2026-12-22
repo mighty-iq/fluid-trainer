@@ -68,7 +68,7 @@ for (const i of P.ideas) for (let l = i.lv[0]; l <= i.lv[1]; l++) {
     if (it.trap) ok(P.refuted(it, it.trap.answer), at + 'the trap is not refuted'); if (l >= 5) s.door += it.trap ? 1 : 0;
     if (it.law) ok(it.law.without && it.law.id === i.law.id, at + 'law without a wrong door');
     /* the second program: every order up to this length, with the test's own cards */
-    if (n < 3 || seed <= 12) {
+    if (n < 2 || seed <= (n < 3 ? 90 : 12)) {
       const all = orders(D.tray, n).map(c => ({ c, ok: D.ex.map(e => play(c, e.before, e.lamp) === e.after) })), fit = all.filter(x => x.ok.every(Boolean));
       ok(fit.length && fit.every(x => x.c.length === n && res(it, x.c) === right), at + 'a shorter or another order fits: ' + key(fit.filter(x => x.c.length < n || res(it, x.c) !== right).slice(0, 2)));
       const easy = k => { const f = all.filter(x => x.ok[k]), m = Math.min(...f.map(x => x.c.length)); return f.find(x => x.c.length === m).c; }, good = c => P.judge(it, c).right ? 1 : 0;

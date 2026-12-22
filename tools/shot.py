@@ -26,7 +26,7 @@ with sync_playwright() as pw:
                     if st in ('right', 'broke', 'told'):
                         p.click('[data-ui=main]'); p.wait_for_function("()=>!BENCH.screen.busy", timeout=15000)
                     if st == 'told':
-                        p.evaluate("()=>{BENCH.screen.act('main');BENCH.screen.state.lastAnswer=null;BENCH.screen.act('main')}"); p.wait_for_function("()=>BENCH.screen.state.phase==='told'&&!BENCH.screen.busy", timeout=25000)
+                        p.evaluate("()=>{const s=BENCH.screen,i=BENCH.item,P=TR.places[i.place],a=i.trap?i.trap.answer:i.law.without;s.act('main');s.state.work=P.fill(i,a);s.state.lastAnswer=null;for(let k=0;k<4&&s.state.phase==='second';k++)s.act('main')}"); p.wait_for_function("()=>BENCH.screen.state.phase==='told'&&!BENCH.screen.busy", timeout=25000)
                     p.wait_for_timeout(350); f = OUT / f"{o.type}{('_' + o.tag) if o.tag else ''}_{o.script or q.get('idea')}_{st}_{size}{'_dark' if look == 'dark' else ''}.png"; p.screenshot(path=str(f)); fit = p.evaluate('BENCH.fit()'); print(f.relative_to(ROOT), '| does not fit: ' + '; '.join(fit) if fit else ''); bad += len(fit)
     else:
         n = 0; seen = set()

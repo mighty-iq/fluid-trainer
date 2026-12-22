@@ -31,7 +31,7 @@
      ruleFits?  true if a player can hold a rule of their own that fits (Missing piece, Give the order, Probe the box)
      run(item, answer, work) → { end, say, steps, work }     end: right | breaks | none | heavier
      tell(item) → { say, steps, work }       the right rule, played slowly; `say` is why(item)
-     refuted(item, answer) → { at } | null   the first visible thing the answer contradicts
+     refuted(item, answer, work?) → { at } | null   the first visible thing the answer contradicts (work: the player's own tests, where there are some)
      why(item) → one sentence, at most 25 words
      words(item, work) → neutral words for what is on screen (screen readers)
      thumb(item, box) → svg                  the solved puzzle, small

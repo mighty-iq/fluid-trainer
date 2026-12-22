@@ -89,7 +89,7 @@
       st.tries++; st.lastAnswer = answer; TR.sound.play('set'); undo = [];
       if (first) {
         st.first = right; st.firstAnswer = answer; st.end = run.end;
-        if (!right) { const f = p.refuted(item, answer); st.refuted = !!f; }
+        if (!right) { const f = p.refuted(item, answer, st.work); st.refuted = !!f; }
         if (o.onFirst && st.guide === null) st.count = o.onFirst(right, answer, st);
       }
       st.verdict = run.say; const work = st.work;

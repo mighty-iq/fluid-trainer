@@ -62,19 +62,22 @@
     }
     return { steps, at: null };
   }
+  /** The new pictures go back to their start; the examples only stay lit. */
+  const back = it => news(it, i => ({ at: newId(i), show: newPic(it, i, []), ok: true, t: 0 })).concat(it.data.ex.map((e, i) => ({ at: 'e' + (i + 1), show: null, ok: true, t: 0 })));
   /** Everything at once: every picture goes back to its start, then card by card. */
   function playTogether(it, cards) {
-    const steps = news(it, i => ({ at: newId(i), show: newPic(it, i, []), ok: true, t: 0 }));
+    const steps = back(it);
     for (let n = 1; n <= cards.length; n++) {
       it.data.ex.forEach((e, i) => steps.push({ at: 'e' + (i + 1), show: exPic(it, i, cards, n, { step: true }), ok: true, t: n }));
       news(it, i => steps.push({ at: newId(i), show: newPic(it, i, cards.slice(0, n), true), ok: true, t: n }));
     }
     it.data.ex.forEach((e, i) => steps.push({ at: 'e' + (i + 1), show: exPic(it, i, cards, cards.length, { tick: true }), ok: true, t: 'end' }));
+    news(it, i => steps.push({ at: newId(i), show: null, ok: true, t: 'end' }));
     return steps;
   }
   /** The examples together, then the new pictures together. all: at the end the whole order stands between before and after. */
   function playInTurn(it, cards, all) {
-    const steps = news(it, i => ({ at: newId(i), show: newPic(it, i, []), ok: true, t: 0 }));
+    const steps = all || !it.data.deep ? back(it) : [];
     for (let n = 1; n <= cards.length; n++) it.data.ex.forEach((e, i) => steps.push({ at: 'e' + (i + 1), show: exPic(it, i, cards, n, { step: true }), ok: true, t: n }));
     it.data.ex.forEach((e, i) => steps.push({ at: 'e' + (i + 1), show: exPic(it, i, cards, cards.length, all ? { all } : { tick: true }), ok: true, t: 'half' }));
     for (let n = 1; n <= cards.length; n++) news(it, i => steps.push({ at: newId(i), show: newPic(it, i, cards.slice(0, n), true), ok: true, t: 'n' + n }));
@@ -105,9 +108,9 @@
         `<div class="gr-news" style="grid-template-columns:repeat(${L.cols},auto)">${news(it, i => `<div class="gr-new" data-at="${newId(i)}">${newPic(it, i, D.deep && !w.shown ? [] : w.cards, add && !D.deep)}</div>`).join('')}</div></div>`;
     },
     tools(it, w, box) {
-      const n = w.cards.length, flat = box.h < 192, count = {}, rows = flat ? 2 : box.h < 240 ? 3 : 4, one = Math.floor((box.h - 6 - 6 - 5 * (rows - 1)) / (rows + 1));
-      const chips = w.cards.map((c, i) => { const k = c.join('.'), nth = count[k] = (count[k] || 0) + 1; return `<button class="gr-chip" data-do="cut-${i}" data-k="c-${k}-${nth}" aria-label="Take out: ${esc(W.name(c))}">${n < 4 ? W.icon(c) : ''}<span>${esc(n < 3 ? W.name(c) : W.short(c))}</span></button>`; }).join('');
-      return `<div class="gr-tools${flat ? ' flat' : ''}" style="--row:${one}px;--rows:${rows};--cols:${Math.ceil(8 / rows)}"><div class="gr-row">${chips}${n < it.data.max ? `<span class="gr-next${n ? '' : ' first'}">${n ? '' : 'Your cards stand here'}</span>` : ''}</div><div class="gr-tray">${cells(it, w).map(c => c[1]).join('')}</div></div>`;
+      const n = w.cards.length, count = {}, rows = box.h < 192 ? 2 : box.h < 240 ? 3 : 4, gap = rows < 4 ? 4 : 5, one = (box.h - 6 - gap * rows) / (rows + 1);
+      const chips = w.cards.map((c, i) => { const k = c.join('.'), nth = count[k] = (count[k] || 0) + 1; return `<button class="gr-chip" data-do="cut-${i}" data-k="c-${k}-${nth}" aria-label="Take out: ${esc(W.name(c))}">${n < 3 ? W.icon(c) : ''}<span>${esc(n < 2 || n < 3 && W.name(c).length < 21 ? W.name(c) : W.short(c))}</span></button>`; }).join('');
+      return `<div class="gr-tools${rows < 4 ? ' flat' : ''}" style="--gap:${gap}px;--row:${one.toFixed(2)}px;--rows:${rows};--cols:${Math.ceil(8 / rows)}"><div class="gr-row${n > 3 ? ' tight' : ''}">${chips}${n < it.data.max ? `<span class="gr-next${n ? '' : ' first'}">${n ? '' : 'Your cards stand here'}</span>` : ''}</div><div class="gr-tray">${cells(it, w).map(c => c[1]).join('')}</div></div>`;
     },
     toolsHeight: (it, v) => v.wide ? (v.h < 350 ? 148 : 198) : v.h < 600 ? 247 : v.h < 700 ? 274 : 282,
     tap(it, w, id) {
@@ -144,7 +147,7 @@
     },
     thumb(it, box) {
       const e = it.data.news[0], a = before(e), b = W.run(it.answer, a), z = W.size(a), k = Math.min(56 / z.h, 62 / z.w);
-      const at = (s, x) => `<g transform="translate(${x} ${(72 - z.h * k) / 2})">${W.draw(s, { w: z.w * k, h: z.h * k }, { id: 't' + x })}</g>`;
+      const at = (s, x) => `<g transform="translate(${x} ${(72 - z.h * k) / 2})">${W.draw(s, { w: z.w * k, h: z.h * k }, { still: true })}</g>`;
       return `<svg viewBox="0 0 160 72" width="${box.w}" height="${box.h}" role="img" aria-label="${esc(W.tell(it.answer))}">${at(a, 4 + (62 - z.w * k) / 2)}<path class="gr-to" d="M72 36H87M82 31 87.500 36 82 41"/>${at(b, 94 + (62 - z.w * k) / 2)}</svg>`;
     }
   });
@@ -179,7 +182,7 @@
     }
     if (odd > 3 || (spec.scent && !survive)) return null;
     if (trap && after2(trap.answer) === want && !spec.trap) trap = null;
-    const law = spec.law || undefined;
+    const law = spec.law || null;
     return {
       ask: spec.ask || (deep ? 'What was done here? Write the whole order first.' : 'What was done here? Give the order.'), answer: order, trap, law, d: spec.d === undefined ? 0.5 : spec.d,
       data: { ex: spec.ex.map((e, i) => ({ before: e[0], after: goal[i].text, lamp: e[1] || null })), news: spec.news.map(e => ({ before: e[0], lamp: e[1] || null })), tray, deep: !!deep, max: 4, why: spec.why, win: spec.win }
