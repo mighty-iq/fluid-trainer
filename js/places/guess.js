@@ -1,11 +1,13 @@
-/* Guess my rule. A gate lets some cards in and keeps others out. The player builds cards with the figure keys and sends them; then four rules in plain words, and no way back to the tests.
+/* Guess my rule. A gate lets some cards in and keeps others out. The player builds cards with the figure keys and sends them; then four rules in plain words.
+   Up to height 3 there is no way back from the rules to the gate; from height 4 on there is, as long as cards are left.
    A card is one entry of the world Figures: [shape, fill, size, count].
 
    data: { given: cards that were sent before the player came, list: four rules, k: which of them is the gate's, tests: how many cards the player may send, good: tests that leave only the right rule,
            narrow: the rule that the cards at the start suggest (its number in the list), mem: true if the gate remembers what it saw, win, tip, why }
    All four rules fit the cards at the start, and each of them is the gate's rule equally often: nothing but tests can tell them apart.
+           open: from height 4 on the four rules can be looked at while cards are left, and the player can go back to the gate
    answer: the number of a rule in the list, 0 to 3
-   work:   { p: the card on the keys, sent: [cards], mode: 'test' | 'ask', pick: null | 0..3, more: extra tests after a miss, plus: [numbers of the sent cards that the app sent], out: [rules that were tried], fresh, fixed } */
+   work:   { p: the card on the keys, sent: [cards], mode: 'test' | 'ask', pick: null | 0..3, more: extra tests after a miss, plus: [numbers of the sent cards that the app sent], miss: the wrong rule that was chosen last (in the state told), out: [rules that were tried], fresh, fixed } */
 (function () {
   'use strict';
   const TR = globalThis.TR, W = TR.worlds.figures, Y = W.yes, cap = W.cap, same = TR.same;
@@ -45,9 +47,9 @@
           xor: `${all} go in if they are ${if2}, never both.`, nand: `${all} go in, but no ${ac}.`, nor: `${all} go in, but no ${a} and no ${c}.`, nota: `${all} go in, but no ${a}.`, notc: `${all} go in, but no ${c}.` }[op]; }
       case 'count': return `${cap(many(r[3], r[4]))} ${crowd([[r[1], r[2]]])} ${r[3] === 1 && r[4] === 4 ? 'goes' : 'go'} in.`;
       case 'group': { const n = r[4] === null ? 'any number of' : W.num[r[4]], who = crowd(r[3] === null ? [[r[1], r[2]]] : [[r[1], r[2]], [0, r[3]]]); return r[3] === null ? `${cap(n)} ${who} go in, whatever the shape.` : `${cap(n)} ${who} ${r[4] === null ? 'goes' : 'go'} in.`; }
-      case 'corner': return `${cap(crowd([[r[1], r[2]]]))} go in, as many as they have corners.`;
+      case 'corner': return `${cap(crowd([[r[1], r[2]]]))} go in if there are as many as the shape has corners.`;
       case 'yes': return Y.tell(r.slice(1));
-      default: { const all = r[3].length === 4, what = all ? 'card' : r[3].map(f => LOOK[f]).join(' and '); if (r[1]) { const l = r[3].map(f => LOOK[f]); return `Same ${l.slice(0, -1).join(', ')} and ${l[l.length - 1]} as the card before.`; } return r[2] === 'last' ? `Never the same ${what} twice in a row.` : `Each ${what} goes in only once.`; }
+      default: { const all = r[3].length === 4, what = all ? 'card' : r[3].map(f => LOOK[f]).join(' and '); if (r[1]) { const l = r[3].map(f => LOOK[f]); return `Cards with the same ${l.slice(0, -1).join(', ')} and ${l[l.length - 1]} as the one before go in.`; } return r[2] === 'last' ? `Never the same ${what} twice in a row.` : all ? 'Each card goes in only once.' : `Cards with the same ${what} go in only once.`; }
     }
   };
   /** The rules of a list that are true of these cards. told: what the gate did with each. */
@@ -59,8 +61,15 @@
     const d = D(it), mine = d.list[i], real = rule(it), near = a => cards.reduce((m, b) => Math.max(m, CARD.filter(f => a[f] === b[f]).length), 0), l = W.all.filter(a => (d.mem || !cards.some(b => same(a, b))) && G.fits(mine, a, cards) !== G.fits(real, a, cards)); let best = null, top = -1; for (const a of l) { const n = near(a) - a[3] * 0.01; if (n > top) { top = n; best = a; } } return best;
   };
   /** Tests after which only the gate's rule is left, as few as possible, the plain ones first. */
-  G.good = function (d) {
-    const real = d.list[d.k], cards = d.given.slice(), res = [];
+  G.good = function (d, from) {
+    const l = greedy(d, from); if (d.mem || !l || l.length < 3) return l;
+    // the greedy way took three: is there a card that halves the rules, so that a second one settles it?
+    const start = from || d.given, real = d.list[d.k], open = G.live(d.list, start, G.play(real, start)), says = a => open.filter(i => G.fits(d.list[i], a, []) === G.fits(real, a, []));
+    for (const a of W.all) if (!start.some(c => same(a, c)) && says(a).length === 2) { const [i, j] = says(a), b = W.all.find(b => !start.concat([a]).some(c => same(b, c)) && G.fits(d.list[i], b, []) !== G.fits(d.list[j], b, [])); if (b) return [a, b]; }
+    return l;
+  };
+  const greedy = function (d, from) {
+    const real = d.list[d.k], cards = (from || d.given).slice(), res = [];
     for (let n = 0; n < 6; n++) {
       const l = G.live(d.list, cards, G.play(real, cards)); if (l.length < 2) return res; let best = null, top = -1;
       for (const a of W.all) { if (!d.mem && cards.some(b => same(a, b))) continue; const y = G.fits(real, a, cards), gone = l.filter(i => G.fits(d.list[i], a, cards) !== y).length, near = Math.max(...cards.map(b => CARD.filter(f => a[f] === b[f]).length)), s = gone * 10 + near - a[3] * 0.01; if (gone && s > top) { top = s; best = a; } }
@@ -109,7 +118,7 @@
   /** v: { mood, card, inside, cap, cls } */
   function scene(it, w, box, v) {
     const d = D(it), g = geometry(it, w, box), seq = seqOf(it, w), y = told(it, w), n = d.given.length, blanks = Math.max(1, left(it, w)), wide = Math.min(g.W0, 400);
-    const cells = seq.map((a, i) => `<div class="guess-cell${i < n ? '' : ' guess-own'}${w.plus && w.plus.includes(i - n) ? ' guess-plus' : ''}${w.fresh && i === seq.length - 1 ? ' guess-print' : ''}" data-at="t${i}" style="width:${g.cw}px;--ch:${g.ch}px">${cell(a, y[i], g, v.says ? v.says[i] : undefined)}</div>`).concat(Array.from({ length: blanks }, (_, i) => `<div class="guess-cell guess-blank${left(it, w) > i && w.mode === 'test' ? '' : ' guess-dim'}" ${i ? '' : 'data-at="more"'} style="width:${g.cw}px;--ch:${g.ch}px"></div>`));
+    const cells = seq.map((a, i) => `<div class="guess-cell${i < n ? '' : ' guess-own'}${w.plus && w.plus.includes(i - n) ? ' guess-plus' : ''}${v.wrong === i ? ' guess-wrong' : ''}${w.fresh && i === seq.length - 1 ? ' guess-print' : ''}" data-at="t${i}" style="width:${g.cw}px;--ch:${g.ch}px">${cell(a, y[i], g, v.says ? v.says[i] : undefined)}</div>`).concat(Array.from({ length: blanks }, (_, i) => `<div class="guess-cell guess-blank${left(it, w) > i && w.mode === 'test' ? '' : ' guess-dim'}" ${i ? '' : 'data-at="more"'} style="width:${g.cw}px;--ch:${g.ch}px"></div>`));
     return `<div class="guess-board" style="width:${g.W0}px"><div class="guess-scene" data-at="gate" style="width:${wide}px;height:${g.gh}px">${front(v, g)}</div><p class="guess-cap${v.cls ? ' guess-' + v.cls : ''}" data-at="cap"><span>${v.cap}</span></p><div class="guess-tape${d.mem ? ' guess-order' : ''}" style="grid-template-columns:repeat(${g.per},${g.cw}px)">${cells.join('')}</div></div>`;
   }
   /** The gate and the card. The card stands on the left, or in the open gate. */
@@ -121,10 +130,18 @@
   const moment = (it, w, v) => front(v, geometry(it, w, last));
   const quote = r => `“${G.tell(r)}”`;
 
+  /** From the rules back to the gate: from height 4 on while cards are left, and everywhere after a miss. */
+  const again = (it, w) => left(it, w) > 0 && !!(w.out || D(it).open);
+  /** After two misses: the card with which the rule that was chosen last is wrong. */
+  function failed(it, w) {
+    if (w.miss === undefined || w.miss === D(it).k) return null; const y = told(it, w), at = G.play(D(it).list[w.miss], seqOf(it, w)).findIndex((s, i) => s !== y[i]);
+    return at < 0 ? null : { at, cap: `The chosen rule ${y[at] ? 'keeps the marked card out' : 'lets the marked card in'}.` };
+  }
+  let round = { id: null, work: null };                                  // the player's last cards, for the explanation after two misses
   function plate(it, w, box) {
     last = box; const d = D(it), l = left(it, w), y = told(it, w);
-    if (w.done || w.told) return scene(it, w, box, { mood: 'yes', card: null, cap: d.win, cls: 'real', says: G.play(rule(it), seqOf(it, w)) });
-    if (w.mode === 'ask') return scene(it, w, box, { mood: 'wait', card: null, cap: w.out && l > 0 ? `<button class="guess-again" data-do="back">Send one more card</button>` : w.out && w.out.length ? 'One of the others.' : 'Which of the four rules is it?' });
+    if (w.done || w.told) { const f = w.told ? failed(it, w) : null; return scene(it, w, box, { mood: 'yes', card: null, cap: f ? f.cap : d.win, cls: 'real', wrong: f ? f.at : -1, says: G.play(rule(it), seqOf(it, w)) }); }
+    if (w.mode === 'ask') return scene(it, w, box, { mood: 'wait', card: null, cap: again(it, w) ? `<button class="guess-again" data-do="back">${w.out || l < 2 ? 'Send one more card' : `Send a card (${l} left)`}</button>` : w.out && w.out.length ? 'One of the others.' : 'No cards left.' });
     const seen = w.fresh ? y[y.length - 1] : null;
     return scene(it, w, box, { mood: seen === null ? 'wait' : seen ? 'yes' : 'no', card: w.p, inside: seen === true, cap: l < 1 ? 'No cards left. Tap Answer.' : `You can send <b>${l}</b>${w.sent.length ? ' more' : ''} ${l === 1 ? 'card' : 'cards'}.` });
   }
@@ -141,7 +158,9 @@
   const put = (w, o) => { const n = Object.assign({}, w, o); for (const k of ['fresh', 'fixed']) if (!(k in o)) delete n[k]; return n; };
   const P = TR.place({
     id: 'guess', name: 'Guess my rule', version: 1, ruleFits: true, G, left, seqOf, told, done, library,
-    how: 'The gate has a rule. Build a card with the keys, send it, and see whether it gets in. When you think you know the rule, tap Answer: then there are four rules to choose from, and no more cards.',
+    how: 'The gate has a rule. Build a card with the keys, send it, and see whether it gets in. Answer shows four rules; choose the one that says exactly what goes in. From height 4 on you can look at them at any time and go back to send the cards that are left.',
+    /** The question changes: testing first, then choosing. */
+    ask: (it, w) => w.mode === 'ask' ? 'Which one says exactly what goes in?' : D(it).open && !w.sent.length ? `${D(it).mem ? 'This gate remembers.' : 'What is its rule?'} Tap Answer to see four rules, then come back.` : it.ask,
     levels: ['One look counts', 'What keeps them out', 'Each look alone', 'How far does it go?', 'Nobody tried that yet', 'It remembers'],
     ideas: [], script: {}, controls: () => null,
 
@@ -151,15 +170,15 @@
     tap(it, w, id) {
       const d = D(it), m = /^r(\d)$/.exec(id); if (w.done || w.told) return w;
       if (w.mode === 'ask') {
-        if (id === 'back') return w.out && left(it, w) > 0 ? put(w, { mode: 'test' }) : w;      // only after a miss
+        if (id === 'back') return again(it, w) ? put(w, { mode: 'test' }) : w;
         if (!m || +m[1] >= d.list.length || w.pick === +m[1]) return w; return put(w, { pick: +m[1] });
       }
-      if (id === 'main') return put(w, { mode: 'ask', fixed: true });
+      if (id === 'main') return put(w, D(it).open ? { mode: 'ask' } : { mode: 'ask', fixed: true });
       if (id === 'send') { if (left(it, w) < 1 || done(it, w, w.p)) return w; return put(w, { sent: w.sent.concat([w.p.slice()]), fresh: true, fixed: true, mode: w.out ? 'ask' : 'test' }); }
       const q = keysOf().tap(null, { p: w.p }, id); return q.p === w.p || same(q.p, w.p) ? w : put(w, { p: q.p });
     },
     main(it, w) {
-      if (w.mode === 'test') return { label: 'Answer', ready: w.sent.length > 0, final: false, why: 'Send a card first.' };
+      if (w.mode === 'test') return { label: 'Answer', ready: w.sent.length > 0 || !!D(it).open, final: false, why: 'Send a card first.' };
       return { label: 'Check', ready: w.pick !== null, final: true, why: 'Choose a rule first.' };
     },
     value: (it, w) => w.pick,
@@ -171,6 +190,7 @@
     },
 
     run(it, a, w) {
+      round = { id: it.recipe, work: w };
       const d = D(it), cards = seqOf(it, w), y = told(it, w), mine = d.list[a], says = G.play(mine, cards), g = geometry(it, w, last), steps = [], own = quote(mine), at = (i, ok) => ({ at: 't' + i, show: cell(cards[i], y[i], g, says[i]), ok, t: 'c' + i });
       steps.push({ at: 'cap', show: `<span class="guess-mine">${own}</span>`, ok: true, t: 'cap' });
       const stop = says.findIndex((s, i) => s !== y[i]);
@@ -179,7 +199,7 @@
         steps.push({ at: 'gate', show: moment(it, w, { mood: 'yes', card: null }), ok: true, t: 'end' }, { at: 'cap', show: `<span class="guess-real">${d.win}</span>`, ok: true, t: 'end' });
         return { end: 'right', say: others ? `That’s the rule. But ${W.nums(others)} ${others === 1 ? 'other fits' : 'others fit'} your cards, too.` : w.sent.length ? 'That’s the rule, and your cards leave no other.' : 'That’s the rule.', steps, work: put(w, { done: true }) };
       }
-      const next = sent => put(w, { mode: 'ask', pick: a, out: (w.out || []).concat([a]), sent, more: sent.length - d.tests + 1 });      // exactly one more card, whatever was left
+      const next = sent => round.work = put(w, { mode: 'ask', pick: a, out: (w.out || []).concat([a]), sent, more: sent.length - d.tests + 1 });      // exactly one more card, whatever was left
       if (stop >= 0) {
         for (let i = 0; i < stop; i++) steps.push(at(i, true)); steps.push(at(stop, false)); const long = G.tell(mine).split(/\s+/).length > 9;
         return { end: 'breaks', say: y[stop] ? 'That rule keeps this one out. But it went in.' : long ? 'That rule lets this one in. But it stayed out.' : `${own} But this one stayed out.`, steps, work: next(w.sent) };
@@ -188,11 +208,14 @@
       cards.forEach((_, i) => steps.push(at(i, true))); const c = G.apart(it, a, cards), real = G.fits(rule(it), c, cards);
       steps.push({ at: 'gate', show: moment(it, w, { mood: 'wait', card: c }), ok: true, t: 'try' }, { at: 'cap', show: '<span>One more card.</span>', ok: true, t: 'try' });
       steps.push({ at: 'gate', show: moment(it, w, { mood: real ? 'yes' : 'no', card: c, inside: real }), ok: true, t: 'end' }, { at: 'cap', show: `<span class="guess-mine">${own}</span>`, ok: true, t: 'end' }, { at: 'more', show: cell(c, real, g, !real), ok: false, t: 'end' });
-      return { end: 'breaks', say: `${w.sent.length ? 'Your cards' : 'The cards'} fit that rule. But this one ${real ? 'goes in as well' : 'stays out'}.`, steps, work: Object.assign(next(w.sent.concat([c])), { plus: (w.plus || []).concat([w.sent.length]) }) };
+      return { end: 'breaks', say: `${w.sent.length ? 'Your cards' : 'The cards'} fit that rule. But this one ${real ? 'goes in as well' : 'stays out'}.`, steps, work: Object.assign(next(w.sent.concat([c])), { plus: (w.plus || []).concat([w.sent.length]) }) };      // round.work is the same object
     },
-    tell(it) {
-      const d = D(it), w = Object.assign(P.fill(it, d.k), { told: true }), cards = seqOf(it, w), y = told(it, w), g = geometry(it, w, last), n = d.given.length;
-      const steps = cards.map((c, i) => ({ at: 't' + i, show: cell(c, y[i], g, y[i]), ok: true, t: i < n ? 'given' : 'g' + i })); steps.push({ at: 'cap', show: `<span class="guess-real">${quote(rule(it))}</span>`, ok: true, t: 'end' });
+    /** The player's own cards stay. What they left open is settled by cards of the app; then the right rule goes over all of them, and the card with which the chosen rule was wrong is marked. */
+    tell(it, now) {
+      const d = D(it), own = now && now.sent ? now : it.recipe && round.id === it.recipe ? round.work : null, sent = own ? own.sent : [], more = G.good(d, d.given.concat(sent)) || [], w = { p: P.start(it).p, sent: sent.concat(more), mode: 'ask', pick: d.k, told: true, plus: (own && own.plus || []).concat(own ? more.map((_, i) => sent.length + i) : []) };
+      const miss = own ? own.told ? own.miss : own.pick : undefined; if (miss !== undefined && miss !== null && miss !== d.k) w.miss = miss;
+      const cards = seqOf(it, w), y = told(it, w), g = geometry(it, w, last), n = d.given.length, f = failed(it, w);
+      const steps = cards.map((c, i) => ({ at: 't' + i, show: cell(c, y[i], g, y[i]), ok: true, t: i < n ? 'given' : 'g' + i })); steps.push({ at: 'cap', show: `<span class="guess-real">${f ? f.cap : quote(rule(it))}</span>`, ok: true, t: 'end' });
       return { say: d.why, steps, work: w };
     },
     /** The first card this rule gets wrong. Without the player's work: once the good tests are made. */

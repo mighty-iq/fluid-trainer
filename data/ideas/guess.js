@@ -14,13 +14,13 @@
     const d = { given: cards, list, k, tests: o.tests, good: null, narrow: at.indexOf(0), mem: !!o.mem, win: o.win(rule), why: `${G.tell(rule)} ${o.tip(rule)}` }; d.good = G.good(d); if (!d.good || !d.good.length || d.good.length > o.tests || d.why.split(/\s+/).length > 25) return null;
     return { ask: o.mem ? 'This gate remembers. What is its rule?' : 'Send cards to the gate. What is its rule?', data: d, answer: k, trap: k === d.narrow ? null : { move: 'settle', answer: d.narrow } };
   }
-  /** Two looks are crossed inside a common one. known: which mixtures are shown at the start, ops: the four rules that are left. */
+  /** Two looks are crossed inside a common one, mostly the shape: whoever changes one look after the other, shape first, loses a card there. known: which mixtures are shown at the start, ops: the four rules that are left. */
   function crossed(r, o) {
-    const [b, f, g] = o.looks || r.sample(ALL, 3), B = r.pick(S[b]), A = r.pick(S[f]), C = r.pick(S[g]), card = (cell, n) => { const c = [0, 0, 0, n]; c[b] = B; c[f] = cell < 2 ? A : other(r, f, A); c[g] = cell % 2 ? other(r, g, C) : C; return c; };
+    const [b, f, g] = o.looks || (r.chance(0.7) ? [0].concat(r.shuffle([1, 2])) : r.sample(ALL, 3)), B = r.pick(S[b]), A = r.pick(S[f]), C = r.pick(S[g]), card = (cell, n) => { const c = [0, 0, 0, n]; c[b] = B; c[f] = cell < 2 ? A : other(r, f, A); c[g] = cell % 2 ? other(r, g, C) : C; return c; };
     const n = r.range(2, 4), given = o.start(card, n, { r, b, B, f, A, g, C }), x = { b, B, f, A, g, C };
-    return build(r, { given, list: o.ops.map(op => ['cross', op, b, B, f, A, g, C]), tests: o.tests, win: q => typeof SHOW[q[1]] === 'function' ? SHOW[q[1]](x) : SHOW[q[1]], tip: q => o.tip(q[1], x) });
+    return build(r, { given, list: o.ops.map(op => ['cross', op, b, B, f, A, g, C]), tests: o.tests, win: show, tip: q => o.tip(q[1], x) });
   }
-  const away = (r, c, b) => turn(r, c, b), SHOW = { and: 'It wants them all. A fussy gate.', a: 'The other look was just for show.', c: 'The other look was just for show.', or: 'One of the two is enough for it.', all: 'It never cared about the rest.', iff: 'Both or neither. Half is no good.', must: x => `It is only strict with ${no(x.f, x.A)}.`, turn: x => `It is only strict with ${no(x.g, x.C)}.`, anot: 'It wants one and can’t stand the other.', xor: 'One of the two. Never both.', nand: 'Each alone is fine. Together they are not.', nor: 'It can’t stand either of them.', nota: 'It minds only one thing.', notc: 'It minds only one thing.' };
+  const away = (r, c, b) => turn(r, c, b), SHOW = { and: 'It wants them all. A fussy gate.', a: 'The other look was just for show.', c: 'The other look was just for show.', or: 'One of the two is enough for it.', all: 'It never cared about the rest.', iff: 'Both or neither. Half is no good.', must: x => `Of the ${no(x.b, x.B)}, it is strict only with ${no(x.f, x.A)}.`, turn: x => `Of the ${no(x.b, x.B)}, it is strict only with ${no(x.g, x.C)}.`, anot: 'It wants one and can’t stand the other.', xor: 'One of the two. Never both.', nand: 'Each alone is fine. Together they are not.', nor: 'It can’t stand either of them.', nota: x => `Of the ${no(x.b, x.B)}, only ${no(x.f, x.A)} stay out.`, notc: x => `Of the ${no(x.b, x.B)}, only ${no(x.g, x.C)} stay out.` }, show = q => { const w = SHOW[q[1]], [, , b, B, f, A, g, C] = q; return typeof w === 'function' ? w({ b, B, f, A, g, C }) : w; };
 
   P.ideas.push(
     { id: 'door', lv: [1, 3], say: 'Change one thing at a time, and you see which one counts.',
@@ -38,24 +38,24 @@
         const c = figure(r), [f, g] = r.sample(ALL, 2), d = turn(r, c, f, g);
         return build(r, { given: [c, d], list: [['yes', 'and', f, c[f], g, c[g]], is(f, c[f]), is(g, c[g]), ['cross', 'or', -1, 0, f, c[f], g, c[g]]], tests: 3, win: q => q[0] === 'cross' ? SHOW.or : q[1] === 'and' ? 'It wanted both.' : 'The other difference was just for show.', tip: () => 'Two things were different. Test them one at a time.' });
       } },
-    { id: 'inside', lv: [4, 6], say: 'What the no has shown stays as it is. Inside that, try each of the two other looks without its partner.',
-      draw: (r, level) => crossed(r, { ops: ['and', 'a', 'c', 'or'], tests: level === 4 ? 4 : 3, start: (card, n, x) => { const c = card(0, 1); return [c, away(r, c, x.b), card(0, n), card(3, 1)]; }, tip: () => 'Try each of the two looks without the other.' }) },
+    { id: 'inside', lv: [2, 3], say: 'What the no has shown stays as it is. Inside that, try each of the two other looks without its partner.',
+      draw: (r, level) => crossed(r, { ops: ['and', 'a', 'c', 'or'], tests: 4, start: (card, n, x) => { const c = card(0, 1); return [c, away(r, c, x.b), card(0, n), card(3, 1)]; }, tip: () => 'Try each of the two looks without the other.' }) },
     { id: 'stripes', lv: [4, 5], say: 'Everything that went in has one more thing in common. Is that needed? Send what has not been sent.',
       draw(r, level) {
         const f = r.pick([1, 2]), [b, h] = r.shuffle(ALL.filter(x => x !== f)), c = figure(r), d = count(turn(r, c, h), r.range(2, 4)), n = away(r, c, b), [x, y] = V[f].filter(v => v !== c[f]), X = (op, v) => ['cross', op, b, c[b], f, v, h, 0];
-        return build(r, { given: [c, n, d], list: [['yes', 'and', b, c[b], f, c[f]], X('nota', x), X('nota', y), X('all', x)], tests: level === 4 ? 3 : 2, win: q => q[0] === 'yes' ? 'It is a fussy gate.' : SHOW[q[1]], tip: () => `Two ${LOOK[f] === 'size' ? 'sizes' : 'fillings'} were never sent. Send both.` });
+        return build(r, { given: [c, n, d], list: [['yes', 'and', b, c[b], f, c[f]], X('nota', x), X('nota', y), X('all', x)], tests: level === 4 ? 3 : 2, win: q => q[0] === 'yes' ? 'It is a fussy gate.' : show(q), tip: () => `Two ${LOOK[f] === 'size' ? 'sizes' : 'fillings'} were never sent. Send both.` });
       } },
     { id: 'fence', lv: [4, 6], say: 'If a rule is a border, start in the middle, not one step at a time.',
       draw(r, level) {
         const b = r.pick([0, 0, 1, 2]), up = r.chance(0.5), c = count(figure(r), up ? 1 : 4), d = turn(r, c, ...ALL.filter(x => x !== b)), n = away(r, r.pick([c, d]), b);
         return build(r, { given: [c, d, n], list: [1, 2, 3, 4].map(k => ['count', b, c[b], up ? 1 : 5 - k, up ? k : 4]), tests: level === 4 ? 3 : 2, win: q => q[3] === 1 && q[4] === 4 ? 'The more, the merrier.' : q[3] === q[4] ? up ? 'One at a time, please.' : 'It takes four or nothing.' : up ? `More than ${W.num[q[4]]} is a crowd.` : `Fewer than ${W.num[q[3]]} is not worth opening.`, tip: () => 'Start in the middle: that halves what is left.' });
       } },
-    { id: 'exception', lv: [5, 7], say: 'Two things were wrong with the card that stayed out. Which of them kept it out, or was it both together?',
+    { id: 'exception', lv: [4, 7], say: 'Two things were wrong with the card that stayed out. Which of them kept it out, or was it both together?',
       draw: r => crossed(r, { ops: ['nor', 'nota', 'notc', 'nand'], tests: 3, start: (card, n, x) => { const c = card(3, 1); return [c, card(0, 1), card(3, n), away(r, c, x.b)]; }, tip: () => 'Try each of the two looks without the other.' }) },
-    { id: 'trio', lv: [6, 8], say: 'Three looks in common. Take away one at a time.',
+    { id: 'trio', lv: [2, 3], say: 'Three looks in common. Take away one at a time.',
       draw(r) {
         const c = figure(r), [b, f, g] = r.shuffle(ALL), y = (p, q) => ['yes', 'and', p, c[p], q, c[q]];
-        return build(r, { given: [c, turn(r, c, 0, 1, 2), count(c, r.range(2, 4))], list: [['cross', 'and', b, c[b], f, c[f], g, c[g]], y(b, f), y(b, g), y(f, g)], tests: 3, win: q => q[0] === 'cross' ? SHOW.and : 'The third look was just for show.', tip: () => 'Take away one look at a time.' });
+        return build(r, { given: [c, turn(r, c, 0, 1, 2), count(c, r.range(2, 4))], list: [['cross', 'and', b, c[b], f, c[f], g, c[g]], y(b, f), y(b, g), y(f, g)], tests: 4, win: q => q[0] === 'cross' ? SHOW.and : 'The third look was just for show.', tip: () => 'Take away one look at a time.' });
       } },
     { id: 'right', lv: [6, 8], say: 'After "enough" may come "too much": a yes in the middle has two borders.',
       draw(r) {
@@ -67,11 +67,11 @@
     { id: 'corners', lv: [7, 9], say: 'Number and shape belong together. Take the shape, take the number, then keep both and change them.',
       draw(r) {
         const s = r.pick([1, 2, 3]), k = W.corners[s], b = r.pick([1, 2]), c = [s, r.int(3), r.int(3), k], n = away(r, c, b), d = turn(r, c, b === 1 ? 2 : 1), q = other(r, 0, s), m = c.slice(); m[0] = q; m[3] = r.pick([1, 2, 3, 4].filter(v => v !== k && v !== W.corners[q]));      // m: another shape with a number that is no good for any of the four
-        return build(r, { given: [c, n, d, m], list: [['group', b, c[b], s, k], ['group', b, c[b], s, null], ['group', b, c[b], null, k], ['corner', b, c[b]]], tests: 3, win: q => q[0] === 'corner' ? 'This gate counts corners.' : q[3] === null ? `It wants ${W.num[k]}, and looks no further.` : q[4] === null ? 'It never counted.' : SHOW.and, tip: () => 'Take the shape without the number, then the number without the shape.' });
+        return build(r, { given: [c, n, d, m], list: [['group', b, c[b], s, k], ['group', b, c[b], s, null], ['group', b, c[b], null, k], ['corner', b, c[b]]], tests: 3, win: q => q[0] === 'corner' ? 'This gate counts corners.' : q[3] === null ? `${W.cap(W.num[k])}, please. The shape was just for show.` : q[4] === null ? 'It never counted.' : SHOW.and, tip: () => 'Take the shape without the number, then the number without the shape.' });
       } },
     { id: 'never', lv: [8, 10], say: 'One look has not been sent by anybody. Send it, with the right partner and without.',
       draw(r) {
-        const g = 1, [b, f] = r.shuffle([0, 2]);
+        const g = 1, [b, f] = r.chance(0.7) ? [0, 2] : [2, 0];
         return crossed(r, { looks: [b, f, g], ops: ['anot', 'a', 'xor', 'or'], tests: 3, start: (card, n, x) => { const [p, q] = V[g].filter(v => v !== x.C), c = card(1, 1), d = card(1, n), m = card(3, 1); c[g] = p; d[g] = q; m[g] = r.pick([p, q]); return [c, away(r, c, x.b), d, m]; }, tip: (op, x) => `Nobody had sent ${a1(x.g, x.C)} yet.` });
       } },
     { id: 'open', lv: [10, 12], say: 'Only one mixture is known. Three are open, and there are three cards.',
@@ -92,6 +92,10 @@
         return build(r, { mem: true, given: [x, y, z], list: [M(0, 1, 2), M(0, 1), M(0, 2), M(1, 2)], tests: 3, win: () => 'It likes what it knows.', tip: () => 'Keep two looks and change the third.' });
       } }
   );
+
+  /* From height 4 on the four rules can be looked at before the cards are spent. From height 5 on there are no cards to spare: two, if one card can halve the four rules, otherwise three. */
+  const need = d => W.all.some(a => !d.given.some(b => TR.same(a, b)) && d.list.filter(q => G.fits(q, a, [])).length === 2) ? 2 : 3;
+  for (const i of P.ideas) { const draw = i.draw; i.draw = (r, level) => { const x = draw(r, level); if (!x) return x; const d = x.data; if (level > 3) d.open = true; if (level > 4 && !d.mem) d.tests = need(d); return d.good.length > d.tests ? null : x; }; }
 
   /* ---------- the guided puzzle ---------- */
   P.controls = () => ({ level: 1, ask: 'Send cards to the gate. What is its rule?', answer: 1, trap: null,

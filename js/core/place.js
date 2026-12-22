@@ -35,7 +35,7 @@
      ruleFits?  true if a player can hold a rule of their own that fits (Missing piece, Do the same, Probe the box)
      run(item, answer, work) → { end, say, steps, work }     end: right · breaks: something on the screen says no, the last step has ok: false · none: no rule gives this answer; it shakes,
                                              say how many parts don't fit, never which · heavier: fits everything shown, a simpler rule gives something else; costs nothing the first time. An answer that is allowed but not the best (a dearer way) ends as breaks, the last step where the better one goes another way. run and tell get no box
-     tell(item) → { say, steps, work }       the right rule, played slowly; `say` is why(item)
+     tell(item, work?) → { say, steps, work } the right rule, played slowly; `say` is why(item); `work` is what the player had
      refuted(item, answer, work?) → { at } | null   the first visible thing the answer contradicts (work: the player's own tests, where there are some)
      why(item) → one sentence, at most 25 words
      words(item, work) → neutral words for what is on screen (screen readers)

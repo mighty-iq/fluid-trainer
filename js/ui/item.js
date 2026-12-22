@@ -108,7 +108,7 @@
       // the second miss: the right rule plays slowly
       st.phase = 'broke'; talk(); st.phase = 'told'; busy = true; bar(); stopRun = null;
       let go = false; stopRun = () => { go = true; }; for (let t = 0; t < 1300 && !go && !dead; t += 40) await U.wait(40); if (dead) return;
-      const t = p.tell(item); st.work = t.work || p.fill(item, item.answer); st.verdict = t.say; talk(); draw(300);
+      const t = p.tell(item, st.work); st.work = t.work || p.fill(item, item.answer); st.verdict = t.say; talk(); draw(300);
       await play(t.steps, true); if (dead) return;
       talk(); bar(); save();
     }
@@ -169,7 +169,7 @@
     root.addEventListener('click', onClick); document.addEventListener('keydown', onKey); addEventListener('resize', onSize); document.addEventListener('visibilitychange', onHide);
     if (st.phase === 'run') st.phase = 'answer';
     if (st.phase === 'broke' && !st.next) st.next = st.work;
-    if (st.phase === 'told') { const t = p.tell(item); st.work = t.work || p.fill(item, item.answer); st.verdict = t.say; }
+    if (st.phase === 'told') { const t = p.tell(item, st.work); st.work = t.work || p.fill(item, item.answer); st.verdict = t.say; }
     measure(); draw(0); talk(); save();
     return { destroy, state: st, item, act, refresh: onSize, get busy() { return busy; } };
   };

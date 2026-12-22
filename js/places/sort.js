@@ -69,13 +69,15 @@
     beat: { w: 4.5, fits: (c, f) => c.length % 2 === 0 && c.every((p, i) => p[f] === c[(i + c.length / 2) % c.length][f]), tell: (n, f) => `the second half repeats the ${LOOK[f]}s` },
     sum: { w: 3, fits: (c, k) => TR.sum(col(c, 3)) === k, tell: (n, k) => `there are ${W.nums(k)} in all` },
     many: { w: 3, fits: (c, k) => TR.sum(col(c, 3)) >= k, tell: (n, k) => `there are at least ${W.nums(k)} in all` },
-    even: { w: 4, odd: true, fits: (c, k) => TR.sum(col(c, 3)) % 2 === k },
+    even: { w: 3.5, odd: true, fits: (c, k) => TR.sum(col(c, 3)) % 2 === k },
     step: { w: 3, fits: (c, d) => c.every((p, i) => !i || p[3] - c[i - 1][3] === d), tell: (n, d) => n > 2 ? `there ${Math.abs(d) > 1 ? 'are two' : 'is one'} ${d > 0 ? 'more' : 'fewer'} each time` : `there ${Math.abs(d) > 1 ? 'are two' : 'is one'} more on the ${d > 0 ? 'right' : 'left'}` },
     apart: { w: 4, fits: (c, d) => Math.abs(c[0][3] - c[c.length - 1][3]) === d, tell: (n, d) => `one side has ${NUM[d]} more`, on: c => [0, c.length - 1] },
     double: { w: 4, odd: true, fits: (c, d) => d > 0 ? c[c.length - 1][3] === 2 * c[0][3] : c[0][3] === 2 * c[c.length - 1][3] },
-    corner: { w: 5, fits: c => c[c.length - 1][3] === W.corners[c[0][0]], tell: () => 'as many on the right as the left has corners' },
+    corner: { w: 5, fits: (c, k) => c[k ? 0 : c.length - 1][3] === W.corners[c[k ? c.length - 1 : 0][0]], tell: (n, k) => k ? 'as many on the left as the right has corners' : 'as many on the right as the left has corners' },
+    sized: { w: 5, fits: (c, k, d) => { const z = c[k ? c.length - 1 : 0][2]; return c[k ? 0 : c.length - 1][3] === (d > 0 ? z + 1 : 3 - z); }, tell: (n, k, d) => `the ${d > 0 ? 'bigger' : 'smaller'} the ${k ? 'right' : 'left'} one, the more on the ${k ? 'left' : 'right'}` },
     corners: { w: 5, odd: true, fits: c => c.every(p => p[3] === W.corners[p[0]]) },
     valley: { w: 4, fits: (c, f, d) => hole(c, f, d) >= 0, tell: (n, f, d) => `${an(MORE(f, -d))} one stands between two ${MORE(f, d)} ones`, on: (c, f, d) => { const i = hole(c, f, d); if (i < 0) return c.map((_, j) => j); return [c.findIndex((q, j) => j < i && (q[f] - c[i][f]) * d > 0), i, i + 1 + c.slice(i + 1).findIndex(q => (q[f] - c[i][f]) * d > 0)]; } },
+    flat: { w: 4.5, fits: (c, f, d) => hole(c, f, d) < 0, tell: (n, f, d) => `no ${MORE(f, -d)} one stands between two ${MORE(f, d)} ones`, on: (c, f, d) => K.valley.on(c, f, d) },
     both: { w: 2.5, fits: (c, f, v, g, u) => c.some(p => p[f] === v && p[g] === u), tell: (n, f, v, g, u) => `there is ${BOTH(f, v, g, u)}`, on: (c, f, v, g, u) => where(c, p => p[f] === v && p[g] === u) },
     noboth: { w: 3.5, fits: (c, f, v, g, u) => !c.some(p => p[f] === v && p[g] === u), tell: (n, f, v, g, u) => `there is no ${BOTH(f, v, g, u).replace(/^an? /, '')}`, on: (c, f, v, g, u) => where(c, p => p[f] === v && p[g] === u) },
     allboth: { w: 3, fits: (c, f, v, g, u) => c.every(p => p[f] === v && p[g] === u), tell: (n, f, v, g, u) => `${ALL(n)} are ${BOTH(f, v, g, u).replace(/^an? /, '')}s` },
@@ -95,7 +97,18 @@
     common: { w: 4.5, fits: (c, k) => c.length === 2 && shares(c[0], c[1]) === k, tell: (n, k) => `they have exactly ${NUM[k]} thing${k > 1 ? 's' : ''} in common` },
     share: { w: 3.5, fits: c => c.length === 2 && shares(c[0], c[1]) > 0, tell: () => 'they have something in common' },
     noshare: { w: 3.5, fits: c => c.length === 2 && !shares(c[0], c[1]), tell: () => 'they have nothing in common' },
-    ladder: { w: 5.5, fits: c => c.every((p, i) => !i || shares(p, c[i - 1]) === 2), tell: () => 'only one thing changes each time' },
+    ladder: { w: 5.5, fits: (c, k) => c.every((p, i) => !i || shares(p, c[i - 1]) === k), tell: (n, k) => ['everything changes each time', 'exactly two things change each time', 'only one thing changes each time'][k] },
+    // readings that only weed: people hold them, the app never says them
+    mono: { w: 3, odd: true, fits: (c, f) => [1, -1].some(d => c.every((p, i) => !i || (p[f] - c[i - 1][f]) * d > 0)) },
+    link: { w: 4.5, odd: true, fits: c => c.every((p, i) => !i || shares(p, c[i - 1]) > 0) },
+    zig: { w: 4.5, odd: true, fits: (c, f) => c.length === 3 && (c[1][f] - c[0][f]) * (c[1][f] - c[2][f]) > 0 },
+    low: { w: 4, odd: true, fits: (c, f, d, i) => i < c.length && c.every(p => (p[f] - c[i][f]) * d >= 0) },
+    plur: { w: 4, odd: true, fits: (c, f, v) => { const n = num(c, f, v); return n > 0 && c.every(p => p[f] === v || num(c, f, p[f]) < n); } },
+    inner: { w: 3, odd: true, fits: (c, f, v) => c.length > 2 && c.slice(1, -1).every(p => p[f] === v) },
+    ifhas: { w: 6, odd: true, fits: (c, f, v, g, u) => !num(c, f, v) || num(c, g, u) > 0 },
+    ifnext: { w: 6, odd: true, fits: (c, f, v, g, u) => c.every((p, i) => p[f] !== v || (c[i - 1] && c[i - 1][g] === u) || (c[i + 1] && c[i + 1][g] === u)) },
+    ifend: { w: 6, odd: true, fits: (c, f, v, g, u) => (c[0][f] !== v || c[c.length - 1][g] === u) && c[c.length - 1][f] !== v },
+    orderx: { w: 7.5, odd: true, fits: (c, f, v, g, a, na, b, nb) => { const y = c[0][f] === v, w = y ? a : b, no = y ? na : nb; return c.every((p, i) => !i || (p[g] === w) !== !!no); } },
     sames: { w: 3, fits: (c, f, g) => kindsIn(col(c, f)) === 1 && kindsIn(col(c, g)) === 1, tell: (n, f, g) => `same ${LOOK[f]} and same ${LOOK[g]}` },
     samebut: { w: 4, fits: (c, f, g) => kindsIn(col(c, f)) === 1 && kindsIn(col(c, g)) > 1, tell: (n, f, g) => `same ${LOOK[f]}, but not the same ${LOOK[g]}` },
     eitherSame: { w: 4.5, odd: true, fits: (c, f, g) => kindsIn(col(c, f)) === 1 || kindsIn(col(c, g)) === 1 }
@@ -108,7 +121,7 @@
   R.weight = r => K[r[0]].w + dim(r);
   R.tell = (r, n) => K[r[0]].tell(n, ...r.slice(1));
   R.on = (r, c) => { const l = K[r[0]].on ? K[r[0]].on(c, ...r.slice(1)).filter(i => i >= 0) : null; return l && l.length ? l : c.map((_, i) => i); };
-  const test = r => { const fn = K[r[0]].fits, [, a, b, c, d, e, f] = r; switch (r.length) { case 1: return x => fn(x); case 2: return x => fn(x, a); case 3: return x => fn(x, a, b); case 4: return x => fn(x, a, b, c); case 5: return x => fn(x, a, b, c, d); default: return x => fn(x, a, b, c, d, e, f); } };
+  const test = r => { const fn = K[r[0]].fits, [, a, b, c, d, e, f] = r; switch (r.length) { case 8: return x => fn(x, a, b, c, d, e, f, r[7]); case 1: return x => fn(x); case 2: return x => fn(x, a); case 3: return x => fn(x, a, b); case 4: return x => fn(x, a, b, c); case 5: return x => fn(x, a, b, c, d); default: return x => fn(x, a, b, c, d, e, f); } };
   /** Words between two neighbours, for rules about what they share (common, noshare) or what changes (ladder): [[left neighbour, text] …] or null. */
   R.notes = (r, c) => ['common', 'noshare', 'ladder'].includes(r[0]) ? c.slice(1).map((p, i) => { const l = [0, 1, 2].filter(f => (p[f] === c[i][f]) === (r[0] !== 'ladder')).map(f => LOOK[f]); return [i, l.length > 2 ? 'all three' : !l.length ? 'nothing' : c.length > 2 && l.length > 1 ? 'two' : l.join(', ')]; }) : null;
   const kept = {}, vals = f => { const x = []; for (let v = W.lo[f]; v <= W.hi[f]; v++) x.push(v); return x; };
@@ -116,17 +129,19 @@
   R.library = function (ns, counts) {
     const key = ns.join() + counts; if (kept[key]) return kept[key];
     const L = [], put = (...r) => L.push(r), F = counts ? [0, 1, 2, 3] : [0, 1, 2], V = F.flatMap(f => vals(f).map(v => [f, v])), lo = Math.min(...ns), hi = Math.max(...ns), many = hi > 2, spots = ['first', 'last'].concat(ns.some(n => n > 2 && n % 2) ? ['mid'] : []);
-    for (const [f, v] of V) { for (const k of ['any', 'all', 'none', 'two']) put(k, f, v); if (many) put('most', f, v); for (const k of spots) { put('at', k, f, v); put('notat', k, f, v); } for (let k = 1; k < hi; k++) put('exact', f, v, k); }
+    for (const [f, v] of V) { for (const k of ['any', 'all', 'none', 'two']) put(k, f, v); if (many) for (const k of ['most', 'plur', 'inner']) put(k, f, v); for (const k of spots) { put('at', k, f, v); put('notat', k, f, v); } for (let k = 1; k < hi; k++) put('exact', f, v, k); }
     if (lo < hi) for (let k = lo; k <= hi; k++) { put('len', k); if (k > lo) put('long', k); }
     for (const f of F) {
       put('same', f); put('diff', f); for (const g of F) if (g !== f) { put('samebut', f, g); if (g > f) { put('sames', f, g); put('eitherSame', f, g); put('map', f, g); } }
       if (many) { for (const k of ['notsame', 'notdiff', 'ends', 'endsdiff', 'adj', 'noadj', 'odd', 'partner', 'twice', 'mirror', 'beat']) put(k, f); for (const k of spots) put('oddat', f, k); for (const k of [0, 1]) { put('pair', k, f); put('nopair', k, f); } for (let k = 2; k < hi; k++) put('kinds', f, k); }
-      if (f) for (const d of [1, -1]) { put('up', f, d); if (many) { put('slope', f, d); put('rise', f, d); put('valley', f, d); for (const k of spots) put('peak', f, d, k); } if (f < 3) for (const [g, u] of V) if (g !== f) put('boss', f, d, g, u); }
+      if (many && f) { put('mono', f); put('zig', f); }
+      if (f) for (const d of [1, -1]) { put('up', f, d); if (many) { put('slope', f, d); put('rise', f, d); put('valley', f, d); put('flat', f, d); for (const i of ns[0] === hi ? Array.from({ length: hi - 2 }, (_, j) => j + 1) : []) put('low', f, d, i); for (const k of spots) put('peak', f, d, k); } if (f < 3) for (const [g, u] of V) if (g !== f) put('boss', f, d, g, u); }
     }
-    for (const k of ['twins', 'notwins', 'clones', 'ladder']) put(k); if (lo < 3) { put('share'); put('noshare'); put('common', 1); put('common', 2); }
-    if (counts) { for (let k = 2; k <= 4 * hi; k++) { put('sum', k); put('many', k); } put('even', 0); put('even', 1); for (const d of [1, -1, 2, -2]) put('step', d); put('apart', 1); put('apart', 2); put('double', 1); put('double', -1); put('corner'); put('corners'); }
+    for (const k of ['twins', 'notwins', 'clones']) put(k); for (const k of [2, 1, 0]) put('ladder', k); if (many) put('link'); if (lo < 3) { put('share'); put('noshare'); put('common', 1); put('common', 2); }
+    if (counts) { for (let k = 2; k <= 4 * hi; k++) { put('sum', k); put('many', k); } put('even', 0); put('even', 1); for (const d of [1, -1, 2, -2]) put('step', d); put('apart', 1); put('apart', 2); put('double', 1); put('double', -1); for (const k of [0, 1]) { put('corner', k); for (const d of [1, -1]) put('sized', k, d); } put('corners'); }
     V.forEach(([f, v], i) => V.forEach(([g, u], j) => {
       if (f !== g) { put('must', f, v, g, u); if (j > i) for (const k of ['both', 'noboth', 'allboth']) if (g < 3) put(k, f, v, g, u); for (const a of f === 3 ? [] : vals(f)) if (a !== v) put('orders', g, u, f, v, a); }
+      if (f !== g && f < 3 && g < 3) { put('ifhas', f, v, g, u); put('ifnext', f, v, g, u); put('ifend', f, v, g, u); if (hi < 4) for (const b of vals(g)) for (const [x, y] of [[0, 1], [1, 0], [1, 1]]) put('orderx', f, v, g, u, x, b, y); }
       if (j > i) { for (const k of ['and', 'or', 'never', 'xor', 'next']) put(k, f, v, g, u); if (f === g) put('tie', f, v, u); }
       put('before', f, v, g, u); for (const k of spots) for (const l of spots) if (k !== l) { put('ifat', k, f, v, l, g, u); if (k < l) { put('atat', k, f, v, l, g, u); put('iff', k, f, v, l, g, u); } }
     }));
@@ -143,15 +158,22 @@
   /** Would somebody with this rule give this answer? */
   const says = (d, q, a) => made(d) ? !!a[1] && q.t(a[0]) && !q.t(a[1]) : a.every((s, i) => q.t(d.news[i]) === !!s);
   const rule = r => ({ r, w: R.weight(r), t: test(r) });
-  /** Why this answer? right · breaks (r: the rule behind it, stop: the first card it gets wrong) · heavier (it fits every card) · none.
-      The rule is a plain one: the wrong door if it says the same, otherwise the one that explains most cards, light ones first. */
+  /** May this rule be quoted? In a puzzle with groups "exactly one circle" could mean one group or one figure. */
+  const speaks = (d, q) => !q.odd && !(d.most > 1 && ['exact', 'two', 'most', 'tie', 'none', 'twins', 'notwins', 'len', 'long'].includes(q.r[0]));
+  /** Why this answer? right · heavier: a rule fits every card and gives this answer, but the true one is simpler · breaks: a light rule gives this answer and is wrong about one or two cards
+      (r: the rule, stop: the first card it gets wrong) · none: nothing simple does. Nobody knows what the player had in mind: the app says that a rule gives this answer, never that it was theirs. */
   function reason(it, a) {
     const d = it.data, L = inOrder(d); if (P.judge(it, a).right) return { end: 'right' };
-    const test = q => { let n = 0, stop = -1; L.forEach((x, i) => { if (q.t(x.c) === x.t) n++; else if (stop < 0) stop = i; }); return { r: q.r, n, stop, w: q.w }; };
+    const own = R.weight(d.rule), test = q => { let n = 0, stop = -1; L.forEach((x, i) => { if (q.t(x.c) === x.t) n++; else if (stop < 0) stop = i; }); return { r: q.r, n, stop, w: q.w }; };
+    let fit = null, best = null; for (const q of lib(d)) {
+      if (q.w > 7 || (fit && q.w > 3.5)) break; if (!says(d, q, a)) continue; const x = test(q);
+      if (x.stop < 0) { if (q.w > own && (!fit || !fit.talk && speaks(d, q))) fit = Object.assign(x, { talk: speaks(d, q) }); }
+      else if (q.w <= 3.5 && speaks(d, q) && x.n >= L.length - 2 && (!best || x.n - 1.3 * x.w > best.n - 1.3 * best.w)) best = x;
+    }
+    if (fit) return Object.assign({ end: 'heavier' }, fit);
     if (d.door) { const q = rule(d.door); if (says(d, q, a)) return Object.assign({ end: 'breaks' }, test(q)); }
-    let best = null, top = -99; for (const q of lib(d)) { if (q.w > 5) break; if (q.odd || !says(d, q, a)) continue; const x = test(q), s = x.n + (x.stop < 0 ? 1 : 0) - 1.3 * q.w; if (s > top) { top = s; best = x; } }
-    if (!best || best.n < L.length - 2) return { end: 'none' };           // nobody holds a rule that is wrong about three cards on the board
-    return Object.assign({ end: best.stop < 0 ? 'heavier' : 'breaks' }, best);
+    if (!made(d) && a.filter((x, i) => !!x !== goes(d, d.news[i])).length === 1) return { end: 'none' };      // most likely a slip: the card itself is shown, not a rule
+    return best ? Object.assign({ end: 'breaks' }, best) : { end: 'none' };
   }
 
   /* ---------- drawing ----------
@@ -173,8 +195,8 @@
   /** What a card does once the rule is known: water stands in the hole, the scales tip, the little one holds two hands. { back, front, turn, dry: the walls, water doesn't get into them } or null. */
   function act(d, g, c, s, w, h, hh, yes) {
     const [k, f, dir] = d.rule, x = i => s[i][0] + s[i][1] / 2, size = i => g.unit * STEP[c[i][2]], ground = 2 + hh / 2 + g.unit / 2, y = i => ground - size(i) / 2;
-    if (k === 'same' && f === 3 && c.length === 2) return { turn: Math.sign(c[1][3] - c[0][3]) * 4, front: `<path class="sort-beam" d="M${f1(x(0) - s[0][1] * 0.42)} ${f1(h - 7)}H${f1(x(1) + s[1][1] * 0.42)}"/>`, foot: true, back: `<path class="sort-foot" d="M${f1(w / 2)} ${f1(h - 6.5)}l5 6h-10z"/>` };
-    if (k !== 'valley' || f !== 2 || dir < 0 || !yes) return null; const [a, i, b] = R.on(d.rule, c);
+    if ((k === 'same' || k === 'up') && f === 3 && c.length === 2) return { turn: Math.sign(c[1][3] - c[0][3]) * 4, front: `<path class="sort-beam" d="M${f1(x(0) - s[0][1] * 0.42)} ${f1(h - 7)}H${f1(x(1) + s[1][1] * 0.42)}"/>`, foot: true, back: `<path class="sort-foot" d="M${f1(w / 2)} ${f1(h - 6.5)}l5 6h-10z"/>` };
+    if (f !== 2 || dir < 0 || !(k === 'valley' ? yes : k === 'flat' && !yes)) return null; const [a, i, b] = R.on(d.rule, c);
     if (d.n === 3) return { front: `<path class="sort-hand" d="M${f1(x(a) + size(a) * 0.4)} ${f1(y(a))}L${f1(x(i) - size(i) * 0.4)} ${f1(y(i))}M${f1(x(i) + size(i) * 0.4)} ${f1(y(i))}L${f1(x(b) - size(b) * 0.4)} ${f1(y(b))}"/>` };
     const foot = i => { const k = [0, 0.46, 0.5, 0][c[i][0]] * size(i); return k ? `<path class="sort-dry" fill="currentColor" d="M${f1(x(i) - k)} ${f1(ground - size(i) * 0.12)}h${f1(2 * k)}V${f1(ground + 1)}h${f1(-2 * k)}z"/>` : ''; };      // squares and triangles don't reach the ground line
     return { dry: [a, b], back: `<path class="sort-water" d="M${f1(x(a))} ${f1(ground - Math.min(size(a), size(b)) * 0.8)}H${f1(x(b))}V${f1(ground)}H${f1(x(a))}z"/>${foot(a)}${foot(b)}` };
@@ -204,7 +226,7 @@
   /** The player's own card: every figure can be tapped, the fixed one has a lock. */
   function mine(d, g, w, two) {
     const c = two ? change(w.a, w.b) : w.a, live = !w.done && !w.told && w.step === (two ? 2 : 1), W0 = g.mw - 3, H0 = g.hn - 3, s = stand(d, g, c, W0, true), x = g.stack ? g.pad : g.x(two ? 0 : 1), y = g.y1 + g.low + (g.stack && two ? g.hn + g.low + g.gap : 0), end = w.done || w.told;
-    const spots = c.map((p, i) => i === d.lock ? `<span class="sort-lock" style="left:${f1(s[i][0])}px"><svg viewBox="0 0 12 14"><path d="M3.200 6.500V4.200a2.800 2.800 0 0 1 5.600 0v2.300"/><rect x="1.300" y="6.300" width="9.400" height="7" rx="1.600"/></svg></span>` : live ? `<button class="sort-fig${w.at === i ? ' sort-on' : ''}" data-do="p${i}" aria-pressed="${w.at === i}" aria-label="Figure ${i + 1}: ${W.say(p)}" style="left:${f1(s[i][0])}px;width:${f1(s[i][1])}px"></button>` : '').join('');
+    const spots = c.map((p, i) => i === d.lock ? `<span class="sort-lock" style="left:${f1(s[i][0])}px;width:${f1(s[i][1])}px"><svg viewBox="0 0 12 14"><path d="M3.200 6.500V4.200a2.800 2.800 0 0 1 5.600 0v2.300"/><rect x="1.300" y="6.300" width="9.400" height="7" rx="1.600"/></svg></span>` : live ? `<button class="sort-fig${w.at === i ? ' sort-on' : ''}" data-do="p${i}" aria-pressed="${w.at === i}" aria-label="Figure ${i + 1}: ${W.say(p)}" style="left:${f1(s[i][0])}px;width:${f1(s[i][1])}px"></button>` : '').join('');
     const ring = two && w.b ? `<span class="sort-ring" style="left:${f1(s[w.b.i][0])}px;width:${f1(s[w.b.i][1])}px"></span>` : '';
     return `<div class="sort-card sort-mine${live ? ' sort-live' : ''}" data-at="${two ? 'b' : 'a'}" data-k="${two ? 'b' : 'a'}" style="${put(x, y, g.mw, g.hn)}">${face(d, g, c, W0, H0, Object.assign({ own: true }, end ? { bar: R.on(d.rule, c), yes: goes(d, c), ok: true } : null))}${spots + ring}</div>`;
   }
@@ -283,17 +305,19 @@
       }
       // a first card that doesn't go in is the first thing to change; if it does, only the copy is open
       const off = build ? !goes(d, a[0]) ? 0 : 1 : -1, back = build && off === 0 ? { work: { a: copy(a[0]), b: w && w.b || between(a[0], a[1]), step: 1, at: w && w.at !== undefined ? w.at : P.start(it).at } } : {};
+      const off_ = build ? 0 : a.filter((x, i) => !!x !== goes(d, d.news[i])).length, part = off ? 'The second one still goes in.' : 'The first one stays out.';
       if (q.end === 'none') {
-        if (build) return Object.assign({ end: 'none', say: `No simple rule says that. The ${off ? 'second one still goes in' : 'first one stays out'}.`, steps: [{ at: off ? 'b' : 'a', show: null, ok: false }] }, back);
-        const n = a.filter((s, i) => !!s !== goes(d, d.news[i])).length; return { end: 'none', say: `No simple rule sorts them like this. ${Num[n]} ${isare(n)} off.`, steps };
+        if (build) return Object.assign({ end: 'none', say: `${part} No simple rule that fits says otherwise.`, steps: [{ at: 'cap', show: caption(part, 'real'), ok: false }, { at: off ? 'b' : 'a', show: null, ok: false }] }, back);
+        const one = off_ === 1 ? a.findIndex((x, i) => !!x !== goes(d, d.news[i])) : -1, text = `${Num[off_]} ${isare(off_)} off.`;      // a slip on one card: that card lights up
+        return { end: 'none', say: `No simple rule that fits the cards above says that. ${text}`, steps: [{ at: 'cap', show: caption(one < 0 ? `${Num[off_]} new cards are on the wrong side.` : 'This one is on the wrong side.', 'real'), ok: false }].concat(one < 0 ? [] : [{ at: 'n' + one, show: null, ok: false }]) };
       }
-      const mineSays = caption(`${build ? 'Your two cards say' : 'Your sorting says'}: <b>${R.tell(q.r, d.n)}</b>.`, 'own'); steps.push({ at: 'cap', show: mineSays, ok: true, t: 'cap' });
-      const upto = q.end === 'heavier' ? L.length : q.stop, from = Math.max(0, upto - 6); L.slice(from, upto).forEach((x, i) => tick(x, 's' + i));
+      const name = q.end === 'heavier' && !q.talk ? '' : R.tell(q.r, d.n), upto = q.end === 'heavier' ? L.length : q.stop, from = Math.max(0, upto - 6);
+      if (name) { steps.push({ at: 'cap', show: caption(`${q.end === 'heavier' ? 'This fits, too' : 'One rule that says so'}: <b>${name}</b>.`, 'own'), ok: true, t: 'cap' }); L.slice(from, upto).forEach((x, i) => tick(x, 's' + i)); }
       if (q.end === 'heavier') return Object.assign({ end: 'heavier', say: 'That fits too. A simpler rule gives something else.', steps }, back);
       const x = L[q.stop];
-      if (build) steps.push({ at: 'cap', show: caption(off ? 'The second one still goes in.' : 'The first one stays out.', 'real'), ok: false, t: 'end' }, { at: off ? 'b' : 'a', show: null, ok: false, t: 'end' });
+      if (build) steps.push({ at: 'cap', show: caption(part, 'real'), ok: false, t: 'end' }, { at: off ? 'b' : 'a', show: null, ok: false, t: 'end' });
       steps.push({ at: x.id, show: show(x, { mine: true, bar: R.on(q.r, x.c), yes: R.fits(q.r, x.c) }), ok: false, t: 'end' });
-      return Object.assign({ end: 'breaks', say: `“${cap(R.tell(q.r, d.n))}”? This one says no.`, steps }, back);
+      return Object.assign({ end: 'breaks', say: `“${cap(name)}”? But this one ${x.t ? 'is in' : 'stays out'}.`, steps }, back);
     },
     tell(it) {
       const d = it.data, g = geometry(d, last), steps = [], o = c => ({ bar: R.on(d.rule, c), yes: goes(d, c) }), w = Object.assign(P.fill(it, it.answer), { told: true });
