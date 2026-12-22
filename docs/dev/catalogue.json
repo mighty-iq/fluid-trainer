@@ -265,7 +265,7 @@
    "kind": 3,
    "role": "solver",
    "does": "See before and after. Draw what the new one turns into; at higher levels the after is given and the before is drawn.",
-   "answer": "draw a marked frame of 3 x 3 cells; now and then tap who became what",
+   "answer": "draw a marked frame of 3 x 3 cells",
    "depth": "steps that interact; the rule must be read off the example (a key, a role); false scents",
    "check": "solver without shared code; rival list; shortest rule wins",
    "near": "grid puzzles of the open research benchmark: own generator, no tasks copied",
@@ -684,7 +684,7 @@
    "region": "assume",
    "kind": 6,
    "role": "solver",
-   "does": "The examples fit more than one rule. Build two different answers, then pick the example that would decide.",
+   "does": "The examples fit more than one rule, and the Voice is sure of one. Build another that fits as well; deeper down, find the picture that would decide.",
    "answer": "build + tap",
    "depth": "the second reading is far from the first",
    "check": "rival rules listed by the solver",
@@ -1521,7 +1521,7 @@
     "silence",
     "many"
    ],
-   "note": "*"
+   "note": "many: only from M3 on, it needs chance; *"
   },
   {
    "id": "fault",

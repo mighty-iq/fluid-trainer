@@ -92,7 +92,7 @@
 
   /* ---------- the plate ---------- */
   function layout(d, w, box) {
-    const n = d.rows.length + Math.max(1, d.keys + (w.more || 0), w.own.length + 1), tall = box.h > 330, W = Math.min(box.w, 470), cw = TR.clamp((Math.min(W, 380) - X0 - 62) / d.n, 40, 58), long = d.note || d.heap, most = tall ? 42 : 34;
+    const n = d.rows.length + Math.max(1, d.keys + (w.more || 0), w.own.length + 1), tall = box.h > 330, W = Math.min(box.w, 470), cw = TR.clamp((Math.min(W, 380) - X0 - 62) / d.n, 28, 58), long = d.note || d.heap, most = tall ? 42 : 34;
     const head = long ? TR.clamp(box.h * 0.31, 84, box.w > 480 ? 150 : 126) : Math.max(58, box.h * 0.25, Math.min(160, box.h * 0.42, box.h - 27 - n * most)), rh = TR.clamp((box.h - head - 27) / n, 22, most);      // a long speech needs the width, else the lock gets what the rack leaves
     return { W: Math.floor(W), cw: Math.floor(cw), rh: f1(rh), H: f1(Math.min(rh - 3, 34)), head: Math.floor(head), lock: Math.floor(W < 300 ? Math.min(74, head * 0.84) : head * 0.84), h: Math.floor(head + 27 + rh * n + 2) };      // in a box that is too small it gets taller, the preview scales it down
   }

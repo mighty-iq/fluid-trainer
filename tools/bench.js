@@ -18,6 +18,7 @@
     const bad = [], inside = (n, box, what) => { const a = n.getBoundingClientRect(), b = box.getBoundingClientRect(); if (a.left < b.left - 1 || a.right > b.right + 1 || a.top < b.top - 1 || a.bottom > b.bottom + 1) bad.push(what + ' ' + Math.round(a.width) + '×' + Math.round(a.height) + ' in ' + Math.round(b.width) + '×' + Math.round(b.height)); };
     const plate = app.querySelector('.plate'), stage = app.querySelector('.stage'), tools = app.querySelector('.tools'), say = app.querySelector('.say');
     for (const c of stage.children) inside(c, plate, 'plate content'); for (const c of tools.children) inside(c, tools, 'tools content');
+    for (const n of tools.querySelectorAll('[data-do]')) inside(n, tools, 'key ' + n.dataset.do);
     if (say.scrollHeight > say.parentElement.clientHeight + 1) bad.push('line too long: ' + say.textContent);
     for (const n of app.querySelectorAll('[data-do]')) { const r = n.getBoundingClientRect(); const least = n.closest('.tools') ? 43.5 : 35.5; if (r.width < least || r.height < least) bad.push('small target ' + n.dataset.do + ' ' + Math.round(r.width) + '×' + Math.round(r.height)); }
     for (const n of app.querySelectorAll('.tools button, .bar button')) if (n.scrollWidth > n.clientWidth + 1) bad.push('text cut in ' + (n.dataset.do || n.dataset.ui) + ': ' + n.textContent);

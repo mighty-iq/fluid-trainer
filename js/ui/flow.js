@@ -100,7 +100,7 @@
     const p = S.plan, s = now ? now.step : p.step; if (!s) return next();
     if (s.what === 'line') return line(s); if (s.what === 'lesson') return lesson(s);
     if (!now && s.controls && !S.seen['c:' + s.type]) return controls(s, () => step());
-    if (!now && s.recipe) { const [type, , idea] = s.recipe.split('~'), id = type.split('.')[0], seen = 'f:' + id + idea; if (!S.seen[seen] && TR.places[id].script['first_' + idea]) return controls(s, () => step(), null, 'first_' + idea, seen); }
+    if (!now && s.recipe) { const [type, , idea] = s.recipe.split('~'), id = type.split('.')[0], f = TR.places[id].script['first_' + idea], seen = 'f:' + id + (f && f.once || idea); if (f && !S.seen[seen]) return controls(s, () => step(), null, 'first_' + idea, seen); }
     puzzle(s, { mode: 'round', dots: dots(), state: now && now.state, before: now && now.before, then: (r, item) => { if (!r) { p.i++; p.step = null; } else C.left(S, s, item, r, F.day()); next(); } });
   }
   function next() {

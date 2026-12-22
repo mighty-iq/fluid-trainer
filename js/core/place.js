@@ -7,7 +7,8 @@
      ideas      [{ id, lv: [from, to], say, law?, draw(r, level) → item part or null }]
                 law: { id, open?, turned?, holds: [1,0,1,1], breaks: { 1: 'why statement 1 fails here' } }  (order of the statements: data/laws)
      script     { name: () → item part }   the fixed puzzles of the opening (first_session)
-     script['first_' + idea id]           optional: a guided easy puzzle for an idea that is played differently from the rest of the place; shown once before it, never counted
+     script['first_' + idea id]           optional: a guided easy puzzle for an idea that is played differently from the rest of the place; shown once before it, never counted.
+                                             The function may carry `once: 'name'`: ideas with the same name share one
      controls() → item part with a guide: one easy puzzle that shows how the screen works and needs no insight
 
      An item part is { ask, data, answer, trap?, law?, retry?, d?, guide?, level?, sister? }  (level and sister only for script and controls:

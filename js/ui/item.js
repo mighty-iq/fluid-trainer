@@ -65,7 +65,7 @@
       else if (!answering()) { kind = st.phase === 'right' ? 'ok' : st.phase === 'broke' ? st.free ? 'eq' : 'no' : st.phase === 'told' && !item.retry ? 'no' : ''; text = st.verdict; }
       E.line.className = 'line ' + kind;
       E.say.innerHTML = (kind ? `<i class="sign">${U.icon(kind)}</i>` : '') + `<span>${TR.esc(text)}</span>`;
-      E.say.style.fontSize = ''; for (let k = 0.95; k > 0.74 && E.say.scrollHeight > E.line.clientHeight; k -= 0.05) E.say.style.fontSize = k.toFixed(2) + 'em';      // a long verdict in large text
+      E.say.style.fontSize = ''; for (let k = 0.95; k > 0.74 && E.say.scrollHeight > E.line.clientHeight - (st.phase === 'told' ? 12 : 0); k -= 0.05) E.say.style.fontSize = k.toFixed(2) + 'em';      // a long verdict in large text
     }
 
     /* ---------- the run ---------- */
@@ -165,6 +165,7 @@
     }
     const onSize = () => { if (busy) return; measure(); draw(0); talk(); }, onHide = () => { if (document.hidden) save(); else last = performance.now(); };
     function destroy() { dead = true; root.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); removeEventListener('resize', onSize); document.removeEventListener('visibilitychange', onHide); }
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (!dead && !busy) talk(); });      // the line is fitted again when the typeface is there
     root.addEventListener('click', onClick); document.addEventListener('keydown', onKey); addEventListener('resize', onSize); document.addEventListener('visibilitychange', onHide);
     if (st.phase === 'run') st.phase = 'answer';
     if (st.phase === 'broke' && !st.next) st.next = st.work;

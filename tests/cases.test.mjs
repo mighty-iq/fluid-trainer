@@ -1,10 +1,11 @@
 /* Everyday cases: node tests/cases.test.mjs [seeds] */
 import { load, ok, end } from './load.mjs';
 const TR = load(), FORMS = ['bet', 'objection', 'settle'], SEEDS = +process.argv[2] || 150, words = s => s.trim().split(/\s+/).length;
+for (const [f, n] of [['bet', 8], ['objection', 8], ['settle', 4]]) TR.places[f].ideas.splice(n);      // the twenty of the first build; the others: cases2.test.mjs
 const f2 = x => x.toFixed(2);
 
 /* ---------- the six small worlds ---------- */
-const SMALL = Object.keys(TR.caseWorlds); ok(SMALL.length === 6, 'six worlds'); const used = new Set();
+const SMALL = Object.keys(TR.caseWorlds).filter(x => x !== 'share' && x !== 'sure'); ok(SMALL.length === 6, 'six worlds'); const used = new Set();
 const rowsSeen = new Map();
 for (const i of TR.places.bet.ideas) for (let s = 1; s <= 400; s++) { const w = TR.make('bet', i.id, 1, s).data.world; rowsSeen.set(i.id + JSON.stringify(w.p), { id: i.id, w, it: TR.make('bet', i.id, 1, s) }); used.add(w.model); }
 ok(used.size === 6, 'every world is used by a bet: ' + [...used]);

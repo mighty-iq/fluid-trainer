@@ -72,7 +72,7 @@ place('missing', 'Missing piece', 'next', 1, 'solver', 'Fill the gap in a small 
 place('flaw', 'One is wrong', 'next', 1, 'solver', 'One item breaks the pattern. Find it and repair it.', 'tap + build', 'the flaw is plausible on its own; counting does not find it', 'unique odd item and unique repair')
 place('hidden', 'Hidden order', 'next', 1, 'solver', 'A row is already sorted by a rule nobody tells you. Put the new piece in its place.', 'place', 'two orders that agree on what is shown', 'every order in the library that fits agrees')
 
-place('transform', 'Draw the after', 'done', 3, 'solver', 'See before and after. Draw what the new one turns into; at higher levels the after is given and the before is drawn.', 'draw a marked frame of 3 x 3 cells; now and then tap who became what', 'steps that interact; the rule must be read off the example (a key, a role); false scents', 'solver without shared code; rival list; shortest rule wins', 'grid puzzles of the open research benchmark: own generator, no tasks copied')
+place('transform', 'Draw the after', 'done', 3, 'solver', 'See before and after. Draw what the new one turns into; at higher levels the after is given and the before is drawn.', 'draw a marked frame of 3 x 3 cells', 'steps that interact; the rule must be read off the example (a key, a role); false scents', 'solver without shared code; rival list; shortest rule wins', 'grid puzzles of the open research benchmark: own generator, no tasks copied')
 place('order', 'Do the same', 'done', 20, 'programmer', 'Tell the Plotter what was done, in order cards from a tray of at least eight. It does exactly what it is told. At first every card acts on the new picture at once; deeper down the whole order is written before anything moves, and then runs on three new pictures.', 'place cards', 'cards with a blank (which side, which colour, what decides); repeats; conditions; the shortest order that does it', 'the cards are run on every picture; any order with the right results counts')
 place('carry', 'Same rule, new things', 'done', 5, 'solver', 'Read a rule off one kind of material and use it on another.', 'build', 'the surface pulls the wrong way', 'one structure, two renderings, same solver')
 place('roles', 'Same roles', 'done', 5, 'solver', 'Two networks that look different. Tap the point that plays the same part as the marked one.', 'tap', 'counting links is not enough', 'search over all matchings')
@@ -108,7 +108,7 @@ place('rival', 'Read the rival', 'move', 12, 'rival', 'Study how the Rival has p
 place('code', 'Crack the lock', 'move', 4, 'tester', 'Find a hidden row from the answers to your guesses.', 'build', 'answers that say less', 'live set of codes after each guess', 'branded code games: own look and answer rule')
 
 place('impossible', 'Impossible?', 'assume', 16, 'solver', 'Four starts under the same moves. Which can reach the goal? Then show the way, or tap why it can\'t be done.', 'sort + act', 'at least 12 move systems, each retired after three first-time solutions', 'full search; every offered quantity tested on every state')
-place('twoways', 'Two ways', 'assume', 6, 'solver', 'The examples fit more than one rule. Build two different answers, then pick the example that would decide.', 'build + tap', 'the second reading is far from the first', 'rival rules listed by the solver')
+place('twoways', 'Two ways', 'assume', 6, 'solver', 'The examples fit more than one rule, and the Voice is sure of one. Build another that fits as well; deeper down, find the picture that would decide.', 'build + tap', 'the second reading is far from the first', 'rival rules listed by the solver')
 place('unspoken', 'Unspoken rules', 'assume', 6, 'solver', 'It looks impossible until you drop something nobody said. Comes unannounced among ordinary puzzles.', 'act', 'at least 16 hidden assumptions, each met a few times', 'one solution class in the wider move space; written by hand')
 place('objection', 'Objection', 'assume', 22, 'critic', 'The Voice makes a confident claim. Build or tap the case that breaks it, or let it stand.', 'build or tap', 'spare facts; claims that nearly hold', 'every case tried; verdicts balanced within each sentence pattern')
 
@@ -162,7 +162,7 @@ typ('truth', '', 'M1', (25, 55, 100), 'if', '*')
 typ('switch', '', 'M3', (22, 45, 80), 'if back key', '*')
 typ('knows', '', 'M2', (25, 48, 85), 'silence')
 typ('enough', '', 'M2', (20, 42, 72), 'if')
-typ('spark', '', 'M2', (35, 65, 110), 'other silence many', '*')
+typ('spark', '', 'M2', (35, 65, 110), 'other silence many', 'many: only from M3 on, it needs chance; *')
 typ('fault', '', 'M2', (40, 80, 140), 'other two silence', '*')
 typ('setseen', '', 'dated', (35, 66, 115), 'other')
 typ('barter', '', 'M2', (28, 55, 95), 'never back narrow', '*')

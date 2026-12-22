@@ -20,7 +20,7 @@
 .card{border:1.5px solid var(--ink);border-radius:18px;background:var(--panel);overflow:hidden;display:grid}
 .card .see{border-bottom:1px solid var(--line);background:var(--bg);display:grid;place-items:center;overflow:hidden}
 .card .txt{padding:14px 16px 4px;display:grid;gap:4px}.card .txt p{margin:0}.card .txt .big{font-size:calc(19px*var(--fs));font-weight:750;line-height:1.2}
-.next{display:grid;gap:6px;padding:8px 16px 14px}.next .peek{height:188px;display:grid;place-items:center;overflow:hidden;border:1px solid var(--line);border-radius:12px;background:var(--bg);pointer-events:none;padding:8px}
+.next{display:grid;gap:6px;padding:8px 16px 14px}.next .peek{height:188px;display:grid;place-items:center;align-content:center;overflow:hidden;border:1px solid var(--line);border-radius:12px;background:var(--bg);pointer-events:none;padding:8px}
 .next .peek>div{display:grid;justify-items:center}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two .btn{min-height:54px;font-size:calc(17px*var(--fs))}
 .row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.tile{background:var(--panel);border:1.5px solid var(--edge);border-radius:14px;min-height:84px;padding:10px;text-align:left;display:grid;align-content:space-between;gap:4px;font-weight:700;font-size:calc(15px*var(--fs));line-height:1.15}.tile small{font-weight:500;color:var(--mute);font-size:calc(13px*var(--fs));line-height:1.2}.tile:disabled{opacity:.45}

@@ -64,3 +64,5 @@ input[type=text],textarea{font:inherit;font-size:max(16px,calc(16px*var(--fs)));
 svg text{font-family:"Recursive",system-ui,sans-serif;fill:currentColor}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 :root[data-calm] *{animation:none!important;transition:none!important}
+
+.guided .tools{padding-top:6px;margin-top:-6px}
