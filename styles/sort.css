@@ -1,0 +1,37 @@
+/* In or out: two grounds. IN has a fence around it, OUT is open. Classes start with sort-. */
+.sort-board{position:relative;color:var(--ink)}
+.sort-pen{position:absolute;border:2px solid var(--ink);border-radius:14px;background:var(--panel)}
+.sort-board.sort-won .sort-pen{border-color:var(--ok)}
+.sort-head{position:absolute;top:0;display:grid;place-items:center;font-size:12px;letter-spacing:.09em;font-weight:750;line-height:1}
+.sort-head.sort-in{left:0}.sort-head.sort-out{right:0;color:var(--mute)}.sort-big .sort-head{font-size:14px;padding-top:4px}
+.sort-card{position:absolute;display:block;margin:0;padding:0;border:1.5px solid var(--line);border-radius:9px;background:var(--bg);z-index:1;text-align:left}
+.sort-card .fig{position:absolute;left:0;top:0}
+.sort-card.sort-new{border-color:var(--edge);z-index:3}
+.sort-card.sort-new.sort-now{border:2px solid var(--mark);box-shadow:0 0 0 3px var(--mark2)}
+.sort-card.sort-new.sort-set{background:var(--mark2);border-color:var(--mark)}
+.sort-spot{position:absolute;border:1.5px dashed var(--edge);border-radius:9px;background:none;color:var(--mute);font-size:min(calc(14px*var(--fs)),17px);font-weight:650;line-height:1;padding:0 12px;z-index:1}
+.sort-spot.sort-in{text-align:left}.sort-spot.sort-out{text-align:right}
+.sort-mid{stroke:var(--line);stroke-width:1.5;fill:none}
+.sort-bar{stroke:var(--ok);stroke-width:3;stroke-linecap:round;fill:none}.sort-bar.sort-no{stroke:var(--mute);stroke-dasharray:.1 5.500}
+.sort-water{fill:var(--c1);opacity:.32}.sort-dry{color:var(--bg)}.sort-hand,.sort-beam{fill:none;stroke:var(--ok);stroke-width:2.600;stroke-linecap:round}.sort-beam{stroke:var(--ink)}.sort-foot{fill:var(--ink)}
+.sort-word{font-size:10.500px;font-weight:700;fill:var(--ok)!important}.sort-word.sort-no{fill:var(--mute)!important}
+.sort-ok{position:absolute;right:-5px;top:-5px;width:18px;height:18px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 1.5px var(--bg);display:grid;place-items:center}.sort-ok svg{width:12px;height:12px;fill:none;stroke:var(--bg);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.sort-card.lit{filter:none;border-color:var(--ink)}.sort-card.bad{border-color:var(--bad);box-shadow:0 0 0 2px var(--bad);background:var(--bad2);z-index:4}.sort-card.bad .sort-bar{stroke:var(--bad)}
+/* the player's own card */
+.sort-lab{position:absolute;display:flex;align-items:center;gap:5px;font-size:12px;line-height:1;font-weight:600;color:var(--mute);white-space:nowrap}.sort-lab b{width:15px;height:15px;border-radius:50%;border:1.5px solid currentColor;display:grid;place-items:center;font-size:10px;font-weight:800;flex:none}
+.sort-lab.sort-on{color:var(--ink)}.sort-lab.sort-on b{background:var(--mark);border-color:var(--mark);color:var(--onmark)}.sort-big .sort-lab{font-size:13.500px}.sort-big .sort-lab b{width:18px;height:18px;font-size:11.500px}
+.sort-wait{position:absolute;border:1.5px dashed var(--line);border-radius:9px}
+.sort-card.sort-hidden{visibility:hidden}
+.sort-card.sort-mine{border-color:var(--edge);z-index:3}.sort-card.sort-mine.sort-live{border:2px solid var(--mark);background:var(--bg)}
+.sort-fig,.sort-ring{position:absolute;top:2px;bottom:2px;padding:0;border:0;background:none;border-radius:7px}
+.sort-fig.sort-on{background:var(--mark2);box-shadow:inset 0 0 0 1.5px var(--mark);z-index:-1}.sort-card.sort-mine{isolation:isolate}
+.sort-ring{border:2px dashed var(--mark);pointer-events:none}
+.sort-lock{position:absolute;top:3px;z-index:1;pointer-events:none}.sort-lock svg{display:block;width:12px;height:14px;fill:var(--mute);stroke:none}.sort-lock path{fill:none;stroke:var(--mute);stroke-width:1.800}
+/* the lower part */
+.sort-tools{display:flex;gap:10px;align-items:center;justify-content:center;height:100%}
+.sort-go{flex:1;max-width:210px;height:48px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:calc(18px*var(--fs));font-weight:750}.sort-go svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.sort-hint{color:var(--mute);font-size:min(calc(14px*var(--fs)),16.500px);line-height:1.25;font-weight:550;margin:0;text-align:center}
+.sort-tools.sort-keys{display:grid;align-content:end;justify-items:center;text-align:center}.sort-tools .fkeys .sort-hint{width:185px;height:46px;align-self:center;display:grid;align-content:center;text-align:left;padding-right:4px}
+.sort-cap{margin:0;font-size:min(calc(16px*var(--fs)),19px);line-height:1.25;font-weight:600;text-align:center;text-wrap:balance;width:100%}.sort-cap.sort-own b{color:var(--mark)}.sort-cap.sort-real{font-weight:700}
+.sort-tools.sort-keys>.sort-cap{height:96px;display:grid;place-content:center}
+.sort-tools.lit{filter:none}.sort-tools.bad{animation:none}

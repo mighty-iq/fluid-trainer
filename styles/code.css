@@ -1,0 +1,54 @@
+/* Crack the lock: a padlock with a face that speaks, a rack of keys lying on their side, and the key that is being cut. */
+.code{display:grid;grid-template-rows:var(--head) auto;justify-items:center;align-content:end}
+.code .lit{filter:none}
+.code-top{display:grid;grid-template-columns:var(--lock) minmax(0,1fr);gap:12px;align-items:center;width:min(100%,400px);min-height:0}
+.code-face0{height:var(--head)}.code-lock{display:block;width:100%;height:100%;overflow:visible}
+.code-lock path,.code-lock circle,.code-lock rect{fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.code-lock .code-shackle path{stroke-width:7}.code-lock .code-base{fill:var(--panel)}.code-lock .code-skin{fill:var(--lc);fill-opacity:.17}.code-lock .code-thin{stroke-width:1.4;opacity:.55}
+.code-lock .code-face .code-mouth,.code-lock .code-face .code-eye{fill:var(--ink)}.code-lock .code-rays{stroke:var(--lamp);stroke-width:4}
+.code-yes .code-shackle{transform:translateY(-12px)}
+.code-says{position:relative;justify-self:start;background:var(--panel);border:1.7px solid var(--ink);border-radius:13px;padding:5px 10px;font-size:calc(13.7px*min(1.18,var(--fs)));line-height:1.2;font-weight:550;text-align:left}
+.code-says p{margin:0}.code-says p+p{margin-top:2px}.code-says b{font-weight:750}.code-small{font-size:.9em;color:var(--mute)}
+.code-says::before{content:"";position:absolute;left:-7px;top:calc(50% - 6px);width:11px;height:11px;background:var(--panel);border:solid var(--ink);border-width:0 0 1.7px 1.7px;transform:rotate(45deg)}
+.code-says.bad{border-color:var(--bad)}.code-broken{color:var(--bad)}
+
+/* the rack */
+.code-rack{width:var(--rack);max-width:100%}
+.code-head{display:flex;justify-content:space-between;align-items:end;height:calc(22px*min(1.15,var(--fs)));padding-bottom:3px;font-size:calc(13.5px*min(1.15,var(--fs)));line-height:1.1;color:var(--mute);font-weight:550}
+.code-head b{color:var(--ink);font-weight:750}.code-unit{width:58px;text-align:center;font-size:.9em}
+.code-row{display:grid;grid-template-columns:auto 1fr;align-items:center;height:var(--rh);border-top:1px solid var(--line);border-radius:6px;position:relative}
+.code-own{background:color-mix(in srgb,var(--line) 48%,transparent)}
+.code-key{display:block;overflow:visible}.code-neck,.code-bow{fill:var(--ink)}.code-hole{fill:var(--panel)}.code-no{fill:var(--ink)}
+.code-tooth{fill:var(--ink)}.code-n{fill:var(--panel)}.code-cut{stroke:var(--panel);stroke-width:1.2;opacity:.5;fill:none}
+.code-tooth.code-same{fill:var(--ok)}.code-tooth.code-other{fill:var(--edge);fill-opacity:.42}.code-n.code-other{fill:var(--ink)}
+.code-ghost{fill:none;stroke:var(--edge);stroke-width:1.3;stroke-dasharray:4 4;opacity:.75}.code-dim{opacity:0}.code-dim.lit{opacity:1}
+.code-ans{display:flex;align-items:center;justify-content:center;gap:3px;position:relative;font-style:normal}
+.code-tag{min-width:26px;height:min(26px,calc(var(--rh) - 5px));padding:0 6px;border:1.6px solid var(--ink);border-radius:5px 9px 9px 5px;background:var(--panel);display:grid;place-items:center;font-weight:800;font-size:min(16px,calc(var(--rh)*.55));line-height:1;font-variation-settings:"MONO" .5}
+.code-torn{border-style:dashed;border-color:var(--edge);color:var(--mute);clip-path:polygon(0 0,100% 0,88% 22%,100% 42%,90% 62%,100% 82%,92% 100%,0 100%)}
+.code-lie{border-color:var(--bad);color:var(--bad);text-decoration:line-through;text-decoration-thickness:2px}
+.code-ans em{font-style:normal;font-weight:800;color:var(--bad);font-size:min(16px,calc(var(--rh)*.55))}.code-row:not(.bad) .code-ans em{color:var(--ok)}
+.code-tick{width:15px;height:15px;fill:none;stroke:var(--ok);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.code-see{box-shadow:inset 0 0 0 1.5px var(--edge)}
+.code-row.bad{background:var(--bad2);box-shadow:inset 0 0 0 2px var(--bad)}
+
+/* a key has just been tried */
+.code-new{animation:code-slide .3s cubic-bezier(.2,.8,.3,1)}@keyframes code-slide{from{transform:translateY(26px);opacity:0}}
+.code-new .code-tag{animation:code-pop .26s .42s cubic-bezier(.2,1.4,.4,1) both}@keyframes code-pop{from{transform:scale(.2);opacity:0}}
+.code-go.code-look .code-body,.code-go.code-no .code-body{animation:code-chew .44s .1s ease-in-out;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes code-chew{20%{transform:scale(1.05,.94)}40%{transform:scale(.97,1.04)}60%{transform:rotate(-2.5deg)}80%{transform:rotate(2.5deg)}}
+.code-go.code-yes .code-shackle{animation:code-open .36s cubic-bezier(.2,1.6,.4,1) both}@keyframes code-open{from{transform:none}}
+.code-go.code-yes .code-rays{animation:code-rays .4s .2s both}@keyframes code-rays{from{opacity:0}}
+.code-go.code-yes .code-body{animation:code-hop .4s ease-out;transform-box:fill-box}@keyframes code-hop{35%{transform:translateY(-6px)}}
+
+/* the lower part */
+.code-cutter{display:grid;grid-template-columns:40px;grid-auto-columns:var(--cw);grid-auto-flow:column;justify-content:start;align-items:end;height:50px;margin:0 auto}
+.code-ring{display:block}
+.code-cell{height:50px;padding:0 1px 0;background:none;border:0;display:grid;align-items:end;border-radius:8px;position:relative}
+.code-bar{display:grid;align-items:end;justify-items:center;background:var(--ink);color:var(--panel);border-radius:4px 4px 1px 1px;font-weight:800;font-size:15.500px;line-height:19px}
+.code-cell .code-bar{margin-bottom:4px}.code-cell .code-none{background:none;border:1.5px dashed var(--edge)}
+.code-cell.code-now .code-bar{background:var(--mark);color:var(--onmark)}.code-cell.code-now .code-none{background:var(--mark2);border-color:var(--mark)}
+.code-cell.code-now::after{content:"";position:absolute;left:22%;right:22%;bottom:-1px;border-top:3px solid var(--mark);border-radius:2px}
+.code-old:not(.code-now) .code-bar{opacity:.55}
+.code-heights{display:flex;gap:7px;justify-content:center;margin-top:7px}
+.key.code-cutkey{width:calc(min(66px,18%));height:47px;grid-auto-flow:column;gap:7px;justify-content:center;align-content:center}
+.code-cutkey .code-bar{width:15px;border-radius:3px 3px 1px 1px}.code-cutkey b{font-size:calc(18px*min(1.15,var(--fs)));font-weight:800}

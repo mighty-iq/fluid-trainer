@@ -6,6 +6,8 @@
      script: { row, names, words }     the case also has a fixed form for the opening
      text (at most 32 words together with the claim, words from school), ask, why (≤ 25 words), say (≤ 14, after a right answer). {A} puts something in, {Dish} the same with a capital.
    bet:        opts: [two], best: [how each is named when it was the better bet], better and impulse: 0 or 1, world: { model, p, view, … },
+               a row may also have say, why, miss of its own, and holds + breaks where the law reads differently in this row (updown);
+               world.view 'field' shows the model `share`; the views of the model `sure` are drawings of TR.caseViews (worlds.js)
                miss: what is said after the other choice ({x} of a hundred). `say` and `why` begin with “… was the better bet.” by themselves.
    objection:  claim, sink, help, idle: [four or more], stands: how often the claim stands (help takes the place of sink), whyStands
    settle:     sides: [two explanations], split: [{ q, r: [what the one says, what the other says] }], same: [{ q, r }], n: how many checks
@@ -14,7 +16,7 @@
 (function () {
   'use strict';
   const TR = globalThis.TR, C = TR.cases = {}, F = 20;
-  const LAWS = ['few', 'key', 'never', 'order', 'other'];
+  const LAWS = ['few', 'key', 'never', 'order', 'other', 'back', 'if', 'round', 'silence', 'narrow', 'two', 'many'];
   for (const id of ['bet', 'objection', 'settle']) TR.registry.push({ id, place: id, world: '', region: 'life', kind: 0, role: 'case', laws: LAWS, secs: [32, 55, 92], status: 'live', case: true });
   C.settings = ['money', 'work', 'health', 'home', 'travel', 'food', 'sport', 'school', 'news', 'repairs', 'friends', 'shopping'];
   const NAMES = ['Ada', 'Bilal', 'Chen', 'Dina', 'Emre', 'Farah', 'Goran', 'Hana', 'Ivan', 'Jin', 'Kofi', 'Leyla', 'Mateo', 'Nia', 'Olek', 'Priya', 'Rosa', 'Samir', 'Tariq', 'Uma', 'Vera', 'Yuki', 'Zeynep'];
@@ -34,6 +36,7 @@
       const flip = r.chance(0.5) ? [1, 0] : [0, 1], pos = side => flip.indexOf(side), seed = r.int(1e6), w = TR.caseWorlds[c.world.model](v.p, seed);
       if (w.better !== v.better || w.tally[v.better] < w.tally[1 - v.better] * 1.25) return null;           // the world must say clearly what the case says
       const won = put(c.best[v.better], v) + ' was the better bet.', at = c.world, d = { text: put(c.text, v), opts: flip.map(s => put(c.opts[s], v)), sides: flip, world: { model: at.model, p: v.p, seed, view: at.view, cap: put(at.cap, v) }, say: won + ' ' + put(v.say || c.say, v), why: won + ' ' + put(v.why || c.why, v), miss: put(v.miss || c.miss, Object.assign({ x: w.tally[1 - v.better] }, v)) };
+      if (at.names) d.world.names = at.names.map(x => put(x, v));
       for (const k of ['axis', 'range', 'kinds', 'glyph', 'unit', 'flag', 'of']) if (at[k]) d.world[k] = k === 'unit' ? put(at[k], v) : k === 'flag' ? [v.p.a[1], v.p.b[1]] : at[k];
       const wrong = v.impulse !== v.better ? pos(v.impulse) : v.turned ? pos(1 - v.better) : null;
       return { part: { data: d, answer: pos(v.better), retry: false, trap: wrong === null ? null : { move: 'else', answer: wrong } }, without: pos(1 - v.better) };
@@ -54,6 +57,7 @@
       const v = values(r, c, fix), b = BUILD[form](r, c, v); if (!b) return null;
       const p = b.part; p.ask = put(c.ask, v); p.setting = c.setting; p.caseId = c.id; p.data.pic = c.pic || c.setting; p.d = 0.5;
       if (c.law) p.law = c.law.open ? {} : { without: b.without, turned: !!(b.turned || v.turned) };
+      if (v.holds && p.law) Object.assign(p.law, { holds: v.holds, breaks: v.breaks });      // this row reads the sentences of its law differently
       return p;
     };
   }
@@ -88,7 +92,30 @@
     plate: '<ellipse cx="60" cy="50" rx="44" ry="15" class="f0"/><ellipse cx="60" cy="48" rx="27" ry="8" class="f1"/><path d="M46 47h3M56 50h3M66 45h3M74 49h2M98 66h3M18 65h3M30 70h3"/>',
     cake: '<path d="M22 34c10-14 52-16 64-4L58 40v26c-14 2-30-1-36-8Z" class="f1"/><path d="M58 40v26M22 46c6 6 22 9 36 8"/><path d="M58 40 86 30"/><circle cx="46" cy="24" r="4" class="f2"/><path d="M10 68c20 8 74 8 96 0M78 60h4M90 56h3M86 64h3"/>',
     train: '<path d="M14 28h62v30H14Z" class="f1"/><path d="M14 28h62M22 35h30v4H22ZM22 45h18v4H22Z" class="f0"/><path d="M58 28v30" stroke-dasharray="3 4"/><path d="M82 22h24v46H82Z" class="f0"/><path d="M87 28h14v12H87Z" class="f2"/><path d="M87 48h14M87 54h14M90 62h8"/>',
-    die: '<path d="M36 18h48v48H36Z" class="f0"/><g class="f2"><circle cx="48" cy="30" r="4"/><circle cx="72" cy="30" r="4"/><circle cx="48" cy="54" r="4"/><circle cx="72" cy="54" r="4"/><circle cx="60" cy="42" r="4"/></g>'
+    die: '<path d="M36 18h48v48H36Z" class="f0"/><g class="f2"><circle cx="48" cy="30" r="4"/><circle cx="72" cy="30" r="4"/><circle cx="48" cy="54" r="4"/><circle cx="72" cy="54" r="4"/><circle cx="60" cy="42" r="4"/></g>',
+    bat: '<path d="M62 50 76 66" stroke-width="7"/><path d="M62 50 76 66" stroke-width="2.6" stroke="var(--panel)"/><ellipse cx="46" cy="32" rx="22" ry="24" transform="rotate(-42 46 32)" class="f1"/><path d="M50 56 68 42"/><circle cx="94" cy="26" r="6" class="f0"/><path d="M82 20l-6-3M84 32l-7 1" class="thin"/>',
+    chair: '<path d="M40 8v64M78 8v64M40 14h38M40 26h38M40 46h38"/><path d="M34 46h50l6 10H28Z" class="f1"/><path d="M31 56v18M87 56v18"/>',
+    pizza: '<circle cx="60" cy="40" r="32" class="f0"/><circle cx="60" cy="40" r="26" class="f1"/><path d="M60 14v52M37 27l46 26M37 53l46-26" class="thin"/><g class="f2"><circle cx="50" cy="27" r="3.600"/><circle cx="74" cy="33" r="3.600"/><circle cx="44" cy="42" r="3.600"/><circle cx="68" cy="54" r="3.600"/><circle cx="54" cy="56" r="3.600"/></g>',
+    egg: '<path d="M34 42c0-24 16-30 18-12M52 40c-2-30 24-32 22 0M72 42c0-20 16-20 16 0" class="f0"/><path d="M20 40h80c0 22-16 32-40 32S20 62 20 40Z" class="f1"/><path d="M14 40h92M46 72h28"/>',
+    dog: '<path d="M24 72V50c0-14 8-20 20-22l2-14 10 9h12c4 0 6 3 6 6 0 8-6 11-14 11l-2 10v22" class="f0"/><path d="M46 14c-8 2-10 12-6 20" /><circle cx="59" cy="29" r="1.800" class="f2"/><path d="M24 60c-10-2-12-12-8-18M36 72V60M10 72h100"/><path d="M80 72v-9c0-4 6-4 7 0 6 1 14 3 18 9Z" class="f1"/>',
+    phone: '<path d="M12 70h96"/><path d="M44 8h32a5 5 0 0 1 5 5v50a5 5 0 0 1-5 5H44a5 5 0 0 1-5-5V13a5 5 0 0 1 5-5Z" class="f0"/><path d="M44 16h32v40H44Z" class="f1"/><path d="M56 12h8M50 25h20M50 33h14"/><circle cx="60" cy="62" r="2" class="f2"/>',
+    broken: '<path d="M44 6h32a5 5 0 0 1 5 5v58a5 5 0 0 1-5 5H44a5 5 0 0 1-5-5V11a5 5 0 0 1 5-5Z" class="f0"/><path d="M44 14h32v48H44Z" class="f1"/><path d="M62 34 44 22M62 34l14-14M62 34l14 12M62 34l-6 28M62 34 44 44M52 27l3 12M68 28l2 12M60 45l10-4" stroke-width="1.600"/><circle cx="60" cy="68" r="2" class="f2"/>',
+    water: '<path d="M30 26h28l-4 46H34Z" class="f0"/><path d="M31.500 42h25l-2.500 30H34Z" class="f1"/><path d="M76 8h10v12c0 6 8 8 8 18v34H68V38c0-10 8-12 8-18Z" class="f0"/><path d="M68 46h26v14H68Z" class="f2"/><path d="M75 8h12M12 72h98"/>',
+    brush: '<path d="M18 22h44v18H18Z" class="f1"/><path d="M62 31h8v14H42v12M36 57h12v18H36Z"/><path d="M76 44h32l-3 30H79Z" class="f0"/><path d="M76 44c0-16 32-16 32 0"/><path d="M80 52h24" class="thin"/><path d="M84 58h16v8H84Z" class="f2"/>',
+    cat: '<path d="M30 72c-4-20 2-32 12-34V18l8 7h12l8-7v18c0 8-4 11-8 13 8 6 8 14 8 23Z" class="f0"/><path d="M30 72c-14 0-16-14-8-18M50 72v-9M8 72h104"/><circle cx="52" cy="33" r="1.600" class="f2"/><circle cx="62" cy="33" r="1.600" class="f2"/><path d="M57 37v2M46 38l-7-1M68 38l7-1" class="thin"/><path d="M80 60h28l-4 12H84Z" class="f1"/>',
+    steps: '<path d="M14 72V60h18V48h18V36h18V24h18V12h20v60Z" class="f1"/><path d="M10 72h102M18 47 82 4" class="thin"/><path d="M23 60V44M59 36V20"/>',
+    taxi: '<path d="M12 60V46l16-4 12-16h34l14 16 20 4v14Z" class="f1"/><path d="M34 42l9-11h13v11ZM61 42V31h11l9 11Z" class="f0"/><path d="M46 26v-9h22v9Z" class="f2"/><circle cx="34" cy="61" r="9" class="f0"/><circle cx="86" cy="61" r="9" class="f0"/><path d="M58 47h6"/>',
+    car: '<path d="M8 58V46l22-6 16-14h30l16 14 18 5v13Z" class="f1"/><path d="M38 40l12-9h10v9ZM65 40v-9h10l10 9Z" class="f0"/><circle cx="32" cy="59" r="9.500" class="f0"/><circle cx="88" cy="59" r="9.500" class="f0"/><circle cx="32" cy="59" r="2" class="f2"/><circle cx="88" cy="59" r="2" class="f2"/><path d="M4 70h112M60 46h6"/>',
+    giftbag: '<path d="M36 28h48l4 46H32Z" class="f1"/><path d="M48 28c-2-20 24-20 24 0"/><path d="M60 42c-14-12-16 8 0 2 16 6 14-14 0-2Z" class="f2"/><path d="m60 44-7 14M60 44l7 14"/>',
+    shower: '<path d="M22 74V14c0-8 34-10 40 4"/><path d="m50 24 26-10 5 10-28 10Z" class="f1"/><path d="M62 42v6M74 38l2 6M70 56v5M84 50l2 5M62 66v3" class="f2"/><path d="M16 50h12M18 44h8v12h-8Z" class="f0"/>',
+    shoes: '<path d="M10 26c8 6 14 4 16-2l22 20c10 6 20 4 22 14H10Z" class="f1"/><path d="M8 58h64v7H8Z" class="f0"/><path d="m32 32 6-5M38 38l6-5M44 43l6-5"/><path d="M80 20c12-8 30 0 28 18-1 10-6 12-6 22 0 10-18 10-18 0 0-12-10-28-4-40Z" class="f0"/><path d="M84 26h18M83 34h20M86 42h14M87 60h12" class="thin"/>',
+    trousers: '<path d="M26 8h38l6 64H52L45 30l-7 42H20Z" class="f1"/><path d="M25 16h40M45 16v14"/><path d="M80 18l22 34M104 18 82 52" stroke-width="3"/><circle cx="106" cy="59" r="6.500" class="f0"/><circle cx="78" cy="59" r="6.500" class="f0"/>',
+    boat: '<path d="M18 50h84l-14 18H32Z" class="f1"/><path d="M40 50V34h38v16M50 34V22h14v12"/><path d="M46 39h6v5h-6ZM58 39h6v5h-6ZM69 39h5v5h-5Z" class="f2"/><path d="M8 72c8-5 12 5 20 0s12 5 20 0 12 5 20 0 12 5 20 0 12 5 20 0"/>',
+    chat: '<path d="M16 10h52a6 6 0 0 1 6 6v18a6 6 0 0 1-6 6H34L22 50V40h-6a6 6 0 0 1-6-6V16a6 6 0 0 1 6-6Z" class="f1"/><path d="M20 20h42M20 29h26"/><path d="M58 48h44a6 6 0 0 1 6 6v10a6 6 0 0 1-6 6H58a6 6 0 0 1-6-6V54a6 6 0 0 1 6-6Z" class="f0"/><g class="f2"><circle cx="70" cy="59" r="2"/><circle cx="80" cy="59" r="2"/><circle cx="90" cy="59" r="2"/></g>',
+    clocks: '<circle cx="74" cy="34" r="26" class="f0"/><path d="M74 34V16M74 34h12M74 60v14M62 74h24"/><path d="M12 48h28v20H12Z" class="f1"/><path d="M18 48l2-14h12l2 14M18 68l2 8h12l2-8"/><path d="M26 58v-6M26 58l5 2"/><circle cx="74" cy="34" r="2" class="f2"/>',
+    track: '<path d="M36 12h48a28 28 0 0 1 0 56H36a28 28 0 0 1 0-56Z" class="f1"/><path d="M38 28h44a12 12 0 0 1 0 24H38a12 12 0 0 1 0-24Z" class="f0"/><path d="M38 20h44a20 20 0 0 1 0 40H38a20 20 0 0 1 0-40Z" class="thin"/><path d="M60 52v16" stroke-width="4"/>',
+    bike: '<circle cx="28" cy="54" r="17" class="f0"/><circle cx="92" cy="54" r="17" class="f0"/><path d="M28 54 44 30h34L62 54ZM44 30l18 24M92 54 78 24h10M38 25h14"/><circle cx="62" cy="54" r="4" class="f2"/>',
+    grey: '<path d="M34 50c-16 0-16-20-2-21 2-18 28-18 31-3 18-4 24 24 4 24Z" class="f1"/><path d="M76 34c12-10 28 2 20 12-2 3-5 4-9 4H72" class="f0"/><path d="M12 72h96M30 60v0M48 60v0M66 60v0"/>'
   };
   C.picture = (name, cls) => `<svg class="cs-pic ${cls || ''}" viewBox="0 0 120 80" aria-hidden="true">${PIC[name]}</svg>`;
   /** The Voice: very sure, sometimes wrong, sometimes right. mood: sure | sunk | proud */
@@ -121,7 +148,19 @@
     const w = worldOf(d), D = d.world, last = k >= F, end = { last, pick, better: w.better }, W0 = Math.min(size.w, 620), done = last ? ' cw-end' : '';
     const cls = i => `${i === pick ? ' cw-mine' : ''}${last && d.sides[i] === w.better ? ' cw-lead' : ''}`;
     let body;
-    if (D.view === 'scale') {
+    if (TR.caseViews[D.view]) {      // counted out instead of dealt: one drawing, then the two answers
+      const h = Math.max(96, size.h - 84);
+      body = `<div class="cw-one">${TR.caseViews[D.view](d, w, k, { w: Math.min(W0, 470), h: Math.min(h, 290), last })}</div><div class="cw-two cw-foot">` + [0, 1].map(i => `<div class="cw-ft${cls(i)}"><b>${TR.esc(d.opts[i])}</b>${last && d.sides[i] === w.better ? sign('ok') : last && i === pick ? sign('no') : ''}<em>${i === pick ? 'your bet' : ''}</em></div>`).join('') + '</div>';
+      return `<div class="cw cw-v-sure${done}"><div class="cw-cap">${TR.esc(D.cap)}</div>${body}</div>`;
+    }
+    if (D.view === 'field') {      // so many of a hundred on each side: the full ones count
+      const cw = (W0 - 20) / 2, pitch = Math.min(cw / 10, Math.max(60, size.h - 100) / 10, 19), from = (k * 100) / F;
+      body = '<div class="cw-two">' + [0, 1].map(i => {
+        const s = d.sides[i], mine = w.marks.filter(m => m.s === s), n = mine.slice(0, from).filter(m => m.ok).length;
+        const out = mine.map((m, j) => j < from ? mark('dot', (j % 10 + 0.5) * pitch, (Math.floor(j / 10) + 0.5) * pitch, pitch * (m.ok ? 0.42 : 0.3), (m.ok ? 'cw-on' : 'cw-off') + (s ? ' cw-b' : ' cw-a'), Math.floor((from - 1 - j) / 5), 0, -40) : '').join('');
+        return `<div class="cw-col${cls(i)}"><svg viewBox="0 0 ${n1(pitch * 10)} ${n1(pitch * 10)}" style="width:${n1(pitch * 10)}px;height:${n1(pitch * 10)}px">${out}</svg>${head(d, i, n, end)}</div>`;
+      }).join('') + '</div>';
+    } else if (D.view === 'scale') {
       const from = (k * 100) / F, H = TR.clamp((size.h - 100) / 2, 34, 150), [lo, hi] = D.range;
       const rows = [0, 1].map(i => {
         const s = d.sides[i], all = w.marks.map((m, j) => ({ j, g: m.g, x: m.x })).filter(m => m.g === s);

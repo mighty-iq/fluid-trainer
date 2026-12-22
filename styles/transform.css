@@ -1,0 +1,32 @@
+/* Draw the after. Everything here starts with transform-; pieces, sheets and marks come from world Grids. */
+.transform{display:grid;justify-items:center;align-items:center;justify-content:center}.transform-stack{gap:14px}.transform-side{grid-auto-flow:column;gap:24px}
+.transform-exs{display:grid;gap:12px 16px;--g:var(--c);justify-items:center}.transform-pair{display:flex;align-items:center;justify-content:center}.transform-new{--g:var(--n)}
+.transform [data-at]{transition:opacity .2s}.running .transform [data-at]:not(.lit){opacity:.4}
+
+/* signs that fill a cell */
+.transform-w>path{fill:color-mix(in srgb,var(--edge) 82%,var(--ink))}.transform-w .q{fill:none;stroke:var(--panel);stroke-width:1.3;opacity:.75}
+.transform-sea>path{fill:color-mix(in srgb,var(--c1) 26%,var(--panel))}.transform-sea .q{fill:none;stroke:var(--c1);stroke-width:1.7;stroke-linecap:round}
+.transform-s>path{fill:color-mix(in srgb,var(--edge) 16%,var(--panel))}.transform-s .q{fill:none;stroke:var(--mute);stroke-width:1.7;stroke-linecap:round}
+.transform-u>path{fill:color-mix(in srgb,var(--edge) 20%,var(--panel))}.transform-u .q{fill:none;stroke:var(--edge);stroke-width:1.5;opacity:.8}
+.transform-z rect{fill:color-mix(in srgb,var(--c1) 48%,var(--panel))}.transform-z .q{fill:none;stroke:var(--panel);stroke-width:2;stroke-linecap:round}
+/* signs that stand in a cell */
+.transform-p rect{fill:var(--c4)}.transform-p .q{fill:var(--bg)}.transform-x rect{fill:var(--edge)}
+.transform-t path{fill:var(--c3)}.transform-t .r{fill:var(--mute)}
+.transform-h path{fill:var(--c2)}.transform-h .q{fill:var(--lamp)}:root .transform-h .q{fill:color-mix(in srgb,var(--lamp) 45%,var(--bg))}
+.transform-a path{fill:var(--mute)}.transform-a .q{fill:none;stroke:var(--mute);stroke-width:1.5;stroke-linecap:round}
+.transform-v path{fill:var(--ink)}.transform-v .q{fill:none;stroke:var(--bg);stroke-width:1.4;stroke-linecap:round}
+.transform-i path{fill:var(--c3)}.transform-i .q{fill:none;stroke:var(--c3);stroke-width:2.2;stroke-linecap:round}
+.transform-f path{fill:var(--c2)}.transform-f .r{fill:none;stroke:var(--c3);stroke-width:2.2;stroke-linecap:round}.transform-f .q{fill:var(--bg)}
+.transform-l path{fill:var(--c2)}.transform-l .q{fill:none;stroke:var(--bg);stroke-width:1.5;stroke-linecap:round}
+.transform-y path{fill:var(--c4)}.transform-y .r{fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round}
+.transform-none{fill:none;stroke:var(--edge);stroke-width:1.6;stroke-dasharray:3 3}
+
+/* the frame, here and in the tools */
+.transform-tint{fill:var(--mark2)}.transform-frame{fill:none;stroke:var(--mark);stroke-width:2.4}
+.transform-line{fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.transform-tools{height:100%;display:flex;align-items:center;justify-content:center;gap:14px}
+.transform-field{display:grid;gap:2px;background:var(--line);border:1.5px solid var(--mark);border-radius:8px;overflow:hidden;flex:none}
+.transform-cell{width:var(--t);height:var(--t);padding:0;border:0;border-radius:0;background:var(--mark2);display:grid;place-items:center;outline-offset:-3px}.transform-cell svg{width:100%;height:100%}
+.transform-cell.shut{background:var(--panel)}.transform-cell.some:empty,.transform-cell.some{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--edge) 30%,var(--mark2)) 0 3px,var(--mark2) 3px 8px)}
+.transform-inks{display:grid;gap:6px;align-content:center}.transform-ink{width:100%;height:46px}.transform-ink svg{width:32px;height:32px;border-radius:5px}
+.transform-tools .point{outline-offset:-3px;animation:none}

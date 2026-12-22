@@ -1,0 +1,32 @@
+/* Guess my rule: a gate, a card in front of it, and the tape of the cards that were sent. Classes start with guess-. */
+.guess-board{display:grid;justify-items:center;color:var(--ink)}
+.guess-scene{position:relative}.guess-scene.lit{filter:none}
+.guess-ground{position:absolute;left:0;right:0;height:0;border-top:2px solid var(--ink)}
+.guess-stand{position:absolute;top:0}.guess-gate{display:block;overflow:visible;fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
+.guess-post,.guess-beam{fill:var(--panel)}.guess-door{fill:var(--panel)}.guess-plank{stroke-width:1.3;opacity:.5}.guess-lock{stroke-width:5}.guess-light{fill:var(--lamp);fill-opacity:.32;stroke:none}.guess-fence{stroke-width:2.6}
+.guess-eyes{stroke-width:2.4}.guess-white{fill:var(--bg)}.guess-pupil{fill:var(--ink);stroke:none}
+.guess-card{position:absolute;display:grid;place-items:center;background:var(--bg);border:2px solid var(--mark);border-radius:11px;z-index:2}
+.guess-inside{border-color:var(--ink);background:var(--bg)}.guess-back{border-color:var(--ink);animation:guess-back .35s}
+@keyframes guess-back{0%{transform:translateX(26px)}60%{transform:translateX(-7px) rotate(-3deg)}100%{transform:none}}
+.guess-cap{margin:0;min-height:30px;display:grid;place-items:center;text-align:center;font-size:min(calc(14.500px*var(--fs)),17px);line-height:1.15;font-weight:600;color:var(--mute);padding:3px 4px;text-wrap:balance}.guess-cap b{color:var(--ink);font-weight:800}
+.guess-cap.lit{filter:none}.guess-cap.guess-real,.guess-real{color:var(--ink);font-weight:700}.guess-mine{color:var(--mark);font-weight:700}
+.guess-again{min-height:36px;padding:0 16px;border:1.5px solid var(--mark);border-radius:18px;background:var(--mark2);color:var(--ink);font-weight:700;font-size:min(calc(14.500px*var(--fs)),17px)}
+.guess-tape{display:grid;border:1.5px solid var(--edge);border-radius:9px;background:var(--panel);overflow:hidden;gap:0}
+.guess-cell{position:relative;height:calc(var(--ch) + 35px);display:grid;grid-template-rows:calc(var(--ch) + 1px) 17px 15px;justify-items:center;align-content:start;border-right:1px solid var(--line);border-bottom:1px solid var(--line);margin:0 -1px -1px 0}
+.guess-cell.guess-own::before{content:"";position:absolute;inset:0;background:var(--line);opacity:.45}.guess-cell>*{position:relative}.guess-cell.guess-print{animation:guess-print .35s}
+@keyframes guess-print{from{transform:translateY(-14px);opacity:0}}
+.guess-pic{align-self:center;display:grid}.guess-tag{font-size:11.500px;line-height:14px;height:16px;padding:0 6px;border-radius:8px;border:1.5px solid var(--ink);font-weight:750;align-self:center}.guess-tag.guess-in{background:var(--ink);color:var(--bg)}.guess-tag.guess-out{border-color:var(--edge);color:var(--ink)}
+.guess-blank::before{content:"";position:absolute;left:18%;right:18%;top:7px;height:calc(var(--ch) - 7px);border:1.5px dashed var(--edge);border-radius:7px}.guess-blank.guess-dim::before{opacity:.25}
+.guess-says{font-style:normal;height:14px;display:grid;place-items:center;font-size:9.500px;line-height:1;white-space:nowrap}.guess-says em{font-style:normal;color:var(--bad);font-weight:800;font-size:11.500px;position:relative;padding:0 2px}.guess-says em::after{content:"";position:absolute;left:0;right:0;top:50%;border-top:1.800px solid var(--bad);transform:rotate(-14deg)}
+.guess-tick{width:14px;height:14px;fill:none;stroke:var(--ok);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.guess-cell.lit{filter:none}.guess-cell.bad::before{opacity:0!important}.guess-cell.bad{background:var(--bad2);box-shadow:inset 0 0 0 2.500px var(--bad);animation:none}.guess-scene.bad,.guess-cap.bad{animation:none}
+.guess-order .guess-cell:not(.guess-blank)+.guess-cell:not(.guess-blank)::after{content:"";position:absolute;left:-4px;top:calc(var(--ch)*.5 - 3px);width:6px;height:6px;border:solid var(--edge);border-width:1.500px 1.500px 0 0;transform:rotate(45deg);background:var(--panel)}
+/* the lower part */
+.guess-build{display:grid;gap:5px;justify-content:center;height:100%;align-content:end}.guess-build .fkeys{gap:5px}.guess-build .fkeys .key{height:44px}
+.guess-foot{display:flex;align-items:center;justify-content:space-between;gap:10px}.guess-hint{font-size:min(calc(13.500px*var(--fs)),16px);line-height:1.15;color:var(--mute);font-weight:550}
+.guess-send{height:46px;min-width:112px;font-size:calc(17px*min(var(--fs),1.15));font-weight:750;background:var(--ink);color:var(--bg);border-color:var(--ink)}.guess-send:disabled{opacity:.35}
+.item.wide .guess-build{gap:3px}.item.wide .guess-build .fkeys{gap:3px;padding-top:0}.item.wide .guess-send{height:44px}
+.guess-list{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(0,1fr);gap:6px;height:100%}
+.guess-rule{font-size:min(calc(15px*var(--fs)),16.500px);line-height:1.18;padding:4px 9px;text-wrap:balance}.guess-rule.guess-long{font-size:min(calc(13.500px*var(--fs)),14.500px);line-height:1.16}
+.guess-rule.guess-xl{font-size:min(calc(12.800px*var(--fs)),13.500px);line-height:1.13}
+.guess-rule.guess-was{text-decoration:line-through;text-decoration-color:var(--bad);text-decoration-thickness:1.500px}

@@ -79,3 +79,16 @@
 .cw-top{width:100%;height:auto;max-height:min(100%,76px)}.cw-top text{font-size:15px;font-weight:750}.cw-top .of{font-size:12.5px;font-weight:600}.cw-top .nm{font-size:13px;font-weight:650}.cw-top .lim{font-size:12px;font-weight:600}
 .cw-top .box{fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linejoin:round}.cw-top .bag{fill:var(--c1);fill-opacity:.45;stroke:none}.cw-top .bag.over{fill:var(--bad)}
 .cw-top .left{fill:currentColor;opacity:.42}.cw-top .gone{fill:var(--line);stroke:var(--ink);stroke-width:1;stroke-dasharray:3 3}
+
+/* ---------- counted out instead of dealt: one drawing and the two answers below ---------- */
+.cw-v-sure{grid-template-rows:auto minmax(0,1fr) auto}.cw-one{min-height:0;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr)}.cw svg.cw-sc{width:100%;height:100%;max-width:470px;justify-self:center}
+.cw-foot{grid-template:auto/1fr 1fr;gap:12px}.cw-ft{display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;text-align:center;font-size:calc(14.5px*var(--fs));line-height:1.2;border-top:1.6px solid var(--line);padding-top:4px}.cw-ft em{grid-column:1/3;min-height:1.2em;font-style:normal;font-weight:700;font-size:.82em;color:var(--mark)}.cw-ft.cw-mine{border-color:var(--mark)}.cw-end .cw-ft.cw-lead{border-color:var(--ok)}
+.cw-sc text{font-size:13px;font-weight:650;fill:var(--ink)}.cw-sc .sm{font-size:11.5px;font-weight:600;fill:var(--mute)}.cw-sc .big{font-size:16px;font-weight:800}.cw-sc .in{font-size:11px;font-weight:700;fill:var(--ink)}.cw-sc .end{font-size:14px;font-weight:800}.cw-sc text.ok{fill:var(--ok)}.cw-sc text.no{fill:var(--bad)}.cw-sc text.hot{fill:var(--mark);font-weight:800}
+.cw-crust{fill:var(--panel);stroke:var(--ink);stroke-width:2}
+.cw-bl.a{fill:var(--c1);fill-opacity:.42}.cw-bl.b{fill:var(--c2);fill-opacity:.5}.cw-bl.c{fill:var(--c3);fill-opacity:.4}.cw-bl.w{fill:none;stroke:var(--edge);stroke-width:1;stroke-dasharray:3 3}.cw-bl.over{fill:var(--bad)}
+.cw-br{fill:none;stroke:var(--ink);stroke-width:1.4}.cw-sc .rest{fill:var(--mark)}.cw-sc .cw-off.rest{fill:none;stroke:var(--mark)}
+.cw-box{fill:none;stroke:var(--edge);stroke-width:1.2}.cw-len{fill:currentColor;fill-opacity:.42}.cw-c{color:var(--c3)}
+.cw-ln{stroke:var(--edge);stroke-width:1.8;stroke-linecap:round}.cw-ln.new{stroke:var(--mark);stroke-width:3.4}.cw-hd{fill:var(--panel);stroke:var(--ink);stroke-width:1.4}
+.cw-up{fill:var(--c1);fill-opacity:.24}.cw-bag{fill:var(--mark2);stroke:var(--ink);stroke-width:1.5;stroke-linejoin:round}
+.cw-van{fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}.cw-van.cab{fill:var(--mark2)}.cw-wh{fill:var(--panel);stroke:var(--ink);stroke-width:2.4}.cw-door{stroke:var(--ink);stroke-width:2.2;stroke-linecap:round}
+.cw-pc{fill:var(--panel);stroke:var(--ink);stroke-width:1.6}.cw-pc.no{fill:var(--bad2);stroke:var(--bad);stroke-width:2.4}.cw-pc.ok{fill:var(--ok2);stroke:var(--ok)}.cw-tick{fill:none;stroke:var(--ok);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}

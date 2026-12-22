@@ -1,0 +1,40 @@
+/* The cheapest way: roads with prices, stops with letters, a walker. The player's way is the loud colour. */
+.routes-map{position:relative}
+.routes-l{position:absolute;inset:0;pointer-events:none}
+.routes-hills,.routes-lines{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.routes-map svg{display:block;overflow:visible}
+.routes-hills path,.routes-lines path{vector-effect:non-scaling-stroke;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.routes-hills path{stroke:var(--line);stroke-width:1.400}
+.routes-lines .rim{stroke:var(--edge);stroke-width:9}.routes-lines .road{stroke:var(--panel);stroke-width:6}
+.routes-lines .rim.blue{stroke:var(--c1)}.routes-lines .road.blue{stroke:var(--panel);stroke-width:5;stroke-dasharray:3 6;stroke-linecap:butt}.routes-lines .rim.blue{stroke-width:10}
+.routes-lines .rim.mud{stroke:var(--c2);stroke-width:12;stroke-dasharray:1 9}.routes-lines .road.mud{stroke:var(--c2);stroke-width:7}
+.routes-lines .arrow{fill:var(--ink);stroke:var(--panel);stroke-width:1}
+.routes-lines .trail{stroke:var(--mark);stroke-width:6}.routes-lines .trail.twice{stroke-width:12}.routes-lines .split{stroke:var(--bg);stroke-width:2}
+.routes-tag{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:2px;min-width:22px;height:21px;padding:0 5px;justify-content:center;border:1.600px solid var(--ink);border-radius:7px;background:var(--panel);font-size:14.500px;line-height:1;z-index:1}
+.routes-tag b{font-weight:800;font-variation-settings:"MONO" 1}.routes-tag small{font-size:10.500px;font-weight:750;color:var(--c2)}
+.routes-tag.blue{border-color:var(--c1);color:var(--c1)}.routes-tag.mud{border-color:var(--c2)}
+.routes-lock{width:15px;height:18px;margin-left:-2px}.routes-tag.lit{border-color:var(--mark);box-shadow:0 0 0 1.500px var(--mark)}
+.routes-map .ink{fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.routes-map .ink.fat{stroke-width:3.400;stroke:var(--c4)}.routes-map .ink.fat.two{stroke:var(--c3)}
+.routes-map .in{fill:var(--panel);stroke:var(--ink);stroke-width:2;stroke-linejoin:round}.routes-map .in.one{fill:var(--c4)}.routes-map .in.two{fill:var(--c3)}.routes-map .in.blue{fill:var(--c1)}.routes-map .pale{fill:none;stroke:var(--panel);stroke-width:2;stroke-linecap:round}
+.routes-map .in.box{fill:var(--c2)}.routes-map .in.dark{fill:var(--ink)}.routes-map .black{fill:none;stroke:var(--ink);stroke-width:2.600}.routes-map .note{fill:none;stroke:var(--bg);stroke-width:1.400;stroke-linejoin:round}.routes-map .head{fill:var(--bg)}
+.routes-lock .ink{stroke-width:2}.routes-map .flag{fill:var(--mark);stroke:var(--ink);stroke-width:2;stroke-linejoin:round}
+.routes-s{position:absolute;width:var(--u);height:var(--u);padding:0;border:2.200px solid var(--ink);border-radius:50%;background:var(--panel);color:var(--ink);display:grid;place-items:center;font-weight:750;font-size:calc(var(--u)*.42);z-index:1;opacity:1}
+.routes-s:disabled{cursor:default}.guided .routes-s[data-do]:not(.point){opacity:1;border-color:var(--edge);color:var(--mute)}.routes-s.on{background:var(--mark2);border-color:var(--mark)}.routes-s.home,.routes-s.goal{border-radius:12px}.routes-s.post{border-color:var(--c2);box-shadow:0 0 0 2px var(--c2)}
+.routes-ico{width:74%;height:74%}
+.routes-thing{position:absolute;width:calc(var(--u)*.74);height:calc(var(--u)*.74)}.routes-thing svg{width:100%;height:100%}.routes-thing.gone{opacity:.16}
+.routes-me{position:absolute;width:var(--m);height:var(--m);z-index:3}.routes-fig{width:100%;height:100%}
+.routes-fig .coat{fill:var(--mark)}.routes-fig .hat{fill:#17191c;stroke:var(--ink);stroke-width:1.500;stroke-linejoin:round}.routes-fig .lorry{fill:var(--mark)}.routes-fig .tyre{fill:#17191c;stroke:var(--ink);stroke-width:1.500}
+.routes-map>.routes-l[data-at=me]{z-index:3}.routes-map>.routes-l[data-at=trail]{z-index:0}
+.routes-sign{position:absolute;right:-9px;top:-9px;width:24px;height:24px;border-radius:50%;background:var(--ok);display:grid;place-items:center;border:1.500px solid var(--bg);z-index:4}.routes-sign.turn{background:var(--bad)}
+.routes-sign svg{width:80%;height:80%;fill:none;stroke:var(--bg);stroke-width:2.500;stroke-linecap:round;stroke-linejoin:round}
+.routes-map .lit{filter:none}.routes-s.bad{box-shadow:0 0 0 4px var(--bad)}
+
+.routes-tools{display:grid;gap:6px;align-content:start;padding-top:2px}
+.routes-rule{display:grid;grid-template-columns:auto 1fr;gap:11px;align-items:center}.routes-face .tt-p{width:44px;height:46px;display:block}
+.routes-rule p{position:relative;margin:0;background:var(--bg);border:1.500px solid var(--edge);border-radius:12px;padding:6px 10px;font-size:calc(14.500px*var(--fs));line-height:1.28;font-weight:500}
+.routes-rule p::before{content:"";position:absolute;left:-7px;top:50%;width:11px;height:11px;background:var(--bg);border:solid var(--edge);border-width:0 0 1.500px 1.500px;transform:translateY(-50%) rotate(45deg)}
+.routes-row{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+.routes-sum{display:flex;align-items:center;gap:7px;height:44px;font-size:calc(15.500px*var(--fs));white-space:nowrap;overflow:hidden}.routes-sum b{font-weight:750}
+.routes-purse{width:32px;height:32px;flex:none}.routes-purse .in{fill:var(--c2);stroke:var(--ink);stroke-width:2;stroke-linejoin:round}.routes-purse .ink{fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.routes-anew{padding:0 12px;font-size:calc(14px*var(--fs))}
+.routes-thumb path{fill:none;stroke:var(--edge);stroke-width:2;stroke-linecap:round}.routes-thumb .on{stroke:var(--mark);stroke-width:4}.routes-thumb circle{fill:var(--panel);stroke:var(--ink);stroke-width:1.500}.routes-thumb .end{fill:var(--mark)}

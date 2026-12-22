@@ -1,0 +1,39 @@
+/* Who has what: sentences, people, and what still lies in the middle. --fig height of a person, --th size of a thing, --f text. */
+.who-box{display:grid;grid-template-rows:1fr auto;font-size:calc(var(--f)*var(--fs));text-align:left}
+.who-box .tt-p,.who-pic{display:block;color:var(--ink)}
+.who-box .lit,.who-box .bad{filter:none}
+.who-clues{display:grid;gap:3px;align-content:space-evenly;padding-bottom:6px}
+.who-clue{margin:0;background:var(--panel);border:1.6px solid var(--edge);border-radius:9px;padding:2px 10px 3px;line-height:1.3;font-weight:550;width:fit-content;max-width:100%}
+.who-clue.who-rule{border:2.2px solid var(--ink);border-radius:4px;font-weight:700;width:auto;text-align:center}
+.who-clue.who-fine{border-color:var(--ok);background:var(--ok2)}.who-clue.who-clash{border-color:var(--bad);background:var(--bad2);box-shadow:0 0 0 1.4px var(--bad)}
+.who-n{white-space:nowrap}.who-n b{font-weight:750}.who-n .tt-p,.who-n .who-pic{display:inline-block;width:1.42em;height:1.42em;vertical-align:-.36em;margin-right:.12em}
+.who-lean .who-n .tt-p{display:none}
+.who-likes{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;padding-top:2px}
+.who-like{display:flex;align-items:center;gap:2px;border-bottom:1.5px solid var(--line);padding:0 2px 2px;height:32px}.who-like .tt-p{width:25px;height:26px;flex:none}.who-like b{font-size:calc(12.5px*var(--fs));margin:0 auto 0 1px}.who-like .who-pic{width:23px;height:23px;flex:none}.who-like i{font-style:normal;color:var(--mute);line-height:1}
+.who-narrow{gap:4px 6px}.who-narrow .who-like{justify-content:space-between;gap:0;padding:0 0 2px}.who-narrow .who-like b{display:none}.who-narrow .who-like .tt-p{width:23px}.who-narrow .who-like .who-pic{width:clamp(20px,16%,26px);height:26px}
+.who-folk{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+.who-folk.who-seats{grid-template-columns:1fr 1fr;row-gap:3px}.who-board{grid-column:1/-1;height:14px;margin:0 6%;border:2.2px solid var(--ink);border-radius:5px;background:var(--c2)}
+.who-seats .who-one{grid-template-columns:auto auto;grid-template-rows:1fr auto;justify-content:center;column-gap:7px}.who-seats .who-one .who-spot{grid-column:2;grid-row:1/3;align-self:center;width:auto;min-width:var(--th);border:0;flex-wrap:wrap;align-content:center}.who-seats .who-one .who-fig{grid-row:1}.who-seats .who-one>b{grid-row:2;grid-column:1}
+.who-one{display:grid;justify-items:center;grid-template-rows:auto auto auto}
+.who-fig{height:var(--fig);aspect-ratio:60/73;overflow:hidden}.who-fig .tt-p{width:100%;height:100%}.who-lean .who-fig{aspect-ratio:auto;width:calc(var(--fig)*1.06)}.who-lean .who-fig .tt-p{height:calc(var(--fig)*1.34)}
+.who-one>b{font-size:calc(13px*var(--fs));line-height:1.15;font-weight:700}.who-one.who-no>b{color:var(--bad)}
+.who-spot{display:flex;justify-content:center;gap:2px;min-height:calc(var(--th) + 3px);width:100%;border-bottom:2.2px solid var(--ink)}
+.who-thing{position:relative;display:block;width:var(--th);height:var(--th);flex:0 1 auto}.who-thing .who-pic{width:100%;height:100%}
+.who-thing.who-open{display:grid;place-items:center;font-weight:800;font-size:calc(var(--th)*.62);line-height:1;border:1.6px dashed var(--edge);border-radius:8px;height:calc(var(--th) - 3px);width:calc(var(--th) - 6px);margin-top:1px}
+.who-thing.who-back{animation:who-back .5s ease-in-out}.who-thing.who-back::after{content:"";position:absolute;inset:-2px;border:2.4px solid var(--bad);border-radius:9px}
+@keyframes who-back{25%,65%{transform:rotate(-9deg)}45%,85%{transform:rotate(9deg)}}
+.who-free{display:flex;flex-wrap:wrap;justify-content:center;gap:0 clamp(4px,3%,14px);min-height:calc(var(--th) + 6px);padding-top:5px;background:var(--line);background:color-mix(in srgb,var(--line) 45%,transparent);border-radius:0 0 12px 12px}
+.who-parcel{display:block;position:relative;font-style:normal;width:100%;height:100%;container-type:inline-size}.who-parcel b{position:absolute;left:50%;bottom:16cqw;transform:translateX(-50%);font-size:29cqw;line-height:1;font-weight:800;color:var(--ink);background:var(--panel);border:1px solid var(--ink);border-radius:3px;padding:.06em .16em .1em}
+.who-price{position:absolute;right:-7px;bottom:-2px;min-width:15px;text-align:center;background:var(--panel);border:1.4px solid var(--ink);border-radius:8px;font-size:calc(11px*var(--fs));line-height:1.15;padding:0 3px}
+
+.who-tight .who-free{display:none}.who-side{padding-top:6px;font-size:14px}.item.wide .who-table{height:calc(16px + 46px*var(--k))}.item.wide .who-single{height:72px}
+.who-table{display:grid;grid-template-columns:minmax(44px,58px) repeat(var(--n),minmax(44px,118px));grid-template-rows:16px repeat(var(--k),minmax(0,1fr));gap:0 5px;height:100%;justify-content:center;row-gap:2px}
+.who-single{grid-template-columns:repeat(var(--n),minmax(44px,124px));gap:0 7px}
+.who-head{font-size:calc(12.5px*var(--fs));line-height:16px;font-weight:700;text-align:center;white-space:nowrap}
+.who-kind{align-self:center;font-size:calc(12.5px*min(var(--fs),1.12));line-height:1.1;font-weight:650;color:var(--mute);overflow-wrap:anywhere}
+.who-field{align-content:center;gap:0;height:100%;position:relative}.who-field .who-pic{width:27px;height:27px}.who-field .tt-p{width:27px;height:28px}
+.who-field b{font-size:calc(12px*var(--fs));line-height:1.02;font-weight:700;max-width:100%;overflow:hidden}
+.who-field.point{outline-offset:-3px}.who-field.who-last{border-color:var(--mark)}.who-field i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.who-single .who-field .who-pic{width:36px;height:36px}.who-single .who-field .tt-p{width:34px;height:35px}
+.who-field .who-q{font-size:21px;line-height:1}.who-field small{font-size:calc(9.500px*min(var(--fs),1.15));line-height:1;font-weight:650;color:var(--mute)}
+@media(min-height:700px){.who-table:not(.who-single) .who-field .who-pic{width:32px;height:32px}.who-single .who-field .who-pic{width:44px;height:44px}}

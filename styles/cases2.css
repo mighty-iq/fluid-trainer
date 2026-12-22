@@ -1,0 +1,19 @@
+/* Claims about cards (place box). The Voice and its bubble are those of cases.css. */
+.box-w{display:grid;gap:12px;font-size:calc(17px*var(--fs));text-align:left}
+.box-w.roomy{font-size:calc(18.5px*var(--fs));gap:16px}
+.box-w.tight{gap:6px}.box-w.tight .box-vo{padding-bottom:45px}
+.box-w .lit{filter:none}.box-w .bad{animation:none}
+.box-note{margin:0;font-weight:550;line-height:1.3;color:var(--ink);font-size:.95em}
+.box-vo{padding:2px 0 50px}.box-vo .vo-b{font-size:1.06em}.box-vo .vo-f{padding:4px 6px;line-height:0;bottom:0;left:calc(64px + 14px*var(--fs))}
+.box-vo.sinks .vo-f{animation:box-hit .45s cubic-bezier(.4,1.5,.5,1)}@keyframes box-hit{0%{transform:translateY(10px)}40%{transform:translateY(-12px)}}
+.box-t,.box-o{display:block;margin:auto;color:var(--ink);overflow:visible}
+.box-p{fill:var(--panel);stroke:var(--ink);stroke-width:1.6}.box-p.in{stroke:var(--edge);stroke-width:1.1}.box-p.back{fill:var(--mark2)}
+.box-b .box-p.solo{fill:none;stroke:none}
+.box-fold{stroke:var(--ink);stroke-width:1.4;fill:none}.box-n{fill:var(--ink);font-weight:800}
+.box-gap{fill:none;stroke:var(--mark);stroke-width:2;stroke-dasharray:5 4}.box-q{fill:var(--mark);font-weight:800;font-size:20px}
+.box-new .box-p{stroke:var(--mark);stroke-width:3}.box-new{animation:box-in .32s cubic-bezier(.3,.8,.4,1)}@keyframes box-in{from{transform:translateY(70px);opacity:.2}}
+.box-hit{fill:none;stroke:var(--mark);stroke-width:2.4}
+.box-f{display:grid;gap:6px;margin:auto}.box-f>div{display:grid}
+.box-b{padding:0;display:grid;place-items:center;min-height:0;height:100%;width:100%;overflow:hidden}.box-b:disabled{opacity:.34}
+.box-f .lit .box-b{border-color:var(--ink)}
+.box-s{margin:6px auto 0;height:44px}.box-none{width:100%;height:100%;min-height:0;padding:2px 8px;text-align:center;font-weight:750;border-style:dashed;font-size:calc(15px*var(--fs))}.box-none:not([aria-pressed=true]){border-color:var(--ink)}.box-none:disabled{opacity:.42;text-decoration:line-through}

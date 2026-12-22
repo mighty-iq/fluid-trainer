@@ -1,0 +1,27 @@
+/* Two ways. Everything here starts with twoways-; pieces, sheets and cards come from world Grids. */
+.twoways{display:grid;gap:9px;justify-items:center;align-content:center}
+.twoways-top{--g:var(--c);display:grid;justify-items:center;align-items:center;justify-content:center;min-height:var(--top)}.twoways-low{--g:var(--n)}
+.twoways [data-at]{transition:opacity .2s}.running .twoways [data-at]:not(.lit):not(:has(.lit)){opacity:.45}
+.twoways-pair,.twoways-three{display:flex;align-items:center;justify-content:center}.twoways-three>div{display:grid;justify-items:center}
+.twoways-mid{width:20px;flex:none;display:grid;place-items:center;color:var(--mute)}.twoways-mid .gi{width:18px;height:18px}.twoways-mid.on{color:var(--mark)}.twoways-mid.ok{color:var(--ok)}.twoways-mid.no{color:var(--bad)}.twoways-mid.ok .gi,.twoways-mid.no .gi{stroke-width:3}
+.twoways-low .twoways-mid{margin-top:calc(15px*var(--fs))}
+.twoways-col{display:grid;justify-items:center;align-content:start}.twoways-col small{font-size:calc(12px*var(--fs));line-height:calc(15px*var(--fs));color:var(--mute);font-weight:600;white-space:nowrap}
+.twoways-col.mine small{color:var(--mark)}.twoways-col.mine .gr-sheet{stroke:var(--mark);stroke-width:1.8}.twoways-col.friend .gr-sheet{stroke:var(--c4);stroke-width:1.8}.twoways-col.friend small{color:var(--c4)}
+.twoways-blank{display:grid;place-items:center;border:1.5px dashed var(--edge);border-radius:5px;color:var(--mute);font-weight:700;font-size:calc(20px*var(--fs))}.mine .twoways-blank{border-color:var(--mark);color:var(--mark)}
+
+/* the Voice, and what the ways are called */
+.twoways-talk{display:grid;align-items:center;justify-items:center;gap:7px}.side .twoways-talk{grid-auto-flow:column;gap:10px}
+.twoways-say{display:flex;align-items:center;gap:6px;max-width:var(--say)}.twoways-say svg{width:calc(38px + 8px*var(--fs));flex:none}.twoways-say p{margin:0;border:1.5px solid var(--ink);border-radius:12px;padding:4px 8px;background:var(--panel);font-weight:650;font-size:calc(13.5px*var(--fs));line-height:1.2}
+.twoways-chips{display:grid;gap:4px;width:calc(74px + 22px*var(--fs))}.twoways-chips span{display:flex;align-items:center;gap:4px;border:1.5px solid var(--ink);border-radius:8px;padding:3px 4px;background:var(--panel)}.mine .twoways-chips span{border-color:var(--mark);background:var(--mark2)}.friend .twoways-chips span{border-color:var(--c4)}
+.twoways-chips b{font-weight:650;font-size:calc(12.5px*var(--fs));line-height:1.08}.twoways-chips .gi{width:18px;height:18px}
+
+/* the four pictures */
+.twoways-opts{height:100%;display:grid;grid-auto-rows:minmax(0,1fr);gap:6px}.twoways-opt{display:grid;place-items:center;padding:0;overflow:hidden}
+.pick .twoways-talk{grid-auto-flow:column;gap:10px}.twoways-face{display:none}.pick.side .twoways-face{display:block;width:calc(46px + 8px*var(--fs))}.twoways-face svg{width:100%}
+.twoways-col.apart .gr-mark{stroke:var(--ok)}
+
+/* a narrow plate: both ways below each other, the picture beside them */
+.narrow .twoways-three.wide{display:grid;grid-template-columns:auto auto;gap:6px 16px}.narrow .twoways-low .twoways-mid{display:none}
+.narrow .twoways-l{grid-area:1/1}.narrow .twoways-r{grid-area:2/1}.narrow .twoways-m{grid-area:1/2/3/3;align-self:center}
+.pick.narrow .twoways-talk{grid-auto-flow:row;grid-template-columns:auto auto;gap:7px 10px}.narrow .twoways-talk [data-at=third]{grid-column:1/3}
+.twoways-opts .point{outline-offset:-3px;animation:none}

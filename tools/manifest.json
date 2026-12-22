@@ -8,13 +8,13 @@
     "js/worlds/machines.js", "js/places/probe.js", "data/ideas/probe.js", "data/daily.js",
     "js/places/last.js", "data/ideas/last.js", "js/places/impossible.js", "data/ideas/impossible.js",
     "js/places/truth.js", "data/ideas/truth.js",
-    "js/cases/worlds.js", "js/cases/cases.js", "data/cases.js",
+    "js/cases/worlds.js", "js/cases/cases.js", "data/cases.js", "data/cases2.js",
     "data/laws.js", "js/engine/composer.js", "js/engine/record.js"],
   "ui": ["js/core/sound.js", "js/ui/dom.js", "js/ui/item.js", "js/ui/map.js", "js/ui/line.js", "js/ui/daily.js", "js/ui/you.js", "js/ui/playtest.js", "js/ui/install.js", "js/ui/flow.js", "js/ui/app.js"],
   "next": {
     "_about": "Being built for the second build. Only the bench and the tests load these; a type moves up when it has passed its checks.",
     "types": ["transform.grids", "twoways.grids", "flaw.figures", "sort.figures", "guess.figures", "carry.figures", "sequence.numbers", "kinds", "lineup", "who", "knows", "enough", "spark", "fault", "barter", "evidence", "routes", "crates", "code", "moving"],
-    "css": ["styles/numbers.css", "styles/transform.css", "styles/twoways.css", "styles/flaw.css", "styles/sort.css", "styles/guess.css", "styles/carry.css", "styles/sequence.css", "styles/kinds.css", "styles/lineup.css", "styles/who.css", "styles/knows.css", "styles/enough.css", "styles/spark.css", "styles/fault.css", "styles/barter.css", "styles/evidence.css", "styles/routes.css", "styles/crates.css", "styles/code.css", "styles/moving.css"],
+    "css": ["styles/numbers.css", "styles/transform.css", "styles/twoways.css", "styles/flaw.css", "styles/sort.css", "styles/guess.css", "styles/carry.css", "styles/sequence.css", "styles/kinds.css", "styles/lineup.css", "styles/who.css", "styles/knows.css", "styles/enough.css", "styles/spark.css", "styles/fault.css", "styles/barter.css", "styles/evidence.css", "styles/routes.css", "styles/crates.css", "styles/code.css", "styles/moving.css", "styles/cases2.css"],
     "engine": ["js/worlds/numbers.js",
       "js/places/transform.js", "data/ideas/transform.js",
       "js/places/twoways.js", "data/ideas/twoways.js",
@@ -35,6 +35,7 @@
       "js/places/routes.js", "data/ideas/routes.js",
       "js/places/crates.js", "data/ideas/crates.js",
       "js/places/code.js", "data/ideas/code.js",
-      "js/places/moving.js", "data/ideas/moving.js"]
+      "js/places/moving.js", "data/ideas/moving.js",
+      "js/cases/box.js", "data/ideas/box.js"]
   }
 }

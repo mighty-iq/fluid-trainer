@@ -1,0 +1,75 @@
+/* What lights it?: a lamp with a face and a long back, things that stand on it, and a tape with one column for every test. */
+.spark{display:grid;grid-template-rows:minmax(0,1fr) auto auto;justify-items:center}
+.spark .lit{filter:none}
+.spark-top{width:100%;min-height:0;position:relative}
+.spark-m{display:block;overflow:visible}.spark-top .spark-m{position:absolute;inset:0;width:100%;height:100%}
+
+/* things */
+.spark-c1{--tc:var(--c1)}.spark-c2{--tc:var(--c2)}.spark-c3{--tc:var(--c3)}.spark-c4{--tc:var(--c4)}
+.spark-i{overflow:visible;display:block}
+.spark-i>*{stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.spark-f{fill:var(--tc)}.spark-p{fill:var(--panel)}.spark-k{fill:var(--ink)}.spark-n{fill:none}
+.spark-i>.spark-o{fill:none;stroke-width:6.4}.spark-i>.spark-w{fill:none;stroke:var(--tc);stroke-width:3.4}
+.spark-i>.spark-sign{stroke:none;fill:var(--panel)}
+.spark-tag circle{fill:var(--panel);stroke:var(--ink);stroke-width:1.5}.spark-tag text{fill:var(--ink);stroke:none}
+
+/* the machine */
+.spark-ink path,.spark-ink circle,.spark-wire,.spark-glass{stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.spark-ink .spark-paper{fill:var(--panel)}.spark-ink .spark-skin{fill:var(--mc);fill-opacity:.16}
+.spark-m .spark-thin{stroke:var(--ink);fill:none;stroke-width:1.2;opacity:.65;stroke-linecap:round}.spark-m .spark-full{fill:var(--ink);stroke:none}
+.spark-slot{stroke:var(--edge);stroke-width:1.6;stroke-linecap:round;opacity:.55}
+.spark-glass{fill:var(--panel)}.spark-lit .spark-glass{fill:var(--lamp)}
+.spark-rays path{stroke:var(--lamp);stroke-width:3;stroke-linecap:round}
+.spark-face path{fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.spark-face .spark-eye{fill:var(--ink)}.spark-face .spark-grin{fill:var(--ink)}
+:root[data-look=dark] .spark-lit .spark-face path{stroke:var(--bg)}:root[data-look=dark] .spark-lit .spark-eye,:root[data-look=dark] .spark-lit .spark-grin{fill:var(--bg)}
+@media (prefers-color-scheme:dark){:root:not([data-look=light]) .spark-lit .spark-face path{stroke:var(--bg)}:root:not([data-look=light]) .spark-lit .spark-eye,:root:not([data-look=light]) .spark-lit .spark-grin{fill:var(--bg)}}
+.spark-clamp{stroke:var(--ink);stroke-width:5.6;stroke-linecap:round}.spark-screw{fill:var(--panel)}
+
+/* it has just been tried: the things hop, then the lamp makes up its mind */
+.spark-go .spark-hop{animation:spark-hop .3s ease-out calc(var(--i)*18ms) both}
+@keyframes spark-hop{0%{transform:translateY(-15px)}60%{transform:translateY(1.500px)}}
+.spark-go.spark-lit-now .spark-head,.spark-go.spark-lit .spark-head{animation:spark-wake .42s .22s cubic-bezier(.2,1.4,.4,1) both;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes spark-wake{0%{transform:scale(1)}35%{transform:scale(.93,.9)}65%{transform:scale(1.09,1.1)}}
+.spark-go.spark-lit .spark-glass{animation:spark-glow .32s .26s both}@keyframes spark-glow{from{fill:var(--panel)}}
+.spark-go.spark-lit .spark-rays{animation:spark-rays .3s .4s both}@keyframes spark-rays{from{opacity:0}}
+.spark-go.spark-dark .spark-face{animation:spark-blink .62s .2s both;transform-box:fill-box;transform-origin:center}
+@keyframes spark-blink{0%{transform:none}25%{transform:translateX(3px)}50%{transform:translateX(3px)}75%{transform:translateX(-2px)}}
+.running .spark-go .spark-hop{animation-duration:.14s}.running .spark-go.spark-lit .spark-head{animation-delay:.05s;animation-duration:.22s}.running .spark-go.spark-lit .spark-glass,.running .spark-go.spark-lit .spark-rays{animation-delay:.05s;animation-duration:.14s}
+
+.spark-cap{width:100%;min-height:calc(22px*var(--fs));padding:3px 4px 3px;text-align:center;font-size:calc(13.5px*var(--fs));line-height:1.15;color:var(--mute);font-weight:550}
+.spark-cap b{color:var(--ink);font-weight:750}.spark-real{color:var(--ink);font-weight:700}
+
+/* the tape: a column for every test, a row for every thing */
+.spark-tape{display:flex;border:1.5px solid var(--edge);border-radius:7px;background:var(--panel);max-width:100%;padding:2px 0 0;overflow:hidden}
+.spark-tape i{font-style:normal;display:grid;place-items:center;position:relative}
+.spark-lab{width:var(--lab);background:color-mix(in srgb,var(--line) 26%,transparent)}.spark-lab em{font-style:normal;font-size:calc(11.5px*min(1.1,var(--fs)));line-height:1;color:var(--mute);font-weight:600;justify-self:start}.spark-lab .spark-cell{padding:0 3px}.spark-lab .spark-out em{justify-self:center}.spark-col{width:var(--cw);border-left:1px solid var(--line);position:relative}
+.spark-cell{height:var(--ch)}.spark-cell .spark-i{height:calc(var(--ch) - 2px);width:calc(var(--ch) - 2px);max-width:100%}
+.spark-tape .spark-cell+.spark-cell::before,.spark-tape .spark-out::before{content:"";position:absolute;left:0;right:0;top:0;border-top:1px solid var(--line);opacity:.6}
+.spark-out{height:var(--lamp-h)}.spark-bulb{height:calc(var(--lamp-h) - 2px);max-width:100%;overflow:visible;display:block}
+.spark-cell u{width:3px;height:3px;border-radius:50%;background:var(--edge);opacity:.45;text-decoration:none}
+.spark-lab .spark-cell{grid-template-columns:auto 1fr;gap:4px}.spark-lab b{font-size:calc(var(--ch)*.62);font-weight:800;line-height:1}
+.spark-w1{font-size:calc(var(--ch)*.66);line-height:calc(var(--ch) - 5px);min-width:calc(var(--ch) - 4px);border-radius:5px;border:1.6px solid var(--tc);font-weight:800;text-align:center}
+.spark-gone .spark-i,.spark-gone b{opacity:.32}.spark-gone::after{content:"";position:absolute;left:12%;right:12%;top:50%;border-top:1.8px solid var(--mute);transform:rotate(-20deg)}
+.spark-held .spark-i{border-bottom:2.6px solid var(--ink);border-radius:2px}
+.spark-own{background:color-mix(in srgb,var(--line) 48%,transparent)}
+.spark-plus::after{content:"+";position:absolute;right:2px;bottom:0;font-size:11px;line-height:1.1;font-weight:800;color:var(--mark)}
+.spark-blank{border-left-style:dashed}.spark-blank::before{content:"";position:absolute;inset:32% 24% 34%;border:1.4px dashed var(--edge);border-radius:8px;opacity:.55}.spark-dim::before,.spark-blank.lit::before,.spark-blank.bad::before{opacity:0}
+.spark-new>*{animation:spark-print .24s .42s both}@keyframes spark-print{from{opacity:0;transform:translateY(-6px)}}
+.spark-col.lit{background:color-mix(in srgb,var(--line) 85%,transparent)}.spark-col.bad{background:var(--bad2);box-shadow:inset 0 0 0 2px var(--bad)}
+.spark-hit{background:var(--ok2);box-shadow:inset 0 0 0 1.5px var(--ok)}
+.spark-tick,.spark-cross{position:absolute;right:0;bottom:0;width:13px;height:13px;fill:none;stroke-width:4.4;stroke-linecap:round;stroke-linejoin:round;stroke:var(--ok)}.spark-cross{stroke:var(--bad)}
+
+/* the lower part */
+.spark-pad{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:5px;height:62px}.spark-two{height:93px}.spark-high{height:93px;align-items:center}.spark-high .spark-key,.spark-high .spark-hole{height:66px}
+.key.spark-key,.spark-hole{height:62px;display:grid;align-content:center;justify-items:center;gap:2px;font-size:calc(12px*min(1.12,var(--fs)));font-weight:600;line-height:1.1;min-width:0}
+.spark-key .spark-i,.spark-hole .spark-i{width:34px;height:34px}.spark-key span b{font-size:1.35em;font-weight:800}
+.spark-two .spark-key,.spark-two .spark-hole{height:44px;grid-auto-flow:column;gap:5px;justify-content:center;align-items:center;font-size:calc(13px*min(1.04,var(--fs)))}.spark-two .spark-i{width:27px;height:27px}
+.spark-rows{height:93px;grid-template-columns:calc(35px*min(1.1,var(--fs))) repeat(var(--n),minmax(0,1fr))}.spark-rows .spark-key,.spark-rows .spark-hole{height:44px}.spark-rows .spark-i{width:30px;height:30px}
+.spark-side{align-self:center;font-size:calc(12px*min(1.1,var(--fs)));line-height:1.08;font-weight:650;color:var(--mute)}
+.spark-key.spark-away.on{border-style:dashed;border-width:2px}.spark-key.spark-away.on .spark-i{opacity:.5}
+.spark-hole{border:1.5px dashed var(--edge);border-radius:9px;color:var(--mute)}.spark-hole .spark-i{opacity:.35}.spark-tied{border-style:solid;border-color:var(--ink);background:color-mix(in srgb,var(--line) 60%,transparent)}.spark-tied .spark-i{opacity:.9}
+.spark-foot{display:flex;gap:6px;align-items:center;height:44px;margin-top:6px}
+.spark-hint{flex:1;font-size:calc(13px*var(--fs));line-height:1.12;color:var(--mute)}
+.spark-foot .key{height:44px;flex:none;padding:0 11px;font-size:calc(14.5px*min(1.2,var(--fs)));white-space:nowrap}
+.key.spark-try{min-width:calc(96px*min(1.2,var(--fs)));font-size:calc(16px*min(1.15,var(--fs)));font-weight:750;border-color:var(--ink);background:var(--ink);color:var(--bg)}.key.spark-try.spark-bare{background:none;color:var(--ink);font-weight:650}
+.key.spark-quiet{color:var(--mute)}.key.spark-back{margin-left:auto}
