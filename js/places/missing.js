@@ -19,7 +19,7 @@
   function cell(d, i, j, piece, g, other) {
     if (other !== undefined) {
       const a = d.t[i][j], up = g.ch > g.cw * 0.9, w = up ? g.cw - 8 : (g.cw - 10) / 2, h = up ? (g.ch - 10) / 2 : g.ch - 8;
-      return `<span class="clash${up ? ' up' : ''}"><span class="yours">${other ? W.draw(other, { w, h }, { max: 40 }) : '?'}</span><span>${W.draw(a, { w, h }, { max: 40 })}</span></span>`;
+      return `<span class="clash${up ? ' up' : ''}"><span class="yours">${typeof other === 'string' ? other : W.draw(other, { w, h }, { max: 40 })}</span><span>${W.draw(a, { w, h }, { max: 40 })}</span></span>`;
     }
     if (i === d.gap[0] && j === d.gap[1]) return fig(piece, g, { key: 'p' });
     return d.t[i][j] ? fig(d.t[i][j], g) : '';
@@ -29,6 +29,8 @@
     return `<div class="ftable" style="grid-template-columns:repeat(${g.C},${g.cw}px);grid-auto-rows:${g.ch}px;gap:${g.gap}px">${d.t.map((row, i) => row.map((a, j) => { const hole = i === d.gap[0] && j === d.gap[1]; return `<div class="fcell${hole ? ' gap' : a ? '' : ' covered'}" data-at="r${i}c${j}">${cell(d, i, j, piece, g)}</div>`; }).join('')).join('')}</div>`;
   };
 
+  /** Readings nobody has by accident: they explain a wrong piece only if nothing plainer does. */
+  const ODD = r => +(['tells', 'sets', 'twins', 'relay', 'spot', 'map', 'text'].includes(r.id) || (r.dir === 'c' && !['same', 'step', 'line', 'once'].includes(r.id)));
   /** Why this answer? The reading behind it, for every feature that is not as intended. */
   function reason(it, a) {
     const d = it.data, wrong = [0, 1, 2, 3].filter(f => a[f] !== it.answer[f]); if (!wrong.length) return { end: 'right' };
@@ -37,13 +39,13 @@
     if (by.every(l => l.some(r => r.fits))) return { end: 'heavier' };
     const door = d.door && by.flat().find(r => !r.fits && r.f === d.door.f && Object.keys(d.door).every(k => r[k] === d.door[k])); if (door) return { end: 'breaks', r: door };
     // the rule that holds for the most cells before it breaks; then the lightest; then the first in the list
-    const list = by.filter(l => !l.some(r => r.fits)).map(l => l.slice().sort((x, y) => y.good - x.good || x.w - y.w)[0]).sort((x, y) => y.good - x.good || x.w - y.w);
+    const order = (x, y) => ODD(x) - ODD(y) || y.good - x.good || x.w - y.w, list = by.filter(l => !l.some(r => r.fits)).map(l => l.slice().sort(order)[0]).sort(order);
     return { end: 'breaks', r: list[0] };
   }
-  /** The most tempting wrong piece: the wrong reading that holds longest, then the lightest. Null if none gets through a whole line. */
+  /** The most tempting wrong piece: a plain reading that gets through the first line, the lightest of them, then the one that holds longest. */
   function tempt(d, answer) {
-    let best = null; const n = d.t[0].length;
-    for (let f = 0; f < 4; f++) for (const r of T.readings(d.t, d.gap, f, answer)) if (!r.fits && r.stop && r.says !== answer[f] && r.good >= n && (!best || r.good > best.good || (r.good === best.good && r.w < best.w))) best = r;
+    let best = null; const n = d.t[0].length, better = (r, q) => r.w - q.w || q.good - r.good;
+    for (let f = 0; f < 4; f++) for (const r of T.readings(d.t, d.gap, f, answer)) if (!r.fits && r.stop && r.says !== answer[f] && !ODD(r) && r.id !== 'all' && r.good >= n && (r.dir === 'r' ? r.stop[0] : r.stop[1]) > 0 && (!best || better(r, best) < 0)) best = r;
     if (!best) return null; const a = answer.slice(); a[best.f] = best.says; return a;
   }
   const lines = (d, dir) => dir === 'r' ? d.t.map((row, i) => row.map((_, j) => [i, j])) : d.t[0].map((_, j) => d.t.map((_, i) => [i, j]));
@@ -65,7 +67,7 @@
 
   const P = TR.place({
     id: 'missing', name: 'Missing piece', version: 1, ruleFits: true,
-    how: 'The keys below change the piece in the gap: shape, filling, number and size. When it looks right to you, tap Set.',
+    how: 'The keys change the piece in the gap: shape, filling, number and size. When it looks right to you, tap Set.',
     levels: ['One thing changes', 'Two things change', 'The first row misleads', 'One thing decides', 'Three rules', 'One behind another'],
     ideas: [], script: {}, controls: () => null, reason, tempt, start0: start,
     verdict: (rule, line) => rule.split(' ').length > 7 ? `“${cap(rule)}”? ${line} says no.` : `Your piece says: ${rule}. ${line} says no.`,
@@ -91,7 +93,7 @@
       if (q.end === 'none') return { end: 'none', say: 'One thing about it doesn’t fit.', steps: [], work: w };
       if (q.end === 'heavier') return { end: 'heavier', say: 'That fits too. A simpler rule gives something else.', steps: all((i, j) => d.dir === 'c' ? i : j), work: w };
       const r = q.r, path = walk(d, r), long = path.length > 9 ? path.slice(-9) : path;
-      const steps = long.map(([i, j]) => { const end = r.stop[0] === i && r.stop[1] === j; let show = null; if (end) { const x = r.at[i][j], b = d.t[i][j].slice(); b[r.f] = x; show = cell(d, i, j, a, g, x === undefined || x < W.lo[r.f] || x > W.hi[r.f] ? null : b); } return { at: `r${i}c${j}`, show, ok: !end }; });
+      const steps = long.map(([i, j]) => { const end = r.stop[0] === i && r.stop[1] === j; let show = null; if (end) { const x = r.at[i][j], b = d.t[i][j].slice(); b[r.f] = x; show = cell(d, i, j, a, g, x >= W.lo[r.f] && x <= W.hi[r.f] ? b : r.f === 3 && x >= 0 ? String(x) : '?'); } return { at: `r${i}c${j}`, show, ok: !end }; });
       const rule = d.door && r.f === d.door.f && r.id === d.door.id && d.doorSay ? d.doorSay : T.tell(r), line = r.dir === 'c' ? `Column ${r.stop[1] + 1}` : `Row ${r.stop[0] + 1}`;
       return { end: 'breaks', say: P.verdict(rule, line), steps, work: w };
     },

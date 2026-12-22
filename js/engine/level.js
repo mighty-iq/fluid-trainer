@@ -36,7 +36,10 @@
   E.answer = (L, type, item, ok, expected) => {
     const V = P().level, S = P().start, { k, w } = keys(type), before = TR.clone(L);
     const exp = expected === undefined || expected === null ? E.expected(L, type, E.difficulty(item)) : expected;
-    const step = (u, share) => V.k0 * (V.sure + V.unsure * u) * share * ((ok ? 1 : 0) - exp);
+    // catching up: when the last answers keep saying the same (better, or worse, than expected), the steps grow until they agree again
+    const U = V.catch_up, off = (ok ? 1 : 0) - exp; L.off = (L.off || []).concat([[+off.toFixed(2), +(exp * (1 - exp)).toFixed(3)]]).slice(-U.of_last);
+    const z = TR.sum(L.off.map(x => x[0])) / Math.sqrt(Math.max(0.3, TR.sum(L.off.map(x => x[1])))), boost = L.off.length >= 5 && z * off > 0 && Math.abs(z) > U.from ? Math.min(U.most, 1 + (Math.abs(z) - U.from) * 2.5) : 1;
+    const step = (u, share) => V.k0 * (V.sure + V.unsure * u) * share * off * boost;
     L.G += step(L.uG, V.shares.overall);
     L.K[k] = (at(L.K, k, 0) + step(at(L.uK, k, 1), V.shares.kind)) * 0.995;
     L.W[w] = (at(L.W, w, 0) + step(at(L.uW, w, 1), V.shares.world)) * 0.995;

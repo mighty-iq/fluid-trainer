@@ -2,6 +2,7 @@
 .tt{font-size:calc(15.5px*var(--fs));container-type:size}
 .tt-in0{display:grid;height:100%;grid-template-rows:repeat(var(--rows),minmax(auto,1fr));gap:4px 0;text-align:left}
 .tt[data-sign] .tt-in0{grid-template-rows:auto repeat(var(--rows),minmax(auto,1fr))}
+.tt .lit{filter:none}
 .tt-row{display:grid;grid-template-columns:var(--fig) minmax(0,1fr);gap:10px;align-items:center}
 .tt-who{position:relative;background:none;border:0;padding:0;height:100%;min-height:44px;display:grid;align-items:end;justify-items:center;border-radius:10px;width:100%}
 .tt-p{display:block;color:var(--ink)}

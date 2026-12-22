@@ -36,7 +36,7 @@ def solve(name, examples, new, answer, want):
     ok = one == [(want,)] and set(res[o] for o in one) == {answer}; print('   ', 'ok' if ok else 'FAIL', '| pairs that fit and give something else:', [o for o in res if res[o] != answer]); return ok
 ok = True
 # the wall with the lamp (law: one thing decides): boards of the reviewed puzzle T4
-b1, a1 = '.#.../#..#./...../.#.#./#....', '....#/...##/...../...##/....#'
+b1, a1 = '.#.#./#..#./...../.#.#./#....', '...##/...##/...../...##/....#'      # one piece more than in the first version of T4: with it only the lamp card fits, also with one card in front
 b2, a2 = '...#./#.#../.#.../...../..#.#', '...../...../...../..#../#####'
 new, ans = '..#.#/.#.../...#./#...#/..#..', '##.../#..../#..../##.../#....'
 ok &= solve('the wall with the lamp', [(b1, 'R', a1), (b2, 'D', a2)], (new, 'L'), ans, 'slides to the lamp')

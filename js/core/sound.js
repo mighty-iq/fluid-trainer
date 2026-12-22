@@ -24,6 +24,7 @@
   };
   const SCALE = [392, 440, 523.25, 587.33, 659.25, 783.99, 880, 1046.5];
   const SET = {
+    tick: t => click(t, 0.12, 2600),
     tap: t => click(t, 0.25, 2200),
     set: t => { click(t, 0.4, 900); note(t, 220, 0.09, 0.08, 'sine'); },
     step: (t, i) => note(t, SCALE[Math.min(i, SCALE.length - 1)], 0.16, 0.09),

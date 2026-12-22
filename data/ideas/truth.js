@@ -33,7 +33,7 @@
   /** o: { n, make(r, d, roles, level) fills d.says (and d.sign), why(d, answer, path, roles), check?(d, sols, answer) } */
   function deal(o) {
     return function (r, level) {
-      const n = o.n || 3, late = level >= 5, open = late && r.chance(1 / 6), spare = late && r.chance(0.27), fool = r.chance(0.6);
+      const n = o.n || 3, late = level >= 5, open = late && r.chance(1 / 6), spare = late && r.chance(0.21), fool = !!o.trap || r.chance(late ? 0.68 : 0.6), gull = r.chance(0.65);
       for (let i = 0; i < 400; i++) {
         const d = { people: people(r, n), says: [], sign: null }, roles = r.shuffle(others(n, -1));
         o.make(r, d, roles, level, spare); delete d.fixed;
@@ -48,6 +48,7 @@
         if (looks > (n === 4 ? 1 : 1) || new Set(d.says.map(s => JSON.stringify(s))).size < n && r.chance(0.7)) continue;
         const believed = o.trap ? o.trap(d) || K.believe(d) : K.believe(d), wrong = !sols.some(m => TR.same(K.marks(d, [m]), believed));
         if (!open && wrong !== fool) continue;
+        if (!open && o.trap && TR.same(K.believe(d), answer) === gull) continue;       // here reading from the top must not be enough either
         const path = K.path(d, sols); if (o.check && !o.check(d, sols, answer, path, roles, level)) continue;
         const work = path.reduce((s, x) => s + x.by.length * x.by.length, 0) + (open ? 3 : 0);
         d.why = open ? unknown(d, answer) : o.why(d, answer, path, roles);

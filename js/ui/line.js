@@ -62,7 +62,7 @@
     const it = trapItem(S, 'missing.figures', 7) || own[0]; if (!it) return done(false);
     const p = TR.places[it.place], bad = it.trap.answer, w = p.fill(it, bad), at = p.refuted(it, bad).at;
     const v = U.view(), box = { w: Math.min(v.w - 32, 440), h: Math.max(150, Math.min(v.h - 330, 380)) }; let tries = 0;
-    root.innerHTML = `<div class="full"><div class="in"><div class="voice">${VOICE}<p aria-live="polite">Easy. I looked at the first line and it’s this one. I’m sure.</p></div><div class="stage guided-look" style="pointer-events:auto">${p.plate(it, w, box)}</div><h2 id="q">Tap what says no.</h2></div><div class="foot"><button class="btn go" data-ok hidden>On</button></div></div>`;
+    root.innerHTML = `<div class="full"><div class="in"><div class="voice"><span class="vo">${TR.cases && TR.cases.voice ? TR.cases.voice('sure') : VOICE}</span><p aria-live="polite">Easy. I looked at the first line and it’s this one. I’m sure.</p></div><div class="stage guided-look" style="pointer-events:auto">${p.plate(it, w, box)}</div><h2 id="q">Tap what says no.</h2></div><div class="foot"><button class="btn go" data-ok hidden>On</button></div></div>`;
     const stage = U.$('.stage', root), q = U.$('#q', root), say = U.$('.voice p', root), ok = U.$('[data-ok]', root);
     root.onclick = async e => {
       if (e.target.closest('[data-ok]')) return rule();
@@ -70,7 +70,7 @@
       const goal = U.$('[data-at="' + CSS.escape(at) + '"]', stage), hit = n === goal || (goal && (goal.contains(n) || n.contains(goal))); tries++;
       if (!hit && tries < 3) { TR.sound.play('step'); q.textContent = 'That one agrees. Look at another.'; return; }
       const r = p.run(it, bad, w); for (const s of r.steps) { const m = U.$('[data-at="' + CSS.escape(s.at) + '"]', stage); if (m) { if (s.show) U.swap(m, s.show); m.classList.add('lit'); if (!s.ok) m.classList.add('bad'); } TR.sound.play(s.ok ? 'step' : 'broke'); await U.wait(U.reduced() ? 60 : 300); }
-      say.textContent = 'Oh. ' + r.say; q.textContent = hit ? 'Yes, that’s where it breaks.' : 'Here is where it breaks.'; ok.hidden = false; ok.focus({ preventScroll: true });
+      say.textContent = 'Oh. ' + r.say; if (TR.cases && TR.cases.voice) U.$('.vo', root).innerHTML = TR.cases.voice('sunk'); q.textContent = hit ? 'Yes, that’s where it breaks.' : 'Here is where it breaks.'; ok.hidden = false; ok.focus({ preventScroll: true });
     };
     function rule() { full(root, `<h1>Does it fit everything?</h1><p>The first example often suggests an answer. Hold it against every other thing on the screen before you set it.</p><p class="mute">For the next few puzzles the question stands there as a reminder. After that it’s yours.</p>`, 'Try it', () => done(false)); }
   };

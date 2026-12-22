@@ -7,6 +7,7 @@
            { c: when, a: rule, b: rule }        a if it is so, else b
            { min: [rule, rule] }                two machines, the smaller result comes out
            { tank: k }                          keeps everything until k are there, then lets it all go
+           { clock: k }                         adds everything up, and after k it starts at 1 again
            { l: when }                          a lamp
            { abc: ['round', d] | ['size', a, b] | ['tree', when, i, when, j, n] }    three lamps
    Trays:  { worth: w }                         a square is worth w dots, the worth stays; { pieces: 1 }, { dots: k } and so on: what else people try
@@ -20,9 +21,10 @@
 
   /* ---------- one step, one condition, one rule: from JSON to a function (x, y, S) → out ---------- */
   const arg = k => typeof k === 'number' ? () => k : k === 'y' ? (y, S) => y : (y, S) => S[k];
+  let low = 0;                                                                       // a box never gives less than nothing
   const STEP = {
-    '+': (v, k) => v + k, '-': (v, k) => Math.max(0, v - k), '*': (v, k) => v * k, '/': (v, k) => Math.floor(v / k),
-    to: (v, k) => Math.max(0, k - v), gap: (v, k) => Math.abs(v - k), cap: (v, k) => Math.min(v, k), least: (v, k) => Math.max(v, k),
+    '+': (v, k) => v + k, '-': (v, k) => Math.max(low, v - k), '*': (v, k) => v * k, '/': (v, k) => Math.floor(v / k),
+    to: (v, k) => Math.max(low, k - v), gap: (v, k) => Math.abs(v - k), cap: (v, k) => Math.min(v, k), least: (v, k) => Math.max(v, k),
     left: (v, k) => v % k, only: (v, k) => v - v % k, packs: (v, k) => Math.floor(v / k), '=': (v, k) => k, rate: (v, k) => Math.round(v * k[0] / k[1]), sq: v => v * v, id: v => v, up: (v, k) => v * Math.pow(2, k)
   };
   const chain = s => {
@@ -43,6 +45,7 @@
       case 'dial': return (x, y) => y >= a;
       case 'turn': return (x, y, S) => S.n % a === b;                 // S.n counts from 1
       case 'up': return (x, y, S) => x > S.p;
+      case 'again': return (x, y, S) => S.n > 1 && x === S.p;
       case 'kin': return (x, y, S) => S.n > 1 && x % 2 === S.p % 2;
       case 'near': return (x, y) => Math.abs(x - y) === 1;
       case 'twins': return (x, y) => x === y;
@@ -64,6 +67,7 @@
     if (r.c) { const f = when(r.c), a = compile(r.a), b = compile(r.b); return (x, y, S) => f(x, y, S) ? a(x, y, S) : b(x, y, S); }
     if (r.min) { const a = compile(r.min[0]), b = compile(r.min[1]); return (x, y, S) => Math.min(a(x, y, S), b(x, y, S)); }
     if (r.tank) { const f = (x, y, S) => S.h + x >= r.tank ? S.h + x : 0; f.tank = r.tank; return f; }
+    if (r.clock) return (x, y, S) => (S.t + x + r.clock - 1) % r.clock + 1;
     if (r.l) { const f = when(r.l); return (x, y, S) => f(x, y, S) ? 1 : 0; }
     if (r.abc) {
       const [n, a, b, c, d, e] = r.abc;
@@ -93,6 +97,9 @@
   /** Everything that comes out, one entry per feed; null for 'r'. */
   W.play = (rule, seq) => { const f = fn(rule); let S = fresh(); return seq.map(q => { if (q === 'r') { S = fresh(); return null; } const [o, T] = step(f, S, q); S = T; return o; }); };
 
+  /** True if the box would have to go below nothing somewhere in this row. */
+  W.below = (rule, seq) => { const a = W.play(rule, seq); low = -999; const b = W.play(rule, seq); low = 0; return !TR.same(a, b); };
+
   /* ---------- the machines people could think of ---------- */
   const s1 = (op, k, w) => ({ r: { s: [k === undefined ? [op] : [op, k]] }, w });
   const nums = (lo, hi) => Array.from({ length: hi - lo + 1 }, (_, i) => lo + i);
@@ -107,7 +114,7 @@
   };
   const PART = () => [s1('id', undefined, 0.9)].concat(nums(1, 9).map(k => s1('+', k, 1)), nums(1, 6).map(k => s1('-', k, 1)), [s1('*', 2, 1), s1('*', 3, 1.1), s1('/', 2, 1.1)], nums(10, 13).map(k => s1('to', k, 1.4)), nums(0, 3).map(k => s1('=', k, 1.3)));
   const IF = (conds, part) => { const p = part || PART(), out = []; for (const [c, w] of conds) for (const a of p) for (const b of p) if (a !== b) out.push({ r: { c, a: a.r, b: b.r }, w: 1 + w + a.w + b.w }); return out; };
-  const NUMC = [[['even'], 0.3]].concat(nums(3, 11).map(k => [['over', k], 0.4]), [[['mult', 3], 0.7], [['mult', 4], 0.9]]);
+  const NUMC = [[['even'], 0.3]].concat(nums(3, 11).map(k => [['over', k], 0.3]), [[['mult', 3], 0.7], [['mult', 4], 0.9]]);
   const LAMPC = () => {
     const one = [[['even'], 1], [['not', ['even']], 1]].concat(nums(1, 12).map(k => [['over', k], 1]), nums(1, 12).map(k => [['not', ['over', k]], 1]), nums(3, 5).map(k => [['mult', k], 1.4]), [[['digit', 1], 2], [['not', ['digit', 1]], 2.2]]);
     for (let a = 0; a <= 11; a++) for (let b = a; b <= 11; b++) { one.push([['in', a, b], a === b ? 1.8 : 1.5]); one.push([['not', ['in', a, b]], 1.8]); }
@@ -137,7 +144,7 @@
     },
     dial() {                                                                    // a dial from 1 to 3
       const out = ONE().concat(IF(NUMC, PART().filter(x => x.w <= 1.1))), p = PART().filter(x => x.w <= 1.4 && x.r.s[0][0] !== '=');
-      const Y = [[['+', 'y'], 1], [['-', 'y'], 1], [['*', 'y'], 1], [['up', 'y'], 1.7], [['least', 'y'], 1.6]];
+      const Y = [[['+', 'y'], 1], [['-', 'y'], 1], [['*', 'y'], 1], [['up', 'y'], 2.2], [['least', 'y'], 1.6]];
       for (const [y, w] of Y) { out.push({ r: { s: [y] }, w }); for (const x of p) { if (x.r.s[0][0] === 'id') continue; out.push({ r: { s: [y, x.r.s[0]] }, w: w + x.w + 0.2 }, { r: { s: [x.r.s[0], y] }, w: w + x.w + 0.2 }); } }
       for (const k of nums(2, 9)) for (const o of ['+', '-']) out.push({ r: { c: ['dial', 3], a: { s: [[o, 3 * k]] }, b: { c: ['dial', 2], a: { s: [[o, 2 * k]] }, b: { s: [[o, k]] } } }, w: 1.8 });
       for (const k of nums(1, 6)) out.push({ r: { s: [['up', 'y'], ['-', k]] }, w: 2.6 });
@@ -145,12 +152,12 @@
     },
     mem() {                                                                     // a box that remembers
       const one = ONE(), out = one.concat(TWO().filter(x => x.w <= 2.6)), P = PART().filter(x => x.w <= 1.1);
-      const M = [[['+', 'p'], 1.4], [['=', 'p'], 1.4], [['gap', 'p'], 1.6], [['-', 'p'], 1.6], [['least', 'p'], 1.7], [['cap', 'p'], 1.8], [['least', 'm'], 1.6], [['+', 't'], 1.5], [['=', 't'], 1.8], [['=', 'm'], 1.9], [['+', 'm'], 2], [['*', 'p'], 1.8], [['gap', 'm'], 2]];
+      const M = [[['+', 'p'], 1.4], [['=', 'p'], 1.4], [['gap', 'p'], 1.6], [['-', 'p'], 1.6], [['least', 'p'], 1.7], [['cap', 'p'], 1.8], [['least', 'm'], 1.6], [['+', 't'], 1.4], [['=', 't'], 1.8], [['=', 'm'], 1.9], [['+', 'm'], 2], [['*', 'p'], 1.8], [['gap', 'm'], 2]];
       for (const [m, w] of M) { out.push({ r: { s: [m] }, w }); for (const k of nums(1, 6)) out.push({ r: { s: [m, ['+', k]] }, w: w + 1.1 }, { r: { s: [m, ['-', k]] }, w: w + 1.1 }); out.push({ r: { s: [m, ['*', 2]] }, w: w + 1.1 }, { r: { s: [['*', 2], m] }, w: w + 1.1 }); for (const k of [8, 10, 12, 15, 20]) out.push({ r: { s: [m, ['cap', k]] }, w: w + 1.5 }); }
-      out.push(...IF([[['turn', 2, 1], 0.5], [['up'], 0.6], [['kin'], 0.9], [['turn', 3, 0], 0.9], [['even'], 0.3]].concat([4, 5, 6, 7, 8].map(k => [['over', k], 0.4])), P));
+      out.push(...IF([[['turn', 2, 1], 0.5], [['up'], 0.6], [['kin'], 0.9], [['again'], 0.7], [['turn', 3, 0], 0.9], [['even'], 0.3]].concat([4, 5, 6, 7, 8].map(k => [['over', k], 0.4])), P));
       const mm = [s1('+', 'p', 1.4), s1('-', 'p', 1.6), s1('gap', 'p', 1.6), s1('=', 'p', 1.4), s1('id', undefined, 0.9), s1('*', 2, 1), s1('=', 0, 1.3)];
       out.push(...IF([[['turn', 2, 1], 0.5], [['up'], 0.6], [['kin'], 0.9], [['even'], 0.3]].concat([5, 6, 7, 8].map(k => [['over', k], 0.4])), mm));
-      for (const k of nums(6, 20)) out.push({ r: { tank: k }, w: 2.6 });
+      for (const k of nums(6, 20)) out.push({ r: { tank: k }, w: 2.6 }, { r: { clock: k }, w: 2.6 });
       return out;
     },
     dice() {                                                                    // two dice, one lamp
@@ -177,7 +184,7 @@
     },
     neck() { return LIBS.num().concat((() => { const l = PARTS2(), out = []; for (let i = 0; i < l.length; i++) for (let j = i + 1; j < l.length; j++) out.push({ r: { min: [l[i].r, l[j].r] }, w: 0.9 + l[i].w + l[j].w }); return out; })()); },
     tray() {
-      const out = [2, 3, 4, 5].map(k => ({ r: { worth: k }, w: 1 + k / 20 }));
+      const out = [2, 3, 4, 5].map(k => ({ r: { worth: k }, w: 1 + k / 20 })).concat([1.5, 2.5].map(k => ({ r: { worth: k }, w: 1.35 })));
       out.push({ r: { tray: [1, 1, -1, 0] }, w: 1 }, { r: { tray: [0, 1, 0, 0] }, w: 1.05 }, { r: { tray: [1, 0, 0, 0] }, w: 1.1 }, { r: { tray: [1, 1, 0, 0] }, w: 1.2 });
       const c = nums(-6, 6); for (const a of c) for (const b of c) for (const d of c) if (Math.abs(a) + Math.abs(b) + Math.abs(d) > 0) out.push({ r: { tray: [a, b, d, 0] }, w: 2 + (Math.abs(a) + Math.abs(b) + Math.abs(d)) / 8 });
       return out;
@@ -194,44 +201,47 @@
   /** name is a word or [word, …what it needs]. Every entry: { r: rule, w: weight, f }. */
   W.lib = name => {
     const key = JSON.stringify(name); let l = libs.get(key);
-    if (!l) { const [n, ...rest] = [].concat(name); l = LIBS[n](...rest); for (const e of l) e.f = compile(e.r); if (libs.size > 40) libs.clear(); libs.set(key, l); }
+    if (!l) { const [n, ...rest] = [].concat(name); l = LIBS[n](...rest); const plain = n !== 'mem' && n !== 'beat'; for (const e of l) { e.f = compile(e.r); e.plain = plain; } if (libs.size > 40) libs.clear(); libs.set(key, l); }
     return l;
   };
   /** The weight the finder gives a rule: that of the lightest machine in the library that does the same on these feeds. */
   W.weight = (lib, rule, seqs) => { const f = fn(rule); let best = 9; for (const e of W.lib(lib)) if (e.w < best && seqs.every(q => TR.same(run(e.f, q), run(f, q)))) best = e.w; return best; };
   const run = (f, seq) => { let S = fresh(); return seq.map(q => { if (q === 'r') { S = fresh(); return null; } const [o, T] = step(f, S, q); S = T; return o; }); };
-  W.run = (e, seq) => run(e.f || fn(e.r || e), seq);
+  const NONE = fresh(), quick = (f, q) => f(q[0], q[1] === undefined ? 0 : q[1], NONE);       // boxes without a memory need no state
+  W.run = (e, seq) => e.plain ? seq.map(q => q === 'r' ? null : quick(e.f, q)) : run(e.f || fn(e.r || e), seq);
 
   /** The machines that fit what was seen: [{ e, S }], S = what the machine remembers now. */
   W.track = (lib, seq, outs) => {
     const out = [];
     for (const e of W.lib(lib)) {
-      let S = fresh(), good = true;
+      let S = NONE, good = true;
+      if (e.plain) { for (let i = 0; i < seq.length && good; i++) if (seq[i] !== 'r' && quick(e.f, seq[i]) !== outs[i]) good = false; if (good) out.push({ e, S }); continue; }
+      S = fresh();
       for (let i = 0; i < seq.length; i++) { if (seq[i] === 'r') { S = fresh(); continue; } const q = step(e.f, S, seq[i]); if (q[0] !== outs[i]) { good = false; break; } S = q[1]; }
       if (good) out.push({ e, S });
     }
     return out;
   };
   /** What this machine would say to the next feed; the machine itself stays as it is. */
-  W.peek = (m, feed) => step(m.e.f, m.S, feed)[0];
-  W.next = (m, feed) => ({ e: m.e, S: feed === 'r' ? fresh() : step(m.e.f, m.S, feed)[1] });
+  W.peek = (m, feed) => m.e.plain ? quick(m.e.f, feed) : step(m.e.f, m.S, feed)[0];
+  W.next = (m, feed) => m.e.plain ? m : ({ e: m.e, S: feed === 'r' ? fresh() : step(m.e.f, m.S, feed)[1] });
   /** Light machines count more: one step more makes a machine three times less likely. */
   W.mass = list => list.reduce((s, m) => s + Math.pow(3, -m.e.w), 0);
 
   /* ---------- words: the rule in at most eight words or so ---------- */
-  const NTH = ['', 'half', 'a third', 'a quarter'];
+  let second = null;
   const stepSay = ([op, k]) => {
     if (k === 'p') return { '+': 'adds the one before', '=': 'gives the one before', gap: 'the gap to the one before', '-': 'takes the one before away', least: 'the bigger of this and the one before', cap: 'the smaller of this and the one before', '*': 'times the one before' }[op];
     if (k === 'm') return { least: 'the biggest so far', '=': 'the biggest one before', '+': 'adds the biggest one before', gap: 'the gap to the biggest before' }[op];
     if (k === 't') return { '+': 'adds up everything so far', '=': 'everything before, added up' }[op];
-    if (k === 'y') return { '+': 'adds the other one', '*': 'times the other one', gap: 'the gap between the two', least: 'the bigger one', cap: 'the smaller one', '=': 'gives the second one', '-': 'takes the other one away', up: 'doubles once more with the lamp' }[op];
+    if (k === 'y') { const y = second === 'dial' ? 'the dial' : second === 'lamp' ? 'one with the lamp on' : 'the other die'; return { '+': `adds ${y}`, '*': `times ${y}`, gap: `the gap to ${y}`, least: `the bigger of this and ${y}`, cap: `the smaller of this and ${y}`, '=': 'gives the second one', '-': `takes ${y} away`, up: second === 'lamp' ? 'doubles with the lamp on' : `doubles as often as ${y} says` }[op]; }
     return { '+': `adds ${k}`, '-': `takes ${k} away`, '*': k === 2 ? 'doubles' : k === 3 ? 'triples' : `times ${k}`, '/': k === 2 ? 'halves' : `one for every ${k}`, to: `gives what is missing to ${k}`, gap: `how far it is from ${k}`, cap: `never more than ${k}`, least: `never less than ${k}`, left: `what is left after packs of ${k}`, only: `only full packs of ${k}`, packs: `counts packs of ${k}`, '=': `always gives ${k}`, sq: 'times itself', rate: 'twice as many in, twice as many out', id: 'gives the same back', up: 'doubles again and again' }[op];
   };
   const whenSay = c => {
     const [n, a, b] = c;
     switch (n) {
       case 'even': return ['even', 'odd']; case 'over': return [`from ${a} on`, `below ${a}`]; case 'in': return [`from ${a} to ${b}`, 'other']; case 'mult': return [Array.from({ length: 3 }, (_, i) => a * (i + 1)).join(', ') + ' …', 'other'];
-      case 'on': return ['lamp on', 'lamp off']; case 'turn': return a === 2 ? ['1st, 3rd, 5th', '2nd, 4th, 6th'] : ['every third', 'other']; case 'up': return ['bigger than before', 'not bigger']; case 'kin': return ['same sort as before', 'other sort'];
+      case 'on': return ['lamp on', 'lamp off']; case 'turn': return a === 2 ? ['1st, 3rd, 5th', '2nd, 4th, 6th'] : ['every third', 'other']; case 'up': return ['bigger than before', 'not bigger']; case 'kin': return ['same sort as before', 'other sort']; case 'again': return ['the same number again', 'a new one'];
       case 'alike': return ['both even or both odd', 'mixed']; case 'twins': return ['twins', 'different']; case 'near': return ['neighbours', 'other']; case 'first': return ['first one bigger', 'other']; case 'sum': return [`${a} or more together`, 'less']; case 'has': return [`with a ${a}`, 'without'];
       case 'dial': return [`dial ${a} or more`, 'below']; case 'xor': return a[0] === 'on' ? (b[0] === 'even' ? ['lamp on and odd, or off and even', 'other'] : [`lamp on and small, or off and big`, 'other']) : ['one of the two', 'both or none'];
       case 'and': return a[0] === 'on' ? [`lamp on and ${whenSay(b)[0]}`, 'other'] : [whenSay(a)[0] + ' and ' + whenSay(b)[0], 'other']; case 'or': return [whenSay(a)[0] + ' or ' + whenSay(b)[0], 'other']; case 'not': { const q = whenSay(a); return [q[1], q[0]]; }
@@ -240,23 +250,26 @@
   };
   const lampSay = c => {
     const [n, a, b] = c;
-    if (n === 'not') { const m = a[0]; return m === 'even' ? 'odd numbers' : m === 'over' ? `numbers below ${a[1]}` : m === 'in' ? `all but ${a[1]} to ${a[2]}` : m === 'mult' ? `all but ${a[1]}, ${2 * a[1]}, ${3 * a[1]} …` : m === 'digit' ? 'numbers without a 1' : m === 'alike' ? 'one even, one odd' : m === 'twins' ? 'two different ones' : m === 'near' ? 'all but neighbours' : m === 'sum' ? `less than ${a[1]} together` : m === 'first' ? 'first one not bigger' : m === 'has' ? `no ${a[1]}` : m === 'far' ? `less than ${a[1]} apart` : m === 'dial' ? `second one below ${a[1]}` : 'all the others'; }
+    if (n === 'not') { const m = a[0]; return m === 'even' ? 'odd numbers' : m === 'over' ? `numbers below ${a[1]}` : m === 'in' ? `all but ${a[1]} to ${a[2]}` : m === 'mult' ? `all but ${a[1]}, ${2 * a[1]}, ${3 * a[1]} …` : m === 'digit' ? 'numbers without a 1' : m === 'alike' ? 'one even and one odd' : m === 'twins' ? 'two different ones' : m === 'near' ? 'all but neighbours' : m === 'sum' ? `less than ${a[1]} together` : m === 'first' ? 'a first one that isn’t bigger' : m === 'has' ? `throws without a ${a[1]}` : m === 'far' ? `less than ${a[1]} apart` : m === 'dial' ? `a second one below ${a[1]}` : 'all the others'; }
     if (n === 'and' || n === 'or' || n === 'xor') return lampSay(a) + (n === 'and' ? ', if ' : n === 'or' ? ', or ' : ', or else ') + lampSay(b);
-    return { even: 'even numbers', over: `numbers from ${a} on`, in: a === b ? `only ${a}` : `numbers from ${a} to ${b}`, mult: `${a}, ${2 * a}, ${3 * a} …`, left: `every ${a}th, from ${b} on`, digit: `numbers with a ${a} in them`, is: `only ${a}`, near: 'neighbours', twins: 'twins', sum: `${a} or more together`, sumis: `${a} together`, first: 'first one bigger', alike: 'both even or both odd', has: `one of them is ${a}`, far: `${a} or more apart`, dial: `second one from ${a} on` }[n];
+    return { even: 'even numbers', over: `numbers from ${a} on`, in: a === b ? `only ${a}` : `numbers from ${a} to ${b}`, mult: `${a}, ${2 * a}, ${3 * a} …`, left: `every ${a}th, from ${b} on`, digit: `numbers with a ${a} in them`, is: `only ${a}`, near: 'neighbours', twins: 'twins', sum: `${a} or more together`, sumis: `${a} together`, first: 'a first one that is bigger', alike: 'both even or both odd', has: `throws with a ${a}`, far: `${a} or more apart`, dial: `a second one from ${a} on` }[n];
   };
-  W.tell = r => {
+  /** y: what the second thing on the box is, for the words. */
+  W.tell = (r, y) => { second = y || null; return tell(r); };
+  const tell = r => {
     if (r.s) return r.s.map(stepSay).join(', then ');
-    if (r.c) { const q = whenSay(r.c); return `${q[0]}: ${W.tell(r.a)}. ${q[1][0].toUpperCase() + q[1].slice(1)}: ${W.tell(r.b)}`; }
-    if (r.min) return `${W.tell(r.min[0])} or ${W.tell(r.min[1])}, the smaller`;
+    if (r.c) { const q = whenSay(r.c); return `${q[0]}: ${tell(r.a)}. ${q[1][0].toUpperCase() + q[1].slice(1)}: ${tell(r.b)}`; }
+    if (r.min) return `${tell(r.min[0])} or ${tell(r.min[1])}, the smaller`;
     if (r.tank) return `keeps all until ${r.tank}, then lets go`;
     if (r.l) return 'lights for ' + lampSay(r.l);
     if (r.abc) return r.abc[0] === 'round' ? 'A, B, C, A, B, C, round and round' : r.abc[0] === 'size' ? `A below ${r.abc[1]}, C from ${r.abc[2]} on` : `${whenSay(r.abc[1])[0]}: ${'ABC'[r.abc[2]]}. Then ${whenSay(r.abc[3])[0]}: ${'ABC'[r.abc[4]]}. Else ${'ABC'[r.abc[5]]}`;
-    if (r.worth) return `one square is worth ${r.worth} dots`;
+    if (r.clock) return `adds up, and starts again after ${r.clock}`;
+    if (r.worth) return r.worth % 1 ? `two squares are worth ${2 * r.worth} dots` : `one square is worth ${r.worth} dots`;
     if (r.tray) return TR.same(r.tray, [1, 1, -1, 0]) ? 'as many pieces as before' : TR.same(r.tray, [0, 1, 0, 0]) ? 'the dots stay' : TR.same(r.tray, [1, 0, 0, 0]) ? 'as many dots as squares' : TR.same(r.tray, [1, 1, 0, 0]) ? 'as many dots as pieces before' : 'another sum';
     if (r.beat) return r.beat[0] === 1 ? 'always lit' : `lights every ${r.beat[0]}${r.beat[0] === 2 ? 'nd' : r.beat[0] === 3 ? 'rd' : 'th'} tick`;
     if (r.press !== undefined) return r.press ? `lights ${r.press} after a press` : 'pressing lights it';
-    if (r.either) return `${W.tell(r.either[0])}, and ${W.tell(r.either[1])}`;
-    if (r.both) return `${W.tell(r.both[0])}, but only every ${r.both[1].beat[0]}th`;
+    if (r.either) return `${tell(r.either[0])}, and ${tell(r.either[1])}`;
+    if (r.both) return `${tell(r.both[0])}, but only every ${r.both[1].beat[0]}th`;
     if (r.flip) return 'a press turns it on, or off';
     return r.every ? `every ${r.every === 2 ? 'second' : 'third'} press lights it` : '';
   };
@@ -279,7 +292,9 @@
     (cx, cy) => `<rect x="${cx - 26}" y="${cy - 17}" width="52" height="34" rx="4"/><path d="M${cx - 20} ${cy + 7}l8 -11 7 6 9 -13 8 12 8 -6" class="thin"/>`,
     (cx, cy) => { let d = ''; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, c = Math.cos(a), s = Math.sin(a); d += `M${f1(cx + 15 * c)} ${f1(cy + 15 * s)}L${f1(cx + 23 * c)} ${f1(cy + 23 * s)}`; } return `<circle cx="${cx}" cy="${cy}" r="15"/><circle cx="${cx}" cy="${cy}" r="5"/><path d="${d}" stroke-width="5"/>`; }
   ];
-  const bulb = (x, y, r, on, letter) => `<g class="bulb ${on ? 'lit-on' : ''}">${on ? `<path class="rays" d="${[-150, -120, -90, -60, -30].map(a => { const c = Math.cos(a * Math.PI / 180), s = Math.sin(a * Math.PI / 180); return `M${f1(x + (r + 4) * c)} ${f1(y + (r + 4) * s)}L${f1(x + (r + 10) * c)} ${f1(y + (r + 10) * s)}`; }).join('')}"/>` : ''}<path d="M${x - r * 0.5} ${y + r * 0.85}v${r * 0.45}h${r}v-${r * 0.45}"/><circle cx="${x}" cy="${y}" r="${r}"/>${letter ? `<text x="${x}" y="${y + r * 0.36}" text-anchor="middle" font-size="${r * 1.05}" font-weight="700">${letter}</text>` : on ? '' : `<path class="thin" d="M${x - r * 0.45} ${y}q${r * 0.22} -${r * 0.5} ${r * 0.45} 0t${r * 0.45} 0"/>`}</g>`;
+  /* what stands on the roof when there is no lamp: nothing, a handle, a flag, a chimney */
+  const ROOF = [x => '', x => `<path d="M${x - 22} 63V54a7 7 0 0 1 7 -7H${x + 15}a7 7 0 0 1 7 7V63"/>`, x => `<path d="M${x} 63V30"/><path d="M${x} 30l19 7 -19 7Z" fill="var(--mc)" class="tint"/>`, x => `<path d="M${x - 9} 63V44H${x + 9}V63M${x - 13} 44H${x + 13}"/><path d="M${x} 37q-7 -4 0 -9t0 -9" class="thin"/>`];
+  const bulb = (x, y, r, on, letter) => `<g class="bulb ${on ? 'lit-on' : ''}">${on ? `<path class="rays" d="${[-150, -120, -90, -60, -30].map(a => { const c = Math.cos(a * Math.PI / 180), s = Math.sin(a * Math.PI / 180); return `M${f1(x + (r + 2.5 + r * 0.1) * c)} ${f1(y + (r + 2.5 + r * 0.1) * s)}L${f1(x + r * 1.75 * c)} ${f1(y + r * 1.75 * s)}`; }).join('')}"/>` : ''}<path d="M${x - r * 0.5} ${y + r * 0.85}v${r * 0.45}h${r}v-${r * 0.45}"/><circle cx="${x}" cy="${y}" r="${r}"/>${letter ? `<text x="${x}" y="${y + r * 0.36}" text-anchor="middle" font-size="${r * 1.05}" font-weight="700">${letter}</text>` : on ? '' : `<path class="thin" d="M${x - r * 0.45} ${y}q${r * 0.22} -${r * 0.5} ${r * 0.45} 0t${r * 0.45} 0"/>`}</g>`;
   const PIPS = [[], [[0, 0]], [[-1, -1], [1, 1]], [[-1, -1], [0, 0], [1, 1]], [[-1, -1], [1, -1], [-1, 1], [1, 1]], [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]]];
   const die = (x, y, s, n) => `<g class="die"><rect x="${f1(x - s / 2)}" y="${f1(y - s / 2)}" width="${s}" height="${s}" rx="${f1(s * 0.2)}"/>${PIPS[n].map(([a, b]) => `<circle cx="${f1(x + a * s * 0.27)}" cy="${f1(y + b * s * 0.27)}" r="${f1(s * 0.105)}" class="full"/>`).join('')}</g>`;
   const ball = (x, y, t, cls) => `<g class="ball ${cls || ''}"><circle cx="${x}" cy="${y}" r="17.5"/><text x="${x}" y="${y + 6.8}" text-anchor="middle" font-size="19.5" font-weight="700" class="num">${t}</text></g>`;
@@ -289,12 +304,12 @@
     return Array.from({ length: n }, (_, i) => { const r = Math.floor(i / per), c = i % per, m = r === rows - 1 ? n - r * per : per, x = w / 2 + (c - (m - 1) / 2) * gap, y = h / 2 + (r - (rows - 1) / 2) * (a + 3); return i < sq ? `<rect class="sq" x="${f1(x - a / 2)}" y="${f1(y - a / 2)}" width="${a}" height="${a}" rx="1.5"/>` : `<circle class="dot" cx="${f1(x)}" cy="${f1(y)}" r="${f1(a * 0.42)}"/>`; }).join('');
   };
   W.die = die; W.bulb = bulb;
-  /** o: { look: [body, face, colour], kind: 'num' | 'lamp' | 'abc' | 'tray' | 'beat', y: null | 'lamp' | 'dial' | 'die', yv, cards, reset, feed, out, ghost, move, open } */
+  /** o: { look: [body, face, colour, roof], kind: 'num' | 'lamp' | 'abc' | 'tray' | 'beat', y: null | 'lamp' | 'dial' | 'die', yv, cards, reset, feed, out, ghost, move, open } */
   W.draw = (o, cls) => {
-    const [b, face, col] = o.look, B = BODY[b % BODY.length], x = o.feed, move = o.move ? ' move' : '';
+    const [b, face, col, roof] = o.look, B = BODY[b % BODY.length], x = o.feed, move = o.move ? ' move' : '';
     const inTok = v => !v ? '' : o.y === 'die' ? die(68, 21, 29, v[0]) + (v[1] ? die(101, 21, 29, v[1]) : '') : o.kind === 'tray' ? `<g transform="translate(48 2)">${W.pieces(v[0][0], v[0][1], 72, 36, 13)}</g>` : o.kind === 'beat' ? '' : ball(84, 20, v[0]);
     let front = '', top = '';
-    if (o.cards) { const n = o.cards.length, w = n > 3 ? 41 : 50, g = 5, x0 = 133 - (n * w + (n - 1) * g) / 2; front = o.cards.map((c, i) => `<g class="plate-card"><rect x="${x0 + i * (w + g)}" y="${n > 3 ? 90 : 88}" width="${w}" height="32" rx="4"/><text x="${x0 + i * (w + g) + w / 2}" y="${n > 3 ? 111 : 109}" text-anchor="middle" font-size="${c.length > 5 ? 12.5 : 16}" font-weight="700">${c}</text></g>`).join(''); }
+    if (o.cards) { const n = o.cards.length, w = n > 3 ? 42 : 50, g = n > 3 ? 4 : 5, x0 = 133 - (n * w + (n - 1) * g) / 2; front = o.cards.map((c, i) => `<g class="plate-card"><rect x="${x0 + i * (w + g)}" y="${n > 3 ? 90 : 88}" width="${w}" height="32" rx="4"/><text x="${x0 + i * (w + g) + w / 2}" y="${n > 3 ? 111 : 109}" text-anchor="middle" font-size="${c.length > 5 ? (n > 3 ? 11 : 12.5) : 16}" font-weight="700">${c}</text></g>`).join(''); }
     else {
       const both = o.y === 'dial' || o.reset || o.kind === 'beat' || o.y === 'lamp';
       front = FACE[face % FACE.length](both ? 172 : 133, 106);
@@ -307,10 +322,11 @@
     if (o.kind === 'lamp') top = bulb(o.y === 'lamp' ? 210 : 178, 38, 17, o.out === 1);
     if (o.kind === 'beat') top = bulb(172, 38, 17, o.out === 1);
     if (o.kind === 'abc') top = [0, 1, 2].map(i => bulb(140 + i * 36, 41, 13.5, o.out === i, 'ABC'[i])).join('');
-    const chute = o.kind === 'num' || o.kind === 'tray' ? '<path d="M224 112L240 122V143H292" /><path d="M224 128L232 134V150" class="thin"/>' : '';
+    if (!top) top = ROOF[(roof || 0) % ROOF.length](b % BODY.length === 4 ? 142 : b % BODY.length === 1 ? 172 : 182);
+    const chute = o.kind === 'num' || o.kind === 'tray' ? '<path d="M221 108L243 121V143H294V136M223 128L232 133V143" />' : '';
     const outV = o.out === undefined || o.out === null ? '' : o.kind === 'num' ? `<g class="pop">${ball(264, 124, o.out, o.out === '?' ? 'ask' : '')}</g>` : o.kind === 'tray' ? `<g class="pop" transform="translate(236 ${o.out[1] === '?' ? 96 : 100})">${o.out[1] === '?' ? W.pieces(o.out[0], 0, 30, 44, 12) + '<text x="44" y="30" text-anchor="middle" font-size="20" font-weight="700">?</text>' : W.pieces(o.out[0], o.out[1], 60, 42, 11)}</g>` : '';
-    const funnel = o.kind === 'beat' ? '' : '<path d="M58 42H110L96 62H72Z" class="skin"/><path d="M54 42H114"/>';
-    return `<svg class="mx-svg${o.ghost ? ' ghost' : ''}${move} ${cls || ''}" viewBox="30 0 268 162" preserveAspectRatio="xMidYMax meet" style="--mc:var(--c${1 + col % 4})" aria-hidden="true"><g class="ink">${B.feet}<g class="hum">${funnel}<path d="${B.d}" class="skin"/>${B.more}${front}${top}</g>${chute}</g>${o.kind === 'beat' ? '' : o.move ? `<g class="drop">${inTok(x)}</g>` : inTok(x)}${outV}</svg>`;
+    const funnel = o.kind === 'beat' ? '' : '<path d="M58 42H110L96 62H72Z" class="base"/><path d="M58 42H110L96 62H72Z" class="skin"/><path d="M54 42H114"/>';
+    return `<svg class="mx-svg${o.ghost ? ' ghost' : ''}${move} ${cls || ''}" viewBox="30 0 268 162" preserveAspectRatio="xMidYMax meet" style="--mc:var(--c${1 + col % 4})" aria-hidden="true"><g class="ink">${B.feet}<g class="hum">${funnel}<path d="${B.d}" class="base"/><path d="${B.d}" class="skin"/>${B.more}${front}${top}</g>${chute}</g>${o.kind === 'beat' ? '' : o.move ? `<g class="drop">${inTok(x)}</g>` : inTok(x)}${outV}</svg>`;
   };
-  W.bodies = BODY.length; W.faces = FACE.length;
+  W.bodies = BODY.length; W.faces = FACE.length; W.roofs = ROOF.length;
 })();

@@ -29,7 +29,7 @@
       const toolsH = Math.min(most, Math.max(44, Math.round(p.toolsHeight(item, { w: Math.min(w, 560) - 24, h: v.h, wide }))));
       E.item.classList.toggle('wide', wide);
       E.item.style.setProperty('--line-h', line + 'px'); E.item.style.setProperty('--tools-h', toolsH + 'px');
-      box = { plate: wide ? { w: v.w - 360 - 24, h: v.h - 16 } : { w: Math.min(v.w - 24, 560), h: v.h - HEAD - BAR - line - toolsH - 14 }, tools: { w: Math.min(w, 560) - 24, h: toolsH } };
+      box = { plate: wide ? { w: v.w - 360 - 24, h: v.h - 16, wide } : { w: Math.min(v.w - 24, 560), h: v.h - HEAD - BAR - line - toolsH - 14, wide }, tools: { w: Math.min(w, 560) - 24, h: toolsH, wide } };
     }
     function draw(ms) {
       U.swap(E.stage, p.plate(item, st.work, box.plate), ms);
@@ -58,7 +58,7 @@
       const g = st.guide !== null ? item.guide[st.guide] : null; let kind = '', text = item.ask;
       if (answering() && g) text = g.say;
       else if (st.phase === 'answer' && o.cue) text = item.ask + ' ' + o.cue;
-      else if (!answering()) { kind = st.phase === 'right' ? 'ok' : st.phase === 'broke' ? 'no' : ''; text = st.verdict; }
+      else if (!answering()) { kind = st.phase === 'right' ? 'ok' : st.phase === 'broke' ? st.free ? 'eq' : 'no' : ''; text = st.verdict; }
       E.line.className = 'line ' + kind;
       E.say.innerHTML = (kind ? `<i class="sign">${U.icon(kind)}</i>` : '') + `<span>${TR.esc(text)}</span>`;
     }
@@ -76,7 +76,7 @@
           for (const x of U.$$('.lit', root)) if (!groups[i].some(q => U.$('[data-at="' + CSS.escape(q.at || '') + '"]', root) === x)) x.classList.remove('lit');
           n.classList.add('lit'); if (s.ok === false) n.classList.add('bad');
         }
-        if (!quick) { TR.sound.play(groups[i].some(s => s.ok === false) ? 'broke' : 'step', i); for (let t = 0; t < gap && !stopped && !dead; t += 40) await U.wait(40); }
+        if (!quick) { TR.sound.play(groups[i].some(s => s.ok === false) ? 'broke' : groups.length > 10 ? 'tick' : 'step', i); for (let t = 0; t < gap && !stopped && !dead; t += 40) await U.wait(40); }
       }
       if (!stopped && !dead) await U.wait(U.reduced() ? 0 : 160);
       busy = false; stopRun = null; E.item.classList.remove('running');
@@ -85,9 +85,9 @@
 
     async function set() {
       clock();
-      const answer = value(), right = p.judge(item, answer).right, run = p.run(item, answer, st.work), first = st.tries === 0;
-      st.tries++; st.lastAnswer = answer; TR.sound.play('set'); undo = [];
-      if (first) {
+      const answer = value(), right = p.judge(item, answer).right, run = p.run(item, answer, st.work), free = run.end === 'heavier' && st.tries === 0 && !st.heavier, first = st.tries === 0;      // a heavier rule that fits everything: the first time it costs nothing
+      if (free) st.heavier = true; else st.tries++; st.lastAnswer = answer; TR.sound.play('set'); undo = [];
+      if (first && !free) {
         st.first = right; st.firstAnswer = answer; st.end = run.end;
         if (!right) { const f = p.refuted(item, answer, st.work); st.refuted = !!f; }
         if (o.onFirst && st.guide === null) st.count = o.onFirst(right, answer, st);
@@ -95,11 +95,11 @@
       st.verdict = run.say; const work = st.work;
       if (run.end === 'none') { E.plate.classList.add('shake'); TR.sound.play('shake'); setTimeout(() => E.plate.classList.remove('shake'), 420); }
       const g = st.guide; if (g !== null) st.guide = null;
-      st.phase = 'run'; busy = true; E.say.innerHTML = ''; E.line.className = 'line'; bar(); if (o.onState) o.onState(Object.assign({}, st, { phase: right ? 'right' : first && item.retry && g === null ? 'broke' : 'told', work: right ? work : run.work || work }));
+      st.phase = 'run'; busy = true; E.say.innerHTML = ''; E.line.className = 'line'; bar(); if (o.onState) o.onState(Object.assign({}, st, { phase: right ? 'right' : free || (first && item.retry && g === null) ? 'broke' : 'told', work: run.work || work }));
       await play(run.steps); if (dead) return;
-      if (right) { st.phase = 'right'; TR.sound.play('right'); talk(); bar(); E.item.classList.add('won'); return save(); }
+      if (right) { st.work = run.work || work; st.phase = 'right'; TR.sound.play('right'); talk(); bar(); E.item.classList.add('won'); return save(); }
       if (o.unlimited) { if (o.onWrong) o.onWrong(); st.phase = 'broke'; st.next = run.work || work; talk(); bar(); return save(); }
-      if (first && item.retry) { st.phase = 'broke'; st.next = run.work || work; talk(); bar(); return save(); }
+      if (free || (first && item.retry)) { st.phase = 'broke'; st.free = free; st.next = run.work || work; talk(); bar(); return save(); }
       // the second miss: the right rule plays slowly
       st.phase = 'broke'; talk(); st.phase = 'told'; busy = true; bar(); stopRun = null;
       let go = false; stopRun = () => { go = true; }; for (let t = 0; t < 1300 && !go && !dead; t += 40) await U.wait(40); if (dead) return;
@@ -111,7 +111,7 @@
     function act(id) {
       if (busy) { if (stopRun) stopRun(); return; }
       if (st.phase === 'right' || st.phase === 'told') return done(false);
-      if (st.phase === 'broke') { st.phase = 'second'; st.work = st.next || st.work; E.item.classList.remove('won'); last = performance.now(); draw(); talk(); return save(); }
+      if (st.phase === 'broke') { st.free = false; st.phase = 'second'; st.work = st.next || st.work; E.item.classList.remove('won'); last = performance.now(); draw(); talk(); return save(); }
       const g = st.guide !== null ? item.guide[st.guide] : null;
       if (g && g.at !== id) { const n = U.$('.point', root); if (n) { n.classList.remove('nudge'); void n.offsetWidth; n.classList.add('nudge'); } return; }
       if (st.tapMs === null) { clock(); st.tapMs = Math.round(st.ms); }

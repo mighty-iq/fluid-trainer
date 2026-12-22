@@ -1,12 +1,13 @@
 /* The world Machines and the place Probe the box: ink on paper, the box as an instrument, the runs on a tape. */
 .mx{display:grid;grid-template-rows:minmax(0,1fr) auto auto;justify-items:center}
-.mx-m{width:100%;height:100%;min-height:0;display:grid;place-items:end center}
-.mx-svg{width:100%;height:100%;display:block;overflow:visible}
+.mx-m{width:100%;min-height:0;position:relative}
+.mx-svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
 .mx-svg .ink path,.mx-svg .ink circle,.mx-svg .ink rect,.mx-svg .bulb path,.mx-svg .bulb circle{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-.mx-svg .ink .skin{fill:color-mix(in srgb,var(--mc) 13%,var(--panel))}
+.mx-svg .ink .base{fill:var(--panel);stroke:none}.mx-m.lit{filter:none}
+.mx-svg .ink .skin{fill:var(--mc);fill-opacity:.13}
 .mx-svg .ink .thin{stroke-width:1.2;opacity:.75}.mx-svg .ink .mid{stroke-width:2}
 .mx-svg .ink .needle{stroke:var(--mc);stroke-width:2.8}.mx-svg .ink .lever{stroke:var(--mc)}.mx-svg .ink .push{fill:var(--mark);stroke:var(--ink)}
-.mx-svg .full{fill:var(--ink)!important;stroke:none!important}
+.mx-svg .ink .tint{fill:var(--mc)}.mx-svg .full{fill:var(--ink)!important;stroke:none!important}
 .mx-svg .plate-card rect{fill:var(--panel)!important;stroke-width:1.8!important}
 .mx-svg text{fill:var(--ink)}
 .mx-svg .ball circle{fill:var(--panel);stroke:var(--ink);stroke-width:2.4}
@@ -14,10 +15,10 @@
 .mx .die rect,.mx-pad .die rect,.mx-svg .die rect{fill:var(--panel);stroke:var(--ink);stroke-width:1.8}.mx .die circle,.mx-pad .die circle{fill:var(--ink)}
 .bulb circle{fill:var(--panel);stroke:var(--ink);stroke-width:2}.bulb path{fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round}
 .bulb.lit-on circle,.mx-svg .bulb.lit-on circle{fill:var(--lamp)}.bulb.lit-on .rays,.mx-svg .bulb.lit-on .rays{stroke:var(--lamp);stroke-width:2.6}
-.bulb.lit-on text{fill:light-dark(#121417,#141618)}
+.bulb.lit-on text{fill:#141618}
 .sq{fill:var(--c1);stroke:none}.dot{fill:var(--c2);stroke:none}
 /* the player's own machine: dashed, in the loud colour */
-.ghost .ink path,.ghost .ink circle,.ghost .ink rect{stroke:var(--mark)!important;stroke-dasharray:6 4}.ghost .ink .skin{fill:var(--mark2)!important}.ghost .ink .thin{opacity:.4}
+.ghost .ink path,.ghost .ink circle,.ghost .ink rect{stroke:var(--mark)!important;stroke-dasharray:6 4}.ghost .ink .skin{fill:var(--mark2)!important;fill-opacity:1}.ghost .ink .thin{opacity:.4}.ghost .ink .tint{fill:none}
 .ghost .pop .ball circle{stroke:var(--mark)}
 
 .mx-cap{width:100%;min-height:calc(20px*var(--fs));padding:2px 4px 3px;text-align:center;font-size:calc(13.5px*var(--fs));line-height:1.15;color:var(--mute);font-weight:550}
@@ -29,24 +30,24 @@
 .mx-lab i,.mx-col i,.mx-col b{font-style:normal}
 .mx-lab .in,.mx-lab .out,.mx-col .in,.mx-col .out{height:var(--ch);display:grid;align-items:center}
 .mx-lab .y,.mx-col .y{height:var(--yh);display:grid;align-items:center}.dice .y{height:var(--ch)}
-.mx-lab .ys,.mx-col .ys{height:18px;display:grid;align-items:center}
+.mx-lab .ys,.mx-col .ys{height:var(--ys);display:grid;align-items:center}
 .mx-col{width:var(--cw);display:grid;align-content:start;justify-items:stretch;text-align:center;border-left:1px solid var(--line);border-radius:3px}
 .mx-col>*{justify-items:center}
 .mx-col b{font-size:calc(var(--cf)*min(1.12,var(--fs)));line-height:1;font-weight:600;font-variation-settings:"MONO" .6}
 .mx-col .out{font-weight:800}.mx-col .in{color:var(--mute)}
 .mx-col .in{position:relative}.mx-col .in::after{content:"";position:absolute;left:50%;bottom:-3px;width:6px;height:6px;margin-left:-3px;border:solid var(--edge);border-width:0 1.5px 1.5px 0;transform:rotate(45deg) scale(.8)}
 .mx-col.blank .in::after,.dice .mx-col .in::after{display:none}
-.mx-col svg{display:block;height:100%;max-width:100%;overflow:visible}.mx-col .y{font-size:11px;color:var(--mute)}.mx-col .y svg{height:18px}.dice .mx-col .y svg{height:100%}
+.mx-col svg{display:block;height:var(--ch);max-width:100%;overflow:visible}.mx-col .y{font-size:11px;color:var(--mute)}.mx-col .y svg{height:var(--yh)}.dice .mx-col .y svg{height:var(--ch)}
 .mx-col .y u{text-decoration:none;border:1.3px solid var(--edge);border-radius:4px;min-width:15px;line-height:13px;font-weight:700;color:var(--ink)}
-.mx-col.mine{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.mx-col{position:relative}.mx-col.mine::before,.mx-col.lit::before{content:"";position:absolute;inset:0;background:var(--line);opacity:.45;border-radius:3px;z-index:0}.mx-col.lit::before{opacity:.8}.mx-col>*{position:relative;z-index:1}
 .mx-col.blank{border-left-style:dashed;position:relative}.mx-col.blank::before{content:"";position:absolute;inset:26% 24% 34%;border:1.4px dashed var(--edge);border-radius:50%;opacity:.55}.mx-col.blank.dim::before{opacity:0}
 .mx-col.plus .in{color:var(--mark)}
 .mx-col.ask{background:var(--mark2);border-left:2px solid var(--mark)}.mx-col.ask .out{color:var(--mark)}.mx-col.ask .in{color:var(--ink)}.mx-col.ask.now{box-shadow:inset 0 0 0 2px var(--mark)}
 .mx-col.lead{opacity:.7}
-.mx-col.lit{background:color-mix(in srgb,var(--ink) 9%,transparent)}.mx-col.bad{background:var(--bad2);box-shadow:inset 0 0 0 2px var(--bad)}
-.mx-col .ys{font-size:11px;color:var(--ok);font-weight:750}.mx-ok{height:15px!important;width:15px}.mx-ok path{fill:none;stroke:var(--ok);stroke-width:3.6;stroke-linecap:round;stroke-linejoin:round}
-.mx-col .ys em{font-style:normal;color:var(--bad);position:relative;font-size:calc(14px*min(1.12,var(--fs)));line-height:17px;font-weight:800;display:block;height:17px;padding:0 2px}
-.mx-col .ys em::after{content:"";position:absolute;left:-1px;right:-1px;top:50%;border-top:2px solid var(--bad);transform:rotate(-18deg)}.mx-col .ys em svg{height:17px}
+.mx-col.bad::before{opacity:0}.mx-col.bad{background:var(--bad2);box-shadow:inset 0 0 0 2px var(--bad)}
+.mx-col .ys{font-size:11px;color:var(--ok);font-weight:750}.mx-ok{height:calc(var(--ys)*.78)!important;width:calc(var(--ys)*.78)}.mx-ok path{fill:none;stroke:var(--ok);stroke-width:3.6;stroke-linecap:round;stroke-linejoin:round}
+.mx-col .ys em{font-style:normal;color:var(--bad);position:relative;font-size:calc(var(--ys)*.72);line-height:calc(var(--ys) - 2px);font-weight:800;display:block;height:calc(var(--ys) - 2px);padding:0 2px}
+.mx-col .ys em::after{content:"";position:absolute;left:-1px;right:-1px;top:50%;border-top:2px solid var(--bad);transform:rotate(-18deg)}.mx-col .ys em svg{height:calc(var(--ys) - 2px)}
 .mx-sep{width:14px;display:grid;place-items:center;border-left:1.5px solid var(--ink);color:var(--mute)}.mx-sep i{font-style:normal;font-size:13px}
 .mx-press{display:block;width:16px;height:16px;border-radius:50%;background:var(--ink)}.mx-wait{display:block;width:8px;height:0;border-top:2px solid var(--edge)}
 
@@ -75,7 +76,7 @@
 .key.mx-sw{display:flex;align-items:center;gap:5px;padding:0 9px;white-space:nowrap}.key.mx-sw svg{height:26px}.key.mx-sw.lit{border-color:var(--lamp);box-shadow:inset 0 0 0 1.5px var(--lamp)}.key.mx-sw b{font-size:17px}
 .key.mx-dial{width:44px;border-radius:50%}
 .key.mx-back{margin-left:auto;padding:0 10px;color:var(--mute)}
-.key.mx-q{display:flex;align-items:center;justify-content:center;gap:5px;padding:0 6px;min-width:52px}.key.mx-q span{color:var(--mute);font-weight:600}.key.mx-q span::after{content:" →"}.key.mx-q b{color:var(--mark);font-size:calc(17px*min(1.2,var(--fs)))}.key.mx-q svg{height:24px;width:24px;overflow:visible}
+.key.mx-q{display:flex;align-items:center;justify-content:center;gap:5px;padding:0 6px;min-width:52px}.key.mx-q span{color:var(--mute);font-weight:600}.key.mx-q span::after{content:" →"}.key.mx-q .two{display:flex;gap:2px}.key.mx-q .two::after{content:none}.key.mx-q .two svg{width:15px;height:15px}.key.mx-q.slim{min-width:0;padding:0 5px;gap:4px}.key.mx-q.slim>svg{width:21px}.key.mx-q .die rect{fill:var(--panel);stroke:var(--ink);stroke-width:2}.key.mx-q .die circle{fill:var(--ink)}.key.mx-q b{color:var(--mark);font-size:calc(17px*min(1.2,var(--fs)))}.key.mx-q svg{height:24px;width:24px;overflow:visible}
 .mx-big{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;height:93px}.mx-big .key{height:93px;display:grid;align-content:center;justify-items:center;gap:6px;font-size:calc(15px*var(--fs))}.mx-big .key svg{height:42px;overflow:visible}.mx-big.five .key svg{height:34px;max-width:100%}
 .mx-thumb .mx-svg{overflow:visible}
 @media(min-width:620px){.mx-foot{justify-content:flex-start}}

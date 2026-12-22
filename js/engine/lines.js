@@ -19,8 +19,8 @@
   };
   /** A law puzzle was left. Returns 'found' | 'stop?' | null. */
   E.met = (S, item, key, round, solved, first) => {
-    const law = item.law && item.law.id;
-    if (!law) return null;
+    const law = item.law && item.law.id, idea = law && TR.places[item.place].ideas.find(i => i.id === item.idea), holds = law && (item.law.holds || (idea && idea.law && idea.law.holds));
+    if (!law || (holds && holds.length && !holds[0])) return null;      // here the thought itself doesn't hold: no place on the line
     const l = E.of(S, law);
     if (!l.named) {
       if (!solved || l.found[key]) return null;

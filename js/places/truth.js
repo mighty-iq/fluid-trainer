@@ -196,7 +196,7 @@
       const d = item.data, h = hold(d, a), sols = K.solve(d), open = item.answer.includes('?');
       if (h.stop !== null) {
         const i = h.stop, x = i === 'sign' ? null : d.people[i], sure = h.v !== null && x && a[i] !== '?';
-        return { end: 'breaks', steps: h.steps, work: w, say: i === 'sign' ? 'With these marks the sign is false. But the sign is true.' : !sure ? `With these marks, ${x.name} can’t have said that.` : a[i] === 'T' ? `${x.name} never lies in your marks, but this sentence is false.` : `${x.name} lies in your marks, but this sentence is true.` };
+        return { end: 'breaks', steps: h.steps, work: w, say: i === 'sign' ? 'With these marks the sign would be false.' : !sure ? `With these marks, ${x.name} can’t have said that.` : a[i] === 'T' ? `${x.name} never lies, you say. But this sentence is false.` : `${x.name} lies, you say. But this sentence is true.` };
       }
       const other = marks => { const m = sols.find(m => !fits(marks, m)); return m === undefined ? null : marksOf(d, [m]); };
       const play = (marks, t) => parts(d).map(i => ({ at: at(i), show: show(d, i, marks, { v: val(d, i === 'sign' ? d.sign : d.says[i], bits(marks)), ok: true }), ok: true, t }));
@@ -206,7 +206,7 @@
         return { end: 'right', say: `Two ways work. So ${list(d.people.filter((_, i) => a[i] === '?').map(x => x.name))} can’t be known.`, steps: play(one, 0).concat(play(two, 1), parts(d).map(i => ({ at: at(i), show: show(d, i, a, null), ok: true, t: 2 }))), work: w };
       }
       const shy = a.filter((x, i) => x === '?' && item.answer[i] !== '?').length;
-      if (shy) return { end: 'none', say: shy === 1 ? 'One “can’t be known” here can be found out.' : 'Some of the “can’t be known” here can be found out.', steps: [], work: w };
+      if (shy) return { end: 'none', say: shy === 1 ? 'One “can’t be known” here can be found out.' : 'Some “can’t be known” here can be found out.', steps: [], work: w };
       return { end: 'heavier', say: 'This works. So does another.', steps: h.steps.concat(play(other(a), 'other')), work: w };
     },
     tell(item) {

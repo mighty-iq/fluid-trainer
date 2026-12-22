@@ -16,7 +16,7 @@ These are easy on purpose; most have no wrong door. They only make the first two
             . . . #              . . . .         . . . #
             . # . .              # . . #         . . # .
 ```
-**The wall with the lamp** (*Give the order*, alone; *One thing decides*). Boards of T4. Tray: *everything slides to ▢* (right, left, top, bottom, **the lamp**), *left and right swap*, *top and bottom swap*, *quarter turn right*, *half turn*, *the top row goes away*, *the left column goes away*, *full becomes empty, empty full*. Of the single cards only "slides to the lamp" fits both examples. A few pairs of cards fit as well; they are heavier, two of them give another picture, and the app says so ("That fits too. A simpler rule gives something else.").
+**The wall with the lamp** (*Give the order*, alone; *One thing decides*). Boards of T4. Tray: *everything slides to ▢* (right, left, top, bottom, **the lamp**), *left and right swap*, *top and bottom swap*, *quarter turn right*, *half turn*, *the top row goes away*, *the left column goes away*, *full becomes empty, empty full*. Of the single cards only "slides to the lamp" fits both examples. Example 1 got one more piece during the build: with it no other order of up to two cards that gives another picture fits.
 
 **Mirrored** (*Give the order*, end of round 1). One card fits.
 ```
@@ -368,7 +368,7 @@ Signs: `#` piece, `.` empty. "Idea" is the sentence for the second author. My gu
 - **Screen.** One colour. A lamp (*) outside the picture. Only the marked 3 × 3 fields (?) are filled; they start empty.
 ```
  example 1, lamp right               example 2, lamp below               new, lamp left
- . # . . .        . . . . #          . . . # .        . . . . .            . . # . #        . . . . .
+ . # . # .        . . . # #          . . . # .        . . . . .            . . # . #        . . . . .
  # . . # .        . . . # #          # . # . .        . . . . .            . # . . .        . . . . .
  . . . . .*   →   . . . . .          . # . . .    →   . . . . .           *. . . # .    →   ? ? ? . .
  . # . # .        . . . # #          . . . . .        . . # . .            # . . . #        ? ? ? . .

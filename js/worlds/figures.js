@@ -21,7 +21,7 @@
   const SCALE = [0.42, 0.69, 1];
   /** One figure with its middle at x, y; d is its size in px. */
   function one(shape, fill, x, y, d) {
-    const line = Math.max(1.5, Math.min(3, d * 0.075)), r = d / 2 - line / 2;
+    const line = d < 10 ? Math.max(0.6, d * 0.13) : Math.max(1.5, Math.min(3, d * 0.075)), r = d / 2 - line / 2;
     let path, chord;                                                   // chord(dx) → [top, bottom] of the figure at this distance from the middle
     if (shape === 0) { chord = q => { const c = Math.sqrt(Math.max(0, r * r - q * q)); return [-c, c]; }; }
     else if (shape === 1) { const a = r * 0.9; path = `M${f1(x - a)} ${f1(y - a)}h${f1(2 * a)}v${f1(2 * a)}h${f1(-2 * a)}z`; chord = q => Math.abs(q) < a ? [-a, a] : [0, 0]; }
@@ -30,7 +30,7 @@
     const ink = `fill="${fill === 2 ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="${f1(line)}" stroke-linejoin="round"/>`;
     let html = shape === 0 ? `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" ${ink}` : `<path d="${path}" ${ink}`;
     if (fill === 1) {
-      const gap = Math.max(3.3, d / 5.4), bar = Math.max(1.3, gap * 0.4), n = Math.floor((r - bar) / gap); let s = '';
+      const gap = d < 10 ? d / 3 : Math.max(3.3, d / 5.4), bar = d < 10 ? gap * 0.4 : Math.max(1.3, gap * 0.4), n = Math.floor((r - bar) / gap); let s = '';
       for (let i = -n; i <= n; i++) { const c = chord(i * gap); if (c[1] - c[0] > bar) s += `M${f1(x + i * gap)} ${f1(y + c[0])}V${f1(y + c[1])}`; }
       html += `<path d="${s}" stroke="currentColor" stroke-width="${f1(bar)}" fill="none"/>`;
     }
@@ -111,29 +111,34 @@
        says  the value it gives for the gap      fits  true if it is right for every cell one can see
        at    what it says for every cell (undefined: nothing)                stop  the first cell [i, j] where it is wrong, in reading order
      `piece` is what stands in the gap: rules about "what decides" need its other features. */
-  const T = W.table = {}, OUT = -9;
+  const T = W.table = {};
   const OPS = { same: 0, up: 1, down: -1 };
   T.weights = { all: 0, same: 1, map: 2.5, step: 2, ends: 2.5, second: 2.5, line: 2, next: 3, relay: 3, opens: 4.5, once: 3, sum: 3, less: 3, total: 3, text: 3.5, twins: 4, 'switch': 4, tells: 4.5, sets: 4.5, spot: 5 };
+  const kept = new WeakMap();
   T.readings = function (t, gap, f, piece) {
+    let m = kept.get(t); if (!m) kept.set(t, m = {}); const k = f + ':' + gap + ':' + piece; return m[k] || (m[k] = read(t, gap, f, piece));
+  };
+  function read(t, gap, f, piece) {
     const R = t.length, C = t[0].length, ordered = f > 0, res = [], lo = W.lo[f], hi = W.hi[f];
     const seen = (i, j) => !!t[i][j], val = (i, j, g) => t[i][j] ? t[i][j][g === undefined ? f : g] : null;
     const feat = (i, j, g) => t[i][j] ? t[i][j][g] : i === gap[0] && j === gap[1] && piece ? piece[g] : null;
-    const ok = v => v >= lo && v <= hi ? v : OUT;
+    const ok = v => v;                                                  // a value that no figure can have simply never fits
     const lines = { r: t.map((row, i) => row.map((_, j) => [i, j])), c: t[0].map((_, j) => t.map((_, i) => [i, j])) };
     const add = function (id, dir, x, fn, w) {
       const at = t.map(row => row.map(() => undefined)); if (fn(at) === false) return;
-      const says = at[gap[0]][gap[1]]; if (says === undefined || says === null || says === OUT) return;
+      const says = at[gap[0]][gap[1]]; if (says === undefined || says === null || says < lo || says > hi) return;
       let stop = null, good = 0;
       for (const l of lines[dir]) for (const [i, j] of l) if (!stop && seen(i, j) && at[i][j] !== undefined) { if (at[i][j] === val(i, j)) good++; else stop = [i, j]; }
       res.push(Object.assign({ id, w: w === undefined ? T.weights[id] : w, dir, f, says, fits: !stop, at, stop, good }, x));
     };
     const walk = (at, l, op) => { const b = l.findIndex(([i, j]) => seen(i, j)); if (b < 0) return; l.forEach(([i, j], k) => { at[i][j] = ok(val(...l[b]) + (k - b) * op); }); };
-    const vals = [...new Set(t.flat().filter(Boolean).map(a => a[f]))].sort();
+    const every = [...new Set(t.flat().filter(Boolean).map(a => a[f]))].sort();
     add('all', 'r', {}, at => { const a = t.flat().find(Boolean)[f]; at.forEach(row => row.fill(a)); });
     for (const dir of ['r', 'c']) {
       const L = lines[dir], n = L[0].length, home = L.findIndex(l => l.some(c => c[0] === gap[0] && c[1] === gap[1])), full = l => l.every(([i, j]) => seen(i, j)), at0 = L[home].findIndex(c => c[0] === gap[0] && c[1] === gap[1]);
       add('same', dir, {}, at => { for (const l of L) walk(at, l, 0); });
       if (ordered) for (const d of [1, -1]) add('step', dir, { d }, at => { for (const l of L) walk(at, l, d); });
+      const inFull = [...new Set(L.filter(full).flatMap(l => l.map(([i, j]) => val(i, j))))].sort(), vals = L.filter(full).length > 1 ? inFull : every;
       if (vals.length === n && n > 2) add('once', dir, {}, at => {
         for (const l of L) { const have = l.map(([i, j]) => val(i, j)), miss = vals.filter(v => !have.includes(v)), hid = have.filter(v => v === null).length; let m = 0;
           l.forEach(([i, j], k) => { if (have[k] === null) { if (miss.length === 1 && hid === 1) at[i][j] = miss[0]; } else if (have.indexOf(have[k]) < k) at[i][j] = miss[m++]; else at[i][j] = have[k]; }); }
@@ -148,11 +153,11 @@
           pairs('less', (v, k) => k === 2 ? (v[0] !== null && v[1] !== null ? v[0] - v[1] : null) : v[k] === null ? (v[2] !== null && v[1 - k] !== null ? (k ? v[0] - v[2] : v[1] + v[2]) : null) : v[k]);
         }
       }
-      if (f === 3) { const whole = L.find(full); if (whole) { const k = TR.sum(whole.map(([i, j]) => val(i, j))); add('total', dir, { k }, at => { for (const l of L) { const hid = l.filter(([i, j]) => !seen(i, j)); if (hid.length > 1) continue; const e = hid[0] || l[n - 1], rest = TR.sum(l.filter(c => c !== e).map(([i, j]) => val(i, j))); for (const [i, j] of l) at[i][j] = val(i, j); at[e[0]][e[1]] = ok(k - rest); } }); } }
+      if (f === 3) { const whole = L.find(full); if (L.filter(full).length > 1) { const k = TR.sum(whole.map(([i, j]) => val(i, j))); add('total', dir, { k }, at => { for (const l of L) { const hid = l.filter(([i, j]) => !seen(i, j)); if (hid.length > 1) continue; const e = hid[0] || l[n - 1], rest = TR.sum(l.filter(c => c !== e).map(([i, j]) => val(i, j))); for (const [i, j] of l) at[i][j] = val(i, j); at[e[0]][e[1]] = ok(k - rest); } }); } }
       /* only the line of the gap is all the same */
-      if (L[home].filter(c => seen(...c)).length > 1) add('line', dir, {}, at => { walk(at, L[home], 0); });
+      const mine = L[home].filter(c => seen(...c)).length; if (mine > 1) add('line', dir, {}, at => { walk(at, L[home], 0); }, mine > 2 ? 2 : 4);
       /* a line ends as the next one starts */
-      if (L.length > 2 && n > 2) add('relay', dir, {}, at => { L.forEach((l, i) => { const a = l[n - 1], b = L[i + 1] && L[i + 1][0]; if (!b) return; const u = val(...a), v = val(...b); if (v !== null) at[a[0]][a[1]] = v; if (u !== null) at[b[0]][b[1]] = u; }); });
+      if (n > 2 && L.filter((l, i) => L[i + 1] && seen(...l[n - 1]) && seen(...L[i + 1][0])).length > 1) add('relay', dir, {}, at => { L.forEach((l, i) => { const a = l[n - 1], b = L[i + 1] && L[i + 1][0]; if (!b) return; const u = val(...a), v = val(...b); if (v !== null) at[a[0]][a[1]] = v; if (u !== null) at[b[0]][b[1]] = u; }); });
       /* how a line starts decides how it ends */
       if (n === 3 && at0 === 2 && seen(...L[home][0])) for (let g = 0; g < 4; g++) {
         const v = val(...L[home][0], g), first = L.map(l => seen(...l[0]) ? val(...l[0], g) : null); if (first.filter(x => x === v).length < 2 || new Set(first).size < 2) continue;
@@ -177,11 +182,11 @@
       /* one cell tells the next: its feature g says what comes (tells) or how it goes on (sets) */
       if (n > 2) for (let g = 0; g < 4; g++) {
         const before = L[home][at0 - 1]; if (!before || !seen(...before)) continue;
-        if (g !== f || !ordered) add('tells', dir, { g }, at => { const m = {}; for (const l of L) for (let k = 1; k < n; k++) { const a = l[k - 1], b = l[k]; if (seen(...a) && seen(...b) && m[val(...a, g)] === undefined) m[val(...a, g)] = val(...b); } for (const l of L) l.forEach(([i, j], k) => { at[i][j] = k && seen(...l[k - 1]) ? m[val(...l[k - 1], g)] : seen(i, j) ? val(i, j) : undefined; }); });
-        if (ordered && g !== f) add('sets', dir, { g }, at => { const m = {}; for (const l of L) for (let k = 1; k < n; k++) { const a = l[k - 1], b = l[k]; if (seen(...a) && seen(...b) && m[val(...a, g)] === undefined) m[val(...a, g)] = val(...b) - val(...a); } for (const l of L) l.forEach(([i, j], k) => { const u = k && seen(...l[k - 1]) ? m[val(...l[k - 1], g)] : null; at[i][j] = !k ? (seen(i, j) ? val(i, j) : undefined) : u === null || u === undefined ? undefined : ok(val(...l[k - 1]) + u); }); });
+        if (g !== f || !ordered) add('tells', dir, { g }, at => { const m = {}; let got = 0; for (const l of L) for (let k = 1; k < n; k++) { const a = l[k - 1], b = l[k]; if (seen(...a) && seen(...b)) { if (m[val(...a, g)] === undefined) m[val(...a, g)] = val(...b); else got++; } } if (got < 2) return false; for (const l of L) l.forEach(([i, j], k) => { at[i][j] = k && seen(...l[k - 1]) ? m[val(...l[k - 1], g)] : seen(i, j) ? val(i, j) : undefined; }); });
+        if (ordered && g !== f) add('sets', dir, { g }, at => { const m = {}; let got = 0; for (const l of L) for (let k = 1; k < n; k++) { const a = l[k - 1], b = l[k]; if (seen(...a) && seen(...b)) { if (m[val(...a, g)] === undefined) m[val(...a, g)] = val(...b) - val(...a); else got++; } } if (got < 2) return false; for (const l of L) l.forEach(([i, j], k) => { const u = k && seen(...l[k - 1]) ? m[val(...l[k - 1], g)] : null; at[i][j] = !k ? (seen(i, j) ? val(i, j) : undefined) : u === null || u === undefined ? undefined : ok(val(...l[k - 1]) + u); }); });
       }
       /* the first two are alike or not: that decides the third */
-      if (n === 3 && at0 === 2) for (let g = 0; g < 4; g++) {
+      if (n === 3 && at0 === 2 && L.filter(l => l.every(c => seen(...c))).length > 2) for (let g = 0; g < 4; g++) {
         const like = l => { const a = l[0], b = l[1]; return seen(...a) && seen(...b) ? +(val(...a, g) === val(...b, g)) : null; };
         add('twins', dir, { g }, at => { const m = {}; for (const l of L) { const s = like(l); if (s !== null && seen(...l[2]) && m[s] === undefined) m[s] = val(...l[2]); } if (m[0] === undefined || m[1] === undefined || m[0] === m[1]) return false; for (const l of L) { const s = like(l); l.forEach(([i, j], k) => { at[i][j] = k < 2 ? (seen(i, j) ? val(i, j) : undefined) : s === null ? undefined : m[s]; }); } });
       }
@@ -191,7 +196,7 @@
     /* read like a text: on and on, and from the last value back to the first */
     if (ordered) for (const d of [1, -1]) if (C % (hi - lo + 1)) add('text', 'r', { d }, at => { const K = hi - lo + 1; let b = -1; for (let k = 0; k < R * C && b < 0; k++) if (seen(Math.floor(k / C), k % C)) b = k; const v = val(Math.floor(b / C), b % C) - lo; for (let k = 0; k < R * C; k++) at[Math.floor(k / C)][k % C] = lo + ((v + (k - b) * d) % K + K) % K; });
     return res;
-  };
+  }
   /** The lightest rule for a feature, and whether every rule up to `more` heavier says the same. */
   T.solve = function (t, gap, f, piece, more) {
     const fit = T.readings(t, gap, f, piece).filter(r => r.fits).sort((a, b) => a.w - b.w); if (!fit.length) return null;

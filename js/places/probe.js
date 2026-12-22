@@ -1,6 +1,6 @@
 /* Probe the box: feed a machine with a hidden rule, watch, then say what it does with something you could not feed it.
 
-   item.data = { kind: 'num' | 'lamp' | 'abc' | 'tray' | 'beat', look: [body, face, colour], lib, rule, door (the rule behind the trap),
+   item.data = { kind: 'num' | 'lamp' | 'abc' | 'tray' | 'beat', look: [body, face, colour, roof], lib, rule, door (the rule behind the trap),
                  pad: what can be fed, holes: what is asked and can't be fed, y: null | 'lamp' | 'dial' | 'die', cards, reset: true if the box remembers,
                  shown: feeds that stand there at the start, tests: how many the player may add, good: tests that settle it,
                  ask: { seq: feeds after a fresh start, want: [positions asked for] }, why, win, note? }
@@ -13,7 +13,7 @@
   const truth = (it, seq) => W.play(D(it).rule, seq);
   const askOuts = (it, rule) => { const o = W.play(rule, D(it).ask.seq); return D(it).ask.want.map(i => o[i]); };
   const own = w => feeds(w.fed).length;
-  const left = (it, w) => it.daily ? Math.max(0, ROOM - 2 - D(it).ask.seq.length - seqOf(it, w).length) : D(it).tests + (w.more || 0) - own(w);
+  const left = (it, w) => it.daily && D(it).kind !== 'beat' ? Math.max(0, ROOM - 2 - D(it).ask.seq.length - seqOf(it, w).length) : D(it).tests + (w.more || 0) - own(w);
   const same = TR.same, words = s => s.split(/\s+/).length;
   const num = D => D.kind === 'num' || D.kind === 'tray';
   const name = (d, f) => d.kind === 'tray' ? 'this tray' : d.y === 'die' ? f[0] + ' and ' + f[1] : d.y === 'lamp' ? `${f[0]}, lamp ${f[1] ? 'on' : 'off'}` : d.y === 'dial' ? `${f[0]}, dial ${f[1]}` : String(f[0]);
@@ -23,10 +23,11 @@
   const pool = it => { const d = D(it), ys = d.y === 'lamp' ? [0, 1] : d.y === 'dial' ? [1, 2, 3] : d.y === 'die' ? [1, 2, 3, 4, 5, 6] : null, out = []; if (d.kind === 'beat') return [[1], [0]]; for (const x of d.pad) { if (d.kind === 'tray') out.push([x]); else if (ys) { for (const y of ys) out.push([x, y]); } else out.push([x]); } return out.filter(f => !isAsked(d, f)); };
 
   /* ---------- pictures ---------- */
+  const letter = o => `<svg viewBox="0 0 30 30"><g class="bulb lit-on"><circle cx="15" cy="15" r="11.5"/><text x="15" y="20" text-anchor="middle" font-size="14.5" font-weight="800">${'ABC'[o]}</text></g></svg>`;
   const inHtml = (d, f) => d.kind === 'tray' ? `<svg viewBox="0 0 50 34">${W.pieces(f[0][0], f[0][1], 50, 34, 9)}</svg>` : d.kind === 'beat' ? (f[0] ? '<i class="mx-press"></i>' : '<i class="mx-wait"></i>') : d.y === 'die' ? `<svg viewBox="0 0 30 30">${W.die(15, 15, 25, f[0])}</svg>` : f[0];
   const yHtml = (d, f, tick) => d.kind === 'beat' ? tick : d.y === 'lamp' ? `<svg viewBox="0 0 30 26">${W.bulb(15, 15, 7.5, f[1])}</svg>` : d.y === 'dial' ? `<u>${f[1]}</u>` : d.y === 'die' ? `<svg viewBox="0 0 30 30">${W.die(15, 15, 25, f[1])}</svg>` : '';
   const outHtml = (d, o, f) => o === '?' || o === null || o === undefined ? (d.kind === 'tray' && f ? `<svg viewBox="0 0 50 34">${W.pieces(f[0][2], 0, 26, 34, 9)}<text x="38" y="24" text-anchor="middle" font-size="18" font-weight="700">?</text></svg>` : '?')
-    : d.kind === 'lamp' || d.kind === 'beat' ? `<svg viewBox="0 0 34 30">${W.bulb(17, 18, 8.5, o)}</svg>` : d.kind === 'abc' ? `<svg viewBox="0 0 34 30">${W.bulb(17, 18, 9, 1, 'ABC'[o])}</svg>` : d.kind === 'tray' ? `<svg viewBox="0 0 50 34">${W.pieces(f[0][2], o, 50, 34, 9)}</svg>` : o;
+    : d.kind === 'lamp' || d.kind === 'beat' ? `<svg viewBox="0 0 34 30">${W.bulb(17, 18, 8.5, o)}</svg>` : d.kind === 'abc' ? letter(o) : d.kind === 'tray' ? `<svg viewBox="0 0 50 34">${W.pieces(f[0][2], o, 50, 34, 9)}</svg>` : o;
   const TICK = '<svg viewBox="0 0 24 24" class="mx-ok"><path d="m5 13 5 5L19 7"/></svg>';
   const saysHtml = (d, o) => d.kind === 'lamp' || d.kind === 'beat' ? `<em><svg viewBox="0 0 34 30">${W.bulb(17, 18, 8.5, o)}</svg></em>` : `<em>${d.kind === 'abc' ? 'ABC'[o] : o}</em>`;
   /** One strip of the tape. tag: null, 'ok', or what the player's machine says. */
@@ -53,22 +54,24 @@
   }
   /** How the tape is cut into rows so that everything fits. */
   function layout(it, list, box) {
-    const d = D(it), lab = 34, free = box.w - lab - 2, sep = 14, wide = d.kind === 'tray', lo = wide ? 44 : 26, hi = wide ? 62 : box.w > 480 ? 50 : 42, extra = (d.y === 'die' ? 1 : 0), yh = d.y === 'die' ? 0 : d.y || d.kind === 'beat' ? 18 : 0;
-    const cut = cw => { const rows = [[]]; let x = 0; for (const c of list) { const wd = c.sep ? sep : cw; if (x + wd > free + 0.5) { if (c.sep) { rows.push([]); x = 0; } else { rows.push([]); x = 0; } } rows[rows.length - 1].push(c); x += wd; } return rows; };
+    const d = D(it), lab = 34, free = box.w - lab - 2, sep = 14, wide = d.kind === 'tray', lo = wide ? 44 : d.kind === 'beat' ? 24 : 26, hi = wide ? 64 : box.h > 420 ? 50 : 42, extra = (d.y === 'die' ? 1 : 0), yh = d.y === 'die' ? 0 : d.y || d.kind === 'beat' ? (box.h > 420 ? 22 : 18) : 0, ys = box.h > 420 ? 25 : 19;
+    const firstAsk = list.findIndex(c => /^(qs|q0|lead0)$/.test(c.k)), wd = (c, cw) => c.sep ? sep : cw, unit = cw => TR.sum(list.slice(firstAsk).map(c => wd(c, cw)));
+    const cut = cw => { const rows = [[]]; let x = 0; list.forEach((c, i) => { const over = i === firstAsk && unit(cw) <= free ? x + unit(cw) > free + 0.5 : x + wd(c, cw) > free + 0.5; if (over && rows[rows.length - 1].length) { rows.push([]); x = 0; } rows[rows.length - 1].push(c); x += wd(c, cw); }); return rows; };
     const most = box.h > 420 ? 2 : 1; let best = null;
     for (let R = 1; R <= 4 && !best; R++) for (let cw = hi; cw >= lo; cw--) if (cut(cw).length <= R) { if (R < most && cw < 34 && !wide) break; best = { cw, rows: cut(cw) }; break; }
     if (!best) best = { cw: lo, rows: cut(lo) };
-    const n = best.rows.length, room = box.h * (box.h < 300 ? 0.62 : 0.5) / n - yh - 18 - 8;
-    const ch = Math.floor(TR.clamp(room / (2 + extra), 19, box.w > 480 ? 34 : 32));
-    return Object.assign(best, { ch, yh, lab, sep });
+    const n = best.rows.length, room = box.h * (box.h < 300 ? 0.62 : 0.5) / n - yh - ys - 6;
+    const ch = Math.floor(TR.clamp(room / (2 + extra), 19, box.h > 420 ? 40 : 32));
+    return Object.assign(best, { ch, yh, ys, lab, sep });
   }
   function tapeHtml(it, w, box) {
     const d = D(it), list = columns(it, w), L = layout(it, list, box), y = d.y === 'die' ? `<i class="in"></i>` : L.yh ? `<i class="y">${d.kind === 'beat' ? 'tick' : d.y}</i>` : '';
-    return `<div class="mx-tape${d.y === 'die' ? ' dice' : ''}${d.kind === 'tray' ? ' trays' : ''}" style="--cw:${L.cw}px;--ch:${L.ch}px;--yh:${L.yh}px;--cf:${Math.floor(Math.min(L.ch * 0.64, L.cw * 0.52, 20))}px">` + L.rows.map((row, i) => `<div class="mx-row"><div class="mx-lab" ${i ? '' : ''}>${y}<i class="in">in</i><i class="out">out</i><i class="ys"></i></div>` +
+    return `<div class="mx-tape${d.y === 'die' ? ' dice' : ''}${d.kind === 'tray' ? ' trays' : ''}" style="--cw:${L.cw}px;--ch:${L.ch}px;--yh:${L.yh}px;--ys:${L.ys}px;--cf:${Math.floor(Math.min(L.ch * 0.64, L.cw * 0.52, 23))}px">` + L.rows.map(row => `<div class="mx-row"><div class="mx-lab">${y}<i class="in">${d.kind === 'beat' ? 'press' : 'in'}</i><i class="out">${num(d) ? 'out' : 'lamp'}</i><i class="ys"></i></div>` +
       row.map(c => c.sep ? `<div class="mx-sep"><i>↺</i></div>` : `<div class="mx-col ${c.cls || ''}" data-at="${c.k}" data-k="${c.k}">${c.html}</div>`).join('') + '</div>').join('') + '</div>';
   }
   const mach = (it, o) => { const d = D(it); return W.draw(Object.assign({ look: d.look, kind: d.kind, y: d.y, cards: d.cards ? d.cards.map(c => c.t) : null, reset: d.reset }, o)); };
   const trayOut = (d, f, v) => v === null || v === undefined ? null : d.kind === 'tray' ? [f[0][2], v] : v;
+  const big = s => s[0].toUpperCase() + s.slice(1);
   const cap = (html, cls) => `<span class="${cls || ''}">${html}</span>`;
   const askAt = (it, j) => D(it).ask.seq[D(it).ask.want[j]];
   function plate(it, w, box) {
@@ -76,7 +79,7 @@
     if (w.mode === 'ask') {
       const f = askAt(it, d.kind === 'beat' ? 0 : w.i), v = w.a[w.i];
       o = { feed: d.kind === 'beat' ? null : f, yv: f[1], out: d.kind === 'beat' ? null : trayOut(d, f, v === null ? (num(d) ? '?' : null) : v) };
-      text = d.kind === 'beat' ? 'Now it runs on by itself.' : d.reset ? 'It starts again. Now you can’t see.' : 'Now you can’t see what comes out.';
+      text = d.kind === 'beat' ? 'Now it runs on by itself.' : d.reset ? 'It starts again, and now you can’t see.' : 'Now you can’t see what comes out.';
     } else {
       const seq = seqOf(it, w), last = w.fresh ? seq[seq.length - 1] : null, f = feedNow(it, w), l = left(it, w);
       o = last ? { feed: last, move: true, yv: last[1], out: trayOut(d, last, truth(it, seq)[seq.length - 1]) } : { feed: f || (d.y === 'die' && w.x ? [w.x] : null), yv: w.y, out: null };
@@ -98,11 +101,11 @@
       const lo = d.span[0], hi = d.span[1], per = hi - lo + 1 > 12 ? 7 : 6; let keys = '';
       for (let n = lo; n <= hi; n++) keys += d.holes.includes(n) ? hole(n) : d.pad.includes(n) ? key('x' + n, n, w.x === n, l < 1 || (!d.y && done(it, w, [n])), 'num') : '';
       const y = d.y === 'lamp' ? `<button class="key mx-sw${w.y ? ' lit' : ''}" data-do="y" aria-pressed="false"><svg viewBox="0 0 30 26">${W.bulb(15, 15, 7.5, w.y)}</svg><span>lamp ${w.y ? 'on' : 'off'}</span></button>` : d.y === 'dial' ? [1, 2, 3].map(n => key('y' + n, n, w.y === n, false, 'mx-dial', 'dial at ' + n)).join('') : d.reset ? `<button class="key mx-sw" data-do="again"${w.fed.length && w.fed[w.fed.length - 1] !== 'r' || (!w.fed.length && d.shown.length) ? '' : ' disabled'}><b>↺</b><span>start again</span></button>` : '';
-      const hint = f && done(it, w, f) ? 'Stands there already.' : d.y || d.reset ? '' : d.holes.length > 1 ? `${d.holes.join(' and ')}: the question` : `${d.holes[0]} is the question`;
+      const hint = f && done(it, w, f) ? 'Stands there already.' : d.y || d.reset ? '' : d.holes.length > 1 ? `${d.holes.join(', ')}: the question` : `${d.holes[0]} is the question`;
       return `<div class="mx-pad ${per === 7 ? 'seven' : 'six'}">${keys}</div><div class="mx-foot">${y}<span class="mx-hint">${hint}</span>${go}</div>`;
     }
-    const n = d.ask.want.length, back = `<button class="key mx-back" data-do="back"${l > 0 ? '' : ' disabled'}>${l > 0 ? 'Test more' : 'No tests left'}</button>`;
-    const q = n > 1 && d.kind !== 'beat' ? w.a.map((v, j) => `<button class="key mx-q${w.i === j ? ' on' : ''}" data-do="q${j}" aria-label="question ${j + 1}"><span>${d.y === 'die' ? askAt(it, j).join('+') : askAt(it, j)[0]}</span>${v === null ? '<b>?</b>' : num(d) ? `<b>${v}</b>` : `<svg viewBox="0 0 34 30">${W.bulb(17, 18, 8.5, d.kind === 'abc' ? 1 : v, d.kind === 'abc' ? 'ABC'[v] : '')}</svg>`}</button>`).join('') : '';
+    const n = d.ask.want.length, back = `<button class="key mx-back" data-do="back"${l > 0 ? '' : ' disabled'}>${l < 1 ? (n > 2 && d.kind !== 'beat' ? 'No tests' : 'No tests left') : n > 2 && d.kind !== 'beat' ? 'Test' : 'Test more'}</button>`;
+    const q = n > 1 && d.kind !== 'beat' ? w.a.map((v, j) => `<button class="key mx-q${d.y === 'die' ? ' slim' : ''}${w.i === j ? ' on' : ''}" data-do="q${j}" aria-label="question ${j + 1}"><span${d.y === 'die' ? ' class="two"' : ''}>${d.y === 'die' ? askAt(it, j).map(n => `<svg viewBox="0 0 30 30">${W.die(15, 15, 26, n)}</svg>`).join('') : askAt(it, j)[0]}</span>${v === null ? '<b>?</b>' : num(d) ? `<b>${v}</b>` : d.kind === 'abc' ? letter(v) : `<svg viewBox="0 0 34 30">${W.bulb(17, 18, 8.5, v)}</svg>`}</button>`).join('') : '';
     if (d.kind === 'beat') return `<div class="mx-big five">${w.a.map((v, j) => key('t' + j, `<svg viewBox="0 0 34 30">${W.bulb(17, 18, 8.5, v)}</svg><span>${d.ask.want[j] + 1}</span>`, v === 1, false, 'tall', `tick ${d.ask.want[j] + 1}, ${v ? 'lit' : 'dark'}`)).join('')}</div><div class="mx-foot"><span class="mx-hint">Tap the ticks that light.</span>${back}</div>`;
     if (d.kind === 'lamp') return `<div class="mx-big">${[1, 0].map(v => key('v' + v, `<svg viewBox="0 0 34 30">${W.bulb(17, 18, 8.5, v)}</svg><span>${v ? 'lights' : 'stays dark'}</span>`, w.a[w.i] === v, false, 'tall')).join('')}</div><div class="mx-foot">${q}${back}</div>`;
     if (d.kind === 'abc') return `<div class="mx-big">${[0, 1, 2].map(v => key('v' + v, `<svg viewBox="0 0 34 30">${W.bulb(17, 18, 9, 1, 'ABC'[v])}</svg>`, w.a[w.i] === v, false, 'tall', 'lamp ' + 'ABC'[v])).join('')}</div><div class="mx-foot">${q}${back}</div>`;
@@ -166,14 +169,15 @@
   const judge = (it, a) => ({ right: same(a, it.answer) });
 
   /* ---------- the run ---------- */
-  /** The player's own machine: of all that give this answer the one that fits most of the runs, counted from the first; then the lightest. The door goes first. */
+  /** The player's own machine: of all that give this answer one that fits every run; if there is none, the one that fits most, counted from the first, light ones first. The door goes before all. */
   function ownMachine(it, a, seq) {
     const outs = truth(it, seq), d = D(it), test = e => { const o = W.run(e, seq); let n = 0; while (n < seq.length && o[n] === outs[n]) n++; return n; };
     if (d.door && same(askOuts(it, d.door), a)) { const e = { r: d.door }; return { e, n: test(e), door: true }; }
     let best = null;
     for (const e of W.lib(d.lib)) {
       const o = W.run(e, d.ask.seq); if (!d.ask.want.every((q, j) => o[q] === a[j])) continue;
-      const n = test(e); if (!best || n > best.n || (n === best.n && e.w < best.e.w - 1e-9)) best = { e, n };
+      const n = test(e), full = n === seq.length, score = (full ? 100 : n) - 1.2 * e.w;       // a heavier machine must explain clearly more
+      if (!best || score > best.score + 1e-9) best = { e, n, score };
     }
     return best;
   }
@@ -185,17 +189,18 @@
     const best = l => l.length ? l.map(x => [worthOf(x), x]).sort((a, b) => b[0] - a[0])[0][1] : null;
     let l = L.map(f => [f]).filter(differ); if (l.length) return best(l);
     if (d.reset && seq.length) { l = L.map(f => ['r', f]).filter(differ); if (l.length) return best(l); }
-    if (d.reset || d.kind === 'beat') { for (const f of L) for (const g of L) if (differ([f, g])) l.push([f, g]); if (l.length) return best(l); }
+    if (d.reset) { for (const f of L) for (const g of L) if (differ([f, g])) l.push([f, g]); if (l.length) return best(l); }
     return null;
   }
+  const boxWord = (d, o) => d.kind === 'lamp' || d.kind === 'beat' ? (o ? 'lit' : 'dark') : d.kind === 'abc' ? 'lamp ' + 'ABC'[o] : d.kind === 'tray' ? o + (o === 1 ? ' dot' : ' dots') : o;
   const beatWord = v => v ? 'lit up' : 'stayed dark';
   function breakSay(it, f, mine, real, tick) {
     const d = D(it);
-    if (d.kind === 'beat') return mine ? `On tick ${tick} your machine lights up. The box stayed dark.` : `On tick ${tick} your machine stays dark. The box lit up.`;
-    if (d.kind === 'lamp') return `For ${name(d, f)} your machine ${mine ? 'lights up' : 'stays dark'}. The box ${beatWord(real)}.`;
-    if (d.kind === 'abc') return `For ${name(d, f)} your machine lights ${'ABC'[mine]}. The box lit ${'ABC'[real]}.`;
+    if (d.kind === 'beat') return mine ? `Tick ${tick}: yours lights up. The box stayed dark.` : `Tick ${tick}: yours stays dark. The box lit up.`;
+    if (d.kind === 'lamp') return `${name(d, f)}: ${d.y === 'die' ? 'yours' : 'your machine'} ${mine ? 'lights up' : 'stays dark'}. The box ${beatWord(real)}.`;
+    if (d.kind === 'abc') return `${name(d, f)}: your machine lights ${'ABC'[mine]}. The box lit ${'ABC'[real]}.`;
     if (d.kind === 'tray') return `Your machine gives ${mine} ${mine === 1 ? 'dot' : 'dots'} here. The box gave ${real}.`;
-    return `For ${name(d, f)} your machine gives ${mine}. The box gave ${real}.`;
+    return `${name(d, f)}: your machine gives ${mine}. The box gave ${real}.`;
   }
   const stepsFor = (it, e, seq, outs, upto, label, ghost) => {          // the machine e gets the runs 0 … upto-1 again
     const d = D(it), mine = W.run(e, seq), steps = []; let tick = 0;
@@ -214,13 +219,13 @@
       seq.forEach((f, i) => { if (f === 'r') { tick = 0; return; } tick++; steps.push({ at: 't' + i, show: cells(d, f, outs[i], d.note ? { note: d.note } : 'ok', tick), ok: true, t: 'all' }); });
       if (d.kind === 'beat') { a.forEach((v, j) => steps.push({ at: 'm', show: mach(it, { feed: d.ask.seq[d.ask.want[j]], out: v, move: true }), ok: true, t: 'q' + j }, { at: 'q' + j, show: cells(d, d.ask.seq[d.ask.want[j]], v, 'ok', d.ask.want[j] + 1), ok: true, t: 'q' + j })); }
       else d.ask.want.forEach((q, j) => { const f = d.ask.seq[q]; steps.push({ at: 'm', show: mach(it, { feed: f, yv: f[1], out: trayOut(d, f, ao[q]), move: true }), ok: true, t: 'q' + j }, { at: 'q' + j, show: cells(d, f, ao[q], d.note ? { note: d.note } : 'ok'), ok: true, t: 'q' + j }); });
-      steps.push({ at: 'cap', show: cap(TR.esc(d.short), 'real'), ok: true, t: 'end' });
+      steps.push({ at: 'cap', show: cap(big(TR.esc(d.short)), 'real'), ok: true, t: 'end' });
       return { end: 'right', say: d.win, steps, work: w };
     }
     const next = o => Object.assign(put(w, { mode: 'test', x: null, more: (w.more || 0) + 1 }), o);
     const me = ownMachine(it, a, seq);
     if (!me) return { end: 'none', say: noneSay(it, a), steps: [], work: next() };
-    const label = 'Your machine: ' + TR.esc(W.tell(me.e.r)), mine = W.run(me.e, seq);
+    const label = 'Your machine: ' + TR.esc(W.tell(me.e.r, d.y)), mine = W.run(me.e, seq);
     if (me.n < seq.length) {
       let tick = 0; for (let i = 0; i <= me.n; i++) tick = seq[i] === 'r' ? 0 : tick + 1;
       return { end: 'breaks', say: breakSay(it, seq[me.n], mine[me.n], outs[me.n], tick), steps: stepsFor(it, me.e, seq, outs, me.n + 1, label, true), work: next() };
@@ -230,18 +235,16 @@
     // everything fits both machines: one more test tells them apart
     const s2 = seq.concat(add), o2 = truth(it, s2), m2 = W.run(me.e, s2), last = s2.length - 1, f = s2[last], n = own(w), steps = stepsFor(it, me.e, seq, outs, seq.length, label, true);
     let tick = 0; for (const q of s2) tick = q === 'r' ? 0 : tick + 1;
-    steps.push({ at: 'm', show: mach(it, { feed: f, yv: f[1], out: trayOut(d, f, o2[last]), move: true }), ok: true, t: 'more' }, { at: 'cap', show: cap('One more test, in the real box', 'real'), ok: true, t: 'more' });
+    steps.push({ at: 'm', show: mach(it, { feed: f, yv: f[1], out: trayOut(d, f, o2[last]), move: true }), ok: true, t: 'more' }, { at: 'cap', show: cap(label + (num(d) ? ', so ' + m2[last] : '') + '.', 'own') + ' ' + cap('The box: ' + boxWord(d, o2[last]) + '.', 'real'), ok: true, t: 'more' });
     steps.push({ at: 'more', show: cells(d, f, o2[last], m2[last], tick), ok: false, t: 'more' });
-    const lead = n ? 'Your tests fit your machine too.' : 'All runs fit your machine too.', tail = d.kind === 'tray' || add.length > 1 ? '.' : d.kind === 'beat' ? `: tick ${tick}.` : `: ${name(d, f)}.`;
-    return { end: 'breaks', say: `${lead} One more tells them apart${tail}`, steps, work: next({ fed: w.fed.concat(add), plus: (w.plus || []).concat([w.fed.length + add.length - 1]), more: (w.more || 0) + 1 + feeds(add).length }) };
+    return { end: 'breaks', say: `${n ? 'Your tests fit' : 'All runs fit'} both machines. This one doesn’t.`, steps, work: next({ fed: w.fed.concat(add), plus: (w.plus || []).concat([w.fed.length + add.length - 1]), more: (w.more || 0) + 1 + feeds(add).length }) };
   }
   function noneSay(it, a) {
-    const bad = a.filter((v, j) => v !== it.answer[j]).length, d = D(it);
-    if (d.kind === 'beat') return `No simple machine does that. ${bad === 1 ? 'One tick doesn’t fit.' : bad + ' ticks don’t fit.'}`;
-    return a.length < 2 ? 'No simple machine gives this answer.' : `No simple machine gives this. ${bad === 1 ? 'One' : bad === 2 ? 'Two' : 'Three'} of the ${a.length === 2 ? 'two' : 'three'} ${bad === 1 ? 'doesn’t' : 'don’t'} fit.`;
+    const bad = a.filter((v, j) => v !== it.answer[j]).length;
+    return 'No simple machine gives this.' + (a.length < 2 ? '' : ` ${['', 'One', 'Two', 'Three', 'Four', 'Five'][bad]} ${bad === 1 ? 'is' : 'are'} off.`);
   }
   function tell(it) {
-    const d = D(it), w = fill(it, it.answer), seq = seqOf(it, w), outs = truth(it, seq), steps = stepsFor(it, { r: d.rule }, seq, outs, seq.length, TR.esc(d.short), false), ao = W.play(d.rule, d.ask.seq);
+    const d = D(it), w = fill(it, it.answer), seq = seqOf(it, w), outs = truth(it, seq), steps = stepsFor(it, { r: d.rule }, seq, outs, seq.length, big(TR.esc(d.short)), false), ao = W.play(d.rule, d.ask.seq);
     if (d.note) for (const s of steps) if (/^t\d/.test(s.at)) s.show = s.show.replace(TICK, d.note);
     d.ask.want.forEach((q, j) => { const f = d.ask.seq[q]; steps.push({ at: 'm', show: mach(it, { feed: f, yv: f[1], out: trayOut(d, f, ao[q]), move: true }), ok: true, t: 'q' + j }, { at: 'q' + j, show: cells(d, f, ao[q], d.note ? { note: d.note } : 'ok', q + 1), ok: true, t: 'q' + j }); });
     return { say: d.why, steps, work: w };
@@ -256,11 +259,16 @@
   const people = l => { const lo = l.reduce((m, x) => Math.min(m, x.e.w), 9); return l.filter(x => x.e.w <= lo + 1.6); };      // machines somebody would think of
   /** Share of the machines still possible that this test removes. The box answers as it does. */
   function worth(it, f, w) { const d = D(it), seq = seqOf(it, w), l = people(W.track(d.lib, seq, truth(it, seq))), o = truth(it, seq.concat([f])).pop(), m = W.mass(l); return m ? W.mass(l.filter(x => W.peek(x, f) !== o)) / m : 0; }
-  /** One sign per own test: 'tall' ruled out at least half of what was still possible, 'mid' some, 'flat' next to nothing. */
+  /** One sign per own test: 'tall' ruled out at least half of what was still possible, 'mid' some, 'flat' next to nothing. The daily asks after every tap, so the last answer is kept. */
+  let kept = { key: '', out: [] };
   function signs(it, w) {
-    const out = [], n = D(it).shown.length, seq = seqOf(it, w);
-    for (let i = n; i < seq.length; i++) if (seq[i] !== 'r') { const v = worth(it, seq[i], { fed: w.fed.slice(0, i - n) }); out.push(v >= 0.5 ? 'tall' : v < 0.03 ? 'flat' : 'mid'); }
-    return out;
+    const key = it.recipe + JSON.stringify(w.fed); if (kept.key === key) return kept.out.slice();
+    const d = D(it), seq = seqOf(it, w), outs = truth(it, seq), n = d.shown.length, out = []; let l = W.track(d.lib, d.shown, outs.slice(0, n));
+    for (let i = n; i < seq.length; i++) {
+      if (seq[i] !== 'r') { const p = people(l), m = W.mass(p), v = m ? W.mass(p.filter(x => W.peek(x, seq[i]) !== outs[i])) / m : 0; out.push(v >= 0.5 ? 'tall' : v < 0.03 ? 'flat' : 'mid'); l = l.filter(x => W.peek(x, seq[i]) === outs[i]); }
+      l = l.map(x => W.next(x, seq[i]));
+    }
+    kept = { key, out }; return out.slice();
   }
 
   /* ---------- words, small picture ---------- */

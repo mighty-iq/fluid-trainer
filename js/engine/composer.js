@@ -45,9 +45,9 @@
       const x = C.idea(S, type, level, law, r), item = make(S, type, x.idea, x.level, r);
       if (!item) continue;
       S.recent = (S.recent || []).concat(item.recipe).slice(-60);
-      const door = !!(item.law && !item.law.open), E = P().lines.right_first_time_expected;
+      const door = !!(item.law && !item.law.open), E = P().lines.right_first_time_expected; if (door && slot !== 'stay') S.plan.lawDone++;
       C.note(S, `${slot} ${type} ${x.idea} level ${item.level} p ${target.toFixed(2)}${door ? ' law ' + item.law.id : ''}`);
-      return { what: 'puzzle', type, recipe: item.recipe, role: role || 'practice', slot, p: +target.toFixed(3), law: door ? item.law.id : null, expected: door ? E[S.lines[item.law.id] && S.lines[item.law.id].named ? 'after' : 'before_the_name'] : null, dry: x.dry };
+      return { what: 'puzzle', type, recipe: item.recipe, role: role || 'practice', slot, p: +target.toFixed(3), law: door ? item.law.id : null, expected: door && law ? E[S.lines[item.law.id] && S.lines[item.law.id].named ? 'after' : 'before_the_name'] : null, dry: x.dry };
     }
     return null;
   };
@@ -68,11 +68,14 @@
     }
     return best && best[1];
   }
+  /** A place in which every idea carries a law (Impossible?) is itself the law puzzle of a round. */
+  const allLaw = t => TR.places[t.place].ideas.every(i => i.law && !i.law.open);
   C.pickType = function (S, slot, r) {
     const all = live().filter(t => S.open.includes(t.id)), count = {}; for (const k of windowOf(S, 3).flatMap(z => z.kinds).concat(S.plan.kinds)) count[k] = (count[k] || 0) + 1;
     const last = S.plan.types.length ? null : (windowOf(S, 1)[0] || { types: [] }).types.slice(-1)[0];
     let c = all.filter(t => (count[t.kind] || 0) < P().mix.same_kind_max_in_4_rounds && !S.plan.kinds.includes(t.kind) && t.id !== last);
     if (!c.length) c = all.filter(t => !S.plan.kinds.includes(t.kind)); if (!c.length) c = all;
+    if (S.plan.lawDone) { const x = c.filter(t => !allLaw(t)); if (x.length) c = x; }
     const g = need(S), narrowed = g ? c.filter(GROUP[g]) : []; if (narrowed.length) c = narrowed;
     const asked = (S.fewer || {}), w = c.map(t => 1 / Math.pow(1 + place(S, t.place).n, 0.7) / (asked[t.kind] ? 3 : 1)); let x = r() * TR.sum(w);
     for (let i = 0; i < c.length; i++) { x -= w[i]; if (x <= 0) return c[i]; } return c[c.length - 1];
@@ -83,7 +86,7 @@
     if (law === undefined && (slot === 'second' || slot === 'peak') && !S.plan.lawDone && !L.protectedNow(S.level, S.round) && S.level.miss < 2 && !L.hard(S.level)) {
       const has = t.laws.filter(x => TR.places[t.place].ideas.some(i => i.law && i.law.id === x && !i.law.open)); law = N.pick(S, has, t.place, day, r);
     }
-    const s = C.puzzle(S, t.id, slot, p, law || null); if (s && s.law) S.plan.lawDone++; return s;
+    return C.puzzle(S, t.id, slot, p, law || null);
   };
 
   /* ---------- everyday cases ---------- */
@@ -150,7 +153,7 @@
     const M = P().moves, due = S.lessons.length < C.lessonsBuilt && S.round > M.lesson_after_round[S.lessons.length];
     if (due) return { what: 'lesson', move: M.order[S.lessons.length] };
     const ready = N.ready(S, S.round); if (ready.length) return { what: 'line', law: ready[0] };
-    if (!L.protectedNow(S.level, S.round) && !L.hard(S.level) && S.level.miss < 2) for (const law of N.waiting(S)) {
+    if (!S.plan.lawDone && !L.protectedNow(S.level, S.round) && !L.hard(S.level) && S.level.miss < 2) for (const law of N.waiting(S)) {
       const c = live().filter(t => S.open.includes(t.id) && t.laws.includes(law) && !S.lines[law].found[t.place] && !S.plan.kinds.includes(t.kind) && TR.places[t.place].ideas.some(i => i.law && i.law.id === law && !i.law.open));
       if (c.length) { const t = c.sort((a, b) => place(S, a.place).n - place(S, b.place).n)[0], step = C.practice(S, 'second', T.second, day, t.id, law); if (step) { C.note(S, 'third place of ' + law); return step; } }
     }
@@ -167,6 +170,7 @@
       plan.items.push({ recipe: item.recipe, type: step.type, key, solved: r.solved, first: r.first, skipped: r.skipped, law: item.law && item.law.id, ask: null });
       if (t.case) { const c = S.casesMet[item.idea.replace(/^_/, '')] || { n: 0 }; S.casesMet[item.idea.replace(/^_/, '')] = { n: c.n + 1, at: S.round }; }
       out.found = r.fits ? null : N.met(S, item, key, S.round, r.solved || r.tries > 1, !!r.first);
+      if (step.type === 'bet') plan.items[plan.items.length - 1].first = false;      // one of two is right by luck: a bet can be a stop, but never a filled one
       if (out.found === 'stop?' && !r.solved) out.found = null;
       if (out.found === 'stop?') plan.items[plan.items.length - 1].ask = item.law.id;
     } else plan.secs += step.what === 'line' ? P().lines.question_seconds : P().moves.lesson_seconds;

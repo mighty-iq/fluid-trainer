@@ -73,7 +73,7 @@
       for (let i = MOST - 1; i >= laid.length; i--) o += `<g data-k="p${i}"><rect class="lm-plank spare" x="${f(W / 2 - 36 + (i % 2) * 3)}" y="${f(base + 13 - (MOST - 1 - i) * 2.6)}" width="72" height="9" rx="3"/></g>`;
       return o + `<g class="lm-through">${laid.map(plank).join('')}</g>`;
     },
-    does(d, s, id, next) { const n = this.moves(d, next).length; return n ? 'lays a plank and keeps the last place for later' : 'lays one more, and there is no place left for you'; },
+    does(d, s, id, next) { const n = this.moves(d, next).length; return n ? 'lays one and keeps a spare place' : 'lays one too. No place is left for you'; },
     move: () => 'lay a plank',
     words(d, s) { return `A floor ${d.w} fields wide and ${d.h} high${d.hole.length ? ', ' + many(d.hole.length, 'field') + ' missing: ' + d.hole.map(c => `row ${Math.floor(c / d.w) + 1} field ${c % d.w + 1}`).join(', ') : ''}. ${many(s.p.length, 'plank')} laid.`; }
   };
@@ -119,7 +119,7 @@
       const [x, y] = d.p[at];
       return o + `<g class="lm-through">${stone('st', x, y, '', 10.5)}</g>`;
     },
-    does(d, s, id, next) { return d.a[next.at].length ? 'moves on, and every arrow from there helps the Rival' : 'steps where no arrow leads out, and you are stuck'; },
+    does(d, s, id, next) { return d.a[next.at].length ? 'steps where every arrow helps it' : 'steps on a dead end. You are stuck'; },
     words: (d, s) => `A map of arrows. The stone lies on ${d.name[s.at]}. ` + d.a.map((l, i) => l.length ? `From ${d.name[i]} to ${l.map(j => d.name[j]).join(', ')}.` : `No arrow leaves ${d.name[i]}.`).join(' ')
   };
 
@@ -163,7 +163,7 @@
       }
       return o + `<g class="lm-through">${top}</g>`;
     },
-    does(d, s, id, next) { const g = next.a.map((a, i) => next.b[i] - a - 1), n = this.gapOf(s, id); return g.every(x => !x) ? 'closes the last gap, and nobody of yours can move' : `walks ${num(n)}${g.length === 2 && g[0] === g[1] ? ' and leaves two equal gaps' : ''}`; },
+    does(d, s, id, next) { const g = next.a.map((a, i) => next.b[i] - a - 1), n = this.gapOf(s, id); return g.every(x => !x) ? 'closes the last gap. You can’t move' : `walks ${num(n)}${g.filter(Boolean).length === 2 && new Set(g.filter(Boolean)).size === 1 ? ' and leaves equal gaps' : '. It can answer every step'}`; },
     gapOf(s, id) { const [i, c] = id.split(':').map(Number); return s.t % 2 ? s.b[i] - c : c - s.a[i]; },
     words: (d, s) => s.a.map((a, i) => `Lane ${i + 1}: ${many(s.b[i] - a - 1, 'free field')} between your walker and the Rival’s.`).join(' ')
   };
@@ -194,7 +194,7 @@
       for (const [x, y, w] of s.eat) gone[w].push((a, b) => `<g data-k="c${x}.${y}"><rect class="lm-choc" x="${f(a - 4)}" y="${f(b - 4)}" width="8" height="8" rx="1.5"/></g>`);
       return o + tray(y0 + d.h * q + 6, gone[0], gone[1]);
     },
-    does(d, s, id, next) { const p = this.parts(next); if (!TR.sum(p)) return 'eats all the rest and leaves you the burnt square'; const n = next.eat.length - s.eat.length; return `eats ${num(n)}${p[0] === p[1] && p[2] === p[3] ? ' and leaves the burnt square in the middle' : ''}`; },
+    does(d, s, id, next) { const p = this.parts(next); if (!TR.sum(p)) return 'leaves you only the burnt square'; const n = next.eat.length - s.eat.length; return p[0] === p[1] && p[2] === p[3] ? 'puts the burnt square in the middle' : `eats ${num(n)}. It can answer every break`; },
     words(d, s) { const p = this.parts(s); return `A chocolate bar. Beside the burnt square: ${num(p[0])} left, ${num(p[1])} right, ${num(p[2])} above, ${num(p[3])} below.`; }
   };
 
@@ -219,13 +219,14 @@
       }
       return o;
     },
-    does(d, s, id, next) { const r = this.runs(d, next); return !r.length ? 'closes one, and no gate is left for you' : r.length === 2 && r[0] === r[1] ? 'closes one and leaves the same on both sides' : 'closes one, and an even count is left for you'; },
+    does(d, s, id, next) { const r = this.runs(d, next); return !r.length ? 'closes one. None is left for you' : r.length === 2 && r[0] === r[1] ? 'closes one. Both sides are the same now' : 'closes one. It has an answer to the rest'; },
     words(d, s) { return `A round wall with ${num(d.n)} gates. Closed: ${s.c.map(x => x[0] + 1).join(', ') || 'none'}. Can still be closed: ${this.free(d, s).map(x => x + 1).join(', ') || 'none'}.`; }
   };
 
   /* ---------- a crate that goes into the corner ---------- */
   G.crate = {
-    rule: d => `Push the crate left or up, as far as you like${d.hole.length ? ', but not through a wall' : ''}. Who gets it into the corner wins.`,
+    side: d => [d.turn & 1 ? 'right' : 'left', d.turn & 2 ? 'down' : 'up'],
+    rule(d) { const [a, b] = this.side(d); return `Push the crate any distance ${a} or ${b}. ${d.hole.length ? 'Walls stop it. The corner wins.' : 'Who gets it into the corner wins.'}`; },
     key: (d, s) => s.x + '.' + s.y,
     moves(d, s) { const o = [], no = (x, y) => d.hole.includes(y * d.w + x); for (let x = s.x - 1; x >= 0 && !no(x, s.y); x--) o.push([x + '.' + s.y, { x, y: s.y, way: s.way.concat([[x, s.y]]) }]); for (let y = s.y - 1; y >= 0 && !no(s.x, y); y--) o.push([s.x + '.' + y, { x: s.x, y, way: s.way.concat([[s.x, y]]) }]); return o; },
     over: (d, s) => s.x + s.y ? undefined : false,
@@ -233,14 +234,14 @@
     tap: (d, s, pick, id) => id.slice(1),
     big(d, s) { return this.moves(d, s).map(([id, n]) => [id, n.x + n.y]).sort((a, b) => a[1] - b[1]).map(x => x[0]); },
     draw(d, s, v) {
-      const q = 40, x0 = (W - d.w * q) / 2, at = v.pick ? v.pick.split('.').map(Number) : [s.x, s.y], C = p => [x0 + p[0] * q + q / 2, p[1] * q + q / 2 + 1], can = new Set(this.moves(d, s).map(m => m[0])), way = v.pick ? s.way.concat([at]) : s.way; let o = '';
-      for (let y = 0; y < d.h; y++) for (let x = 0; x < d.w; x++) { const X = x0 + x * q, Y = y * q + 1, no = d.hole.includes(y * d.w + x), cell = no ? `<rect class="lm-brickwall" x="${X + 1}" y="${Y + 1}" width="38" height="38" rx="3"/><path class="lm-mortar" d="M${X + 1} ${Y + 14}h38M${X + 1} ${Y + 27}h38M${X + 20} ${Y + 1}v13M${X + 11} ${Y + 14}v13M${X + 29} ${Y + 14}v13M${X + 20} ${Y + 27}v12"/>` : `<rect class="lm-cell" x="${X + 1}" y="${Y + 1}" width="38" height="38" rx="5"/>`; o += v.live && can.has(x + '.' + y) ? hit('c' + x + '.' + y, X, Y, q, q, `Column ${x + 1}, row ${y + 1}`, cell) : cell; }
+      const q = 40, x0 = (W - d.w * q) / 2, at = v.pick ? v.pick.split('.').map(Number) : [s.x, s.y], X0 = x => x0 + (d.turn & 1 ? d.w - 1 - x : x) * q, Y0 = y => (d.turn & 2 ? d.h - 1 - y : y) * q + 1, C = p => [X0(p[0]) + q / 2, Y0(p[1]) + q / 2], can = new Set(this.moves(d, s).map(m => m[0])), way = v.pick ? s.way.concat([at]) : s.way; let o = '';
+      for (let y = 0; y < d.h; y++) for (let x = 0; x < d.w; x++) { const X = X0(x), Y = Y0(y), no = d.hole.includes(y * d.w + x), cell = no ? `<rect class="lm-brickwall" x="${X + 1}" y="${Y + 1}" width="38" height="38" rx="3"/><path class="lm-mortar" d="M${X + 1} ${Y + 14}h38M${X + 1} ${Y + 27}h38M${X + 20} ${Y + 1}v13M${X + 11} ${Y + 14}v13M${X + 29} ${Y + 14}v13M${X + 20} ${Y + 27}v12"/>` : `<rect class="lm-cell" x="${X + 1}" y="${Y + 1}" width="38" height="38" rx="5"/>`; o += v.live && can.has(x + '.' + y) ? hit('c' + x + '.' + y, X, Y, q, q, `${x} across and ${y} down from the corner`, cell) : cell; }
       o += star(...C([0, 0]), 13) + trail(way.map(C));
       const [x, y] = C(at);
       return o + `<g class="lm-through"><g data-k="cr"><rect class="lm-crate" x="${f(x - 14)}" y="${f(y - 14)}" width="28" height="28" rx="3"/><path class="lm-crateline" d="M${f(x - 14)} ${f(y - 7)}h28M${f(x - 14)} ${f(y + 7)}h28M${f(x - 9)} ${f(y + 7)}l18-14"/></g></g>`;
     },
-    does(d, s, id, next) { return next.x + next.y === 0 ? 'pushes it into the corner' : next.x === next.y ? 'puts it as far from the top as from the left' : 'stops it where every push helps the Rival'; },
-    words: (d, s) => `A floor ${d.w} by ${d.h}. The corner is top left. The crate stands in column ${s.x + 1}, row ${s.y + 1}.` + (d.hole.length ? ' Walls: ' + d.hole.map(c => `column ${c % d.w + 1} row ${Math.floor(c / d.w) + 1}`).join(', ') + '.' : '')
+    does(d, s, id, next) { return next.x + next.y === 0 ? 'pushes it into the corner' : next.x === next.y ? 'leaves equal ways to both walls' : 'stops where every push helps it'; },
+    words(d, s) { const [a, b] = this.side(d); return `A floor ${d.w} by ${d.h}. The corner is at the ${b === 'up' ? 'top' : 'bottom'} ${a}. The crate stands ${num(s.x)} fields across and ${num(s.y)} fields up or down from it.` + (d.hole.length ? ' Walls: ' + d.hole.map(c => `${c % d.w} across, ${Math.floor(c / d.w)} up or down`).join('; ') + '.' : ''); }
   };
 
   /* ---------- a wall of bricks with a red one ---------- */
@@ -257,7 +258,7 @@
       for (const [x, y, w] of s.fall) gone[w].push((a, b) => `<g data-k="b${x}.${y}"><rect class="lm-brick" x="${f(a - 4)}" y="${f(b - 3)}" width="8" height="6" rx="1"/></g>`);
       return o + tray(base + 5, gone[0], gone[1]);
     },
-    does(d, s, id, next) { const c = next.c, n = TR.sum(s.c) - TR.sum(c), top = c[0] - 1, right = c.slice(1).filter(Boolean).length; return n && !top && !right ? 'takes all but the red one' : top === right && c.slice(1).every(x => x < 2) ? 'leaves as many above the red one as beside it' : `takes ${num(n)}, and nothing you take helps`; },
+    does(d, s, id, next) { const c = next.c, n = TR.sum(s.c) - TR.sum(c), top = c[0] - 1, right = c.slice(1).filter(Boolean).length; return n && !top && !right ? 'takes all but the red one' : top === right && c.slice(1).every(x => x < 2) ? 'leaves two equal arms' : `takes ${num(n)}. It has an answer to the rest`; },
     words: (d, s) => `A wall of bricks, the red one bottom left. From left to right the columns have ${s.c.map(num).join(', ')}.`
   };
 
@@ -282,7 +283,7 @@
       if (p) top += cup((W - d.r[p[0]] * 36) / 2 + p[1] * 36 + 17, p[0] * 54 + 29, 'yo', 'k' + s.c.length);
       return o + `<g class="lm-through">${top}</g>`;
     },
-    does(d, s, id, next) { return this.over(d, next) === false ? 'completes three side by side' : 'puts a cup where it helps nobody. Your next one must help'; },
+    does(d, s, id, next) { return this.over(d, next) === false ? 'completes three side by side' : 'puts a cup where it helps nobody'; },
     words(d, s) { return d.r.map((_, i) => `Shelf ${i + 1}: ` + [...this.row(d, s, i)].map(x => x === '1' ? 'cup' : 'free').join(', ') + '.').join(' '); }
   };
 
@@ -308,7 +309,7 @@
       for (const [i, w] of s.take) gone[w].push((x, y) => bead(i, x, y, i === d.gold ? 6 : 4.2));
       return o + tray(H - 24, gone[0], gone[1]);
     },
-    does(d, s, id, next) { return this.over(d, next) === false ? `takes ${num(+id[1])}, the gold one with ${+id[1] === 1 ? 'it' : 'them'}`.replace('takes one, the gold one with it', 'takes the gold one') : `takes ${num(+id[1])}. Now you must uncover the gold one`; },
+    does(d, s, id, next) { return this.over(d, next) === false ? (+id[1] === 1 ? 'takes the gold one' : `takes ${num(+id[1])}, the gold one too`) : `takes ${num(+id[1])}. Now you uncover the gold one`; },
     words: (d, s) => `A chain of ${num(s.r - s.l + 1)} beads. The gold one has ${num(d.gold - s.l)} to its left and ${num(s.r - d.gold)} to its right.`
   };
 
@@ -316,11 +317,11 @@
   const FACE = {
     calm: '<path class="ln" d="M17 33q4.5-3 9 0M34 33q4.5-3 9 0"/><circle class="dot" cx="22" cy="35" r="2.4"/><circle class="dot" cx="38" cy="35" r="2.4"/><path class="ln" d="M24 46h12"/>',
     think: '<path class="ln" d="M17 32q4.5-3 9 0M34 29q4.5-4 9-1"/><circle class="dot" cx="24" cy="34.5" r="2.4"/><circle class="dot" cx="40" cy="34" r="2.4"/><path class="ln" d="M25 47q4-3 9-1"/>',
-    won: '<path class="ln" d="M17 34q4.5-5 9 0M34 34q4.5-5 9 0M22 44q9 7 17-2"/>',
+    won: '<path class="ln" d="M17 34q4.5-5 9 0M34 34q4.5-5 9 0M24 46q7 2 13-3"/>',
     lost: '<path class="ln" d="M16 29l8-2M44 29l-8-2"/><circle class="dot" cx="22" cy="35" r="2.4"/><circle class="dot" cx="38" cy="35" r="2.4"/><ellipse class="ln" cx="30" cy="47" rx="3" ry="3.6"/>'
   };
   const face = mood => `<svg class="lm-face" viewBox="0 0 60 64" aria-hidden="true"><path class="head" d="M12 24v14c0 11 8 17 18 17s18-6 18-17v-14z"/><g${mood === 'lost' ? ' transform="rotate(-11 30 22) translate(0 -4)"' : ''}><path class="hat" d="M15 22v-11q15-7 30 0v11zM6 25q24-7 48 0q-24-3-48 0z"/></g>${FACE[mood]}<path class="tie" d="M30 58l-9-4v8zM30 58l9-4v8z"/></svg>`;
-  const corner = (mood, words) => face(mood) + `<p class="lm-bubble${mood === 'calm' ? '' : ' talk'}">${words}</p>`;
+  const corner = (mood, words) => face(mood) + `<p class="lm-bubble${mood === 'won' || mood === 'lost' ? ' talk' : ''}">${words}</p>`;
   const WON = ['“Thank you.”', '“I was hoping for that.”', '“Kind of you.”', '“That is how I like it.”', '“You may start again.”'], LOST = ['“Hm.”', '“Noted.”', '“I blame the hat.”', '“That was my plan too.”', '“I saw it. Too late.”'], NONE = ['“Then may I start?”', '“I would like your seat.”'];
   const quip = (item, list) => list[TR.hash(item.idea + item.seed) % list.length];
 
@@ -350,7 +351,7 @@
       return `<div data-at="board" class="lm-board" style="width:${Math.floor(W * k)}px;height:${Math.floor(h * k)}px">${pic(item, item.data.s, { pick: w.pick === 'none' ? null : w.pick, live: true })}</div>`;
     },
     tools: (item, w) => `<div class="lm-tools"><div data-at="rival" class="lm-rival">${corner('calm', game(item).rule(item.data.d))}</div>${item.data.none ? `<button class="key lm-none${w.pick === 'none' ? ' on' : ''}" data-do="none" aria-pressed="${w.pick === 'none'}">No move wins</button>` : ''}</div>`,
-    toolsHeight: (item, v) => (v.h < 600 ? 72 : 108) + (item.data.none ? 52 : 0),
+    toolsHeight: (item, v) => (v.h < 600 ? 72 : 112) + (item.data.none ? 52 : 0),
     tap(item, w, id) {
       const pick = id === 'none' ? 'none' : game(item).tap(item.data.d, item.data.s, w.pick === 'none' ? null : w.pick, id);
       return { pick: pick === w.pick ? null : pick };
@@ -362,14 +363,14 @@
     run(item, a) {
       const D = item.data, d = D.d, g = game(item), right = this.judge(item, a).right, w = { pick: null };
       if (a === 'none') {
-        if (!right) return { end: 'breaks', say: 'There is a move that wins. The Rival would like to make it.', steps: [{ at: 'rival', show: corner('won', quip(item, NONE)), ok: false, t: 0 }, { at: 'board', ok: false, t: 0 }], work: w };
+        if (!right) return { end: 'breaks', say: 'There is a move that wins. The Rival sees it.', steps: [{ at: 'rival', show: corner('won', quip(item, NONE)), ok: false, t: 0 }, { at: 'board', ok: false, t: 0 }], work: w };
         const best = all(d, D.s).sort((x, y) => Math.min(6, y.len) - Math.min(6, x.len))[0];
         return { end: 'right', say: 'Right. Even your best move loses.', steps: steps(item, line(d, D.s, best.id), true, quip(item, LOST)).map(s => Object.assign(s, { ok: true })), work: { pick: 'none' } };
       }
       const l = line(d, D.s, a);
       if (right) return { end: 'right', say: D.good, steps: steps(item, l, true, quip(item, LOST)), work: { pick: a } };
       const r = l[1];
-      return { end: 'breaks', say: r ? 'The Rival ' + g.does(d, r.from, r.id, r.s).replace(/the Rival/g, 'the Rival') + '.' : 'You took the last one, and that loses.', steps: steps(item, l, false, quip(item, WON)), work: w };
+      return { end: 'breaks', say: r ? 'The Rival ' + g.does(d, r.from, r.id, r.s).replace(/the Rival/g, 'the Rival') + '.' : 'You took the last one, and that loses.', steps: steps(item, l, false, (d.g === 'rows' || d.g === 'chain') && r && /^([LR]|\d+:)3$/.test(r.id) ? '“I always take three.”' : quip(item, WON)), work: w };
     },
     tell(item) {
       const { d, s } = item.data, a = item.answer === 'none' ? all(d, s).sort((x, y) => Math.min(6, y.len) - Math.min(6, x.len))[0].id : item.answer;

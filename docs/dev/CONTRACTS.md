@@ -80,7 +80,7 @@ Tags: `kind` · `role` · `law` (one or none) · `falseScent` 0–2 · `dependen
 
 **Gauge** = the depth this player solves three times out of four here: general level + kind + world − 1.1. It is read again after a first try in that place, rises only after a right one and falls by one mark only when three of the last five there were misses.
 
-**One step** = k0 × (sure + unsure × uncertainty) × share × (right − expected); shares one half general, a quarter kind, a quarter world.
+**One step** = k0 × (sure + unsure × uncertainty) × share × (right − expected) × catching up; shares one half general, a quarter kind, a quarter world. Catching up is 1 as long as the last ten answers agree with what was expected; when they keep saying the same (better, or worse), it grows up to 4 until they agree again (`catch_up`). Without it players whose level was too low after the opening got the peak right 71 % of the time instead of 60 % (season test).
 
 **What the levels mean in the first playable** (first guesses)
 
