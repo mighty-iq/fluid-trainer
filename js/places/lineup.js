@@ -48,9 +48,9 @@
   const hatsBefore = (d, at, a) => { let k = 0; for (let p = 0; p < at.length; p++) if (at[p] < at[a] && hat(d, p)) k++; return k; };
   /** Whom somebody in this line sees in front of them: everybody, or, where people differ in height, whoever isn't hidden by somebody taller. */
   L.view = (d, at, a) => range(at.length).filter(q => sees(d, at, a, q));
-  const sees = (d, at, a, q) => { if (at[q] >= at[a]) return false; const t = d.people[q].tall || 0; for (let m = 0; m < at.length; m++) if (at[m] < at[a] && at[m] > at[q] && (d.people[m].tall || 0) > t) return false; return true; };
+  const sees = (d, at, a, q) => { if (at[q] >= at[a]) return false; const t = d.people[q].tall || 0; for (let m = 0; m < at.length; m++) if (at[m] < at[a] && at[m] > at[q] && (d.people[m].tall || 0) > t && !(d.over && d.people[m].tall < d.people[a].tall)) return false; return true; };
   const seen = (d, at, a) => { let k = 0; for (let q = 0; q < at.length; q++) if (sees(d, at, a, q)) k++; return k; };
-  const tallText = d => d.people.map(x => x.tall || 0).join('.');
+  const tallText = d => d.people.map(x => x.tall || 0).join('.') + (d.over ? 'over' : '');
   /** The first two neighbours who both have a hat (on) or both have none. */
   const twins = (d, at, on) => { for (let i = 0; i + 1 < at.length; i++) { const a = who(at, i), b = who(at, i + 1); if (hat(d, a) === on && hat(d, b) === on) return [a, b]; } return null; };
   /* First come, first served. Whom somebody met on arrival came just before them, and those people were all there together. What is wrong with that in this order? */
@@ -207,9 +207,10 @@
   /** Does the board fit on the three tightest screens: a small phone, a phone held sideways, large text? */
   L.fits = d => sizes(d, { w: 256, h: 284, wide: true }, 1).need <= 283 && sizes(d, { w: 336, h: 332 }, 1).need <= 331 && sizes(d, { w: 336, h: 388 }, 1.3).need <= 387;
   L.sizes = sizes;
+  const kiosk = `<i class="lineup-front">${SIDE.queue}</i>`;
   /** The rule and the rows of heads: above the sentences, on a phone held sideways under the tray. */
   const board = d => (d.sign || d.note ? `<div class="lineup-top" data-at="sign">${signOf(d)}</div>` : '')
-    + (stripsOf(d).length ? `<div class="lineup-old">${stripsOf(d).map(([label, q]) => `<div class="lineup-was">${label ? `<em>${label}</em>` : ''}${q.map(p => named(d.people[p], 'lineup-head', d)).join('')}</div>`).join('')}</div>` : '');
+    + (stripsOf(d).length ? `<div class="lineup-old">${stripsOf(d).map(([label, q]) => `<div class="lineup-was">${label ? `<em>${label}</em>` : kiosk}${q.map(p => named(d.people[p], 'lineup-head', d)).join('')}</div>`).join('')}</div>` : '');
   const n3 = d => d.people.some(x => x.name.length > 3) ? ' data-long' : '';
   function plate(d, w, box) {
     const z = sizes(d, box);
@@ -295,11 +296,12 @@
     },
     refuted(it, a) { const h = hold(it.data, a); return h.stop === null ? null : { at: typeof h.stop === 'number' ? 's' + h.stop : h.stop === 'sign' ? 'sign' : 'line' }; },
     why: it => it.data.why,
+    /* Everything the picture shows, so that the puzzle can be solved from these words alone. */
     words(it, w) {
-      const d = it.data, N = plainly(d);
-      return (d.sign || d.note ? `A sign: ${d.note || L.plain(d, d.sign)} ` : '') + (d.old ? d.old.map((q, k) => `${d.old.length > 1 ? 'Queue ' + (k + 1) : 'Before'}: ${q.map(N).join(', ')}. `).join('') : '')
-        + d.says.map(s => s.by === null ? L.plain(d, s) : `${N(s.by)}${hat(d, s.by) ? ', with a hat' : ''}, says: ${L.plain(d, s)}`).join(' ') + (d.people[0].tall ? ` From small to tall: ${d.people.map((x, p) => p).sort((a, b) => d.people[a].tall - d.people[b].tall).map(N).join(', ')}.` : '')
-        + ' Places: ' + w.line.map((p, i) => `${i + 1} ${p === null ? 'free' : N(p)}`).join(', ') + '.' + (w.hand === null ? '' : ` Picked up: ${N(w.hand)}.`);
+      const d = it.data, N = plainly(d), n = d.people.length, where = { queue: 'Place 1 is at the front, next to the kiosk.', tiles: 'Place 1 is at the front, next to the kiosk.', lift: 'Place 1 got in first.', stairs: `Place 1 is the lowest step, place ${n} the highest.`, bench: `Place 1 is on your left. The lamp stands next to place ${(d.lamp || 0) + 1}. They look at you.` }[d.set];
+      return `People: ${d.people.map((x, p) => N(p) + (hat(d, p) ? ', with a hat' : '')).join('; ')}. ` + (d.sign || d.note ? `A sign: ${d.note || L.plain(d, d.sign)} ` : '') + (d.old ? d.old.map((q, k) => `${d.old.length > 1 ? 'Old queue ' + (k + 1) : 'Before'}, front first: ${q.map(N).join(', ')}. `).join('') : '')
+        + (d.people[0].tall ? `From small to tall: ${d.people.map((x, p) => p).sort((a, b) => d.people[a].tall - d.people[b].tall).map(N).join(', ')}. ` : '') + d.says.map(s => s.by === null ? L.plain(d, s) : `${N(s.by)} says: ${L.plain(d, s)}`).join(' ')
+        + ` ${where} Places: ` + w.line.map((p, i) => `${i + 1}${d.set === 'tiles' ? i % 2 ? ' light' : ' dark' : ''} ${p === null ? 'free' : N(p)}`).join(', ') + '.' + (w.hand === null ? '' : ` Picked up: ${N(w.hand)}.`);
     },
     looks: it => { const n = it.answer.length; return [{ line: it.answer.map((p, i) => i < n - 2 ? p : null), hand: it.answer[n - 1], spot: null }, { line: it.answer.map((p, i) => i === 1 ? p : null), hand: null, spot: 0 }]; },
     thumb(it, b) {

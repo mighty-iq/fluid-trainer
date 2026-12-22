@@ -78,8 +78,9 @@
     pet: Object.assign({ label: 'pet', things: ['dog', 'cat', 'bird', 'fish'] }, has),
     drink: Object.assign({ label: 'drink', things: ['tea', 'milk', 'juice', 'water', 'coffee'] }, has),
     fruit: Object.assign({ label: 'fruit', things: ['apple', 'pear', 'banana', 'cherries'] }, has),
-    wear: Object.assign({ label: 'on', worn: true, things: ['hat', 'glasses', 'scarf', 'bag'] }, has),
+    wear: Object.assign({ label: 'wears', worn: true, things: ['hat', 'glasses', 'scarf', 'bag'] }, has),
     luggage: Object.assign({ label: 'luggage', things: ['box', 'basket', 'suitcase', 'bag'] }, has),
+    stuff: Object.assign({ label: 'thing', things: ['ball', 'book', 'kite', 'key', 'box', 'hat', 'bag'] }, has),
     toy: Object.assign({ label: 'thing', things: ['ball', 'book', 'kite', 'key'] }, has),
     food: Object.assign({ label: 'food', things: ['egg', 'bread', 'cake', 'cheese'] }, has),
     platform: Object.assign({ label: 'waits at', things: ['platform:1', 'platform:2', 'platform:3', 'platform:4'] }, nth('platform', ['waits at', 'doesn’t wait at', 'at'])),
@@ -129,7 +130,7 @@
     /* places in the picture, said with the clue table of The queue: { t, a, b, c, k } about people ({ p }) or whoever has a thing ({ k, x }) */
     line: {
       say: (c, w) => L.table[c.c.t].say(c.c, { me: null, be: r => w.r(r) + ' is', o: w.r, one: 'stands', more: 'stand', is: 'is' }), who: (c, T) => [c.c.a, c.c.b, c.c.c].filter(Boolean).map(r => ref(r, T)),
-      is: (c, T, d) => { const p = [c.c.a, c.c.b, c.c.c].map(r => r && ref(r, T)); if (p[0] === p[1] || p[2] !== undefined && (p[0] === p[2] || p[1] === p[2])) return false; return L.table[c.c.t].is({ a: p[0], b: p[1], c: p[2], k: c.c.k }, at, d.people.length); },
+      is: (c, T, d) => { const p = [c.c.a, c.c.b, c.c.c].map(r => r && ref(r, T)); if (p[0] === p[1] && c.c.t === 'apart') return true; if (p[0] === p[1] || p[2] !== undefined && (p[0] === p[2] || p[1] === p[2])) return false; return L.table[c.c.t].is({ a: p[0], b: p[1], c: p[2], k: c.c.k }, at, d.people.length); },
       miss: (c, T, d, w) => { const e = c.c, a = ref(e.a, T), b = ref(e.b, T), t = e.a.x !== undefined ? e.a : e.b, k = Math.abs(a - b) - 1, s = w.have(t.k, w.p(ref(t, T)), t.x); return a === b ? `${s} and can’t stand next to ${w.p(a)}` : e.t === 'gap' ? k > 0 ? `${s}, with ${L.many(k)} between ${w.p(a)} and ${w.p(b)}` : `${s}, right next to ${w.p(t === e.a ? b : a)}` : `${s}, and ${w.p(a)} ${e.t === 'next' ? 'isn’t' : 'is'} next to ${w.p(b)}`; }
     },
     /* the traces: a cup with a tea bag belongs to somebody who drinks tea */
@@ -140,7 +141,7 @@
     /* rules for everybody */
     leftover: { say: () => 'everybody left the one thing they don’t like', is: () => true, miss: () => '', who: () => [] },
     noown: { say: () => 'nobody has their own umbrella', is: (c, T) => T[0].every((x, p) => x !== p), miss: (c, T, d, w) => { const p = T[0].findIndex((x, q) => x === q); return `${w.p(p)} has ${w.p(p)}’s own umbrella`; }, who: (c, T) => T[0].map((x, p) => x === p ? p : -1).filter(p => p >= 0).slice(0, 1) },
-    doors: { say: () => 'the left one comes first. Everybody tries the closed doors from the left', is: () => true, miss: () => '', who: () => [] },
+    doors: { say: () => 'they go one by one, from left to right. Each tries the closed doors in order. Open doors stay open', is: () => true, miss: () => '', who: () => [] },
     try: { say: (c, w) => `${w.p(c.p)}’s key fits at the ${ORD[c.n]} try`, is: (c, T) => tries(T, c.p) === c.n, miss: (c, T, d, w) => `${w.p(c.p)}’s key fits at the ${ORD[tries(T, c.p)]} try`, who: c => [c.p] },
     /* numbers of shells */
     more: { say: (c, w) => `${w.p(c.p)} has more than ${w.p(c.q)}`, is: (c, T, d) => count(d, T, c.p) > count(d, T, c.q), miss: (c, T, d, w) => `${w.p(c.p)} has ${NUM[count(d, T, c.p)]} and ${w.p(c.q)} ${NUM[count(d, T, c.q)]}`, who: c => [c.p, c.q] },
@@ -148,9 +149,9 @@
     sum: { say: (c, w) => `${w.p(c.ps[0])} and ${w.p(c.ps[1])} have ${W.many(c.n)} together`, is: (c, T, d) => TR.sum(c.ps.map(p => count(d, T, p))) === c.n, miss: (c, T, d, w) => `${w.p(c.ps[0])} and ${w.p(c.ps[1])} have ${W.many(TR.sum(c.ps.map(p => count(d, T, p))))} together`, who: c => c.ps },
     level: { say: (c, w) => `${w.p(c.ps[0])} and ${w.p(c.ps[1])} together have as many as ${w.p(c.qs[0])} and ${w.p(c.qs[1])}`, is: (c, T, d) => TR.sum(c.ps.map(p => count(d, T, p))) === TR.sum(c.qs.map(p => count(d, T, p))), miss: (c, T, d, w) => `${w.p(c.ps[0])} and ${w.p(c.ps[1])} have ${W.many(TR.sum(c.ps.map(p => count(d, T, p))))}, ${w.p(c.qs[0])} and ${w.p(c.qs[1])} ${W.many(TR.sum(c.qs.map(p => count(d, T, p))))}`, who: c => c.ps.concat(c.qs) },
     /* the breakfast: everybody takes the best that is left */
-    best: { say: () => 'they come one after another, and each takes the best that is left', is: (c, T, d) => W.guests(d, T[0]).stop === null, miss: (c, T, d, w) => { const s = W.guests(d, T[0]); return `${w.x(0, s.better)} is still there, and ${w.p(s.stop)} likes that better`; }, who: (c, T, d) => { const s = W.guests(d, T[0]).stop; return s === null ? [] : [s]; } },
+    best: { say: () => 'they come one after another, and each takes the best that is left', is: (c, T, d) => W.guests(d, T[0]).stop === null, miss: (c, T, d, w) => { const s = W.guests(d, T[0]), x = w.x(0, s.better), more = /s$/.test(x); return `${x} ${more ? 'are' : 'is'} still there, and ${w.p(s.stop)} likes ${more ? 'those' : 'that'} better`; }, who: (c, T, d) => { const s = W.guests(d, T[0]).stop; return s === null ? [] : [s]; } },
     /* parcels: at home it stays, else a neighbour who is home keeps it */
-    post: { say: () => 'nobody home? Then a neighbour who is home keeps the parcel', is: (c, T) => T[0].every((q, p) => T[0][q] === q), miss: (c, T, d, w) => { const p = T[0].findIndex(q => T[0][q] !== q), q = T[0][p]; return `${w.p(q)} was out, so nobody could keep a parcel at ${w.p(q)}’s`; }, who: (c, T) => T[0].filter(q => T[0][q] !== q).slice(0, 1) },
+    post: { say: () => 'nobody home? Then one of the others who is home keeps the parcel', is: (c, T) => T[0].every((q, p) => T[0][q] === q), miss: (c, T, d, w) => { const p = T[0].findIndex(q => T[0][q] !== q), q = T[0][p]; return `${w.p(q)} was out, so nobody could keep a parcel at ${w.p(q)}’s`; }, who: (c, T) => T[0].filter(q => T[0][q] !== q).slice(0, 1) },
     at: { say: (c, w) => `${w.p(c.p)}’s parcel is at ${w.p(c.q)}’s`, is: (c, T) => T[0][c.p] === c.q, miss: (c, T, d, w) => `${w.p(c.p)}’s parcel is at ${w.p(T[0][c.p])}’s`, who: (c, T) => [c.p, c.q] },
     notat: { say: (c, w) => `${w.p(c.p)}’s parcel isn’t at ${w.p(c.q)}’s`, is: (c, T) => T[0][c.p] !== c.q, miss: (c, T, d, w) => `${w.p(c.p)}’s parcel is at ${w.p(c.q)}’s`, who: c => [c.p, c.q] },
     piled: { say: (c, w) => `exactly ${NUM[c.n]} parcels are at ${w.p(c.q)}’s`, is: (c, T) => T[0].filter(q => q === c.q).length === c.n, miss: (c, T, d, w) => { const n = T[0].filter(q => q === c.q).length; return `${n ? NUM[n] : 'no'} ${n === 1 ? 'parcel is' : 'parcels are'} at ${w.p(c.q)}’s`; }, who: c => [c.q] },
@@ -204,22 +205,24 @@
   /* ---------- the picture ---------- */
   const clueHtml = (d, i, st) => { const c = d.clues[i]; return `<p class="who-clue${c.rule ? ' who-rule' : ''}${st ? ' who-' + st : ''}"><span>${cap(say(d, c, richW(d)))}.</span></p>`; };
   const thing = (d, k, x, cls) => { const K = KIND[d.kinds[k].id]; return `<span class="who-thing${cls || ''}" data-k="t${k}.${x}" role="img" aria-label="${esc(spoken(d, k, x))}">${K.many ? `<i class="who-parcel">${pic('box')}<b>${esc(d.people[x].name)}</b></i>` : pic(d.kinds[k].things[x])}${d.prices ? `<b class="who-price">${d.prices[k][x]}</b>` : ''}</span>`; };
-  /** The people, what each has in this table, and what still lies in the middle. o: { faces: { p: mood }, back: [things that jump out, 'k.x'] } */
+  /* Where hats and cups have colours, the shirts have none. */
+  const body = (d, x, mood) => { const s = L.face(x, mood); return d.kinds[0].id === 'hat' ? s.replace(/var\(--c\d\)/g, 'var(--line)') : s; };
+  /** The people, what each has in this table, and what still lies in the middle. o: { faces: { p: mood }, back: [things that jump out, 'k.x'], note: words below the people } */
   function scene(d, rows, o) {
     o = o || {}; const many = KIND[d.kinds[0].id].many, faces = o.faces || {}, given = (k, x) => many ? rows[k][x] !== null && rows[k][x] !== '?' : rows[k].includes(x);
     const folk = d.people.map((x, p) => {
       const wears = d.kinds.flatMap((kd, k) => KIND[kd.id].worn && typeof rows[k][p] === 'number' ? [kd.things[rows[k][p]]] : []), mine = many ? range(d.people.length).filter(q => rows[0][q] === p).map(q => thing(d, 0, q)) : d.kinds.flatMap((kd, k) => rows[k][p] === null || KIND[kd.id].worn && rows[k][p] !== '?' ? [] : rows[k][p] === '?' ? ['<span class="who-thing who-open">?</span>'] : [thing(d, k, rows[k][p], o.back && o.back.includes(k + '.' + rows[k][p]) ? ' who-back' : '')]);
-      return `<div class="who-one${faces[p] === 'no' ? ' who-no' : ''}"><span class="who-fig">${L.face(Object.assign({}, x, { has: x.has.concat(wears) }), faces[p] || null)}</span><b>${esc(x.name)}</b><span class="who-spot">${mine.join('')}</span></div>`;
+      return `<div class="who-one${faces[p] === 'no' ? ' who-no' : ''}"><span class="who-fig">${body(d, Object.assign({}, x, { has: x.has.concat(wears) }), faces[p] || null)}</span><b>${esc(x.name)}</b><span class="who-spot">${mine.join('')}</span></div>`;
     });
     const free = d.kinds.flatMap((kd, k) => (many ? d.people : kd.things).map((_, x) => given(k, x) ? '' : thing(d, k, x)));
-    return `<div class="who-folk${d.seats ? ' who-seats' : ''}">${d.seats ? folk.slice(0, 2).join('') + '<i class="who-board"></i>' + folk.slice(2).join('') : folk.join('')}</div><div class="who-free">${free.join('')}</div>`;
+    return `<div class="who-folk${d.seats ? ' who-seats' : ''}">${d.seats ? folk.slice(0, 2).join('') + '<i class="who-board"></i>' + folk.slice(2).join('') : folk.join('')}</div><div class="who-free">${o.note ? `<em class="who-note">${o.note}</em>` : ''}${free.join('')}</div>`;
   }
   const likes = (d, narrow) => !d.likes ? '' : `<div class="who-likes${narrow ? ' who-narrow' : ''}">${d.likes.map((l, p) => `<span class="who-like" aria-label="${esc(d.people[p].name)} likes, best first: ${l.map(x => word(d, 0, x)).join(', ')}">${L.face(d.people[p], null, true)}<b>${esc(d.people[p].name)}</b>${l.map((x, i) => `${i ? '<i>›</i>' : ''}${pic(d.kinds[0].things[x])}`).join('')}</span>`).join('')}</div>`;
   /** How large everything is in this box. need: the least height this board can have. */
   function sizes(d, box, scaled) {
     const n = d.people.length, fs = scaled || TR.ui && TR.ui.fs || 1, Wd = Math.min(box.w, 620), words = d.kinds.flatMap((k, i) => k.things.map((_, x) => word(d, i, x))), glue = t => words.reduce((s, x) => x.includes(' ') ? s.split(x).join(x.replace(' ', '\u00a0')) : s, t), icons = d.people.map(x => x.name).concat(words.map(glue)), texts = d.clues.filter(c => !(c.rule && box.wide)).map(c => glue(W.plain(d, c))), lists = d.likes ? Math.ceil(n / 2) * 36 : 0;
     const high = (f, lean) => texts.map(t => Math.max(26, L.lines(t, (Wd - 24) / (f * fs), lean ? icons.slice(n) : icons) * 1.3 * f * fs + 9));
-    const seen = d.kinds.some(k => KIND[k.id].wordless) || !!d.prices, stage = (fig, th, free) => (d.seats ? 2 * (Math.max(fig + 15 * fs, d.kinds.length * th * 0.8) + 3) + 14 : fig + 15 * fs + th + 3) + (free ? Math.ceil(all / Math.floor((Wd + space) / (th + space))) * th + 14 : 8);
+    const seen = d.kinds.some(k => KIND[k.id].wordless || k.things.length > n && !KIND[k.id].bare) || !!d.prices, stage = (fig, th, free) => (d.seats ? 2 * (Math.max(fig + 15 * fs, d.kinds.length * th * 0.8) + 3) + 14 : fig + 15 * fs + th + 3) + (free ? Math.ceil(all / Math.floor((Wd + space) / (th + space))) * th + 14 : 8);
     const all = KIND[d.kinds[0].id].many ? n : TR.sum(d.kinds.map(k => k.things.length)), space = TR.clamp(Wd * 0.03, 4, 14);      // what still lies there can need two rows
     const most = Math.min(112, (Wd / n - 8) * 1.217), big = d.kinds.length === 1 ? 54 : 44;
     for (const [f, fig, th, lean, free] of [[17.5, most, big, false, true], [17, Math.min(most, 92), 38, false, true], [16, Math.min(most, 74), 34, false, true], [15.5, 56, 32, false, true], [14.5, 48, 28, false, true], [14, 40, 28, true, true], [13.5, 38, 26, true, true], [13, 36, 25, true, true], [13, 36, 25, true, seen]]) {      // on the tightest boards the things that are still free are only in the fields
@@ -268,16 +271,18 @@
     plate: (it, w, box) => plate(it.data, w, box),
     tools(it, w, box) {
       const d = it.data, one = d.kinds.length === 1, K = k => KIND[d.kinds[k].id];
-      return `<div class="who-table${one ? ' who-single' : ''}" style="--n:${d.people.length};--k:${d.kinds.length}">${one ? '' : '<span></span>'}${d.people.map(x => `<span class="who-head">${esc(x.name)}${K(0).many ? '’s' : ''}</span>`).join('')}` + d.kinds.map((kd, k) => (one ? '' : `<span class="who-kind">${K(k).label}</span>`) + d.people.map((x, p) => { const v = w.rows[k][p], set = typeof v === 'number'; return `<button class="key who-field${w.last === k + '.' + p ? ' who-last' : ''}" data-do="f${k}.${p}" aria-label="${esc(x.name)}, ${K(k).label}: ${v === null ? 'empty' : v === '?' ? 'can’t be known' : esc(spoken(d, k, v))}">${set ? (K(k).many ? L.face(d.people[v], null, true) : pic(kd.things[v])) + (K(k).wordless ? '' : `<b>${esc(word(d, k, v))}</b>`) : v === '?' ? '<b class="who-q">?</b><small>can’t be known</small>' : '<i></i>'}</button>`; }).join('')).join('') + '</div>' + (box.wide && d.clues.some(c => c.rule) ? `<div class="who-side">${rows(d, c => c.rule)}</div>` : '');      // on a phone held sideways the rule stands under the table
+      return `<div class="who-table${one ? ' who-single' : ''}" style="--n:${d.people.length};--k:${d.kinds.length}">${one ? '' : '<span></span>'}${d.people.map(x => `<span class="who-head">${esc(x.name)}${K(0).many ? '’s' : ''}</span>`).join('')}` + d.kinds.map((kd, k) => (one ? '' : `<span class="who-kind">${K(k).label}</span>`) + d.people.map((x, p) => { const v = w.rows[k][p], set = typeof v === 'number'; return `<button class="key who-field${w.last === k + '.' + p ? ' who-last' : ''}" data-do="f${k}.${p}" aria-label="${esc(x.name)}, ${K(k).label}: ${v === null ? 'empty' : v === '?' ? 'can’t be known' : esc(spoken(d, k, v))}">${set ? (K(k).many ? L.face(d.people[v], null, true) : pic(kd.things[v])) + (K(k).wordless ? '' : `<b${/^\S{9,}$/.test(word(d, k, v)) ? ' class="who-long"' : ''}>${esc(word(d, k, v))}</b>`) : v === '?' ? '<b class="who-q">?</b><small>can’t be known</small>' : '<i></i>'}</button>`; }).join('')).join('') + '</div>' + (box.wide && d.clues.some(c => c.rule) ? `<div class="who-side">${rows(d, c => c.rule)}</div>` : '');      // on a phone held sideways the rule stands under the table
     },
     toolsHeight(it, v) { const k = it.data.kinds.length, low = v.h < 700 || v.wide, rule = v.wide ? it.data.clues.find(c => c.rule) : null; return (k === 1 ? low ? 74 : 86 : 16 + k * (low ? 46 : 54)) + (rule ? L.lines(W.plain(it.data, rule), 21) * 19 + 14 : 0) + (v.wide && it.guide ? 7 : 0); },
     tap(it, w, id) {
       const d = it.data, f = field(id === 'known' ? 'f' + w.last : id); if (!f || !w.rows[f[0]] || !(f[1] < d.people.length)) return w;
       const [k, p] = f, last = k + '.' + p, many = KIND[d.kinds[k].id].many, all = range(many ? d.people.length : d.kinds[k].things.length), known = id === 'known', again = !known && w.last === last && w.base, base = again ? w.base : w.rows[k].slice(), own = base[p], r = base.slice(), rows = w.rows.map((x, i) => i === k ? r : x.slice());
-      if (known) { r[p] = own === '?' ? null : '?'; return { rows, last, base: null, step: 0 }; }
+      /* Where each thing goes to somebody, a “?” never stands alone: the last empty field gets one too. */
+      const pair = () => { const gap = r.indexOf(null); if (!many && all.length === r.length && r[p] === '?' && r.filter(x => x === '?').length === 1 && gap >= 0 && r.lastIndexOf(null) === gap) r[gap] = '?'; };
+      if (known) { r[p] = own === '?' ? null : '?'; pair(); return { rows, last, base: null, step: 0 }; }
       /* What the taps on one field go through: what is free, from the thing it has on; if nothing is, everything (then two people swap); then “?”, empty, and what it had. A parcel starts at home. */
       const others = all.filter(x => x !== own), free = others.filter(x => many || !base.includes(x)), from = typeof own === 'number' ? own : -1, turn = l => many ? l.filter(x => x === p).concat(l.filter(x => x !== p)) : l.filter(x => x > from).concat(l.filter(x => x < from)), cycle = turn(free.length ? free : others).concat(['?', null].filter(x => x !== own), [own]), step = again ? (w.step + 1) % cycle.length : 0;
-      r[p] = cycle[step]; const q = many || typeof r[p] !== 'number' ? -1 : base.findIndex((x, i) => x === r[p] && i !== p); if (q >= 0) r[q] = own;
+      r[p] = cycle[step]; pair(); const q = many || typeof r[p] !== 'number' ? -1 : base.findIndex((x, i) => x === r[p] && i !== p); if (q >= 0) r[q] = own;
       if (!many && typeof r[p] === 'number' && all.length === r.length) { const gap = r.indexOf(null), over = all.filter(x => !r.includes(x)); if (gap >= 0 && r.lastIndexOf(null) === gap && over.length === 1) r[gap] = over[0]; }
       return { rows, last, base, step };
     },
@@ -287,13 +292,13 @@
     judge: (it, a) => ({ right: TR.same(a, it.answer) }),
     keys: (it) => Object.assign({ '?': 'known' }, Object.fromEntries(it.data.kinds.flatMap((_, k) => it.data.people.map((_, p) => [String(k * it.data.people.length + p + 1), `f${k}.${p}`])))),
     run(it, a) {
-      const d = it.data, h = hold(d, a), sols = W.solve(d), open = it.answer.some(r => r.includes('?')), all = o => ({ at: 'scene', show: scene(d, o, { faces: Object.fromEntries(d.people.map((_, p) => [p, 'ok'])) }), ok: true });
+      const d = it.data, h = hold(d, a), sols = W.solve(d), open = it.answer.some(r => r.includes('?')), all = (o, note) => ({ at: 'scene', show: scene(d, o, { note, faces: Object.fromEntries(d.people.map((_, p) => [p, 'ok'])) }), ok: true });
       if (h.stop !== null) return { end: 'breaks', steps: h.steps, say: h.T ? d.clues[h.stop].t === 'best' ? cap(W.instead(d, d.clues[h.stop], h.T)) + '.' : `In your table, ${W.instead(d, d.clues[h.stop], h.T)}.` : 'With this table, that sentence can’t be true.' };
       const names = m => list(d.people.filter((_, p) => m.some(r => r[p] === '?')).map(x => x.name));
-      if (TR.same(a, it.answer)) return open ? { end: 'right', say: `More than one table works. So ${names(a)} can’t be known.`, steps: [Object.assign(all(sols[0]), { t: 'one' }), Object.assign(all(sols[sols.length - 1]), { t: 'two' }), Object.assign(all(a), { t: 'end' })] } : { end: 'right', say: 'Everything fits. No other table does.', steps: h.steps.concat(Object.assign(all(a), { t: 'end' })) };
+      if (TR.same(a, it.answer)) return open ? { end: 'right', say: `More than one table works. So ${names(a)} can’t be known.`, steps: [Object.assign(all(sols[0], 'one table that fits'), { t: 'one' }), Object.assign(all(sols[sols.length - 1], 'another table that fits'), { t: 'two' }), Object.assign(all(a), { t: 'end' })] } : { end: 'right', say: 'Everything fits. No other table does.', steps: h.steps.concat(Object.assign(all(a), { t: 'end' })) };
       const shy = a.flatMap((r, k) => r.filter((x, p) => x === '?' && it.answer[k][p] !== '?')).length;
       if (shy) return { end: 'none', say: shy === 1 ? 'One “can’t be known” here can be found out.' : 'Some “can’t be known” here can be found out.', steps: [] };
-      return { end: 'heavier', say: 'This works. So does another.', steps: h.steps.concat(Object.assign(all(sols.find(T => !agrees(a, T)) || sols[0]), { t: 'other' })) };
+      return { end: 'heavier', say: 'This works. So does another. Where they differ, choose “?”.', steps: h.steps.concat(Object.assign(all(sols.find(T => !agrees(a, T)) || sols[0], 'another table that fits'), { t: 'other' })) };
     },
     tell(it) {
       const d = it.data, first = d.key || [], order = first.concat(range(d.clues.length).filter(i => !first.includes(i))), rows = empty(d), steps = [{ at: 'scene', show: scene(d, rows), ok: true, t: 0 }].concat(d.clues.map((_, i) => ({ at: 'c' + i, show: clueHtml(d, i), ok: true, t: 0 })));
@@ -306,11 +311,12 @@
     },
     refuted(it, a) { const h = hold(it.data, a); return h.stop === null ? null : { at: 'c' + h.stop }; },
     why: it => it.data.why,
+    /* Everything the picture shows, so that the puzzle can be solved from these words alone. */
     words(it, w) {
-      const d = it.data, K = k => KIND[d.kinds[k].id];
-      return d.clues.map(c => (c.rule ? 'A rule: ' : '') + W.plain(d, c)).join(' ') + (d.likes ? ' ' + d.likes.map((l, p) => `${d.people[p].name} likes, best first: ${l.map(x => word(d, 0, x)).join(', ')}.`).join(' ') : '')
-        + ' ' + d.kinds.map((kd, k) => K(k).many ? '' : `${cap(K(k).label)}: ${kd.things.map((_, x) => spoken(d, k, x) + (d.prices ? ' costs ' + d.prices[k][x] : '')).join('; ')}.`).join(' ')
-        + ' ' + d.people.map((x, p) => `${x.name}: ${d.kinds.map((kd, k) => w.rows[k][p] === null ? 'nothing yet' : w.rows[k][p] === '?' ? 'can’t be known' : spoken(d, k, w.rows[k][p])).join(', ')}.`).join(' ');
+      const d = it.data, K = k => KIND[d.kinds[k].id], N = d.people.map(x => x.name);
+      return (d.seats ? `Two sit on each side of a table: ${N[0]} faces ${N[2]}, ${N[1]} faces ${N[3]}. ` : '') + `From left to right: ${N.join(', ')}. ` + d.clues.map(c => (c.rule ? 'A rule: ' : '') + W.plain(d, c)).join(' ') + (d.likes ? ' ' + d.likes.map((l, p) => `${N[p]} likes, best first: ${l.map(x => word(d, 0, x)).join(', ')}.`).join(' ') : '')
+        + ' ' + d.kinds.map((kd, k) => K(k).many ? `Parcels can be: ${N.map(x => `at ${x}’s`).join('; ')}.` : `${cap(K(k).label)}: ${kd.things.map((_, x) => spoken(d, k, x) + (d.prices ? ' costs ' + d.prices[k][x] : '')).join('; ')}.`).join(' ')
+        + ' Your table: ' + d.people.map((x, p) => `${x.name}${K(0).many ? '’s parcel' : ''}, ${d.kinds.map((kd, k) => w.rows[k][p] === null ? 'nothing yet' : w.rows[k][p] === '?' ? 'can’t be known' : spoken(d, k, w.rows[k][p])).join(', ')}`).join('; ') + '.';
     },
     looks: it => { const d = it.data, half = it.answer.map(r => r.map((x, p) => p % 2 ? null : x)); return [{ rows: half, last: '0.0', base: null, step: 0 }, { rows: it.answer.map((r, k) => r.map((x, p) => (p + k) % 2 ? '?' : x)), last: null, base: null, step: 0 }]; },
     thumb(it, b) {

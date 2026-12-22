@@ -46,6 +46,17 @@
   /** Everybody in the order in which the sentences name them. */
   L.asRead = d => { const out = []; for (const s of d.says) for (const p of [s.by, s.a, s.b, s.c].concat(s.l || [])) if (p !== undefined && p !== null && !out.includes(p)) out.push(p); d.people.forEach((x, p) => { if (!out.includes(p)) out.push(p); }); return out; };
 
+  /** Somebody who reads the sentences once (or twice) from the top and, where one isn't true, moves one person as little as possible. Never looks back. */
+  const sweep = (d, rounds) => {
+    let line = range(d.people.length);
+    for (let k = 0; k < rounds; k++) for (const c of (d.sign ? [d.sign] : []).concat(d.says)) {
+      if (!c.t || L.val(d, c, L.places(line))) continue; let best = null;
+      for (const p of c.by === undefined ? line : [c.by, c.a, c.b, c.c].concat(c.l || [])) { if (p === undefined || p === null) continue; const i = line.indexOf(p); for (let j = 0; j < line.length; j++) { if (j === i) continue; const l = line.filter(x => x !== p); l.splice(j, 0, p); if ((!best || Math.abs(j - i) < best[0]) && L.val(d, c, L.places(l))) best = [Math.abs(j - i), l]; } if (best) break; }
+      if (best) line = best[1];
+    }
+    return line;
+  };
+
   /* o: { n, set, chat: 0 = who has no clue doesn't talk, make(r, b) → { says, … goes into the data, r: roles }, trap(d, answer, m, r) → line | null, why(d, answer, m), key(d, m) → clues to start with, spare: false = not looked at, 'any' = one may be left over, ask, check, most, need } */
   function deal(id, o) {
     return function (r, level) {
@@ -61,11 +72,15 @@
         if (!d.wrong) {
           if (d.sign && L.count(d, 'sign') === 1) continue;
           const idle = L.parts(d).filter(i => i !== 'sign' && L.count(d, i) === 1); if (o.spare === 'any' ? idle.length > 1 : o.spare !== false && (level < 5 ? idle.length : spare ? idle.length !== 1 : idle.length)) continue;
-          const skip = L.parts(d).map(i => 1 / L.count(d, i)); if (level > 4 && TR.sum(skip) / skip.length > (o.skip || (spare ? 0.49 : 0.38))) continue;                      // who skips one sentence should seldom be right
+          const skip = L.parts(d).map(i => 1 / L.count(d, i)); if (level > 2 && TR.sum(skip) / skip.length > (o.skip || (spare ? 0.49 : level < 5 ? 0.4 : 0.38))) continue;                      // who skips one sentence should seldom be right
         }
         if (level > 4 && !d.wrong && id !== 'halves') {      // reading "somewhere" as "right", or leaving out the sentences that say little, shouldn't pay either
           const at = L.places(answer), some = d.says.filter(c => c.t === 'later' || c.t === 'earlier'), weak = L.parts(d).filter(i => i !== 'sign' && ['later', 'earlier', 'apart', 'notfirst', 'notlast'].includes(d.says[i].t));
           if (some.length && !some.some(c => { const x = L.moment(d, c, at); return Math.abs(x[c.a] - x[c.b]) > 1; }) || weak.length && id !== 'small' && L.count(d, weak) < 3) continue;
+        }
+        if (level > 2 && t < 250) {      // nor should making one sentence after the other true, or not reading the last one
+          const last = d.says[d.says.length - 1]; if (last.t ? !d.wrong && L.count(d, d.says.length - 1) < 3 && r.chance(level < 5 ? 0.75 : 0.6) : r.chance(0.92)) continue;
+          const up = d.set === 'stairs'; if (TR.same(sweep(d, 1), answer) ? r.chance(up ? 0.97 : id === 'photo' ? 0.5 : level > 4 ? 0.8 : id === 'lift' ? 0.72 : 0.65) : TR.same(sweep(d, 2), answer) && r.chance(up ? 0.8 : level < 5 ? 0.25 : 0.5)) continue;
         }
         if (L.misread(d).length) continue;
         if (o.check && !o.check(d, answer, roles, level, r)) continue;
@@ -103,7 +118,7 @@
     },
     check: (d, a, m, level, r) => a.indexOf(m.b) > a.indexOf(m.c) || r.chance(0.3),
     trap(d, a, m) { const n = a.length; if (a.indexOf(m.b) < a.indexOf(m.c)) return null; const l = L.perms(n).filter(x => x.at[m.b] < x.at[m.a] || x.at[m.b] < x.at[m.m] && x.at[m.m] < x.at[m.c]), score = x => L.parts(d).filter(i => L.val(d, d.says[i], x.at)).length; let best = null; for (const x of l) { const s = score(x); if (x.at[m.m] < x.at[m.c] && x.at[m.b] < x.at[m.m] && (!best || s > best[0])) best = [s, x.line]; } return best && best[1]; },
-    why(d, a, m) { const [f, s] = a.indexOf(m.b) < a.indexOf(m.c) ? [m.b, m.c] : [m.c, m.b]; return `“Between ${name(d, m.b)} and ${name(d, m.c)}” works both ways round. But with ${name(d, s)} before ${name(d, f)} the sentences can’t all be true. So ${name(d, f)} is before ${name(d, s)}.`; }
+    why(d, a, m) { const [f, s] = a.indexOf(m.b) < a.indexOf(m.c) ? [m.b, m.c] : [m.c, m.b]; return d.says.some(x => x.t === 'both' && x.a === m.m) ? `${name(d, m.m)} is in the middle, next to both. But with ${name(d, s)} before ${name(d, f)} the sentences can’t all be true. So ${name(d, f)} is before ${name(d, s)}.` : `“Between ${name(d, m.b)} and ${name(d, m.c)}” works both ways round. But with ${name(d, s)} before ${name(d, f)} the sentences can’t all be true. So ${name(d, f)} is before ${name(d, s)}.`; }
   });
   add('gap', [2, 4], 'Whoever nobody mentions gets the place that nobody can fill.', {
     n: l => l < 3 ? 4 : 5,
@@ -197,10 +212,13 @@
   });
   /* 8–12 */
   add('see', [8, 10], 'The higher you stand, the more hats you see. The number tells how far back you are.', {
-    n: l => l < 10 ? 5 : 6, set: 'stairs', chat: 0, ask: 'Everybody sees all who stand lower. Who stands where?',
+    n: l => l < 10 ? 5 : 6, set: 'stairs', chat: 0, spare: 'any', skip: 0.45, ask: 'Everybody sees all who stand lower. Who stands where?',
     make(r, b) {
       const { d, z, n } = b, k = r.pick(n === 5 ? [2, 3] : [3]); r.sample(z, k).forEach(p => d.people[p].has.push('hat')); const count = i => z.slice(0, i).filter(p => d.people[p].has.length).length;
-      const says = r.shuffle(z).slice(0, n - r.int(2)).map((p, j) => { const i = z.indexOf(p); return j < 3 || r.chance(0.5) ? { by: p, t: 'hats', a: p, k: count(i) } : i === 0 ? { by: p, t: 'sees', a: p, k: 0 } : r.chance(0.7) ? { by: p, t: 'seep', a: p, b: r.pick(z.slice(0, i)) } : { by: p, t: 'sees', a: p, k: i }; });
+      let says; for (let go = 0; go < 12; go++) {      // several sets of sentences for one staircase
+        says = r.shuffle(z).slice(0, n - r.int(2)).map((p, j) => { const i = z.indexOf(p); return j < 3 || r.chance(0.5) ? { by: p, t: 'hats', a: p, k: count(i) } : i === 0 ? { by: p, t: 'sees', a: p, k: 0 } : r.chance(0.7) ? { by: p, t: 'seep', a: p, b: r.pick(z.slice(0, i)) } : { by: p, t: 'sees', a: p, k: i }; });
+        const e = Object.assign({}, d, { says }); if (L.count(e) === 1 && says.filter((x, i) => L.count(e, i) === 1).length < 2) break;
+      }
       return { says, r: {} };
     },
     check: d => new Set(d.says.filter(s => s.t === 'hats').map(s => s.k)).size > 2,
@@ -256,13 +274,14 @@
     key: (d, m) => range(5).filter(p => !(m.two ? m.two.flat() : m.fight).includes(p))
   });
   add('tall', [10, 12], 'Whoever stands behind a tall one sees almost nobody.', {
-    n: 5, chat: 0, ask: 'They look to the front. Tall people hide smaller ones. Who stands where?',
+    n: 5, chat: 0, ask: 'All look ahead. Tall people hide smaller ones from everybody. Who stands where?',
     make(r, b) {
       const { d, z, n } = b; r.shuffle(range(n)).forEach((p, i) => { d.people[p].tall = i + 1; });
       const says = r.shuffle(z).slice(0, r.pick([4, 5])).map((p, j) => { const v = L.view(d, b.at, p); return j < 3 || r.chance(0.4) ? { by: p, t: 'sees', a: p, k: v.length } : v.length && r.chance(0.5) ? { by: p, t: 'seep', a: p, b: r.pick(v) } : tell(r, z, p, ['behind', 'ahead', 'later', 'earlier', 'gap', 'next']); });
       return { says, r: {} };
     },
-    check: (d, a) => d.says.some(s => s.t === 'sees' && s.k > 0 && s.k < a.indexOf(s.a)) && d.says.filter(s => s.t === 'sees' && s.k === 0).length < 2,
+    /* Whoever thinks that tall people look over small ones must not find another line. */
+    check: (d, a) => !find(d, L.solve(Object.assign({}, d, { over: true }))).some((l, i, all) => !all.some(x => TR.same(x, a))) && d.says.some(s => s.t === 'sees' && s.k > 0 && s.k < a.indexOf(s.a)) && d.says.filter(s => s.t === 'sees' && s.k === 0).length < 2,
     trap(d, a) { const k = p => { const s = d.says.find(x => x.by === p && x.t === 'sees'); return s ? s.k : 9; }; return range(a.length).sort((x, y) => k(x) - k(y) || x - y); },
     why(d, a) {
       const at = L.places(a), hidden = p => a.slice(0, at[p]).filter(q => !L.view(d, at, p).includes(q)), by = (p, t) => hidden(p).filter(q => at[q] < at[t] && d.people[q].tall < d.people[t].tall), s = d.says.filter(x => x.t === 'sees' && x.k > 0 && hidden(x.a).length).sort((x, y) => hidden(y.a).length - hidden(x.a).length)[0];
@@ -273,7 +292,7 @@
   /* ---------- held back for the measurement: three kinds of clue that no idea above uses ---------- */
   const people = l => l < 5 ? 4 : l < 9 ? 5 : 6;
   add('photo', [1, 12], 'Two photos that share somebody can be laid over each other.', {
-    n: people, held: true, chat: 0, spare: false, ask: d => d.says.some(s => s.l.includes(null)) ? 'Photos of one queue, front on the left. A thumb hides somebody. Who is where?' : 'Photos of one queue, front on the left. Who stands where?',
+    n: people, held: true, chat: 0, spare: false, ask: d => d.says.some(s => s.l.includes(null)) ? 'Photos of neighbours, front on the left. A thumb hides somebody. Who is where?' : 'Photos of neighbours in one queue, front on the left. Who stands where?',
     make(r, b) { const { z, n } = b, says = range(n === 4 ? 2 : n === 5 ? r.pick([2, 3]) : r.pick([3, 4])).map(() => { const k = r.pick(n === 4 ? [2, 3] : [3, 3, 2]), s = r.int(n - k + 1), l = z.slice(s, s + k); if (k === 3 && r.chance(0.7)) l[r.pick([0, 1, 1, 2])] = null; return { by: null, t: 'photo', l }; }); return says.some(s => s.l.filter(p => p !== null).length < 2 && s.l.length < 3) ? null : { says, r: {} }; },
     check: d => L.parts(d).every(i => L.count(d, i) > 1),
     why(d, a) { for (let i = 0; i < d.says.length; i++) for (let j = i + 1; j < d.says.length; j++) { const p = d.says[i].l.find(x => x !== null && d.says[j].l.includes(x)); if (p !== undefined) return `${name(d, p)} is on two photos. Lay them over each other there, and the queue grows.`; } return 'Where one photo hides somebody, another one shows who it can be. Lay them side by side until the line is full.'; }

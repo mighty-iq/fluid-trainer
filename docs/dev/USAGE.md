@@ -62,7 +62,13 @@ The counts of "found" are the numbered points in each report, not single puzzles
 | Item review of What lights it? and Crack the lock, A | reviewer | Fable | max | 592,207 | spark, code | 9 | 6 of 9 (missed by Opus) |
 | Item review of What lights it? and Crack the lock, B | reviewer | Opus | max | 606,329 | spark, code | 15 | 11 of 15 (missed by Fable) |
 | Swap your way, Moving day | builder | Opus | max | 427,617 (last number) | barter, crates | | |
-| Item review of 55 cases and Objection with cards, B | reviewer | Opus | max | 474,320 | bet, objection, settle, box | 24 | waits for the other list |
+| Item review of 55 cases and Objection with cards, A | reviewer | Fable | max | 468,406 (last number) | bet, objection, settle, box | 18 | 5 of 18 (missed by Opus) |
+| Item review of 55 cases and Objection with cards, B | reviewer | Opus | max | 474,320 | bet, objection, settle, box | 24 | 7 of 24 (missed by Fable) |
+| Item review of What broke? and The cheapest way, A | reviewer | Fable | max | 553,937 (last number) | fault, routes | 13 | 4 of 13 (missed by Opus) |
+| Item review of What broke? and The cheapest way, B | reviewer | Opus | max | 531,921 (last number) | fault, routes | 16 | 8 of 16 (missed by Fable) |
+| Item review of Who knows? and Enough?, A | reviewer | Fable | max | 364,453 (last number) | knows, enough | 8 | 3 of 8 (missed by Opus) |
+| Item review of Who knows? and Enough?, B | reviewer | Opus | max | 387,899 (last number) | knows, enough | 16 | 10 of 16 (missed by Fable) |
+| The queue, Who has what: 13 fixes | builder | Opus | max | 554,846 (last number) | lineup, who | | |
 | Sentences for nine laws | ideas | Fable | high | 348,219 (last number) | all with a law | | |
 
 "Last run": a restart of the machine at about 18:04 UTC stopped these six builders after two to three hours. They went on from their saved state, and only the part after the restart has a number.
