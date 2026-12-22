@@ -49,4 +49,4 @@
 .fkeys .key{width:44px;height:46px}.fkeys .key b{font-size:calc(19px*var(--fs))}
 @media(min-width:420px){.fkeys .key{width:52px}.item.wide .fkeys .key{width:44px}}
 /* a dimmed figure would look like another filling, so guided puzzles dim only the frames */
-.guided .sorter .fcard:not(.point){opacity:1;border-color:var(--line)}
+.guided .sorter .fcard:not(.point),.guided .fkeys .key[data-do]:not(.point){opacity:1;border-color:var(--line)}

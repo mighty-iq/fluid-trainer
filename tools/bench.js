@@ -24,6 +24,7 @@
     for (const n of app.querySelectorAll('.tools button, .bar button')) if (n.scrollWidth > n.clientWidth + 1) bad.push('text cut in ' + (n.dataset.do || n.dataset.ui) + ': ' + n.textContent);
     const box = plate.getBoundingClientRect();      // words that stick out of the picture
     for (const n of stage.querySelectorAll('*')) if ([...n.childNodes].some(t => t.nodeType === 3 && t.textContent.trim())) { const r = n.getBoundingClientRect(); if (r.width && (r.left < box.left - 1 || r.right > box.right + 1 || r.top < box.top - 1 || r.bottom > box.bottom + 1)) bad.push('words stick out: ' + n.textContent.trim().slice(0, 30)); }
+    for (const root of [stage, tools]) for (const n of root.querySelectorAll('*')) { if (n.namespaceURI !== 'http://www.w3.org/1999/xhtml') continue; const c = getComputedStyle(n); if ((c.overflowX === 'hidden' && n.scrollWidth > n.clientWidth + 1 || c.overflowY === 'hidden' && n.scrollHeight > n.clientHeight + 2) && n.textContent.trim() && c.clipPath === 'none' && n.clientWidth > 2) bad.push('cut off in ' + (n.className || n.tagName) + ': ' + n.textContent.trim().slice(0, 30)); }
     return [...new Set(bad)];
   };
   if (q.get('type')) B.show(B.make({ type: q.get('type'), idea: q.get('idea'), level: q.get('level'), seed: q.get('seed'), script: q.get('script') }));
