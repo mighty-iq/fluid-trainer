@@ -80,7 +80,7 @@
   function inner(d, v, box) {
     const g = geometry(d, box), need = list => Math.max(1, Math.ceil(list.length / g.deep)), half = d.cards.filter(a => Y.fits(d.rule, a)).length * 2 >= d.cards.length ? Math.ceil(g.all / 2) : Math.floor(g.all / 2), inCols = Math.max(need(v.ins), Math.min(half, g.all - need(v.outs)));
     const pocket = (list, side, cols) => `<div class="pocket ${side}" style="width:${cols * (g.pw + g.pg) - g.pg + 9}px"><b>${side === 'in' ? 'IN' : 'OUT'}</b><div class="well" style="height:${g.deep * (g.ph + g.pg) - g.pg}px">${list.map((i, n) => card(d, i, (n % cols) * (g.pw + g.pg), Math.floor(n / cols) * (g.ph + g.pg), g.pw, g.ph, { unit: g.unit, tap: v.tap && !d.given.includes(i), cls: v.wrong === i ? 'wrong' : v.key && v.key.includes(i) ? 'keycard' : d.given.includes(i) ? 'given' : '' })).join('')}</div></div>`;
-    return `<div class="rule"><small>Only you know:</small> <b>${Y.tell(d.rule)}</b>${d.habit ? `<div class="habit"><small>Its habit:</small> ${HABITS[d.habit].say}</div>` : ''}</div>
+    return `<div class="rule"><small>Teach it:</small> <b>${Y.tell(d.rule)}</b>${d.habit ? `<div class="habit"><small>Its habit:</small> ${HABITS[d.habit].say}</div>` : ''}</div>
       <div class="who">${head(v.mood)}<p class="bubble">${v.says}</p></div>
       <div class="belly">${pocket(v.ins, 'in', inCols)}${pocket(v.outs, 'out', g.all - inCols)}</div>${g.wide ? '' : `
       <div class="tray" style="height:${g.th}px">${tray(d, v, box)}</div>`}`;

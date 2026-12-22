@@ -12,7 +12,7 @@
   /* ---------- what do the three have in common? ---------- */
   TR.lineScreen = function (root, S, law, done) {
     const l = S.lines[law], L = TR.laws[law], items = Object.values(l.found).slice(0, 3).map(f => itemOf(f.recipe)).filter(Boolean), order = TR.rng(S.player + law).shuffle([0, 1, 2, 3]), gone = new Set(); let first = null, busy = false;
-    root.innerHTML = `<div class="full"><div class="in"><h1>What do these three have in common?</h1><div class="thumbs">${items.map(i => thumb(i)).join('')}</div><div class="says">${order.map(k => `<button data-k2="${k}">${esc(L.say[k])}</button>`).join('')}</div></div><div class="foot"><p class="mute sm" aria-live="polite" id="hint">Tap a sentence. It is held against all three.</p></div></div>`;
+    root.innerHTML = `<div class="full"><div class="in"><h1>One thought solved all three. Which?</h1><div class="thumbs">${items.map(i => thumb(i)).join('')}</div><div class="says">${order.map(k => `<button data-k2="${k}">${esc(L.say[k])}</button>`).join('')}</div></div><div class="foot"><p class="mute sm" aria-live="polite" id="hint">Tap a sentence. The three puzzles show whether it is true for all of them.</p></div></div>`;
     const T = U.$$('.thumb', root), hint = U.$('#hint', root);
     root.onclick = async e => {
       const b = e.target.closest('[data-k2]'); if (!b || busy || gone.has(+b.dataset.k2)) return; const k = +b.dataset.k2; if (first === null) first = k; busy = true; TR.sound.play('set');
@@ -71,7 +71,7 @@
     const it = trapItem(S, 'missing.figures', 7) || own[0]; if (!it) return done(false);
     const p = TR.places[it.place], bad = it.trap.answer, w = p.fill(it, bad), at = p.refuted(it, bad).at;
     const v = U.view(), box = { w: Math.min(v.w - 32, 440), h: Math.max(150, Math.min(v.h - 330, 380)) }; let tries = 0;
-    root.innerHTML = `<div class="full"><div class="in"><div class="voice"><span class="vo">${TR.cases && TR.cases.voice ? TR.cases.voice('sure') : VOICE}</span><p aria-live="polite">Easy. I looked at the first line and it’s this one. I’m sure.</p></div><div class="stage guided-look" style="pointer-events:auto">${p.plate(it, w, box)}</div><h2 id="q">Tap what says no.</h2></div><div class="foot"><button class="btn go" data-ok hidden>Next</button></div></div>`;
+    root.innerHTML = `<div class="full"><div class="in"><div class="voice"><span class="vo">${TR.cases && TR.cases.voice ? TR.cases.voice('sure') : VOICE}</span><p aria-live="polite">Easy. I looked at the first line and it’s this one. I’m sure.</p></div><div class="stage guided-look" style="pointer-events:auto">${p.plate(it, w, box)}</div><h2 id="q">This answer is wrong. Tap the line that shows it.</h2></div><div class="foot"><button class="btn go" data-ok hidden>Next</button></div></div>`;
     const stage = U.$('.stage', root), q = U.$('#q', root), say = U.$('.voice p', root), ok = U.$('[data-ok]', root); let running = false;
     root.onclick = async e => {
       if (e.target.closest('[data-ok]')) return rule();

@@ -134,7 +134,7 @@
   /** The next puzzle, small, with an empty answer. */
   F.peek = function (w, h) {
     const s = S.now && S.now.step ? S.now.step : S.plan && S.plan.step; if (!s) return '';
-    if (s.what === 'line') return '<p style="font-weight:750;text-align:center">Three puzzles, one thought.<br>What do they have in common?</p>'; if (s.what === 'lesson') return `<div class="voice" style="max-width:300px">${U.voice}<p>I’ll show you how it’s done. I’m sure.</p></div>`;
+    if (s.what === 'line') return '<p style="font-weight:750;text-align:center">Three puzzles, one thought.<br>Which one?</p>'; if (s.what === 'lesson') return `<div class="voice" style="max-width:300px">${U.voice}<p>I’ll show you how it’s done. I’m sure.</p></div>`;
     try { const it = TR.remake(s.recipe), p = TR.places[it.place], work = S.now && S.now.state && S.now.state.work && S.now.mode !== 'controls' ? S.now.state.work : p.start(it); return p.plate(it, work, { w, h }).replace(/data-(do|k)="[^"]*"/g, ''); } catch (e) { return ''; }
   };
   F.card = function () {

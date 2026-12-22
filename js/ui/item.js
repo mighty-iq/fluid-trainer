@@ -58,9 +58,9 @@
     const stuck = () => st.phase === 'second' && p.main(item, st.work).final && TR.same(value(), st.lastAnswer);
     function hint() { const m = p.main(item, st.work); E.line.className = 'line'; E.say.innerHTML = `<span>${TR.esc(stuck() ? 'That is the same answer. Change it first.' : m.why || 'Give an answer first.')}</span>`; E.main.classList.remove('nudge'); void E.main.offsetWidth; E.main.classList.add('nudge'); }
     function talk() {
-      const g = st.guide !== null ? item.guide[st.guide] : null; let kind = '', text = item.ask;
+      const g = st.guide !== null ? item.guide[st.guide] : null; let kind = '', text = p.ask ? p.ask(item, st.work) : item.ask;
       if (answering() && g) text = g.say;
-      else if (st.phase === 'answer' && o.cue) text = item.ask + ' ' + o.cue;
+      else if (st.phase === 'answer' && o.cue) text += ' ' + o.cue;
       else if (stuck()) text = 'Your answer is still there. Change it.';
       else if (!answering()) { kind = st.phase === 'right' ? 'ok' : st.phase === 'broke' ? st.free ? 'eq' : 'no' : st.phase === 'told' && !item.retry ? 'no' : ''; text = st.verdict; }
       E.line.className = 'line ' + kind;
@@ -118,7 +118,7 @@
       if (st.phase === 'right' || st.phase === 'told') return done(false);
       if (st.phase === 'broke') { st.free = false; st.phase = 'second'; st.work = st.next || st.work; E.item.classList.remove('won'); last = performance.now(); draw(); talk(); return save(); }
       const g = st.guide !== null ? item.guide[st.guide] : null;
-      if (g && g.at !== id) { const n = U.$('.point', root); if (n) { n.classList.remove('nudge'); void n.offsetWidth; n.classList.add('nudge'); } return; }
+      if (g && g.at !== id) { const n = U.$('.point', root); if (n) { n.classList.remove('nudge'); void n.offsetWidth; n.classList.add('nudge'); } if (!st.ring) { st.ring = 1; U.toast('Tap the one with the pink ring.'); } return; }
       if (st.tapMs === null) { clock(); st.tapMs = Math.round(st.ms); }
       if (id === 'main') {
         const m = p.main(item, st.work); if (!m.ready || stuck()) return hint();

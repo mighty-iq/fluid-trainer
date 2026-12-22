@@ -296,6 +296,7 @@
 
   TR.place({
     id: 'probe', name: 'Probe the box', version: 1,
+    ask: (it, w) => w.mode === 'test' && !it.guide ? /[.] /.test(it.ask) ? it.ask + ' Test first.' : 'Test first. Then: ' + it.ask[0].toLowerCase() + it.ask.slice(1) : it.ask,
     how: 'Feed the box, watch what comes out, and tap Predict when you think you know what it does. Only a box with a “start again” button remembers what went in before.',
     levels: ['One step', 'Two steps', 'Only lamps answer', 'A hidden condition', 'It remembers', 'Two machines in one'],
     ideas: [], script: {}, controls: () => null, ruleFits: true,

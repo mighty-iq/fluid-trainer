@@ -25,6 +25,7 @@
      tap(item, work, id) → work              a new work; the old one is never changed; the same object when nothing happened. fixed: true in it = something was seen
                                              (a test, the step to a second question): Undo does not go back before it. The screen takes the mark out again
      main(item, work) → { label, ready, final, why?, now? }   now: true = this work ends the try by itself, no tap on the button (a push after which it can't be solved, the last guess) · why: one short sentence, what is still missing (shown when the pale button is tapped) · final: false = the button only moves on inside the puzzle, then tap(item, work, 'main') is called
+     ask?(item, work) → text                 the question line, if it changes while one plays (testing first, then answering)
      value(item, work) → answer              what the player says
      fill(item, answer) → work               the work in which this answer stands (the Voice and the explanation use it)
      judge(item, answer) → { right }         right if it looks right

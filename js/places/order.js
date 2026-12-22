@@ -111,7 +111,7 @@
       const n = w.cards.length, count = {}, rows = box.h < 192 ? 2 : box.h < 240 ? 3 : 4, gap = rows < 4 ? 4 : 5, one = (box.h - 6 - gap * rows) / (rows + 1);
       const level = it.data.deep ? [] : W.play(w.cards, before(it.data.news[0])).map(x => W.tie(x.card, x.prev));      // which cards met a tie on the new picture
       const chips = w.cards.map((c, i) => { const k = c.join('.'), nth = count[k] = (count[k] || 0) + 1; return `<button class="gr-chip${level[i] ? ' tie' : ''}" data-do="cut-${i}" data-k="c-${k}-${nth}" aria-label="Take out: ${esc(W.name(c))}${level[i] ? '. A tie: it did nothing' : ''}">${n < 3 ? W.icon(c) : ''}<span>${esc(level[i] ? (c[0] === 'crowd' ? 'fullest wall' : 'most common') + ': a tie' : n < 2 || n < 3 && W.name(c).length < 21 ? W.name(c) : W.short(c))}</span></button>`; }).join('');
-      return `<div class="gr-tools${rows < 4 ? ' flat' : ''}" style="--gap:${gap}px;--row:${one.toFixed(2)}px;--rows:${rows};--cols:${Math.ceil(8 / rows)}"><div class="gr-row${n > 2 ? ' tight' : ''}">${chips}${n < it.data.max ? `<span class="gr-next${n ? '' : ' first'}">${n ? '' : 'Your cards stand here'}</span>` : ''}</div><div class="gr-tray">${cells(it, w).map(c => c[1]).join('')}</div></div>`;
+      return `<div class="gr-tools${rows < 4 ? ' flat' : ''}" style="--gap:${gap}px;--row:${one.toFixed(2)}px;--rows:${rows};--cols:${Math.ceil(8 / rows)}"><div class="gr-row${n > 2 ? ' tight' : ''}">${chips}${n < it.data.max ? `<span class="gr-next${n ? '' : ' first'}">${n ? '' : 'Tap a card. It comes here'}</span>` : ''}</div><div class="gr-tray">${cells(it, w).map(c => c[1]).join('')}</div></div>`;
     },
     toolsHeight: (it, v) => v.wide ? (v.h < 350 ? 148 : 198) : v.h < 600 ? 247 : v.h < 700 ? 274 : 282,
     tap(it, w, id) {
