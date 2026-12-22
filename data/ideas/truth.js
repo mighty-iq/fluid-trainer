@@ -1,10 +1,11 @@
 /* Ideas for Truth-tellers. An idea deals out sentences; `deal` below keeps trying until exactly what is wanted comes out:
-   one certain answer (or, now and then, somebody who can't be known), a first sentence that is false in about six of ten, a spare sentence or none. */
+   one certain answer (or, now and then, somebody who can't be known), a first person who lies half of the time, a spare sentence or none. */
 (function () {
   'use strict';
   const TR = globalThis.TR, P = TR.places.truth, K = TR.truth;
   const NAMES = ['Ada', 'Ari', 'Bo', 'Cem', 'Dao', 'Dina', 'Eli', 'Eun', 'Fay', 'Gio', 'Hana', 'Ida', 'Ivo', 'Jin', 'Juno', 'Kai', 'Kofi', 'Lea', 'Lin', 'Mika', 'Mio', 'Nia', 'Noor', 'Oto', 'Omar', 'Pia', 'Raj', 'Rui', 'Sol', 'Sami', 'Tam', 'Timo', 'Uma', 'Vera', 'Wen', 'Yara', 'Yuki', 'Zoe', 'Zuri'];
   const THINGS = ['hat', 'glasses', 'bag', 'scarf'];
+  const wear = { hat: 'a hat', glasses: 'glasses', bag: 'a bag', scarf: 'a scarf' };
   const lies = p => ({ t: 'lies', p }), never = p => ({ t: 'never', p }), two = (t, a, b) => ({ t, a, b }), num = (t, k) => ({ t, k }), would = (p, s) => ({ t: 'would', p, s });
   const quiet = { t: 'quiet' };
   const about = (r, p) => r.chance(0.6) ? lies(p) : never(p);
@@ -33,8 +34,8 @@
   /** o: { n, make(r, d, roles, level) fills d.says (and d.sign), why(d, answer, path, roles), check?(d, sols, answer) } */
   function deal(o) {
     return function (r, level) {
-      const n = o.n || 3, late = level >= 5, open = late && r.chance(1 / 6), spare = late && r.chance(0.21), fool = !!o.trap || r.chance(late ? 0.68 : 0.6), gull = r.chance(0.65);
-      for (let i = 0; i < 400; i++) {
+      const n = o.n || 3, late = level >= 5, open = late && r.chance(1 / 6), spare = late && r.chance(0.21), lead = r.chance(0.5), fool = o.flat ? lead && r.chance(0.88) : r.chance(late ? 0.68 : 0.6), plain = r.chance(0.3), gull = r.chance(0.65);
+      for (let i = 0; i < 700; i++) {
         const d = { people: people(r, n), says: [], sign: null }, roles = r.shuffle(others(n, -1));
         o.make(r, d, roles, level, spare); delete d.fixed;
         if (d.says.length < n || d.people.some(x => x.has.length > 2)) continue;
@@ -45,9 +46,11 @@
         if (late && !open && K.parts(d).some(p => p !== 'sign' && d.says[p].t !== 'quiet' && TR.same(K.solve(d, p), sols)) !== spare) continue;
         if (d.sign && TR.same(K.solve(d, 'sign'), sols)) continue;                      // the sign must be needed
         const looks = d.says.filter(s => s.t === 'look').length;
-        if (looks > (n === 4 ? 1 : 1) || new Set(d.says.map(s => JSON.stringify(s))).size < n && r.chance(0.7)) continue;
+        if (looks > (o.looks || 1) || new Set(d.says.map(s => JSON.stringify(s))).size < n && r.chance(0.7)) continue;
         const believed = o.trap ? o.trap(d) || K.believe(d) : K.believe(d), wrong = !sols.some(m => TR.same(K.marks(d, [m]), believed));
-        if (!open && wrong !== fool) continue;
+        if (!open && (answer[0] === 'L') !== lead) continue;                              // nobody can win by "the first one lies"
+        if (!open && !o.trap && i < (o.flat ? 700 : 500) && wrong !== fool) continue;                      // believing everybody from the top must fail more often than not
+        if (!open && level > 2 && !plain && i < 350 && TR.same(goOn(d, 'L'), answer)) continue;       // … and go on from there with the short sentences only
         if (!open && o.trap && TR.same(K.believe(d), answer) === gull) continue;       // here reading from the top must not be enough either
         const path = K.path(d, sols); if (o.check && !o.check(d, sols, answer, path, roles, level)) continue;
         const work = path.reduce((s, x) => s + x.by.length * x.by.length, 0) + (open ? 3 : 0);
@@ -56,6 +59,12 @@
       }
       return null;
     };
+  }
+  /** Settles the first person by a guess and follows only "X lies" and "X never lies". Who is left never lies. */
+  function goOn(d, v) {
+    const m = d.people.map(() => null), not1 = x => x === 'T' ? 'L' : 'T'; m[0] = v;
+    for (let k = 0; k < 4; k++) d.says.forEach((s, i) => { if (s.t !== 'lies' && s.t !== 'never') return; const f = s.t === 'lies' ? not1 : x => x; if (m[i] && !m[s.p]) m[s.p] = f(m[i]); else if (m[s.p] && !m[i]) m[i] = f(m[s.p]); });
+    return m.map(x => x || 'T');
   }
   const list = x => x.length < 2 ? x.join('') : x.slice(0, -1).join(', ') + ' and ' + x[x.length - 1];
   function unknown(d, a) {
@@ -75,6 +84,7 @@
 
   /* 1–2: each speaks about one other */
   add('eye', [1, 2], 'One sentence can be checked by looking. Start there, whoever speaks first.', {
+    flat: true,
     make(r, d, [a, b, c]) { d.says[a] = look(r, d, a); d.says[b] = about(r, a); d.says[c] = about(r, a); },
     why: (d, a, path, [x]) => seen(d, x, a) + ' The other two talk about ' + name(d, x) + '.'
   });
@@ -83,17 +93,35 @@
     check: (d, s, a, p, [x], level) => level === 1 || x !== 0,
     why: (d, a, path, [x, y, z]) => `${seen(d, x, a)} Then ${name(d, y)}, then ${name(d, z)}.`
   });
+  add('known', [1, 2], 'The sign tells one of them. The others hang on that one.', {
+    flat: true,
+    make(r, d, [a, b, c], level) { d.sign = r.chance(0.6) ? lies(a) : never(a); d.says[a] = about(r, r.pick([b, c])); d.says[b] = about(r, level === 1 ? a : r.pick([a, c])); d.says[c] = about(r, level === 1 ? r.pick([a, b]) : b); },
+    why: (d, a, path, [x, y, z]) => { const s = d.says[x], w = name(d, s.p), other = s.p === y ? z : y; return `The sign settles ${name(d, x)}, so what ${name(d, x)} says is ${a[x] === 'T' ? 'true' : 'false'}: ${w} ${not(a[s.p])}. Then ${name(d, other)}.`; }
+  });
+  add('clash', [1, 2], 'Two say the opposite about the same person. Your eyes decide between them.', {
+    looks: 2,
+    make(r, d, [a, b, c]) { const s = look(r, d, a); if (s.p === b) { d.says = []; return; } d.says[a] = s; d.says[b] = { t: 'look', p: s.p, f: s.f, no: !s.no }; d.says[c] = about(r, r.pick([a, b])); },
+    why: (d, a, path, [x, y, z]) => { const t = a[x] === 'T' ? x : y, l = t === x ? y : x; return `${name(d, x)} and ${name(d, y)} say the opposite. Look at ${name(d, z)}: ${name(d, t)} is right, ${name(d, l)} lies. Then ${name(d, z)}.`; }
+  });
+  add('twohalves', [1, 2], 'Two things in one sentence: if your eyes refute one of them, all of it is false.', {
+    make(r, d, [a, b, c], level) {
+      const f = r.pick(THINGS), no = r.chance(0.35), wrong = r.chance(0.7); dress(r, d, f); const x = d.people[b], on = wrong === no; x.has = on ? [...new Set(x.has.concat(f))] : x.has.filter(y => y !== f); d.fixed = [b + f];
+      d.says[a] = { t: 'and', p: b, f, no, l: r.chance(0.5) ? 'lies' : 'never' }; d.says[b] = about(r, wrong ? a : c); d.says[c] = wrong || r.chance(0.5) ? about(r, r.pick([a, b])) : look(r, d, c);
+    },
+    why: (d, a, path, [x, y]) => { const s = d.says[x], ok = d.people[y].has.includes(s.f) !== !!s.no; return ok ? `What you can see of ${name(d, y)} is right. So only the other half counts, and ${name(d, x)} ${not(a[x])}.` : `${name(d, y)} ${d.people[y].has.includes(s.f) ? 'has' : 'doesn’t have'} ${wear[s.f]}, so the whole sentence is false: ${name(d, x)} lies. The others follow from that.`; }
+  });
   /* 3–4: someone speaks about two */
   add('alike', [3, 4], 'Who says "you and I are alike" has told you about you, liar or not.', {
     make(r, d, [a, b, c], level) { d.says[a] = two(r.chance(0.5) ? 'alike' : 'differ', b, a); d.says[b] = r.chance(0.5) ? about(r, c) : about(r, a); d.says[c] = level === 4 && r.chance(0.5) ? two(r.pick(['both', 'none']), a, b) : about(r, r.pick([a, b])); },
     why: (d, a, path, [x, y]) => `Whether ${name(d, x)} lies or not, that sentence about two only works if ${name(d, y)} ${not(a[y])}. The rest follows from ${name(d, y)}.`
   });
   add('both', [3, 4], 'Nobody honest can say "we both lie".', {
+    flat: true,
     make(r, d, [a, b, c], level) { d.says[a] = two(r.chance(0.6) ? 'both' : 'some', b, a); d.says[b] = about(r, c); d.says[c] = level === 4 && r.chance(0.4) ? two(r.pick(['alike', 'differ']), a, b) : about(r, r.pick([a, b])); },
     why: (d, a, path, [x, y]) => d.says[x].t === 'both' ? `Someone who never lies can’t say “we both lie”. So ${name(d, x)} lies, and then ${name(d, y)} doesn’t.` : `If ${name(d, x)} lied, the sentence about the two would be true. So ${name(d, x)} never lies, and ${name(d, y)} does.`
   });
   add('half', [3, 4], 'A sentence about two is false as soon as one half of it is.', {
-    make(r, d, [a, b, c]) { d.says[a] = two(r.pick(['both', 'none', 'none', 'differ']), b, c); d.says[b] = r.chance(0.5) ? look(r, d, b) : about(r, r.pick([a, c])); d.says[c] = about(r, r.pick([a, b])); },
+    make(r, d, [a, b, c], level) { d.says[a] = two(r.pick(['both', 'none', 'none', 'differ']), b, c); d.says[b] = level === 3 && r.chance(0.5) ? look(r, d, b) : about(r, r.pick([a, c])); d.says[c] = about(r, r.pick([a, b])); },
     why: (d, a, path) => first(d, a, path)
   });
   /* 5–6: a sign about everybody */
@@ -102,7 +130,6 @@
     make(r, d, [a, b, c], level, spare) { d.sign = num('count', r.pick([1, 2, 2])); for (const i of [a, b, c]) d.says[i] = r.chance(0.72) ? about(r, r.pick(others(3, i))) : r.chance(0.6) ? two(r.pick(['alike', 'differ']), ...others(3, i)) : look(r, d, i); if (!spare) d.says[c] = quiet; },
     why: (d, a, path) => mirror(d) ? `Without the sign two ways work, one the other turned round. Only one of them has ${d.sign.k === 1 ? 'one liar' : 'two liars'}.` : first(d, a, path)
   });
-  const wear = { hat: 'a hat', glasses: 'glasses', bag: 'a bag', scarf: 'a scarf' };
   add('hats', [5, 6], 'Every liar wears a hat, but not everyone with a hat lies.', {
     make(r, d, [a, b, c], level, spare) {
       const f = r.pick(THINGS), turn = r.chance(0.35); d.sign = { t: turn ? 'haveLie' : 'liarsHave', f };
@@ -140,7 +167,7 @@
     check: (d, s, a, p, r2, level) => level === 9 || p.some(x => x.by.length > 1) || a.includes('?'),
     why(d, a) { const l = a.map((x, i) => x === 'L' ? name(d, i) : null).filter(Boolean); return `Count with every guess: only ${l.length === 1 ? 'one liar works' : ['', '', 'two', 'three'][l.length] + ' liars work'} for all four sentences, and that is ${list(l)}.`; }
   });
-  add('even', [9, 10], 'Who says "two of us lie, or all four" has told you about the other three, liar or not.', {
+  add('even', [9, 10], 'Who says "exactly two or all four of us lie" has told you about the other three, liar or not.', {
     n: 4,
     make(r, d, roles) { const a = roles[0]; d.says[a] = num('either', r.pick([1, 2])); for (const i of roles.slice(1)) d.says[i] = some(r, d, i, 4); },
     check: (d, s, a, p, r2, level) => level === 9 || p.some(x => x.by.length > 1) || a.includes('?'),

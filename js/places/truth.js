@@ -11,6 +11,7 @@
      count k · least k · either k                exactly k lie · at least k lie · k lie, or k + 2 do
      liarsHave f · haveLie f                     every liar has one · everyone who has one lies (both only on a sign)
      would p s                                   p would say: s
+     and p f no? l                               has a hat and lies (l: 'lies' or 'never')
      quiet                                       says nothing */
 (function () {
   'use strict';
@@ -37,6 +38,7 @@
       case 'liarsHave': for (let i = 0; i < n; i++) if (!H(i) && !has(d, i, s.f)) return false; return true;
       case 'haveLie': for (let i = 0; i < n; i++) if (H(i) && has(d, i, s.f)) return false; return true;
       case 'would': return H(s.p) === val(d, s.s, m);
+      case 'and': return (has(d, s.p, s.f) !== !!s.no) && H(s.p) === (s.l === 'never');
       case 'quiet': return null;
     }
     throw new Error('unknown sentence ' + s.t);
@@ -124,7 +126,8 @@
       case 'some': return me ? `At least one of ${A()} and me lies.` : `At least one of ${A()} and ${B()} lies.`;
       case 'count': return by === null ? `Exactly ${NUM[s.k]} of these ${n} ${s.k === 1 ? 'lies' : 'lie'}.` : `Exactly ${NUM[s.k]} of us ${n} ${s.k === 1 ? 'lies' : 'lie'}.`;
       case 'least': return `At least ${NUM[s.k]} of us ${n} lie.`;
-      case 'either': return s.k === 1 ? `One of us ${n} lies, or three do.` : `Two of us ${n} lie, or all four do.`;
+      case 'either': return s.k === 1 ? `Exactly one or exactly three of us ${n} lie.` : `Exactly two or all four of us lie.`;
+      case 'and': return `${who(s.p)} ${WEAR[s.f][s.no ? 1 : 0]} and ${s.l === 'never' ? 'never lies' : 'lies'}.`;
       case 'liarsHave': return `Every liar here ${WEAR[s.f][2]}.`;
       case 'haveLie': return `Everyone here ${WEAR[s.f][3]} lies.`;
       case 'quiet': return '…';
@@ -143,7 +146,7 @@
   }
   const signHtml = (d, t) => `<div class="tt-sign${t ? t.ok ? ' fine' : ' clash' : ''}"><p>${rich(d, d.sign, null)}</p>${t ? `<em class="${t.v ? 'v1' : 'v0'}">${t.v ? 'true' : 'false'}</em>` : ''}</div>`;
   const plate = (d, marks, box) => {
-    const n = d.people.length, w = Math.min(box.w, 520), sign = d.sign ? 1 : 0, room = box.h - (sign ? Math.max(38, box.h * 0.15) : 0), h = Math.min(room / n, 152), fig = Math.round(TR.clamp(h * 0.68, 54, 100));
+    const n = d.people.length, w = Math.min(box.w, 600), sign = d.sign ? 1 : 0, room = box.h - (sign ? Math.max(38, box.h * 0.15) : 0), h = Math.min(room / n, 170), fig = Math.round(TR.clamp(h * 0.68, 54, 116));
     return `<div class="tt" style="width:${w}px;height:${Math.round(h * n + (sign ? Math.max(38, Math.min(box.h * 0.15, 60)) : 0))}px;--rows:${n};--fig:${fig}px"${sign ? ' data-sign' : ''}><div class="tt-in0">`
       + (sign ? `<div class="tt-top" data-at="sign">${signHtml(d)}</div>` : '')
       + d.people.map((_, i) => `<div class="tt-row" data-at="p${i}">${row(d, i, marks[i], null)}</div>`).join('') + '</div></div>';
@@ -187,27 +190,27 @@
       marks[i] = k === 'p' ? (marks[i] ? to : 'T') : marks[i] === to ? null : to;
       return to === undefined && k !== 'p' ? w : { marks };
     },
-    main: (item, w) => ({ label: 'Check', ready: w.marks.every(Boolean), final: true }),
+    main: (item, w) => ({ label: 'Check', ready: w.marks.every(Boolean), final: true, why: w.marks.some(Boolean) ? `${item.data.people[w.marks.indexOf(null)] ? item.data.people[w.marks.indexOf(null)].name : 'Somebody'} has no mark yet.` : 'Mark everybody first.' }),
     value: (item, w) => w.marks.slice(),
     fill: (item, a) => ({ marks: a.slice() }),
     judge: (item, a) => ({ right: TR.same(a, item.answer) }),
     keys: item => Object.fromEntries(item.data.people.map((_, i) => [String(i + 1), 'p' + i])),
-    run(item, a, w) {
+    run(item, a) {
       const d = item.data, h = hold(d, a), sols = K.solve(d), open = item.answer.includes('?');
       if (h.stop !== null) {
         const i = h.stop, x = i === 'sign' ? null : d.people[i], sure = h.v !== null && x && a[i] !== '?';
-        return { end: 'breaks', steps: h.steps, work: w, say: i === 'sign' ? 'With these marks the sign would be false.' : !sure ? `With these marks, ${x.name} can’t have said that.` : a[i] === 'T' ? `${x.name} never lies, you say. But this sentence is false.` : `${x.name} lies, you say. But this sentence is true.` };
+        return { end: 'breaks', steps: h.steps, say: i === 'sign' ? 'With these marks the sign would be false.' : !sure ? `With these marks, ${x.name} can’t have said that.` : a[i] === 'T' ? `${x.name} never lies, you say. But this sentence is false.` : `${x.name} lies, you say. But this sentence is true.` };
       }
       const other = marks => { const m = sols.find(m => !fits(marks, m)); return m === undefined ? null : marksOf(d, [m]); };
       const play = (marks, t) => parts(d).map(i => ({ at: at(i), show: show(d, i, marks, { v: val(d, i === 'sign' ? d.sign : d.says[i], bits(marks)), ok: true }), ok: true, t }));
       if (TR.same(a, item.answer)) {
-        if (!open) return { end: 'right', say: 'Everybody can have said that. Nothing else works.', steps: h.steps, work: w };
+        if (!open) return { end: 'right', say: 'Everybody could have said that. No other way fits.', steps: h.steps };
         const one = marksOf(d, [sols[0]]), two = marksOf(d, [sols[sols.length - 1]]);
-        return { end: 'right', say: `Two ways work. So ${list(d.people.filter((_, i) => a[i] === '?').map(x => x.name))} can’t be known.`, steps: play(one, 0).concat(play(two, 1), parts(d).map(i => ({ at: at(i), show: show(d, i, a, null), ok: true, t: 2 }))), work: w };
+        return { end: 'right', say: `Two ways work. So ${list(d.people.filter((_, i) => a[i] === '?').map(x => x.name))} can’t be known.`, steps: play(one, 0).concat(play(two, 1), parts(d).map(i => ({ at: at(i), show: show(d, i, a, null), ok: true, t: 2 }))) };
       }
       const shy = a.filter((x, i) => x === '?' && item.answer[i] !== '?').length;
-      if (shy) return { end: 'none', say: shy === 1 ? 'One “can’t be known” here can be found out.' : 'Some “can’t be known” here can be found out.', steps: [], work: w };
-      return { end: 'heavier', say: 'This works. So does another.', steps: h.steps.concat(play(other(a), 'other')), work: w };
+      if (shy) return { end: 'none', say: shy === 1 ? 'One “can’t be known” here can be found out.' : 'Some “can’t be known” here can be found out.', steps: [] };
+      return { end: 'heavier', say: 'This works. So does another.', steps: h.steps.concat(play(other(a), 'other')) };
     },
     tell(item) {
       const d = item.data, sols = K.solve(d), path = K.path(d, sols), marks = d.people.map(() => null), steps = parts(d).map(i => ({ at: at(i), show: show(d, i, marks, null), ok: true, t: 0 }));
@@ -228,6 +231,6 @@
     }
   });
   const bits = marks => marks.reduce((m, x, i) => m | (x === 'T' ? 1 << i : 0), 0);
-  const ASK = K.ASK = 'Some always lie, the others never do. Who is who?';
-  K.ASKSIGN = 'Some always lie, others never. The sign is true. Who is who?';
+  const ASK = K.ASK = 'Each one always lies or never does. Who is who?';
+  K.ASKSIGN = 'Each always lies or never does. The sign is true. Who is who?';
 })();

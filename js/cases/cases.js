@@ -4,8 +4,9 @@
      id, setting (one of twelve), pic (a drawing below; without it the drawing of the setting), law: { id, open?, holds, breaks } or nothing
      names: how many people (A, B, C) · pick: [[keys], [words]] for words that change · rows: [{ w: weight, …numbers, better, impulse }]: one row is drawn
      script: { row, names, words }     the case also has a fixed form for the opening
-     text (at most 45 words together with the claim), ask, why (≤ 25 words), say (≤ 14, after a right answer). {A} puts something in, {Dish} the same with a capital.
-   bet:        opts: [two], better and impulse: 0 or 1, world: { model, p, view, … }, miss: what is said after the other choice ({x} of a hundred)
+     text (at most 32 words together with the claim, words from school), ask, why (≤ 25 words), say (≤ 14, after a right answer). {A} puts something in, {Dish} the same with a capital.
+   bet:        opts: [two], best: [how each is named when it was the better bet], better and impulse: 0 or 1, world: { model, p, view, … },
+               miss: what is said after the other choice ({x} of a hundred). `say` and `why` begin with “… was the better bet.” by themselves.
    objection:  claim, sink, help, idle: [four or more], stands: how often the claim stands (help takes the place of sink), whyStands
    settle:     sides: [two explanations], split: [{ q, r: [what the one says, what the other says] }], same: [{ q, r }], n: how many checks
 
@@ -16,7 +17,7 @@
   const LAWS = ['few', 'key', 'never', 'order', 'other'];
   for (const id of ['bet', 'objection', 'settle']) TR.registry.push({ id, place: id, world: '', region: 'life', kind: 0, role: 'case', laws: LAWS, secs: [32, 55, 92], status: 'live', case: true });
   C.settings = ['money', 'work', 'health', 'home', 'travel', 'food', 'sport', 'school', 'news', 'repairs', 'friends', 'shopping'];
-  const NAMES = ['Ada', 'Bilal', 'Chen', 'Dina', 'Emre', 'Farah', 'Goran', 'Hana', 'Ines', 'Jonas', 'Kofi', 'Leyla', 'Mateo', 'Nia', 'Olek', 'Priya', 'Rosa', 'Samir', 'Tomas', 'Uma', 'Yuki', 'Zeynep'];
+  const NAMES = ['Ada', 'Bilal', 'Chen', 'Dina', 'Emre', 'Farah', 'Goran', 'Hana', 'Ivan', 'Jin', 'Kofi', 'Leyla', 'Mateo', 'Nia', 'Olek', 'Priya', 'Rosa', 'Samir', 'Tariq', 'Uma', 'Vera', 'Yuki', 'Zeynep'];
 
   /* ---------- from data to an item ---------- */
   const put = (s, v) => String(s).replace(/\{(\w+)\}/g, (_, k) => { const low = k[0].toLowerCase() + k.slice(1); if (k in v) return v[k]; if (low in v) { const t = String(v[low]); return t[0].toUpperCase() + t.slice(1); } throw new Error('nothing for {' + k + '}'); });
@@ -32,14 +33,14 @@
     bet(r, c, v) {
       const flip = r.chance(0.5) ? [1, 0] : [0, 1], pos = side => flip.indexOf(side), seed = r.int(1e6), w = TR.caseWorlds[c.world.model](v.p, seed);
       if (w.better !== v.better || w.tally[v.better] < w.tally[1 - v.better] * 1.25) return null;           // the world must say clearly what the case says
-      const at = c.world, d = { text: put(c.text, v), opts: flip.map(s => put(c.opts[s], v)), sides: flip, world: { model: at.model, p: v.p, seed, view: at.view, cap: put(at.cap, v) }, say: put(v.say || c.say, v), why: put(v.why || c.why, v), miss: put(v.miss || c.miss, Object.assign({ x: w.tally[1 - v.better] }, v)) };
-      for (const k of ['axis', 'range', 'kinds', 'glyph', 'unit', 'flag']) if (at[k]) d.world[k] = k === 'unit' ? put(at[k], v) : k === 'flag' ? [v.p.a[1], v.p.b[1]] : at[k];
+      const won = put(c.best[v.better], v) + ' was the better bet.', at = c.world, d = { text: put(c.text, v), opts: flip.map(s => put(c.opts[s], v)), sides: flip, world: { model: at.model, p: v.p, seed, view: at.view, cap: put(at.cap, v) }, say: won + ' ' + put(v.say || c.say, v), why: won + ' ' + put(v.why || c.why, v), miss: put(v.miss || c.miss, Object.assign({ x: w.tally[1 - v.better] }, v)) };
+      for (const k of ['axis', 'range', 'kinds', 'glyph', 'unit', 'flag', 'of']) if (at[k]) d.world[k] = k === 'unit' ? put(at[k], v) : k === 'flag' ? [v.p.a[1], v.p.b[1]] : at[k];
       const wrong = v.impulse !== v.better ? pos(v.impulse) : v.turned ? pos(1 - v.better) : null;
       return { part: { data: d, answer: pos(v.better), retry: false, trap: wrong === null ? null : { move: 'else', answer: wrong } }, without: pos(1 - v.better) };
     },
     objection(r, c, v) {
       const stands = r.chance(c.stands || 0), facts = [[stands ? c.help : c.sink, 1]].concat(r.sample(c.idle, 3).map(x => [x, 0])).sort((a, b) => b[1] - a[1]);
-      const order = r.shuffle(facts), key = order.findIndex(f => f[1]), d = { text: put(c.text, v), claim: put(c.claim, v), facts: order.map(f => put(f[0], v)), say: put(stands ? 'All four are true. None of them touches the claim.' : c.say, v), why: put(stands ? c.whyStands : c.why, v) };
+      const order = r.shuffle(facts), key = order.findIndex(f => f[1]), d = { text: put(c.text, v), claim: put(c.claim, v), facts: order.map(f => put(f[0], v)), say: put(stands ? 'The Voice may be right. Nothing speaks against it.' : c.say, v), why: put(stands ? c.whyStands : c.why, v) };
       return { part: { data: d, answer: stands ? 'stand' : key, trap: { move: 'fits', answer: stands ? key : 'stand' } }, without: stands ? key : 'stand', turned: stands };
     },
     settle(r, c, v) {
@@ -80,7 +81,11 @@
     health: '<path d="M14 72V30M14 60h92v12M106 60v-9c0-5-4-8-10-8H44v17"/><path d="M20 58V48c0-4 20-4 22 0v10Z" class="f0"/><path d="M44 43h52c6 0 10 3 10 8v9H44Z" class="f1"/><path d="M84 8a14 14 0 1 0 14 20A16 16 0 0 1 84 8Z" class="lamp"/><path d="M52 14h9l-9 10h9M38 24h6l-6 7h6"/>',
     friends: '<path d="m24 28 25-9 14 40-25 9Z" class="f0"/><path d="M48 16h27v42H48Z" class="f0"/><path d="m73 18 25 9-14 40-25-9Z" class="f0"/><path d="m79 32 5 8-9 5-4-9Z" class="f2"/><path d="M54 22v5M56.5 24.500h-5M31 30l1.5 4"/><path d="M61.5 32c4 6 8 7 0 14-8-7-4-8 0-14Z" class="f1"/>',
     bus: '<path d="M14 18h78c8 0 12 6 12 14v28H14Z" class="f1"/><path d="M22 26h16v14H22ZM43 26h16v14H43ZM64 26h12v34H64ZM82 26h12c4 0 5 4 5 14H82Z" class="f0"/><circle cx="34" cy="62" r="9" class="f0"/><circle cx="86" cy="62" r="9" class="f0"/><circle cx="34" cy="62" r="2" class="f2"/><circle cx="86" cy="62" r="2" class="f2"/>',
-    cup: '<path d="M16 28h32v26c0 14-32 14-32 0Z" class="f1"/><path d="M48 34c12-2 12 16 0 15M16 28l8 12 5-8 6 13 6-11 7 8"/><path d="M68 28h32v26c0 14-32 14-32 0Z" class="f0"/><path d="M100 34c12-2 12 16 0 15M10 70h100"/>',
+    cup: '<path d="M14 26h32v28c0 14-32 14-32 0Z" class="f1"/><path d="M46 33c12-2 12 16 0 15M22 26l6 11-5 7M8 70h104"/><path d="M68 26h32v28c0 14-32 14-32 0Z" class="f0"/><path d="M100 33c12-2 12 16 0 15M76 26l6 11-5 7"/>',
+    dishes: '<path d="M10 60h46M64 60h46M8 72h104"/><path d="M14 60c0-24 38-24 38 0ZM68 60c0-24 38-24 38 0Z" class="f1"/><circle cx="33" cy="38" r="3.5" class="f2"/><circle cx="87" cy="38" r="3.5" class="f2"/><path d="M22 55c1-6 4-9 8-10M76 55c1-6 4-9 8-10"/>',
+    weather: '<circle cx="44" cy="34" r="14" class="lamp"/><path d="M44 10v5M20 34h5M27 17l4 4M61 17l-4 4M27 51l4-4"/><path d="M50 66c-13 0-13-17-1-18 2-14 23-14 25-1 15-2 17 19 2 19Z" class="f0"/>',
+    film: '<path d="M12 12h96v48H12Z" class="f0"/><path d="M52 26l20 10-20 10Z" class="f2"/><path d="M20 72v-3c0-5 12-5 12 0v3M43 72v-3c0-5 12-5 12 0v3M66 72v-3c0-5 12-5 12 0v3M89 72v-3c0-5 12-5 12 0v3"/>',
+    plate: '<ellipse cx="60" cy="50" rx="44" ry="15" class="f0"/><ellipse cx="60" cy="48" rx="27" ry="8" class="f1"/><path d="M46 47h3M56 50h3M66 45h3M74 49h2M98 66h3M18 65h3M30 70h3"/>',
     cake: '<path d="M22 34c10-14 52-16 64-4L58 40v26c-14 2-30-1-36-8Z" class="f1"/><path d="M58 40v26M22 46c6 6 22 9 36 8"/><path d="M58 40 86 30"/><circle cx="46" cy="24" r="4" class="f2"/><path d="M10 68c20 8 74 8 96 0M78 60h4M90 56h3M86 64h3"/>',
     train: '<path d="M14 28h62v30H14Z" class="f1"/><path d="M14 28h62M22 35h30v4H22ZM22 45h18v4H22Z" class="f0"/><path d="M58 28v30" stroke-dasharray="3 4"/><path d="M82 22h24v46H82Z" class="f0"/><path d="M87 28h14v12H87Z" class="f2"/><path d="M87 48h14M87 54h14M90 62h8"/>',
     die: '<path d="M36 18h48v48H36Z" class="f0"/><g class="f2"><circle cx="48" cy="30" r="4"/><circle cx="72" cy="30" r="4"/><circle cx="48" cy="54" r="4"/><circle cx="72" cy="54" r="4"/><circle cx="60" cy="42" r="4"/></g>'
@@ -95,9 +100,9 @@
     + '<path d="m34 63-9 6v-11ZM34 63l9 6v-11Z" fill="var(--mark)"/>' + (mood === 'sunk' ? '<path d="M56 52c5 2 8 5 9 10"/>' : '<path d="M55 50c5-3 8-8 9-16l1-8c.300-3 4-2.5 4 .500l-1 10c-1 9-5 15-11 19" fill="var(--panel)"/>') + '</g></svg>';
 
   /* ---------- the box of the plate and of the tools: which of the two holds what depends on the shape of the screen ---------- */
-  let wide = false, size = { w: 336, h: 200 };
-  const isWide = box => box.wide === undefined ? wide : box.wide;
-  const frame = (cls, box, html) => `<div class="cs ${cls}" style="width:${Math.min(box.w, 520)}px;height:${box.h}px"><div class="cs-in">${html}</div></div>`;
+  let size = { w: 336, h: 200 }, before = { recipe: null, pick: null };     // run() gets no box: the plate drawn just before tells the size of the world. tell() gets no answer: run() keeps it
+  const isWide = box => !!box.wide;
+  const frame = (cls, box, html) => `<div class="cs ${cls}" style="width:${Math.min(box.w, 620)}px;height:${box.h}px"><div class="cs-in">${html}</div></div>`;
   const story = d => `<div class="cs-text" data-at="text">${TR.esc(d.text)}</div>`;
   const button = (id, html, on, off) => `<button class="card-btn cs-b" data-do="${id}" aria-pressed="${on}"${off ? ' disabled' : ''}>${html}</button>`;
 
@@ -107,80 +112,86 @@
   const n1 = x => x.toFixed(1);
   /* One mark. age: how many steps ago it was let go (it is still falling for three steps). */
   const mark = (g, x, y, s, cls, age, dx, dy) => `<g transform="translate(${n1(x)} ${n1(y)})"><g class="${cls}${age < 3 ? ' cw-f' : ''}"${age < 3 ? ` style="--x:${n1(dx)}px;--y:${n1(dy)}px;animation-delay:${-age * 150}ms"` : ''}>${GLYPH[g || 'dot'](s)}</g></g>`;
-  const head = (d, i, count, st) => `<div class="cw-h"><b>${TR.esc(d.opts[i])}</b><span class="num">${count}</span></div>`;
+  /* The name of an option, how many dots it has, whose bet it was, and at the end which one was better. */
+  const SIGN = { ok: 'm4 13 5 5L20 6', no: 'M6 6l12 12M18 6 6 18' };
+  const sign = k => `<i class="cw-s ${k}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${SIGN[k]}"/></svg></i>`;
+  const head = (d, i, count, e) => `<div class="cw-h"><b>${TR.esc(d.opts[i])}</b><em>${i === e.pick ? 'your bet' : ''}</em><span class="num">${count}${e.last && d.sides[i] === e.better ? sign('ok') : e.last && i === e.pick ? sign('no') : ''}</span></div>`;
   /** The world after k of 20 steps. pick: the option that was bet on. */
   function world(d, k, pick) {
-    const w = worldOf(d), D = d.world, last = k >= F, W0 = Math.min(size.w, 520), done = last ? ' done' : '';
-    const cls = i => `${i === pick ? ' mine' : ''}${last && d.sides[i] === w.better ? ' lead' : ''}`;
+    const w = worldOf(d), D = d.world, last = k >= F, end = { last, pick, better: w.better }, W0 = Math.min(size.w, 620), done = last ? ' cw-end' : '';
+    const cls = i => `${i === pick ? ' cw-mine' : ''}${last && d.sides[i] === w.better ? ' cw-lead' : ''}`;
     let body;
     if (D.view === 'scale') {
-      const from = (k * 100) / F, H = TR.clamp((size.h - 78) / 2, 34, 165), [lo, hi] = D.range, one = w.ring !== undefined, cols = q => q.w;
+      const from = (k * 100) / F, H = TR.clamp((size.h - 100) / 2, 34, 150), [lo, hi] = D.range;
       const rows = [0, 1].map(i => {
-        const s = d.sides[i], all = w.marks.map((m, j) => ({ j, won: one || m.s === s, x: one ? (m.g === s ? m.x : null) : s ? m.y : m.x })).filter(m => m.x !== null);
-        let pitch = 9, bins; const place = p => { const n = Math.floor(W0 / p), b = {}; let top = 0; for (const m of all) { const c = TR.clamp(Math.round((m.x - lo) / (hi - lo) * (n - 1)), 0, n - 1); m.c = c; b[c] = (b[c] || 0) + 1; m.y0 = b[c]; top = Math.max(top, b[c]); } return top; };
-        let py = pitch;
-        if (D.flag) { const n = hi - lo + 1; pitch = W0 / n; const top = (() => { const b = {}; let t = 0; for (const m of all) { m.c = TR.clamp(m.x - lo, 0, n - 1); b[m.c] = (b[m.c] || 0) + 1; m.y0 = b[m.c]; t = Math.max(t, b[m.c]); } return t; })(); py = Math.min(pitch, H / top); }
-        else { while (place(pitch) * pitch > H && pitch > 2.6) pitch -= 0.4; py = pitch; }
-        bins = all.filter(m => m.j < from).map(m => { const age = Math.floor((from - 1 - m.j) / 5), x = (m.c + 0.5) * pitch, y = H - (m.y0 - 0.5) * py, start = D.flag ? (D.flag[s] - lo + 0.5) * pitch - x : 0; return mark('dot', x, y, Math.min(pitch, py) * 0.43, (m.won ? 'full' : 'ring') + (s ? ' b' : ' a'), age, start, D.flag ? 0 : -H * 0.8); }).join('');
-        const flag = D.flag ? `<path class="cw-flag" d="M${n1((D.flag[s] - lo + 0.5) * pitch)} 0V${n1(H)}"/>` : '';
-        const m = one && last ? all.find(x => x.j === w.ring) : null, ring = m ? `<circle class="cw-ring" cx="${n1((m.c + 0.5) * pitch)}" cy="${n1(H - (m.y0 - 0.5) * pitch)}" r="${n1(pitch * 1.3)}"/>` : '';
-        const count = one ? (last ? `${w.tally[s]}<small> ${D.unit}</small>` : '') : w.marks.filter((q, j) => j < from && q.s === s).length;
-        return `<div class="cw-row${cls(i)}">${head(d, i, count)}<svg viewBox="0 0 ${W0} ${n1(H + 3)}" preserveAspectRatio="xMidYMax meet">${flag}${bins}${ring}<path class="cw-base" d="M0 ${n1(H + 1.5)}H${W0}"/></svg></div>`;
+        const s = d.sides[i], all = w.marks.map((m, j) => ({ j, g: m.g, x: m.x })).filter(m => m.g === s);
+        let pitch = 11; const stack = p => { const n = Math.floor(W0 / p), b = {}; let top = 0; for (const m of all) { m.c = TR.clamp(Math.round((m.x - lo) / (hi - lo) * (n - 1)), 0, n - 1); m.y = b[m.c] = (b[m.c] || 0) + 1; top = Math.max(top, m.y); } return top; };
+        while (stack(pitch) * pitch > H && pitch > 2.6) pitch -= 0.4;
+        const at = m => [(m.c + 0.5) * pitch, H - (m.y - 0.5) * pitch], dots = all.filter(m => m.j < from).map(m => mark('dot', ...at(m), pitch * 0.43, 'cw-on' + (s ? ' cw-b' : ' cw-a'), Math.floor((from - 1 - m.j) / 5), 0, -H * 0.8)).join('');
+        const m = last && all.find(x => x.j === w.ring), ring = m ? `<circle class="cw-ring" cx="${n1(at(m)[0])}" cy="${n1(at(m)[1])}" r="${n1(pitch * 1.3)}"/>` : '';
+        return `<div class="cw-row${cls(i)}">${head(d, i, last ? `${w.tally[s]}<small> ${D.unit}</small>` : '', end)}<svg viewBox="0 0 ${W0} ${n1(H + 3)}" preserveAspectRatio="xMidYMax meet">${dots}${ring}<path class="cw-base" d="M0 ${n1(H + 1.5)}H${W0}"/></svg></div>`;
       });
-      body = rows.join('') + `<div class="cw-axis"><span>${D.axis[0]}</span><span>${D.axis[1]}</span></div>`;
+      body = rows.join('') + `<div class="cw-axis"><span>← ${D.axis[0]}</span><span>${D.axis[1]} →</span></div>`;
     } else if (D.view === 'split') {
       const from = (k * 100) / F, cw = (W0 - 16) / 2, pitch = Math.min(cw / 10, Math.max(40, size.h - 104) / 11, 17);
       body = '<div class="cw-two">' + [0, 1].map(i => {
         const s = d.sides[i], mine = w.marks.filter(m => m.g === s); let y0 = 0;
         const groups = [0, 1].map(g => {
-          const m = mine.map((x, j) => ({ x, j })).filter(q => q.x.k === g), top = y0 + 16, out = m.map((q, n) => q.j < from ? mark('dot', (n % 10 + 0.5) * pitch, top + (Math.floor(n / 10) + 0.5) * pitch, pitch * 0.4, (q.x.ok ? 'full' : 'ring') + (s ? ' b' : ' a'), Math.floor((from - 1 - q.j) / 5), 0, -50) : '').join('');
+          const m = mine.map((x, j) => ({ x, j })).filter(q => q.x.k === g), top = y0 + 16, out = m.map((q, n) => q.j < from ? mark('dot', (n % 10 + 0.5) * pitch, top + (Math.floor(n / 10) + 0.5) * pitch, pitch * 0.4, (q.x.ok ? 'cw-on' : 'cw-off') + (s ? ' cw-b' : ' cw-a'), Math.floor((from - 1 - q.j) / 5), 0, -50) : '').join('');
           y0 = top + Math.ceil(m.length / 10) * pitch + 3;
-          return `<g class="cw-g${last && g !== D.p.mine ? ' pale' : ''}"><text x="1" y="${n1(top - 4)}">${D.kinds[g]}${last ? `: ${m.filter(q => q.x.ok).length} of ${m.length}` : ''}</text>${out}</g>`;
+          return `<g class="cw-g${last && g !== D.p.mine ? ' cw-pale' : ''}"><text x="1" y="${n1(top - 4)}">${D.kinds[g]}${last ? `: ${m.filter(q => q.x.ok).length} of ${m.length}` : ''}</text>${out}</g>`;
         }).join('');
-        return `<div class="cw-col${cls(i)}"><svg viewBox="0 0 ${n1(pitch * 10)} ${n1(y0)}" style="width:${n1(pitch * 10)}px;height:${n1(y0)}px" preserveAspectRatio="xMidYMin meet">${groups}</svg>${head(d, i, last ? w.tally[s] + '<small> %</small>' : '')}</div>`;
+        return `<div class="cw-col${cls(i)}"><svg viewBox="0 0 ${n1(pitch * 10)} ${n1(y0)}" style="width:${n1(pitch * 10)}px;height:${n1(y0)}px" preserveAspectRatio="xMidYMin meet">${groups}</svg>${head(d, i, last ? w.tally[s] + '<small> of 100</small>' : '', end)}</div>`;
       }).join('') + '</div>';
     } else {
-      const lead = D.view === 'cuts' ? 8 : 0, from = Math.max(0, k - lead) * 100 / (F - lead), per = 100 / (F - lead), top = D.view === 'piles' ? '' : D.view === 'bags' ? bags(D, w, k, from) : cuts(d, w, k, from), topH = D.view === 'bags' ? 80 : D.view === 'cuts' ? 76 : 0;
-      const cw = (W0 - 20) / 2, room = Math.max(36, size.h - topH - 62), pitch = Math.min(cw / 10, room / 10, 17), H = Math.min(room, pitch * 10 + 50), n = [0, 0];
+      const lead = D.view === 'cuts' ? 8 : 0, from = Math.max(0, k - lead) * 100 / (F - lead), per = 100 / (F - lead), top = D.view === 'piles' ? '' : D.view === 'bags' ? bags(D, w, k, from) : D.view === 'bars' ? bars(d, w, k, from) : cuts(d, w, k, from), topH = D.view === 'bags' ? 80 : D.view === 'piles' ? 0 : 78;
+      const cw = (W0 - 20) / 2, room = Math.max(36, size.h - topH - 84), pitch = Math.min(cw / 10, room / 10, 17), H = Math.min(room, pitch * 10 + 50), n = [0, 0];
       const cols = [0, 1].map(i => {
-        const s = d.sides[i], out = w.marks.map((m, j) => { if (m.s !== s || j >= from) return ''; const q = n[i]++; return mark(D.glyph && D.glyph[s], (q % 10 + 0.5) * pitch, H - (Math.floor(q / 10) + 0.5) * pitch, pitch * 0.42, 'full' + (s ? ' b' : ' a'), Math.floor((from - 1 - j) / per), (i ? -1 : 1) * cw * 0.3, -H * 0.7); }).join('');
-        return `<div class="cw-col${cls(i)}"><svg viewBox="0 0 ${n1(pitch * 10)} ${n1(H + 2)}" style="width:${n1(pitch * 10)}px;height:${n1(H + 2)}px">${out}<path class="cw-base" d="M0 ${n1(H + 1)}H${n1(pitch * 10)}"/></svg>${head(d, i, n[i])}</div>`;
+        const s = d.sides[i], out = w.marks.map((m, j) => { if (m.s !== s || j >= from) return ''; const q = n[i]++; return mark(D.glyph && D.glyph[s], (q % 10 + 0.5) * pitch, H - (Math.floor(q / 10) + 0.5) * pitch, pitch * 0.42, 'cw-on' + (s ? ' cw-b' : ' cw-a'), Math.floor((from - 1 - j) / per), (i ? -1 : 1) * cw * 0.3, -H * 0.7); }).join('');
+        return `<div class="cw-col${cls(i)}"><svg viewBox="0 0 ${n1(pitch * 10)} ${n1(H + 2)}" style="width:${n1(pitch * 10)}px;height:${n1(H + 2)}px">${out}<path class="cw-base" d="M0 ${n1(H + 1)}H${n1(pitch * 10)}"/></svg>${head(d, i, n[i], end)}</div>`;
       }).join('');
       body = top + `<div class="cw-two">${cols}</div>`;
     }
-    return `<div class="cw ${D.view}${done}"><div class="cw-cap">${TR.esc(D.cap)}</div>${body}</div>`;
+    return `<div class="cw cw-v-${D.view}${done}"><div class="cw-cap">${TR.esc(D.cap)}</div>${body}</div>`;
   }
   /* Two bags on the scales; the line is what is allowed. */
   function bags(D, w, k, from) {
     const m = k === 0 ? { a: D.p.a, b: D.p.b } : w.marks[Math.min(99, Math.max(0, Math.round(from) - 1))], max = D.p.max, u = 50 / (max * 1.5), one = (x, v) => `<g transform="translate(${x} 0)"><path class="bag${v > max ? ' over' : ''}" d="M4 62V${n1(62 - v * u)}H76V62Z"/><path class="box" d="M4 10H76V62H4ZM28 10V3H52V10"/><text x="40" y="58" text-anchor="middle">${v % 1 ? v.toFixed(1) : v}</text></g>`;
     return `<svg class="cw-top" viewBox="0 0 240 68">${one(20, m.a)}${one(140, m.b)}<path class="cw-flag" d="M8 ${n1(62 - max * u)}H232"/><text class="lim" x="120" y="${n1(62 - max * u - 4)}" text-anchor="middle">${max}</text></svg>`;
   }
+  /* How good each of the two was this time: the longer bar gets the dot. At the end the bars show the average of the hundred. */
+  function bars(d, w, k, from) {
+    const D = d.world, [lo, hi] = D.range, L = D.of ? 230 : 262, j = Math.min(99, Math.max(0, Math.round(from) - 1)), mean = f => TR.sum(w.marks.map(m => m[f])) / 100, off = k === 0;
+    const bar = (i, y) => { const s = d.sides[i], f = s ? 'y' : 'x', v = k >= F ? mean(f) : w.marks[j][f], len = off ? 0 : TR.clamp((v - lo) / (hi - lo), 0.02, 1) * L, t = Math.round(D.of ? v * D.of : v); return `<g transform="translate(0 ${y})"><path class="box" d="M0 0H${L}V23H0Z"/><path class="${s ? 'cw-b' : 'cw-a'} left" d="M0 0H${n1(len)}V23H0Z"/>${D.flag ? `<path class="cw-flag" d="M${n1((D.flag[s] - lo) / (hi - lo) * L)} -3V26"/>` : ''}<text class="nm" x="8" y="16.5">${TR.esc(d.opts[i])}</text>${off ? '' : `<text x="${L + 7}" y="17">${t}${D.of ? `<tspan class="of"> of ${D.of}</tspan>` : ''}</text>`}</g>`; };
+    return `<svg class="cw-top" viewBox="0 0 304 58">${bar(0, 3)}${bar(1, 32)}</svg>`;
+  }
   /* What is left of a price after two cuts, once in each order. */
   function cuts(d, w, k, from) {
     const p = d.world.p, x = k <= 8 || k >= F ? p.price : w.marks[Math.min(99, Math.round(from) - 1)].x, step = k <= 2 ? 0 : k <= 5 ? 1 : 2, share = p.part[0] / p.part[1], L = 250, u = L / Math.max(x, 1);
-    const bar = (s, y) => { const mid = s ? x * (1 - share) : x - p.off, end = s ? mid - p.off : mid * (1 - share), v = [x, mid, end][step], t = v % 1 ? v.toFixed(1) : v; return `<g transform="translate(0 ${y})"><path class="box" d="M0 0H${L}V22H0Z"/>${step > 0 ? `<path class="gone" d="M${n1(mid * u)} 0H${L}V22H${n1(mid * u)}Z"/>` : ''}${step > 1 ? `<path class="gone two" d="M${n1(end * u)} 0H${n1(mid * u)}V22H${n1(end * u)}Z"/>` : ''}<path class="${s ? 'b' : 'a'} left" d="M0 0H${n1(v * u)}V22H0Z"/><text x="${L + 8}" y="16.5">${t}</text></g>`; };
+    const bar = (s, y) => { const mid = s ? x * (1 - share) : x - p.off, end = s ? mid - p.off : mid * (1 - share), v = [x, mid, end][step], t = v % 1 ? v.toFixed(1) : v; return `<g transform="translate(0 ${y})"><path class="box" d="M0 0H${L}V22H0Z"/>${step > 0 ? `<path class="gone" d="M${n1(mid * u)} 0H${L}V22H${n1(mid * u)}Z"/>` : ''}${step > 1 ? `<path class="gone" d="M${n1(end * u)} 0H${n1(mid * u)}V22H${n1(end * u)}Z"/>` : ''}<path class="${s ? 'cw-b' : 'cw-a'} left" d="M0 0H${n1(v * u)}V22H0Z"/><text class="nm" x="8" y="16">${TR.esc(d.opts[d.sides.indexOf(s)])}</text><text x="${L + 7}" y="16.5">${t}</text></g>`; };
     return `<svg class="cw-top" viewBox="0 0 296 56">${bar(d.sides[0], 2)}${bar(d.sides[1], 31)}</svg>`;
   }
-  const measure = (d, box) => { const w = Math.min(box.w, 520), lines = isWide(box) ? 0 : Math.ceil(d.text.length / (w / 7.9)); size = { w, h: Math.max(110, box.h - lines * 22 - 14) }; };
+  const measure = (d, box) => { const w = Math.min(box.w, 620), lines = isWide(box) ? 0 : Math.ceil(d.text.length / (w / 7.9)); size = { w, h: Math.max(110, box.h - lines * 22 - 14) }; };
 
   TR.place({
     id: 'bet', name: 'Bet', version: 1,
     how: 'Tap what you would bet on, then tap Check. Then the small world of the story plays out a hundred times. There is one try.',
     levels: Array(6).fill('An everyday bet'), ideas: [], script: {},
-    controls: () => ({ ask: 'What comes up? Place your bet.', level: 1, retry: false, setting: 'friends', caseId: 'die', data: { text: 'Somebody rolls a die once. What do you bet on?', opts: ['A six', 'Not a six'], sides: [0, 1], pic: 'die', world: { model: 'start', p: { n: [1, 5], sets: [1, 1] }, seed: 4, view: 'piles', cap: 'A hundred rolls' }, say: 'Five sides out of six are not a six.', why: 'Five sides out of six are not a six.', miss: 'A six came in only 17 of a hundred rolls.' }, answer: 1, guide: [{ say: 'Five of the six sides are not a six. Tap that one.', at: 'o1' }, { say: 'Now set it and watch.', at: 'main' }] }),
+    controls: () => ({ ask: 'What do you bet on?', level: 1, retry: false, setting: 'friends', caseId: 'die', data: { text: 'You throw one dice.', opts: ['A six', 'Not a six'], sides: [0, 1], pic: 'die', world: { model: 'start', p: { n: [1, 5], sets: [1, 1] }, seed: 4, view: 'piles', cap: 'Each dot is one throw.' }, say: '“Not a six” was the better bet. Five sides are not a six.', why: '“Not a six” was the better bet. Five of the six sides are not a six.', miss: 'A six came only 17 times in a hundred.' }, answer: 1, guide: [{ say: 'Five of the six sides are not a six. Tap that one.', at: 'o1' }, { say: 'Now tap Check and watch.', at: 'main' }] }),
     start: () => ({ pick: null }),
-    plate(item, w, box) { const d = item.data; measure(d, box); return frame('cs-bet', box, (isWide(box) ? '' : story(d)) + `<div class="cs-world" data-at="world">${w.done ? world(d, F, w.pick) : C.picture(d.pic, 'big')}</div>`); },
+    plate(item, w, box) { const d = item.data; measure(d, box); return frame('cs-bet', box, (isWide(box) ? '' : story(d)) + `<div class="cs-world" data-at="world">${w.done ? world(d, F, w.pick) : C.picture(d.pic, 'cs-big')}</div>`); },
     tools(item, w, box) { const two = `<div class="cs-two">${item.data.opts.map((x, i) => button('o' + i, TR.esc(x), w.pick === i)).join('')}</div>`; return isWide(box) ? `<div class="cs-side">${story(item.data)}${two}</div>` : two; },
-    toolsHeight: (item, v) => { wide = v.wide; return v.wide ? 148 : 70; },
+    toolsHeight: (item, v) => v.wide ? 148 : v.h < 600 ? 66 : 80,
     tap: (item, w, id) => /^o[01]$/.test(id) ? w.pick === +id[1] ? w : { pick: +id[1] } : w,
-    main: (item, w) => ({ label: 'Check', ready: w.pick !== null, final: true }),
+    main: (item, w) => ({ label: 'Check', ready: w.pick !== null, final: true, why: 'Tap one of the two first.' }),
     value: (item, w) => w.pick, fill: (item, a) => ({ pick: a }), judge: (item, a) => ({ right: a === item.answer }),
     keys: () => ({ 1: 'o0', 2: 'o1', ArrowLeft: 'o0', ArrowRight: 'o1' }),
     run(item, a) {
+      before = { recipe: item.recipe, pick: a };
       const d = item.data, right = a === item.answer, steps = Array.from({ length: F }, (_, i) => ({ at: 'world', show: world(d, i + 1, a), ok: right || i < F - 1 }));
       return { end: right ? 'right' : 'breaks', say: right ? d.say : d.miss, steps, work: { pick: a, done: true } };
     },
-    tell(item) { const w = { pick: item.answer, done: true }; return { say: item.data.why, steps: [{ at: 'world', show: world(item.data, F, item.answer), ok: true }], work: w }; },
+    tell(item) { const w = { pick: before.recipe === item.recipe ? before.pick : null, done: true }; return { say: item.data.why, steps: [{ at: 'world', show: world(item.data, F, w.pick), ok: true }], work: w }; },
     refuted: (item, a) => a === item.answer ? null : { at: 'world' },
     why: item => item.data.why,
     words: (item, w) => `${item.data.text} You can bet on: ${item.data.opts.join('; or ')}.${w.pick === null ? '' : ' You bet on: ' + item.data.opts[w.pick] + '.'}`,
@@ -190,19 +201,19 @@
 
   /* ---------- objection ---------- */
   const claim = (d, st, fact) => `<div class="vo ${st || ''}">${C.voice(st === 'sinks' ? 'sunk' : st === 'stands' ? 'proud' : 'sure')}<div class="vo-b"><p>${TR.esc(d.claim)}</p></div>${fact === undefined ? '' : `<div class="vo-f">${TR.esc(d.facts[fact])}</div>`}</div>`;
-  const facts = (d, w) => `<div class="cs-facts">${d.facts.map((x, i) => `<div data-at="f${i}">${button('f' + i, TR.esc(x), w.pick === i, w.tried.includes(i))}</div>`).join('')}<div data-at="fs">${button('fs', 'Let it stand', w.pick === 'stand', w.tried.includes('stand'))}</div></div>`;
+  const facts = (d, w) => `<div class="cs-facts">${d.facts.map((x, i) => `<div data-at="f${i}">${button('f' + i, TR.esc(x), w.pick === i, w.tried.includes(i))}</div>`).join('')}<div data-at="fs">${button('fs', 'None of these', w.pick === 'stand', w.tried.includes('stand'))}</div></div>`;
   const talk = (d, w) => story(d) + `<div class="cs-claim" data-at="claim">${claim(d)}</div>`;
   TR.place({
     id: 'objection', name: 'Objection', version: 1,
-    how: 'The Voice is always sure and sometimes right. All four facts are true. Tap the one that would sink the claim, or let it stand.',
+    how: 'The Voice is always sure and sometimes right. All four facts are true. Tap the one that shows that the Voice is wrong, or “None of these”.',
     levels: Array(6).fill('An everyday claim'), ideas: [], script: {},
-    controls: () => ({ ask: 'Which fact sinks that? Or does it stand?', level: 1, setting: 'home', caseId: 'light', data: { text: 'At Bo’s place the light is on.', claim: 'So Bo is at home!', facts: ['Bo’s light is a warm yellow.', 'Bo is sitting here beside you.', 'Bo’s place is on the third floor.', 'Bo moved in last summer.'], pic: 'home', say: 'Bo is here, so Bo isn’t at home.', why: 'Bo is here, so Bo isn’t at home, light or no light.' }, answer: 1, guide: [{ say: 'If Bo is here, Bo can’t be at home. Tap that fact.', at: 'f1' }, { say: 'Now set it.', at: 'main' }] }),
+    controls: () => ({ ask: 'Which fact shows that this is wrong?', level: 1, setting: 'home', caseId: 'light', data: { text: 'The light is on in Bo’s flat.', claim: 'So Bo is at home!', facts: ['Bo’s light is yellow.', 'Bo is sitting here beside you.', 'Bo’s flat is on the third floor.', 'Bo moved in last summer.'], pic: 'home', say: 'Bo is here, so Bo isn’t at home.', why: 'Bo is here, so Bo isn’t at home, light or no light.' }, answer: 1, guide: [{ say: 'If Bo is here, Bo can’t be at home. Tap that fact.', at: 'f1' }, { say: 'Now tap Check.', at: 'main' }] }),
     start: () => ({ pick: null, tried: [] }),
     plate: (item, w, box) => isWide(box) ? frame('cs-ob side', box, facts(item.data, w)) : frame('cs-ob', box, `<div class="cs-world">${C.picture(item.data.pic)}</div>` + talk(item.data, w)),
     tools: (item, w, box) => isWide(box) ? `<div class="cs cs-ob" style="height:${Math.round(box.h) - 6}px"><div class="cs-in">${talk(item.data, w)}</div></div>` : facts(item.data, w),
-    toolsHeight: (item, v) => { wide = v.wide; return v.wide ? 148 : v.h < 600 ? 250 : 284; },
+    toolsHeight: (item, v) => v.wide ? 148 : v.h < 600 ? 250 : 284,
     tap(item, w, id) { const x = id === 'fs' ? 'stand' : /^f[0-3]$/.test(id) ? +id[1] : null; return x === null || x === w.pick || w.tried.includes(x) ? w : { pick: x, tried: w.tried }; },
-    main: (item, w) => ({ label: 'Check', ready: w.pick !== null, final: true }),
+    main: (item, w) => ({ label: 'Check', ready: w.pick !== null, final: true, why: 'Tap a fact first, or “None of these”.' }),
     value: (item, w) => w.pick, fill: (item, a) => ({ pick: a, tried: [] }), judge: (item, a) => ({ right: a === item.answer }),
     keys: () => ({ 1: 'f0', 2: 'f1', 3: 'f2', 4: 'f3', 5: 'fs' }),
     run(item, a, w) {
@@ -210,7 +221,7 @@
       if (a === 'stand') { const order = [0, 1, 2, 3].filter(i => i !== sinks).concat(sinks < 0 ? [] : [sinks]); for (const i of order) hit(i, i === sinks ? 'sinks' : 'bounce', i !== sinks); if (right) out.push({ at: 'claim', show: claim(d, 'stands'), ok: true }); }
       else { lit(a); hit(a, 'comes', true); hit(a, a === sinks ? 'sinks' : 'bounce', a === sinks); if (right) out.push({ at: 'claim', show: null, ok: true }); }
       const again = { pick: a, tried: (w && w.tried || []).concat(right ? [] : [a]) };
-      return { end: right ? 'right' : 'breaks', say: right ? d.say : a === 'stand' ? 'One of the facts does sink it.' : 'True, and the claim still stands.', steps: out, work: again };
+      return { end: right ? 'right' : 'breaks', say: right ? d.say : a === 'stand' ? 'One of these facts does show it.' : 'True. But the Voice can still be right.', steps: out, work: again };
     },
     tell(item) {
       const d = item.data, a = item.answer, steps = a === 'stand' ? [0, 1, 2, 3].map(i => ({ at: 'claim', show: claim(d, 'bounce', i), ok: true })).concat({ at: 'claim', show: claim(d, 'stands'), ok: true }) : [{ at: 'claim', show: claim(d, 'comes', a), ok: true }, { at: 'claim', show: claim(d, 'sinks', a), ok: true }];
@@ -218,7 +229,7 @@
     },
     refuted: (item, a) => a === item.answer ? null : a === 'stand' ? { at: 'f' + item.answer } : { at: 'claim' },
     why: item => item.data.why,
-    words: (item, w) => `${item.data.text} The Voice says: ${item.data.claim} Four facts: ${item.data.facts.map((x, i) => `${i + 1}. ${x}`).join(' ')} Or let it stand.${w.pick === null ? '' : ' You chose ' + (w.pick === 'stand' ? 'to let it stand.' : 'fact ' + (w.pick + 1) + '.')}`,
+    words: (item, w) => `${item.data.text} The Voice says: ${item.data.claim} Four facts: ${item.data.facts.map((x, i) => `${i + 1}. ${x}`).join(' ')} Or none of these.${w.pick === null ? '' : ' You chose ' + (w.pick === 'stand' ? 'none of these.' : 'fact ' + (w.pick + 1) + '.')}`,
     thumb: (item, b) => thumb(item, b)
   });
 
@@ -226,25 +237,25 @@
   /* st: how far the check has got: 0 not begun, 2 the first story, 3 both, 4 the verdict */
   function stories(d, pick, st) {
     const c = pick === null ? null : d.checks[pick], same = c && c.r[0] === c.r[1], seen = st || 0;
-    const side = i => `<div class="st-s${seen > 1 + i ? ' on' : ''}${seen > 3 ? same ? ' same' : ' apart' : ''}"><small>If it’s so:</small><b>${TR.esc(d.sides[i])}</b><div class="st-r">${c && seen > 1 + i ? `<span>${TR.esc(c.r[i])}</span>` : '<i>?</i>'}</div></div>`;
+    const side = i => `<div class="st-s${seen > 1 + i ? ' on' : ''}${seen > 3 ? same ? ' same' : ' apart' : ''}"><small>If this is true:</small><b>${TR.esc(d.sides[i])}</b><div class="st-r">${c && seen > 1 + i ? `<small>then</small><span>${TR.esc(c.r[i])}</span>` : '<small>then</small><i>?</i>'}</div></div>`;
     return `<div class="st"><div class="st-two">${side(0)}<div class="st-m${seen > 3 ? same ? ' same' : ' apart' : ''}">${seen > 3 ? same ? '=' : '≠' : ''}</div>${side(1)}</div></div>`;
   }
   TR.place({
     id: 'settle', name: 'Settle it', version: 1,
-    how: 'There are two explanations. Tap the check that would tell them apart, then tap Check. The check is carried out in both stories.',
+    how: 'There are two explanations. Tap what would tell them apart, then tap Check. It is tried out in both stories.',
     levels: Array(6).fill('Two explanations'), ideas: [], script: {},
-    controls: () => ({ ask: 'Which check settles it?', level: 1, setting: 'home', caseId: 'crumbs', data: { text: 'The last biscuit is gone. Either Ada ate it, or Bo did.', sides: ['Ada ate it.', 'Bo ate it.'], checks: [{ q: 'Is the box empty?', r: ['Yes.', 'Yes.'] }, { q: 'Who has crumbs on the shirt?', r: ['Ada.', 'Bo.'] }, { q: 'Did it taste good?', r: ['Yes.', 'Yes.'] }], pic: 'cake', say: 'The two stories give different answers there.', why: 'The box is empty in both stories. Only the crumbs are in different places.' }, answer: 1, guide: [{ say: 'The box is empty either way. The crumbs tell. Tap them.', at: 'c1' }, { say: 'Now set it.', at: 'main' }] }),
+    controls: () => ({ ask: 'What would tell you which one is true?', level: 1, setting: 'home', caseId: 'crumbs', data: { text: 'The last cookie is gone. Ada ate it, or Bo did.', sides: ['Ada ate it.', 'Bo ate it.'], checks: [{ q: 'Is the box empty?', r: ['Yes.', 'Yes.'] }, { q: 'Who has chocolate on the shirt?', r: ['Ada.', 'Bo.'] }, { q: 'Did it taste good?', r: ['Yes.', 'Yes.'] }], pic: 'plate', say: 'Only there the two stories are different.', why: 'The box is empty in both stories. Only the chocolate is on different shirts.' }, answer: 1, guide: [{ say: 'The box is empty in both stories. The shirt tells. Tap it.', at: 'c1' }, { say: 'Now tap Check.', at: 'main' }] }),
     start: () => ({ pick: null, tried: [] }),
     plate: (item, w, box) => frame('cs-st', box, `<div class="cs-world">${C.picture(item.data.pic)}</div>` + story(item.data) + `<div class="cs-st0" data-at="both">${stories(item.data, null, 0)}</div>`),
     tools: (item, w, box) => `<div class="cs-facts${item.data.checks.length > 3 && isWide(box) ? ' grid' : ''}">${item.data.checks.map((x, i) => `<div data-at="c${i}">${button('c' + i, TR.esc(x.q), w.pick === i, w.tried.includes(i))}</div>`).join('')}</div>`,
-    toolsHeight: (item, v) => { wide = v.wide; return v.wide ? 148 : item.data.checks.length * 52 + 2; },
+    toolsHeight: (item, v) => v.wide ? 148 : item.data.checks.length * 52 + 2,
     tap(item, w, id) { const x = /^c\d$/.test(id) ? +id[1] : null; return x === null || x === w.pick || w.tried.includes(x) || !item.data.checks[x] ? w : { pick: x, tried: w.tried }; },
-    main: (item, w) => ({ label: 'Check', ready: w.pick !== null, final: true }),
+    main: (item, w) => ({ label: 'Check', ready: w.pick !== null, final: true, why: 'Tap one of them first.' }),
     value: (item, w) => w.pick, fill: (item, a) => ({ pick: a, tried: [] }), judge: (item, a) => ({ right: a === item.answer }),
     keys: item => Object.fromEntries(item.data.checks.map((_, i) => [String(i + 1), 'c' + i])),
     run(item, a, w) {
       const d = item.data, right = a === item.answer;
-      return { end: right ? 'right' : 'breaks', say: right ? d.say : 'Both say the same here.', steps: [{ at: 'c' + a, show: null, ok: true }].concat([2, 3, 4].map(st => ({ at: 'both', show: stories(d, a, st), ok: right || st < 4 }))), work: { pick: a, tried: (w && w.tried || []).concat(right ? [] : [a]) } };
+      return { end: right ? 'right' : 'breaks', say: right ? d.say : 'The same answer in both. That doesn’t help.', steps: [{ at: 'c' + a, show: null, ok: true }].concat([2, 3, 4].map(st => ({ at: 'both', show: stories(d, a, st), ok: right || st < 4 }))), work: { pick: a, tried: (w && w.tried || []).concat(right ? [] : [a]) } };
     },
     tell(item) { const d = item.data; return { say: d.why, steps: [2, 3, 4].map(st => ({ at: 'both', show: stories(d, item.answer, st), ok: true })), work: { pick: item.answer, tried: [] } }; },
     refuted: (item, a) => a === item.answer ? null : { at: 'both' },

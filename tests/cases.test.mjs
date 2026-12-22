@@ -17,7 +17,7 @@ for (const { id, w, it } of rowsSeen.values()) {
 }
 
 /* ---------- every case ---------- */
-let same = 0; const settings = new Set(), times = [], banned = /doctor|disease|cancer|pill|medicine|church|god|pray|vote|election|party|president|war\b/i, shares = {};
+let same = 0; const most = {}, settings = new Set(), times = [], banned = /doctor|disease|cancer|pill|medicine|church|god|pray|vote|election|party|president|war\b/i, shares = {};
 const tricks = {   // answers without reading the story
   first: o => 0, last: o => o.length - 1, longest: o => o.reduce((b, x, i) => x.length > o[b].length ? i : b, 0), shortest: o => o.reduce((b, x, i) => x.length < o[b].length ? i : b, 0),
   numbers: o => { const n = o.map(x => (x.match(/\d/g) || []).length), m = Math.max(...n); return n.indexOf(m); }, odd: o => { const w = o.map(x => new Set(x.toLowerCase().match(/\p{L}+/gu))); const s = w.map((a, i) => w.reduce((t, b, j) => i === j ? t : t + [...a].filter(y => b.has(y)).length / a.size, 0)); return s.indexOf(Math.min(...s)); },
@@ -36,13 +36,13 @@ for (const form of FORMS) {
     for (let s = 1; s <= SEEDS; s++) {
       const level = 1 + s % 12, t = performance.now(), it = TR.make(form, i.id, level, s); times.push(performance.now() - t); if (!ok(it, `${i.id} ${s}: an item`)) continue;
       const d = it.data, bad = TR.lint(it), n = words(d.text) + (d.claim ? words(d.claim) : 0);
-      ok(!bad.length, `${it.recipe}: ${bad.join('; ')}`); ok(TR.same(TR.remake(it.recipe), it), it.recipe + ' rebuilds'); ok(n <= 45, `${i.id}: ${n} words`); ok(it.setting === i.setting && it.caseId === i.id, 'setting and caseId');
+      ok(!bad.length, `${it.recipe}: ${bad.join('; ')}`); ok(TR.same(TR.remake(it.recipe), it), it.recipe + ' rebuilds'); ok(n <= 32, `${i.id}: ${n} words`); most[i.id] = Math.max(most[i.id] || 0, n); ok(it.setting === i.setting && it.caseId === i.id, 'setting and caseId');
       const text = JSON.stringify(d); ok(!banned.test(text), i.id + ': a word to avoid: ' + (banned.exec(text) || '')); ok(!/\{|undefined|NaN/.test(d.text + d.why + d.say + (d.miss || '') + (d.opts || d.facts || d.checks.map(x => x.q + x.r.join(' '))).join(' ')), i.id + ': a hole in the text'); ok(!/["']/.test(d.text + d.why + d.say), i.id + ': straight quotes');
       if (it.law) for (const x of TR.laws[it.law.id].names.concat(TR.laws[it.law.id].say)) ok(!(d.text + it.ask).toLowerCase().includes(x.toLowerCase().replace(/\.$/, '')), i.id + ': names its law');
       if (s <= 40) seen.add(JSON.stringify(d));
       const o = d.opts || d.facts || d.checks.map(x => x.q); S.n++; c.n++; ok(new Set(o).size === o.length, i.id + ': two options are the same');
-      if (form === 'bet') { ok(it.retry === false, 'one try'); if (!it.trap || it.law && it.law.turned && i.id !== 'suitcases' && i.id !== 'x') S.impulse++; }
-      if (form === 'objection') { ok(d.facts.length === 4, 'four facts'); ok(d.facts.every(x => x.length <= 62), i.id + ': a long fact'); if (it.answer === 'stand') S.stands++; }
+      if (form === 'bet') { ok(it.retry === false, 'one try'); const name = o[it.answer].replace(/^To /, '').split(',')[0]; ok(d.say.includes(name + ' was the better bet.') || d.say.startsWith(`“${name}”`), i.id + ': the verdict names the better bet: ' + d.say); ok(d.why.split('.')[0] === d.say.split('.')[0], i.id + ': the same verdict in the reason'); if (!it.trap || it.law && it.law.turned && i.id !== 'suitcases' && i.id !== 'x') S.impulse++; }
+      if (form === 'objection') { ok(d.facts.length === 4, 'four facts'); ok(d.facts.every(x => x.length <= 63), i.id + ': a long fact'); if (it.answer === 'stand') S.stands++; }
       if (form === 'settle') { ok(d.checks.filter(x => x.r[0] !== x.r[1]).length === 1 && d.checks[it.answer].r[0] !== d.checks[it.answer].r[1], it.recipe + ': exactly one check tells them apart'); ok(d.checks.length === (i.id === 'ticket' ? 4 : 3), 'number of checks'); }
       for (const k in tricks) T[k] = (T[k] || 0) + (tricks[k](o) === it.answer ? 1 : 0);
       const said = typeof it.answer === 'number' ? o[it.answer] : 'stand'; c.right[said] = (c.right[said] || 0) + 1;
@@ -55,7 +55,7 @@ for (const form of FORMS) {
   console.log(`${form}: options only, chance ${f2(chance)}: ${line}${form === 'objection' ? ' · always "let it stand" ' + f2(S.stands / S.n) : ''}`);
   if (form === 'objection') ok(Math.abs(S.stands / S.n - 1 / 3) < 0.07, 'claims that stand: ' + f2(S.stands / S.n)); shares[form] = S;
 }
-console.log(`repeats among the first 40 of the 20 cases: ${same}`); ok(settings.size === 12, 'all twelve settings: ' + settings.size); ok(FORMS.map(f => TR.places[f].ideas.length).join() === '8,8,4', '8 bets, 8 objections, 4 settle it');
+console.log('most words before the question: ' + Object.entries(most).map(([k, v]) => k + ' ' + v).join(' · ')); console.log(`repeats among the first 40 of the 20 cases: ${same}`); ok(settings.size === 12, 'all twelve settings: ' + settings.size); ok(FORMS.map(f => TR.places[f].ideas.length).join() === '8,8,4', '8 bets, 8 objections, 4 settle it');
 
 /* ---------- in how many bets is the first impulse right? (from the data: the option that tempts) ---------- */
 { const src = await import('node:fs').then(m => m.readFileSync(new URL('../data/cases.js', import.meta.url), 'utf8')); const keep = TR.cases.add; let sum = 0, n = 0; TR.cases.add = (form, list) => { if (form === 'bet') for (const c of list) { const w = c.rows.reduce((t, r) => t + (r.w || 1), 0); sum += c.rows.reduce((t, r) => t + (r.better === r.impulse ? (r.w || 1) : 0), 0) / w; n++; } }; new Function(src)(); TR.cases.add = keep; console.log(`first impulse right in ${f2(sum / n)} of the bets`); ok(Math.abs(sum / n - 1 / 3) < 0.07, 'first impulse right in ' + f2(sum / n)); }

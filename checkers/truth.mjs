@@ -29,6 +29,9 @@ export const parse = (t, me, R = {}) => {
   if (/^Two of us four lie, or all four do$/.test(t)) return R.loose ? c => c.n() >= 2 : c => c.n() === 2 || c.n() === 4;
   if ((m = new RegExp(`^Every liar here (?:wears|has) (?:a )?${THING}$`).exec(t))) return c => c.all.every(p => (!c.lies(p) || c.has(p, m[1])) && (!R.signTurned || c.lies(p) || !c.has(p, m[1])));
   if ((m = new RegExp(`^Everyone here with (?:a )?${THING} lies$`).exec(t))) return c => c.all.every(p => (c.lies(p) || !c.has(p, m[1])) && (!R.signTurned || !c.lies(p) || c.has(p, m[1])));
+  if (/^Exactly one or exactly three of us four lie$/.test(t)) return c => c.n() === 1 || c.n() === 3;
+  if (/^Exactly two or all four of us lie$/.test(t)) return c => c.n() === 2 || c.n() === 4;
+  if ((m = new RegExp(`^${N} has (no |a )?${THING} and (never lies|lies)$`).exec(t))) return c => c.has(m[1], m[3]) === (m[2] !== 'no ') && c.lies(m[1]) === (m[4] === 'lies');
   throw new Error('no such sentence: ' + t);
 };
 /** Reads the whole screen. */
