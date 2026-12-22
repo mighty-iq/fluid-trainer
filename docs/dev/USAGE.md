@@ -47,6 +47,7 @@ The counts of "found" are the numbered points in each report, not single puzzles
 | The queue, Who has what | builder | Opus | max | 369,075 (last run) | lineup, who | | |
 | What lights it?, Crack the lock | builder | Opus | max | 383,950 (last run) | spark, code | | |
 | What broke?, The cheapest way | builder | Opus | max | 262,900 (last run) | fault, routes | | |
+| Item review of Draw the after and Two ways, B | reviewer | Opus | max | 540,978 | transform.grids, twoways.grids | 13 | waits for the other list |
 
 "Last run": a restart of the machine at about 18:04 UTC stopped these six builders after two to three hours. They went on from their saved state, and only the part after the restart has a number.
 
