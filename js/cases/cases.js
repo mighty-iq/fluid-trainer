@@ -165,7 +165,7 @@
 
   TR.place({
     id: 'bet', name: 'Bet', version: 1,
-    how: 'Tap what you would bet on, then Set. Then the small world of the story plays out a hundred times. There is one try.',
+    how: 'Tap what you would bet on, then tap Check. Then the small world of the story plays out a hundred times. There is one try.',
     levels: Array(6).fill('An everyday bet'), ideas: [], script: {},
     controls: () => ({ ask: 'What comes up? Place your bet.', level: 1, retry: false, setting: 'friends', caseId: 'die', data: { text: 'Somebody rolls a die once. What do you bet on?', opts: ['A six', 'Not a six'], sides: [0, 1], pic: 'die', world: { model: 'start', p: { n: [1, 5], sets: [1, 1] }, seed: 4, view: 'piles', cap: 'A hundred rolls' }, say: 'Five sides out of six are not a six.', why: 'Five sides out of six are not a six.', miss: 'A six came in only 17 of a hundred rolls.' }, answer: 1, guide: [{ say: 'Five of the six sides are not a six. Tap that one.', at: 'o1' }, { say: 'Now set it and watch.', at: 'main' }] }),
     start: () => ({ pick: null }),
@@ -173,7 +173,7 @@
     tools(item, w, box) { const two = `<div class="cs-two">${item.data.opts.map((x, i) => button('o' + i, TR.esc(x), w.pick === i)).join('')}</div>`; return isWide(box) ? `<div class="cs-side">${story(item.data)}${two}</div>` : two; },
     toolsHeight: (item, v) => { wide = v.wide; return v.wide ? 148 : 70; },
     tap: (item, w, id) => /^o[01]$/.test(id) ? w.pick === +id[1] ? w : { pick: +id[1] } : w,
-    main: (item, w) => ({ label: 'Set', ready: w.pick !== null, final: true }),
+    main: (item, w) => ({ label: 'Check', ready: w.pick !== null, final: true }),
     value: (item, w) => w.pick, fill: (item, a) => ({ pick: a }), judge: (item, a) => ({ right: a === item.answer }),
     keys: () => ({ 1: 'o0', 2: 'o1', ArrowLeft: 'o0', ArrowRight: 'o1' }),
     run(item, a) {
@@ -202,7 +202,7 @@
     tools: (item, w, box) => isWide(box) ? `<div class="cs cs-ob" style="height:${Math.round(box.h) - 6}px"><div class="cs-in">${talk(item.data, w)}</div></div>` : facts(item.data, w),
     toolsHeight: (item, v) => { wide = v.wide; return v.wide ? 148 : v.h < 600 ? 250 : 284; },
     tap(item, w, id) { const x = id === 'fs' ? 'stand' : /^f[0-3]$/.test(id) ? +id[1] : null; return x === null || x === w.pick || w.tried.includes(x) ? w : { pick: x, tried: w.tried }; },
-    main: (item, w) => ({ label: 'Set', ready: w.pick !== null, final: true }),
+    main: (item, w) => ({ label: 'Check', ready: w.pick !== null, final: true }),
     value: (item, w) => w.pick, fill: (item, a) => ({ pick: a, tried: [] }), judge: (item, a) => ({ right: a === item.answer }),
     keys: () => ({ 1: 'f0', 2: 'f1', 3: 'f2', 4: 'f3', 5: 'fs' }),
     run(item, a, w) {
@@ -231,7 +231,7 @@
   }
   TR.place({
     id: 'settle', name: 'Settle it', version: 1,
-    how: 'There are two explanations. Tap the check that would tell them apart, then Set. The check is carried out in both stories.',
+    how: 'There are two explanations. Tap the check that would tell them apart, then tap Check. The check is carried out in both stories.',
     levels: Array(6).fill('Two explanations'), ideas: [], script: {},
     controls: () => ({ ask: 'Which check settles it?', level: 1, setting: 'home', caseId: 'crumbs', data: { text: 'The last biscuit is gone. Either Ada ate it, or Bo did.', sides: ['Ada ate it.', 'Bo ate it.'], checks: [{ q: 'Is the box empty?', r: ['Yes.', 'Yes.'] }, { q: 'Who has crumbs on the shirt?', r: ['Ada.', 'Bo.'] }, { q: 'Did it taste good?', r: ['Yes.', 'Yes.'] }], pic: 'cake', say: 'The two stories give different answers there.', why: 'The box is empty in both stories. Only the crumbs are in different places.' }, answer: 1, guide: [{ say: 'The box is empty either way. The crumbs tell. Tap them.', at: 'c1' }, { say: 'Now set it.', at: 'main' }] }),
     start: () => ({ pick: null, tried: [] }),
@@ -239,7 +239,7 @@
     tools: (item, w, box) => `<div class="cs-facts${item.data.checks.length > 3 && isWide(box) ? ' grid' : ''}">${item.data.checks.map((x, i) => `<div data-at="c${i}">${button('c' + i, TR.esc(x.q), w.pick === i, w.tried.includes(i))}</div>`).join('')}</div>`,
     toolsHeight: (item, v) => { wide = v.wide; return v.wide ? 148 : item.data.checks.length * 52 + 2; },
     tap(item, w, id) { const x = /^c\d$/.test(id) ? +id[1] : null; return x === null || x === w.pick || w.tried.includes(x) || !item.data.checks[x] ? w : { pick: x, tried: w.tried }; },
-    main: (item, w) => ({ label: 'Set', ready: w.pick !== null, final: true }),
+    main: (item, w) => ({ label: 'Check', ready: w.pick !== null, final: true }),
     value: (item, w) => w.pick, fill: (item, a) => ({ pick: a, tried: [] }), judge: (item, a) => ({ right: a === item.answer }),
     keys: item => Object.fromEntries(item.data.checks.map((_, i) => [String(i + 1), 'c' + i])),
     run(item, a, w) {

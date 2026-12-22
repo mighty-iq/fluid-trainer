@@ -22,18 +22,19 @@
      tools(item, work, box) → html           the lower part: builder, tray, pad, options
      toolsHeight(item, view) → px            how much height the tools want (default 140, at most 60 % of view.h)
      tap(item, work, id) → work              a new work; the old one is never changed; the same object when nothing happened
-     main(item, work) → { label, ready, final }   final: false = the button only moves on inside the puzzle, then tap(item, work, 'main') is called
+     main(item, work) → { label, ready, final, why? }   why: one short sentence, what is still missing (shown when the pale button is tapped) · final: false = the button only moves on inside the puzzle, then tap(item, work, 'main') is called
      value(item, work) → answer              what the player says
      fill(item, answer) → work               the work in which this answer stands (the Voice and the explanation use it)
      judge(item, answer) → { right }         right if it looks right
      same?(item, a, b) → true                two answers mean the same (needed if they are not simply equal as JSON)
      keys?(item, work) → { key: data-do }    extra keys of the keyboard
-     ruleFits?  true if a player can hold a rule of their own that fits (Missing piece, Give the order, Probe the box)
+     ruleFits?  true if a player can hold a rule of their own that fits (Missing piece, Do the same, Probe the box)
      run(item, answer, work) → { end, say, steps, work }     end: right | breaks | none | heavier
      tell(item) → { say, steps, work }       the right rule, played slowly; `say` is why(item)
      refuted(item, answer, work?) → { at } | null   the first visible thing the answer contradicts (work: the player's own tests, where there are some)
      why(item) → one sentence, at most 25 words
      words(item, work) → neutral words for what is on screen (screen readers)
+     demo?(item) → steps                     optional: the examples move once on a small, empty plate (the card at the end of a round)
      thumb(item, box) → svg                  the solved puzzle, small
      helps(item) → [which question, where to look]        (second build)
    })

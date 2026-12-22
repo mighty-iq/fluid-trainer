@@ -113,14 +113,14 @@
       if (w.given.length >= d.budget) return w.note === 'full' ? w : { given: w.given, note: 'full' };
       return { given: w.given.concat(i) };
     },
-    main: (it, w) => ({ label: 'Set', ready: w.given.length > 0, final: true }),
+    main: (it, w) => ({ label: 'Check', ready: w.given.length > 0, final: true }),
     value: (it, w) => clean(w.given),
     fill: (it, a) => ({ given: a.slice() }),
     judge: (it, a) => ({ right: a.length <= it.data.budget && S.taught(it.data, mask(a)) }),
     same: (it, a, b) => TR.same(clean(a), clean(b)),
     keys(it) { const k = {}; let n = 0; it.data.cards.forEach((_, i) => { if (!it.data.given.includes(i)) k[++n] = 'c' + i; }); return k; },
 
-    /** Which cards it sorts after Set, and where it goes wrong. */
+    /** Which cards it sorts after Check, and where it goes wrong. */
     sorting(it, a) {
       const d = it.data, shown = d.given.concat(a), b = S.belief(d, mask(shown)) || S.rivals(d).list[0].r, rest = d.cards.map((_, i) => i).filter(i => !shown.includes(i));
       const wrong = rest.filter(i => Y.fits(b, d.cards[i]) !== goes(d, i)), good = rest.filter(i => !wrong.includes(i));

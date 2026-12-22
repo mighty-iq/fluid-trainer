@@ -67,7 +67,7 @@
 
   const P = TR.place({
     id: 'missing', name: 'Missing piece', version: 1, ruleFits: true,
-    how: 'The keys change the piece in the gap: shape, filling, number and size. When it looks right to you, tap Set.',
+    how: 'The keys change the piece in the gap: shape, filling, number and size. When it looks right to you, tap Check.',
     levels: ['One thing changes', 'Two things change', 'The first row misleads', 'One thing decides', 'Three rules', 'One behind another'],
     ideas: [], script: {}, controls: () => null, reason, tempt, start0: start,
     verdict: (rule, line) => rule.split(' ').length > 7 ? `“${cap(rule)}”? ${line} says no.` : `Your piece says: ${rule}. ${line} says no.`,
@@ -83,7 +83,7 @@
       const m = /^(shape|fill|size|count)(\d)$/.exec(id); if (!m) return w; const f = NAME.indexOf(m[1]), v = +m[2];
       if (v < W.lo[f] || v > W.hi[f] || w.p[f] === v) return w; const p = w.p.slice(); p[f] = v; return { p };
     },
-    main: () => ({ label: 'Set', ready: true, final: true }),
+    main: () => ({ label: 'Check', ready: true, final: true }),
     value: (it, w) => w.p.slice(), fill: (it, a) => ({ p: a.slice() }), judge: (it, a) => ({ right: W.look(a) === W.look(it.answer) }),
     keys: (it, w) => { const k = {}; [1, 2, 3, 4].forEach(n => { k[n] = 'count' + n; }); 'cqtd'.split('').forEach((c, i) => { k[c] = 'shape' + i; }); 'esf'.split('').forEach((c, i) => { k[c] = 'fill' + i; }); k['+'] = 'size' + Math.min(2, w.p[2] + 1); k['-'] = 'size' + Math.max(0, w.p[2] - 1); return k; },
 

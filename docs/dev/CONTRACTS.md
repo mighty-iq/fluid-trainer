@@ -87,7 +87,7 @@ Tags: `kind` · `role` · `law` (one or none) · `falseScent` 0–2 · `dependen
 | Type | 1–2 | 3–4 | 5–6 | 7–8 | 9–10 | 11–12 |
 |---|---|---|---|---|---|---|
 | Teach the sorter | one look decides, a card to spare | the same, with look-alikes in the tray | "anything but", none to spare | two looks together | one look against another | a Sorter with a habit |
-| Give the order | one card, everything moves | one card with a blank | two cards | two cards, and the order counts | the picture says what happens | the whole order first, then three pictures |
+| Do the same | one card, everything moves | one card with a blank | two cards | two cards, and the order counts | the picture says what happens | the whole order first, then three pictures |
 | Probe the box | one step | two steps | only lamps answer | a hidden condition | it remembers the last one | two machines in one |
 | Missing piece | one thing changes | two things change | the first row misleads | one thing decides another | three rules | three rules, one behind another |
 | Last move | win at once | win next time | leave a lost position | perhaps no move wins | a new board | a new way to win |
@@ -123,7 +123,7 @@ Merging two saves is a union by id. A backup holds everything. Import checks, sh
 ## 9. The item screen
 States: `reading → answering → set → right | broke → second try → right | told → on`. Header 44, plate, slot 200 (168 on short screens, up to 60 % of the height for builders and cases; one height per puzzle), bar 56. The plate sits on the slot, spare height goes to the top.
 - **The slot has two parts.** The *line*: two rows, at most 80 characters, first the question, later the verdict. The *tools* below it. After a second miss the line takes the whole slot (25 words need four rows). Cards and boards on the plate keep their contrast while taps are off.
-- **The main button** has a fixed width: 112 px, 134 at 130 % text, and never moves. Labels: *Set* (*Run it* in Give the order), *Try again, On*. *Undo* is an icon, at 130 % *Show me* too. Undo belongs to the screen: it keeps the last 50 `work` values. A test that was made can't be undone; the place marks that `work` with `fixed: true`.
+- **The main button** has a fixed width: 112 px, 134 at 130 % text, and never moves. Labels: *Set* (*Run it* in Do the same), *Try again, On*. *Undo* is an icon, at 130 % *Show me* too. Undo belongs to the screen: it keeps the last 50 `work` values. A test that was made can't be undone; the place marks that `work` with `fixed: true`.
 - **Wider than high and under 480 px:** two columns, plate on the left, slot and bar on the right, 360 px wide.
 - **Transform:** pairs and the new before in two columns, example cells at least 12 px, the frame enlarged in the tools, 3 × 44 px, with the palette beside it; its place is outlined on the new before.
 
@@ -137,16 +137,16 @@ What plays after a wrong answer stands in the catalogue ("The run"). What counts
 | Type | Right means | By luck |
 |---|---|---|
 | Teach the sorter | the Sorter holds exactly this rule. The player gets the fewest cards that can do it, on levels 1 to 4 one more; the number stands on screen from the start. While choosing, the Sorter only says how many cards it has seen | 3–14 % (levels 1–4: up to 50 %) |
-| Give the order | the cards give the right result on every picture shown, and on the new one; any such order counts. The tray holds at least eight cards; a card can have one blank with up to five values | under 1 % from two cards on |
+| Do the same | the cards give the right result on every picture shown, and on the new one; any such order counts. The tray holds at least eight cards; a card can have one blank with up to five values | under 1 % from two cards on |
 | Probe the box | numbers: one prediction, two from level 7; lamps: three in a row for three inputs | lamps 1 in 27 |
 | Missing piece | looks like the answer | about never |
 | Last move | the move wins, or "no move wins" is true. Nothing is marked on the way | 1 in 6 to 10 |
 | Impossible? | all four starts sorted **and** one step more: the way for one the player has marked "can", or the reason for one marked "can't". One answer, judged at the end | under 1 in 16 |
 | Truth-tellers | everyone marked rightly, or "can't be known" (offered from level 1; from level 5 on one puzzle in three has a spare sentence) | 1 in 9 with three people |
 
-**Give the order** in detail. Up to level 10 every card acts on the new picture at once; the examples stay as they were, so holding the rule against them is still the player's work. *Run it* plays the cards on the examples one after the other and stops at the first cell that differs. From level 11 on nothing moves before *Run it*, and there are three new pictures.
+**Do the same** in detail. Up to level 10 every card acts on the new picture at once; the examples stay as they were, so holding the rule against them is still the player's work. *Run it* plays the cards on the examples one after the other and stops at the first cell that differs. From level 11 on nothing moves before *Run it*, and there are three new pictures.
 
-**Three lines can be named in M1:** *One thing decides* (Give the order, Probe the box, Missing piece; by script in rounds 1 and 2), *Order matters* (Give the order, Probe the box, the voucher; by script in rounds 6 to 8) and *Something never changes* (Impossible?, Probe the box and the case about the shorter Friday; Last move only once the line has its name). *A few can fool you* and *Something else did it* live in cases and in Probe the box; no player sees a name for them yet. 56 ideas, 8 a type.
+**Three lines can be named in M1:** *One thing decides* (Do the same, Probe the box, Missing piece; by script in rounds 1 and 2), *Order matters* (Do the same, Probe the box, the voucher; by script in rounds 6 to 8) and *Something never changes* (Impossible?, Probe the box and the case about the shorter Friday; Last move only once the line has its name). *A few can fool you* and *Something else did it* live in cases and in Probe the box; no player sees a name for them yet. 56 ideas, 8 a type.
 
 **The opening script, item by item** (`first_session` in `params.json`). The puzzles of the two lines, the Plotter's easy ones, *Who can get home?* and two of the three cases stand in `LAW-PUZZLES.md`; the other six (both Sorter puzzles, "darker along each row", the two recipes, "win at once", "each speaks about one other") are written in M1.
 
@@ -154,19 +154,19 @@ What plays after a wrong answer stands in the catalogue ("The run"). What counts
 |---|---|---|
 | before the map | Teach the sorter | shown: one full small circle goes in, the Sorter believes "small ones go in"; the player adds a big one |
 | | Teach the sorter | alone: one look decides, a card to spare |
-| | Give the order | shown: "everything falls". The examples move once, a tap on the card moves the new picture, *Run it* |
-| | Give the order | alone: "everything slides to the wall with the lamp" (law *One thing decides*, open) |
+| | Do the same | shown: "everything falls". The examples move once, a tap on the card moves the new picture, *Run it* |
+| | Do the same | alone: "everything slides to the wall with the lamp" (law *One thing decides*, open) |
 | round 1 | Missing piece | darker along each row |
 | | Bet | the two recipes |
 | | Probe the box | a box with a lamp: on, it adds two; off, it takes one away (*One thing decides*, open) |
-| | Give the order | mirrored. The card then joins Give the order and Probe the box |
+| | Do the same | mirrored. The card then joins Do the same and Probe the box |
 | round 2 | Missing piece | full ones grow, empty ones shrink, no look-alike row (*One thing decides*, open): third place |
 | | the question | what do the three have in common? The line gets its name |
 | | Last move | win at once |
 | round 3 | Impossible? | who can get home, with two rows instead of four |
 | round 4 | lesson | *Does it fit everything?* |
 | round 5 | Truth-tellers, then a case | each speaks about one other · website ticket or machine ticket: first chance for a stop |
-| round 6 | Give the order | "fall first, or clear first?" (*Order matters*, open) |
+| round 6 | Do the same | "fall first, or clear first?" (*Order matters*, open) |
 | round 7 | Probe the box | "+3" and "double" on the box, which comes first? (*Order matters*, open). The card joins the two |
 | round 8 | case | the voucher and the discount: third place; the question follows in round 10 or 11, after the second lesson |
 

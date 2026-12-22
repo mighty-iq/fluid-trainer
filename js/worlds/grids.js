@@ -3,7 +3,8 @@
    A piece keeps its k through every card, so the screen can glide it. A card is ['mirror'] or ['slide', 'lamp']: a name and, if it has a blank, the value.
 
    parse(text, lamp)      '.b./o.g' -> state           text(state)   the way back           look(state)   equal exactly when two pictures look equal
-   draw(state, box, o)    svg. box { w, h } in px, or null: then the size comes from the css variable --g (one cell). o: { id, step: { prev, card }, mark: [x, y], from, still }: from = a state whose pieces come here once, still = pieces without data-k
+   draw(state, box, o)    svg. box { w, h } in px, or null: then the size comes from the css variable --g (one cell). o: { id, step: { prev, card }, mark: [x, y], from, still, arrive }: from = a state whose pieces come here once, still = pieces without data-k,
+                         arrive = the whole picture comes over from the left once
    act(card, state)       the state after one card     run(cards, state)   after all        play(cards, state)   [{ card, prev, state }], one per card
    say(state)             neutral words                tell(cards)   the order in words     size(state)   { w, h } in cells, lamp included
    cards[id]              { vals, tray, name(val), short(val), act(state, val) }            icon(card)   small svg for the card */
@@ -21,9 +22,10 @@
     return { w: rows[0].length, h: rows.length, lamp: lamp || null, p };
   };
   W.text = function (s) {
-    const g = Array.from({ length: s.h }, () => Array(s.w).fill('.'));
-    for (const q of s.p) g[q.y][q.x] = q.c === 'n' ? '#' : q.c;
-    return g.map(r => r.join('')).join('/');
+    const w = s.w + 1, g = Array(w * s.h - 1).fill('.');
+    for (let y = 1; y < s.h; y++) g[y * w - 1] = '/';
+    for (const q of s.p) g[q.y * w + q.x] = q.c === 'n' ? '#' : q.c;
+    return g.join('');
   };
   W.look = s => (s.lamp || '') + ':' + W.text(s);
   W.at = (s, x, y) => { const q = s.p.find(a => a.x === x && a.y === y); return q ? q.c : ''; };
@@ -42,11 +44,13 @@
     return l.length && (l.length === 1 || n[l[0]] > n[l[1]]) ? l[0] : null;
   };
   const atWall = (q, s, side) => side === 'right' ? q.x === s.w - 1 : side === 'left' ? q.x === 0 : side === 'top' ? q.y === 0 : q.y === s.h - 1;
-  /** The side with most pieces, or null if two are level. */
-  W.fullest = function (s) {
-    const n = SIDES.map(d => s.p.filter(q => atWall(q, s, d)).length), m = Math.max(...n);
-    return n.filter(x => x === m).length === 1 ? SIDES[n.indexOf(m)] : null;
-  };
+  const lead = (s, f) => { const n = SIDES.map(d => s.p.filter(q => f(q, d)).length), m = Math.max(...n); return n.filter(x => x === m).length === 1 ? SIDES[n.indexOf(m)] : null; };
+  /** The wall with most pieces at it, or null if two are level. */
+  W.fullest = s => lead(s, (q, d) => atWall(q, s, d));
+  /** The half of the picture with most pieces (a middle line counts for none), or null: what somebody else may call the fullest side. */
+  W.fullerHalf = s => { const a = s.w >> 1, b = s.h >> 1; return lead(s, (q, d) => d === 'left' ? q.x < a : d === 'right' ? q.x >= s.w - a : d === 'top' ? q.y < b : q.y >= s.h - b); };
+  /** A card that looks for the most and finds two level: then it does nothing. */
+  W.tie = (card, s) => s.p.length > 0 && (card[0] === 'crowd' ? !W.fullest(s) : card[1] === 'most' && !W.most(s));
 
   /* ---------- the cards ---------- */
   const make = (s, p) => ({ w: s.w, h: s.h, lamp: s.lamp, p });
@@ -54,27 +58,28 @@
   const keep = (s, f) => make(s, s.p.filter(f));
   const slide = function (s, side) {
     if (!side) return s;
-    const flat = side === 'right' || side === 'left', far = side === 'right' || side === 'bottom', size = flat ? s.w : s.h, n = {}, at = {};
-    for (const q of s.p.slice().sort((a, b) => (flat ? a.x - b.x : a.y - b.y) * (far ? -1 : 1))) { const line = flat ? q.y : q.x, i = n[line] = (n[line] || 0) + 1; at[q.k] = far ? size - i : i - 1; }
-    return make(s, s.p.map(q => flat ? { k: q.k, x: at[q.k], y: q.y, c: q.c } : { k: q.k, x: q.x, y: at[q.k], c: q.c }));
+    const flat = side === 'right' || side === 'left', far = side === 'right' || side === 'bottom', end = (flat ? s.w : s.h) - 1;
+    return make(s, s.p.map(q => {
+      let n = 0; for (const a of s.p) if (flat ? a.y === q.y && (far ? a.x > q.x : a.x < q.x) : a.x === q.x && (far ? a.y > q.y : a.y < q.y)) n++;      // pieces between this one and the wall
+      return flat ? { k: q.k, x: far ? end - n : n, y: q.y, c: q.c } : { k: q.k, x: q.x, y: far ? end - n : n, c: q.c };
+    }));
   };
   const fresh = (used, k, mark) => { let n = k + mark; while (used.has(n)) n += mark; used.add(n); return n; };
   const TO = { right: 'to the right', left: 'to the left', top: 'to the top', bottom: 'to the bottom', lamp: 'to the lamp' };
-  const GO = { right: 'slide right', left: 'slide left', top: 'slide up', bottom: 'slide down', lamp: 'to lamp' };
-  const BY = { right: 'on the right', left: 'on the left', top: 'above', bottom: 'below' };
+    const BY = { right: 'on the right', left: 'on the left', top: 'above', bottom: 'below' };
   const MOST = 'the most common', PAIR = { bo: 'blue and orange', bg: 'blue and green', og: 'green and orange' };
   const colour = v => v === 'most' ? MOST : COLOUR[v];
   const pick = (s, v) => v === 'most' ? W.most(s) : v;
   W.cards = {
-    slide: { vals: ['right', 'left', 'top', 'bottom', 'lamp'], tray: 'slide to ▢', val: v => TO[v].slice(3), name: v => 'slide ' + TO[v], short: v => GO[v], act: (s, v) => slide(s, v === 'lamp' ? s.lamp : v) },
+    slide: { vals: ['right', 'left', 'top', 'bottom', 'lamp'], tray: 'slide to ▢', val: v => TO[v].slice(3), name: v => 'slide ' + TO[v], short: v => TO[v], act: (s, v) => slide(s, v === 'lamp' ? s.lamp : v) },
     away: { tray: 'slide away from the lamp', short: () => 'from lamp', act: s => slide(s, s.lamp && BACK[s.lamp]) },
-    crowd: { tray: 'slide to the fullest side', short: () => 'fullest side', act: s => slide(s, W.fullest(s)) },
+    crowd: { tray: 'slide to the fullest wall', short: () => 'fullest wall', act: s => slide(s, W.fullest(s)) },
     mirror: { tray: 'left and right swap', short: () => 'left ↔ right', act: s => move(s, (x, y) => [s.w - 1 - x, y]) },
     flip: { tray: 'top and bottom swap', short: () => 'top ↔ bottom', act: s => move(s, (x, y) => [x, s.h - 1 - y]) },
     turn: { tray: 'quarter turn right', short: () => 'quarter turn', act: s => move(s, (x, y) => [s.h - 1 - y, x]) },
     half: { tray: 'half turn', short: () => 'half turn', act: s => move(s, (x, y) => [s.w - 1 - x, s.h - 1 - y]) },
-    gone: { vals: ['b', 'o', 'g', 'most'], tray: '▢ goes away', val: colour, name: v => colour(v) + ' goes away', short: v => (v === 'most' ? 'most' : COLOUR[v]) + ' gone', act: (s, v) => { const c = pick(s, v); return c ? keep(s, q => q.c !== c) : s; } },
-    dye: { vals: ['b', 'o', 'g', 'most'], tray: 'all become ▢', val: colour, name: v => 'all become ' + colour(v), short: v => v === 'most' ? 'all like most' : 'all ' + COLOUR[v], act: (s, v) => { const c = pick(s, v); return c ? make(s, s.p.map(q => ({ k: q.k, x: q.x, y: q.y, c }))) : s; } },
+    gone: { vals: ['b', 'o', 'g', 'most'], tray: '▢ goes away', val: colour, name: v => colour(v) + ' goes away', short: v => (v === 'most' ? 'most common' : COLOUR[v]) + ' gone', act: (s, v) => { const c = pick(s, v); return c ? keep(s, q => q.c !== c) : s; } },
+    dye: { vals: ['b', 'o', 'g', 'most'], tray: 'all become ▢', val: colour, name: v => 'all become ' + colour(v), short: v => 'all ' + (v === 'most' ? 'most common' : COLOUR[v]), act: (s, v) => { const c = pick(s, v); return c ? make(s, s.p.map(q => ({ k: q.k, x: q.x, y: q.y, c }))) : s; } },
     trade: { vals: ['bo', 'bg', 'og'], tray: 'two colours swap: ▢', val: v => PAIR[v], name: v => PAIR[v] + ' swap', short: v => PAIR[v].replace(' and ', ' ↔ '), act: (s, v) => make(s, s.p.map(q => ({ k: q.k, x: q.x, y: q.y, c: q.c === v[0] ? v[1] : q.c === v[1] ? v[0] : q.c }))) },
     twin: {
       vals: SIDES, tray: 'each gets a twin ▢', val: v => BY[v], name: v => 'each gets a twin ' + BY[v], short: v => 'twin ' + v.replace('top', 'above').replace('bottom', 'below'),
@@ -113,7 +118,7 @@
     const f = frame(s), w = s.w * U, h = s.h * U, vw = w + f.l + f.r, vh = h + f.t + f.b, z = W.size(s), st = o.step, id = o.id || 'g', out = [];
     const size = box ? (() => { const k = Math.min(box.w / vw, box.h / vh); return `width="${(vw * k).toFixed(1)}" height="${(vh * k).toFixed(1)}"`; })() : `style="width:calc(var(--g)*${z.w});height:calc(var(--g)*${z.h})"`;
     let lines = ''; for (let x = 1; x < s.w; x++) lines += `M${x * U} 0V${h}`; for (let y = 1; y < s.h; y++) lines += `M0 ${y * U}H${w}`;
-    const old = st ? new Map(st.prev.p.map(q => [q.k, q])) : null, now = new Set(s.p.map(q => q.k)), spin = st && (st.card[0] === 'turn' ? 'gr-turn' : st.card[0] === 'half' ? 'gr-half' : '') || '';
+    const old = st ? new Map(st.prev.p.map(q => [q.k, q])) : null, now = new Set(s.p.map(q => q.k)), spin = o.arrive ? 'gr-arrive' : st && W.tie(st.card, st.prev) ? 'gr-tie' : st && (st.card[0] === 'turn' ? 'gr-turn' : st.card[0] === 'half' ? 'gr-half' : '') || '';
     if (old) for (const q of st.prev.p) if (!now.has(q.k)) out.push(`<g transform="translate(${q.x * U + U / 2} ${q.y * U + U / 2})"><g class="gr-p gr-${q.c} gr-bye">${body(q.c)}</g></g>`);
     for (const q of s.p) {
       const was = old && old.get(q.k); let cls = '';

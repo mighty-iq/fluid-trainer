@@ -167,7 +167,7 @@
 
   TR.place({
     id: 'truth', name: 'Truth-tellers', version: 1,
-    how: 'Everybody here either always lies or never does, and a sign is always true. Mark each person, below or by tapping the picture, then Set.',
+    how: 'Everybody here either always lies or never does, and a sign is always true. Mark each person, below or by tapping the picture, then tap Check.',
     levels: ['Each about one other', 'Someone about two', 'A sign about everybody', 'What one would say', 'Four, one about all', 'Would say, would say'],
     ideas: [], script: {},
     controls() {
@@ -187,7 +187,7 @@
       marks[i] = k === 'p' ? (marks[i] ? to : 'T') : marks[i] === to ? null : to;
       return to === undefined && k !== 'p' ? w : { marks };
     },
-    main: (item, w) => ({ label: 'Set', ready: w.marks.every(Boolean), final: true }),
+    main: (item, w) => ({ label: 'Check', ready: w.marks.every(Boolean), final: true }),
     value: (item, w) => w.marks.slice(),
     fill: (item, a) => ({ marks: a.slice() }),
     judge: (item, a) => ({ right: TR.same(a, item.answer) }),

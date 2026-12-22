@@ -1,7 +1,7 @@
 /* Play, Map, You, the card and the questions between puzzles. */
 #app{height:100vh;height:100dvh;overflow:hidden}
 .page{height:100vh;height:100dvh;display:grid;grid-template-rows:minmax(0,1fr) 58px}
-.scroll{overflow:auto;padding:14px 16px 22px;display:grid;gap:16px;align-content:start;justify-items:center}
+.scroll{overflow:auto;padding:14px 16px 22px;display:grid;grid-auto-rows:max-content;gap:16px;align-content:start;justify-items:center}
 .scroll>*{width:100%;max-width:560px}
 .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1.5px solid var(--ink);background:var(--panel);max-width:none;padding-inline:max(0px,calc(50vw - 290px))}
 .tabs button{background:none;border:0;font-weight:650;font-size:calc(16px*var(--fs));color:var(--mute)}.tabs button[aria-current=page]{color:var(--ink);box-shadow:inset 0 3px 0 var(--mark)}
@@ -10,7 +10,7 @@
 .map{display:block;width:100%;height:auto}
 .map path{fill:none;stroke-linejoin:round;stroke-linecap:round}.map .far path{stroke:var(--line);stroke-width:1}.map .near path{stroke:var(--ink);stroke-width:.85;opacity:.72}.map .near .fat{stroke-width:1.7;opacity:.9}
 .map .road{stroke:var(--edge);stroke-width:7}.map .road.in{stroke:var(--bg);stroke-width:4.4}.map .mile{fill:var(--edge)}.map .mile.met{fill:var(--ink);stroke:var(--bg);stroke-width:1.4}
-.map .ask{font-size:10.5px;font-style:normal;fill:var(--mute);font-weight:500}.map .name{font-size:12.5px;font-weight:750;paint-order:stroke;stroke:var(--bg);stroke-width:4.5px;stroke-linejoin:round}.map .deep{font-size:11px;font-weight:700;paint-order:stroke;stroke:var(--bg);stroke-width:4px;font-variation-settings:"MONO" 1}
+.map .ask{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round;font-size:10.5px;font-style:normal;fill:var(--mute);font-weight:500}.map .name{font-size:12.5px;font-weight:750;paint-order:stroke;stroke:var(--bg);stroke-width:4.5px;stroke-linejoin:round}.map .deep{font-size:11px;font-weight:700;paint-order:stroke;stroke:var(--bg);stroke-width:4px;font-variation-settings:"MONO" 1}
 .map .peak{fill:var(--ink);stroke:var(--bg);stroke-width:2.5;paint-order:stroke}.map .line{stroke:var(--mark);stroke-width:3.2}.map .dotted{stroke-dasharray:.5 8;stroke-width:4.6}.map .stop{fill:var(--mark);stroke:var(--bg);stroke-width:2}.map .stop.ring{fill:var(--bg);stroke:var(--mark);stroke-width:3}
 .map .quest circle{fill:var(--bg);stroke:var(--mark);stroke-width:2.4}.map .quest text{font-weight:800;font-size:16px;fill:var(--mark)}.map .reg path{stroke:var(--edge);stroke-width:1}
 .map .hill{cursor:pointer}.map .hill:focus-visible{outline:none}.map .hill:focus-visible rect{stroke:var(--mark);stroke-width:2.5;rx:8}
@@ -28,7 +28,7 @@
 
 /* full screens between puzzles: welcome, a line, where, a lesson */
 .full{position:fixed;inset:0;background:var(--bg);display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden}
-.full .in{overflow:auto;padding:18px 16px 8px;display:grid;gap:14px;align-content:safe center;justify-items:center}.full .in>*{width:100%;max-width:520px}
+.full .in{overflow:auto;padding:18px 16px 8px;display:grid;grid-auto-rows:max-content;gap:14px;align-content:safe center;justify-items:center}.full .in>*{width:100%;max-width:520px}
 .full .foot{border-top:1px solid var(--line);background:var(--panel);padding:10px 16px 12px;display:grid;justify-items:center;gap:6px}.full .foot>*{width:100%;max-width:520px}
 .full h1{margin:0}.full p{margin:0}
 .thumbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.thumb{border:1.5px solid var(--edge);border-radius:12px;background:var(--panel);padding:8px 6px;display:grid;gap:5px;justify-items:center;align-content:start;text-align:center;font-weight:700;font-size:calc(13px*var(--fs));line-height:1.15;color:var(--ink);min-height:96px}
@@ -45,7 +45,7 @@
 .steps{display:grid;gap:7px;margin:0;padding:0;list-style:none}.steps li{display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:center;font-size:calc(15px*var(--fs));color:var(--mute)}.steps li.on{color:var(--ink);font-weight:650}.steps i{height:9px;border-radius:5px;border:1.5px solid var(--edge);display:block;background:linear-gradient(90deg,var(--ink) var(--f,0%),transparent var(--f,0%))}.steps li.held i{border-color:var(--mark)}
 .noteb{position:fixed;right:10px;bottom:70px;z-index:20;width:44px;height:44px;border-radius:12px;border:1.5px solid var(--edge);background:var(--panel);display:grid;place-items:center;padding:0}.noteb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
 .taps{display:grid;gap:10px}.taps .t{display:grid;grid-template-columns:78px 1fr;align-items:center;gap:8px;font-weight:600}.taps .seg button{flex:1;padding:0;min-width:44px}.taps .seg{width:100%}
-body[data-at=item] .noteb{right:auto;bottom:auto;top:0;left:48px;border-color:transparent;background:none}body:has(.full) .noteb{bottom:auto;top:8px}@media(max-height:480px) and (orientation:landscape){body[data-at=item] .noteb{left:calc(100vw - 312px)}}
+body[data-at=item] .noteb{right:auto;bottom:auto;top:0;left:48px;border-color:transparent;background:none}body:has(#app>.full) .noteb{bottom:auto;top:8px}@media(max-height:480px) and (orientation:landscape){body[data-at=item] .noteb{left:calc(100vw - 312px)}}
 @media(max-height:480px){.page{grid-template-rows:minmax(0,1fr) 46px}}
 
 .grow .near path{stroke-dasharray:1;animation:draw 1s ease-out both;animation-delay:calc(var(--i)*70ms)}@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
@@ -53,3 +53,9 @@ body[data-at=item] .noteb{right:auto;bottom:auto;top:0;left:48px;border-color:tr
 .hero .in{padding-top:0;align-content:start;gap:4px}.hero .art{width:calc(100% + 32px);max-width:640px;margin:0 -16px;-webkit-mask-image:linear-gradient(#000 72%,transparent);mask-image:linear-gradient(#000 72%,transparent)}
 .hero h1{font-size:calc(44px*var(--fs));letter-spacing:-.02em}.hero .lead{font-size:calc(20px*var(--fs));line-height:1.3;font-weight:600}.hero .go{min-height:58px;font-size:calc(19px*var(--fs))}
 @media(max-height:600px){.hero .art .map{max-height:32dvh}}@media(max-height:420px){.hero .art{display:none}.hero .in{padding-top:14px}}
+
+.each summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer;text-decoration:underline;text-decoration-color:var(--mark);text-underline-offset:4px}.each .taps{padding:8px 0;border-top:1px solid var(--line)}
+body:has(.noteb) .scroll{padding-bottom:80px}
+.done{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 6px;font-weight:600;color:var(--mute);font-size:calc(14.5px*var(--fs))}.tries{display:flex;gap:6px}.tries i{width:14px;height:14px;border-radius:50%;border:2px solid var(--ink)}.tries .m2{background:var(--ink)}.tries .m1{background:linear-gradient(90deg,var(--ink) 50%,transparent 50%)}
+.invite{display:flex;gap:18px;flex-wrap:wrap}.invite .link{display:inline-flex;align-items:center}
+.thumbs.one{grid-template-columns:minmax(0,220px);justify-content:center}

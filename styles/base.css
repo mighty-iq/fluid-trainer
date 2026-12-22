@@ -12,7 +12,7 @@ button:disabled{cursor:default}
 .num{font-variation-settings:"MONO" 1}.mute{color:var(--mute)}.sm{font-size:calc(14px*var(--fs))}
 .btn{background:var(--panel);border:1.5px solid var(--ink);border-radius:10px;min-height:48px;padding:8px 18px;font-weight:600}
 .btn.go,.go{background:var(--mark);border:1.5px solid var(--mark);color:var(--onmark);font-weight:750}
-.btn:disabled,.go:disabled{opacity:.38}
+.btn:disabled,.go:disabled,.go[aria-disabled=true]{opacity:.38}
 .link{background:none;border:0;padding:10px 4px;min-height:44px;text-decoration:underline;text-decoration-color:var(--mark);text-underline-offset:4px;font-weight:600}
 input[type=text],textarea{font:inherit;font-size:max(16px,calc(16px*var(--fs)));color:var(--ink);background:var(--panel);border:1.5px solid var(--edge);border-radius:10px;padding:10px 12px;width:100%}
 

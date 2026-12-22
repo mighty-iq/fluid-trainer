@@ -3,7 +3,7 @@
   'use strict';
   const TR = globalThis.TR, q = new URLSearchParams(location.search), app = document.getElementById('app');
   if (q.get('look')) document.documentElement.dataset.look = q.get('look');
-  if (q.get('text')) { TR.ui.fs = +q.get('text') / 100; document.documentElement.style.setProperty('--fs', TR.ui.fs); }
+  if (q.get('text')) TR.ui.size(+q.get('text'));
   if (q.get('calm')) { TR.ui.calm = true; document.documentElement.dataset.calm = '1'; }
   const B = globalThis.BENCH = { errors: [] };
   addEventListener('error', e => B.errors.push(String(e.message)));

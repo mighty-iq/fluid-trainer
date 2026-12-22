@@ -57,7 +57,7 @@
   "17": "What kind of rule?",
   "18": "Who knows what?",
   "19": "Do I know enough?",
-  "20": "Give the order",
+  "20": "Do the same",
   "21": "What would a learner think?",
   "22": "What would sink it?"
  },
@@ -274,7 +274,7 @@
   },
   "order": {
    "id": "order",
-   "name": "Give the order",
+   "name": "Do the same",
    "region": "done",
    "kind": 20,
    "role": "programmer",

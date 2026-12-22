@@ -1,4 +1,4 @@
-/* World Grids and the place Give the order. Everything here starts with gr- or gi-. */
+/* World Grids and the place Do the same. Everything here starts with gr- or gi-. */
 .gr-b{--p:var(--c1)}.gr-o{--p:var(--c2)}.gr-g{--p:var(--c3)}.gr-n{--p:var(--ink)}
 .gr-p rect{fill:var(--p)}.gr-p>:not(rect){fill:var(--bg)}
 .gr-pic{display:block;overflow:visible;flex:none}
@@ -16,7 +16,9 @@
 [class*=gr-from-]{animation:gr-from .3s cubic-bezier(.2,.75,.25,1)}@keyframes gr-from{0%{transform:translate(var(--dx,0),var(--dy,0))}}
 .gr-turn{animation:gr-turn .3s cubic-bezier(.3,.1,.25,1)}@keyframes gr-turn{0%{transform:rotate(-90deg)}}
 .gr-half{animation:gr-half .3s cubic-bezier(.3,.1,.25,1)}@keyframes gr-half{0%{transform:rotate(-180deg)}}
-.gr-flare .gr-bulb{animation:gr-flare .34s ease-out}@keyframes gr-flare{35%{transform:scale(1.5)}}
+.gr-flare .gr-bulb{animation:gr-flare .34s ease-out}@keyframes gr-flare{35%{transform:scale(1.5)}}.gr-tie{animation:gr-tie .3s ease-in-out}@keyframes gr-tie{25%,75%{transform:translateX(-3px)}50%{transform:translateX(3px)}}
+.gr-arrive{animation:gr-arrive .3s cubic-bezier(.2,.75,.25,1)}@keyframes gr-arrive{0%{transform:translateX(-70px);opacity:0}}
+
 /* the first puzzle of all: the examples show once what was done */
 .gr-come{animation:gr-come 1.5s cubic-bezier(.3,.1,.25,1) .3s backwards}@keyframes gr-come{0%,45%{transform:translate(var(--dx,0),var(--dy,0))}}
 
@@ -25,7 +27,7 @@
 .gr-exs{display:grid;gap:12px;--g:var(--c)}.gr-ex{display:flex;align-items:center;justify-content:center}
 .gr-news{display:grid;gap:12px;--g:var(--n);justify-items:center;align-items:center}
 .gr-mid{width:28px;flex:none;display:grid;place-items:center;color:var(--mute)}.gr-mid .gi{width:22px;height:22px}
-.gr-mid.on{color:var(--mark)}.gr-mid.ok{color:var(--ok)}.gr-mid.no{color:var(--bad)}.gr-mid.ok .gi,.gr-mid.no .gi{stroke-width:3}
+.gr-mid.on{color:var(--mark)}.gr-mid.tie{color:var(--ink)}.gr-mid.ok{color:var(--ok)}.gr-mid.no{color:var(--bad)}.gr-mid.ok .gi,.gr-mid.no .gi{stroke-width:3}
 .gr-mid.all{color:var(--ink);gap:3px}.gr-mid.all .gi{width:20px;height:20px}
 .gr-new .gr-sheet{stroke:var(--mark);stroke-width:1.8}
 
@@ -40,7 +42,8 @@
 .gr-row{display:flex;gap:5px;align-items:stretch}
 .gr-chip,.gr-next{border-radius:9px;display:flex;align-items:center;gap:6px;font-size:calc(12.5px*var(--fs));line-height:1.12;text-align:left}
 .gr-chip{flex:1 1 0;min-width:44px;max-width:50%;background:var(--mark2);border:1.5px solid var(--mark);padding:2px 4px 2px 6px;font-weight:650;color:var(--ink)}
-.gr-row.tight .gr-chip{font-size:min(calc(12.5px*var(--fs)),15px)}
+.gr-chip.tie{border-style:dashed}
+.gr-row.tight .gr-chip{font-size:min(calc(12.5px*var(--fs)),14.8px);line-height:1.04}
 .gr-next{flex:0 0 32px;border:1.5px dashed var(--edge);color:var(--mute);justify-content:center}.gr-next.first{flex:1;font-size:calc(14px*var(--fs))}
 .gr-tray{display:grid;grid-template:repeat(var(--rows),minmax(0,1fr))/repeat(var(--cols),minmax(0,1fr));gap:var(--gap)}
 .gr-card{display:flex;align-items:center;gap:7px;padding:1px 7px;min-height:0;font-size:calc(14px*var(--fs));line-height:1.12;overflow:hidden}

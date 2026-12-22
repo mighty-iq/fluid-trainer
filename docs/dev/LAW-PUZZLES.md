@@ -9,16 +9,16 @@ Fourteen puzzles can still be won by luck too often, because they have two or th
 ## 1. The opening script: easy ones that show the law openly
 These are easy on purpose; most have no wrong door. They only make the first two lines, never a stop. Checked by `tools/workshop/opening_check.py`.
 
-**Everything falls** (*Give the order*, shown). `#` piece, `.` empty.
+**Everything falls** (*Do the same*, shown). `#` piece, `.` empty.
 ```
  before 1   . # . .   before 2   # # . .   new   # . . #
             # . # .              . . # .         . # . .
             . . . #              . . . .         . . . #
             . # . .              # . . #         . . # .
 ```
-**The wall with the lamp** (*Give the order*, alone; *One thing decides*). Boards of T4. Tray: *everything slides to ▢* (right, left, top, bottom, **the lamp**), *left and right swap*, *top and bottom swap*, *quarter turn right*, *half turn*, *the top row goes away*, *the left column goes away*, *full becomes empty, empty full*. Of the single cards only "slides to the lamp" fits both examples. Example 1 got one more piece during the build: with it no other order of up to two cards that gives another picture fits.
+**The wall with the lamp** (*Do the same*, alone; *One thing decides*). Boards of T4. Tray: *everything slides to ▢* (right, left, top, bottom, **the lamp**), *left and right swap*, *top and bottom swap*, *quarter turn right*, *half turn*, *the top row goes away*, *the left column goes away*, *full becomes empty, empty full*. Of the single cards only "slides to the lamp" fits both examples. Example 1 got one more piece during the build: with it no other order of up to two cards that gives another picture fits.
 
-**Mirrored** (*Give the order*, end of round 1). One card fits.
+**Mirrored** (*Do the same*, end of round 1). One card fits.
 ```
  before 1   # . . .   before 2   . . # .   new   # . # .
             # # . .              . . . #         . # . .
@@ -40,7 +40,7 @@ Answer: 3 full squares. Full ones grow, empty ones shrink. No row starts like th
 
 **The four sentences for "Order matters"** (T9, 5b, the voucher): *Same steps, other order, other result.* (all three) · *First comes what touches everything.* (breaks on the box: +3 comes first, doubling second) · *Something goes away.* (breaks on the box) · *It is about numbers.* (breaks on the grid).
 
-**Who can get home?** (*Impossible?*, round 3): rows 1 and 2 of T1. **Fall first, or clear first?** (*Give the order*, round 6; *Order matters*): T9. **Which card comes first?** (*Probe the box*, round 7): 5b. **The voucher** (case, round 8): below, under *Order matters*.
+**Who can get home?** (*Impossible?*, round 3): rows 1 and 2 of T1. **Fall first, or clear first?** (*Do the same*, round 6; *Order matters*): T9. **Which card comes first?** (*Probe the box*, round 7): 5b. **The voucher** (case, round 8): below, under *Order matters*.
 
 ## 2. Law by law
 
@@ -117,7 +117,7 @@ Answer: 3 full squares. Full ones grow, empty ones shrink. No row starts like th
 - **Same idea?** Yes, everywhere the same act: look at the case without the suspect. The best law of the twelve for a first line question.
 
 ### Order matters
-- **5a Fall first, or clear first?** (*Give the order*) → T9.
+- **5a Fall first, or clear first?** (*Do the same*) → T9.
 - **5b Which card comes first?** (*Probe the box*). On the box: "+3" and "double", order unknown. 2 goes in, 10 comes out. What does 7 give? Answer: 20 (first +3). Without: 17. Needed: yes; one run is enough.
 - **5c Three stops** (*Routes*). You start with 6 coins at the hub and visit each stop once.
 ```
@@ -162,7 +162,7 @@ Answer: 3 full squares. Full ones grow, empty ones shrink. No row starts like th
 - **Same idea?** Yes, exactly the same in all. Keep causes out of the cases (wet streets, ill people): there "something else did it" is the better sentence.
 
 ### Full laps don't count
-- **2a Twenty-three quarter turns** (*Give the order*, Grids). The Plotter gets one card: *quarter turn right*, 23 times. Build what it shows.
+- **2a Twenty-three quarter turns** (*Do the same*, Grids). The Plotter gets one card: *quarter turn right*, 23 times. Build what it shows.
 ```
  b . .        . . .
  b o .   →    . o .
@@ -460,7 +460,7 @@ Signs: `#` piece, `.` empty. "Idea" is the sentence for the second author. My gu
 - **Sisters.** 982 of 60,000 random maps of this size. One pair of arrows crosses in this layout.
 
 ### T9 Fall first, or clear first?
-*Give the order*, Grids · M1 · *Order matters* · kind 20 · programmer
+*Do the same*, Grids · M1 · *Order matters* · kind 20 · programmer
 - **Idea.** Fall, then take red away: the holes show what came first.
 - **Screen.** One pair (r red, b blue, g green), eight cards, one new picture for the Plotter.
 ```

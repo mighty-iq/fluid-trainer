@@ -324,7 +324,7 @@
       if (id[0] !== 'o') return w;
       const o = step(item, w.m).o[+id.slice(1)]; return !o || w.s === o.id ? w : Object.assign({}, w, { s: o.id });
     },
-    main(item, w) { if (w.p === 'mark') return { label: 'Next', ready: w.m.some(Boolean), final: false }; return { label: 'Set', ready: !!w.s || !step(item, w.m), final: true }; },
+    main(item, w) { if (w.p === 'mark') return { label: 'Next', ready: w.m.some(Boolean), final: false }; return { label: 'Check', ready: !!w.s || !step(item, w.m), final: true }; },
     keys(item, w) { const o = {}, q = w.p === 'step' ? step(item, w.m) : null; (q ? q.o : item.data.starts).forEach((_, i) => { o[i + 1] = (q ? 'o' : 's') + i; }); return o; },
     value: (item, w) => ({ m: w.m, s: w.p === 'step' ? w.s : null }),
     fill: (item, a) => ({ p: 'step', m: a.m, set: [], s: a.s }),

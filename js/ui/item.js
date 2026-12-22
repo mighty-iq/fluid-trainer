@@ -29,7 +29,7 @@
       const toolsH = Math.min(most, Math.max(44, Math.round(p.toolsHeight(item, { w: Math.min(w, 560) - 24, h: v.h, wide }))));
       E.item.classList.toggle('wide', wide);
       E.item.style.setProperty('--line-h', line + 'px'); E.item.style.setProperty('--tools-h', toolsH + 'px');
-      box = { plate: wide ? { w: v.w - 360 - 24, h: v.h - 16, wide } : { w: Math.min(v.w - 24, 560), h: v.h - HEAD - BAR - line - toolsH - 14, wide }, tools: { w: Math.min(w, 560) - 24, h: toolsH, wide } };
+      box = { plate: wide ? { w: v.w - 360 - 24, h: v.h - 16, wide } : { w: Math.min(v.w - 24, v.large ? 760 : 560), h: v.h - HEAD - BAR - line - toolsH - 14, wide }, tools: { w: Math.min(w, 560) - 24, h: toolsH, wide } };
     }
     function draw(ms) {
       U.swap(E.stage, p.plate(item, st.work, box.plate), ms);
@@ -40,11 +40,11 @@
     function bar() {
       const m = p.main(item, st.work), g = st.guide !== null ? item.guide[st.guide] : null;
       let label = m.label, on = m.ready;
-      if (st.phase === 'second' && m.final && TR.same(value(), st.lastAnswer)) on = false;
+      if (stuck()) on = false;
       if (st.phase === 'broke') { label = 'Try again'; on = true; }
-      if (st.phase === 'right' || st.phase === 'told') { label = o.onLabel || 'On'; on = true; }
+      if (st.phase === 'right' || st.phase === 'told') { label = o.onLabel || 'Next'; on = true; }
       if (g && g.at !== 'main' && answering()) on = false;
-      E.main.textContent = label; E.main.disabled = busy ? false : !on;
+      E.main.textContent = label; E.main.setAttribute('aria-disabled', busy ? false : !on);      // it can still be tapped: then it says what is missing
       E.undo.disabled = !undo.length || !answering() || busy; E.undo.style.visibility = answering() ? '' : 'hidden';
       E.skip.hidden = !answering() || st.guide !== null || o.noSkip;
       const canFit = o.count !== false && !st.fits && st.tries > 0 && (st.phase === 'broke' || st.phase === 'told') && st.guide === null;
@@ -54,10 +54,14 @@
       for (const n of U.$$('.point', root)) n.classList.remove('point');
       if (g && answering()) { const n = g.at === 'main' ? E.main : U.$('[data-do="' + CSS.escape(g.at) + '"]', root); if (n) n.classList.add('point'); }
     }
+    /** After a miss the old answer is still there: it has to change first. */
+    const stuck = () => st.phase === 'second' && p.main(item, st.work).final && TR.same(value(), st.lastAnswer);
+    function hint() { const m = p.main(item, st.work); E.line.className = 'line'; E.say.innerHTML = `<span>${TR.esc(stuck() ? 'That is the same answer. Change it first.' : m.why || 'Give an answer first.')}</span>`; E.main.classList.remove('nudge'); void E.main.offsetWidth; E.main.classList.add('nudge'); }
     function talk() {
       const g = st.guide !== null ? item.guide[st.guide] : null; let kind = '', text = item.ask;
       if (answering() && g) text = g.say;
       else if (st.phase === 'answer' && o.cue) text = item.ask + ' ' + o.cue;
+      else if (stuck()) text = 'Your answer is still there. Change it.';
       else if (!answering()) { kind = st.phase === 'right' ? 'ok' : st.phase === 'broke' ? st.free ? 'eq' : 'no' : ''; text = st.verdict; }
       E.line.className = 'line ' + kind;
       E.say.innerHTML = (kind ? `<i class="sign">${U.icon(kind)}</i>` : '') + `<span>${TR.esc(text)}</span>`;
@@ -86,7 +90,7 @@
     async function set() {
       clock();
       const answer = value(), right = p.judge(item, answer).right, run = p.run(item, answer, st.work), free = run.end === 'heavier' && st.tries === 0 && !st.heavier, first = st.tries === 0;      // a heavier rule that fits everything: the first time it costs nothing
-      if (free) st.heavier = true; else st.tries++; st.lastAnswer = answer; TR.sound.play('set'); undo = [];
+      if (free) st.heavier = true; else st.tries++; st.lastAnswer = answer; TR.sound.play('set'); if (run.work) undo = [];
       if (first && !free) {
         st.first = right; st.firstAnswer = answer; st.end = run.end;
         if (!right) { const f = p.refuted(item, answer, st.work); st.refuted = !!f; }
@@ -116,8 +120,8 @@
       if (g && g.at !== id) { const n = U.$('.point', root); if (n) { n.classList.remove('nudge'); void n.offsetWidth; n.classList.add('nudge'); } return; }
       if (st.tapMs === null) { clock(); st.tapMs = Math.round(st.ms); }
       if (id === 'main') {
-        const m = p.main(item, st.work); if (!m.ready) return;
-        if (m.final) { if (st.phase === 'second' && TR.same(value(), st.lastAnswer)) return; return set(); }
+        const m = p.main(item, st.work); if (!m.ready || stuck()) return hint();
+        if (m.final) return set();
       }
       const w = p.tap(item, st.work, id);
       if (w === st.work) { if (g) step(); return; }
@@ -142,7 +146,9 @@
         if (a === 'skip') { if (st.first === null) st.end = 'skip'; return done(true); }
         if (a === 'pause') { save(); return o.onPause && o.onPause(); }
         if (a === 'help') return U.sheet(`<h2>${TR.esc(p.name)}</h2><p>${TR.esc(p.how)}</p><button class="btn go" data-act="close">Got it</button>`, { label: 'How this screen works' });
-        if (a === 'fits') { st.fits = true; if (o.onUndoFirst) o.onUndoFirst(st); U.toast('Noted. This one doesn’t count, and the puzzle is kept for review.'); bar(); return save(); }
+        if (a === 'fits') return U.sheet(p.ruleFits ? `<h2>My rule fits too</h2><p>Hold it against everything you were shown. Does it fit all of it? Then this puzzle doesn’t count for or against you.</p><label class="sm" for="fr">Your rule in a few words, if you like</label><input id="fr" type="text" maxlength="160" autocomplete="off"><div class="row"><button class="btn" data-act="close">Not quite</button><button class="btn go" data-act="yes">It fits all of it</button></div>`
+          : `<h2>Something is wrong here</h2><p>If the puzzle itself is wrong or can’t be read, it doesn’t count for or against you.</p><label class="sm" for="fr">What is wrong, if you like</label><input id="fr" type="text" maxlength="160" autocomplete="off"><div class="row"><button class="btn" data-act="close">It’s fine</button><button class="btn go" data-act="yes">Don’t count it</button></div>`,
+          { label: 'About this puzzle', on: (x, b, close, el) => { if (x !== 'yes') return; const t = U.$('#fr', el).value.trim(); st.fits = true; if (o.onUndoFirst) o.onUndoFirst(st); if (o.onFitsNote) o.onFitsNote(t); close(); U.toast('Noted. This one doesn’t count.'); bar(); save(); } });
       }
       if (d && !d.disabled && answering()) act(d.dataset.do);
     }
@@ -150,7 +156,7 @@
       if (U.sheetOpen() || e.ctrlKey || e.metaKey || e.altKey) return;
       const d = e.target.closest && e.target.closest('[data-do]'), b = e.target.tagName === 'BUTTON';
       if ((e.key === 'Enter' || e.key === ' ') && d && !b) { e.preventDefault(); return act(d.dataset.do); }
-      if (e.key === 'Enter' && !d && !(b && e.target.dataset.ui && e.target.dataset.ui !== 'main')) { e.preventDefault(); if (busy) return stopRun && stopRun(); if (!E.main.disabled) act('main'); return; }
+      if (e.key === 'Enter' && !d && !(b && e.target.dataset.ui && e.target.dataset.ui !== 'main')) { e.preventDefault(); if (busy) return stopRun && stopRun(); act('main'); return; }
       if (e.key === 'Escape') { e.preventDefault(); save(); return o.onPause && o.onPause(); }
       if ((e.key === 'Backspace' || e.key === 'u') && !busy && undo.length && answering()) { e.preventDefault(); return E.undo.click(); }
       const map = p.keys && answering() && !busy ? p.keys(item, st.work) : null; if (map && map[e.key]) { e.preventDefault(); act(map[e.key]); }

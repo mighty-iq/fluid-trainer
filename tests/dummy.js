@@ -7,7 +7,7 @@
   const row = (a, b, i) => `<div data-at="r${i}" class="dummy-row"><svg width="${b.w - 40}" height="32" viewBox="0 0 ${b.w - 40} 32">${dots(a[0])}<text x="100" y="21">→</text><g transform="translate(120 0)">${dots(a[1], 0, 'r' + i)}</g></svg></div>`;
   const rule = (k, n) => k === 'double' ? n * 2 : n + 2;
   TR.place({
-    id: 'dummy', name: 'Dummy', version: 1, how: 'Tap a number, then Set. It is only here for tests.',
+    id: 'dummy', name: 'Dummy', version: 1, how: 'Tap a number, then tap Check. It is only here for tests.',
     levels: ['a', 'b', 'c', 'd', 'e', 'f'],
     ideas: [{ id: 'double', lv: [1, 12], say: 'twice as many', draw(r) { const x = r.range(3, 4), pairs = [[2, 4], [1, 2]]; return { ask: 'How many dots come out here?', data: { pairs: pairs, x }, answer: x * 2, trap: { move: 'fits', answer: x + 2 } }; } }],
     script: { easy: () => ({ ask: 'How many dots come out here?', data: { pairs: [[2, 4], [1, 2]], x: 3 }, answer: 6 }) },
@@ -17,7 +17,7 @@
     tools: (it, w) => `<div style="display:flex;gap:6px;flex-wrap:wrap">${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<button class="key${w.n === n ? ' on' : ''}" data-do="n${n}">${n}</button>`).join('')}</div>`,
     toolsHeight: () => 104,
     tap: (it, w, id) => /^n\d$/.test(id) && +id[1] !== w.n ? { n: +id[1] } : w,
-    main: (it, w) => ({ label: 'Set', ready: w.n !== null, final: true }),
+    main: (it, w) => ({ label: 'Check', ready: w.n !== null, final: true }),
     value: (it, w) => w.n, fill: (it, a) => ({ n: a }), judge: (it, a) => ({ right: a === it.answer }),
     run(it, a, w) {
       const b = { w: 340 }; if (a === it.answer) return { end: 'right', say: 'Twice as many.', steps: it.data.pairs.map((p, i) => ({ at: 'r' + i, show: row(p, b, i), ok: true })), work: w };

@@ -144,9 +144,9 @@
   function main(it, w) {
     const d = D(it);
     if (w.mode === 'test') return { label: 'Predict', ready: seqOf(it, w).length > 0, final: false };
-    if (d.kind === 'beat') return { label: 'Set', ready: w.a.includes(1), final: true };
-    if (!w.a.includes(null)) return { label: 'Set', ready: true, final: true };
-    return w.a.length > 1 && w.a[w.i] !== null ? { label: 'Next', ready: true, final: false } : { label: 'Set', ready: false, final: true };
+    if (d.kind === 'beat') return { label: 'Check', ready: w.a.includes(1), final: true };
+    if (!w.a.includes(null)) return { label: 'Check', ready: true, final: true };
+    return w.a.length > 1 && w.a[w.i] !== null ? { label: 'Next', ready: true, final: false } : { label: 'Check', ready: false, final: true };
   }
   function keys(it, w) {
     const d = D(it), m = {}, dg = '0123456789'.split('');

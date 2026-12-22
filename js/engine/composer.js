@@ -167,7 +167,7 @@
     if (r) {
       const t = TR.type(step.type), key = t.case ? 'life:' + item.setting : t.place;
       plan.types.push(step.type); if (!t.case) plan.kinds.push(t.kind); plan.secs += secs(S, t) + 12;
-      plan.items.push({ recipe: item.recipe, type: step.type, key, solved: r.solved, first: r.first, skipped: r.skipped, law: item.law && item.law.id, ask: null });
+      plan.items.push({ recipe: item.recipe, type: step.type, key, solved: r.solved, first: r.first, one: r.first, skipped: r.skipped, law: item.law && item.law.id, ask: null });
       if (t.case) { const c = S.casesMet[item.idea.replace(/^_/, '')] || { n: 0 }; S.casesMet[item.idea.replace(/^_/, '')] = { n: c.n + 1, at: S.round }; }
       out.found = r.fits ? null : N.met(S, item, key, S.round, r.solved || r.tries > 1, !!r.first);
       if (step.type === 'bet') plan.items[plan.items.length - 1].first = false;      // one of two is right by luck: a bet can be a stop, but never a filled one

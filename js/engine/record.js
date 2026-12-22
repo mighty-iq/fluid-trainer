@@ -49,13 +49,13 @@
   /** The one sentence on the card: the first that is true. */
   R.sentence = function (S, round) {
     const n = round;
-    if (n.joined.length) return { kind: 'dotted', law: n.joined[0], text: 'Something links these two. Find the third.' };
-    if (n.named) return { kind: 'named', law: n.named, text: 'You gave a line its name. It may run through other places.' };
-    if (n.lit.length) return { kind: 'lit', place: n.lit[0], text: n.lit.length > 1 ? 'New lights on your map.' : TR.places[n.lit[0]].name + ' is on your map now.' };
-    if (n.marks.length) return { kind: 'mark', place: n.marks[0].place, text: 'A new deepest mark in ' + TR.places[n.marks[0].place].name + '.' };
-    if (n.rose.length) return { kind: 'gauge', place: n.rose[0], text: TR.places[n.rose[0]].name + ' goes deeper: ' + TR.places[n.rose[0]].levels[(S.places[n.rose[0]].gauge - 1) >> 1] + '.' };
+    if (n.joined.length) return { kind: 'dotted', law: n.joined[0], text: 'Something links these two. A third place will turn up soon.' };
+    if (n.named) return { kind: 'named', law: n.named, text: '“' + S.lines[n.named].named.name + '” is on your map now. It may run through other places.' };
+    if (n.lit.length) return { kind: 'lit', place: n.lit[0], text: n.lit.length > 1 ? 'New lights on your map.' : 'New on your map: ' + TR.places[n.lit[0]].name + (/[?]$/.test(TR.places[n.lit[0]].name) ? '' : '.') };
+    if (n.marks.length) return { kind: 'mark', place: n.marks[0].place, text: TR.places[n.marks[0].place].name + ': a new highest mark.' };
+    if (n.rose.length) return { kind: 'gauge', place: n.rose[0], text: 'You got higher in ' + TR.places[n.rose[0]].name + (/[?]$/.test(TR.places[n.rose[0]].name) ? '' : '.') };
     if (n.rematch) return { kind: 'rematch', text: 'One that beat you before didn’t this time.' };
     if (n.second) return { kind: 'second', text: n.second > 1 ? 'You won ' + ['', '', 'two', 'three', 'four'][Math.min(4, n.second)] + ' back on the second try.' : 'You won one back on the second try.' };
-    return { kind: 'plain', text: 'Everything is where you left it.' };
+    return { kind: 'plain', text: 'The map keeps what you had. Every hill waits where you left it.' };
   };
 })();

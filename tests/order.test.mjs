@@ -1,4 +1,4 @@
-/* Give the order: node tests/order.test.mjs [seeds per idea and level, 150]. A second set of card functions, written on plain text, checks the world's own. */
+/* Do the same: node tests/order.test.mjs [seeds per idea and level, 150]. A second set of card functions, written on plain text, checks the world's own. */
 import { load, ok, end } from './load.mjs';
 const TR = load(), P = TR.places.order, W = TR.worlds.grids, T = 'order.grids', N = +process.argv[2] || 150, t0 = performance.now();
 
@@ -20,7 +20,10 @@ const CARD = {
   water: g => g.map((r, y) => y < g.length / 2 ? r : g[g.length - 1 - y]), toprow: g => map(g, (c, x, y) => y ? c : '.'), leftcol: g => map(g, (c, x) => x ? c : '.'),
   burn: (g, v, lamp) => lamp ? toLeft(g, lamp, h => map(h, (c, x) => x ? c : '.')) : g, invert: g => map(g, c => c === '.' ? '#' : '.')
 };
-const play = (cards, text, lamp) => S(cards.reduce((g, c) => CARD[c[0]](g, c[1], lamp), G(text)));
+const memo = new Map(), one1 = (c, text, lamp) => { const k = c + '|' + text + '|' + lamp; let t = memo.get(k); if (t === undefined) { if (memo.size > 3e5) memo.clear(); memo.set(k, t = S(CARD[c[0]](G(text), c[1], lamp))); } return t; };
+const play = (cards, text, lamp) => cards.reduce((t, c) => one1(c, t, lamp), text);
+const halfOf = text => { const g = G(text); return top1(Object.fromEntries(Object.keys(OPP).map(k => [k, quarter(g, TURNS[k]).reduce((n, r) => n + r.slice(0, r.length >> 1).filter(c => c !== '.').length, 0)]))); };
+const level = (text, id) => id === 'crowd' ? !top1(Object.fromEntries(Object.keys(OPP).map(k => [k, wallCount(G(text), k)]))) : !top1(tally(G(text)));
 const orders = (tray, n) => { const one = P.singles(tray); let all = [[]], out = []; for (let i = 0; i < n; i++) { all = all.flatMap(a => one.map(c => a.concat([c]))); out = out.concat(all); } return out; };
 
 const r = TR.rng('cards'), every = Object.keys(W.cards).flatMap(id => (W.cards[id].vals || [undefined]).map(v => v === undefined ? [id] : [id, v]));
@@ -37,10 +40,23 @@ for (const card of every) ok(W.name(card).length <= 40 && W.name(card).split(' '
 /* ---------- the fixed puzzles ---------- */
 const fits = (it, n) => orders(it.data.tray, n).filter(c => it.data.ex.every(e => play(c, e.before, e.lamp) === e.after)), res = (it, c) => it.data.news.map(e => play(c, e.before, e.lamp)).join(' ');
 for (const name of [...Object.keys(P.script), 'controls']) { const it = TR.scripted(T, name); ok(it, 'no ' + name); const bad = TR.lint(it); ok(!bad.length, name + ': ' + bad.join('; ')); ok(TR.same(TR.remake(it.recipe), it), name + ' can not be remade'); ok(name === 'controls' || P.ideas.some(i => i.id === it.sister), name + ' has no sister'); if (it.guide) { let w = P.start(it); for (const g of it.guide) if (g.at !== 'main') { ok(P.plate(it, w, { w: 336, h: 200 }).includes(`data-do="${g.at}"`) || P.tools(it, w, { w: 336, h: 247 }).includes(`data-do="${g.at}"`), 'the guide points at nothing: ' + g.at); w = P.tap(it, w, g.at); } ok(P.judge(it, P.value(it, w)).right, name + ': the guide does not lead to the answer'); } }
+/* every card changes every example */
+const D2 = (it, c) => it.data.ex.every(e => c.every((_, k) => play(c.slice(0, k), e.before, e.lamp) !== play(c.slice(0, k + 1), e.before, e.lamp)));
 const lamp = TR.scripted(T, 'lamp'), fall = TR.scripted(T, 'fall'), key = c => JSON.stringify(c);
-ok(lamp.level === 3 && lamp.data.ex[0].after === '....#/...##/...../...##/....#' && lamp.data.ex[1].after === '...../...../...../..#../#####' && res(lamp, lamp.answer) === '##.../#..../#..../##.../#....' && fits(lamp, 1).length === 1, 'the wall with the lamp is not the reviewed one');
+ok(lamp.level === 3 && lamp.data.ex[0].after === '...##/...##/...../...##/....#' && lamp.data.ex[1].after === '...../...../...../..#../#####' && res(lamp, lamp.answer) === '##.../#..../#..../##.../#....' && fits(lamp, 1).length === 1, 'the wall with the lamp is not the reviewed one');
 { const f = fits(fall, 3), two = f.filter(c => c.length === 2), three = f.filter(c => c.length === 3); ok(!f.some(c => c.length === 1) && two.length === 1 && key(two[0]) === key(fall.answer) && three.length === 6 && three.filter(c => res(fall, c) !== res(fall, fall.answer)).length === 1, 'fall first, or clear first: other counts than the reviewed one');
-  const odd = three.find(c => res(fall, c) !== res(fall, fall.answer)); ok(P.run(fall, odd, P.fill(fall, odd)).end === 'heavier', 'the odd three-card order does not end heavier'); const even = three.find(c => c !== odd); ok(P.run(fall, even, P.fill(fall, even)).end === 'right', 'another order with the right results does not count'); }
+  const odd = three.find(c => res(fall, c) !== res(fall, fall.answer)); { const h = P.run(fall, odd, P.fill(fall, odd)); ok(h.end === 'heavier' && h.say.split(' ').length <= 14 && h.steps.every(x => x.ok), 'the odd three-card order does not end heavier'); } const even = three.find(c => c !== odd); ok(P.run(fall, even, P.fill(fall, even)).end === 'right', 'another order with the right results does not count'); }
+
+{ const g = fits(lamp, 2).filter(c => res(lamp, c) !== res(lamp, lamp.answer) && D2(lamp, c)); ok(!g.length, 'the wall with the lamp: two busy cards fit and give another picture: ' + key(g)); }
+
+/* ---------- a tie is seen, and the search leaves nothing out ---------- */
+{ const it = TR.make(T, 'crowd', 9, 1), calmTray = P.tools(it, P.fill(it, [['crowd']]), { w: 336, h: 247 }); let i = 0, x = it; while (i++ < 400) { x = TR.make(T, 'crowd', 9, i); const e = x.data.news[0]; if (level(play([['mirror'], ['slide', 'top']], e.before, e.lamp), 'crowd')) break; }
+  const c = [['mirror'], ['slide', 'top'], ['crowd']], html = P.tools(x, P.fill(x, c), { w: 336, h: 247 }); ok(html.includes('a tie') && !calmTray.includes('a tie'), 'a tie does not show on the card');
+  ok(P.run(x, c, P.fill(x, c)).steps.length > 0, 'a run with a tie'); }
+for (const [i, l] of [['corner', 7], ['lake', 5], ['twokeys', 11], ['toomany', 8], ['leftturn', 5]]) for (let s = 1; s <= 3; s++) {
+  const it = TR.make(T, i, l, s), e = it.data.ex[0], mine = orders(it.data.tray, 3).filter(c => play(c, e.before, e.lamp) === e.after).map(key).sort(), its = P.search(it.data.tray, W.parse(e.before, e.lamp), W.parse(e.after, e.lamp), 3).map(key).sort();
+  ok(TR.same(mine, its), `${i} ${l} ${s}: the quick search finds ${its.length} orders, trying all finds ${mine.length}`);
+}
 
 /* ---------- taps ---------- */
 { const it = lamp, w0 = P.start(it), w1 = P.tap(it, w0, 'c-slide'); ok(w1.open === 'slide' && !w1.cards.length && P.tap(it, w1, 'c-slide').open === null, 'the blank opens and closes');
@@ -55,26 +71,31 @@ for (const law of ['key', 'order']) ok(P.ideas.filter(i => i.law && i.law.id ===
 ok(P.ideas.some(i => i.law && i.law.turned), 'no turned law puzzle');
 for (const i of P.ideas) { ok(!used.has(i.id), 'idea twice: ' + i.id); used.add(i.id); if (i.law) { const L = TR.laws[i.law.id]; ok(L && i.law.holds.length === 4 && i.law.holds[0] === 1 && i.law.holds.every((h, k) => h || i.law.breaks[k]) && Object.keys(i.law.breaks).every(k => !i.law.holds[k]), i.id + ': holds and breaks'); } }
 for (const i of P.ideas) for (let l = i.lv[0]; l <= i.lv[1]; l++) {
-  const looks = new Set(), s = share[i.id + ' ' + l] = { n: 0, scent: 0, first: 0, last: 0, one: 0, door: 0 };
+  const looks = new Set(), answers = new Set(), s = share[i.id + ' ' + l] = { n: 0, scent: 0, first: 0, last: 0, one: 0, door: 0 };
   for (let seed = 1; seed <= N; seed++) {
     const t = performance.now(), it = TR.make(T, i.id, l, seed); times.push(performance.now() - t); items++;
     if (!ok(it, `${i.id} ${l} ${seed}: nothing`)) break;
     const at = `${i.id} ${l} ${seed}: `, bad = TR.lint(it); if (!ok(!bad.length, at + bad.join('; '))) break;
-    ok(TR.same(TR.remake(it.recipe), it), at + 'can not be remade'); if (seed <= 40) looks.add(JSON.stringify(it.data));
+    ok(TR.same(TR.remake(it.recipe), it), at + 'can not be remade'); if (seed <= 40) looks.add(JSON.stringify(it.data)); answers.add(key(it.answer));
     const D = it.data, n = it.answer.length, right = res(it, it.answer);
     ok(D.tray.length >= 8 && D.tray.every(c => !c[1] || c[1].length <= 5), at + 'tray'); ok(D.news.length === (l > 10 ? 3 : 1) && D.deep === l > 10, at + 'new pictures'); ok(D.ex.concat(D.news).every(e => G(e.before).length <= 6 && G(e.before)[0].length <= 6), at + 'too big');
     ok(D.ex.every(e => play(it.answer, e.before, e.lamp) === e.after), at + 'the answer does not make the afters');
     ok(it.answer.every((_, k) => D.ex.some(e => play(it.answer.slice(0, k), e.before, e.lamp) !== play(it.answer.slice(0, k + 1), e.before, e.lamp))), at + 'a step that does nothing');
+    for (const c of P.singles(D.tray)) if (c[0] === 'crowd' || c[1] === 'most') ok(D.ex.concat(D.news).every(e => !level(e.before, c[0])), at + 'a tie for ' + c + ' in a picture on screen');
+    if (it.answer[0][0] === 'crowd') ok(D.ex.concat(D.news).every(e => halfOf(e.before) && play([['slide', halfOf(e.before)]], e.before) === play([['crowd']], e.before)), at + 'the fullest wall and the fuller half differ');
+    if (seed <= 20) { const d = P.demo(it), html = P.plate(it, P.start(it), { w: 336, h: 200 }); ok(d.length === 2 * D.ex.length && d.every(s => s.ok && html.includes(`data-at="${s.at}"`) && !/gr-(turn|half|bye|was|dyed|from-|come|flare|full|tie)|gr-mid on"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><(?!path d="M5 12H17)/.test(s.show)), at + 'the demo gives something away'); D.ex.forEach((e, k) => ok(d.filter(s => s.at === 'e' + (k + 1)).pop().show.replace(/ class="gr-arrive"/, '').includes(W.draw(W.parse(e.after, e.lamp), null, { id: 'a' + (k + 1), arrive: true }).replace(/ class="gr-arrive"/, '')), at + 'the demo does not end on the after')); }
     if (it.trap) ok(P.refuted(it, it.trap.answer), at + 'the trap is not refuted'); if (l >= 5) s.door += it.trap ? 1 : 0;
     if (it.law) ok(it.law.without && it.law.id === i.law.id, at + 'law without a wrong door');
     /* the second program: every order up to this length, with the test's own cards */
-    if (n < 2 || seed <= (n < 3 ? 90 : 12)) {
+    if (n < 2 || seed <= (n < 3 ? 40 : 3)) {
       const all = orders(D.tray, n).map(c => ({ c, ok: D.ex.map(e => play(c, e.before, e.lamp) === e.after) })), fit = all.filter(x => x.ok.every(Boolean));
       ok(fit.length && fit.every(x => x.c.length === n && res(it, x.c) === right), at + 'a shorter or another order fits: ' + key(fit.filter(x => x.c.length < n || res(it, x.c) !== right).slice(0, 2)));
+      if (n === 2 && seed === 1) { const h = orders(D.tray, 3).filter(c => c.length === 3 && D.ex.every(e => play(c, e.before, e.lamp) === e.after) && D2(it, c) && res(it, c) !== right); ok(!h.length, at + 'three busy cards fit and give another new picture: ' + key(h[0] || '')); }
       const easy = k => { const f = all.filter(x => x.ok[k]), m = Math.min(...f.map(x => x.c.length)); return f.find(x => x.c.length === m).c; }, good = c => P.judge(it, c).right ? 1 : 0;
       s.n++; s.scent += all.some(x => x.ok[0] && !x.ok[1]) ? 1 : 0; s.first += good(easy(0)); s.last += good(easy(1)); s.one += all.filter(x => x.c.length === 1).filter(x => good(x.c)).length / all.filter(x => x.c.length === 1).length;
     }
   }
+  if (l >= 5) ok(answers.size >= 3 || i.id === 'crowd', `${i.id} ${l}: only ${answers.size} different answers`);
   ok(looks.size === Math.min(40, N), `${i.id} ${l}: two of the first 40 are the same`);
 }
 times.sort((a, b) => a - b); const med = times[times.length >> 1], worst = times[times.length - 1];

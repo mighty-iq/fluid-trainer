@@ -63,7 +63,6 @@
     s += `<path class="road" d="${ROAD}"/><path class="road in" d="${ROAD}"/>`;
     for (const k of SETTINGS) { const [x, y] = settingAt(k), met = S.seenSettings && S.seenSettings[k]; s += `<circle class="mile${met ? ' met' : ''}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${met ? 3.6 : 2}"/>`; }
     const lit = id => S.places[id] && S.places[id].lit, regions = new Set(TR.registry.filter(t => !t.case && lit(t.place)).map(t => t.region)); if (S.seenSettings) regions.add('life');
-    for (const r of TR.regions) if (!o.bare && regions.has(r.id) && ASK[r.id]) s += `<text class="ask" x="${ASK[r.id][0]}" y="${ASK[r.id][1]}" text-anchor="middle">${esc(r.name)}</text>`;
     const law = o.line, l = law && S.lines[law], bare = o.bare;
     if (l && (l.dotted || l.named)) {
       const keys = M.lineOf(S, law), pts = keys.map(M.point).filter(Boolean);
@@ -71,11 +70,12 @@
       if (!l.named && pts.length === 2) { const a = pts[1], x = TR.clamp(a[0] + (180 - a[0]) * 0.55, 40, 320), y = TR.clamp(a[1] + 78, 60, 480); s += `<path class="line dotted open" d="M${a[0]} ${a[1]}Q${(a[0] + x) / 2 + 14} ${(a[1] + y) / 2} ${x} ${y}"/><g class="quest"><circle cx="${x}" cy="${y}" r="12"/><text x="${x}" y="${y + 6}" text-anchor="middle">?</text></g>`; }
       for (let i = 0; i < pts.length; i++) { const st = l.stops[keys[i]]; s += `<circle class="stop${st && !st.first ? ' ring' : ''}" cx="${pts[i][0]}" cy="${pts[i][1]}" r="6.5"/>`; }
     }
+    for (const r of TR.regions) if (!o.bare && regions.has(r.id) && ASK[r.id]) s += `<text class="ask" x="${ASK[r.id][0]}" y="${ASK[r.id][1]}" text-anchor="middle">${esc(r.name)}</text>`;
     for (const id in AT) {
       const [x, y] = AT[id], p = S.places[id], name = TR.places[id] ? TR.places[id].name : ''; if (!lit(id) || (!TR.places[id] && !bare)) continue;
       if (bare) { s += `<path class="peak" d="M${x} ${y - 6}l6 10h-12z"/>`; continue; }
       const steps = TR.places[id].levels, held = p.held;
-      s += `<g class="hill" ${o.tap ? `data-place="${id}" tabindex="0" role="button" aria-label="${esc(name)}, depth ${p.gauge}: ${esc(steps[(Math.max(1, p.gauge) - 1) >> 1])}"` : ''}><rect x="${x - 44}" y="${y - 30}" width="88" height="66" fill="transparent"/><path class="peak" d="M${x} ${y - 6}l6 10h-12z"/><text class="name" x="${x}" y="${y + 18}" text-anchor="middle">${esc(name)}</text><text class="deep" x="${x + 9}" y="${y + 3}">${p.gauge}${held ? '•' : ''}</text></g>`;
+      s += `<g class="hill" ${o.tap ? `data-place="${id}" tabindex="0" role="button" aria-label="${esc(name)}, height ${p.gauge}: ${esc(steps[(Math.max(1, p.gauge) - 1) >> 1])}"` : ''}><rect x="${x - 44}" y="${y - 30}" width="88" height="66" fill="transparent"/><path class="peak" d="M${x} ${y - 6}l6 10h-12z"/><text class="name" x="${x}" y="${y + 18}" text-anchor="middle">${esc(name)}</text><text class="deep" x="${x + 9}" y="${y + 3}">${p.gauge}${held ? '•' : ''}</text></g>`;
     }
     return `<svg class="map${o.grow ? ' grow' : ''}" viewBox="${crop.join(' ')}" role="img" aria-label="Your map">${s}${bare ? '' : '<g class="reg"><path d="M10 4v12M4 10h12M350 4v12M344 10h12M10 504v12M4 510h12M350 504v12M344 510h12"/></g>'}</svg>`;
   };

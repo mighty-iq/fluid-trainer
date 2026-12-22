@@ -1,4 +1,4 @@
-/* Second program for "Give the order" (order.grids). Written from the words on the cards and the state on screen; shares no code with the engine.
+/* Second program for "Do the same" (order.grids). Written from the words on the cards and the state on screen; shares no code with the engine.
 
    The language. A picture is a square of cells; a cell is empty or holds a piece (black, blue, orange, green). The lamp burns at one side and stays there.
    A card is one change of the whole picture:

@@ -7,13 +7,15 @@
   T.state = S => S.pt || (S.pt = { notes: [], rated: [] });
   /** How even the frames are: 90 of them, measured once per visit while nothing else runs. */
   T.measure = () => { const t = []; const f = x => { t.push(x); if (t.length < 91) requestAnimationFrame(f); else { const d = t.slice(1).map((v, i) => v - t[i]).sort((a, b) => a - b); T.frames = { middle: +d[45].toFixed(1), worst: +d[89].toFixed(1) }; } }; requestAnimationFrame(f); };
-  T.rate = function (S, round, types, save) {
+  /** Comes by itself once after every round; one tap closes it. `then` runs when it is gone. */
+  T.rate = function (S, round, types, save, then) {
     const rows = ['The round'].concat(types.map(t => TR.places[t.split('.')[0]].name)), ids = ['round'].concat(types), got = ids.map(() => ({}));
     const seg = (i, q) => `<div class="t"><span>${q[1]}</span><span class="seg">${[1, 2, 3, 4, 5].map(n => `<button data-act="r" data-i="${i}" data-q="${q[0]}" data-n="${n}" aria-pressed="false" aria-label="${q[1]} ${n} of 5">${n}</button>`).join('')}</span></div>`;
-    U.sheet(`<h2>How was round ${round}?</h2><p class="sm mute">1 is not at all, 5 is very much. Skip what you like.</p>${rows.map((n, i) => `<div class="taps"><b>${esc(n)}</b>${[['fun', 'Fun'], ['clear', 'Clear'], ['hard', 'Hard']].map(q => seg(i, q)).join('')}</div>`).join('<hr style="border:0;border-top:1px solid var(--line);width:100%;margin:2px 0">')}<button class="btn go" data-act="ok">Done</button>`, {
-      label: 'Rate the round', on: (act, b, close) => {
+    const block = (n, i) => `<div class="taps">${n ? `<b>${esc(n)}</b>` : ''}${[['fun', 'Fun'], ['clear', 'Clear'], ['hard', 'Hard']].map(q => seg(i, q)).join('')}</div>`;
+    U.sheet(`<h2>How was round ${round}?</h2><p class="sm mute">1 is not at all, 5 is very much. Only in test builds.</p>${block('', 0)}<details class="each"><summary>Puzzle by puzzle</summary>${rows.slice(1).map((n, i) => block(n, i + 1)).join('')}</details><div class="row"><button class="btn" data-act="close">Skip</button><button class="btn go" data-act="ok">Done</button></div>`, {
+      label: 'Rate the round', onClose: then, on: (act, b, close) => {
         if (act === 'r') { got[+b.dataset.i][b.dataset.q] = +b.dataset.n; for (const x of b.parentNode.children) x.setAttribute('aria-pressed', x === b); return; }
-        T.state(S).rated.push({ round, r: Object.fromEntries(ids.map((id, i) => [id, got[i]]).filter(([, g]) => Object.keys(g).length)) }); save(); close(); U.toast('Thank you.');
+        const r = Object.fromEntries(ids.map((id, i) => [id, got[i]]).filter(([, g]) => Object.keys(g).length)); if (Object.keys(r).length) { T.state(S).rated.push({ round, r }); save(); T.send(S, true); } close();
       }
     });
   };

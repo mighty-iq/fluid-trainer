@@ -6,7 +6,9 @@
   U.$ = (q, el) => (el || D).querySelector(q);
   U.$$ = (q, el) => [...(el || D).querySelectorAll(q)];
   U.el = html => { const t = D.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
-  U.view = () => { const w = innerWidth, h = innerHeight; return { w, h, wide: w > h && h < 480 }; };
+  U.view = () => { const w = innerWidth, h = innerHeight; return { w, h, wide: w > h && h < 480, large: w >= 900 && h >= 800 }; };
+  /* the text size: the player's choice, a little more in a large window */
+  U.size = pct => { U.fs = pct / 100 * (U.view().large ? 1.15 : 1); document.documentElement.style.setProperty('--fs', U.fs); return U.fs; };
   U.wait = ms => new Promise(ok => setTimeout(ok, ms));
   U.reduced = () => U.calm || (globalThis.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 

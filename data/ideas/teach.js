@@ -130,7 +130,7 @@
   /* ---------- the opening ---------- */
   P.script.shown = () => ({ level: 1, sister: 'strangers', ask: 'Teach it your rule with one card.',
     data: { rule: ['is', 1, 2], cards: [[0, 2, 0, 1], [0, 0, 0, 1], [1, 2, 2, 1], [2, 0, 2, 1], [2, 2, 1, 1], [0, 0, 1, 1], [1, 0, 0, 1]], given: [0], budget: 1, habit: null, most: 1, why: 'A small one and a big one go in, a circle and a square. Only “full” is the same.', talk: true },
-    answer: [2], trap: null, guide: [{ say: 'It’s wrong. Show it a big one.', at: 'c2' }, { say: 'Now it has your rule. Tap Set, and it sorts the rest.', at: 'main' }] });
+    answer: [2], trap: null, guide: [{ say: 'It’s wrong. Show it a big one.', at: 'c2' }, { say: 'Now it has your rule. Tap Check, and it sorts the rest.', at: 'main' }] });
   P.script.alone = () => ({ level: 2, sister: 'strangers', ask: 'Teach it your rule with up to three cards.',
     data: { rule: ['is', 0, 2], cards: [[2, 2, 2, 1], [0, 0, 2, 1], [2, 2, 1, 1], [2, 0, 0, 2], [1, 2, 0, 1], [2, 2, 2, 2]], given: [], budget: 3, habit: null, most: 2, why: 'A big full one and two small empty ones go in. Only the shape is the same.' },
     answer: [0, 3], trap: null });

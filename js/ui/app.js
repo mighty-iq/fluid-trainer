@@ -3,12 +3,13 @@
   'use strict';
   const TR = globalThis.TR, U = TR.ui, F = TR.flow, B = TR.brand, esc = TR.esc, root = document.getElementById('app');
   let S = null, tab = 'play';
+  addEventListener('resize', () => { if (S) U.size(S.settings.text); });
   const A = TR.app = {
     get state() { return S; },
     save: () => TR.store.save(S),
     apply() {
       const s = S.settings, h = document.documentElement; if (s.look === 'auto') delete h.dataset.look; else h.dataset.look = s.look;
-      U.fs = s.text / 100; h.style.setProperty('--fs', U.fs); U.calm = !!s.calm; if (s.calm) h.dataset.calm = '1'; else delete h.dataset.calm; TR.sound.set(s.sound); note();
+      U.size(s.text); U.calm = !!s.calm; if (s.calm) h.dataset.calm = '1'; else delete h.dataset.calm; TR.sound.set(s.sound); note();
     },
     take(core) { S = core; F.bind(S, root); A.apply(); A.go('play'); },
     async fresh() { S = TR.store.fresh(); F.bind(S, root); A.save(); A.apply(); welcome(); },
@@ -26,7 +27,7 @@
     const title = !S.intro && !open ? 'Start' : open ? 'Your open puzzle' : 'Next';
     return `<div class="top"><b>${esc(B.name)}</b><a class="chip" href="${B.chimera}" target="_blank" rel="noopener">Chimera on Discord</a></div>
       ${TR.store.persistent ? '' : `<p class="sm" role="status"><b>${TR.store.newer ? 'Your progress was saved by a newer version of the app.' : 'This page can’t save here.'}</b> ${TR.store.newer ? 'Reload to get it.' : 'You can play, but nothing is kept when you close it. Open it in your browser to keep your map.'}</p>`}
-      <div class="card"><div class="next" style="padding-top:14px"><span class="sm mute">${title}</span><div class="peek" aria-hidden="true"><div>${F.peek(w - 18, 172)}</div></div><button class="btn go" data-go="on" style="min-height:56px;font-size:calc(18px*var(--fs))">On</button><div class="pace"><button class="link sm" data-go="easier">Easier</button><button class="link sm" data-go="harder">Harder</button></div></div></div>
+      <div class="card"><div class="next" style="padding-top:14px"><span class="sm mute">${title}</span><div class="peek" aria-hidden="true"><div>${F.peek(w - 18, 172)}</div></div><button class="btn go" data-go="on" style="min-height:56px;font-size:calc(18px*var(--fs))">Continue</button><div class="pace"><button class="link sm" data-go="easier">Easier</button><button class="link sm" data-go="harder">Harder</button></div></div></div>
       ${early ? '' : `<div class="row3"><button class="tile" data-go="daily">Daily Machine<small>${d && d.done ? 'Done. See your card' : d && (d.now || d.stage) ? 'Go on: ' + (d.stage + 1) + ' of 3' : 'New every day'}</small></button>
         <button class="tile" data-go="rematch" ${S.rematch.length ? '' : 'disabled'}>Rematch<small>${S.rematch.length ? (S.rematch.length === 1 ? 'One is' : S.rematch.length + ' are') + ' waiting' : 'Nothing waits'}</small></button>
         <button class="tile" data-go="wall" ${S.wall ? '' : 'disabled'}>The wall<small>${S.wall ? 'It beats almost everybody' : 'After the next round'}</small></button></div>`}
@@ -37,23 +38,23 @@
     return `<div class="top"><b>Your map</b><span class="mute sm">${Object.values(S.places).filter(p => p.lit).length} places</span></div>
       ${lines.length ? `<div style="display:flex;gap:8px;flex-wrap:wrap">${lines.map(([k, l]) => `<button class="chip" data-line="${k}" aria-pressed="${k === on}" style="${k === on ? 'border-color:var(--mark);background:var(--mark2)' : ''}">${l.named ? esc(l.named.name) : 'Something links these two'}</button>`).join('')}</div>` : ''}
       ${TR.map.svg(S, { line: on, tap: true })}
-      <p class="sm mute">${Object.values(S.places).some(p => p.lit) ? 'Tap a hill to see how deep you are and to play there. The road at the bottom is real life.' : 'The map is empty paper until you crack your first puzzle.'}</p>`;
+      <p class="sm mute">${Object.values(S.places).some(p => p.lit) ? 'Tap a hill to see how high you got and to play there. The road at the bottom is real life.' : 'The map is empty paper until you crack your first puzzle.'}</p>`;
   }
   function hill(id) {
     const p = S.places[id], P = TR.places[id], t = TR.registry.find(x => x.place === id && !x.case);
-    U.sheet(`<h2>${esc(P.name)}</h2><ol class="steps">${P.levels.map((n, i) => { const f = TR.clamp((p.gauge - i * 2) / 2, 0, 1); return `<li class="${f > 0 ? 'on' : ''} ${p.held > i * 2 ? 'held' : ''}"><i style="--f:${f * 100}%"></i><span>${esc(n)}</span></li>`; }).join('')}</ol><p class="sm mute">${p.held ? 'A pink edge marks what you held on two different days. It stays.' : 'Four of five first tries right at one depth, on two days, and the mark stays for good.'}</p><div class="row"><button class="btn" data-act="close">Close</button><button class="btn go" data-act="stay" data-first>Stay here a while</button></div>`, { label: P.name, on: (a, b, close) => { if (a === 'stay') { close(); F.stay(t.id); } } });
+    U.sheet(`<h2>${esc(P.name)}</h2><ol class="steps">${P.levels.map((n, i) => { const f = TR.clamp((p.gauge - i * 2) / 2, 0, 1); return `<li class="${f > 0 ? 'on' : ''} ${p.held > i * 2 ? 'held' : ''}"><i style="--f:${f * 100}%"></i><span>${esc(n)}</span></li>`; }).join('')}</ol><p class="sm mute">Height ${p.gauge} of 12. ${p.held ? 'What has a pink edge is yours for good.' : 'The black part goes up and down with how you play. Hold a height on two different days and it stays for good.'}</p><div class="row"><button class="btn" data-act="close">Close</button><button class="btn go" data-act="stay" data-first>Play here</button></div>`, { label: P.name, on: (a, b, close) => { if (a === 'stay') { close(); F.stay(t.id); } } });
   }
   function click(e) {
     const t = e.target.closest('[data-tab]'); if (t) { TR.sound.play('tap'); return A.go(t.dataset.tab); }
     const h = e.target.closest('[data-place]'); if (h) return hill(h.dataset.place);
-    const l = e.target.closest('[data-line]'); if (l && tab === 'map') { S.shownLine = l.dataset.line; A.save(); return A.go('map'); }
+    const l = e.target.closest('[data-line]'); if (l) { if (tab === 'map') { S.shownLine = l.dataset.line; A.save(); A.go('map'); } return TR.lineSheet(S, l.dataset.line); }
     if (tab === 'you') return TR.you.click(e, S, A);
     const g = e.target.closest('[data-go]'); if (!g) return; const a = g.dataset.go;
     if (a === 'on') return F.on(); if (a === 'daily') return F.daily(); if (a === 'wall') return F.wall(); if (a === 'easier' || a === 'harder') return F.pace(a);
     if (a === 'rematch') return rematch(); if (a === 'code') return code();
   }
   function rematch() {
-    U.sheet(`<h2>Rematch</h2><p class="sm">Not the same puzzles, but their sisters. The next rounds bring them back by themselves; here you can go now.</p><div class="cards">${S.rematch.map((x, i) => `<button class="card-btn" data-act="r" data-i="${i}">${esc(TR.places[x.type.split('.')[0]].name)}<small class="mute"> · ${esc(TR.places[x.type.split('.')[0]].levels[(x.level - 1) >> 1])}</small></button>`).join('')}</div><button class="btn" data-act="close">Close</button>`, { label: 'Rematch', on: (a, b, close) => { if (a === 'r') { close(); F.rematch(+b.dataset.i); } } });
+    U.sheet(`<h2>Rematch</h2><p class="sm">Not the same puzzles, but their sisters. The next rounds bring them back by themselves; here you can go now.</p><div class="cards">${S.rematch.map((x, i) => `<button class="card-btn" data-act="r" data-i="${i}">${esc(TR.places[x.type.split('.')[0]].name)}<small class="mute"> · height ${x.level}</small></button>`).join('')}</div><button class="btn" data-act="close">Close</button>`, { label: 'Rematch', on: (a, b, close) => { if (a === 'r') { close(); F.rematch(+b.dataset.i); } } });
   }
   function code() { U.sheet('<h2>Open a code</h2><input type="text" id="cd" data-first autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="missing.figures~1~…"><div class="row"><button class="btn" data-act="close">Cancel</button><button class="btn go" data-act="ok">Open</button></div>', { label: 'Open a code', on: (a, b, close, el) => { const m = /[a-z.]+~\d+~[A-Za-z0-9_.-]+~\d+~[0-9a-z]+/.exec(U.$('#cd', el).value); close(); if (m) F.sent(m[0]); else U.toast('That isn’t a code of this app.'); } }); }
 

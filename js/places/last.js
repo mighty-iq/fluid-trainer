@@ -338,12 +338,12 @@
   };
   const P = TR.place({
     id: 'last', name: 'Last move', version: 1,
-    how: 'Make one move by tapping on the board, then Set. After that the Rival answers and the game is played to its end.',
+    how: 'Make one move by tapping on the board, then tap Play. After that the Rival answers and the game is played to its end.',
     levels: ['Win at once', 'Win next time', 'Leave a lost position', 'Perhaps no move wins', 'A new board', 'A new way to win'],
     ideas: [], script: {}, games: G, all, line, look,
     controls: () => ({
       ask: 'Your move. Tap a stone: it goes, with all to its right.', answer: '0:2', data: { g: 'rows', d: { g: 'rows', r: 1 }, s: { r: [2], o: [[]], t: 0 }, why: 'Two stones lie there and you may take both, so the last one is yours.', good: 'Both are yours, and with them the last stone.' },
-      guide: [{ say: 'You play against the Rival. Tap the left stone to take both.', at: 's0.0' }, { say: 'Set makes the move. Then the game is played to its end.', at: 'main' }]
+      guide: [{ say: 'You play against the Rival. Tap the left stone to take both.', at: 's0.0' }, { say: 'Play makes the move. Then the game is played to its end.', at: 'main' }]
     }),
     start: () => ({ pick: null }),
     plate(item, w, b) {
@@ -356,7 +356,7 @@
       const pick = id === 'none' ? 'none' : game(item).tap(item.data.d, item.data.s, w.pick === 'none' ? null : w.pick, id);
       return { pick: pick === w.pick ? null : pick };
     },
-    main: (item, w) => ({ label: 'Set', ready: w.pick === 'none' || game(item).moves(item.data.d, item.data.s).some(m => m[0] === w.pick), final: true }),
+    main: (item, w) => ({ label: 'Play', ready: w.pick === 'none' || game(item).moves(item.data.d, item.data.s).some(m => m[0] === w.pick), final: true }),
     value: (item, w) => w.pick, fill: (item, a) => ({ pick: a }),
     judge(item, a) { const m = all(item.data.d, item.data.s); return { right: a === 'none' ? !m.some(x => x.win) : m.some(x => x.id === a && x.win) }; },
     keys: item => item.data.none ? { n: 'none' } : {},

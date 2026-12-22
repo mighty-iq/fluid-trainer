@@ -1,4 +1,4 @@
-/* Give the order: two examples "before -> after", one new picture (three at the deepest levels), a tray of eight order cards.
+/* Do the same: two examples "before -> after", one new picture (three at the deepest levels), a tray of eight order cards.
    item.data  { ex: [{ before, after, lamp }], news: [{ before, lamp }], tray: [[card] or [card, [values]]], deep, max, why, win, intro }
    answer     [[card], [card, value], …], the first card first. Any order that gives the right result on every picture counts.
    work       { cards, open }: the cards placed so far and the card whose blank is open; shown: true draws the new pictures finished (after two misses)
@@ -15,12 +15,12 @@
     const s = before(it.data.news[i]), play = W.play(cards, s), last = play[play.length - 1];
     return W.draw(last ? last.state : s, null, { id: newId(i), step: step && last ? { prev: last.prev, card: last.card } : null });
   };
-  /** One example. n: how many cards have acted on it; o: { mark, tick, all, step, intro }. */
+  /** One example. n: how many cards have acted on it; o: { mark, tick, all, step, intro, blank, arrive }. blank: the after is still empty; arrive: it comes now. */
   const exPic = (it, i, cards, n, o) => {
     o = o || {};
     const e = it.data.ex[i], play = W.play(cards.slice(0, n), before(e)), last = play[play.length - 1], id = i + 1;
-    const mid = o.mark ? '<span class="gr-mid no"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9.500H19M5 15H19M15.500 4 8.500 20.500"/></svg></span>' : o.all ? `<span class="gr-mid all">${cards.map(W.icon).join('')}</span>` : o.tick ? '<span class="gr-mid ok"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="m4.500 12.500 5 5L20 6.500"/></svg></span>' : o.step && last ? `<span class="gr-mid on">${W.icon(last.card)}</span>` : `<span class="gr-mid">${W.arrow()}</span>`;
-    return W.draw(last ? last.state : before(e), null, { id: 'e' + id, step: o.step && last ? { prev: last.prev, card: last.card } : null, mark: o.mark }) + mid + W.draw(o.intro ? W.run(it.answer, before(e)) : after(e), null, { id: 'a' + id, mark: o.mark, from: o.intro ? before(e) : null });
+    const mid = o.mark ? '<span class="gr-mid no"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9.500H19M5 15H19M15.500 4 8.500 20.500"/></svg></span>' : o.all ? `<span class="gr-mid all">${cards.map(W.icon).join('')}</span>` : o.tick ? '<span class="gr-mid ok"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="m4.500 12.500 5 5L20 6.500"/></svg></span>' : o.step && last ? W.tie(last.card, last.prev) ? '<span class="gr-mid tie"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9.5H19M5 15H19"/></svg></span>' : `<span class="gr-mid on">${W.icon(last.card)}</span>` : `<span class="gr-mid${o.arrive ? ' on' : ''}">${W.arrow()}</span>`;
+    return W.draw(last ? last.state : before(e), null, { id: 'e' + id, step: o.step && last ? { prev: last.prev, card: last.card } : null, mark: o.mark }) + mid + W.draw(o.intro ? W.run(it.answer, before(e)) : o.blank ? Object.assign(after(e), { p: [] }) : after(e), null, { id: 'a' + id, mark: o.mark, from: o.intro ? before(e) : null, arrive: o.arrive });
   };
   const MID = 28, GAP = 12;
   /** Cell sizes for this box: examples above each other on the left and the new one on the right, or everything in one column. */
@@ -94,7 +94,7 @@
   };
 
   const P = TR.place({
-    id: 'order', name: 'Give the order', version: 1, ruleFits: true,
+    id: 'order', name: 'Do the same', version: 1, ruleFits: true,
     how: 'Tap cards to place them, one after the other; tap a placed card to take it out. Run it plays your cards on the examples.',
     levels: ['One card', 'One card with a blank', 'Two cards', 'Two cards, look twice', 'Cards that look around', 'The whole order first'],
     ideas: [], script: {}, controls: () => null,
@@ -109,8 +109,9 @@
     },
     tools(it, w, box) {
       const n = w.cards.length, count = {}, rows = box.h < 192 ? 2 : box.h < 240 ? 3 : 4, gap = rows < 4 ? 4 : 5, one = (box.h - 6 - gap * rows) / (rows + 1);
-      const chips = w.cards.map((c, i) => { const k = c.join('.'), nth = count[k] = (count[k] || 0) + 1; return `<button class="gr-chip" data-do="cut-${i}" data-k="c-${k}-${nth}" aria-label="Take out: ${esc(W.name(c))}">${n < 3 ? W.icon(c) : ''}<span>${esc(n < 2 || n < 3 && W.name(c).length < 21 ? W.name(c) : W.short(c))}</span></button>`; }).join('');
-      return `<div class="gr-tools${rows < 4 ? ' flat' : ''}" style="--gap:${gap}px;--row:${one.toFixed(2)}px;--rows:${rows};--cols:${Math.ceil(8 / rows)}"><div class="gr-row${n > 3 ? ' tight' : ''}">${chips}${n < it.data.max ? `<span class="gr-next${n ? '' : ' first'}">${n ? '' : 'Your cards stand here'}</span>` : ''}</div><div class="gr-tray">${cells(it, w).map(c => c[1]).join('')}</div></div>`;
+      const level = it.data.deep ? [] : W.play(w.cards, before(it.data.news[0])).map(x => W.tie(x.card, x.prev));      // which cards met a tie on the new picture
+      const chips = w.cards.map((c, i) => { const k = c.join('.'), nth = count[k] = (count[k] || 0) + 1; return `<button class="gr-chip${level[i] ? ' tie' : ''}" data-do="cut-${i}" data-k="c-${k}-${nth}" aria-label="Take out: ${esc(W.name(c))}${level[i] ? '. A tie: it did nothing' : ''}">${n < 3 ? W.icon(c) : ''}<span>${esc(level[i] ? (c[0] === 'crowd' ? 'fullest wall' : 'most common') + ': a tie' : n < 2 || n < 3 && W.name(c).length < 21 ? W.name(c) : W.short(c))}</span></button>`; }).join('');
+      return `<div class="gr-tools${rows < 4 ? ' flat' : ''}" style="--gap:${gap}px;--row:${one.toFixed(2)}px;--rows:${rows};--cols:${Math.ceil(8 / rows)}"><div class="gr-row${n > 2 ? ' tight' : ''}">${chips}${n < it.data.max ? `<span class="gr-next${n ? '' : ' first'}">${n ? '' : 'Your cards stand here'}</span>` : ''}</div><div class="gr-tray">${cells(it, w).map(c => c[1]).join('')}</div></div>`;
     },
     toolsHeight: (it, v) => v.wide ? (v.h < 350 ? 148 : 198) : v.h < 600 ? 247 : v.h < 700 ? 274 : 282,
     tap(it, w, id) {
@@ -135,9 +136,13 @@
       const work = { cards: a, open: null };
       if (this.judge(it, a).right) return { end: 'right', say: TR.same(a, it.answer) ? it.data.win : 'That does it too. Every picture comes out right.', steps: (it.data.deep ? playInTurn : playTogether)(it, a), work };
       const p = playExamples(it, a);
-      return p.at ? { end: 'breaks', say: p.say, steps: p.steps, work } : { end: 'heavier', say: 'That fits too. A simpler rule gives something else.', steps: p.steps, work };
+      return p.at ? { end: 'breaks', say: p.say, steps: p.steps, work } : { end: 'heavier', say: 'Your cards fit too. Fewer cards give another new picture.', steps: p.steps, work };
     },
     tell(it) { return { say: it.data.why, steps: playInTurn(it, it.answer, true), work: { cards: it.answer, open: null, shown: true } }; },
+    /** The examples show themselves once, before the puzzle is opened: each after comes over as one picture, so nothing tells how the pieces got there. */
+    demo(it) {
+      return it.data.ex.map((e, i) => ({ at: 'e' + (i + 1), show: exPic(it, i, [], 0, { blank: true }), ok: true, t: 0 })).concat(it.data.ex.map((e, i) => ({ at: 'e' + (i + 1), show: exPic(it, i, [], 0, { arrive: true }), ok: true })));
+    },
     refuted(it, a) { const p = playExamples(it, a); return p.at ? { at: p.at, cell: p.cell } : null; },
     why: it => it.data.why,
     words(it, w) {
@@ -155,37 +160,55 @@
   /* ---------- making and checking a puzzle ---------- */
   /** All single cards a tray offers. */
   P.singles = tray => tray.flatMap(([id, vals]) => vals ? vals.map(v => [id, v]) : [[id]]);
-  /** Every order of at most `most` cards that makes `to` out of the picture `from`. */
+  /** Every order of at most `most` cards that makes the picture `to` out of `from`. For the last card most tries can be left out: a turn or a swap can be
+      played backwards from `to`, and a card that changes nothing when played twice can only be the last one if it leaves `to` as it is. */
+  const BACK = { mirror: 1, flip: 1, half: 1, trade: 1, invert: 1, turn: 3 }, TWICE = ['slide', 'away', 'gone', 'dye', 'water', 'toprow', 'leftcol', 'burn'];
   P.search = function (tray, from, to, most) {
-    const all = P.singles(tray), found = [];
-    const down = (s, cards) => { for (const c of all) { const t = W.act(c, s), list = cards.concat([c]); if (t.p.length === to.p.length && W.text(t) === to.text) found.push(list); if (list.length < most) down(t, list); } };
-    down(from, []);
-    return found;
+    const goal = W.text(to), all = P.singles(tray).map(c => ({ c, back: BACK[c[0]] ? W.text(W.run(Array(BACK[c[0]]).fill(c), to)) : null, never: TWICE.includes(c[0]) && c[1] !== 'most' && W.text(W.act(c, to)) !== goal }));
+    const known = new Map(), n = to.p.length;
+    /** All ends of at most `left` cards from this picture to the goal; the same picture is looked at only once. */
+    const ends = (s, left) => {
+      const now = W.text(s), k = left + now; let out = known.get(k); if (out) return out;
+      known.set(k, out = []);
+      for (const o of all) {
+        if (left === 1) { if (o.never || (o.back !== null && o.back !== now)) continue; if (o.back !== null) { out.push([o.c]); continue; } const t = W.act(o.c, s); if (t.p.length === n && W.text(t) === goal) out.push([o.c]); continue; }
+        const t = W.act(o.c, s); if (t.p.length === n && W.text(t) === goal) out.push([o.c]);
+        for (const e of ends(t, left - 1)) out.push([o.c].concat(e));
+      }
+      return out;
+    };
+    return ends(from, most);
   };
-  /** spec: { order, tray, ex: [[text, lamp]], news: [[text, lamp]], trap?: { move, answer }, law?, deep?, scent?, loose?, why, win, ask?, d? } -> item part, or null if the puzzle is not good:
+  /** spec: { order, tray, ex: [[text, lamp]], news: [[text, lamp]], trap?: { move, answer }, law?, deep?, scent?, loose?, fixed?, why, win, ask?, d? } -> item part, or null if the puzzle is not good:
       a step that changes nothing somewhere (loose: that changes nothing in all examples); scent: no wrong order survives the first example; a shorter order that fits; an order of the same length that fits and gives another new picture;
-      two examples or two new pictures that are alike; a trap that is right or that no example refutes; too many longer orders that fit and say something else. */
+      two examples or two new pictures that are alike; a trap that is right or that no example refutes; an order with one card more (up to three cards) in which every card is at work in both examples,
+      that fits and gives another new picture (not looked at for fixed puzzles), or more than three such orders with an idle card;
+      a tie for "the most common" or "the fullest wall" in a picture on screen, if a card in the tray asks for it. */
   P.build = function (spec) {
+    if (spec.ex.concat(spec.news).some(e => !e)) return null;
     const { order, tray, deep } = spec, n = order.length, ex = spec.ex.map(e => W.parse(e[0], e[1])), news = spec.news.map(e => W.parse(e[0], e[1]));
     const made = ex.map(s => W.run(order, s)), res = news.map(s => W.run(order, s)), text = W.text, count = (a, b) => { let d = 0; for (let y = 0; y < a.h; y++) for (let x = 0; x < a.w; x++) if (W.at(a, x, y) !== W.at(b, x, y)) d++; return d; };
     if (ex.concat(news).some((s, i) => count(s, i < ex.length ? made[i] : res[i - ex.length]) < 3)) return null;
+    const asks = P.singles(tray).filter(c => c[0] === 'crowd' || c[1] === 'most');
+    if (ex.concat(news).some(s => asks.some(c => W.tie(c, s)) || W.play(order, s).some(x => W.tie(x.card, x.prev)))) return null;
     if (new Set(ex.concat(news).map(text)).size < ex.length + news.length || made.concat(res).some(s => s.p.length < 2)) return null;
     for (let i = 0; i < n; i++) { const acts = s => { const p = W.play(order, s)[i]; return text(p.prev) !== text(p.state); }; if (!news.every(acts) || (spec.loose ? !ex.some(acts) : !ex.every(acts))) return null; }
-    const goal = made.map(s => ({ p: s.p, text: text(s) })), want = res.map(text).join(' '), after2 = cards => news.map(s => text(W.run(cards, s))).join(' ');
-    const right = cards => goal.every((g, i) => text(W.run(cards, ex[i])) === g.text);
+    const goal = made.map(text), want = res.map(text).join(' '), after2 = cards => news.map(s => text(W.run(cards, s))).join(' ');
+    const right = cards => goal.every((g, i) => text(W.run(cards, ex[i])) === g);
     if (spec.trap && right(spec.trap.answer)) return null;
+    const busy = cards => ex.every(s => W.play(cards, s).every(x => text(x.prev) !== text(x.state)));
     let survive = 0, odd = 0, trap = spec.trap || null;
-    for (const cards of P.search(tray, ex[0], goal[0], Math.max(n, 2))) {
+    for (const cards of P.search(tray, ex[0], made[0], Math.min(3, n + 1))) {
       if (!right(cards)) { if (cards.length <= n) { survive++; if (!trap) trap = { move: 'fits', answer: cards }; } continue; }
       if (cards.length < n) return null;
-      if (after2(cards) !== want) { if (cards.length === n) return null; odd++; }
+      if (after2(cards) !== want) { if (cards.length === n || (!spec.fixed && busy(cards))) return null; if (cards.length === n + 1) odd++; }
     }
-    if (odd > 3 || (spec.scent && !survive)) return null;
+    if ((n === 1 && odd > 3) || (spec.scent && !survive)) return null;
     if (trap && after2(trap.answer) === want && !spec.trap) trap = null;
     const law = spec.law || null;
     return {
-      ask: spec.ask || (deep ? 'What was done here? Write the whole order first.' : 'What was done here? Give the order.'), answer: order, trap, law, d: spec.d === undefined ? 0.5 : spec.d,
-      data: { ex: spec.ex.map((e, i) => ({ before: e[0], after: goal[i].text, lamp: e[1] || null })), news: spec.news.map(e => ({ before: e[0], lamp: e[1] || null })), tray, deep: !!deep, max: 4, why: spec.why, win: spec.win }
+      ask: spec.ask || (deep ? 'The same was done both times. Write all of it first, then run it.' : 'The same was done both times. Do it here too.'), answer: order, trap, law, d: spec.d === undefined ? 0.5 : spec.d,
+      data: { ex: spec.ex.map((e, i) => ({ before: e[0], after: goal[i], lamp: e[1] || null })), news: spec.news.map(e => ({ before: e[0], lamp: e[1] || null })), tray, deep: !!deep, max: 4, why: spec.why, win: spec.win }
     };
   };
 })();

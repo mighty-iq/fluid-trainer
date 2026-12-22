@@ -26,7 +26,7 @@ KINDS = {
     1: 'What changes?', 2: 'What do they share?', 3: 'What was done?', 4: 'Which test decides?', 5: 'Same thing elsewhere',
     6: 'Is there another reading?', 7: 'One line from many links', 8: 'Cross out', 9: 'Suppose', 10: 'How much?', 11: 'Plan',
     12: 'Think for the rival', 13: 'How sure?', 14: 'Has the rule changed?', 15: 'What explains all of it?', 16: 'What never changes?',
-    17: 'What kind of rule?', 18: 'Who knows what?', 19: 'Do I know enough?', 20: 'Give the order', 21: 'What would a learner think?',
+    17: 'What kind of rule?', 18: 'Who knows what?', 19: 'Do I know enough?', 20: 'Do the same', 21: 'What would a learner think?',
     22: 'What would sink it?',
 }
 
@@ -73,7 +73,7 @@ place('flaw', 'Find the flaw', 'next', 1, 'solver', 'One item breaks the pattern
 place('hidden', 'Hidden order', 'next', 1, 'solver', 'A row is already sorted by a rule nobody tells you. Put the new piece in its place.', 'place', 'two orders that agree on what is shown', 'every order in the library that fits agrees')
 
 place('transform', 'Transform', 'done', 3, 'solver', 'See before and after. Draw what the new one turns into; at higher levels the after is given and the before is drawn.', 'draw a marked frame of 3 x 3 cells; now and then tap who became what', 'steps that interact; the rule must be read off the example (a key, a role); false scents', 'solver without shared code; rival list; shortest rule wins', 'grid puzzles of the open research benchmark: own generator, no tasks copied')
-place('order', 'Give the order', 'done', 20, 'programmer', 'Tell the Plotter what was done, in order cards from a tray of at least eight. It does exactly what it is told. At first every card acts on the new picture at once; deeper down the whole order is written before anything moves, and then runs on three new pictures.', 'place cards', 'cards with a blank (which side, which colour, what decides); repeats; conditions; the shortest order that does it', 'the cards are run on every picture; any order with the right results counts')
+place('order', 'Do the same', 'done', 20, 'programmer', 'Tell the Plotter what was done, in order cards from a tray of at least eight. It does exactly what it is told. At first every card acts on the new picture at once; deeper down the whole order is written before anything moves, and then runs on three new pictures.', 'place cards', 'cards with a blank (which side, which colour, what decides); repeats; conditions; the shortest order that does it', 'the cards are run on every picture; any order with the right results counts')
 place('carry', 'Carry over', 'done', 5, 'solver', 'Read a rule off one kind of material and use it on another.', 'build', 'the surface pulls the wrong way', 'one structure, two renderings, same solver')
 place('roles', 'Same roles', 'done', 5, 'solver', 'Two networks that look different. Tap the point that plays the same part as the marked one.', 'tap', 'counting links is not enough', 'search over all matchings')
 

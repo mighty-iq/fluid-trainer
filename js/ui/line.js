@@ -35,15 +35,24 @@
     }
   };
 
+  /* ---------- a line, looked at again ---------- */
+  TR.shareLine = (S, law) => { const l = S.lines[law]; return `“${l.named.name}”: a thought that runs through ${Object.values(l.found).slice(0, 3).map(f => TR.places[f.recipe.split('~')[0].split('.')[0]].name).join(', ')} in ${TR.brand.name}.\n${TR.brand.chimera}`; };
+  TR.lineSheet = function (S, law) {
+    const l = S.lines[law], items = Object.values(l.found).slice(0, 3).map(f => itemOf(f.recipe)).filter(Boolean), stops = Object.keys(l.stops).length;
+    U.sheet(l.named ? `<h2 style="color:var(--mark)">${esc(l.named.name)}</h2><p><b>${esc(TR.laws[law].say[0])}</b></p><div class="thumbs">${items.map(i => thumb(i)).join('')}</div><p class="sm mute">${stops ? `You found it again in ${stops === 1 ? 'one more place' : stops + ' more places'}.` : 'It may run through other places. When it did, you are asked where.'}</p><div class="row"><button class="btn" data-act="tell">Copy it to share</button><button class="btn go" data-act="close" data-first>Close</button></div>`
+      : `<h2>Something links these two</h2><div class="thumbs">${items.map(i => thumb(i)).join('')}</div><p class="sm mute">A third place will turn up in one of the next rounds. Then you say what they have in common.</p><button class="btn go" data-act="close" data-first>Close</button>`,
+      { label: 'Your line', on: a => { if (a === 'tell') U.give(TR.shareLine(S, law), 'Copied. Paste it anywhere.'); } });
+  };
+
   /* ---------- one of your lines ran through this round. Where? ---------- */
   TR.whereScreen = function (root, S, plan, w, done) {
     const l = S.lines[w.law], items = plan.items.filter(i => !i.skipped).map(i => ({ i, item: itemOf(i.recipe) })).filter(x => x.item);
-    root.innerHTML = `<div class="full"><div class="in"><p class="mute">Your line <b style="color:var(--mark)">${esc(l.named.name)}</b></p><h1>Did it run through this round? Where?</h1><div class="thumbs">${items.map((x, k) => `<button class="thumb" data-n="${k}">${thumb(x.item).replace(/^<div class="thumb ">|<\/div>$/g, '')}</button>`).join('')}</div><button class="btn" data-n="none">In none of them</button></div><div class="foot"><p class="mute sm">Tap the puzzle that hangs on the same thought.</p></div></div>`;
+    root.innerHTML = `<div class="full"><div class="in"><div><p class="mute" style="margin:0 0 4px">Your line <b style="color:var(--mark)">${esc(l.named.name)}</b></p><p style="margin:0">${esc(TR.laws[w.law].say[0])}</p></div><h1>Which of these needed that thought?</h1><div class="thumbs">${items.map((x, k) => `<button class="thumb" data-n="${k}">${thumb(x.item).replace(/^<div class="thumb ">|<\/div>$/g, '')}</button>`).join('')}</div><button class="btn" data-n="none">None of them</button></div><div class="foot"><p class="mute sm">Tap the puzzle that hangs on the same thought.</p></div></div>`;
     root.onclick = e => {
       const b = e.target.closest('[data-n]'); if (!b) return; const n = b.dataset.n, tapped = n === 'none' ? null : items[+n].i.recipe, right = tapped === w.recipe; TR.sound.play(right ? 'line' : 'broke');
       const here = w.recipe ? itemOf(w.recipe) : null, before = itemOf(Object.values(l.found)[0].recipe);
       const says = w.recipe ? (right ? 'Yes. A new stop on your line.' : 'It ran through here:') : (right ? 'Right. This time it ran nowhere.' : 'This time it ran nowhere.');
-      root.innerHTML = `<div class="full"><div class="in"><h1>${says}</h1>${here ? `<div class="thumbs" style="grid-template-columns:1fr 1fr">${thumb(before)}${thumb(here, right ? 'pick' : 'yes')}</div><p style="text-align:center;font-weight:750;font-size:calc(19px*var(--fs));color:var(--mark)">${esc(l.named.name)}</p><p>${esc(TR.places[here.place].why(here))}</p>` : ''}</div><div class="foot"><button class="btn go" data-ok>On</button></div></div>`;
+      root.innerHTML = `<div class="full"><div class="in"><h1>${says}</h1>${here ? `<div class="thumbs" style="grid-template-columns:1fr 1fr">${thumb(before)}${thumb(here, right ? 'pick' : 'yes')}</div><p style="text-align:center;font-weight:750;font-size:calc(19px*var(--fs));color:var(--mark)">${esc(l.named.name)}</p><p>${esc(TR.places[here.place].why(here))}</p>` : ''}</div><div class="foot"><button class="btn go" data-ok>Next</button></div></div>`;
       root.onclick = q => { if (q.target.closest('[data-ok]')) { root.onclick = null; done({ right, tapped, shown: items.length }); } };
     };
   };
@@ -58,11 +67,11 @@
   TR.lessonScreen = async function (root, S, play, done) {
     const types = ['missing.figures', 'order.grids'], own = types.map((t, k) => trapItem(S, t, k)).filter(Boolean); let clean = true;
     for (const it of own) { const r = await play(it); if (!r) return; if (r.skipped || r.first !== true) { clean = false; break; } }
-    if (own.length === 2 && clean) return full(root, `<h1>You already do this.</h1><p>Both puzzles had a first example that points the wrong way. You held your answer against the rest before you set it.</p><p>The question behind it is <b>Does it fit everything?</b> You will meet it again.</p>`, 'On', () => done(true));
+    if (own.length === 2 && clean) return full(root, `<h1>You already do this.</h1><p>Both puzzles had a first example that points the wrong way. You didn’t fall for it.</p><p>The question behind it is <b>Does it fit everything?</b> You will meet it again.</p>`, 'Next', () => done(true));
     const it = trapItem(S, 'missing.figures', 7) || own[0]; if (!it) return done(false);
     const p = TR.places[it.place], bad = it.trap.answer, w = p.fill(it, bad), at = p.refuted(it, bad).at;
     const v = U.view(), box = { w: Math.min(v.w - 32, 440), h: Math.max(150, Math.min(v.h - 330, 380)) }; let tries = 0;
-    root.innerHTML = `<div class="full"><div class="in"><div class="voice"><span class="vo">${TR.cases && TR.cases.voice ? TR.cases.voice('sure') : VOICE}</span><p aria-live="polite">Easy. I looked at the first line and it’s this one. I’m sure.</p></div><div class="stage guided-look" style="pointer-events:auto">${p.plate(it, w, box)}</div><h2 id="q">Tap what says no.</h2></div><div class="foot"><button class="btn go" data-ok hidden>On</button></div></div>`;
+    root.innerHTML = `<div class="full"><div class="in"><div class="voice"><span class="vo">${TR.cases && TR.cases.voice ? TR.cases.voice('sure') : VOICE}</span><p aria-live="polite">Easy. I looked at the first line and it’s this one. I’m sure.</p></div><div class="stage guided-look" style="pointer-events:auto">${p.plate(it, w, box)}</div><h2 id="q">Tap what says no.</h2></div><div class="foot"><button class="btn go" data-ok hidden>Next</button></div></div>`;
     const stage = U.$('.stage', root), q = U.$('#q', root), say = U.$('.voice p', root), ok = U.$('[data-ok]', root);
     root.onclick = async e => {
       if (e.target.closest('[data-ok]')) return rule();
@@ -72,7 +81,7 @@
       const r = p.run(it, bad, w); for (const s of r.steps) { const m = U.$('[data-at="' + CSS.escape(s.at) + '"]', stage); if (m) { if (s.show) U.swap(m, s.show); m.classList.add('lit'); if (!s.ok) m.classList.add('bad'); } TR.sound.play(s.ok ? 'step' : 'broke'); await U.wait(U.reduced() ? 60 : 300); }
       say.textContent = 'Oh. ' + r.say; if (TR.cases && TR.cases.voice) U.$('.vo', root).innerHTML = TR.cases.voice('sunk'); q.textContent = hit ? 'Yes, that’s where it breaks.' : 'Here is where it breaks.'; ok.hidden = false; ok.focus({ preventScroll: true });
     };
-    function rule() { full(root, `<h1>Does it fit everything?</h1><p>The first example often suggests an answer. Hold it against every other thing on the screen before you set it.</p><p class="mute">For the next few puzzles the question stands there as a reminder. After that it’s yours.</p>`, 'Try it', () => done(false)); }
+    function rule() { full(root, `<h1>Does it fit everything?</h1><p>The first example often suggests an answer. Hold it against every other thing on the screen before you tap Check.</p><p class="mute">For the next few puzzles the question stands there as a reminder. After that it’s yours.</p>`, 'Try it', () => done(false)); }
   };
   function full(root, html, label, then) { root.innerHTML = `<div class="full"><div class="in">${html}</div><div class="foot"><button class="btn go" data-ok>${label}</button></div></div>`; const b = U.$('[data-ok]', root); b.focus({ preventScroll: true }); root.onclick = e => { if (e.target.closest('[data-ok]')) { root.onclick = null; then(); } }; }
   U.full = full;
