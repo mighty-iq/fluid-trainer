@@ -1,6 +1,6 @@
 # STATE (rewrite at every milestone; under 100 lines)
 
-Phase 2, build. PLAN v4 is approved. Milestone M1, first playable. 22 December 2026, UTC.
+Phase 2, build. PLAN v4 is approved. M1 is with the owner, M2 (second build) has begun. 22 December 2026, UTC.
 
 ## What stands
 - The go came on 22 December 2026, 11:23 UTC, with the repository name. The board had no answers, so its recommendations stand: name Isoline, Field map look, World maker later, the draw for everyone. The name lives in `data/brand.js` only.
@@ -10,13 +10,14 @@ Phase 2, build. PLAN v4 is approved. Milestone M1, first playable. 22 December 2
 - `js/core/place.js` is the contract of a place now; CONTRACTS §3 describes it, the code wins.
 
 ## In progress
-- **M1 is out:** the owner has had the private test page since 22 December 2026, 13:28 UTC (link in the project's status note; playtest reports in its database, collection `reports`).
-- **Fixes after the second checks and two new-player tests.** Four builders work on their own places: probe + daily, truth + cases, last + impossible, missing + teach. Lists: `scratch/build/check-*.md`, `newplayer-*.md` (git-ignored). A rare failure of `flow_test.py --size phone` (1 of 14 runs) isn't understood yet.
+- **M1 is out,** second round of the test page since 22 December 2026, 14:58 UTC (link in the project's status note; reports in its database, collection `reports`, empty so far). All fixes of the second checks and of two new-player tests are in.
+- **M2, first wave of builders** (Opus, maximum effort; brief `scratch/build/COMMON2.md`, reviewed by Opus and Fable; ideas `scratch/build/ideas-*.md`): transform + twoways · lineup + who · spark + code · fault + routes · sort + guess. Files: `js/places/<id>.js`, `data/ideas/<id>.js`, `styles/<id>.css`, `tests/<id>.test.mjs`. They stand under "next" in `tools/manifest.json`; only the bench and tests load them.
+- **Install on the phone** is built and tested in the browser; it needs a web address to be tried.
 
 ## Next three steps
-1. Put the builders' fixes in, all tests, look at every screen, update the test page. An open puzzle of an older build is dealt anew (`TR.stamp`).
-2. A second round of new-player tests: one school-age reader, one strong puzzler (levels 9 to 12), one on a desktop with the keyboard.
-3. M2: engines, checkers and ideas first; new screens wait for the owner's playtest. From M2 on: model and effort per agent by the owner's table; the builders' contract is reviewed before the first builder starts; two reviewers from different models on one frozen commit for generators, scoring and measurement; review files name who built and who found.
+1. Second wave: sequence + carry (also the rest of `js/worlds/numbers.js`) · flaw + kinds · knows + enough · barter + crates · evidence + moving. Then `objection.box` and 60 more cases.
+2. For each finished pair, on one frozen commit: two item reviewers who don't see each other's list (Fable and Opus, maximum effort), one new player (Haiku). Fixes by the builder. Then the type moves from "next" to `data/live.json`.
+3. New screens of M2 (moves 2 and 3, sealed puzzles, visitors, weekly goal, Climb) wait for the owner's playtest.
 
 ## Open questions for the owner
 - Name, look, language models in the app, the draw: on the board, recommendations taken until the owner says otherwise.
@@ -25,6 +26,7 @@ Phase 2, build. PLAN v4 is approved. Milestone M1, first playable. 22 December 2
 - The picture that belongs to the community text discussed in R20 hasn't been seen; the note works from the words alone.
 
 ## Last verified (22 December 2026, UTC)
+- All Node tests, play-through on three sizes, save test, install test, stricter fit test (0 complaints for all seven places); season test with the real puzzles, 60 players: 20 of 20.
 - Season check, 100 players per cell: all 60 lines hold. Stuck rule with 400 players: false notes for 1 and 3 % at 12 and 24 rounds a week, a slump noticed in 45 % of cases.
 - Measurement check: as PLAN §9 says.
 - Catalogue: whichever three kinds a player gets late, every law has at least three places in two regions.
@@ -33,6 +35,8 @@ Phase 2, build. PLAN v4 is approved. Milestone M1, first playable. 22 December 2
 - Privacy: self-test ok, binary files now included; six-word comparison with the owner's messages clean apart from paper titles.
 
 ## Dead ends
+- Rows of a grid with hidden overflow shrink and hide buttons: `grid-auto-rows:max-content`.
+- A builder's tests that load all unfinished places fail for everybody: load one place.
 - Reading the session transcript folder is refused by the environment; do not retry.
 - Naive foils are unusable; plain odd-one-out cannot be made shortcut-free by foil building (R8).
 - A weekly test cannot show one player's gain within weeks (R6, F03, F04).
