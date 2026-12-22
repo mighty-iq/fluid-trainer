@@ -71,13 +71,14 @@
 
   /* ---------- where everything stands ---------- */
   const single = D => D.v.length === 1;
+  /** note: room for what is written on a pillar when the rule is played; without that room the thing covers the last note, so it isn’t written. */
   function layout(D, box) {
-    const rows = D.v.length, K = D.v[0].length, w = Math.floor(Math.min(box.w, 620)), room = box.h - (D.far ? 18 : 0), asked = c => c >= D.n, capH = D.names ? 16 : 0, lampH = D.lamp ? 22 : 0;
+    const rows = D.v.length, K = D.v[0].length, w = Math.floor(Math.min(box.w, 620)), room = box.h - (D.far ? 18 : 0), asked = c => c >= D.n, capH = D.names ? 16 : 0, lampH = D.lamp ? 22 : 0, MOST = 1.1;      // MOST: a typed number may be a bit higher than all shown ones
     const cut = R => { if (D.cut) return [[0, D.cut], [D.cut, K]]; const per = Math.ceil(K / R); return Array.from({ length: R }, (_, r) => [r * per, Math.min(K, (r + 1) * per)]).filter(b => b[0] < b[1]); };
     const width = B => { let cw = 58; for (const [a, b] of B) { const n = b - a, q = Math.max(0, b - Math.max(a, D.n)), free = w - (n - 1) * GAP - (D.far && b === K ? 26 : 0); cw = Math.min(cw, free / n < 41 && q ? (free - q * 41) / (n - q) : free / n); } return cw; };
     const see = R => { const B = cut(R), cw = width(B), laneH = (room - B.length * (capH + lampH) - (B.length - 1) * 12 - (rows - 1) * 5 * B.length) / (rows * B.length); return { B, cw, laneH }; };
-    let S = see(1); if (!D.cut) for (let R = 2; R < 4 && S.cw < (single(D) ? 39 : 25); R++) { const t = see(R); if (t.laneH < 74) break; S = t; }
-    const cw = Math.floor(S.cw), wide = Math.max(41, cw), foot = Math.round(TR.clamp(Math.min(18 + cw / 4, S.laneH * 0.48), 24, 34)), T = Math.round(TR.clamp(Math.min(cw * 1.2, S.laneH - foot - 12), 21, rows > 2 ? 40 : 54)), rise = Math.round(TR.clamp(S.laneH - foot - T, 6, single(D) ? (S.B.length > 1 ? 74 : 110) : 64)), laneH = T + rise + foot;
+    let S = see(1); if (!D.cut) for (let R = 2; R < 4 && S.cw < (single(D) ? 39 : 25); R++) { const t = see(R); if (t.laneH < (S.cw < 20 ? 56 : 74)) break; S = t; }      // numbers one can't read are worse than low pillars
+    const cw = Math.floor(S.cw), wide = Math.max(41, cw), foot = Math.round(TR.clamp(Math.min(18 + cw / 4, S.laneH * 0.48), 24, 34)), note = truth(D).r.tag && S.laneH - foot > 48 ? 13 : 0, T = Math.round(TR.clamp(Math.min(cw * 1.2, S.laneH - foot - note - 12), 21, rows > 2 ? 40 : 54)), rise = Math.floor(TR.clamp((S.laneH - foot - T - note) / MOST, 6, single(D) ? (S.B.length > 1 ? 74 : 110) : 64)), laneH = T + Math.floor(rise * MOST) + foot + note;
     const seen = D.v.flat().filter((x, i) => x !== null && x >= 0), lo = Math.min(...seen), hi = Math.max(...seen), X = [], Y = []; let y = 0;
     S.B.forEach(([a, b], r) => {
       const q = Math.max(0, b - Math.max(a, D.n)), far = D.far && b === K ? 26 : 0, all = (b - a - q) * cw + q * wide + (b - a - 1) * GAP + far; let x = Math.round((w - all) / 2); if (S.B.length > 1) x = Math.min(...S.B.map(([c, d]) => { const p = Math.max(0, d - Math.max(c, D.n)); return Math.round((w - ((d - c - p) * cw + p * wide + (d - c - 1) * GAP + (D.far && d === K ? 26 : 0))) / 2); }));
@@ -85,7 +86,7 @@
       y += capH + lampH + rows * laneH + (rows - 1) * 5 + (r < S.B.length - 1 ? 12 : 0);
     });
     const font = Math.floor(Math.min(21, (cw - 3) / 1.24) * 10) / 10;
-    return { w, h: y + (D.far ? 18 : 0), X, Y, B: S.B, T, foot, rise, laneH, lo, hi, font, wide, capH, lampH, ground: (l, c) => Y[X[c].b] + capH + lampH + (l + 1) * laneH + l * 5, high: v => foot + (v === null || v < 0 ? 0 : Math.round(TR.clamp(hi > lo ? (v - lo) / (hi - lo) * 0.88 : 0.5, 0, 1.12) * rise)) };
+    return { w, h: y + (D.far ? 18 : 0), X, Y, B: S.B, T, foot, note, rise, laneH, lo, hi, font, wide, capH, lampH, ground: (l, c) => Y[X[c].b] + capH + lampH + (l + 1) * laneH + l * 5, high: v => foot + (v === null || v < 0 ? 0 : Math.round(TR.clamp(hi > lo ? (v - lo) / (hi - lo) * 0.88 : 0.5, 0, MOST) * rise)) };
   }
 
   /* ---------- drawing ---------- */
@@ -93,8 +94,8 @@
   /** What stands in one column of one row. o: { v: the number, ask, old, ok, tag, ghost: the height that a wrong rule wanted, clash } */
   function pillar(D, g, l, c, o) {
     const v = o.v, blank = v === null || v === undefined, h = g.high(blank ? null : v), quiet = v === -1;
-    const cls = `sequence-p row${l}${o.ask ? ' ask' : ''}${o.old ? ' old' : ''}${o.now ? ' now' : ''}${o.ok ? ' ok' : ''}${quiet ? c < D.n ? ' quiet' : ' veil' : ''}${D.given && D.given.includes(l) ? ' given' : ''}`;
-    const ghost = o.ghost === undefined ? '' : `<i class="sequence-ghost${o.clash ? ' clash' : ''}" style="height:${g.high(TR.clamp(Math.round(o.ghost), 0, 99))}px"></i><s class="sequence-no" style="bottom:${Math.max(h + (o.clash && o.ghost > v ? Math.round(g.T * 0.74) : 0), g.high(TR.clamp(Math.round(o.ghost), 0, 99))) + 1}px">${shown(o.ghost)}</s>`;
+    const cls = `sequence-p row${l}${o.ask ? ' ask' : ''}${o.old ? ' old' : ''}${o.now ? ' now' : ''}${o.ok ? ' ok' : ''}${quiet ? c < D.n ? ' sequence-none' : ' sequence-veil' : ''}${D.given && D.given.includes(l) ? ' given' : ''}`;
+    const ghost = o.ghost === undefined ? '' : `<i class="sequence-ghost${o.clash ? ' sequence-hit' : ''}" style="height:${g.high(TR.clamp(Math.round(o.ghost), 0, 99))}px"></i><s class="sequence-no" style="bottom:${Math.max(h + (o.clash && o.ghost > v ? Math.round(g.T * 0.74) : 0), g.high(TR.clamp(Math.round(o.ghost), 0, 99))) + 1}px">${shown(o.ghost)}</s>`;
     return `<i class="${cls}" style="height:${h}px"></i>${ghost}<b class="num${o.ask ? ' mine' : ''}${o.old ? ' old' : ''}" style="height:${g.foot}px">${quiet ? c < D.n ? '–' : '' : blank ? '?' : v}</b>${o.tag ? `<em style="bottom:${h + 2}px">${o.tag}</em>` : ''}`;
   }
   /** The things, each on its row. at: [column per row], v(l, c): the number there; o: { hop, fall: row, back: it fell backwards, high: { row: height }, over: { row: true } it stands above what is written there } */
@@ -102,8 +103,9 @@
     o = o || {};
     return D.th.map((name, l) => {
       if (!name || at[l] === null || at[l] < 0) return '';
-      let c = at[l]; if (c >= D.n) while (val(l, c) === -1) c--; const X = g.X[c], v = val(l, c), up = o.high && o.high[l] !== undefined ? g.high(TR.clamp(o.high[l], 0, 99)) : g.high(v), y = g.ground(l, c) - up - g.T - (o.over && o.over[l] ? 13 : 0), x = X.x + X.w / 2 - g.T / 2, back = D.face && c > 0 && c !== D.cut && val(l, c) !== null && val(l, c - 1) !== null && val(l, c) < val(l, c - 1);
-      return `<div class="sequence-t${o.hop ? ' hop' : ''}${o.fall === l ? o.back ? ' fall over' : ' fall' : ''}" data-k="me${l}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px"><div${back ? ' class="back"' : ''}>${W.thing(name, g.T)}</div></div>`;
+      let c = at[l]; if (c >= D.n) while (val(l, c) === -1) c--; const X = g.X[c], v = val(l, c), up = o.high && o.high[l] !== undefined ? g.high(TR.clamp(o.high[l], 0, 99)) : g.high(v), y = g.ground(l, c) - up - g.T - (o.over && o.over[l] ? g.note : 0), x = X.x + X.w / 2 - g.T / 2, back = D.face && c > 0 && c !== D.cut && val(l, c) !== null && val(l, c - 1) !== null && val(l, c) < val(l, c - 1);
+      const mid = x + g.T / 2, lies = 0.88 * g.T - 4, dx = o.fall !== l ? 0 : Math.round(o.back ? Math.max(0, lies - mid) : Math.min(0, g.w - mid - lies));      // whoever falls stays on the plate
+      return `<div class="sequence-t${o.hop ? ' hop' : ''}${o.fall === l ? (o.back ? ' fall over' : ' fall') + (/^beetle/.test(name) ? ' sequence-back' : '') : ''}" data-k="me${l}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px${dx ? `;--dx:${dx}px` : ''}"><div${back ? ' class="back"' : ''}>${W.thing(name, g.T)}</div></div>`;
     }).join('');
   }
   const value = (D, a) => (l, c) => { const j = D.ask.findIndex(q => q[0] === l && q[1] === c); return j < 0 ? D.v[l][c] : a ? a[j] : null; };
@@ -121,7 +123,7 @@
     for (let l = 0; l < D.v.length; l++) for (let c = 0; c < K; c++) {
       const j = D.ask.findIndex(q => q[0] === l && q[1] === c), X = g.X[c], pos = `left:${X.x}px;top:${g.ground(l, c) - g.laneH}px;width:${X.w}px;height:${g.laneH}px`, at = `c${l}_${c}`;
       if (j < 0) parts.push(`<div class="sequence-c" data-at="${at}" style="${pos}">${pillar(D, g, l, c, { v: D.v[l][c] })}</div>`);
-      else parts.push(`<button class="sequence-c gap" data-do="s${j}" data-at="${at}" style="${pos}" aria-label="gap ${j + 1}${D.far ? ', step ' + D.far : ''}: ${w.a[j] === null ? 'empty' : w.a[j]}">${pillar(D, g, l, c, { v: w.a[j], ask: true, old: w.old && w.old[j], now: w.i === j && D.ask.length > 1 })}</button>`);
+      else parts.push(`<button class="sequence-c sequence-gap" data-do="s${j}" data-at="${at}" style="${pos}" aria-label="gap ${j + 1}${D.far ? ', step ' + D.far : ''}: ${w.a[j] === null ? 'empty' : w.a[j]}">${pillar(D, g, l, c, { v: w.a[j], ask: true, old: w.old && w.old[j], now: w.i === j && D.ask.length > 1 })}</button>`);
     }
     if (D.far) parts.push(`<small class="sequence-far" style="left:${g.X[K - 1].x - 12}px;width:${g.X[K - 1].w + 24}px;top:${g.ground(0, K - 1) + 2}px">${ord(D.far)}</small>`);
     parts.push(`<div class="sequence-me" data-at="me">${things(D, g, o && o.at || stand(D, w.a), val)}</div>`);
@@ -147,7 +149,7 @@
         break;
       }
       steps.push({ at: 'me', show: things(D, g, D.v.map(() => c), val, { hop: true, over: tags && tags.map(Boolean) }), ok: true, t });
-      now.forEach((v, l) => { const ask = D.ask.some(p => p[0] === l && p[1] === c), end = stop && stop.sum && c === stop.c; steps.push({ at: `c${l}_${c}`, show: pillar(D, g, l, c, { v, ask, ok: !stop || !ask, tag: tags && v !== -1 ? tags[l] : null }), ok: true, t }); });
+      now.forEach((v, l) => { const ask = D.ask.some(p => p[0] === l && p[1] === c), end = stop && stop.sum && c === stop.c; steps.push({ at: `c${l}_${c}`, show: pillar(D, g, l, c, { v, ask, ok: !stop || !ask, tag: tags && v !== -1 && (g.note || c < cols) ? tags[l] : null }), ok: true, t }); });
       h.push(now);
     }
     if (stop && stop.sum) { const c = Math.min(stop.c, K - 1), l = stop.l; steps.push({ at: `c${l}_${c}`, show: pillar(D, g, l, c, { v: val(l, c), ask: true }), ok: false, t: 'y' }); }

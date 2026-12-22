@@ -26,10 +26,10 @@
     add('double', 2, 2, 'always double', (h, i) => i ? h[i - 1] * 2 : undefined);
     add('half', 2, 2, 'always half', (h, i) => i ? h[i - 1] / 2 : undefined);
     for (let p = 2; p <= 6; p++) {
-      add('turns', p, Math.min(p, 3), p === 2 ? 'two steps take turns' : `the same ${WORD[p]} steps again and again`, (h, i) => i > p ? h[i - 1] + h[i - p] - h[i - p - 1] : undefined);
-      add('again', p, Math.min(p, 3), p === 2 ? 'two numbers take turns' : `the same ${WORD[p]} numbers again and again`, (h, i) => i >= p ? h[i - p] : undefined);
+      add('turns', p, 2, p === 2 ? 'two steps take turns' : `the same ${WORD[p]} steps again and again`, (h, i) => i > p ? h[i - 1] + h[i - p] - h[i - p - 1] : undefined);
+      add('again', p, 2, p === 2 ? 'two numbers take turns' : `the same ${WORD[p]} numbers again and again`, (h, i) => i >= p ? h[i - p] : undefined);
     }
-    for (let q = 1; q < 4; q++) for (let p = 2; p <= 5; p++) if (n > q + p + 1) add('later', p + 1, 3, `the same ${WORD[p]} again, after a start`, (h, i) => i >= p + q ? h[i - p] : undefined);
+    for (let q = 1; q < 4; q++) for (let p = 2; p <= 6; p++) if (n > q + p + 1) add('later', p + 1, 2, `the same ${WORD[p]} again, after a start`, (h, i) => i >= p + q ? h[i - p] : undefined);
     /* two or three doings take turns, and one of them is double or half */
     for (const p of [2, 3]) {
       const at = c => a.map((_, i) => i).filter(i => i && (i - 1) % p === c), kinds = Array.from({ length: p }, (_, c) => { const l = at(c); if (l.length < 2) return null; const d = step(l[0]); if (l.every(i => step(i) === d)) return x => x + d; const f = [x => 2 * x, x => Math.floor(x / 2), x => Math.ceil(x / 2)].find(g => l.every(i => g(a[i - 1]) === a[i])); return f || null; });
