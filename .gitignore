@@ -1,0 +1,16 @@
+# Owner's private files — never committed
+BRIEF.md
+RULES.md
+PLAYBOOK.md
+.privacy.local
+# Scratch, test output, builds
+scratch/
+test-results/
+tests/out/
+node_modules/
+dist/
+*.zip
+*.log
+.DS_Store
+__pycache__/
+*.pyc

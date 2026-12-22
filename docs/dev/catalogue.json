@@ -1,0 +1,2039 @@
+{
+ "regions": [
+  {
+   "id": "next",
+   "name": "What comes next?"
+  },
+  {
+   "id": "done",
+   "name": "What was done to it?"
+  },
+  {
+   "id": "rule",
+   "name": "What is the rule?"
+  },
+  {
+   "id": "true",
+   "name": "What must be true?"
+  },
+  {
+   "id": "cause",
+   "name": "What made it happen?"
+  },
+  {
+   "id": "much",
+   "name": "How much, how sure?"
+  },
+  {
+   "id": "move",
+   "name": "What is the best move?"
+  },
+  {
+   "id": "assume",
+   "name": "What did I assume?"
+  },
+  {
+   "id": "life",
+   "name": "Real life"
+  }
+ ],
+ "kinds": {
+  "1": "What changes?",
+  "2": "What do they share?",
+  "3": "What was done?",
+  "4": "Which test decides?",
+  "5": "Same thing elsewhere",
+  "6": "Is there another reading?",
+  "7": "One line from many links",
+  "8": "Cross out",
+  "9": "Suppose",
+  "10": "How much?",
+  "11": "Plan",
+  "12": "Think for the rival",
+  "13": "How sure?",
+  "14": "Has the rule changed?",
+  "15": "What explains all of it?",
+  "16": "What never changes?",
+  "17": "What kind of rule?",
+  "18": "Who knows what?",
+  "19": "Do I know enough?",
+  "20": "Give the order",
+  "21": "What would a learner think?",
+  "22": "What would sink it?"
+ },
+ "laws": {
+  "never": {
+   "name": "Something never changes",
+   "tells": "Look for what the moves can't touch. The answer hangs on it.",
+   "door": "It is nearly finished, so it can be done.",
+   "turned": "It looks hopeless and can be done.",
+   "puzzle": "five people swap seats, and the one who looks nearly home never gets there",
+   "life": "an hour less on Friday, a quarter of an hour more on the other days",
+   "ideas": 12,
+   "wave": "M1"
+  },
+  "key": {
+   "name": "One thing decides",
+   "tells": "When two examples say the opposite, find what decides which rule counts.",
+   "door": "Do as the look-alike example does.",
+   "turned": "A striking difference that decides nothing.",
+   "puzzle": "the wall with the lamp pulls everything towards it",
+   "life": "website ticket or machine ticket: can it go back?",
+   "ideas": 14,
+   "wave": "M1"
+  },
+  "few": {
+   "name": "A few can fool you",
+   "tells": "Ask how many tries there were.",
+   "door": "Take the higher share, trust the longer run.",
+   "turned": "The big sample shows that it is the worse one.",
+   "puzzle": "three wins in three tries, and still not the better wheel",
+   "life": "five stars from three people",
+   "ideas": 8,
+   "wave": "M1"
+  },
+  "other": {
+   "name": "Something else did it",
+   "tells": "Look at what happens without it.",
+   "door": "It was there, so it did it.",
+   "turned": "The suspect really does something.",
+   "puzzle": "a lamp that lights without its switch",
+   "life": "the planner app and the better grades",
+   "ideas": 10,
+   "wave": "M1"
+  },
+  "order": {
+   "name": "Order matters",
+   "tells": "Same steps, other order: try both.",
+   "door": "The steps are right, so it is right.",
+   "turned": "The order makes no difference.",
+   "puzzle": "the same two steps, once with holes and once without",
+   "life": "the voucher before or after the discount",
+   "ideas": 9,
+   "wave": "M1"
+  },
+  "back": {
+   "name": "Start at the end",
+   "tells": "Begin where only one way is left.",
+   "door": "Take the first step that looks good.",
+   "turned": "One way forward, many ways back.",
+   "puzzle": "a dead end that only helps your rival",
+   "life": "be there at eight: when do you leave?",
+   "ideas": 11,
+   "wave": "M2"
+  },
+  "if": {
+   "name": "\"If\" runs one way",
+   "tells": "\"All A are B\" says nothing about every B.",
+   "door": "It is B, so it is A.",
+   "turned": "A sign that does run both ways.",
+   "puzzle": "every liar wears a hat, and one hat tells the truth",
+   "life": "every beach bus stops here: is this one a beach bus?",
+   "ideas": 9,
+   "wave": "M2"
+  },
+  "round": {
+   "name": "Full laps don't count",
+   "tells": "Take away whole laps. Only the rest matters.",
+   "door": "Count one by one, or count the start as part of the lap.",
+   "turned": "A start that never comes back.",
+   "puzzle": "a picture that never comes back",
+   "life": "four days on, two off: free in thirty days?",
+   "ideas": 10,
+   "wave": "M2"
+  },
+  "silence": {
+   "name": "Silence is an answer too",
+   "tells": "Ask what you would have seen or heard if it were so.",
+   "door": "\"Nothing happened\", so nothing was learned.",
+   "turned": "A silence that says nothing.",
+   "puzzle": "two people who say \"I don't know\" and give the card away",
+   "life": "the damage that is never on the list",
+   "ideas": 9,
+   "wave": "M2"
+  },
+  "narrow": {
+   "name": "The narrowest place sets the pace",
+   "tells": "Find the one place that limits everything. More anywhere else changes nothing.",
+   "door": "More of what you see most, or the smallest number.",
+   "turned": "Side by side the amounts add up.",
+   "puzzle": "a dial you can turn as far as you like",
+   "life": "a second mixer, a second iron or a second till?",
+   "ideas": 9,
+   "wave": "M2"
+  },
+  "two": {
+   "name": "Two stories at once",
+   "tells": "Take it apart and solve each alone.",
+   "door": "One rule for all of it.",
+   "turned": "It looks mixed and is one long story.",
+   "puzzle": "one light, two lighthouses",
+   "life": "a film with three stars that nobody gave three",
+   "ideas": 9,
+   "wave": "M3"
+  },
+  "many": {
+   "name": "Out of how many?",
+   "tells": "Shares, not counts: how many could it have been?",
+   "door": "Take the bigger number.",
+   "turned": "The bigger group also has the bigger share.",
+   "puzzle": "the nine plain bags and the golden one",
+   "life": "more of the injured wore a helmet",
+   "ideas": 8,
+   "wave": "M3"
+  }
+ },
+ "worlds": {
+  "attribute": [
+   "Figures",
+   "Numbers"
+  ],
+  "program": [
+   "Grids",
+   "Strings",
+   "Machines",
+   "Networks"
+  ],
+  "text": [
+   "Situations"
+  ],
+  "unseen": [
+   "Glyphs"
+  ]
+ },
+ "places": {
+  "sequence": {
+   "id": "sequence",
+   "name": "Sequence",
+   "region": "next",
+   "kind": 1,
+   "role": "solver",
+   "does": "Continue a change that runs from step to step.",
+   "answer": "build",
+   "depth": "interleaved threads; one feature steers another; a first reading that breaks late",
+   "check": "shortest-rule solver; at least two full cycles shown",
+   "near": "",
+   "run": "The row goes on by the rule your piece would need and stops at the first item that doesn't follow it.",
+   "second": "your piece"
+  },
+  "missing": {
+   "id": "missing",
+   "name": "Missing piece",
+   "region": "next",
+   "kind": 1,
+   "role": "solver",
+   "does": "Fill the gap in a small table whose rows and columns both follow rules.",
+   "answer": "build in the gap; one in four is pick-one",
+   "depth": "the key feature that switches a rule; misleading looks; rules that depend on each other",
+   "check": "shortest-rule solver over rows and columns",
+   "near": "matrix tests: own shapes, no fixed layout with an option row, no published item",
+   "run": "The row or column your piece would need lights up cell by cell and stops at the first that differs. If no rule gives this piece, it shakes: \"One thing about it doesn't fit.\"",
+   "second": "your piece"
+  },
+  "flaw": {
+   "id": "flaw",
+   "name": "Find the flaw",
+   "region": "next",
+   "kind": 1,
+   "role": "solver",
+   "does": "One item breaks the pattern. Find it and repair it.",
+   "answer": "tap + build",
+   "depth": "the flaw is plausible on its own; counting does not find it",
+   "check": "unique odd item and unique repair",
+   "near": "",
+   "run": "The pattern plays up to the item you tapped. It fits there, so nothing stops.",
+   "second": "the row, your item grey"
+  },
+  "hidden": {
+   "id": "hidden",
+   "name": "Hidden order",
+   "region": "next",
+   "kind": 1,
+   "role": "solver",
+   "does": "A row is already sorted by a rule nobody tells you. Put the new piece in its place.",
+   "answer": "place",
+   "depth": "two orders that agree on what is shown",
+   "check": "every order in the library that fits agrees",
+   "near": "",
+   "run": "The lightest order that puts the piece there sorts the row again; two old neighbours change places, stop.",
+   "second": "the row"
+  },
+  "transform": {
+   "id": "transform",
+   "name": "Transform",
+   "region": "done",
+   "kind": 3,
+   "role": "solver",
+   "does": "See before and after. Draw what the new one turns into; at higher levels the after is given and the before is drawn.",
+   "answer": "draw a marked frame of 3 x 3 cells; now and then tap who became what",
+   "depth": "steps that interact; the rule must be read off the example (a key, a role); false scents",
+   "check": "solver without shared code; rival list; shortest rule wins",
+   "near": "grid puzzles of the open research benchmark: own generator, no tasks copied",
+   "run": "The rule that makes your picture plays on the examples and stops where it breaks. If no rule makes it, the frame shakes: \"2 cells don't fit.\"",
+   "second": "your picture"
+  },
+  "order": {
+   "id": "order",
+   "name": "Give the order",
+   "region": "done",
+   "kind": 20,
+   "role": "programmer",
+   "does": "Tell the Plotter what was done, in order cards from a tray of at least eight. It does exactly what it is told. At first every card acts on the new picture at once; deeper down the whole order is written before anything moves, and then runs on three new pictures.",
+   "answer": "place cards",
+   "depth": "cards with a blank (which side, which colour, what decides); repeats; conditions; the shortest order that does it",
+   "check": "the cards are run on every picture; any order with the right results counts",
+   "near": "",
+   "run": "The Plotter does exactly what your cards say, on the first example where it goes wrong.",
+   "second": "your cards"
+  },
+  "carry": {
+   "id": "carry",
+   "name": "Carry over",
+   "region": "done",
+   "kind": 5,
+   "role": "solver",
+   "does": "Read a rule off one kind of material and use it on another.",
+   "answer": "build",
+   "depth": "the surface pulls the wrong way",
+   "check": "one structure, two renderings, same solver",
+   "near": "",
+   "run": "Your piece's rule plays on the first material and stops there.",
+   "second": "your piece"
+  },
+  "roles": {
+   "id": "roles",
+   "name": "Same roles",
+   "region": "done",
+   "kind": 5,
+   "role": "solver",
+   "does": "Two networks that look different. Tap the point that plays the same part as the marked one.",
+   "answer": "tap",
+   "depth": "counting links is not enough",
+   "check": "search over all matchings",
+   "near": "",
+   "run": "The links of both points light up in step and stop at the first without a partner.",
+   "second": "your point grey"
+  },
+  "sort": {
+   "id": "sort",
+   "name": "Sort",
+   "region": "rule",
+   "kind": 2,
+   "role": "solver",
+   "does": "Some are in, some are out. Sort new ones, then build one that just fits and one that just fails.",
+   "answer": "tap in/out + build",
+   "depth": "relations inside a card instead of features; conditions",
+   "check": "cheapest concept that fits; no equally cheap rival",
+   "near": "",
+   "run": "The rule that sorts your cards this way goes over the shown ones and stops at the first it gets wrong.",
+   "second": "your sorting"
+  },
+  "guess": {
+   "id": "guess",
+   "name": "Guess my rule",
+   "region": "rule",
+   "kind": 4,
+   "role": "tester",
+   "does": "Propose examples, hear yes or no, and stop when you could write the rule down.",
+   "answer": "build + pick the rule",
+   "depth": "the rule is wider than it looks; an early yes misleads",
+   "check": "live set of rules after each test",
+   "near": "",
+   "run": "The rule you picked goes over your own examples. If it fits them all, one more example is shown that it gets wrong.",
+   "second": "your examples, one more"
+  },
+  "probe": {
+   "id": "probe",
+   "name": "Probe the box",
+   "region": "rule",
+   "kind": 4,
+   "role": "tester",
+   "does": "Feed a machine and watch what comes out. Then say what it will do with something you could not feed it.",
+   "answer": "choose + build",
+   "depth": "narrow answers (yes/no; small, right, big); memory; a hidden condition",
+   "check": "live set of machines after each probe; a fixed list of probes must not decide it",
+   "near": "",
+   "run": "Your machine gets your own tests again and stops where its answer differs. If it fits them all, one more test is run on which the two machines differ, never the asked one.",
+   "second": "your tests, one more allowed"
+  },
+  "teach": {
+   "id": "teach",
+   "name": "Teach the sorter",
+   "region": "rule",
+   "kind": 21,
+   "role": "teacher",
+   "does": "You know the rule, the Sorter does not. You may show it a few cards, just enough to get it right.",
+   "answer": "choose cards",
+   "depth": "a Sorter with a habit; rules about relations; trays where the standard recipe fails",
+   "check": "the Sorter is the cheapest-rule solver; par by trying every set of cards",
+   "near": "card-sorting tests: here the player knows the rule and chooses the cards; no deck of four colours, shapes and numbers",
+   "run": "The Sorter says what it believes and sorts the other cards by it: \"Small ones go in. I'm sure.\" It stops at the first it gets wrong.",
+   "second": "your cards"
+  },
+  "kinds": {
+   "id": "kinds",
+   "name": "Kinds",
+   "region": "rule",
+   "kind": 17,
+   "role": "solver",
+   "does": "Several small sets each follow their own rule, and all the rules are of one kind. Learn the kind, then settle a new set from a single example.",
+   "answer": "build",
+   "depth": "kinds of kinds",
+   "check": "ambiguous without the kind, unique with it",
+   "near": "",
+   "run": "The kind of rule your set would need goes over the small sets and stops at the first that breaks it.",
+   "second": "your set"
+  },
+  "moving": {
+   "id": "moving",
+   "name": "Moving rules",
+   "region": "rule",
+   "kind": 14,
+   "role": "solver",
+   "does": "What worked stops working. Notice, let go, find the new rule. Comes unannounced inside ordinary puzzles.",
+   "answer": "tap or build",
+   "depth": "changes at random points; the old rule keeps winning sometimes",
+   "check": "change-point streams",
+   "near": "card-sorting tests with hidden rule changes: never cards sorted by colour, shape or number; runs on strings, networks and the Rival",
+   "run": "The old rule goes over the last answers and stops where it stopped working.",
+   "second": "the last three answers"
+  },
+  "lineup": {
+   "id": "lineup",
+   "name": "Lineup",
+   "region": "true",
+   "kind": 7,
+   "role": "solver",
+   "does": "Put things in one line from clues about pairs. Asks for the middle or for a pair, never for an end.",
+   "answer": "place",
+   "depth": "spare clues; a clue about a clue",
+   "check": "one line fits",
+   "near": "",
+   "run": "The clues are read out along your line and stop at the first that isn't true.",
+   "second": "your line"
+  },
+  "who": {
+   "id": "who",
+   "name": "Who has what",
+   "region": "true",
+   "kind": 8,
+   "role": "solver",
+   "does": "Cross out what cannot be until one arrangement is left.",
+   "answer": "tap cells",
+   "depth": "spare clues; \"cannot be known\"",
+   "check": "model count",
+   "near": "",
+   "run": "The clues light up in turn and stop at the first your table breaks.",
+   "second": "your table"
+  },
+  "constraint": {
+   "id": "constraint",
+   "name": "Constraint grids",
+   "region": "true",
+   "kind": 8,
+   "role": "solver",
+   "does": "Fill a small board so that every line obeys its clues.",
+   "answer": "tap cells",
+   "depth": "clues that act together",
+   "check": "solution count is one",
+   "near": "branded number puzzles: own clue types and names",
+   "run": "The lines light up in turn and stop at the first that breaks its clue.",
+   "second": "your board"
+  },
+  "truth": {
+   "id": "truth",
+   "name": "Truth-tellers",
+   "region": "true",
+   "kind": 9,
+   "role": "solver",
+   "does": "Some always lie, some never. Suppose, follow, look for the contradiction. Mostly pictures, few words.",
+   "answer": "tap",
+   "depth": "speakers who speak about what others would say",
+   "check": "all cases tried",
+   "near": "",
+   "run": "The sentences light up in turn and stop at the first that this person can't have said. If your marks work but others do too: \"This works. So does another.\"",
+   "second": "your marks"
+  },
+  "switch": {
+   "id": "switch",
+   "name": "Switchboard",
+   "region": "true",
+   "kind": 9,
+   "role": "solver",
+   "does": "Follow if-then wires. What must be on, what may be on?",
+   "answer": "tap",
+   "depth": "the converse trap; blockers",
+   "check": "truth table",
+   "near": "",
+   "run": "The current runs from your switches and stops at the first wire that says otherwise.",
+   "second": "your switches"
+  },
+  "knows": {
+   "id": "knows",
+   "name": "Who knows?",
+   "region": "true",
+   "kind": 18,
+   "role": "solver",
+   "does": "A knows the shape, B knows the colour. \"I don't know.\" \"Now I do.\" Which card is it?",
+   "answer": "tap",
+   "depth": "more rounds of not knowing",
+   "check": "elimination; talks that can be solved without the first sentence are dropped",
+   "near": "",
+   "run": "The talk is played again with your card and stops at the first sentence nobody could have said.",
+   "second": "the other cards"
+  },
+  "enough": {
+   "id": "enough",
+   "name": "Enough?",
+   "region": "true",
+   "kind": 19,
+   "role": "solver",
+   "does": "Can it be known yet? Which clue is spare, which one is missing?",
+   "answer": "tap",
+   "depth": "a clue that looks useful and is not",
+   "check": "model count with each clue taken away or added",
+   "near": "",
+   "run": "\"Known\", but it isn't: two different answers that both fit appear side by side. \"Not known\", but it is: the clues cross out everything but one.",
+   "second": ""
+  },
+  "spark": {
+   "id": "spark",
+   "name": "Sparkers",
+   "region": "cause",
+   "kind": 4,
+   "role": "tester",
+   "does": "Which things set the machine off, alone or together? Test, then decide.",
+   "answer": "choose + tap",
+   "depth": "needs two; blockers; chance",
+   "check": "live set of causes after each test",
+   "near": "",
+   "run": "The machine runs the one test your answer gets wrong.",
+   "second": "your tests, one more allowed"
+  },
+  "fault": {
+   "id": "fault",
+   "name": "Fault finder",
+   "region": "cause",
+   "kind": 15,
+   "role": "solver",
+   "does": "A wiring map and a list of symptoms. Find the smallest cause that explains all of them, then the check that settles it.",
+   "answer": "tap",
+   "depth": "a lit lamp that proves nothing; two faults",
+   "check": "all fault sets tried; one smallest",
+   "near": "",
+   "run": "Your fault is switched on in the map and stops at the first lamp that doesn't match.",
+   "second": "the map, your fault grey"
+  },
+  "setseen": {
+   "id": "setseen",
+   "name": "Set or seen",
+   "region": "cause",
+   "kind": 4,
+   "role": "tester",
+   "does": "Runs in which someone turned a switch by hand, and runs that were only watched. What will the next run do?",
+   "answer": "choose + tap",
+   "depth": "things that move together without causing each other",
+   "check": "all networks that fit agree",
+   "near": "",
+   "run": "The hand turns the switch as you said, and the next run does something else.",
+   "second": "your tests"
+  },
+  "barter": {
+   "id": "barter",
+   "name": "Barter",
+   "region": "much",
+   "kind": 10,
+   "role": "solver",
+   "does": "One-way trades with losses. Plan a chain and work out what is worth what.",
+   "answer": "build",
+   "depth": "a trade that looks good and is not",
+   "check": "exact search",
+   "near": "figure-weight tests: no pictured scales, no equations with a missing amount",
+   "run": "Your chain of trades plays and stops at the one you can't pay, or ends short.",
+   "second": "your chain"
+  },
+  "mix": {
+   "id": "mix",
+   "name": "Mixtures",
+   "region": "much",
+   "kind": 10,
+   "role": "solver",
+   "does": "Which mix is stronger, faster, cheaper? Compare without calculating.",
+   "answer": "tap",
+   "depth": "ratios against amounts; combined mixes that turn the answer round",
+   "check": "exact fractions",
+   "near": "",
+   "run": "Both mixes are poured into equal glasses.",
+   "second": ""
+  },
+  "evidence": {
+   "id": "evidence",
+   "name": "Evidence",
+   "region": "much",
+   "kind": 13,
+   "role": "solver",
+   "does": "Draw clues one by one. Say when you know enough.",
+   "answer": "act",
+   "depth": "unequal starting chances; clues of different worth",
+   "check": "exact probabilities",
+   "near": "",
+   "run": "A hundred that began just like this one are opened.",
+   "second": ""
+  },
+  "works": {
+   "id": "works",
+   "name": "Does it work?",
+   "region": "much",
+   "kind": 13,
+   "role": "solver",
+   "does": "Four numbers: with and without, better and not better. Did it help?",
+   "answer": "tap",
+   "depth": "a hidden group that turns the answer round",
+   "check": "exact table",
+   "near": "",
+   "run": "Both groups are stretched to the same length.",
+   "second": ""
+  },
+  "routes": {
+   "id": "routes",
+   "name": "Routes",
+   "region": "move",
+   "kind": 11,
+   "role": "planner",
+   "does": "Cheapest way with keys, one-way doors and covered prices.",
+   "answer": "draw",
+   "depth": "detours that pay later",
+   "check": "search",
+   "near": "",
+   "run": "Your way is walked and the price counts up: \"14. One way costs less.\"",
+   "second": "your way"
+  },
+  "crates": {
+   "id": "crates",
+   "name": "Crates",
+   "region": "move",
+   "kind": 11,
+   "role": "planner",
+   "does": "Push crates into place without shutting yourself in.",
+   "answer": "act",
+   "depth": "dead ends far ahead",
+   "check": "search; first push after which it cannot be solved",
+   "near": "",
+   "run": "The push after which it can't be solved any more lights up.",
+   "second": "the board before that push"
+  },
+  "last": {
+   "id": "last",
+   "name": "Last move",
+   "region": "move",
+   "kind": 12,
+   "role": "rival",
+   "does": "A small game against the Rival. Find the move that wins, or say that none does.",
+   "answer": "act",
+   "depth": "new boards and winning rules; a solved structure retires",
+   "check": "every position labelled by full search",
+   "near": "",
+   "run": "The Rival answers, and both play their best until it has won, six moves at most.",
+   "second": "the first position"
+  },
+  "rival": {
+   "id": "rival",
+   "name": "Read the rival",
+   "region": "move",
+   "kind": 12,
+   "role": "rival",
+   "does": "Study how the Rival has played, predict the next move and beat it.",
+   "answer": "tap",
+   "depth": "a habit that depends on you",
+   "check": "one habit of the library fits",
+   "near": "",
+   "run": "The Rival moves. The habit you must have seen goes over its last moves and stops at the first that doesn't fit.",
+   "second": "its last moves"
+  },
+  "code": {
+   "id": "code",
+   "name": "Code breaker",
+   "region": "move",
+   "kind": 4,
+   "role": "tester",
+   "does": "Find a hidden row from the answers to your guesses.",
+   "answer": "build",
+   "depth": "answers that say less",
+   "check": "live set of codes after each guess",
+   "near": "branded code games: own look and answer rule",
+   "run": "Before a guess is spent, nothing is said. Afterwards it is held against the answers you already had and stops at the first it broke.",
+   "second": "the next guess"
+  },
+  "impossible": {
+   "id": "impossible",
+   "name": "Impossible?",
+   "region": "assume",
+   "kind": 16,
+   "role": "solver",
+   "does": "Four starts under the same moves. Which can reach the goal? Then show the way, or tap why it can't be done.",
+   "answer": "sort + act",
+   "depth": "at least 12 move systems, each retired after three meetings",
+   "check": "full search; every offered quantity tested on every state",
+   "near": "",
+   "run": "Marked \"can't\" but it can: the shortest way plays. Marked \"can\" but it can't: the way to the closest position plays. \"This is as close as it gets.\"",
+   "second": "your marks, that start settled"
+  },
+  "twoways": {
+   "id": "twoways",
+   "name": "Two ways",
+   "region": "assume",
+   "kind": 6,
+   "role": "solver",
+   "does": "The examples fit more than one rule. Build two different answers, then pick the example that would decide.",
+   "answer": "build + tap",
+   "depth": "the second reading is far from the first",
+   "check": "rival rules listed by the solver",
+   "near": "",
+   "run": "Both of your rules play on the examples; the one that breaks stops.",
+   "second": "the answer that held"
+  },
+  "unspoken": {
+   "id": "unspoken",
+   "name": "Unspoken rules",
+   "region": "assume",
+   "kind": 6,
+   "role": "solver",
+   "does": "It looks impossible until you drop something nobody said. Comes unannounced among ordinary puzzles.",
+   "answer": "act",
+   "depth": "at least 16 hidden assumptions, each met a few times",
+   "check": "one solution class in the wider move space; written by hand",
+   "near": "",
+   "run": "Your move plays and stops where the goal is still open. Nothing says what you took for granted.",
+   "second": "the start"
+  },
+  "objection": {
+   "id": "objection",
+   "name": "Objection",
+   "region": "assume",
+   "kind": 22,
+   "role": "critic",
+   "does": "The Voice makes a confident claim. Build or tap the case that breaks it, or let it stand.",
+   "answer": "build or tap",
+   "depth": "spare facts; claims that nearly hold",
+   "check": "every case tried; verdicts balanced within each sentence pattern",
+   "near": "",
+   "run": "The fact slides onto the claim. It falls, or nothing happens: \"True or not, the claim stands.\"",
+   "second": "the fact you tried is grey"
+  }
+ },
+ "types": [
+  {
+   "id": "sequence.numbers",
+   "place": "sequence",
+   "world": "Numbers",
+   "region": "next",
+   "kind": 1,
+   "role": "solver",
+   "wave": "M2",
+   "secs": [
+    14,
+    24,
+    38
+   ],
+   "laws": [
+    "round",
+    "two"
+   ],
+   "note": "*"
+  },
+  {
+   "id": "sequence.figures",
+   "place": "sequence",
+   "world": "Figures",
+   "region": "next",
+   "kind": 1,
+   "role": "solver",
+   "wave": "M3",
+   "secs": [
+    14,
+    27,
+    41
+   ],
+   "laws": [
+    "two",
+    "key"
+   ],
+   "note": "*"
+  },
+  {
+   "id": "sequence.strings",
+   "place": "sequence",
+   "world": "Strings",
+   "region": "next",
+   "kind": 1,
+   "role": "solver",
+   "wave": "M3",
+   "secs": [
+    14,
+    27,
+    41
+   ],
+   "laws": [
+    "round"
+   ],
+   "note": "*"
+  },
+  {
+   "id": "sequence.networks",
+   "place": "sequence",
+   "world": "Networks",
+   "region": "next",
+   "kind": 1,
+   "role": "solver",
+   "wave": "M3",
+   "secs": [
+    18,
+    32,
+    50
+   ],
+   "laws": [
+    "narrow"
+   ],
+   "note": "a network that grows by its own rule"
+  },
+  {
+   "id": "sequence.grids",
+   "place": "sequence",
+   "world": "Grids",
+   "region": "next",
+   "kind": 1,
+   "role": "solver",
+   "wave": "M3",
+   "secs": [
+    18,
+    34,
+    52
+   ],
+   "laws": [
+    "round"
+   ],
+   "note": "pieces that move, bounce or grow"
+  },
+  {
+   "id": "missing.figures",
+   "place": "missing",
+   "world": "Figures",
+   "region": "next",
+   "kind": 1,
+   "role": "solver",
+   "wave": "M1",
+   "secs": [
+    20,
+    55,
+    90
+   ],
+   "laws": [
+    "key"
+   ],
+   "note": "*"
+  },
+  {
+   "id": "missing.grids",
+   "place": "missing",
+   "world": "Grids",
+   "region": "next",
+   "kind": 1,
+   "role": "solver",
+   "wave": "M3",
+   "secs": [
+    24,
+    50,
+    85
+   ],
+   "laws": [
+    "two"
+   ],
+   "note": "repair the picture"
+  },
+  {
+   "id": "flaw.figures",
+   "place": "flaw",
+   "world": "Figures",
+   "region": "next",
+   "kind": 1,
+   "role": "solver",
+   "wave": "M2",
+   "secs": [
+    22,
+    42,
+    70
+   ],
+   "laws": [
+    "key"
+   ],
+   "note": "*"
+  },
+  {
+   "id": "flaw.numbers",
+   "place": "flaw",
+   "world": "Numbers",
+   "region": "next",
+   "kind": 1,
+   "role": "solver",
+   "wave": "M3",
+   "secs": [
+    20,
+    38,
+    62
+   ],
+   "laws": [
+    "two"
+   ],
+   "note": ""
+  },
+  {
+   "id": "flaw.networks",
+   "place": "flaw",
+   "world": "Networks",
+   "region": "next",
+   "kind": 1,
+   "role": "solver",
+   "wave": "M3",
+   "secs": [
+    26,
+    48,
+    80
+   ],
+   "laws": [
+    "never"
+   ],
+   "note": "four drawings of one network and one of another"
+  },
+  {
+   "id": "flaw.machines",
+   "place": "flaw",
+   "world": "Machines",
+   "region": "next",
+   "kind": 1,
+   "role": "solver",
+   "wave": "M3",
+   "secs": [
+    22,
+    40,
+    66
+   ],
+   "laws": [
+    "order"
+   ],
+   "note": "one step of a worked chain is wrong"
+  },
+  {
+   "id": "hidden.figures",
+   "place": "hidden",
+   "world": "Figures",
+   "region": "next",
+   "kind": 1,
+   "role": "solver",
+   "wave": "dated",
+   "secs": [
+    20,
+    38,
+    62
+   ],
+   "laws": [],
+   "note": ""
+  },
+  {
+   "id": "transform.grids",
+   "place": "transform",
+   "world": "Grids",
+   "region": "done",
+   "kind": 3,
+   "role": "solver",
+   "wave": "M2",
+   "secs": [
+    35,
+    62,
+    100
+   ],
+   "laws": [
+    "never",
+    "key",
+    "order"
+   ],
+   "note": "framed answer: a third less than *"
+  },
+  {
+   "id": "transform.machines",
+   "place": "transform",
+   "world": "Machines",
+   "region": "done",
+   "kind": 3,
+   "role": "solver",
+   "wave": "M3",
+   "secs": [
+    28,
+    52,
+    85
+   ],
+   "laws": [
+    "order",
+    "back"
+   ],
+   "note": ""
+  },
+  {
+   "id": "transform.networks",
+   "place": "transform",
+   "world": "Networks",
+   "region": "done",
+   "kind": 3,
+   "role": "solver",
+   "wave": "dated",
+   "secs": [
+    32,
+    58,
+    95
+   ],
+   "laws": [
+    "never"
+   ],
+   "note": ""
+  },
+  {
+   "id": "order.grids",
+   "place": "order",
+   "world": "Grids",
+   "region": "done",
+   "kind": 20,
+   "role": "programmer",
+   "wave": "M1",
+   "secs": [
+    40,
+    70,
+    115
+   ],
+   "laws": [
+    "key",
+    "order",
+    "round"
+   ],
+   "note": ""
+  },
+  {
+   "id": "order.machines",
+   "place": "order",
+   "world": "Machines",
+   "region": "done",
+   "kind": 20,
+   "role": "programmer",
+   "wave": "M3",
+   "secs": [
+    36,
+    64,
+    105
+   ],
+   "laws": [
+    "order",
+    "back"
+   ],
+   "note": ""
+  },
+  {
+   "id": "order.drawing",
+   "place": "order",
+   "world": "Drawing",
+   "region": "done",
+   "kind": 20,
+   "role": "programmer",
+   "wave": "dated",
+   "secs": [
+    55,
+    100,
+    165
+   ],
+   "laws": [
+    "round"
+   ],
+   "note": "the shortest order that draws the picture"
+  },
+  {
+   "id": "carry.figures",
+   "place": "carry",
+   "world": "Figures",
+   "region": "done",
+   "kind": 5,
+   "role": "solver",
+   "wave": "M2",
+   "secs": [
+    25,
+    48,
+    80
+   ],
+   "laws": [
+    "key"
+   ],
+   "note": "from Figures to Numbers; *"
+  },
+  {
+   "id": "carry.strings",
+   "place": "carry",
+   "world": "Strings",
+   "region": "done",
+   "kind": 5,
+   "role": "solver",
+   "wave": "M3",
+   "secs": [
+    25,
+    48,
+    80
+   ],
+   "laws": [
+    "order"
+   ],
+   "note": "from Strings to Figures"
+  },
+  {
+   "id": "carry.networks",
+   "place": "carry",
+   "world": "Networks",
+   "region": "done",
+   "kind": 5,
+   "role": "solver",
+   "wave": "dated",
+   "secs": [
+    28,
+    54,
+    90
+   ],
+   "laws": [
+    "never"
+   ],
+   "note": "from Networks to Grids"
+  },
+  {
+   "id": "roles.networks",
+   "place": "roles",
+   "world": "Networks",
+   "region": "done",
+   "kind": 5,
+   "role": "solver",
+   "wave": "dated",
+   "secs": [
+    20,
+    42,
+    72
+   ],
+   "laws": [],
+   "note": ""
+  },
+  {
+   "id": "sort.figures",
+   "place": "sort",
+   "world": "Figures",
+   "region": "rule",
+   "kind": 2,
+   "role": "solver",
+   "wave": "M2",
+   "secs": [
+    28,
+    50,
+    85
+   ],
+   "laws": [
+    "if"
+   ],
+   "note": "*"
+  },
+  {
+   "id": "sort.grids",
+   "place": "sort",
+   "world": "Grids",
+   "region": "rule",
+   "kind": 2,
+   "role": "solver",
+   "wave": "M3",
+   "secs": [
+    32,
+    58,
+    95
+   ],
+   "laws": [],
+   "note": ""
+  },
+  {
+   "id": "sort.strings",
+   "place": "sort",
+   "world": "Strings",
+   "region": "rule",
+   "kind": 2,
+   "role": "solver",
+   "wave": "M3",
+   "secs": [
+    28,
+    50,
+    85
+   ],
+   "laws": [],
+   "note": ""
+  },
+  {
+   "id": "sort.networks",
+   "place": "sort",
+   "world": "Networks",
+   "region": "rule",
+   "kind": 2,
+   "role": "solver",
+   "wave": "dated",
+   "secs": [
+    32,
+    58,
+    95
+   ],
+   "laws": [],
+   "note": ""
+  },
+  {
+   "id": "guess.figures",
+   "place": "guess",
+   "world": "Figures",
+   "region": "rule",
+   "kind": 4,
+   "role": "tester",
+   "wave": "M2",
+   "secs": [
+    45,
+    80,
+    130
+   ],
+   "laws": [],
+   "note": "*"
+  },
+  {
+   "id": "guess.numbers",
+   "place": "guess",
+   "world": "Numbers",
+   "region": "rule",
+   "kind": 4,
+   "role": "tester",
+   "wave": "M3",
+   "secs": [
+    40,
+    74,
+    120
+   ],
+   "laws": [],
+   "note": ""
+  },
+  {
+   "id": "guess.networks",
+   "place": "guess",
+   "world": "Networks",
+   "region": "rule",
+   "kind": 4,
+   "role": "tester",
+   "wave": "dated",
+   "secs": [
+    48,
+    86,
+    140
+   ],
+   "laws": [],
+   "note": ""
+  },
+  {
+   "id": "probe.machines",
+   "place": "probe",
+   "world": "Machines",
+   "region": "rule",
+   "kind": 4,
+   "role": "tester",
+   "wave": "M1",
+   "secs": [
+    40,
+    72,
+    120
+   ],
+   "laws": [
+    "never",
+    "key",
+    "order",
+    "other",
+    "few",
+    "round",
+    "narrow",
+    "two"
+   ],
+   "note": "numbers in, numbers or lamps out"
+  },
+  {
+   "id": "probe.strings",
+   "place": "probe",
+   "world": "Strings",
+   "region": "rule",
+   "kind": 4,
+   "role": "tester",
+   "wave": "M3",
+   "secs": [
+    42,
+    76,
+    125
+   ],
+   "laws": [
+    "never",
+    "order"
+   ],
+   "note": "rows in, rows out"
+  },
+  {
+   "id": "probe.networks",
+   "place": "probe",
+   "world": "Networks",
+   "region": "rule",
+   "kind": 4,
+   "role": "tester",
+   "wave": "dated",
+   "secs": [
+    45,
+    82,
+    135
+   ],
+   "laws": [
+    "narrow"
+   ],
+   "note": ""
+  },
+  {
+   "id": "teach.figures",
+   "place": "teach",
+   "world": "Figures",
+   "region": "rule",
+   "kind": 21,
+   "role": "teacher",
+   "wave": "M1",
+   "secs": [
+    25,
+    45,
+    75
+   ],
+   "laws": [],
+   "note": ""
+  },
+  {
+   "id": "teach.numbers",
+   "place": "teach",
+   "world": "Numbers",
+   "region": "rule",
+   "kind": 21,
+   "role": "teacher",
+   "wave": "M3",
+   "secs": [
+    25,
+    45,
+    75
+   ],
+   "laws": [],
+   "note": ""
+  },
+  {
+   "id": "teach.strings",
+   "place": "teach",
+   "world": "Strings",
+   "region": "rule",
+   "kind": 21,
+   "role": "teacher",
+   "wave": "dated",
+   "secs": [
+    28,
+    48,
+    80
+   ],
+   "laws": [],
+   "note": ""
+  },
+  {
+   "id": "kinds",
+   "place": "kinds",
+   "world": "",
+   "region": "rule",
+   "kind": 17,
+   "role": "solver",
+   "wave": "M2",
+   "secs": [
+    35,
+    65,
+    115
+   ],
+   "laws": [],
+   "note": "*"
+  },
+  {
+   "id": "moving",
+   "place": "moving",
+   "world": "",
+   "region": "rule",
+   "kind": 14,
+   "role": "solver",
+   "wave": "M2",
+   "secs": [
+    40,
+    75,
+    120
+   ],
+   "laws": [
+    "few",
+    "other"
+   ],
+   "note": "*"
+  },
+  {
+   "id": "lineup",
+   "place": "lineup",
+   "world": "",
+   "region": "true",
+   "kind": 7,
+   "role": "solver",
+   "wave": "M2",
+   "secs": [
+    20,
+    40,
+    70
+   ],
+   "laws": [],
+   "note": "*"
+  },
+  {
+   "id": "who",
+   "place": "who",
+   "world": "",
+   "region": "true",
+   "kind": 8,
+   "role": "solver",
+   "wave": "M2",
+   "secs": [
+    45,
+    85,
+    150
+   ],
+   "laws": [],
+   "note": "4 x 3 at most on phones"
+  },
+  {
+   "id": "constraint",
+   "place": "constraint",
+   "world": "",
+   "region": "true",
+   "kind": 8,
+   "role": "solver",
+   "wave": "dated",
+   "secs": [
+    45,
+    90,
+    160
+   ],
+   "laws": [],
+   "note": ""
+  },
+  {
+   "id": "truth",
+   "place": "truth",
+   "world": "",
+   "region": "true",
+   "kind": 9,
+   "role": "solver",
+   "wave": "M1",
+   "secs": [
+    25,
+    55,
+    100
+   ],
+   "laws": [
+    "if"
+   ],
+   "note": "*"
+  },
+  {
+   "id": "switch",
+   "place": "switch",
+   "world": "",
+   "region": "true",
+   "kind": 9,
+   "role": "solver",
+   "wave": "M3",
+   "secs": [
+    22,
+    45,
+    80
+   ],
+   "laws": [
+    "if",
+    "back",
+    "key"
+   ],
+   "note": "*"
+  },
+  {
+   "id": "knows",
+   "place": "knows",
+   "world": "",
+   "region": "true",
+   "kind": 18,
+   "role": "solver",
+   "wave": "M2",
+   "secs": [
+    25,
+    48,
+    85
+   ],
+   "laws": [
+    "silence"
+   ],
+   "note": ""
+  },
+  {
+   "id": "enough",
+   "place": "enough",
+   "world": "",
+   "region": "true",
+   "kind": 19,
+   "role": "solver",
+   "wave": "M2",
+   "secs": [
+    20,
+    42,
+    72
+   ],
+   "laws": [
+    "if"
+   ],
+   "note": ""
+  },
+  {
+   "id": "spark",
+   "place": "spark",
+   "world": "",
+   "region": "cause",
+   "kind": 4,
+   "role": "tester",
+   "wave": "M2",
+   "secs": [
+    35,
+    65,
+    110
+   ],
+   "laws": [
+    "other",
+    "silence",
+    "many"
+   ],
+   "note": "*"
+  },
+  {
+   "id": "fault",
+   "place": "fault",
+   "world": "",
+   "region": "cause",
+   "kind": 15,
+   "role": "solver",
+   "wave": "M2",
+   "secs": [
+    40,
+    80,
+    140
+   ],
+   "laws": [
+    "other",
+    "two",
+    "silence"
+   ],
+   "note": "*"
+  },
+  {
+   "id": "setseen",
+   "place": "setseen",
+   "world": "",
+   "region": "cause",
+   "kind": 4,
+   "role": "tester",
+   "wave": "dated",
+   "secs": [
+    35,
+    66,
+    115
+   ],
+   "laws": [
+    "other"
+   ],
+   "note": ""
+  },
+  {
+   "id": "barter",
+   "place": "barter",
+   "world": "",
+   "region": "much",
+   "kind": 10,
+   "role": "solver",
+   "wave": "M2",
+   "secs": [
+    28,
+    55,
+    95
+   ],
+   "laws": [
+    "never",
+    "back",
+    "narrow"
+   ],
+   "note": "*"
+  },
+  {
+   "id": "mix",
+   "place": "mix",
+   "world": "",
+   "region": "much",
+   "kind": 10,
+   "role": "solver",
+   "wave": "M3",
+   "secs": [
+    14,
+    28,
+    50
+   ],
+   "laws": [
+    "many",
+    "narrow"
+   ],
+   "note": "*"
+  },
+  {
+   "id": "evidence",
+   "place": "evidence",
+   "world": "",
+   "region": "much",
+   "kind": 13,
+   "role": "solver",
+   "wave": "M2",
+   "secs": [
+    25,
+    48,
+    85
+   ],
+   "laws": [
+    "few",
+    "many"
+   ],
+   "note": "*"
+  },
+  {
+   "id": "works",
+   "place": "works",
+   "world": "",
+   "region": "much",
+   "kind": 13,
+   "role": "solver",
+   "wave": "M3",
+   "secs": [
+    20,
+    38,
+    65
+   ],
+   "laws": [
+    "other",
+    "many"
+   ],
+   "note": "*"
+  },
+  {
+   "id": "routes",
+   "place": "routes",
+   "world": "",
+   "region": "move",
+   "kind": 11,
+   "role": "planner",
+   "wave": "M2",
+   "secs": [
+    25,
+    55,
+    110
+   ],
+   "laws": [
+    "back",
+    "order",
+    "narrow"
+   ],
+   "note": "*"
+  },
+  {
+   "id": "crates",
+   "place": "crates",
+   "world": "",
+   "region": "move",
+   "kind": 11,
+   "role": "planner",
+   "wave": "M2",
+   "secs": [
+    40,
+    90,
+    180
+   ],
+   "laws": [
+    "back"
+   ],
+   "note": "*"
+  },
+  {
+   "id": "last",
+   "place": "last",
+   "world": "",
+   "region": "move",
+   "kind": 12,
+   "role": "rival",
+   "wave": "M1",
+   "secs": [
+    35,
+    65,
+    110
+   ],
+   "laws": [
+    "back",
+    "round",
+    "never"
+   ],
+   "note": "*"
+  },
+  {
+   "id": "rival",
+   "place": "rival",
+   "world": "",
+   "region": "move",
+   "kind": 12,
+   "role": "rival",
+   "wave": "M3",
+   "secs": [
+    40,
+    70,
+    120
+   ],
+   "laws": [
+    "key",
+    "few",
+    "many"
+   ],
+   "note": "*"
+  },
+  {
+   "id": "code",
+   "place": "code",
+   "world": "",
+   "region": "move",
+   "kind": 4,
+   "role": "tester",
+   "wave": "M2",
+   "secs": [
+    35,
+    78,
+    140
+   ],
+   "laws": [
+    "silence"
+   ],
+   "note": "*"
+  },
+  {
+   "id": "impossible",
+   "place": "impossible",
+   "world": "",
+   "region": "assume",
+   "kind": 16,
+   "role": "solver",
+   "wave": "M1",
+   "secs": [
+    35,
+    68,
+    120
+   ],
+   "laws": [
+    "never"
+   ],
+   "note": "*"
+  },
+  {
+   "id": "twoways.grids",
+   "place": "twoways",
+   "world": "Grids",
+   "region": "assume",
+   "kind": 6,
+   "role": "solver",
+   "wave": "M2",
+   "secs": [
+    50,
+    92,
+    150
+   ],
+   "laws": [],
+   "note": "*"
+  },
+  {
+   "id": "twoways.numbers",
+   "place": "twoways",
+   "world": "Numbers",
+   "region": "assume",
+   "kind": 6,
+   "role": "solver",
+   "wave": "M3",
+   "secs": [
+    45,
+    82,
+    135
+   ],
+   "laws": [],
+   "note": ""
+  },
+  {
+   "id": "twoways.strings",
+   "place": "twoways",
+   "world": "Strings",
+   "region": "assume",
+   "kind": 6,
+   "role": "solver",
+   "wave": "dated",
+   "secs": [
+    45,
+    84,
+    140
+   ],
+   "laws": [],
+   "note": ""
+  },
+  {
+   "id": "twoways.machines",
+   "place": "twoways",
+   "world": "Machines",
+   "region": "assume",
+   "kind": 6,
+   "role": "solver",
+   "wave": "M3",
+   "secs": [
+    48,
+    88,
+    145
+   ],
+   "laws": [],
+   "note": ""
+  },
+  {
+   "id": "unspoken",
+   "place": "unspoken",
+   "world": "",
+   "region": "assume",
+   "kind": 6,
+   "role": "solver",
+   "wave": "M3",
+   "secs": [
+    35,
+    80,
+    170
+   ],
+   "laws": [],
+   "note": "*"
+  },
+  {
+   "id": "objection.box",
+   "place": "objection",
+   "world": "Box",
+   "region": "assume",
+   "kind": 22,
+   "role": "critic",
+   "wave": "M2",
+   "secs": [
+    20,
+    36,
+    60
+   ],
+   "laws": [
+    "if"
+   ],
+   "note": "facts about cards and a claim"
+  },
+  {
+   "id": "objection.claims",
+   "place": "objection",
+   "world": "Claims",
+   "region": "assume",
+   "kind": 22,
+   "role": "critic",
+   "wave": "M3",
+   "secs": [
+    18,
+    34,
+    56
+   ],
+   "laws": [
+    "few",
+    "many",
+    "two",
+    "other"
+   ],
+   "note": "a claim about figures or grids on screen"
+  },
+  {
+   "id": "objection.echo",
+   "place": "objection",
+   "world": "Echo",
+   "region": "assume",
+   "kind": 22,
+   "role": "critic",
+   "wave": "M3",
+   "secs": [
+    16,
+    30,
+    50
+   ],
+   "laws": [],
+   "note": "an earlier answer, sometimes the player's own"
+  }
+ ],
+ "starters": [
+  "teach.figures",
+  "order.grids",
+  "missing.figures",
+  "probe.machines",
+  "last",
+  "impossible",
+  "truth"
+ ],
+ "draw_kinds": [
+  2,
+  7,
+  8,
+  10,
+  13,
+  15
+ ],
+ "cases": {
+  "formats": {
+   "bet": 0.4,
+   "objection": 0.4,
+   "settle": 0.2
+  },
+  "secs": [
+   32,
+   55,
+   92
+  ],
+  "M1": 20,
+  "M2": 80,
+  "M3": 240,
+  "dated": 96
+ },
+ "bets": {
+  "S": "build before you look",
+  "T": "choose the test that settles it",
+  "R": "change sides: teach, order, object",
+  "C": "one structure in unlike places",
+  "G": "many links and steps at once",
+  "X": "drop what you took for granted",
+  "E": "everyday laws"
+ },
+ "visitors": [
+  {
+   "name": "Unknown games",
+   "does": "Eight tiny games without instructions and with a move budget. Find out what the goal is and reach it.",
+   "nearest": "Probe the box, Crates",
+   "distance": "far",
+   "scoring": "level solved or not"
+  },
+  {
+   "name": "Cases you can't prepare for",
+   "does": "Everyday problems on ideas the trainer never teaches: money already spent, what else the time could buy, chances times stakes, growth that piles up. Choose the conclusion, then the reason.",
+   "nearest": "Real life",
+   "distance": "far in content, same format",
+   "scoring": "conclusion and reason both right"
+  },
+  {
+   "name": "Control room",
+   "does": "Three sliders drive a small system in ways you have to find. Then hit eight targets.",
+   "nearest": "Probe the box, Sparkers",
+   "distance": "middle to far",
+   "scoring": "target hit or missed"
+  },
+  {
+   "name": "Tongues",
+   "does": "Four sentences of an invented language with their pictures. Build the fifth.",
+   "nearest": "Carry over, Strings",
+   "distance": "middle to far",
+   "scoring": "sentence right or not"
+  },
+  {
+   "name": "Kin",
+   "does": "A family tree and invented words for relatives. Who is whose 'toma'?",
+   "nearest": "Networks, Lineup",
+   "distance": "middle",
+   "scoring": "right or wrong"
+  },
+  {
+   "name": "House rules",
+   "does": "Watch three rounds of an invented card game. Which move is not allowed?",
+   "nearest": "Guess my rule, Sort",
+   "distance": "middle",
+   "scoring": "right or wrong"
+  },
+  {
+   "name": "Visitors 7, 8, 9",
+   "does": "Written in the second build from the novelty brief: nothing from puzzle books, ideas started from three random fields, nearest known puzzle named.",
+   "nearest": "to be named",
+   "distance": "to be rated",
+   "scoring": "right or wrong"
+  }
+ ],
+ "held_out": {
+  "world": "Glyphs (invented strokes, a light skin on the attribute engine): never trained, used for never-practised puzzles only",
+  "draw": "For each of the six kinds in the draw, 48 puzzles built from rules, clue types or wirings that no training puzzle uses: three bands of difficulty with 16 each, 12 to be dealt and 4 in reserve. A player gets one band for good; which six come first is drawn per player",
+  "ideas": "40 written ideas next to at least 260 that train",
+  "assumptions": "4 of 20 hidden assumptions in Unspoken rules, 4 of 16 move systems in Impossible?",
+  "never_taught": [
+   "money already spent",
+   "what else the time or money could buy",
+   "chances times stakes",
+   "growth that piles up"
+  ],
+  "domains_trained": [
+   "food",
+   "shopping",
+   "sport",
+   "school",
+   "money",
+   "travel",
+   "work shifts",
+   "games",
+   "repairs",
+   "online posts",
+   "pets",
+   "weather"
+  ],
+  "domains_held": [
+   "gardening",
+   "music groups",
+   "libraries and museums",
+   "volunteering"
+  ]
+ },
+ "counts": {
+  "places": 37,
+  "types": 65,
+  "kinds": 22,
+  "roles": {
+   "solver": 43,
+   "programmer": 3,
+   "tester": 9,
+   "teacher": 3,
+   "planner": 2,
+   "rival": 2,
+   "critic": 3
+  },
+  "waves": {
+   "M2": 21,
+   "M3": 25,
+   "M1": 7,
+   "dated": 12
+  },
+  "open_at_release": 53,
+  "worlds": 6,
+  "built": 54
+ }
+}

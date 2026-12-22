@@ -1,0 +1,27 @@
+1. The draw: 3 opened against 3 still-closed kinds, 6 sealed puzzles each, same days
+    30 files: 0.2 SD is seen in 22 %, 0.3 SD is seen in 45 %, 0.5 SD is seen in 81 %
+    60 files: 0.2 SD is seen in 40 %, 0.3 SD is seen in 70 %, 0.5 SD is seen in 99 %
+   100 files: 0.2 SD is seen in 57 %, 0.3 SD is seen in 92 %, 0.5 SD is seen in 100 %
+   200 files: 0.2 SD is seen in 88 %, 0.3 SD is seen in 100 %, 0.5 SD is seen in 100 %
+      ok   60 files see 0.3 SD: 0.73 (the plan needs 0.60 to 1.00)
+      ok   nothing there: called an effect: 0.06 (the plan needs 0.00 to 0.08)
+   Why the rules are as they are (no carry-over at all, 60 files):
+      everything rises by 0.3 SD, difficulty fixed once per player: looks like +0.00 SD, called an effect in 5 %
+      the same, but difficulty follows the player: looks like +0.31 SD, called an effect in 78 %
+      everybody gets the same six puzzles: looks like -0.01 SD, called an effect in 30 %
+      knowing how a kind works is worth 0.25 SD: looks like +0.25 SD, called an effect in 60 %
+2. One player, "never practised": "up" from +6 of 18 and from +8 of 36
+      no gain: "up" at ten hours 3 %, by twenty hours 7 %; +4 or more of 18: 13 %
+      no gain, second meeting worth 0.25 SD: "up" at ten hours 5 %, by twenty hours 11 %; +4 or more of 18: 18 %
+      0.5 SD by twenty hours: "up" at ten hours 9 %, by twenty hours 22 %; +4 or more of 18: 27 %
+      1 SD by twenty hours, 70 % of it by ten: "up" at ten hours 18 %, by twenty hours 47 %; +4 or more of 18: 43 %
+      the same, in everything at once: "up" at ten hours 19 %, by twenty hours 27 %; +4 or more of 18: 43 %
+      1.5 SD: "up" at ten hours 31 %, by twenty hours 70 %; +4 or more of 18: 59 %
+      ok   false "up" for one player: 0.07 (the plan needs 0.00 to 0.09)
+3. Visitors: change from the start to twenty hours, 90 % interval of the average
+       30 files: plus or minus 0.30 SD
+       60 files: plus or minus 0.21 SD
+      100 files: plus or minus 0.15 SD
+      200 files: plus or minus 0.11 SD
+
+All as the plan says.

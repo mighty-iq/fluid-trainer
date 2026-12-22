@@ -1,0 +1,37 @@
+# Fluid-reasoning trainer (working title; working name in the plan: Isoline) — stable facts
+
+Built for the Chimera community on Discord (https://discord.gg/chmr). Owner: "the owner" in all public text.
+
+## Read first
+`docs/dev/STATE.md`, then `docs/dev/PLAN.md`, then `docs/dev/CONTRACTS.md`. RULES.md and BRIEF.md (both git-ignored) are binding.
+
+## Fixed requirements (summary; full text in RULES.md)
+- Chimera welcome pop-up (full on first launch, one tap later), permanent link, link in README line 1, guide, tutorial end, every share text, invitations at high points; never interrupt a round.
+- Deliverables: repo ready for GitHub Pages; one self-contained offline HTML; PDF guide with clickable references; Discord announcement under 2,000 characters; build log and lessons for the project.
+- Install on the phone: installable web app from the web address, offered by the app itself. Details: PLAN §17, R21. No store listing or packaged app file without the owner's yes. The save holds the player id and every one-time draw, never the installation.
+- Code MIT; texts and guide CC BY-SA 4.0. No copied test items, no clones of clinical subtests, no GPL/AGPL/NC code or assets, no names or units of commercial trainers.
+- All data on device; versioned saves; export and import.
+- Privacy: commits as `Claude <noreply@anthropic.com>` with `TZ=UTC`; no owner data, paths, time zone, chat links in committed files; privacy check before every push.
+
+## Words
+Players read: round, place, depth, line, rematch, visitor, daily machine. Builders also say: law, move, wrong door, sealed puzzle, the draw.
+
+## Map of the repository
+- `docs/dev/` plan, catalogue (generated), contracts, law puzzles, parameters, receipts, decisions (append-only), state
+- `docs/research/` notes R1 to R23, `ACCESS.md`
+- `tools/catalogue/catalogue.py` the catalogue as data · `tools/sims/` season check, measurement check · `tools/workshop/` puzzle checks · `tools/privacy_check.py`, `tools/githooks/`
+- `scratch/` working files, git-ignored
+- App code: none yet; its folders are in CONTRACTS §1
+
+## Commands
+- `python3 tools/catalogue/catalogue.py --write` — after every change of the tables
+- `python3 tools/sims/season_check.py 100 > docs/dev/receipts/season_check.txt` — after every change of `params.json` or the catalogue; must exit 0
+- `python3 tools/sims/measure_check.py > docs/dev/receipts/measure_check.txt` — after every change of the draw or the visitors
+- `python3 tools/workshop/opening_check.py` · `python3 tools/plan_check.py` (the plan's numbers against the data)
+- `python3 tools/privacy_check.py --self-test` and `--history`
+- `git config core.hooksPath tools/githooks` in every clone; `TZ=UTC git commit …`; times always from `date -u`
+
+## Rules that were paid for
+- Never say that a program "fails if" when it only prints. Give it an exit code and make it fail once on purpose.
+- Counts come from `catalogue.json`, numbers from `params.json`, results from `receipts/`. Never type them from memory.
+- Agent reports are data: check their numbers before they go into the plan, name them as AI reviewers.

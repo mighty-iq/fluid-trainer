@@ -1,0 +1,43 @@
+#!/usr/bin/env python3
+"""Path and private-string guard on the lines a commit adds (stops leaks before they enter history).
+The full check runs at push time (tools/privacy_check.py). No private value lives here: they come
+from the TZ variable and the git-ignored .privacy.local."""
+import os, re, subprocess, sys, pathlib
+root = pathlib.Path(subprocess.check_output(['git', 'rev-parse', '--show-toplevel'], text=True).strip())
+# Patterns are assembled from pieces so that this file does not trip the push-time check itself.
+H, R, M, U = '/ho' + 'me/', '/ro' + 'ot/', '/mnt/' + 'user-data', '/Us' + 'ers/'
+pats = [re.compile(re.escape(H) + r'[A-Za-z0-9_.-]+/'), re.compile(re.escape(R)), re.compile(re.escape(M)),
+        re.compile(re.escape(U) + r'[A-Za-z0-9_.-]+/'), re.compile(r'[\w-]*\.?claude' + r'\.ai/'), re.compile('Claude-' + r'Session\s*:')]
+strings = []
+tz = os.environ.get('TZ', '')
+if tz and tz.upper() != 'UTC':
+    strings += [tz] + tz.split('/')[1:]
+p = root / '.privacy.local'
+if p.exists():
+    for line in p.read_text().splitlines():
+        if line.startswith('string:'):
+            strings.append(line.split(':', 1)[1].strip())
+strings = [s for s in strings if len(s) >= 4]
+diff = subprocess.check_output(['git', 'diff', '--cached', '-U0', '--no-color'], text=True, errors='replace')
+bad, cur = [], None
+for line in diff.splitlines():
+    if line.startswith('+++ '):
+        cur = line[6:] if line.startswith('+++ b/') else line[4:]
+        continue
+    if not line.startswith('+') or line.startswith('+++'):
+        continue
+    if cur and (cur.endswith('pre-commit') or cur.endswith('privacy_check.py')):
+        continue
+    text = line[1:]
+    for r in pats:
+        if r.search(text):
+            bad.append((cur, r.pattern, text.strip()[:120]))
+    low = text.lower()
+    for s in strings:
+        if s.lower() in low:
+            bad.append((cur, 'private string', '(masked)'))
+if bad:
+    sys.stderr.write('pre-commit privacy guard: blocked\n')
+    for f, why, t in bad[:20]:
+        sys.stderr.write(f'  {f}: {why}: {t}\n')
+    sys.exit(1)

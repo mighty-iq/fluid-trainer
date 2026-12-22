@@ -1,0 +1,417 @@
+# PLAN v4 — fluid-reasoning trainer (working name: Isoline; the owner chooses the name)
+
+Status: phase 1, at the plan gate. 22 December 2026, UTC. Written after the final review: 18 reviewers took v3.4 apart from 18 sides, then five fresh ones attacked the first draft of this text. What each found and what was decided: `docs/research/R22-final-review.md`. All of them are AI agents of one model family; no person has played anything yet. This text replaces every earlier version. The older ones are archived outside the repository.
+
+It belongs together with these files. Where they disagree, that is a bug.
+- `CATALOGUE.md` — every place, puzzle type, law, visitor and held-out item. Generated from data; all counts below come from there.
+- `CONTRACTS.md` — what a builder needs before the first line of code.
+- `LAW-PUZZLES.md` — 55 checked puzzles and 14 everyday cases for the twelve laws, ten of them ready to build.
+- `params.json` — the numbers the app uses. `tools/sims/season_check.py` plays them for 300 rounds and fails when a rule can't hold; `tools/sims/measure_check.py` does the same for section 9. Their last output is in `docs/dev/receipts/`.
+- `docs/research/` — notes. R numbers point there; F and V numbers are the reviews, their sources are in R23.
+
+---
+
+## 1. The idea
+
+**A country full of puzzles. Every place on the map thinks differently. When one thought opens puzzles in places that look nothing alike, a line runs through them, and it carries the name you gave it.**
+
+- **Three questions** work everywhere: *Does it fit everything? What would settle it? What else fits?*
+- **Twelve thoughts** hide in the puzzles, such as *Something never changes* or *A few can fool you*. Nobody tells you one. The map joins two unlike places with a dotted line: "Something links these two. Find the third." You find it, name the line, and from then on you spot it where you don't expect it.
+- **One map** shows the three things this trainer is for: *territory* (how many kinds of thinking you have met), *depth* (how hard the puzzles are that you solve alone) and *lines* (where you recognised the same thought in an unlike place).
+
+A line on a map that joins places of equal value is called an isoline. Hence the working name.
+
+**What is new here**, as far as our notes go (R4, F11):
+1. The game rewards recognising one thought in unlike places. The trainers we looked at mostly reward repeating.
+2. The player changes sides: solves, tests, teaches a machine, gives orders to a machine, attacks a claim, plans, outthinks a rival.
+3. An answer is a rule that runs. When it is wrong, it runs until it breaks, and the player sees where.
+4. Some puzzles are never trained. So the app can say how far practice carried to new puzzles of a practised kind, and set a ceiling for completely new ones.
+
+**The ambition** is that reasoning itself gets better, and everything is built as if that is possible. The evidence so far is thin. In the larger studies that compared solo training with another activity, reasoning that wasn't practised moved by next to nothing (R1, R9); a few small studies report more, and we found no independent repeat. The reviewers guessed the chance of a clear far effect at about one in ten. What did help people on new material was being taught a few things and using them again on different material; they got better at those things (F01). This design teaches three questions and twelve thoughts and checks whether players use them without being asked. We found no study that tried that.
+
+## 2. What was asked for, and where it is
+
+| Goal | Verdict | Where |
+|---|---|---|
+| So much variety that no format can be trained | **Kept, and made real.** What counts is different thinking, not different pictures: 65 puzzle types in 22 kinds of thinking and 7 roles. An idea stops coming on its own after three first-time solutions | §6 |
+| Variety as the engine of far transfer | **Kept as a bet, joined by a stronger one.** Variety alone may be exposure (F01, V3: 20 memory tasks gave at best a weak gain over a quiz group). Here every kind practises the same three questions, and the same twelve thoughts run through unlike places | §4, §5 |
+| Mixing the exercises | **Kept, with a limit.** Mixing helps most with things that are easily confused and can hurt elsewhere (R2). Rounds mix unlike kinds for variety; Sequence, Missing piece and Find the flaw are placed close together once all are known | §7 |
+| Good progression | **Kept.** Several ways to play on one record, every step on a visible scale, a stated change when someone is stuck | §3.5, §7, §8 |
+| Very comfortable | **Kept.** Rounds of five minutes, stop anywhere, one screen pattern, at most one extra question per puzzle | §3, §12 |
+| Real fun | **Kept, and moved to the first build** | §3, §10, §14 |
+| No size limit; language models inside | **Kept, narrower than allowed.** Nothing is left out for size. Models write and attack rules, cases and texts before release. In the app, players can have any chatbot invent a puzzle world, and our engine checks it. A chat coach is not built; reasons in §11 | §11 |
+| Raise fluid reasoning, fast | **Kept as the aim; the wording stays exact.** The gauges show from the first day what a player can do; in the first days that is the app finding their level, not a gain. New puzzles of practised kinds are compared in week 5, 10 or 20 at 24, 12 or 6 rounds a week, and one person's gain shows only if it is large (§9.6). No IQ-like numbers | §9 |
+| Go beyond every trainer we know | **Kept.** Nobody's code, texts or items are reused | §1, §17 |
+
+Defaults chosen where nothing was specified: teens and adults, mixed levels, phone first, English in short sentences, no clock, no account, all data on the device. Sound is on, with the speaker button on the first screen.
+
+## 3. What a player meets
+
+### 3.1 The first ten minutes
+1. **Welcome** (the Chimera pop-up, full version): one sentence on what this is, one honest sentence (§17), *Start*, and small below it *I have saved progress*.
+2. **The Sorter.** The player knows a rule, the Sorter doesn't. The app shows it one card. The Sorter says what it believes, aloud and wrong: "Small ones go in. I'm sure." The player shows the next card. Then one tray alone.
+3. **The Plotter.** The examples move once. Tap an order card and the picture changes; *Run it* plays the cards on the examples. One puzzle is shown, one is solved alone: everything slides to the wall where the lamp burns.
+4. **The map** with two lit places. *On* starts the first round: an easy table with a gap, the everyday bet about two recipes, a machine whose lamp decides what it does, a good end.
+5. **The card** brings the first dotted line: "Something links these two. Find the third." Below it the next puzzle, its examples already moving, its answer empty.
+6. That puzzle opens round 2 and is the third place. The three puzzles play side by side, the player says what they have in common and gives the line its name.
+7. After *Enough for now*: today's Daily Machine, and one very hard puzzle: "This one beats almost everybody. Want a look?"
+
+About four minutes to the map, ten to the first dotted line, fifteen to the first name (season check, middle speed). A second line (*Order matters*) is prepared the same way in rounds 6 to 9. The puzzles of these two lines are easy ones that show the thought openly. Difficulty climbs by itself: every first-time solution makes the next puzzle clearly harder until the first miss. Who arrives by a link plays that puzzle first and joins at the map. No test, no study, no install offer in the first visit.
+
+### 3.2 A round
+Everything is made of **rounds of about five minutes**: three or four puzzles, often one everyday case. The scheduler fills a round by seconds, not by a count.
+
+| Place | What | Right first time, aimed at |
+|---|---|---|
+| First | A sure one, often a sister of one that beat you, sometimes a kind you have never seen | 90 % (new: 85 %) |
+| Second | A lesson, the question about a line, the third place of a dotted line, two sealed puzzles, a new kind, or what you have practised least | 75 % |
+| Case | One a round, at most two a day | — |
+| Peak | If there is time | 60 % |
+| Last | A good end | 85 % |
+
+Slow readers skip the peak, quick ones rarely. **The card** ends every round: one sentence about this round, the next puzzle with its examples already moving, and two buttons of the same size, *On* and *Enough for now*. *Harder* and *Easier* stand below. If the map has nothing new, the sentence names a moment of this round ("You won two back"). Whatever stands on the card is the first thing on screen next time; nothing comes before it. After four rounds in a row the app says once that this is a good place to stop.
+
+Under *You* a player can set a weekly goal of 6, 12 or 24 rounds. The app shows the time it means at this player's pace. It starts afresh every week, and nothing happens when it is missed.
+
+### 3.3 The run
+The best second of a puzzle is the one after the answer. So the answer *does* something:
+- **Right:** the examples and the player's piece move together, one sound. The picture stays until the player taps *On*.
+- **Wrong:** the player's own rule plays and stops where it breaks. Nothing is explained yet. The player tries again from the same answer.
+- **Wrong twice:** the right rule plays slowly, with one sentence of at most 25 words. A sister puzzle goes on the **Rematch** shelf.
+- If no rule gives this answer, it shakes: "One thing about it doesn't fit." If the rule fits everything but is heavier than ours: "That fits too. A simpler rule gives something else." If only one other answer is left, there is no second try.
+
+What plays in each of the 37 places stands in the catalogue. Only the first try counts for depth. *Skip* is always there, uses the same shelf and moves no gauge; after the third skip of a kind the app asks once: "Fewer of these?"
+
+### 3.4 The map
+Nine regions, each named by a question: *What comes next? What was done to it? What is the rule? What must be true? What made it happen? How much, how sure? What is the best move? What did I assume?* and *Real life*. The first eight hold 37 places, Real life holds twelve everyday settings.
+- A place **lights up** when a puzzle there is solved without help.
+- Each place has a **depth gauge** that names what its marks mean: "two rules at once", "looks that mislead". It rises after a right first try. A miss leaves it; three misses in the last five move it down one mark. The deepest mark held (four of the last five first tries at that level, on two days) stays drawn for good.
+- **Lines** (4.2) are shown one at a time: tap a name to see its stops.
+- Fog shows that there is more, never how much is missing.
+
+### 3.5 Ways to play (one record)
+**Play** opens on the open puzzle with *On* below it. Under that, one row: Daily Machine, Climb, Rematch. The map is the menu for the rest.
+
+| Way | For | How |
+|---|---|---|
+| **On** | The default: rounds as above | the main button |
+| **Stay here** | One place for as long as you like | tap a place on the map |
+| **New land** | Something you have never seen | tap the fog |
+| **Climb** | How far do you get? The same ladder for everyone, new every Monday: fifteen puzzles from at least seven kinds, the last ones beyond almost everybody. It ends at the second miss and gives a card: "Climb 7 · 11 of 15 · stopped by Last move". Never measured | Play |
+| **Easier, Harder** | A start, a break, a bad day; or boredom | the card and the pause screen, until changed |
+
+The app says in one line when each fits. The rules on mixing don't apply to *Stay here* and *Climb*. When a place has no fresh idea left, the app says so.
+
+### 3.6 Things that wait, things to share
+- **The open puzzle** and the **wall** (the very hard one from the first day). The wall never plays its solution. When three of the last four sisters were solved first time, both dates are shown.
+- **Daily Machine.** Three hidden machines for everyone per UTC day; nearly everyone should crack the first, about one in ten the third. The card shows one row per stage, one sign per test: tall for a test that ruled out much, flat for one that told you nothing, a cross for a wrong call.
+- **Send this puzzle.** Any practice puzzle has a link that opens exactly that puzzle. Afterwards: "Solved, second try. *Send back*."
+- **Hide a machine.** Build one for a friend; the engine says whether it can be cracked and in how many tests.
+- **Openings.** On the first of every month, for everyone: a new puzzle type, six ideas, eight cases, one question to argue about. After the twelfth month old ideas and cases return with new pictures, numbers and names.
+
+### 3.7 Words
+Three tabs: **Play, Map, You**. The words a player has to learn: *round, place, depth, line, rematch, visitor, daily machine*. "Law", "move" and "wrong door" are words for builders. Nothing a player reads says attribute, relation, invariant, hypothesis, covariation, calibration or bank.
+
+**A small cast** instead of lectures, about twelve sentences each: the **Sorter** ("You never showed me a big one."), the **Plotter** (does exactly what it is told), the **Rival** ("I always take three."), the **Voice** (very sure, sometimes wrong, sometimes right: "See?"), the **Visitor** (met once).
+
+## 4. What is learned
+
+### 4.1 Three moves
+
+| Move | What many people do untaught | Where the app makes that fail | How we see it |
+|---|---|---|---|
+| **Does it fit everything?** Work out your own answer, then hold it against every example, clue and fact | Take the first idea that fits one example | Puzzles whose first example suggests a rule that a later one refutes | Share of wrong answers that something visible already refutes |
+| **What would settle it?** Look for the test that tells two ideas apart; change one thing; try to break it | Test what they already believe | Tests that look useful and tell nothing | How many ideas the chosen test removed, next to the best test |
+| **What else fits?** Look for a second reading before you call it settled | Stop at the first explanation | Puzzles and cases in which two readings fit, or in which nothing can be known yet | Answers given as settled when they were not |
+
+They are questions, not buttons. A button that checks for you would do the thinking.
+
+**Two homes.** Each move is met in puzzles and in everyday cases and is called the same in both.
+
+**Four steps, each move for itself**
+1. *Shown*, at most 90 seconds, after rounds 3, 8 and 14: the Voice solves a puzzle in front of you, fast, sure and wrong. Tap where it breaks. Then one of your own.
+2. *Cued*: the question appears before the answer, in four puzzles.
+3. *Asked after*: "What decided it?" in four more. The player taps an example, a clue or a test.
+4. *Silent*: nothing. Now it is measured, in at least one puzzle out of six.
+
+Three of that habit's mistakes in the last five chances: one step back. A move is **the player's own** after eight of the last ten silent chances without the mistake, all at least 14 days after the last cue, in both homes. It is looked at again after 30 days. A "chance" is a puzzle in which the untaught habit gives a different answer; it counts only if at least 60 % of untaught players fall for it (from test-outs and pool files; until then, traps with a known pull).
+
+**Test-out.** Each lesson opens with two such puzzles, without saying so. Both clean: "You already do this", lesson over. They count neither for the level nor for the rule on bad runs.
+
+### 4.2 Twelve laws, met as lines
+For builders a **law** is one thought that is the key to puzzles in unlike places. For players it is a line. The list with homes stands in the catalogue §1.
+
+**What makes a law puzzle.** It has a *wrong door*: the answer people give without the law is tempting, wrong, and refuted by something on the screen; by luck it is avoided at most one time in four. A puzzle without a wrong door carries no law; the only exceptions are the easy ones of the first two lines (§3.1). In one law puzzle of three the cheap version of the law fails ("more tries wins", "the suspect never did it"). Place names, questions and hints never contain the law. At most one law puzzle a round, the least-met law first; an everyday case doesn't use up that one.
+
+**How a line grows**
+1. **Dotted.** Two unlike places with the same law have been met, at most one of them in Real life: the card joins them. The third place follows within about four rounds.
+2. **Named.** The three puzzles play side by side: *What do they have in common?* Four short sentences. The one you tap is played on all three and stops where it breaks. When one runs through all three, you give the line a name, in any language: three suggestions or your own. Nobody grades the wording.
+3. **Stops.** When a named line ran through a puzzle in a new place, the card shows this round's puzzles as small pictures: "One of your lines ran through this round. Where?" Right: a new stop, and both puzzles play side by side, with your own words below. Solved first time, the stop is filled; second time, a ring. Not noticed: the app shows where it was, no stop. The question comes at most once a round, never after a hard one, and now and then when no line was there ("None of them").
+4. **Yours.** Six stops; of the last four chances at least three noticed and two solved first time; one stop in Real life; the last at least 14 days after naming.
+
+The app never writes a law's name before the player has named the line. In the season check, players who never see a law get 0.2 lines of their own in twelve weeks at 24 rounds a week, players who have them all get 11. Under the first draft's rule both had got the same.
+
+**Evidence.** Two of the twelve (*A few can fool you*, *Something else did it*) carry everyday ideas that lessons have moved in studies (R9, R12, V3). *"If" runs one way*, *Out of how many?* and *Start at the end* are met in cases first although the evidence behind them is thin. The rest is our own choice.
+
+### 4.3 Real life
+Three forms of everyday case:
+- **Bet** (40 %): decide, then watch the made-up world play out a hundred times. One sentence why. In one Bet of three the first impulse is right.
+- **Objection** (40 %): the Voice makes a claim and there are four facts. Tap the one that would sink it, or let it stand. One claim in three stands.
+- **Settle it** (20 %): two explanations; pick the check that tells them apart.
+
+The question comes first; nothing says that a law is at work; the story stays on screen. At most 45 words, plain names, no brands, no real people. The line's name appears only if the player has already given it one. **Aimed at:** telling whether something worked, reading a claim with numbers in it, finding a fault, planning back from a deadline, noticing what one has assumed.
+
+**Numbers.** 20 cases in the first playable, 80 in the second build, 240 at release, 8 more every month. At 24 rounds a week a player meets 144 in twelve weeks, at 12 rounds 96. From round 84 on every sixth case plays in a setting that is never used for training.
+
+### 4.4 Help
+Three things are kept apart: what the screen shows, whether help was used, and what counts.
+- *Show me* has three steps: which of the three questions fits here, where to look, the rule played once. A solution with help lights nothing and moves no gauge; a sister puzzle comes back later without help. A miss with help still counts as a miss, so nobody gets stuck on a level that is too high.
+- Choosing from options is the exception: one *Missing piece* in four, and the last step of *Guess my rule*, *Two ways* and *Objection*. In *Missing piece* the options stay closed until the player taps for them; after eight clean ones they are open as usual.
+
+## 5. Why it could carry over
+
+No theory of transfer has won, so the design spreads its bets. Every place carries tags. "New" means we found no test of it in a trainer. What each study did, with links and how much of it was read, is in R23.
+
+| Code | Bet | What supports it, and its limits | Our check |
+|---|---|---|---|
+| **M** | **Three moves, used unasked in unlike places** (new as a set) | Lessons in finding rules: d = .52 on intelligence tests close to the lessons, 74 experiments; children only, mostly against no lessons, about half by the programme's author (R1, R7). Controlling variables: g = .61, science content, 87 % tested within a day (R9). Against it: 188 and 97 students learned a logic rule in 15 minutes; a hint to use it, recalling it or a sheet with the rules made no difference on new kinds of problem (V3: van Peppen et al. 2022). Scores there rose in every group, but nobody went untaught, so nobody can say why | The habit's mistakes in silent puzzles and in visitors |
+| **S** | **Build before you look** | 250 students, drawn by lot: told and made to solve before seeing the options, those with small working memory got about 12 instead of 9 of 18 matrix problems right, those with large working memory 13 instead of 12; in that same test only (R13b) | None of its own: almost nothing here has options |
+| **T** | **Choose the test that settles it, with feedback on the test** | In an online planning game, feedback on *how* people planned beat feedback on the moves they chose and held for a day; in another kind of task the gain shrank and was no longer reliable (R9: Callaway et al. 2022). That was planning, not testing ideas | Worth of the first ten tests against the last ten |
+| **R** | **Change sides: teach, order, object** (new) | Learning to program: g = .47 on tests of other skills, .15 against groups taught something else; 102 studies, fewer than half with random groups (V3: Scherer et al. 2019). Pupils who had to invent a measure before being told one used the same idea in an unrelated topic in 54 % of cases against 23 %; both groups were taught (V3: Schwartz et al. 2011). Pupils who taught a software agent linked the ideas of a later text better; two classes, 58 pupils, known from a conference abstract (V3: Chin et al. 2010). None of these was a puzzle trainer | Worth of tests after teaching; false claims let through, first ten against last ten |
+| **C** | **Compare unlike cases, then name what is the same** | Two cases compared: 48 % used the idea in a new one, against 19 % after reading them apart (R12). With three examples, pointed questions and a new task worded to point at the shared idea, 64–83 % a week later; 23 people, no control group (R18). No effect for adolescents in one meta-analysis (R2). So the step does something instead of asking something | First tries on law puzzles in new places; share of lines noticed, against chance |
+| **V** | **Many kinds, few repeats** (new for reasoning puzzles) | Variation often slows learning and often helps generalisation inside one skill (R2). Mixed: 20 memory tasks of 15 minutes each beat one practised task on other kinds of memory test; against a quiz group the evidence was weak there and pointed to no gain elsewhere; no reasoning test (V3: Ritakallio et al. 2022, 188 adults) | First tries at new kinds, early against late |
+| **G** | **Many links and steps at once** | Children of 7 to 9 who played planning and relation games gained far more on a reasoning test than children who played speed games; small group, known from the abstract (R12). In one set of 32 matrix problems the number of rules explains more than half of the differences in error rates (R12); in another, misleading looks mattered more (R13a). Neither says anything about training | Never-practised puzzles, split by number of steps |
+| **X** | **Drop what you took for granted** (a long shot) | One round of match puzzles made the next round of the same four types easy (66 → 96 % solved); other kinds weren't tested. Training on one kind of insight puzzle mostly didn't help with other kinds. In one small experiment, about ten people a group, instruction helped when a person spoke it and not when it was read (R18) | Hidden assumptions and move systems met only once |
+| **E** | **Everyday laws from many settings** | Fifteen minutes on one statistical idea still helped two weeks later on questions from another field, 0.44 SD above untrained students (R12, V3: Fong & Nisbett 1991, 231 students). Ten school lessons on judging health claims still showed a year later, 51 against 39 % right on the taught ideas (V3: Chesire et al. 2024, 244 schools; the other half had no lessons) | Taught laws in settings kept back |
+
+Left out on purpose: training memory span or attention by itself. Against active controls it moved untrained reasoning by about 0.05 SD (R1). Ideas also carry tags for the demands they make (hold, update, switch, resist, juggle goals); these are logged, not used to steer practice, because the app would name the wrong demand for about half of the players (R6, R20). The themes of other community tools were used as a checklist; nothing was taken from them.
+
+**What went wrong elsewhere, or can, and what is done here**
+
+| What | Here |
+|---|---|
+| Large gains on the practised puzzles, next to nothing on untrained tests: on a reasoning test the group with reasoning puzzles gained 0.17 SD more than a quiz group, a group that trained memory, attention and maths 0.22 more than the quiz group, and more sessions didn't help (R9, V3: Owen et al. 2010; 4,678 of 11,430 people played the reasoning puzzles, two of which resemble ours) | Moves are taught and counted only when unasked; the map rewards recognising, not repeating |
+| In one school, an AI chat raised practice scores; in the exam straight afterwards, without it, scores fell with the plain chat and stood still with the guarded one (R13b: Bastani et al. 2025) | Help moves nothing; sister puzzles return without it |
+| Options can give the answer away: programs that saw only the options solved 72 and 80 % of a published puzzle set (R3) | 54 of 65 types are answered by building or acting; option sets are tested against players who see only the options |
+| Players could learn the generator: in our own test, a table kept from 200 solved puzzles had every step of a new one among its first five guesses 62 % of the time (F06) | Written ideas, few meetings each; two depth dials that force reading the puzzle; "method players" in the tests |
+| Being tested again raises scores, by about a quarter of an SD with new puzzles (R3) | Visitors are met once. In the draw both sides are tested on the same days; only the opened kinds have been seen before, so part of a gain there is knowing the kind |
+| Comparing with people who do nothing made effects look larger (R1) | The draw supports claims about a kind only. A claim about reasoning in general needs an active control group (§9.5) |
+| In one course the pull of a game layer dipped from week 4 and partly came back (R4: groups not random, abstract only) | What keeps opening is content: new kinds, monthly openings, puzzles from others |
+
+## 6. Puzzles
+
+### 6.1 Units
+**Region** (a question) › **place** (37) › **puzzle type** (place in a world, 65) › **idea** (one sentence that says what there is to find). 53 types are open at release, 12 open month by month. Six worlds: Figures and Numbers (states are features), Grids, Strings, Machines and Networks (states are data, rules are small programs), plus everyday situations. A seventh, Drawing, opens with a dated type. One world, Glyphs, is never trained.
+
+**Variety is counted in kinds of thinking and in roles.** 22 kinds: two types are of the same kind if one method solves both without changing a step. Seven roles. In any four rounds a player gets at least three roles and at most three puzzles of one kind (sealed ones not counted); in any twelve rounds at most 60 % are plain solving (47–49 % in the season check).
+
+### 6.2 What makes a puzzle good
+Of 1,500 grid puzzles from our first generator that our solver passed, only 1 in 18 passed four simple tests: steps that work on each other, more than one example needed, few taps, fits a phone (F06). So:
+- **Written ideas, not random mixtures.** Example: "everything slides to the wall where the lamp burns." At least 260 trained ideas at release and 40 held back: 60 in Grids, 8 in each of the 21 places with their own engine, the rest in the other worlds. 118 ideas for law puzzles exist, 55 of them written out and checked by program (`LAW-PUZZLES.md`). Six more every month.
+- **Two depth dials next to the number of rules.** *False scent*: how many examples the simplest wrong reading survives. *Dependence*: rules side by side, rules whose order matters, or one thing that decides what another does. From level 5 on at least half of the puzzles have one of them. "Repeat the last change" may solve at most 40 % from level 4 on. Of every four puzzles in a place, one gets its level from the number of rules, one from false scent, one from dependence, and the fourth from the dial this player is weakest on.
+- **Things that only make a puzzle longer** are used with care: rule count up to three; harder-to-see arrangements in at most a third of the figure puzzles; remembering hidden parts only if the player switches it on.
+- **Puzzles don't lie about the world.** One clue puzzle in three has a clue too many; in one of six the right answer is "can't be known".
+- **Taste gate.** Someone who did not build a type looks at 24 random puzzles: at least 8 surprises, at most 6 dull, none broken.
+- **Fun gate.** Fun below 3 of 5 or clarity below 4 of 5, rated by the owner or by beta players: one rework, then out.
+
+### 6.3 One intended answer
+The answer is the one the **simplest rule that fits** gives. The app says so in one sentence. For every puzzle:
+1. A second program, written from the player's sentence alone, solves it.
+2. It is run against a list of **rival rules**. A fair rival with another answer means: one more example, or both answers count.
+3. Rules are checked on turned, mirrored and recoloured pictures, so that nothing hangs on something the sentence leaves open.
+4. Planted mistakes (200 per place) must be found, at least 99 %.
+
+Six of the 55 law puzzles written for the review were broken and looked fine to their author. After a miss there is a quiet button in *Missing piece*, *Transform*, *Give the order* and *Probe the box*, **"My rule fits too"**: it costs nothing, puts the level back and keeps the puzzle for review. Elsewhere the same spot says "Something is wrong here". Texts say "checked by a second program", never "proven".
+
+### 6.4 Limits set in the generators
+Grids are at most 6 × 6; in *Transform* a marked frame of 3 × 3 cells is drawn (4 × 4 on high levels), and the frame stands enlarged under the puzzle with fields of 44 px. At most three example pairs. Logic tables at most 4 × 3 on phones. Where a figure, a row or a frame is built, the shortest way to enter an answer takes at most four touches for one rule, six for two, eight for three; places played by moves have their own limit.
+
+### 6.5 The workshop
+Language models write rules, ideas, cases and texts; the engine admits them (§11). The release banks are made once, after the last idea of the first year, because a new rule can make an old puzzle ambiguous (F09). The banks of the first two builds are provisional.
+
+## 7. Choosing the next puzzle
+
+- **Start.** Seven types from seven kinds, by script (§3.1): the Sorter and the Plotter before the map, Missing piece and Probe the box in round 1, Last move in 2, Impossible? in 3, Truth-tellers in 5; the script also prepares the first two lines. Every first-time solution raises the level by half a logit until the first miss, at most six times. The first miss takes one logit back, a second one within the next four puzzles 0.7 more. After that no puzzle below 85 % until the end of round 8; for players who climbed four steps or more, only until the end of round 2. Law puzzles with a wrong door start after that.
+- **What fills the second place,** in this order: a lesson that is due, a question about a line, the third place of a dotted line, two sealed puzzles, a new type, the floor this player is furthest behind on, what they have practised least.
+- **New types.** One after every 8 puzzles until every open kind has been met (about round 48), then one after every 14; sealed puzzles not counted. The kind this player has met least comes first. If the second place is taken, the new kind opens the round.
+- **Active types.** At most 12, at most 7 of them plain solving, at most 2 of one kind, at least 2 each of planning and of second readings once they have been met. After 25 unaided puzzles a type rests and comes back now and then.
+- **How a new type starts.** The controls are always shown, on a puzzle that needs no insight. Whether the structure is explained before the first own try or after the second is decided by a coin per place, kept in the save; that is one of our two built-in comparisons (§9.4). *Unspoken rules* and *Moving rules* come unannounced inside other places: no controls puzzle, no coin.
+- **Floors per 12 rounds.** At least 10 puzzles in which the player tests, teaches, orders or objects; 4 of planning or playing the Rival; 3 with a second reading or too little to know; 6 cases; three quarters of all answers built or acted.
+- **Bad runs.** After two misses in a row the next puzzle is at 90 % and of a type the player has solved before. After three misses in five: nothing new, no line puzzle and no peak for the rest of the round, and one line: "That run was hard. The next ones are easier."
+- **Stuck.** At most 4 of the last 13 first tries in one kind right although about 10 were expected. The app changes one thing for twelve rounds: brings back the move whose mistake dominates, takes the same kind to another world, lowers the level by one step, or changes the role from solving to teaching. It says what and why, counts again, and says whether it helped. In the season check 1 to 5 % of steadily improving players get such a note in twelve weeks, and a kind that really breaks down is noticed in about half of the cases within 84 rounds. A look at the whole level comes only after 400 unaided puzzles; before that the app never speaks of standing still.
+
+**What a player gets in twelve weeks** (season check, 100 simulated players per row, middle solving times; the times are estimates until people have played):
+
+| Rounds a week | Hours | Puzzles | Cases | Types met | Kinds met | Lines named | Stops after that | Lines of their own | Time spent measuring |
+|---|---|---|---|---|---|---|---|---|---|
+| 6 | 6.9 | 218 | 69 | 23 | 19 | 10 | 16 | 2.2 | 9 % |
+| 12 | 13.0 | 489 | 96 | 38 | 22 | 12 | 35 | 5.7 | 12 % |
+| 24 | 24.7 | 1,071 | 144 | 53 | 22 | 12 | 68 | 8.6 | 9 % |
+
+A round takes 5.3 minutes at middle speed, 3.8 for quick and 7.7 for slow solvers. In weeks 2 to 4 measuring takes up to 18 % of the time. How fast people learn, and how many recognise a line, is assumed (`LEARN` in the script).
+
+## 8. Level
+
+- **Scale.** Twelve levels of 0.6 logits. Nothing is made below the first or above the last. Two levels share a name that says what they mean ("two rules at once").
+- **Model.** One general level per player, plus a small offset per kind and per world, pulled towards zero. Half of each step goes to the level, a quarter to each offset. Nothing else: a season gives far too few answers for more (F03, F04). Uncertainty falls with every answer and grows with every day away.
+- **Difficulty** of a puzzle is a sum of written weights: number of rules, kind of rule, false scent, dependence, misleading looks, values to keep in mind (sources: R12, R13a, R13c; false scent and dependence are our own idea, F06), and for places with their own engine the effort of an efficient solver. It is the shortest rule that counts, not the program that made the puzzle. Weights are fixed per release and re-estimated from pooled files.
+- **Law puzzles** have their own expectation: 45 % right first time before a line has its name, 65 % after. First guesses, to be replaced by data.
+- **What the player sees** is depth per place, in words: "Two-rule tables: first one solved alone." There is no overall number.
+
+## 9. Measurement
+
+### 9.1 What a player sees
+| Question | Answer | When |
+|---|---|---|
+| What can I do now? | Depth gauges and the deepest mark held | from the first puzzle |
+| Do I use the three questions unasked? | Under *You*: which ones are yours | from week 4, 5 or 9 at 24, 12 or 6 rounds a week |
+| Where did I recognise the same thought? | Lines and their stops | from the first day |
+| Am I better at puzzles I never practised? | "Never practised: 7 of 18 before, 11 of 18 now. Too early to say." | rounds 119 and 221: weeks 5 and 10 at 24 rounds a week, 10 and 19 at 12, 20 and 37 at 6 |
+| How do I do with something completely new? | Visitors: "5 of 8 on a kind you had never seen" | near the start, after about 10 and 20 hours |
+
+Everything in the first two rows is called practice. A stop shows that a player saw the thought again; it doesn't show that this made reasoning better. The app says so where lines are explained.
+
+### 9.2 The draw
+Everyone gets the full trainer. Six of the 22 kinds take part in a draw, kept in the save: **three are the first new kinds to open from round 9 on, three stay closed until round 120** (about ten hours). A light player loses nothing by this: at 6 rounds a week the other 19 kinds last twelve weeks. Until round 84 the three early kinds never rest, and two rounds in three end with one of them, about 18 practice puzzles each.
+
+Each of the six has **sealed puzzles** that are never trained. Their difficulty is set once per player, before the first of them, so that about 55 % are right, and is the same for all six kinds, before and after. Which ones come first is drawn per player. They come in pairs, show right or wrong, and never come after two misses in a row.
+- Early kinds: six right after the controls have been shown, before practice starts.
+- Rounds 85 to 119, every second round: six more per early kind and the first six per late kind, whose controls are shown first.
+- Late kinds: six more from round 204 on.
+
+Averaged over many players, the difference between opened and still-closed kinds on the same days shows what playing a kind adds to new puzzles of that kind. That includes knowing how the kind works. A gain in everything at once doesn't show here, because it lifts both sides.
+
+The solutions of a kind open when its last six are done. A player may open a closed kind early; for the count it stays on the side it was drawn for, because people open what they are good at. *New land*, sent puzzles, made worlds and dated types don't open closed kinds. Their places in the fog say "opens later, drawn by lot". Round 120 is the biggest opening of the season and gets its own scene.
+
+### 9.3 Visitors
+Nine kinds that are never trained (catalogue §5), eight short puzzles each, met once, in an order drawn per player. Three from rounds 9, 15 and 21 on; three after round 120 but not before week 6; three after round 240 but not before week 12; at least five rounds apart. A visitor takes the place of a round, never the first of a visit and never in a visit with a lesson: "You'll meet it once. Nobody has shown you how it works." First and last puzzle are easy. Right or wrong shows after each; after the eighth, all solutions can be watched. After four misses in a row: *Finish here*. "Not today" is always possible.
+
+The first set counts as the start; how much was played before it is said with the result. Three people who did not build the trainer rate how far each visitor is from what is trained, before release. The ones rated far are the far measure.
+
+**Held-back pieces of known kinds** come from round 124 on, one in every fourth round: 40 ideas, 4 hidden assumptions and 4 move systems, each once.
+
+### 9.4 What the community can find out
+Adults can copy a **pool file**: counts per kind and type, no dates, no answers, no player id, only a file code used nowhere else, all shown before copying. With it, if people vary as we assumed (`measure_check.py`):
+
+| Question | Compared | How many files |
+|---|---|---|
+| Does practice carry to never-practised puzzles of the same kind? | Opened against still-closed kinds, same people, same days | 60 files see 0.3 SD in 70 % of cases, 100 files in 92 %; 30 files see 0.5 SD in 81 %; 0.2 SD takes about 200 files |
+| Is anything better with completely new kinds? | Visitors at the start, after 10 h, after 20 h | 60 files: ±0.21 SD, 100 files: ±0.15 SD (90 % interval). A ceiling, because getting used to the app is in it; tiredness could also pull it down |
+| Explain before or after own tries? | The coin per place: two tries before any explanation in a second world | from the third build on, at about 100 files |
+
+A yes in the first row doesn't say that reasoning in general improved. A no doesn't say that nothing carried over. What will be said for each possible result is written down before the first file is read.
+
+### 9.5 A classic study with two groups: only behind a gate
+Not in this release. It needs all of these: visitors rise by at least 0.2 SD in the pool; 400 adults on a list; a research partner who takes responsibility, with an ethics decision **before** the first volunteer; the analysis plan published first. The control group and its games are built only then. A study in this community without that would run for weeks and probably end without an answer (F03, F13, F18).
+
+### 9.6 What can't be shown
+- **One person, puzzles never practised.** "Up" is said only at the two checkpoints, from +6 of 18 and from +8 of 36. False alarms: 7 %, up to 11 % if meeting a kind again helps more than we assume. In our model a gain that reaches one standard deviation by twenty hours, 70 % of it by ten, shows for about 1 player in 5 after ten hours and nearly half by twenty; if everything rises at once, for about a quarter by twenty. Smaller gains mostly don't show.
+- **Practised puzzles.** Gauges show what a player can do now, not how much was gained: in the season check, players who learn nothing hold almost as many marks. The wall (§3.6) is the one place that sets early against late on the same kind of puzzle. **The project rule that one person's gain should be visible within weeks is therefore only partly met,** and the app says "too early to say" instead of hiding it.
+- **Better reasoning in general** can't be shown for one person at all.
+
+## 10. The game around it
+
+| Part | What it does |
+|---|---|
+| Map, depth, lines | The one collection. There is no separate album, list or shelf of badges |
+| Something to go for | The dotted line: two places, find the third |
+| The run | Being right moves something; being wrong is worth watching |
+| The next puzzle on the card, the open puzzle, Rematch, the wall | Reasons to come back that threaten nothing |
+| The cast | Sorter, Plotter, Rival, Voice, Visitor: characters who talk, briefly |
+| Daily Machine, Climb, Send and send back, Hide a machine | Things to talk about. No times, no ranks; only the first attempt counts for a card |
+| Openings | One date a month for everyone, 12 months on board, no upkeep needed |
+| Sound | A small set: place, set, each step of the run, right, break, new place, line. While something is shown that will be hidden, nothing else moves or sounds |
+
+**Left out, with the harmless version we use:** streaks (→ a weekly goal that starts afresh), lives (→ second try, *Skip*), leaderboards (→ the same ladder and machine for all, paths to compare), random rewards (→ visitors, unannounced ideas; never tied to counts or money), points for turning up (→ nothing), timers (→ none). The guide has a box with this list.
+
+**Chimera** (fixed): full pop-up at first launch, one tap later; permanent link in the header of Play; link at the end of the first tutorial, in the README's first line, the guide and every share text; links open in a new tab. Invitations at high points: first named line, first mark held, a line that becomes yours, a cracked third stage; one line of text on the card, never on the same screen as the moment itself. Never during a round, never after a hard one. Nothing is said about Chimera that the owner has not said.
+
+## 11. Language models
+
+**Before release: the workshop.** From the first milestone on, models write rules, ideas, cases, wrong claims and hint sentences. Nothing passes without the gates: the wrong door first (for law puzzles) → one sentence of at most 15 words → generator → checker written by another author from that sentence alone → turned and mirrored pictures → planted mistakes → rival list → two attackers (one hunts shortcuts, one a second reading) → taste gate. Planned loss: one in four. Whoever writes training texts never writes visitors.
+
+**In the app: the World maker.** The player types a wish ("something with trains, nasty") and taps *Copy*. The text goes into any chatbot the player already has; the reply is pasted back. The engine reads the rule cards, throws out what is broken, ambiguous, known or held out, and says "12 came back, 6 hold up". Those become a world to play and to share by code; friends need no AI. A code holds cards and a plain title, never program code. Practice only, never measured.
+
+**Not built:** a chat coach. It would need a player's own key or an account; on claude.ai, people who open a page through a shared link don't get its AI part (help page, read on 21 December 2026, not tried). In one school an AI chat raised practice scores and lowered the exam (§5). Supervised or teacher-built tools have helped in two trials (R5, F09); a page without a teacher is neither. Players' own sentences are not judged by a model.
+
+**A model never** says whether an answer is right, speaks while a puzzle is open, judges the player, touches level or measurement, sees a held-out item, fills a gap in what a player said, or sends anything the player has not seen. AI has become very good at grid puzzles like these: in the 2026 contest a system built for it solved 91 % of the private set of the ARC-AGI-2 benchmark, against 24 % the year before (V3). The engine still decides, because it knows the intended answer, is free and works offline.
+
+**How this was made** stands in About and in the guide: a model wrote the code, rules and most texts; a second program checks every puzzle; AI readers and AI players tested the texts; how many people played it before release. "Hand-written", "readers", "players" and "tested" are used only for people, with their number.
+
+## 12. Interface
+
+- **One screen pattern.** Header 44 px (pause, five dots for the round, "?" with two sentences on the controls). Plate: the puzzle. Slot, 200 px: a line of text (first the question, later the verdict) and the tools below it. Bar, 56 px: *Undo, Skip*, from the second build on *Show me*, and the main button bottom right, always in the same place. The slot keeps one height from the first to the last state of a puzzle. Wider than high and under 480 px: two columns.
+- **Fits without scrolling** at 360 × 560, at 640 × 300 (drawing may scroll there), and at 360 × 640 with text at 130 %. Tests run from the first playable on.
+- **The puzzle is the loudest thing on screen.** Example cells at least 12 px and at least a third of the size of answer cells; answer cells at least 36 px. No type name before the verdict.
+- **Nothing that is needed disappears**: examples, clues, own tests and the story stay until the answer is given.
+- **At most one extra question per puzzle and two per round**, always about the puzzles on screen. None while a sealed puzzle or a visitor is open.
+- **Interruptions.** Every tap is saved. Back within 30 minutes: same puzzle, paused. Later: Play with the open puzzle. *Back* goes up one level and never throws a puzzle away, except one whose hidden part has been seen.
+- **Input.** Tap to place; a tap selects, the main button commits; dragging paints; undo always. The phone's keyboard opens only for a player's own names and codes.
+- **For everyone.** Every world can say in neutral words what is on screen; types that work without sight are tagged and can be chosen. Colour never alone; marks at least 3 : 1 and 6 px. Text at 100, 115 and 130 %; main button left or right; calm motion; full keyboard use.
+- **Kind to people who are struggling.** No "x of y" after a hard round, no share or install prompt after a round under 50 %, no words like failed, weak or stalled, nothing named as a weakness of the person. A hard visit names one thing that worked. No screen and no section of the guide opens with what training can't do.
+- **Speed.** With the processor slowed four times: first tap within 3 s of opening, every tap answered within 100 ms, next puzzle ready when the last one is checked.
+- **Look.** Paper and ink, contour lines, registration marks. This leaves the usual lab look on purpose: a map shows the three things this trainer is for. Gauges and plates keep the lab side. Two versions: Field map (paper, ink, magenta) and Night map (charcoal, chalk, yellow and magenta); the app follows the phone's light or dark setting. Typeface Recursive (open licence, notice included). No neon, no gradients, no brains or lightbulbs, no confetti.
+- **Size.** No target. The single file holds all banks, sounds and the first year of openings.
+
+## 13. Quality bar
+
+1. **Correct.** 2,500 accepted puzzles per type and level; second program agrees; same recipe gives the same puzzle; a figure that looks the same counts as the same.
+2. **Fair.** Rival list, turned pictures, planted mistakes at least 99 % found (§6.3).
+3. **No shortcuts, by use.** Puzzles that measure: every trick player within ±0.05 of chance per level. Practice puzzles with options: at most 0.10 above chance per level. Built answers: handing in the start state or a copy is right at most 5 % of the time. *Teach the sorter* gives exactly the fewest cards that can do it, one more on the first four levels, because showing everything would always win (V2). An exception needs a line in DECISIONS with its measured share, and that type never measures. Within a day of landing, someone else writes new tricks against each type.
+4. **Good.** Taste gate and fun gate (§6.2). Every type: an agent new to the project, given nothing but the screens, solves the first puzzle after the controls within two minutes.
+5. **The season check** (§7) runs on the app's own composer and has no failed line. It holds the floors, the mix, the success rates against their targets, false "stuck" notes, the draw, the visitors, lines for players who never see a law, a two-week break, and the rule that every number in `params.json` is played or listed as text-only. Added in the app: a player who succeeds only with help gains nothing; one who misses 45 % is caught by the rule for bad runs. `measure_check.py` holds section 9.
+6. **Texts.** Every case: a program knows the answer; an agent that sees only the options stays within 10 points of chance; a contrarian finds no second answer; a reader for whom English is a second language understands it at once. Laws stay out of names, questions and hints. A claims check compares every number in app, guide and announcement with its source.
+7. **Screens.** Every type played by touch and by keyboard; phone, sideways and desktop; both looks; from the web, from disk, in a sandboxed preview; closing and reopening in every state; *Back* on every screen; screenshots looked at. A save from every earlier build opens in the new one.
+8. **Install** (R21, §17): offline start, one offer, updates only between visits, the move on iPhone.
+9. **Privacy check** before every push, on exactly what would be published, binary files included. Sample saves, fixtures and pictures come from simulated players only.
+10. **Before release:** a table with one row per fixed requirement and per instruction of the owner, each tested on the built files; and the verification section of the project's playbook, gone through before M1, M2 and M5.
+
+Each engine keeps a receipt (hash of its files and its last full run), so a round of work re-tests only what changed.
+
+## 14. Build order
+
+| Step | Contents | Done when |
+|---|---|---|
+| **M0 Ground** | Contracts as code; the item screen; the composer; the opening script; the small rule finder that runs in the app; save format with all rows and draws; registry, held-out register and its test; both checks in the test suite; workshop gates; privacy check | A dummy type runs through round, run, save, resume and test bar; a trained held-out item breaks the build |
+| **M1 First playable** | **Seven types from seven kinds and five roles:** Teach the sorter, Give the order (Grids), Probe the box, Missing piece, Last move, Impossible?, Truth-tellers. 56 ideas, 20 cases, five laws, three of which can become a line, the first move. The whole loop: opening script, rounds, run, second try, Rematch, card with the next puzzle, Harder and Easier, bad runs, *My rule fits too*, map with depth and lines, "Where?", sound, Daily Machine, Send, the wall. Chimera welcome, backup, playtest mode, text size; one file and linked build. Goes to the owner at once, with one line on what to try | Five people who have not read this plan have played on their own phones, among them one who doesn't like puzzles, one strong puzzler, one who reads English as a second language. At least four press *On* after the first round unasked, at least three open it again within two days, at least four can say what the dotted line wants, each names a puzzle they would send to a friend. Read beside it: fun 4 of 5 for the round, 3 for each type, clarity 4 |
+| **M2 Second build** | +21 types: every one of the 22 kinds, all roles; *Transform* is answered by drawing. Three moves, ten laws, 80 cases with *Settle it*, all ways to play, stuck rule, *Show me*, Climb, install and the move on iPhone; Glyphs, 288 sealed puzzles, the draw, visitors 1–9, pool file; what will be said for each possible result | Quality bar 1–9. **Then the owner is asked whether to open it as a beta** |
+| **M3 Breadth** | +25 types (53 open) and 12 dated ones, all twelve laws, 240 cases plus 96 dated, 260 + 40 ideas plus 72 dated, all banks made afresh; three people rate the visitors | Quality bar 1–4 for every type; difficulty refitted if a beta has run |
+| **M4 Together** | Hide a machine, World maker, twelve openings, About, guide (PDF: start in two minutes, which way to play when, the three questions and the lines, one page per bet with links, what is measured, what was left out and why), README, announcement, host kit (52 short posts) | Two devices play the same Daily, link and code; guide's numbers match the app; every source quoted in the guide has been read in the paper; the owner has approved host kit and monthly questions |
+| **M5 Release** | Independent review from fresh agents, fixes, table of requirements, real phones (install, offline, link opened from the chat app), a page with pass-or-fail taps for what only a person can judge, build log and lessons for the playbook | No open blocker or major finding. **The owner says yes** |
+
+Test builds go to the owner after M1, M2, M3 and M4 without stopping work. Until a repository is named, a zip of the tracked files goes out at the end of each milestone. While M1 has not been played yet, engines, checkers, ideas and cases for M2 go on; new *screens* wait, because the loop may change. If M1 misses its goals, the loop is reworked before anything is added.
+
+**Why Give the order and not Transform in the first playable.** Both read a change off examples. In *Give the order* the answer is made of steps, so the player's own rule is known and always runs; that is the best effect we have. In *Transform* the player draws the result, and one slipped cell matches no rule in four cases out of five (V2). It comes one build later, answered by drawing, so that the two stay different.
+
+**If something has to go:** at the end of M1 visitors 7–9 and Climb; in M3 six of the twelve dated types; in M4 the World maker, then Hide a machine.
+
+**Size.** First two steps about 18,000 lines of code and 11,000 of tests (V2, from a working slice). The whole about 95,000 and 55,000 by F08's unit costs, against 204,000 for v3.4 and 155,000 for the largest earlier tool of this family.
+
+**After release, in this order:** *Two sides* (argue one of four topics by copy and paste, then answer the other side's best point) · *Calls* (a small forecast about your own week, scored later) · refit of difficulties from pool files · *Relay* (put a rule into 80 characters, a friend builds from it) · melodies as a new world · more places by rating · the two-group study if its gate opens.
+
+## 15. Corrections to earlier versions
+v3.4 said several things that don't hold: the size of the study, how soon one person's gain shows, the count of task types, "proven" answers, a coach "free inside claude.ai". The first draft of v4 rewarded lines that proved nothing, had a draw whose schedule worked against itself, and a season check that could not fail. The lists with reasons are in R22 §7 and §9. Sources that only a reviewer has read are marked in R23 and are checked against the paper before the guide quotes them.
+
+## 16. Risks
+| Risk | Sign | Answer |
+|---|---|---|
+| It doesn't carry over | Never-practised puzzles don't rise; the moves' mistakes stay in visitors | Say so. Change the teaching of the moves before adding types |
+| It isn't fun | M1 misses its goals | Rework the loop, not the catalogue |
+| Too big to finish well | A milestone's list isn't green | The cut list, never the quality bar |
+| Lines feel like school | Players skip the question, or tap at random | Fewer, later; the run on three puzzles stays |
+| Nobody falls for a wrong door | First tries on law puzzles above 80 % before naming | That law loses its tag there; eleven or ten laws are enough |
+| Regions or titles give the method away | Moves cued by the place, not by the puzzle | Hidden assumptions and changing rules come unlabelled inside other places |
+| A fair second answer is marked wrong | "My rule fits too" above 1 % of built answers | Extend the rival list, withdraw the type |
+| The keenest run out | More than 24 rounds a week | Types and ideas last about twelve weeks at 24; then openings, Climb, machines and worlds from others |
+| Nobody sends files | Fewer than 30 complete files six months after release | The app says "not known yet"; the player's own counts stay |
+
+## 17. Fixed requirements and boundaries
+- **Deliverables:** repository ready for GitHub Pages; one offline HTML file; PDF guide with clickable sources; announcement under 2,000 characters; build log and lessons for the project.
+- **Install on the phone:** a permanent entry; an install button where the browser offers one, otherwise the steps; one offer after two finished visits, between visits, never twice; works offline; a new version starts at the next launch or on "Update now", never while someone plays. On iPhone the home-screen copy starts empty, so the steps begin with *Copy my progress*, and an empty copy asks for it first. No store listing without the owner's yes.
+- **Data:** everything on the device; versioned saves; backup and restore from the first playable on. What may leave the device is a fixed list: puzzle link, machine code, world code, the request for the World maker, share card, backup (marked private), pool file, playtest report (off at release). None of them carries a name the player didn't type, a browser string, a language or a time zone, except the playtest report.
+- **Licences:** MIT for code, CC BY-SA 4.0 for texts. No copied items, no clinical look-alikes (catalogue §4), no code or assets under GPL, AGPL or NC, no commercial trainer names or units.
+- **People:** the tool names the Chimera community as its maker and says nothing else in its name without the owner's yes. Ideas that came from other community work are credited only by public handle and only if the owner says so.
+- **What the app says about itself:** "Most people get better at the puzzles they practise. Whether that helps with other thinking isn't known; trainers like this have mostly not shown it. We're trying to find out, and what we find will stand here, whatever it is." No promise, no percentile, no IQ, nothing about ADHD, ageing or mood. One line for people who are about to be tested: "Tell your psychologist that you practise puzzles like these."
+
+## 18. Decisions for the owner
+On the decision board, each with a recommendation: **name** · **look** · **language models in the app** (World maker) · **finding out whether it works** (the draw for everyone). Smaller switches: credit for community ideas (ask the authors first), links to the owner's other trainers. The go and the name of the repository are asked in the chat. Papers still wanted: `docs/research/ACCESS.md`.

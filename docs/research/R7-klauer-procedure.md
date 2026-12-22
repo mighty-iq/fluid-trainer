@@ -1,0 +1,16 @@
+# R7 — Klauer's inductive-reasoning training: theory and procedure (lead's note)
+
+Written by the lead, 2026-12-18 (UTC), to fill a gap left by R1/R2 (the meta-analysis copy R1 read holds the main text in its first half; the rest is references and appendix — checked).
+
+## Klauer, K. J., Willmes, K., & Phye, G. D. (2002). Inducing inductive reasoning: Does it transfer to fluid intelligence? Contemporary Educational Psychology, 27, 1–25. doi:10.1006/ceps.2001.1079
+- Link: https://www.gwern.net/doc/dual-n-back/2002-klauer.pdf — read level: FULL TEXT via the fetch tool's summariser (numbers not checked against the page by eye).
+- Theory: two facets. The comparison process (similarity, difference, or both) crossed with what is compared (attributes, i.e. one-place predicates, or relations between two or more elements). Six problem classes: generalisation (attributes, similarity), discrimination (attributes, difference), cross-classification (attributes, both), recognising relationships (relations, similarity), differentiating relationships (relations, difference), system construction (relations, both). The last two "both" classes are the most demanding because two dimensions must be handled at once. Presented as prescriptive: the steps suffice to solve; not a claim about how people solve.
+- Procedure: 10 lessons (2 a week for 5 weeks, up to 45 minutes), small groups of 3–5 first-graders, delivered by two trained psychologists. Goals: recognise that a problem is inductive, tell the problem types apart, apply the matching comparison procedure, check one's own solution; transfer was emphasised. Problems per lesson, materials and feedback rules are not stated in the paper.
+- Design and results: 12 classes in 6 schools, two classes per school randomised to training or control (N = 279; 219 at the 6-month follow-up). Coloured matrices d_corr = 0.90; vocabulary (crystallised marker) d_corr = 0.15 (n.s.); inductive figure subtests 0.93; non-inductive subtests 0.83 (the hoped-for discriminant effect was not clear). At 6 months the trained group still gained more on inductive than non-inductive subtests (d_corr 1.05 vs 0.74). In one school, 34 of 44 children retested after two years: d_corr 1.10 right after training, 0.97 at two years. A structural model placed the effect on the fluid factor (standardised path 0.43) rather than the crystallised one (0.09).
+- Authors' account of breadth: the metacognitive parts of the programme (analysing the problem type, checking the solution) may explain gains on non-inductive tests.
+- Caveats (lead): children, passive control, developer-run, tests close to trained material; adults untested. R1 records the meta-analytic picture (Klauer & Phye 2008: d+ = 0.52 on intelligence tests over 74 experiments; placebo-training contrasts ≈ 0).
+
+## What the design takes from it
+- Every induction item is tagged with its comparison class (attribute/relation × similarity/difference/both), and progress is reported per class.
+- The Toolkit teaches the comparison procedure explicitly, plus two metacognitive steps the programme emphasised: name the problem type before solving, and check the answer against every example before committing.
+- A "Which kind of puzzle is this?" step appears in interleaved sessions (it doubles as the selective-interleaving identification step from R2).
