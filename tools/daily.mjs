@@ -1,10 +1,18 @@
 /* Makes data/daily.js: sixty days of the Daily Machine, three boxes a day (levels 3, 8 and 12 of Probe the box).
      node tools/daily.mjs          writes the file and prints how well the days hold
      node tools/daily.mjs --check  only looks at the file that is there; exit 1 if something doesn't hold
-   A day must differ from the day before in every idea and every look, no box comes twice, and four ways of testing should give four different cards. */
+   A day must differ from the day before in every idea and every look, an idea rests at least six days, no box comes twice and the same rule not within two weeks, a box must stay settled
+   with everything fed that can be fed, and four ways of testing should give four different cards. */
 import fs from 'node:fs'; import path from 'node:path'; import { load, root } from '../tests/load.mjs';
 const TR = load(), P = TR.places.probe, W = TR.worlds.machines, TYPE = 'probe.machines', DAYS = 60, same = TR.same, file = path.join(root, 'data/daily.js');
-const IDEAS = { 3: ['full', 'lid', 'rest', 'lampbox', 'packs', 'price'], 8: ['tempers', 'edge', 'missing', 'idle', 'near', 'dial'], 12: ['swap', 'tank', 'pairs', 'neck', 'clock', 'dicesum'] };
+const IDEAS = { 3: ['full', 'lid', 'rest', 'lampbox', 'packs', 'price', 'floor', 'trade', 'fillup', 'pair'], 8: ['tempers', 'edge', 'missing', 'idle', 'near', 'dial', 'corridor', 'third', 'change'], 12: ['swap', 'tank', 'pairs', 'neck', 'clock', 'dicesum', 'top', 'push', 'anchor'] }, REST = 6, RULE = 14;      // an idea rests at least six days, one and the same rule two weeks
+
+/** With everything fed that can be fed nothing as light may say something else. Boxes with a memory: three long rows of feeds. */
+const fair = it => {
+  const d = it.data, pool = P.pool(it), test = seq => { const [mine, other] = W.rivals(d, seq, W.play(d.rule, seq), d.ask, it.answer); return other >= mine + (d.cards ? 0 : 0.25); };
+  if (!d.reset) return test(d.shown.concat(pool.filter(f => !d.shown.some(q => same(q, f))).slice(0, 26)));
+  return [1, 2, 3].every(k => { const r = TR.rng(it.recipe + k), l = r.shuffle(pool); return test(d.shown.concat(d.good, l.slice(0, 7), ['r'], l.slice(5, 12))); });
+};
 
 /* ---------- four ways of testing ---------- */
 const said = (it, e) => { const o = W.run(e, it.data.ask.seq); return it.data.ask.want.map(i => o[i]); };
@@ -32,30 +40,33 @@ const CALM = { up: 1, down: 1, clever: 1, any: 2 };
 const cardsOf = its => Object.keys(WAYS).map(w => its.map(it => strip(it, w, CALM[w]).text));
 
 function judge(days) {
-  let four = 0, bad = 0, list = 0; const len = { 3: [], 8: [], 12: [] }, used = new Set(); let before = null; const fail = t => { bad++; console.log('  FAIL ' + t); };
+  let four = 0, bad = 0, list = 0; const len = { 3: [], 8: [], 12: [] }, used = new Set(), rules = new Map(), last = {}, count = {}; let before = null; const fail = t => { bad++; console.log('  FAIL ' + t); };
   days.forEach((d, n) => {
     const its = d.map(q => TR.remake(q)); if (!its.every(Boolean)) return fail(`day ${n + 1} can't be rebuilt`);
     if (!same(its.map(i => i.level), [3, 8, 12])) fail(`day ${n + 1}: levels`); d.forEach(q => { if (used.has(q)) fail('twice: ' + q); used.add(q); });
     if (before) its.forEach((it, j) => { if (it.idea === before[j].idea || same(it.data.look, before[j].data.look)) fail(`day ${n + 1}: like the day before`); }); before = its;
+    its.forEach(it => { const k = it.idea + JSON.stringify(it.data.rule); if (rules.has(k) && n + 1 - rules.get(k) <= RULE) fail(`day ${n + 1}: ${it.idea} has the rule of day ${rules.get(k)}`); rules.set(k, n + 1); if (last[it.idea] !== undefined && n - last[it.idea] <= REST) fail(`day ${n + 1}: ${it.idea} is back after ${n - last[it.idea]} days`); last[it.idea] = n; count[it.idea] = (count[it.idea] || 0) + 1; if (!fair(it)) fail(`day ${n + 1}: ${it.recipe} is not settled with everything fed`); });
     const c = cardsOf(its), k = new Set(c.map(x => x.join('/'))).size; if (k === 4) four++; its.forEach((it, j) => len[it.level].push(...c.map(x => x[j].length)));
     if (its.every(it => P.lazy(it, 4).right === 1)) list++;
     if (n < 5) console.log(`day ${n + 1}: ${its.map(i => i.idea).join(', ')}\n` + c.map((x, i) => '   ' + Object.keys(WAYS)[i].padEnd(8) + x.join('  ')).join('\n'));
   });
   const med = l => l.sort((a, b) => a - b)[l.length >> 1]; console.log(`${days.length} days; four different cards on ${four}; days on which 0, 1, 2, 10 settles all three: ${list}; signs in a row (middle): ${Object.values(len).map(med).join(', ')}`);
+  console.log(Object.entries(count).map(([k, v]) => k + ' ' + v).join(', '));
   if (days.length < DAYS) fail('fewer than ' + DAYS + ' days'); if (four < 0.8 * days.length) fail('too many days with the same card'); if (list > 0.1 * days.length) fail('a fixed list settles too many days');
   return bad;
 }
 if (!process.argv.includes('--check')) {
-  const days = [], used = new Set(); let prev = null;
+  const days = [], used = new Set(), rules = new Map(), last = {}; let prev = null; const r = TR.rng('daily ideas');
+  const ruleKey = it => it.idea + JSON.stringify(it.data.rule);
   for (let n = 0; n < DAYS; n++) {
     let day = null, its = null;
+    const ideas = [3, 8, 12].map(lv => { const free = IDEAS[lv].filter(i => last[i] === undefined || n - last[i] > REST), old = r.shuffle(free).sort((a, b) => (last[a] === undefined ? -99 : last[a]) - (last[b] === undefined ? -99 : last[b])); return old[r.int(Math.min(2, old.length))]; });      // one of the two that rested longest
     for (let t = 0; t < 40; t++) {
-      const x = [3, 8, 12].map((lv, j) => { const l = IDEAS[lv], idea = l[(n + j * Math.floor(n / l.length)) % l.length]; for (let k = 0; k < 60; k++) { const it = TR.make(TYPE, idea, lv, TR.hash(`daily:${n}:${lv}:${t}:${k}`)); if (it && !used.has(it.recipe) && (lv < 12 || P.lazy(it, 4).right < 1) && !(prev && same(prev[j].data.look, it.data.look))) return it; } return null; });
-      if (!x.every(Boolean) || x[0].data.look[0] === x[1].data.look[0] || x[1].data.look[0] === x[2].data.look[0]) continue;
-      if (prev && x.some((it, j) => it.idea === prev[j].idea)) throw new Error('same idea on two days');
+      const x = [3, 8, 12].map((lv, j) => { for (let k = 0; k < 90; k++) { const it = TR.make(TYPE, ideas[j], lv, TR.hash(`daily:${n}:${lv}:${t}:${k}`)); if (it && !used.has(it.recipe) && !(rules.has(ruleKey(it)) && n - rules.get(ruleKey(it)) <= RULE) && (lv < 12 || k > 40 || P.lazy(it, 4).right < 1) && !(prev && same(prev[j].data.look, it.data.look)) && fair(it)) return it; } return null; });
+      if (!x.every(Boolean)) { if (t > 30) throw new Error(`day ${n + 1}: nothing for ${ideas}`); continue; } if (x[0].data.look[0] === x[1].data.look[0] || x[1].data.look[0] === x[2].data.look[0]) continue;
       const k = new Set(cardsOf(x).map(c => c.join('/'))).size; if (!day || k > day.k) { day = { k, r: x.map(i => i.recipe) }; its = x; } if (k === 4 && !x.every(it => P.lazy(it, 4).right === 1)) break;
     }
-    day.r.forEach(q => used.add(q)); days.push(day.r); prev = its;
+    day.r.forEach(q => used.add(q)); its.forEach(it => { rules.set(ruleKey(it), n); last[it.idea] = n; }); days.push(day.r); prev = its;
   }
   fs.writeFileSync(file, '/* Made by tools/daily.mjs. Do not edit. Sixty days, three boxes each: levels 3, 8 and 12. */\nglobalThis.TR.dailyDays = ' + JSON.stringify(days).replace(/\],\[/g, '],\n [') + ';\n');
   process.exit(judge(days) ? 1 : 0);

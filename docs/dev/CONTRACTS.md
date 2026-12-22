@@ -99,7 +99,7 @@ Tags: `kind` · `role` · `law` (one or none) · `falseScent` 0–2 · `dependen
 
 | Type | 1–2 | 3–4 | 5–6 | 7–8 | 9–10 | 11–12 |
 |---|---|---|---|---|---|---|
-| Teach the sorter | one look decides, a card to spare | the same, with look-alikes in the tray | "anything but", none to spare | two looks together | one look against another | a Sorter with a habit |
+| Teach the sorter | one look decides, a card to spare | the same, with look-alikes in the tray | "anything but", none to spare | a Sorter with a habit | two looks together | corners, "must be", never both |
 | Do the same | one card, everything moves | one card with a blank | two cards | two cards, and the order counts | the picture says what happens | the whole order first, then three pictures |
 | Probe the box | one step | two steps | only lamps answer | a hidden condition | it remembers the last one | two machines in one |
 | Missing piece | one thing changes | two things change | the first row misleads | one thing decides another | three rules | three rules, one behind another |

@@ -56,8 +56,8 @@
 
   /* ---------- yes/no rules ----------
      ['is', f, v] · ['not', f, v] · ['and', f, v, g, w] · ['or', f, v, g, w] · ['nand', …] anything but both together · ['must', f, v, g, w] those with f = v need g = w, all others go in
-     ['xor', …] one of the two, never both · ['two', v, w] two shapes · ['corners'] as many figures as corners */
-  const Y = W.yes = {}, WEIGHT = { is: 1, not: 2, and: 3, two: 3, nand: 4, or: 4, must: 5, xor: 5, corners: 5 };
+     ['xor', …] one of the two, never both · ['corners'] as many figures as corners */
+  const Y = W.yes = {}, WEIGHT = { is: 1, not: 2, and: 3, nand: 4, or: 5, corners: 6, must: 7, xor: 8 };      // the ladder: the order in which a player meets them
   Y.weight = r => WEIGHT[r[0]];
   Y.fits = function (r, a) {
     switch (r[0]) {
@@ -68,7 +68,6 @@
       case 'or': return a[r[1]] === r[2] || a[r[3]] === r[4];
       case 'must': return a[r[1]] !== r[2] || a[r[3]] === r[4];
       case 'xor': return (a[r[1]] === r[2]) !== (a[r[3]] === r[4]);
-      case 'two': return a[0] === r[1] || a[0] === r[2];
       default: return a[3] === W.corners[a[0]];
     }
   };
@@ -89,7 +88,6 @@
       case 'or': return cap(a) + ' go in, and so do ' + b + '.';
       case 'must': return `${cap(a)} must be ${r[3] === 0 ? noun(0, r[4]) : r[3] === 3 ? noun(3, r[4]) : W.word(r[3], r[4])}. Others go in.`;
       case 'xor': return `${cap(a)} or ${b} go in, never both.`;
-      case 'two': return cap(noun(0, r[1])) + ' and ' + noun(0, r[2]) + ' go in.';
       default: return 'As many figures as corners: it goes in.';
     }
   };
@@ -100,7 +98,7 @@
     const F = [2, 0, 3, 1], vals = f => { const x = []; for (let v = W.lo[f]; v <= W.hi[f]; v++) x.push(v); return x; }, L = [];
     for (const k of ['is', 'not']) for (const f of F) for (const v of vals(f)) L.push([k, f, v]);
     for (const k of ['and', 'nand', 'or', 'must', 'xor']) for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { if (i === j || (k !== 'must' && j < i)) continue; for (const v of vals(F[i])) for (const w of vals(F[j])) L.push([k, F[i], v, F[j], w]); }
-    for (let v = 0; v < 4; v++) for (let w = v + 1; w < 4; w++) L.push(['two', v, w]);
+    for (const f of [0, 3]) for (const v of vals(f)) for (const w of vals(f)) if (v < w) L.push(['or', f, v, f, w]);      // squares go in, and so do triangles
     L.push(['corners']);
     return list = L.map((r, i) => ({ r, w: WEIGHT[r[0]], i })).sort((a, b) => a.w - b.w || a.i - b.i).map(x => x.r);
   };
@@ -110,10 +108,11 @@
      readings(t, gap, f, piece) → [{ id, w, dir, f, g, d, says, fits, at, stop }]
        says  the value it gives for the gap      fits  true if it is right for every cell one can see
        at    what it says for every cell (undefined: nothing)                stop  the first cell [i, j] where it is wrong, in reading order
+       own   true if it is right for the line of the gap itself              n     how many other lines speak for it
      `piece` is what stands in the gap: rules about "what decides" need its other features. */
   const T = W.table = {};
   const OPS = { same: 0, up: 1, down: -1 };
-  T.weights = { all: 0, same: 1, map: 2.5, step: 2, ends: 2.5, second: 2.5, line: 2, next: 3, relay: 3, opens: 4.5, once: 3, sum: 3, less: 3, total: 3, text: 3.5, twins: 4, 'switch': 4, tells: 4.5, sets: 4.5, spot: 5 };
+  T.weights = { all: 0, same: 1, map: 2.5, step: 2, ends: 2.5, second: 2.5, line: 2, next: 3, relay: 3, opens: 4.5, once: 3, mix: 3, sum: 3, apart: 3, total: 3, text: 3.5, even: 3.5, round: 4, has: 4, both: 4.5, seconds: 4.5, pair: 4.5, twins: 4, 'switch': 4, tells: 4.5, sets: 4.5, spot: 5 };
   const kept = new WeakMap();
   T.readings = function (t, gap, f, piece) {
     let m = kept.get(t); if (!m) kept.set(t, m = {}); const k = f + ':' + gap + ':' + piece; return m[k] || (m[k] = read(t, gap, f, piece));
@@ -129,7 +128,9 @@
       const says = at[gap[0]][gap[1]]; if (says === undefined || says === null || says < lo || says > hi) return;
       let stop = null, good = 0;
       for (const l of lines[dir]) for (const [i, j] of l) if (!stop && seen(i, j) && at[i][j] !== undefined) { if (at[i][j] === val(i, j)) good++; else stop = [i, j]; }
-      res.push(Object.assign({ id, w: w === undefined ? T.weights[id] : w, dir, f, says, fits: !stop, at, stop, good }, x));
+      const home = lines[dir].find(l => l.some(c => c[0] === gap[0] && c[1] === gap[1])), others = lines[dir].filter(l => l !== home), few = id === 'same' || id === 'step' || id === 'all';
+      const own = home.every(([i, j]) => !seen(i, j) || at[i][j] === undefined || at[i][j] === val(i, j)), n = others.filter(l => few ? l.filter(c => seen(...c)).length > 1 : l.every(c => seen(...c))).length;
+      res.push(Object.assign({ id, w: w === undefined ? T.weights[id] : w, dir, f, says, fits: !stop, at, stop, good, own, n }, x));
     };
     const walk = (at, l, op) => { const b = l.findIndex(([i, j]) => seen(i, j)); if (b < 0) return; l.forEach(([i, j], k) => { at[i][j] = ok(val(...l[b]) + (k - b) * op); }); };
     const every = [...new Set(t.flat().filter(Boolean).map(a => a[f]))].sort();
@@ -138,31 +139,45 @@
       const L = lines[dir], n = L[0].length, home = L.findIndex(l => l.some(c => c[0] === gap[0] && c[1] === gap[1])), full = l => l.every(([i, j]) => seen(i, j)), at0 = L[home].findIndex(c => c[0] === gap[0] && c[1] === gap[1]);
       add('same', dir, {}, at => { for (const l of L) walk(at, l, 0); });
       if (ordered) for (const d of [1, -1]) add('step', dir, { d }, at => { for (const l of L) walk(at, l, d); });
-      const inFull = [...new Set(L.filter(full).flatMap(l => l.map(([i, j]) => val(i, j))))].sort(), vals = L.filter(full).length > 1 ? inFull : every;
-      if (vals.length === n && n > 2) add('once', dir, {}, at => {
-        for (const l of L) { const have = l.map(([i, j]) => val(i, j)), miss = vals.filter(v => !have.includes(v)), hid = have.filter(v => v === null).length; let m = 0;
-          l.forEach(([i, j], k) => { if (have[k] === null) { if (miss.length === 1 && hid === 1) at[i][j] = miss[0]; } else if (have.indexOf(have[k]) < k) at[i][j] = miss[m++]; else at[i][j] = have[k]; }); }
+      // every line has the same mix: each value once, or for example two full ones and one empty one
+      const sorted = l => l.map(([i, j]) => val(i, j)).sort((x, y) => x - y), wholes = L.filter(full), M = wholes.length ? sorted(wholes[0]) : every.length === n ? every : null, kinds = M ? new Set(M).size : 0;
+      if (n > 2 && M && kinds > 1 && (kinds === n || wholes.length > 1)) add(kinds === n ? 'once' : 'mix', dir, { M }, at => {
+        for (const l of L) { const left = M.slice(), odd = []; let hid = null, k = 0;
+          for (const [i, j] of l) { const v = val(i, j); if (v === null) { hid = [i, j]; k++; } else { const q = left.indexOf(v); if (q < 0) odd.push([i, j]); else { left.splice(q, 1); at[i][j] = v; } } }
+          for (const [i, j] of odd) at[i][j] = left.shift();
+          if (k === 1 && left.length === 1) at[hid[0]][hid[1]] = left[0]; }
       });
       if (n === 3) {
         const pairs = (id, fn) => add(id, dir, {}, at => { for (const l of L) { const v = l.map(([i, j]) => val(i, j)); l.forEach(([i, j], k) => { const x = fn(v, k); if (x !== null && x !== undefined) at[i][j] = ok(x); }); } });
         pairs('ends', (v, k) => k === 2 ? v[0] : k === 0 && v[0] === null ? v[2] : v[k]);
         pairs('second', (v, k) => k === 2 ? v[1] : k === 1 && v[1] === null ? v[2] : v[k]);
         if (ordered) for (const d of [1, -1]) add('next', dir, { d }, at => { for (const l of L) l.forEach(([i, j], k) => { const u = k === 2 ? l[1] : null; at[i][j] = u ? (seen(...u) ? ok(val(...u) + d) : undefined) : seen(i, j) ? val(i, j) : undefined; }); });
+        const evenly = (id, turn) => pairs(id, (v, k) => k === 2 ? (v[0] !== null && v[1] !== null ? turn(2 * v[1] - v[0]) : null) : v[k] !== null ? v[k] : v[2] === null || v[1 - k] === null ? null : k ? ((v[0] + v[2]) % 2 ? null : (v[0] + v[2]) / 2) : turn(2 * v[1] - v[2]));
+        if (ordered) { evenly('even', x => x); if (f === 3) evenly('round', x => (x + 7) % 4 + 1); }
         if (f === 3) {
           pairs('sum', (v, k) => k === 2 ? (v[0] !== null && v[1] !== null ? v[0] + v[1] : null) : v[k] === null ? (v[2] !== null && v[1 - k] !== null ? v[2] - v[1 - k] : null) : v[k]);
-          pairs('less', (v, k) => k === 2 ? (v[0] !== null && v[1] !== null ? v[0] - v[1] : null) : v[k] === null ? (v[2] !== null && v[1 - k] !== null ? (k ? v[0] - v[2] : v[1] + v[2]) : null) : v[k]);
+          for (const d of [1, -1]) add('apart', dir, { d }, at => { for (const l of L) { const v = l.map(([i, j]) => val(i, j)); l.forEach(([i, j], k) => { const x = k === 2 ? (v[0] !== null && v[1] !== null ? Math.abs(v[0] - v[1]) : null) : v[k] !== null ? v[k] : v[2] !== null && v[1 - k] !== null ? v[1 - k] + d * v[2] : null; if (x !== null) at[i][j] = x; }); } });
         }
       }
       if (f === 3) { const whole = L.find(full); if (L.filter(full).length > 1) { const k = TR.sum(whole.map(([i, j]) => val(i, j))); add('total', dir, { k }, at => { for (const l of L) { const hid = l.filter(([i, j]) => !seen(i, j)); if (hid.length > 1) continue; const e = hid[0] || l[n - 1], rest = TR.sum(l.filter(c => c !== e).map(([i, j]) => val(i, j))); for (const [i, j] of l) at[i][j] = val(i, j); at[e[0]][e[1]] = ok(k - rest); } }); } }
       /* only the line of the gap is all the same */
-      const mine = L[home].filter(c => seen(...c)).length; if (mine > 1) add('line', dir, {}, at => { walk(at, L[home], 0); }, mine > 2 ? 2 : 4);
+      const mine = L[home].filter(c => seen(...c)).length; if (mine > 1) add('line', dir, { n: mine - 1 }, at => { walk(at, L[home], 0); }, mine > 2 ? 2 : 4);
       /* a line ends as the next one starts */
-      if (n > 2 && L.filter((l, i) => L[i + 1] && seen(...l[n - 1]) && seen(...L[i + 1][0])).length > 1) add('relay', dir, {}, at => { L.forEach((l, i) => { const a = l[n - 1], b = L[i + 1] && L[i + 1][0]; if (!b) return; const u = val(...a), v = val(...b); if (v !== null) at[a[0]][a[1]] = v; if (u !== null) at[b[0]][b[1]] = u; }); });
+      if (n > 2 && L.filter((l, i) => L[i + 1] && seen(...l[n - 1]) && seen(...L[i + 1][0])).length > 1) for (const d of ordered ? [0, 1, -1] : [0]) add('relay', dir, { d }, at => { L.forEach((l, i) => { const a = l[n - 1], b = L[i + 1] && L[i + 1][0]; if (!b) return; const u = val(...a), v = val(...b); if (v !== null) at[a[0]][a[1]] = v - d; if (u !== null) at[b[0]][b[1]] = u + d; }); }, d ? 3.5 : 3);
       /* how a line starts decides how it ends */
       if (n === 3 && at0 === 2 && seen(...L[home][0])) for (let g = 0; g < 4; g++) {
         const v = val(...L[home][0], g), first = L.map(l => seen(...l[0]) ? val(...l[0], g) : null); if (first.filter(x => x === v).length < 2 || new Set(first).size < 2) continue;
         const by = {}; let all = true; L.forEach((l, i) => { if (i === home || !seen(...l[2])) return; if (by[first[i]] === undefined) by[first[i]] = val(...l[2]); else if (by[first[i]] !== val(...l[2])) all = false; });
-        for (const x of new Set(L.filter((l, i) => i !== home && first[i] === v && seen(...l[2])).map(l => val(...l[2])))) { add('opens', dir, { g, v, x, all }, at => { L.forEach((l, i) => { if (first[i] === v) at[l[2][0]][l[2][1]] = x; }); }); const q = res[res.length - 1]; if (q && q.id === 'opens' && !all) q.fits = false; }
+        for (const x of new Set(L.filter((l, i) => i !== home && first[i] === v && seen(...l[2])).map(l => val(...l[2])))) { add('opens', dir, { g, v, x, all, n: L.filter((l, i) => i !== home && first[i] === v && seen(...l[2]) && val(...l[2]) === x).length }, at => { L.forEach((l, i) => { if (first[i] === v) at[l[2][0]][l[2][1]] = x; }); }); const q = res[res.length - 1]; if (q && q.id === 'opens' && !all) q.fits = false; }
+      }
+      /* rows of three: other questions about the first two that could decide the third */
+      if (dir === 'r' && n === 3 && at0 === 2 && L[home].slice(0, 2).every(c => seen(...c))) {
+        const know = L.filter((l, i) => i !== home && l.every(c => seen(...c))), duo = (l, g) => [val(...l[0], g), val(...l[1], g)];
+        const ask = (id, x, key, need) => { const m = {}, k0 = String(key(L[home])); let got = 0, good = true; for (const l of know) { const k = String(key(l)), v = val(...l[2]); if (m[k] === undefined) m[k] = v; else if (m[k] === v) got++; else good = false; } if (!good || got < need || m[k0] === undefined || new Set(Object.values(m)).size < 2) return; add(id, dir, x, at => { for (const l of L) { const k = String(key(l)); if (m[k] !== undefined) at[l[2][0]][l[2][1]] = m[k]; } }); };
+        for (let g = 0; g < 4; g++) {
+          for (let x = W.lo[g]; x <= W.hi[g]; x++) { ask('has', { g, x }, l => duo(l, g).includes(x), 1); ask('both', { g, x }, l => duo(l, g).every(y => y === x), 1); }
+          ask('seconds', { g }, l => duo(l, g)[1], 1); ask('pair', { g }, l => duo(l, g).sort(), 0); ask('pair', { g }, l => duo(l, g), 0);
+        }
       }
       /* what decides: every line has one value of g (or a first value of f), and that says which way it goes */
       if (ordered || n > 1) {
@@ -172,7 +187,7 @@
         const way = L.map(goes);
         const whole = cls => { const by = {}; for (let i = 0; i < L.length; i++) { if (cls[i] === null) return false; by[cls[i]] = (by[cls[i]] || Object.keys(ops)).filter(o => way[i].includes(o)); if (!by[cls[i]].length) return false; } return true; };
         const mates = cls => cls[home] !== null && cls.filter((c, i) => i !== home && c === cls[home]).length;
-        const put = (id, cls, x, op) => { const all = whole(cls); add(id, dir, Object.assign({ op, all }, x), at => { L.forEach((l, i) => { if (cls[i] === cls[home]) walk(at, l, ops[op]); else if (!all) l.forEach(([a, b]) => { at[a][b] = undefined; }); }); }); const r = res[res.length - 1]; if (r && r.op === op && r.id === id && !all) r.fits = false; };
+        const put = (id, cls, x, op) => { const all = whole(cls); add(id, dir, Object.assign({ op, all, n: mates(cls) }, x), at => { L.forEach((l, i) => { if (cls[i] === cls[home]) walk(at, l, ops[op]); else if (!all) l.forEach(([a, b]) => { at[a][b] = undefined; }); }); }); const r = res[res.length - 1]; if (r && r.op === op && r.id === id && !all) r.fits = false; };
         if (n > 1 && L.length > 2) {
           for (const [g, cls] of classes) if (mates(cls) && new Set(cls).size > 1) for (const op in ops) put('switch', cls, { g, v: cls[home] }, op);
           for (const m of [2, 3]) { const cls = L.map((_, i) => m === 2 ? i % 2 : +(i % 3 === home % 3)); if (mates(cls) && L.length > m) for (const op in ops) put('spot', cls, { m }, op); }
@@ -193,8 +208,8 @@
     }
     /* another feature of the same cell decides */
     for (let g = 0; g < 4; g++) if (g !== f) add('map', 'r', { g }, at => { const m = {}; for (let i = 0; i < R; i++) for (let j = 0; j < C; j++) if (seen(i, j) && m[val(i, j, g)] === undefined) m[val(i, j, g)] = val(i, j); if (new Set(Object.values(m)).size < 2) return false; for (let i = 0; i < R; i++) for (let j = 0; j < C; j++) { const v = feat(i, j, g); at[i][j] = v === null ? undefined : m[v]; } });
-    /* read like a text: on and on, and from the last value back to the first */
-    if (ordered) for (const d of [1, -1]) if (C % (hi - lo + 1)) add('text', 'r', { d }, at => { const K = hi - lo + 1; let b = -1; for (let k = 0; k < R * C && b < 0; k++) if (seen(Math.floor(k / C), k % C)) b = k; const v = val(Math.floor(b / C), b % C) - lo; for (let k = 0; k < R * C; k++) at[Math.floor(k / C)][k % C] = lo + ((v + (k - b) * d) % K + K) % K; });
+    /* read like a page, row after row: the same p values again and again */
+    for (const p of [2, 3, 4, 5]) if (C % p && p % C) add('text', 'r', { p }, at => { const m = {}; let got = 0; const all = Array.from({ length: R * C }, (_, k) => [Math.floor(k / C), k % C]); all.forEach(([i, j], k) => { if (!seen(i, j)) return; if (m[k % p] === undefined) m[k % p] = val(i, j); else got++; }); if (got < 3 || new Set(Object.values(m)).size < 2) return false; all.forEach(([i, j], k) => { at[i][j] = m[k % p]; }); });
     return res;
   }
   /** The lightest rule for a feature, and whether every rule up to `more` heavier says the same. */
@@ -203,6 +218,7 @@
     return { best: fit[0], sure: fit.every(r => r.w > fit[0].w + (more || 0) || r.says === fit[0].says), fit };
   };
   const STEP = { 1: ['', 'darker', 'bigger', 'one more'], '-1': ['', 'lighter', 'smaller', 'one fewer'] }, THING = ['shape', 'filling', 'size', 'number'];
+  T.thing = THING;
   T.step = (f, d) => STEP[d][f];
   /** A table rule in at most 8 words, small first letter. */
   T.tell = function (r) {
@@ -211,17 +227,19 @@
       case 'all': return 'the same ' + thing + ' everywhere';
       case 'same': return 'one ' + thing + ' for the whole ' + where;
       case 'line': return 'the same ' + thing + ' in this ' + where;
-      case 'next': return 'the last is ' + STEP[r.d][r.f] + ' than the second';
+      case 'next': return 'the last ' + (r.f === 3 ? 'has ' : 'is ') + STEP[r.d][r.f] + ' than the second';
       case 'relay': return 'one ' + where + ' ends as the next starts';
       case 'opens': return W.yes.noun(['is', r.g, r.v]) + ' first, ' + (r.f === 0 ? SHAPE[r.x] : W.word(r.f, r.x)) + ' last';
       case 'step': return STEP[r.d][r.f] + ' each time' + (r.dir === 'c' ? ', going down' : '');
-      case 'once': return 'each ' + thing + ' once in a ' + where;
+      case 'once': { const w = r.M.map(v => r.f === 0 ? SHAPE[v] : NUM[v]); return r.f === 0 || r.f === 3 ? w.slice(0, -1).join(', ') + ' and ' + w[w.length - 1] + ' in every ' + where : 'each ' + thing + ' once in a ' + where; }
       case 'ends': return 'the last has the first one’s ' + thing;
       case 'second': return 'the last has the second one’s ' + thing;
       case 'sum': return 'the first two together make the last';
-      case 'less': return 'the first without the second makes the last';
+      case 'mix': return 'the same mix of ' + thing + 's in every ' + where;
+      case 'apart': return 'the last is the difference';
+      case 'even': return 'even steps in every ' + where;
       case 'total': return NUMS(r.k) + ' in every ' + where;
-      case 'text': return STEP[r.d][r.f] + ' each time, row after row';
+      case 'text': return 'the same ' + NUM[r.p] + ' again, row after row';
       case 'map': return 'the ' + THING[r.g] + ' decides the ' + thing;
       case 'switch': return W.yes.noun(['is', r.g, r.v]) + ' ' + go(r.op);
       case 'spot': return r.m === 2 ? 'every second ' + where + ' does the same' : r.m === 3 ? 'every third ' + where + ' does the same' : 'neighbours do the same';

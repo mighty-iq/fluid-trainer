@@ -1,16 +1,23 @@
 /* Probe the box. node tests/probe.test.mjs [seeds]   prints one row per idea and level: how often dumb and clever players get it. */
 import { load, ok, end } from './load.mjs';
-const TR = load(), P = TR.places.probe, W = TR.worlds.machines, TYPE = 'probe.machines', N = +(process.argv[2] || 150), SIM = Math.min(N, 10), same = TR.same;
+const TR = load(), P = TR.places.probe, W = TR.worlds.machines, TYPE = 'probe.machines', N = +(process.argv[2] || 150), SIM = Math.min(N, 8), same = TR.same;
 const rows = (t, n) => { let l = 1, x = 0; for (const w of t.split(' ')) { if (x && x + 1 + w.length > n) { l++; x = 0; } x += (x ? 1 : 0) + w.length; } return l; };
-const lint = it => {
+const lint = (it, deep) => {
   const bad = TR.lint(it), d = it.data;
   if (rows(it.ask, 30) > 2) bad.push('ask too long at 130 %: ' + it.ask);
   if (rows(d.win, 27) > 2) bad.push('win too long at 130 %: ' + d.win);
   if (d.holes.some(h => d.pad.includes(h))) bad.push('the asked number is on the pad');
   if (d.good.some(f => f !== 'r' && d.kind === 'num' && d.holes.includes(f[0]))) bad.push('a good test uses the asked number');
   if (d.tests < d.good.filter(q => q !== 'r').length) bad.push('fewer tests than needed');
+  if (d.holes.length && d.shut && d.shut.some(x => d.pad.includes(x))) bad.push('a shut number is on the pad');
+  if (d.kind === 'num' && d.y !== 'die' && !d.cards && P.pool(it).some(f => W.below(d.rule, [f]) && !d.reset)) bad.push('a number can be fed that would go below nothing');
+  if (it.idea[0] !== '_' && !d.reset && d.rule.c && d.kind === 'num' && d.shown.length > 2) { const f = when(d.rule.c, d.shown); if (f.every((v, i) => v === f[i % 2]) && f[0] !== f[1]) bad.push('the shown runs take turns'); }
+  if (d.rule.min || d.rule.max) { const [a, b] = d.rule.min || d.rule.max, o = d.pad.map(x => [W.play(a, [[x]])[0], W.play(b, [[x]])[0]]), low = o.filter(([p, q]) => p < q).length, high = o.filter(([p, q]) => q < p).length; if (low < 2 || high < 2) bad.push('one of the two machines shows in fewer than two numbers'); }
+  if (!deep) return bad;
+  const o = W.play(d.rule, d.shown.concat(d.good)), [mine, other] = W.rivals(d, d.shown.concat(d.good), o, d.ask, it.answer); if (other < mine + (d.cards ? 0 : 0.25)) bad.push('a rule as light says something else after the good tests');
   return bad;
 };
+const when = (c, seq) => W.play({ l: c }, seq);
 
 /* ---------- players ---------- */
 const said = (it, e) => { const o = W.run(e, it.data.ask.seq); return it.data.ask.want.map(i => o[i]); };
@@ -34,14 +41,16 @@ console.log('idea       level  tests lazy 0,1,2,10  no test  chance  clever  las
 for (const idea of P.ideas) for (let lv = idea.lv[0]; lv <= idea.lv[1]; lv++) {
   const seen = new Set(), ms = [], c = { lazy: 0, none: 0, chance: 0, clever: 0, last: 0, first: 0, n: 0, sim: 0, tests: 0 }, bad = new Map(); let made = 0;
   for (let s = 1; s <= N; s++) {
-    const a = performance.now(), it = TR.make(TYPE, idea.id, lv, s * 7919); ms.push(performance.now() - a); if (!it) continue; made++;
-    for (const b of lint(it)) bad.set(b, (bad.get(b) || 0) + 1);
+    const a = process.cpuUsage(), it = TR.make(TYPE, idea.id, lv, s * 7919), b = process.cpuUsage(a); ms.push((b.user + b.system) / 1000); if (!it) continue; made++;
+    for (const b of lint(it, s <= 10)) bad.set(b, (bad.get(b) || 0) + 1);
     if (s <= 40) { const again = TR.remake(it.recipe); if (!same(again, it)) bad.set('remake gives something else', 1); const k = JSON.stringify([it.data.rule, it.data.shown, it.data.ask, it.data.look, it.data.cards]); if (seen.has(k)) bad.set('two of the first 40 are the same', 1); seen.add(k); }
     if (lv >= 5) { trapAll++; if (it.trap) trapN++; }
-    if (s > 50) continue;
+    if (['lamp', 'abc', 'beat'].includes(it.data.kind)) { const k = it.answer.join(); c.a = c.a || {}; c.a[k] = (c.a[k] || 0) + 1; }
+    if (s > 40) continue;
     c.n++; c.tests += it.data.tests; c.lazy += P.lazy(it, it.data.tests).right; c.none += share(it, []); c.last += same(lastOut(it), it.answer) ? 1 : 0; c.first += same(firstChange(it), it.answer) ? 1 : 0;
     if (s <= SIM) { c.sim++; c.chance += chance(it, TR.rng(s)); c.clever += clever(it); }
   }
+  if (c.a) { const top = Math.max(...Object.values(c.a)) / made; ok(top <= 0.36, `${idea.id} level ${lv}: one answer in ${Math.round(100 * top)} %`); }
   ok(made === N, `${idea.id} level ${lv}: ${made} of ${N} made`); let k = 0; for (const [b, n] of bad) if (k++ < 4) ok(false, `${idea.id} level ${lv}: ${n}× ${b}`); if (!bad.size) ok(true);
   ms.sort((a, b) => a - b); const mid = ms[ms.length >> 1], worst = ms[Math.min(ms.length - 1, Math.floor(ms.length * 0.995))];
   ok(mid < 30 && worst < 200, `${idea.id} level ${lv} takes ${mid.toFixed(0)} / ${worst.toFixed(0)} ms`);
@@ -65,7 +74,8 @@ const ends = {}; { const r = TR.rng(5); let n = 0;
     w = P.tap(it, w, 'main'); const alive = W.track(d.lib, P.seqOf(it, w), W.play(d.rule, P.seqOf(it, w))).map(m => said(it, m.e)).filter(a => !same(a, it.answer) && a.every(v => v >= 0 && v < 100));
     const wrong = [it.trap && it.trap.answer, alive.length ? r.pick(alive) : null, it.answer.map(v => d.kind === 'num' || d.kind === 'tray' ? v + 1 : 1 - Math.min(1, v)), it.answer.map(() => d.kind === 'num' ? 97 : 1)].filter(a => a && !same(a, it.answer));
     for (const a of wrong) {
-      const f = Object.assign({}, w, { a }), x = P.run(it, a, f), keep = JSON.stringify(f); n++; ends[x.end] = (ends[x.end] || 0) + 1;
+      const f = Object.assign({}, w, { a }), x = P.run(it, a, f), keep = JSON.stringify(f); n++;
+      if (alive.some(b => same(a, b))) ok(x.end === 'heavier' || (x.end === 'breaks' && x.steps[x.steps.length - 1].at === 'more'), `${it.recipe} answer ${a}: a rule that fits every run is told that it doesn't: ${x.say}`); ends[x.end] = (ends[x.end] || 0) + 1;
       const what = `${it.recipe} answer ${a}: `; ok(['breaks', 'none', 'heavier'].includes(x.end), what + x.end); ok(rows(x.say, 27) <= 2 && x.say.split(/\s+/).length <= 14, what + 'say: ' + x.say);
       const ats = new Set([...P.plate(it, f, { w: 336, h: 246 }).matchAll(/data-at="([^"]+)"/g)].map(m => m[1])); for (const q of x.steps) ok(ats.has(q.at), what + 'no place ' + q.at);
       if (x.end === 'breaks') ok(x.steps[x.steps.length - 1].ok === false, what + 'last step');
@@ -74,6 +84,13 @@ const ends = {}; { const r = TR.rng(5); let n = 0;
     }
   }
   console.log('\nrun of ' + n + ' wrong answers: ' + JSON.stringify(ends)); }
+
+/* ---------- an answer from before is replaced, never made longer ---------- */
+{ const T = (it, w, ...ids) => ids.reduce((q, id) => P.tap(it, q, id), w); let it = TR.scripted(TYPE, 'lamp'), w = T(it, P.start(it), 'main', 'd2');
+  w = P.run(it, P.value(it, w), w).work; ok(w.mode === 'test' && w.a[0] === 2 && w.old[0] === 1, 'the old answer stands there pale'); w = T(it, w, 'main', 'd8'); ok(same(P.value(it, w), [8]), 'after a miss 8 replaces 2, it is ' + P.value(it, w)); w = T(it, w, 'd1'); ok(P.value(it, w)[0] === 81, 'the second digit is added'); w = T(it, w, 'back', 'main', 'd5'); ok(P.value(it, w)[0] === 5, 'after more tests, too');
+  it = TR.make(TYPE, 'tempers', 7, 1); w = T(it, P.start(it), 'main', 'd1', 'd2', 'main', 'd7'); ok(same(P.value(it, w), [12, 7]) && P.main(it, w).final, 'two numbers'); w = T(it, w, 'q0', 'd3'); ok(P.value(it, w)[0] === 3, 'coming back to a field replaces it'); w = P.run(it, [3, 7], w).work; w = T(it, w, 'main', 'q1', 'd4'); ok(same(P.value(it, w), [3, 4]) && same(w.old, [1, 0]), 'only the changed one is new');
+  w = T(it, w, 'q0', 'del'); ok(P.value(it, w)[0] === null && !P.main(it, w).ready && P.main(it, w).why, 'delete empties an old answer');
+  it = TR.make(TYPE, 'thirds', 5, 1); w = P.run(it, [0, 0, 0], P.fill(it, [0, 0, 0])).work; w = T(it, w, 'main', 'v1'); ok(w.i === 1 && same(w.a, [1, 0, 0]), 'lamps go on to the next old answer'); }
 
 /* ---------- script, controls, taps ---------- */
 for (const name of [...Object.keys(P.script), 'controls']) { const it = TR.scripted(TYPE, name); for (const b of lint(it)) ok(false, name + ': ' + b); ok(same(TR.remake(it.recipe), it), name + ' remake'); if (it.sister) ok(P.ideas.some(i => i.id === it.sister), name + ' sister'); }

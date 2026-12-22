@@ -11,6 +11,7 @@
 .mx-svg .plate-card rect{fill:var(--panel)!important;stroke-width:1.8!important}
 .mx-svg text{fill:var(--ink)}
 .mx-svg .ball circle{fill:var(--panel);stroke:var(--ink);stroke-width:2.4}
+.mx-svg.old .pop{opacity:.45}
 .mx-svg .ball.ask circle{stroke:var(--mark);stroke-dasharray:5 4}.mx-svg .ball.ask text{fill:var(--mark)}
 .mx .die rect,.mx-pad .die rect,.mx-svg .die rect{fill:var(--panel);stroke:var(--ink);stroke-width:1.8}.mx .die circle,.mx-pad .die circle{fill:var(--ink)}
 .bulb circle{fill:var(--panel);stroke:var(--ink);stroke-width:2}.bulb path{fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round}
@@ -26,7 +27,7 @@
 
 .mx-tape{border:1.5px solid var(--edge);border-radius:7px;background:var(--panel);width:max-content;max-width:100%;padding:1px 0;display:grid;justify-items:start}
 .mx-row{display:flex;align-items:stretch}.mx-row+.mx-row{border-top:1.2px dashed var(--line)}
-.mx-lab{width:32px;padding-left:5px;display:grid;grid-auto-rows:auto;font-size:11.5px;line-height:1;color:var(--mute);align-content:start}
+.mx-lab{width:36px;padding-left:4px;display:grid;grid-auto-rows:auto;font-size:11px;letter-spacing:-.02em;line-height:1;color:var(--mute);align-content:start}
 .mx-lab i,.mx-col i,.mx-col b{font-style:normal}
 .mx-lab .in,.mx-lab .out,.mx-col .in,.mx-col .out{height:var(--ch);display:grid;align-items:center}
 .mx-lab .y,.mx-col .y{height:var(--yh);display:grid;align-items:center}.dice .y{height:var(--ch)}
@@ -36,14 +37,14 @@
 .mx-col b{font-size:calc(var(--cf)*min(1.12,var(--fs)));line-height:1;font-weight:600;font-variation-settings:"MONO" .6}
 .mx-col .out{font-weight:800}.mx-col .in{color:var(--mute)}
 .mx-col .in{position:relative}.mx-col .in::after{content:"";position:absolute;left:50%;bottom:-3px;width:6px;height:6px;margin-left:-3px;border:solid var(--edge);border-width:0 1.5px 1.5px 0;transform:rotate(45deg) scale(.8)}
-.mx-col.blank .in::after,.dice .mx-col .in::after{display:none}
+.mx-col.blank .in::after,.dice .mx-col .in::after,.trays .mx-col .in::after{display:none}
 .mx-col svg{display:block;height:var(--ch);max-width:100%;overflow:visible}.mx-col .y{font-size:11px;color:var(--mute)}.mx-col .y svg{height:var(--yh)}.dice .mx-col .y svg{height:var(--ch)}
 .mx-col .y u{text-decoration:none;border:1.3px solid var(--edge);border-radius:4px;min-width:15px;line-height:13px;font-weight:700;color:var(--ink)}
 .mx-col{position:relative}.mx-col.mine::before,.mx-col.lit::before{content:"";position:absolute;inset:0;background:var(--line);opacity:.45;border-radius:3px;z-index:0}.mx-col.lit::before{opacity:.8}.mx-col>*{position:relative;z-index:1}
 .mx-col.blank{border-left-style:dashed;position:relative}.mx-col.blank::before{content:"";position:absolute;inset:26% 24% 34%;border:1.4px dashed var(--edge);border-radius:50%;opacity:.55}.mx-col.blank.dim::before{opacity:0}
 .mx-col.plus .in{color:var(--mark)}
 .mx-col.ask{background:var(--mark2);border-left:2px solid var(--mark)}.mx-col.ask .out{color:var(--mark)}.mx-col.ask .in{color:var(--ink)}.mx-col.ask.now{box-shadow:inset 0 0 0 2px var(--mark)}
-.mx-col.lead{opacity:.7}
+.mx-col.lead{opacity:.7}.mx-col.ask.old .out{opacity:.45}.key.mx-q.old b,.key.mx-q.old>svg{opacity:.45}
 .mx-col.bad::before{opacity:0}.mx-col.bad{background:var(--bad2);box-shadow:inset 0 0 0 2px var(--bad)}
 .mx-col .ys{font-size:11px;color:var(--ok);font-weight:750}.mx-ok{height:calc(var(--ys)*.78)!important;width:calc(var(--ys)*.78)}.mx-ok path{fill:none;stroke:var(--ok);stroke-width:3.6;stroke-linecap:round;stroke-linejoin:round}
 .mx-col .ys em{font-style:normal;color:var(--bad);position:relative;font-size:calc(var(--ys)*.72);line-height:calc(var(--ys) - 2px);font-weight:800;display:block;height:calc(var(--ys) - 2px);padding:0 2px}
@@ -69,6 +70,7 @@
 .mx-pad{display:grid;gap:5px;grid-template-columns:repeat(6,minmax(0,1fr));height:93px}.mx-pad.seven{grid-template-columns:repeat(7,minmax(0,1fr))}.mx-pad.trays{grid-template-columns:repeat(3,minmax(0,1fr))}
 .mx-pad .key{height:44px;font-size:calc(18px*min(1.2,var(--fs)))}.mx-pad .key.num{font-variation-settings:"MONO" .6}.mx-pad .key svg{height:34px;max-width:100%}
 .mx-hole{height:44px;border:1.5px dashed var(--mark);border-radius:9px;display:grid;place-items:center;color:var(--mark);font-weight:700;font-size:calc(16px*min(1.2,var(--fs)));background:var(--mark2)}
+.mx-hole.shut{border-color:var(--line);background:none;color:var(--mute);opacity:.6;font-weight:500}
 .mx-foot{display:flex;gap:6px;align-items:center;height:44px;margin-top:5px}
 .mx-hint{flex:1;font-size:calc(13.5px*var(--fs));line-height:1.12;color:var(--mute)}
 .mx-foot .key{height:44px;flex:none;font-size:calc(14.5px*min(1.2,var(--fs)))}

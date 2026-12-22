@@ -1,10 +1,10 @@
 /* Probe the box: feed a machine with a hidden rule, watch, then say what it does with something you could not feed it.
 
    item.data = { kind: 'num' | 'lamp' | 'abc' | 'tray' | 'beat', look: [body, face, colour, roof], lib, rule, door (the rule behind the trap),
-                 pad: what can be fed, holes: what is asked and can't be fed, y: null | 'lamp' | 'dial' | 'die', cards, reset: true if the box remembers,
+                 pad: what can be fed, holes: what is asked and can't be fed, shut: numbers beside the question that can't be fed either, y: null | 'lamp' | 'dial' | 'die', cards, reset: true if the box remembers,
                  shown: feeds that stand there at the start, tests: how many the player may add, good: tests that settle it,
                  ask: { seq: feeds after a fresh start, want: [positions asked for] }, why, win, note? }
-   work = { fed: feeds of the player, x, y: what is chosen now, mode: 'test' | 'ask', a: [answers], i: which answer is being filled, more: extra tests, plus: [positions the app fed], fresh, fixed }
+   work = { fed: feeds of the player, x, y: what is chosen now, mode: 'test' | 'ask', a: [answers], old: [1 = an answer from before: pale, the first digit replaces it], i: which answer is being filled, more: extra tests, plus: [positions the app fed], fresh, fixed }
    item.daily === true: as many tests as the tape can hold. */
 (function () {
   'use strict';
@@ -48,13 +48,13 @@
       if (d.kind === 'beat' && i < d.ask.from - 1) return;
       const at = d.ask.want.indexOf(i);
       if (at < 0) return list.push({ k: 'lead' + i, cls: 'lead', html: (d.y ? `<i class="y">${yHtml(d, f)}</i>` : '') + `<b class="in">${inHtml(d, f)}</b><b class="out">·</b><i class="ys"></i>` });
-      const v = answerAt(it, w, j); list.push({ k: 'q' + j, cls: 'ask' + (w.mode === 'ask' && w.i === j && d.ask.want.length > 1 && d.kind !== 'beat' ? ' now' : ''), html: cells(d, f, v === null ? '?' : v, null, i + 1) }); j++;
+      const v = answerAt(it, w, j); list.push({ k: 'q' + j, cls: 'ask' + (v !== null && w.old && w.old[j] ? ' old' : '') + (w.mode === 'ask' && w.i === j && d.ask.want.length > 1 && d.kind !== 'beat' ? ' now' : ''), html: cells(d, f, v === null ? '?' : v, null, i + 1) }); j++;
     });
     return list;
   }
   /** How the tape is cut into rows so that everything fits. */
   function layout(it, list, box) {
-    const d = D(it), lab = 34, free = box.w - lab - 2, sep = 14, wide = d.kind === 'tray', lo = wide ? 44 : d.kind === 'beat' ? 24 : 26, hi = wide ? 64 : box.h > 420 ? 50 : 42, extra = (d.y === 'die' ? 1 : 0), yh = d.y === 'die' ? 0 : d.y || d.kind === 'beat' ? (box.h > 420 ? 22 : 18) : 0, ys = box.h > 420 ? 25 : 19;
+    const d = D(it), lab = 36, free = box.w - lab - 2, sep = 14, wide = d.kind === 'tray', lo = wide ? 44 : d.kind === 'beat' ? 24 : 26, hi = wide ? 64 : box.h > 420 ? 50 : 42, extra = (d.y === 'die' ? 1 : 0), yh = d.y === 'die' ? 0 : d.y || d.kind === 'beat' ? (box.h > 420 ? 22 : 18) : 0, ys = box.h > 420 ? 25 : 19;
     const firstAsk = list.findIndex(c => /^(qs|q0|lead0)$/.test(c.k)), wd = (c, cw) => c.sep ? sep : cw, unit = cw => TR.sum(list.slice(firstAsk).map(c => wd(c, cw)));
     const cut = cw => { const rows = [[]]; let x = 0; list.forEach((c, i) => { const over = i === firstAsk && unit(cw) <= free ? x + unit(cw) > free + 0.5 : x + wd(c, cw) > free + 0.5; if (over && rows[rows.length - 1].length) { rows.push([]); x = 0; } rows[rows.length - 1].push(c); x += wd(c, cw); }); return rows; };
     const most = box.h > 420 ? 2 : 1; let best = null;
@@ -69,7 +69,7 @@
     return `<div class="mx-tape${d.y === 'die' ? ' dice' : ''}${d.kind === 'tray' ? ' trays' : ''}" style="--cw:${L.cw}px;--ch:${L.ch}px;--yh:${L.yh}px;--ys:${L.ys}px;--cf:${Math.floor(Math.min(L.ch * 0.64, L.cw * 0.52, 23))}px">` + L.rows.map(row => `<div class="mx-row"><div class="mx-lab">${y}<i class="in">${d.kind === 'beat' ? 'press' : 'in'}</i><i class="out">${num(d) ? 'out' : 'lamp'}</i><i class="ys"></i></div>` +
       row.map(c => c.sep ? `<div class="mx-sep"><i>↺</i></div>` : `<div class="mx-col ${c.cls || ''}" data-at="${c.k}" data-k="${c.k}">${c.html}</div>`).join('') + '</div>').join('') + '</div>';
   }
-  const mach = (it, o) => { const d = D(it); return W.draw(Object.assign({ look: d.look, kind: d.kind, y: d.y, cards: d.cards ? d.cards.map(c => c.t) : null, reset: d.reset }, o)); };
+  const mach = (it, o, cls) => { const d = D(it); return W.draw(Object.assign({ look: d.look, kind: d.kind, y: d.y, cards: d.cards ? d.cards.map(c => c.t) : null, reset: d.reset }, o), cls); };
   const trayOut = (d, f, v) => v === null || v === undefined ? null : d.kind === 'tray' ? [f[0][2], v] : v;
   const big = s => s[0].toUpperCase() + s.slice(1);
   const cap = (html, cls) => `<span class="${cls || ''}">${html}</span>`;
@@ -83,9 +83,10 @@
     } else {
       const seq = seqOf(it, w), last = w.fresh ? seq[seq.length - 1] : null, f = feedNow(it, w), l = left(it, w);
       o = last ? { feed: last, move: true, yv: last[1], out: trayOut(d, last, truth(it, seq)[seq.length - 1]) } : { feed: f || (d.y === 'die' && w.x ? [w.x] : null), yv: w.y, out: null };
-      text = it.daily ? 'Test as often as you like.' : l > 0 ? `You have <b>${l}</b> ${w.fed.length ? 'more ' : ''}${l === 1 ? 'test' : 'tests'}.` : 'No tests left. Time to say it.';
+      const word = l === 1 ? 'test' : 'tests', feedIt = d.kind === 'beat' ? 'Press or don’t press, and watch.' : 'Feed the box and watch.';
+      text = it.daily ? (own(w) ? 'Test as often as you like.' : 'Feed the box as often as you like.') : l < 1 ? 'No tests left. Tap Predict.' : own(w) ? `<b>${l}</b> ${word} left.` : `${feedIt} You have <b>${l}</b> ${word}.`;
     }
-    return `<div class="mx" style="width:${Math.floor(box.w)}px;height:${Math.floor(Math.min(box.h, box.w > 480 ? 430 : 460))}px"><div class="mx-m" data-at="m">${mach(it, o)}</div><div class="mx-cap" data-at="cap">${cap(text)}</div>${tapeHtml(it, w, box)}</div>`;
+    return `<div class="mx" style="width:${Math.floor(box.w)}px;height:${Math.floor(Math.min(box.h, box.w > 480 ? 430 : 460))}px"><div class="mx-m" data-at="m">${mach(it, o, w.mode === 'ask' && w.old && w.old[w.i] ? 'old' : '')}</div><div class="mx-cap" data-at="cap">${cap(text)}</div>${tapeHtml(it, w, box)}</div>`;
   }
 
   /* ---------- the lower part ---------- */
@@ -97,15 +98,15 @@
       const f = feedNow(it, w), can = f && l > 0 && !isAsked(d, f) && !done(it, w, f), go = `<button class="key mx-feed" data-do="feed"${can ? '' : ' disabled'}>Feed</button>`;
       if (d.kind === 'beat') return `<div class="mx-big">${key('press', '<i class="mx-press"></i><span>Press</span>', false, l < 1, 'tall')}${key('wait', '<i class="mx-wait"></i><span>Don’t press</span>', false, l < 1, 'tall')}</div><div class="mx-foot"><span class="mx-hint">One tick each time.</span></div>`;
       if (d.kind === 'tray') return `<div class="mx-pad trays">${d.pad.map((t, i) => key('x' + i, `<svg viewBox="0 0 90 34">${W.pieces(t[0], t[1], 90, 34, 11)}</svg>`, w.x === i, l < 1 || done(it, w, [t]), '', `${t[0]} squares and ${t[1]} dots`)).join('')}</div><div class="mx-foot"><span class="mx-hint">Choose a tray.</span>${go}</div>`;
-      if (d.y === 'die') return `<div class="mx-pad six">${[1, 2, 3, 4, 5, 6].map(n => key('x' + n, `<svg viewBox="0 0 34 34">${W.die(17, 17, 28, n)}</svg>`, w.x === n, l < 1, '', 'first die ' + n)).join('')}${[1, 2, 3, 4, 5, 6].map(n => key('y' + n, `<svg viewBox="0 0 34 34">${W.die(17, 17, 28, n)}</svg>`, w.y === n, l < 1, '', 'second die ' + n)).join('')}</div><div class="mx-foot"><span class="mx-hint">${f && isAsked(d, f) ? 'That is the question.' : f && done(it, w, f) ? 'That one stands there already.' : 'Choose two dice.'}</span>${go}</div>`;
+      if (d.y === 'die') return `<div class="mx-pad six">${[1, 2, 3, 4, 5, 6].map(n => key('x' + n, `<svg viewBox="0 0 34 34">${W.die(17, 17, 28, n)}</svg>`, w.x === n, l < 1, '', 'first die ' + n)).join('')}${[1, 2, 3, 4, 5, 6].map(n => key('y' + n, `<svg viewBox="0 0 34 34">${W.die(17, 17, 28, n)}</svg>`, w.y === n, l < 1, '', 'second die ' + n)).join('')}</div><div class="mx-foot"><span class="mx-hint">${f && isAsked(d, f) ? (d.ask.seq.some(q => same(q, f)) ? 'That is the question.' : 'The question has the same two dice.') : f && done(it, w, f) ? 'That one stands there already.' : 'Choose two dice.'}</span>${go}</div>`;
       const lo = d.span[0], hi = d.span[1], per = hi - lo + 1 > 12 ? 7 : 6; let keys = '';
-      for (let n = lo; n <= hi; n++) keys += d.holes.includes(n) ? hole(n) : d.pad.includes(n) ? key('x' + n, n, w.x === n, l < 1 || (!d.y && done(it, w, [n])), 'num') : '';
+      for (let n = lo; n <= hi; n++) keys += d.holes.includes(n) ? hole(n) : d.shut && d.shut.includes(n) ? `<span class="mx-hole shut" aria-hidden="true">${n}</span>` : d.pad.includes(n) ? key('x' + n, n, w.x === n, l < 1 || (!d.y && done(it, w, [n])), 'num') : '';
       const y = d.y === 'lamp' ? `<button class="key mx-sw${w.y ? ' lit' : ''}" data-do="y" aria-pressed="false"><svg viewBox="0 0 30 26">${W.bulb(15, 15, 7.5, w.y)}</svg><span>lamp ${w.y ? 'on' : 'off'}</span></button>` : d.y === 'dial' ? [1, 2, 3].map(n => key('y' + n, n, w.y === n, false, 'mx-dial', 'dial at ' + n)).join('') : d.reset ? `<button class="key mx-sw" data-do="again"${w.fed.length && w.fed[w.fed.length - 1] !== 'r' || (!w.fed.length && d.shown.length) ? '' : ' disabled'}><b>↺</b><span>start again</span></button>` : '';
-      const hint = f && done(it, w, f) ? 'Stands there already.' : d.y || d.reset ? '' : d.holes.length > 1 ? `${d.holes.join(', ')}: the question` : `${d.holes[0]} is the question`;
+      const hint = f && done(it, w, f) ? 'Stands there already.' : d.y || d.reset ? '' : d.shut && d.shut.length ? `${d.holes.join(', ')}: the question. Grey: shut` : d.holes.length > 1 ? `${d.holes.join(', ')}: the question` : `${d.holes[0]} is the question`;
       return `<div class="mx-pad ${per === 7 ? 'seven' : 'six'}">${keys}</div><div class="mx-foot">${y}<span class="mx-hint">${hint}</span>${go}</div>`;
     }
     const n = d.ask.want.length, back = `<button class="key mx-back" data-do="back"${l > 0 ? '' : ' disabled'}>${l < 1 ? (n > 2 && d.kind !== 'beat' ? 'No tests' : 'No tests left') : n > 2 && d.kind !== 'beat' ? 'Test' : 'Test more'}</button>`;
-    const q = n > 1 && d.kind !== 'beat' ? w.a.map((v, j) => `<button class="key mx-q${d.y === 'die' ? ' slim' : ''}${w.i === j ? ' on' : ''}" data-do="q${j}" aria-label="question ${j + 1}"><span${d.y === 'die' ? ' class="two"' : ''}>${d.y === 'die' ? askAt(it, j).map(n => `<svg viewBox="0 0 30 30">${W.die(15, 15, 26, n)}</svg>`).join('') : askAt(it, j)[0]}</span>${v === null ? '<b>?</b>' : num(d) ? `<b>${v}</b>` : d.kind === 'abc' ? letter(v) : `<svg viewBox="0 0 34 30">${W.bulb(17, 18, 8.5, v)}</svg>`}</button>`).join('') : '';
+    const q = n > 1 && d.kind !== 'beat' ? w.a.map((v, j) => `<button class="key mx-q${d.y === 'die' ? ' slim' : ''}${w.old && w.old[j] ? ' old' : ''}${w.i === j ? ' on' : ''}" data-do="q${j}" aria-label="question ${j + 1}"><span${d.y === 'die' ? ' class="two"' : ''}>${d.y === 'die' ? askAt(it, j).map(n => `<svg viewBox="0 0 30 30">${W.die(15, 15, 26, n)}</svg>`).join('') : askAt(it, j)[0]}</span>${v === null ? '<b>?</b>' : num(d) ? `<b>${v}</b>` : d.kind === 'abc' ? letter(v) : `<svg viewBox="0 0 34 30">${W.bulb(17, 18, 8.5, v)}</svg>`}</button>`).join('') : '';
     if (d.kind === 'beat') return `<div class="mx-big five">${w.a.map((v, j) => key('t' + j, `<svg viewBox="0 0 34 30">${W.bulb(17, 18, 8.5, v)}</svg><span>${d.ask.want[j] + 1}</span>`, v === 1, false, 'tall', `tick ${d.ask.want[j] + 1}, ${v ? 'lit' : 'dark'}`)).join('')}</div><div class="mx-foot"><span class="mx-hint">Tap the ticks that light.</span>${back}</div>`;
     if (d.kind === 'lamp') return `<div class="mx-big">${[1, 0].map(v => key('v' + v, `<svg viewBox="0 0 34 30">${W.bulb(17, 18, 8.5, v)}</svg><span>${v ? 'lights' : 'stays dark'}</span>`, w.a[w.i] === v, false, 'tall')).join('')}</div><div class="mx-foot">${q}${back}</div>`;
     if (d.kind === 'abc') return `<div class="mx-big">${[0, 1, 2].map(v => key('v' + v, `<svg viewBox="0 0 34 30">${W.bulb(17, 18, 9, 1, 'ABC'[v])}</svg>`, w.a[w.i] === v, false, 'tall', 'lamp ' + 'ABC'[v])).join('')}</div><div class="mx-foot">${q}${back}</div>`;
@@ -114,7 +115,8 @@
   }
 
   /* ---------- taps ---------- */
-  const put = (w, o) => { const n = Object.assign({}, w, o); delete n.fresh; delete n.fixed; return n; };
+  const put = (w, o) => { const n = Object.assign({}, w, o); delete n.fresh; delete n.fixed; for (const k of ['old', 'again']) if (!n[k]) delete n[k]; return n; };
+  const olden = (d, a) => d.kind === 'beat' ? undefined : a.map(v => v === null ? 0 : 1);
   function start(it) { const d = D(it); return { fed: [], x: null, y: d.y === 'lamp' ? 0 : d.y === 'dial' ? 1 : null, mode: 'test', a: d.ask.want.map(() => d.kind === 'beat' ? 0 : null), i: 0 }; }
   function feed(it, w, f) { const n = put(w, { fed: w.fed.concat([f]), x: null }); if (D(it).y === 'die') n.y = null; n.fresh = true; n.fixed = true; return n; }
   function tap(it, w, id) {
@@ -130,23 +132,24 @@
       if (/^x\d+$/.test(id)) return n === w.x || (d.kind === 'tray' ? n >= d.pad.length : d.y === 'die' ? n > 6 : !d.pad.includes(n)) ? w : put(w, { x: n });
       return w;
     }
-    if (id === 'back') return left(it, w) > 0 ? put(w, { mode: 'test' }) : w;
+    if (id === 'back') return left(it, w) > 0 ? put(w, { mode: 'test', old: olden(d, w.a) }) : w;
     if (id === 'main') { const k = w.a.indexOf(null); return k < 0 ? w : put(w, { i: k }); }
-    if (/^q\d$/.test(id)) return n < w.a.length && n !== w.i ? put(w, { i: n }) : w;
-    const set = v => put(w, { a: w.a.map((q, j) => j === w.i ? v : q) });
+    if (/^q\d$/.test(id)) return n < w.a.length && n !== w.i ? put(w, { i: n, again: w.a[n] !== null }) : w;
+    const set = v => put(w, { a: w.a.map((q, j) => j === w.i ? v : q), old: w.old ? w.old.map((q, j) => j === w.i ? 0 : q) : undefined, again: undefined });
     if (d.kind === 'beat') return /^t\d$/.test(id) && n < w.a.length ? put(w, { a: w.a.map((v, j) => j === n ? 1 - v : v) }) : w;
-    if (!num(d)) { if (!/^v\d$/.test(id) || n > (d.kind === 'abc' ? 2 : 1)) return w; const u = set(n), k = u.a.indexOf(null); if (k >= 0) u.i = k; return same(u, put(w, {})) ? w : u; }
-    const v = w.a[w.i];
-    if (id === 'del') return v === null ? w : set(v < 10 ? null : Math.floor(v / 10));
-    if (/^d\d$/.test(id)) { const u = v === null || v > 9 || v === 0 ? n : v * 10 + n; return u === v ? w : set(u); }
+    if (!num(d)) { if (!/^v\d$/.test(id) || n > (d.kind === 'abc' ? 2 : 1)) return w; const u = set(n), k = u.a.findIndex((q, j) => q === null || (u.old && u.old[j])); if (k >= 0) u.i = k; return same(u, put(w, {})) ? w : u; }
+    const v = w.a[w.i], over = (w.old && w.old[w.i]) || w.again;       // an answer from before is replaced, never made longer
+    if (id === 'del') return v === null ? w : set(v < 10 || over ? null : Math.floor(v / 10));
+    if (/^d\d$/.test(id)) { const u = v === null || v > 9 || v === 0 || over ? n : v * 10 + n; return u === v && !over ? w : set(u); }
     return w;
   }
   function main(it, w) {
     const d = D(it);
-    if (w.mode === 'test') return { label: 'Predict', ready: seqOf(it, w).length > 0, final: false };
-    if (d.kind === 'beat') return { label: 'Check', ready: w.a.includes(1), final: true };
+    if (w.mode === 'test') return { label: 'Predict', ready: seqOf(it, w).length > 0, final: false, why: 'Feed the box first.' };
+    if (d.kind === 'beat') return { label: 'Check', ready: w.a.includes(1), final: true, why: 'Tap the ticks that light. There is at least one.' };
     if (!w.a.includes(null)) return { label: 'Check', ready: true, final: true };
-    return w.a.length > 1 && w.a[w.i] !== null ? { label: 'Next', ready: true, final: false } : { label: 'Check', ready: false, final: true };
+    if (w.a.length > 1 && w.a[w.i] !== null) return { label: 'Next', ready: true, final: false };
+    return { label: 'Check', ready: false, final: true, why: num(d) ? (w.a.length > 1 && w.a.some(v => v !== null) ? 'Type the other number too.' : 'Type a number first.') : d.kind === 'abc' ? 'Choose a lamp for all three.' : 'Say it for all three.' };
   }
   function keys(it, w) {
     const d = D(it), m = {}, dg = '0123456789'.split('');
@@ -169,22 +172,26 @@
   const judge = (it, a) => ({ right: same(a, it.answer) });
 
   /* ---------- the run ---------- */
-  /** The player's own machine: of all that give this answer one that fits every run; if there is none, the one that fits most, counted from the first, light ones first. The door goes before all. */
+  /** The player's own machine. First one that fits every run (the door only if it does, too): a player whose rule fits everything must never hear that it breaks a run.
+      If I know none: the door, or the machine that explains most, counted from the first run, light ones first. */
   function ownMachine(it, a, seq) {
-    const outs = truth(it, seq), d = D(it), test = e => { const o = W.run(e, seq); let n = 0; while (n < seq.length && o[n] === outs[n]) n++; return n; };
-    if (d.door && same(askOuts(it, d.door), a)) { const e = { r: d.door }; return { e, n: test(e), door: true }; }
+    const outs = truth(it, seq), d = D(it), test = e => { const o = W.run(e, seq); let n = 0; while (n < seq.length && o[n] === outs[n]) n++; return n; }, all = seq.length;
+    const door = d.door && same(askOuts(it, d.door), a) ? { e: { r: d.door }, n: test({ r: d.door }) } : null; if (door && door.n === all) return door;
+    const full = W.explain(d, seq, outs, d.ask, a); if (full) return { e: { r: full.r }, n: all };
+    if (door) return door;
     let best = null;
     for (const e of W.lib(d.lib)) {
       const o = W.run(e, d.ask.seq); if (!d.ask.want.every((q, j) => o[q] === a[j])) continue;
-      const n = test(e), full = n === seq.length, score = (full ? 100 : n) - 1.2 * e.w;       // a heavier machine must explain clearly more
+      const n = test(e), score = n - 1.2 * e.w;                                  // a heavier machine must explain clearly more
       if (!best || score > best.score + 1e-9) best = { e, n, score };
     }
     return best;
   }
   /** One more test on which the two machines differ: [feeds], or null. The asked one is never used. */
-  function tellApart(it, e, seq) {
+  function tellApart(it, e, seq, quick) {
     const d = D(it), L = pool(it).filter(f => d.kind === 'beat' || d.reset || !seq.some(q => same(q, f)));
     const differ = add => { const s = seq.concat(add), a = truth(it, s), b = W.run(e, s); return a[a.length - 1] !== b[b.length - 1]; };
+    if (quick) return L.some(f => differ([f])) || (d.reset && (L.some(f => differ(['r', f])) || L.some(f => L.some(g => differ([f, g])))));      // only: is there one?
     const alive = W.track(d.lib, seq, truth(it, seq)), worthOf = add => { const s = add.slice(-1)[0]; const o = W.play(d.rule, seq.concat(add)).pop(); return W.mass(alive.filter(m => { let k = m; for (const f of add.slice(0, -1)) k = W.next(k, f); return W.peek(k, s) !== o; })); };
     const best = l => l.length ? l.map(x => [worthOf(x), x]).sort((a, b) => b[0] - a[0])[0][1] : null;
     let l = L.map(f => [f]).filter(differ); if (l.length) return best(l);
@@ -222,7 +229,7 @@
       steps.push({ at: 'cap', show: cap(big(TR.esc(d.short)), 'real'), ok: true, t: 'end' });
       return { end: 'right', say: d.win, steps, work: w };
     }
-    const next = o => Object.assign(put(w, { mode: 'test', x: null, more: (w.more || 0) + 1 }), o);
+    const next = o => put(w, Object.assign({ mode: 'test', x: null, more: (w.more || 0) + 1, old: olden(d, a) }, o));
     const me = ownMachine(it, a, seq);
     if (!me) return { end: 'none', say: noneSay(it, a), steps: [], work: next() };
     const label = 'Your machine: ' + TR.esc(W.tell(me.e.r, d.y)), mine = W.run(me.e, seq);
@@ -240,8 +247,9 @@
     return { end: 'breaks', say: `${n ? 'Your tests fit' : 'All runs fit'} both machines. This one doesn’t.`, steps, work: next({ fed: w.fed.concat(add), plus: (w.plus || []).concat([w.fed.length + add.length - 1]), more: (w.more || 0) + 1 + feeds(add).length }) };
   }
   function noneSay(it, a) {
-    const bad = a.filter((v, j) => v !== it.answer[j]).length;
-    return 'No simple machine gives this.' + (a.length < 2 ? '' : ` ${['', 'One', 'Two', 'Three', 'Four', 'Five'][bad]} ${bad === 1 ? 'is' : 'are'} off.`);
+    const bad = a.filter((v, j) => v !== it.answer[j]).length, d = D(it);
+    if (d.cards) return `No order of the cards gives ${a[0]}.`;
+    return 'I know no simple box that does this.' + (a.length < 2 ? '' : ` ${['', 'One', 'Two', 'Three', 'Four', 'Five'][bad]} ${bad === 1 ? 'is' : 'are'} off.`);
   }
   function tell(it) {
     const d = D(it), w = fill(it, it.answer), seq = seqOf(it, w), outs = truth(it, seq), steps = stepsFor(it, { r: d.rule }, seq, outs, seq.length, big(TR.esc(d.short)), false), ao = W.play(d.rule, d.ask.seq);
@@ -249,10 +257,12 @@
     d.ask.want.forEach((q, j) => { const f = d.ask.seq[q]; steps.push({ at: 'm', show: mach(it, { feed: f, yv: f[1], out: trayOut(d, f, ao[q]), move: true }), ok: true, t: 'q' + j }, { at: 'q' + j, show: cells(d, f, ao[q], d.note ? { note: d.note } : 'ok', q + 1), ok: true, t: 'q' + j }); });
     return { say: d.why, steps, work: w };
   }
-  /** The first run this answer contradicts. With `work` it looks at the player's own tests, without it at the tests that settle the puzzle. */
+  /** The first run this answer contradicts. With `work` it looks at the player's own tests. Without it: where the rule behind the trap breaks once the good tests are made. */
   function refuted(it, a, w) {
     if (judge(it, a).right) return null;
-    const seq = seqOf(it, w || fill(it, a)), me = ownMachine(it, a, seq); return me && me.n < seq.length ? { at: 't' + me.n } : null;
+    const d = D(it), seq = seqOf(it, w || fill(it, a)), door = !w && d.door && same(askOuts(it, d.door), a);
+    if (door) { const o = truth(it, seq), m = W.play(d.door, seq), n = o.findIndex((v, i) => v !== m[i]); return n < 0 ? null : { at: 't' + n }; }
+    const me = ownMachine(it, a, seq); return me && me.n < seq.length ? { at: 't' + me.n } : null;
   }
 
   /* ---------- how much a test tells ---------- */
@@ -286,12 +296,12 @@
 
   TR.place({
     id: 'probe', name: 'Probe the box', version: 1,
-    how: 'Choose something, tap Feed and watch what comes out. When you think you know what the box does, tap Predict.',
+    how: 'Feed the box, watch what comes out, and tap Predict when you think you know what it does. Only a box with a “start again” button remembers what went in before.',
     levels: ['One step', 'Two steps', 'Only lamps answer', 'A hidden condition', 'It remembers', 'Two machines in one'],
     ideas: [], script: {}, controls: () => null, ruleFits: true,
     start, plate, tools, toolsHeight: () => 148, tap, main, value, fill, judge, keys, run, tell, refuted, worth, signs,
     why: it => D(it).why, words: say, thumb,
     /* for the ideas, the daily and the tests */
-    left, pool, seqOf, ownMachine, words14: s => words(s) <= 14
+    left, pool, seqOf, ownMachine, tellApart, words14: s => words(s) <= 14
   });
 })();
