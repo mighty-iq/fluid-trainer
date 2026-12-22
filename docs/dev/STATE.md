@@ -6,15 +6,17 @@ Phase 2, build. PLAN v4 is approved. Milestone M1, first playable. 22 December 2
 - The go came on 22 December 2026, 11:23 UTC, with the repository name. The board had no answers, so its recommendations stand: name Isoline, Field map look, World maker later, the draw for everyone. The name lives in `data/brand.js` only.
 - Repository: `main` has one commit (first line of the README), work happens on `build`.
 - **M0 stands:** `js/core` (base, place contract with `TR.make`, `TR.remake`, `TR.lint`, save, sound), `js/engine` (level, lines, composer, record), `js/ui` (item screen, map, line question, Where, first lesson, daily, playtest, flow, app, you), `tools/build.mjs`, `tools/shot.py` (pictures and fit test), tests with stand-in places (`tests/fake_places.js`).
+- **All seven places, the cases and the Daily Machine** play from the welcome to round 5 and beyond without errors on phone, small phone and desktop.
 - `js/core/place.js` is the contract of a place now; CONTRACTS §3 describes it, the code wins.
 
 ## In progress
-- **M1.** Five builders write the seven places, the everyday cases and the Daily Machine (briefs and notes in `scratch/build/`, git-ignored). Then: play-through with the real places, second checkers from the sentences alone, shortcut hunters, agents as new players, private test page for the owner.
+- **M1 is out:** the owner has had the private test page since 22 December 2026, 13:28 UTC (link in the project's status note; playtest reports in its database, collection `reports`).
+- **Fixes after the second checks and two new-player tests.** Four builders work on their own places: probe + daily, truth + cases, last + impossible, missing + teach. Lists: `scratch/build/check-*.md`, `newplayer-*.md` (git-ignored). A rare failure of `flow_test.py --size phone` (1 of 14 runs) isn't understood yet.
 
 ## Next three steps
-1. Put the places in, run `node tests/run.mjs --browser`, look at every screen.
-2. Second checkers and new-player tests by agents that did not build the thing, then fixes.
-3. Private test page with playtest mode and database to the owner, one line on what to try; then M2 (engines, checkers, ideas first; new screens wait for the owner's playtest).
+1. Put the builders' fixes in, all tests, look at every screen, update the test page. An open puzzle of an older build is dealt anew (`TR.stamp`).
+2. A second round of new-player tests: one school-age reader, one strong puzzler (levels 9 to 12), one on a desktop with the keyboard.
+3. M2: engines, checkers and ideas first; new screens wait for the owner's playtest.
 
 ## Open questions for the owner
 - Name, look, language models in the app, the draw: on the board, recommendations taken until the owner says otherwise.
