@@ -2,53 +2,56 @@
 
 What a player gets (medians; middle solving times)
 rounds a week | hours | puzzles | cases | types met | kinds met | lines named | stops after naming | lines yours | time spent measuring   (after twelve weeks)
- 6 | 6.9 | 218 | 69 | 23 | 19 | 10 | 16 | 2.2 | 9 %
-      week 1: rounds 6, hours 0.7, puzzles 19, types 7, kinds 7, lines named 1, stops 1, places with a held level 0, measured 0 %
-      week 2: rounds 12, hours 1.2, puzzles 33, types 8, kinds 8, lines named 2, stops 2, places with a held level 3, measured 10 %
-      week 4: rounds 24, hours 2.4, puzzles 66, types 11, kinds 11, lines named 2, stops 4, places with a held level 5, measured 17 %
-      week 6: rounds 36, hours 3.5, puzzles 104, types 15, kinds 15, lines named 4, stops 6, places with a held level 6, measured 14 %
-12 | 13.0 | 489 | 96 | 38 | 22 | 12 | 35 | 5.7 | 12 %
-      week 1: rounds 12, hours 1.2, puzzles 35, types 8, kinds 8, lines named 2, stops 1, places with a held level 3, measured 10 %
-      week 2: rounds 24, hours 2.3, puzzles 70, types 11, kinds 11, lines named 2, stops 2, places with a held level 5, measured 17 %
-      week 4: rounds 48, hours 4.5, puzzles 151, types 19, kinds 19, lines named 6, stops 6, places with a held level 10, measured 13 %
-      week 6: rounds 72, hours 6.6, puzzles 234, types 24, kinds 19, lines named 10, stops 12, places with a held level 13, measured 9 %
-24 | 24.7 | 1071 | 144 | 53 | 22 | 12 | 68 | 8.6 | 9 %
-      week 1: rounds 24, hours 2.2, puzzles 77, types 12, kinds 12, lines named 2, stops 2, places with a held level 6, measured 13 %
-      week 2: rounds 48, hours 4.2, puzzles 161, types 19, kinds 19, lines named 6, stops 5, places with a held level 10, measured 13 %
-      week 4: rounds 96, hours 8.4, puzzles 336, types 29, kinds 19, lines named 11, stops 16, places with a held level 16, measured 9 %
-      week 6: rounds 144, hours 12.5, puzzles 525, types 40, kinds 22, lines named 12, stops 30, places with a held level 22, measured 10 %
+ 6 | 6.8 | 220 | 64 | 23 | 19 | 10 | 16 | 2.2 | 9 %
+      week 1: rounds 6, hours 0.6, puzzles 20, types 7, kinds 7, lines named 1, stops 0, places with a held level 0, measured 0 %
+      week 2: rounds 12, hours 1.2, puzzles 35, types 8, kinds 8, lines named 2, stops 1, places with a held level 3, measured 10 %
+      week 4: rounds 24, hours 2.3, puzzles 71, types 11, kinds 11, lines named 2, stops 3, places with a held level 5, measured 14 %
+      week 6: rounds 36, hours 3.4, puzzles 107, types 15, kinds 15, lines named 4, stops 5, places with a held level 7, measured 14 %
+12 | 12.9 | 489 | 93 | 38 | 22 | 12 | 34 | 5.6 | 12 %
+      week 1: rounds 12, hours 1.1, puzzles 37, types 8, kinds 8, lines named 2, stops 1, places with a held level 3, measured 10 %
+      week 2: rounds 24, hours 2.3, puzzles 75, types 11, kinds 11, lines named 2, stops 2, places with a held level 6, measured 14 %
+      week 4: rounds 48, hours 4.4, puzzles 154, types 19, kinds 19, lines named 6, stops 6, places with a held level 10, measured 13 %
+      week 6: rounds 72, hours 6.4, puzzles 236, types 24, kinds 19, lines named 10, stops 12, places with a held level 13, measured 9 %
+24 | 24.7 | 1079 | 143 | 53 | 22 | 12 | 71 | 8.9 | 9 %
+      week 1: rounds 24, hours 2.2, puzzles 77, types 12, kinds 12, lines named 2, stops 2, places with a held level 6, measured 14 %
+      week 2: rounds 48, hours 4.2, puzzles 162, types 19, kinds 19, lines named 6, stops 5, places with a held level 11, measured 13 %
+      week 4: rounds 96, hours 8.3, puzzles 340, types 29, kinds 19, lines named 11, stops 16, places with a held level 17, measured 9 %
+      week 6: rounds 144, hours 12.4, puzzles 526, types 41, kinds 22, lines named 12, stops 30, places with a held level 22, measured 10 %
 
-A round takes 3.8 min (quick), 5.3 min (middle), 7.7 min (slow); the introduction before the map 3.9 min (middle), 5.8 (slow)
-Time at 12 rounds a week: practice 63 %, case 14 %, measured 10 %, feedback 6 %, card 2 %, questions 2 %, lesson 2 %, controls 1 %
+A round takes 3.8 min (quick), 5.3 min (middle), 7.6 min (slow); the introduction before the map 3.9 min (middle), 5.8 (slow)
+Time at 12 rounds a week: practice 63 %, case 13 %, measured 10 %, feedback 6 %, card 2 %, questions 2 %, lesson 2 %, controls 1 %
 
 Checks
    ok    length of a round, middle speed: 5.3 min  (wanted 4 to 6.5)
-   ok    length of a round, slow: 7.7 min  (wanted at most 9)
+   ok    length of a round, slow: 7.6 min  (wanted at most 9)
    ok    every line can be found within twelve weeks at 24 rounds a week: rarest: Something never changes, 100 %  (wanted at least 10 %)
-   ok    every line can be found within twelve weeks at 12 rounds a week: rarest: Silence is an answer too, 87 %  (wanted at least 3 %)
+   ok    every line can be found within twelve weeks at 12 rounds a week: rarest: Out of how many?, 86 %  (wanted at least 3 %)
    ok    first dotted line: round 1 (nine in ten by round 1)  (wanted half by round 2, nine in ten by round 6)
    ok    first line with a name: round 2 (nine in ten by round 2)  (wanted half by round 4, nine in ten by round 14)
-         first stop after naming, median day: 4 at 6, 1 at 12, 1 at 24
-         stops in twelve weeks, players who never see a law / who have them all: 7.0 / 43.1 at 12 rounds a week, 17.2 / 82.1 at 24
-   ok    lines "yours" for players who never see a law: 0.04 and 0.20  (wanted at most 0.3 at 24 rounds a week)
-   ok    lines "yours" for players who have them all: 7.3 and 10.8  (wanted at least 3 at 24 rounds a week)
+   ok    second line with a name: round 10 at 6 a week, round 11 at 12 a week, round 10 at 24 a week  (wanted half by round 12)
+         the first dotted line comes after 9 minutes of play, the first name after 12, its question included (middle speed)
+   ok    rounds from a dotted line to its third place: median 2, nine in ten within 7  (wanted half within 4, nine in ten within 10)
+         first stop after naming, median day: 9 at 6, 5 at 12, 2 at 24
+         stops in twelve weeks, players who never see a law / who have them all: 6.5 / 42.6 at 12 rounds a week, 17.8 / 83.4 at 24
+   ok    lines "yours" for players who never see a law: 0.06 and 0.16  (wanted at most 0.3 at 24 rounds a week)
+   ok    lines "yours" for players who have them all: 7.2 and 11.0  (wanted at least 3 at 24 rounds a week)
    ok    moves "yours" after twelve weeks (12 rounds a week), habit dropped: 3.0 of 3  (wanted at least 1.5)
-   ok    the same, habit kept: 0.4 of 3  (wanted at most 1)
+   ok    the same, habit kept: 0.5 of 3  (wanted at most 1)
    ok    right first time against expected, first place, 12 rounds a week: 92 % against 90 %  (wanted within 4 points)
-   ok    right first time against expected, second place, 12 rounds a week: 74 % against 71 %  (wanted within 4 points)
-   ok    right first time against expected, peak place, 12 rounds a week: 65 % against 62 %  (wanted within 6 points)
+   ok    right first time against expected, second place, 12 rounds a week: 73 % against 71 %  (wanted within 4 points)
+   ok    right first time against expected, peak place, 12 rounds a week: 67 % against 62 %  (wanted within 6 points)
    ok    right first time against expected, last place, 12 rounds a week: 87 % against 85 %  (wanted within 4 points)
-   ok    right first time against expected, first place, 24 rounds a week: 91 % against 90 %  (wanted within 7 points)
+   ok    right first time against expected, first place, 24 rounds a week: 92 % against 90 %  (wanted within 7 points)
    ok    right first time against expected, second place, 24 rounds a week: 73 % against 71 %  (wanted within 7 points)
    ok    right first time against expected, peak place, 24 rounds a week: 66 % against 62 %  (wanted within 9 points)
    ok    right first time against expected, last place, 24 rounds a week: 87 % against 85 %  (wanted within 7 points)
-   ok    right first time in the first eight rounds, weak players: 75 %  (wanted at least 72 %)
-   ok    right first time in the first eight rounds, middle players: 82 %  (wanted at least 80 %)
-   ok    right first time in the first eight rounds, strong players: 81 %  (wanted at least 80 %)
-   ok    strong players get real work in rounds 3 to 8: 32 % of their puzzles aimed at 75 % or lower  (wanted at least 25 %)
-   ok    blocks of twelve rounds below the floor "tests_teaches_orders_objects", 12 a week: 2 %  (wanted at most 12 %)
+   ok    right first time in the first eight rounds, weak players: 78 %  (wanted at least 72 %)
+   ok    right first time in the first eight rounds, middle players: 87 %  (wanted at least 80 %)
+   ok    right first time in the first eight rounds, strong players: 88 %  (wanted at least 80 %)
+   ok    strong players get real work in rounds 3 to 8: 27 % of their puzzles aimed at 75 % or lower  (wanted at least 25 %)
+   ok    blocks of twelve rounds below the floor "tests_teaches_orders_objects", 12 a week: 1 %  (wanted at most 12 %)
    ok    blocks of twelve rounds below the floor "plans_or_plays_the_rival", 12 a week: 0 %  (wanted at most 12 %)
-   ok    blocks of twelve rounds below the floor "second_reading_or_not_enough", 12 a week: 3 %  (wanted at most 12 %)
+   ok    blocks of twelve rounds below the floor "second_reading_or_not_enough", 12 a week: 2 %  (wanted at most 12 %)
    ok    the same for everyday cases, 12 a week: 0 %  (wanted at most 12 %)
    ok    the same for answers built or acted, 12 a week: 11 %  (wanted at most 15 %)
    ok    blocks with too much plain solving, 12 a week: 0 % (average 47 %)  (wanted at most 15 %)
@@ -56,28 +59,32 @@ Checks
    ok    four rounds with fewer than three roles, 12 a week: 0 %  (wanted at most 10 %)
    ok    blocks of twelve rounds below the floor "tests_teaches_orders_objects", 24 a week: 2 %  (wanted at most 12 %)
    ok    blocks of twelve rounds below the floor "plans_or_plays_the_rival", 24 a week: 0 %  (wanted at most 12 %)
-   ok    blocks of twelve rounds below the floor "second_reading_or_not_enough", 24 a week: 0 %  (wanted at most 12 %)
+   ok    blocks of twelve rounds below the floor "second_reading_or_not_enough", 24 a week: 1 %  (wanted at most 12 %)
    ok    the same for everyday cases, 24 a week: 0 %  (wanted at most 12 %)
-   ok    the same for answers built or acted, 24 a week: 12 %  (wanted at most 15 %)
+   ok    the same for answers built or acted, 24 a week: 13 %  (wanted at most 15 %)
    ok    blocks with too much plain solving, 24 a week: 0 % (average 49 %)  (wanted at most 15 %)
    ok    four rounds with more than three of one kind, 24 a week: 1 %  (wanted at most 5 %)
    ok    four rounds with fewer than three roles, 24 a week: 0 %  (wanted at most 10 %)
-   ok    players with a "stuck" note though nothing is wrong, 12 a week: 1 %  (wanted at most 5 % in twelve weeks)
-   ok    players with a "stuck" note though nothing is wrong, 24 a week: 5 %  (wanted at most 10 % in twelve weeks)
-   ok    a kind that really breaks down is noticed: 41 %  (wanted at least a third within 84 rounds; about half with 400 players)
+   ok    players with a "stuck" note though nothing is wrong, 12 a week: 0 %  (wanted at most 5 % in twelve weeks)
+   ok    players with a "stuck" note though nothing is wrong, 24 a week: 4 %  (wanted at most 10 % in twelve weeks)
+   ok    a kind that really breaks down is noticed: 45 %  (wanted at least three in ten within 84 rounds)
    ok    all 19 open kinds met: by round 48  (wanted by round 50)
    ok    longest stretch without a new type (rounds 12 to 200): 6 rounds, one player in ten 7  (wanted at most 20 for nine in ten)
-         last new type at 24 rounds a week: round 203, week 8
-   ok    practice puzzles per early kind before it is measured again: 18 (one in ten below 16)  (wanted at least 14 for nine in ten)
+         last new type at 24 rounds a week: round 201, week 8
+   ok    practice puzzles per early kind before it is measured again: 19 (one in ten below 17)  (wanted at least 14 for nine in ten)
    ok    sealed puzzles dealt: early 18 + 18, late 18 + 18  (wanted 18 each, nobody below 16)
+   ok    a closed kind practised before its first six sealed puzzles are done: 0 %  (wanted never)
+   ok    visitors for people who play one round at a time: 9 of 9 in 300 rounds  (wanted at least 6)
+         places with a mark held after twelve weeks: 20 for players who learn nothing, 20 for the others
          held-back pieces met in 300 rounds, median: 33 of 48
-   ok    visitors: never first in a visit, five rounds apart: rounds [12, 18, 24] at 6 a week, [14, 22, 27, 146, 151, 156, 290, 295, 300] at 24  (wanted always)
+   ok    visitors: never first in a visit, five rounds apart: rounds [12, 18, 28] at 6 a week, [14, 22, 27, 146, 151, 156, 290, 295, 300] at 24  (wanted always)
    ok    cases on one day: 2  (wanted at most 2)
-   ok    the case bank lasts: 144 of 240 used in twelve weeks at 24 a week  (wanted at least twelve weeks)
-   ok    written ideas last: 263 of 272 used up in twelve weeks at 24 a week (two monthly openings included)  (wanted at least twelve weeks)
-   ok    early weeks are not a test: measured in week 1: 0 % at 6 a week, 10 % at 12, 13 % at 24  (wanted nothing in the first week at 6 a week)
+   ok    the case bank lasts: 143 of 240 used in twelve weeks at 24 a week  (wanted at least twelve weeks)
+   ok    written ideas last: 267 of 372 used up in twelve weeks at 24 a week (two monthly openings included)  (wanted at least twelve weeks)
+   ok    measuring in weeks 2 to 4: 19 % at 6 a week, 14 % at 12 a week, 7 % at 24 a week  (wanted at most 22 %)
+   ok    early weeks are not a test: measured in week 1: 0 % at 6 a week, 10 % at 12, 14 % at 24  (wanted nothing in the first week at 6 a week)
    ok    right first time in the twelve rounds after a break of two weeks: 83 %  (wanted at least 72 %)
-   ok    Harder: right first time: 71 %  (wanted 50 to 74 %)
+   ok    Harder: right first time: 72 %  (wanted 50 to 74 %)
    ok    longest run of misses in 300 rounds: median 3, one player in ten 4  (wanted at most 7 for nine in ten)
    ok    numbers in params.json that nobody plays: none  (wanted none, or a line in TEXT_ONLY)
    ok    lines in TEXT_ONLY without a number: none  (wanted none)

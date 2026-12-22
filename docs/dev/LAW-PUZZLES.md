@@ -1,13 +1,13 @@
 # LAW PUZZLES — 55 checked puzzles and 14 everyday cases for the twelve laws
 
-Part of PLAN v4 (§4.2). Written on 21 December 2026, UTC, by one AI agent for the final review. Every answer was checked by a program or by listing all cases. Six drafts were broken, looked fine to their author, and were repaired. **No person has tried any of these puzzles;** "same idea?", the wrong doors and all times are judgement. Numbers like 7c are the order in which they were written.
+Part of PLAN v4 (§4.2). Written on 21 December 2026, UTC, by one AI agent for the final review. Every answer was checked by a program or by listing all cases, and a second agent worked through all of them again on 22 December; T5, T9, 3a, 8e, 10d and 11b were changed after that. Six drafts were broken, looked fine to their author, and were repaired. **No person has tried any of these puzzles;** "same idea?", the wrong doors and all times are judgement. Numbers like 7c are the order in which they were written.
 
 "Without" = what somebody with the usual habit but not the law answers: the wrong door. "Needed" = does one need the law to get there in time? Puzzles marked T are written out in full in section 4. All stories count at most 45 words, all puzzles are meant for under 90 seconds; the slowest should be 1e, 6d, 13b and 14a.
 
-Eight puzzles can still be won by luck too often, because they have two or three answers: 2c, 6b, 8c, 9b, 12a, 12c, 12d, 14b. Deal them as a pair with a turned one, as T10 does, or ask for the reason as well. Until then they carry no law.
+Fourteen puzzles can still be won by luck too often, because they have two or three answers: 2c, 2d, 5b, 6b, 7d, 8c, 9b, 9d, 12a, 12b, 12c, 12d, 14b, 14c. Deal them as a pair with a turned one, as T10 does, or ask for the reason as well. Until then they carry no law; 5b is used in the opening script, where it only makes a line.
 
 ## 1. The opening script: easy ones that show the law openly
-These have no wrong door on purpose: they only make the first two lines. Checked by `tools/workshop/opening_check.py`.
+These are easy on purpose; most have no wrong door. They only make the first two lines, never a stop. Checked by `tools/workshop/opening_check.py`.
 
 **Everything falls** (*Give the order*, shown). `#` piece, `.` empty.
 ```
@@ -29,11 +29,16 @@ These have no wrong door on purpose: they only make the first two lines. Checked
 
 **The table with full and empty ones** (*Missing piece*, round 2; *One thing decides*).
 ```
- full triangles    1    2    3
- empty circles     4    3    2
- full boxes        2   ///   ?
+ full triangles     2    3    4
+ empty circles      4    3    2
+ empty triangles    3    2    1
+ full squares       1   ///   ?
 ```
-Answer: 4 full boxes. Full ones grow, empty ones shrink. "Rows take turns" gives 4 as well, so nobody is wronged.
+Answer: 3 full squares. Full ones grow, empty ones shrink. No row starts like the last one, and every other simple reading that fits says 3 too or leaves nothing to build. Rows 2 and 3 both shrink: that is where "The rule changes every time" breaks.
+
+**The four sentences of round 2:** *First find what decides. Then you know which rule counts.* (holds in all three) · *The rule changes every time.* (breaks on the table) · *Everything gets more or fewer.* (breaks on the wall) · *There is a lamp.* (breaks on the table).
+
+**The four sentences for "Order matters"** (T9, 5b, the voucher): *Same steps, other order, other result.* (all three) · *First comes what touches everything.* (breaks on the box: +3 comes first, doubling second) · *Something goes away.* (breaks on the box) · *It is about numbers.* (breaks on the grid).
 
 **Who can get home?** (*Impossible?*, round 3): rows 1 and 2 of T1. **Fall first, or clear first?** (*Give the order*, round 6; *Order matters*): T9. **Which card comes first?** (*Probe the box*, round 7): 5b. **The voucher** (case, round 8): below, under *Order matters*.
 
@@ -72,8 +77,8 @@ Answer: 4 full boxes. Full ones grow, empty ones shrink. "Rows take turns" gives
 - **Everyday, One question.**
   > Tickets from the website can go back at any time. Tickets from the machine can't. A friend asks: "Do I get my money back?" You may ask one question. Which?
 
-  Where did you buy it? Idle: what did it cost, when is the trip, first or second class.
-- **Same idea?** Yes in all five: two examples say the opposite, so something decides which rule counts; find it first. The trigger is the contradiction. The other two meanings in the catalogue (one feature counts, the rest is noise; one single cause) don't share this and lose the tag: *Teach the sorter*, *Sort*, *Guess my rule*, *Hidden order*, *Sparkers*, *Kinds*, *Give the order*, *Objection*.
+  Where did you buy it? Idle: what did it cost, when is the trip.
+- **Same idea?** Yes in all five: two examples say the opposite, so something decides which rule counts; find it first. The trigger is the contradiction. The other two meanings in the catalogue (one feature counts, the rest is noise; one single cause) don't share this and lose the tag: *Teach the sorter*, *Sort*, *Guess my rule*, *Hidden order*, *Sparkers*, *Kinds*, *Objection*.
 
 ### A few can fool you
 - **8a Two wheels, and the pair turned round** (*Evidence*) → T10.
@@ -86,7 +91,7 @@ Answer: 4 full boxes. Full ones grow, empty ones shrink. "Rows take turns" gives
   Answer: 2 (95 %; the others 17 % and 0 %). Without: 1 as well, because the last answer was wrong. Needed: yes. Seven rights and then two misses would still be open (68 %).
 - **8c Against whom?** (*Read the rival*). Some rivals love rock (one time in two), some roll a die (one in three); as many of each. Rival A: rock 3 of 4. Rival B: rock 24 of 48. You may play paper against one. Whom? Answer: B (rock lover with 94 % against 72 %). Without: A, 75 against 50. Needed: yes.
 - **8d Six heads in a row** (*Objection*). "Six heads in a row: this coin is loaded!" Four facts. Sinks it: it was thrown 200 times that day. A fair coin shows such a run on 80 % of such days, and in 2 % of cases when it is thrown only six times. Without: lets it stand.
-- **8e The half that doesn't belong** (*Teach the sorter*). Rule: rings go in. After one full blue ring the Sorter is torn between ring, full and blue. After five more full blue rings: the same three. After one empty red ring, or one full blue box that stays out: ring. Here many equal cards don't help and one different card does.
+- **8e The half that doesn't belong** (*Teach the sorter*). Rule: circles go in. After one full small circle the Sorter is torn between circle, full, small and "one on the card". After five more cards like it: the same four. After a card with two empty large circles, or one full small square that stays out: circle. Here many equal cards don't help and one different card does.
 - **Everyday, Two cafés.**
   > Two cafés for tonight. Lido has 5.0 stars from 3 people, Mira 4.7 from 380. Most cafés in this town end up near 4.1. Where is a good evening more likely?
 
@@ -137,7 +142,7 @@ Answer: 4 full boxes. Full ones grow, empty ones shrink. "Rows take turns" gives
  c → e f      f → j k      i, j, k: dead ends
 ```
   Answer: b. From Z there is one way back at each step: h, d, b; forward there are 12 ways. Without: tries gates one after the other. Needed: helps; with 24 ways it is needed.
-- **6c Undo** (*Transform*, Strings). Three cards ran: first goes to the end; the middle two swap; the row is turned round. Now it reads `* o ^ #`. What was it before? Answer: `* # o ^`. Undo the last card first. Without: undoes in the order of the cards, or tries some of 24 orders. Needed: yes. One start only (all 24 tried).
+- **6c Undo** (*Transform*, Machines). Three cards ran: first goes to the end; the middle two swap; the row is turned round. Now it reads `* o ^ #`. What was it before? Answer: `* # o ^`. Undo the last card first. Without: undoes in the order of the cards, or tries some of 24 orders. Needed: yes. One start only (all 24 tried).
 - **6d One lamp** (*Barter*). At the gate 2 shells are kept. 3 shells buy a cloth. On the bridge 1 cloth is kept. 2 cloths buy a lamp. How many shells for one lamp? Answer: 11. Without: 6. Needed: yes in 60 seconds. Back: 1 lamp, 2 cloths, 3 cloths, 9 shells, 11.
 - **Everyday, Film at eight.**
   > The film starts at 20:00. The bus takes 25 minutes and leaves on the hour, at 20 past and at 20 to. The stop is five minutes from home, ten from the cinema. When must you leave at the latest?
@@ -149,7 +154,7 @@ Answer: 4 full boxes. Full ones grow, empty ones shrink. "Rows take turns" gives
 - **10a Every liar wears a hat** (*Truth-tellers*) → T7.
 - **10b The wires** (*Switchboard*). If A is on, B is on. Same for C and B, B and D, E and D. B is on. Tap everything that must be on. Answer: D only. Without: A and C too. Needed: yes.
 - **10c Whom do you check?** (*Objection*, Box). "Everyone with a ticket sits inside." P has a ticket. Q has none. R sits inside. S stands outside. Whom must you ask or look for to see if the sentence holds? Answer: P and S. Without: P and R. Needed: yes. (A known type of puzzle; own story.)
-- **10d The sign at the door** (*Sort*, Figures). In: red ring, blue ring, blue box, green star. Out: red box, red star. Now sort: green box, blue star, red cross. Answer: in, in, out; "if red, then a ring" says nothing about the others. Without: "only rings go in", all out; the blue box refutes it. Needed: yes. One rule fits (checked in a small library).
+- **10d The sign at the door** (*Sort*, Figures). In: full circle, striped circle, striped square, empty triangle. Out: full square, full triangle. Now sort: empty square, striped triangle, full diamond. Answer: in, in, out; "if full, then a circle" says nothing about the others. Without: "only circles go in", all out; the striped square refutes it. Needed: yes. One rule fits (checked in a small library).
 - **Everyday, The beach bus.**
   > All buses to the beach stop at the school. You are at the school and want to go to the beach. A bus comes. The Voice: "It stops here, so get in." Which fact would sink that?
 
@@ -209,11 +214,11 @@ Answer: 4 full boxes. Full ones grow, empty ones shrink. "Rows take turns" gives
 - **Same idea?** Yes: one place limits everything. When the links of a chain are shown as chances, people already lean towards the weakest one (R23: Lewis et al. 2022). So the narrowest place must not simply be the smallest number: hide it behind "how many of it does one need".
 
 ### Two stories at once
-- **3a Big ones and small ones** (*Sequence*, Figures). Big: `T B O` (triangle, box, circle). Small: `s` star, `r` ring.
+- **3a Big ones and small ones** (*Sequence*, Figures). Big and full: `T S O` (triangle, square, circle). Small: `e` empty diamond, `s` striped diamond.
 ```
- T s B O r s T r B O  ?        The next one is small.
+ T e S O s e T s S O  ?        The next one is small.
 ```
-  Answer: a small star. The big ones go T B O, the small ones star, ring. Without: "after box and circle comes the triangle", a small triangle. Needed: yes; as one row nothing repeats (tried up to laps of nine).
+  Answer: a small empty diamond. The big ones go T S O, the small ones empty, striped. Without: "after square and circle comes the triangle", a small triangle. Needed: yes; as one row nothing repeats (tried up to laps of nine).
 - **3b One light, two lighthouses** (*Sequence*, Numbers). A light flashes at 3, 4, 6, 8, 9, 12, 15, 16. When does it flash next? Answer: 18, then 20, 21: one beats every 3, one every 4. Without: gaps 1 2 2 1 3 3 1, a guess. Needed: yes for the third flash. Checked: 3 and 4 are the only two beats that fit.
 - **3c The start price** (*Probe the box*). 1 → 5, 2 → 8, 4 → 14. What comes out for 8? Answer: 26: two are always there, three come with each piece. Without: 28, twice as much. Needed: yes.
 - **3d Two things broke** (*Fault finder*).
@@ -273,7 +278,7 @@ Answer: 4 full boxes. Full ones grow, empty ones shrink. "Rows take turns" gives
 
 ### No law: something nobody said
 - **11a Make 21** (*Unspoken rules*). Three tiles: 6, 3, 6. They make 15. Make 21 with these three. Answer: turn both sixes over: 9, 3, 9. Without: "can't be done".
-- **11b They go up** (*Guess my rule*, Numbers). 2 4 6 yes, 10 12 14 yes, 1 2 7 yes. Your idea: they go up. Which test could show that you are wrong: 3 8 9, 20 30 50, 6 4 1, 5 5 5? Answer: 6 4 1. If it passes, "three different numbers" is left. Without: 20 30 50.
+- **11b They go up** (*Guess my rule*, Numbers). 2 4 6 yes, 10 12 14 yes, 1 2 7 yes. Your idea: they go up. Which test could show that you are wrong: 3 8 9, 20 30 50, 6 4 1, 4 6 9? Answer: 6 4 1. If it passes, "three different numbers" is left. Without: 20 30 50.
 - **11c One, two, four** (*Two ways*, Numbers). Build two different next numbers. Answer: 8 (double) and 7 (one more each time).
 - **Everyday, One orange.**
   > Two children want the last orange, so they halve it. One squeezes her half and throws the peel away. The other grates the peel and throws the rest away. What should somebody have asked first?
@@ -291,7 +296,7 @@ Answer: 4 full boxes. Full ones grow, empty ones shrink. "Rows take turns" gives
 | A few can fool you | Two wheels, pair 1 · Against whom? · One slip | A few tries can look like anything. Many can't. | Somebody wins. | You choose between two. | The higher share is the wrong one. — *One slip: machine 2 misses most, and it is the changed one* |
 | Something else did it | Lamp with a beat · The tea · Usual suspect, turned | Look at what happens without it. | A light goes on. | It takes some time. | The suspect never does anything. — *turned suspect: ring and cube only work together* |
 
-**How it plays.** The three puzzles run side by side. The sentence that is tapped is played on all three and stops where it breaks. When one runs through all three, the line gets its name: three suggestions or the player's own. For variety, every second time four small puzzles stand there instead of sentences: *Which one belongs to them?* The third law in the table is the hardest to see, because chance doesn't show in one picture; it needs the hundred replays.
+**How it plays.** The three puzzles run side by side. The sentence that is tapped is played on all three and stops where it breaks. When one runs through all three, the line gets its name: three suggestions or the player's own. The third law in the table is the hardest to see, because chance doesn't show in one picture; it needs the hundred replays.
 
 ## 4. Ten puzzles, ready to build
 Signs: `#` piece, `.` empty. "Idea" is the sentence for the second author. My guess for the middle time in seconds, to be replaced by playtests: T1 70 · T2 40 · T3 45 · T4 45 · T5 40 · T6 40 · T7 55 · T8 50 · T9 55 · T10 45.
@@ -382,22 +387,23 @@ Signs: `#` piece, `.` empty. "Idea" is the sentence for the second author. My gu
 ### T5 Same start, other way
 *Missing piece*, Figures · M1 · *One thing decides* · kind 1 · solver
 - **Idea.** Full figures grow by one, empty ones shrink by one.
-- **Screen.** Five rows of three fields. Numbers stand for that many figures in the field.
+- **Screen.** Six rows of two fields. Numbers stand for that many figures in the field, never more than four.
 ```
- full triangles     3    4    5
- empty circles      3    2    1
- empty triangles    5    4    3
- full boxes         1    2    3
- full circles       3   ///   ?
+ full triangles     3    4
+ empty circles      3    2
+ empty triangles    4    3
+ full squares       1    2
+ full diamonds      2    3
+ full circles       3    ?
 ```
-- **Question.** "One field is covered. Build the last one." It starts as a copy of the row's first field; plus and minus (2 taps).
-- **Answer.** 5 full circles.
-- **Without the law.** 1: row 2 also starts with three circles. Row 1 refutes it: three, and it grows.
+- **Question.** "Build the last one." It starts as a copy of the row's first field; plus and minus (1 tap).
+- **Answer.** 4 full circles.
+- **Without the law.** 2: row 2 also starts with three circles. Row 1 refutes it: three, and it grows.
 - **Run, right.** All full rows grow together, all empty ones shrink. **Wrong.** "Three shrinks" plays on row 1 and stops at the second field.
 - **Show me.** 1 *Does it fit everything?* 2 "Rows 1 and 2 both start with three. One grows, one shrinks. What is different?" 3 Both rows run, the fill blinking.
 - **Why.** The fill decides: full ones grow, empty ones shrink. Shape and number don't matter.
-- **Checked.** 17 possible deciders with five step sizes. The fill fits; so does "the two middle rows are different", which says 5 as well; "shape and fill together" says nothing about full circles. With three full rows instead of four a fair second reading was left (only the first row grows); that was my first draft.
-- **Sisters.** 15 of 974 random tables pass all conditions; the look-alike row must say the wrong thing.
+- **Checked.** 31 simple readings (fill, shape, number, every second or third row, any block of rows): two fit all rows, the fill and "rows 2 and 3 are different", and both say 4. The first version had three fields a row and needed five figures, which the world doesn't have; with five rows a fair second reading was left ("every third row grows").
+- **Sisters.** About 11 of 1,000 random tables pass all conditions; the look-alike row must say the wrong thing. By guessing one in four.
 
 ### T6 The lamp with a beat
 *Probe the box*, Machines · M1 · *Something else did it* · kind 4 · tester at level 2
@@ -456,21 +462,21 @@ Signs: `#` piece, `.` empty. "Idea" is the sentence for the second author. My gu
 ### T9 Fall first, or clear first?
 *Give the order*, Grids · M1 · *Order matters* · kind 20 · programmer
 - **Idea.** Fall, then take red away: the holes show what came first.
-- **Screen.** One pair (r red, b blue, g green), four cards, three new pictures for the Plotter.
+- **Screen.** One pair (r red, b blue, g green), eight cards, one new picture for the Plotter.
 ```
- before      after        cards:  [everything falls]  [red goes away]
- b . . r     . . . .              [quarter turn right]  [left and right swap]
- r . b .     b . . .
- . b r .     . b b .      new:  .b.g / r.r. / .r.b / b.gr     r.b. / br.g / ..r. / rb.r     g.rb / .rbr / r... / .br.
- g r . b     g . . b
+ before      after        new        cards:  [everything slides to ▢]  [▢ goes away]
+ b . . r     . . . .      . b . g            [quarter turn right]  [half turn]
+ r . b .     b . . .      r . r .            [left and right swap]  [top and bottom swap]
+ . b r .     . b b .      . r . b            [the top row goes away]  [the left column goes away]
+ g r . b     g . . b      b . g r
 ```
-- **Question.** "Tell the Plotter what was done." Place cards in order (2 taps); it runs them on the new pictures.
-- **Answer.** Everything falls, red goes away.
+- **Question.** "Tell the Plotter what was done." Place cards in order and fill their blanks (4 taps); it runs them on the new picture.
+- **Answer.** Everything slides to the bottom, red goes away.
 - **Without the law.** The same two cards the other way round. That leaves no holes.
-- **Run, right.** Three pictures run and match. **Wrong.** Red goes, everything drops, and the picture has no holes where the after has some: the first such field blinks.
-- **Show me.** 1 *Does it fit everything?* 2 "Some pieces hang over a hole. When can a hole appear?" 3 *Everything falls* runs once, red still there.
+- **Run, right.** The new picture falls, red leaves, the holes stay. **Wrong.** Red goes, everything drops, and the picture has no holes where the after has some: the first such field blinks.
+- **Show me.** 1 *Does it fit everything?* 2 "Some pieces hang over a hole. When can a hole appear?" 3 *Everything slides to the bottom* runs once, red still there.
 - **Why.** Things fell while red was still there. Red left later, so its places stayed empty.
-- **Checked.** Of the 40 orders of one to three cards only this one gives the after. On all three new pictures the other order gives something else.
+- **Checked.** With these eight cards no single card and one order of two fits. Six orders of three fit as well; one of them gives another new picture ("That fits too. A simpler rule gives something else."). On the new picture the other order gives something else.
 - **Sisters.** Turn and fall; copy and recolour. Turned: two recolourings that don't touch each other; both orders count.
 
 ### T10 Two wheels, and the pair turned round
@@ -508,7 +514,7 @@ P = written and checked above. The rest are ideas only. An idea counts when it n
 11. **Two stories, 9.** P big and small · P lighthouses · P start price · P two faults · P film · two wallpapers on top of each other · a row that runs from both ends · two rivals who take turns · weekday and weekend in one average.
 12. **Out of how many, 8.** P stripes · P rock · P bags · P jugs · P helmets · the alarm that is usually false · most accidents near home · two jugs poured together.
 
-Together 118. With one law puzzle per round and at most three meetings per idea that lasts twelve weeks at any dose. All ideas need the checks of section 6 before they count.
+Together 118. With one law puzzle per round, and each idea retired after three first-time solutions, that lasts twelve weeks at any dose. All ideas need the checks of section 6 before they count.
 
 ## 6. For whoever writes law puzzles
 1. **Write the wrong door first.** What does somebody answer who has never heard of the law? If that answer is right, or silly, it is not a law puzzle. Something on the screen must refute it. By guessing, at most one in four: ask for two taps, a number or a small build, never yes or no.

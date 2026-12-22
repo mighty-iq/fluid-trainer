@@ -24,7 +24,7 @@ Folders: `js/core` (store, clock, routing, sound) · `js/engine` (level, compose
 | `play(rule, state)` | the frames of the rule acting on a state |
 | `rules` | with weights; attribute worlds have three sorts: *steps* (one more, one darker), *table rules* `at(rule, table, row, column) → value, null or "can't be"` (same, own per column, one more, one less, each once, same total, one feature decides another), *yes/no rules* `fits(rule, state)` |
 
-**Figures:** shape (circle, square, triangle, diamond), fill (empty, striped, solid), size (small, medium, large), count (1 to 4): 144 figures that all look different. Fill, size and count have an order, shape has none. The builder shows all four at once, two rows of seven keys, 44 px, one touch per change.
+**Figures:** shape (circle, square, triangle, diamond), fill (empty, striped, full), size (small, medium, large), count (1 to 4): 144 figures that all look different. Fill, size and count have an order, shape has none. The builder shows all four at once, two rows of seven keys, 44 px, one touch per change.
 
 Which place works in which world is written in the catalogue. There is no other pairing.
 
@@ -74,9 +74,9 @@ Tags: `kind` · `role` · `law` (one or none) · `falseScent` 0–2 · `dependen
 
 **Law puzzles** also return `item.law = { id, without, open, turned }`: `without` is the answer people give without the law. A test drops the item unless `without` is wrong, is refuted by something visible, and is avoided by blind luck at most one time in four. `open: true` marks the easy puzzles of the first two lines, which show the law and have no wrong door. `turned: true` marks those in which the cheap version of the law fails; one in three.
 
-**`data/laws/<law>.js`**: the sentence, two suggested names, and four short statements for the question: the law; one that sounds good and is false in one of the three puzzles; two about looks, each true of two of them. Every law idea says which statements hold for it. A test checks each triple the composer can deal. The tapped statement is played on the three puzzles with the steps of `run` and stops where it fails; nothing is counted, the event keeps the first tap.
+**`data/laws/<law>.js`**: the sentence, three suggested names (the usual one among them), and four short statements for the question: the law; one that sounds good and is false in one of the three puzzles; two about looks, each true of one or two of them. Exactly one statement may hold in all three. Every law idea says which statements hold for it. A test checks each triple the composer can deal. The tapped statement is played on the three puzzles with the steps of `run` and stops where it fails; nothing is counted, the event keeps the first tap.
 
-**Levels.** Level = floor((difficulty − zero) / 0.6) + 1, from 1 to 12, `zero` −4.2. The general level starts at −0.8, so everybody's first puzzle (90 %) is on level 3; levels 1 and 2 are there for people who need an easier start. A puzzle made from a row must have a difficulty inside its band (test). The composer asks `pick(place, difficulty, met, law) → { idea, dials }`: the row of that level, in it the idea met least, and if a law is due, one that carries it.
+**Levels.** Level = floor((difficulty − zero) / 0.6) + 1, from 1 to 12, `zero` −4.2. The general level starts at −0.8, so the first puzzle the composer deals (90 %) is on level 3 or higher; levels 1 and 2 are there for the opening and for people who need an easier start. A puzzle of the opening script has its own fixed level (1 to 4, in `first_session`), the same for everybody; the open versions of a law are easier than the row their idea stands in later. A puzzle made from a row must have a difficulty inside its band (test). The composer asks `pick(place, difficulty, met, law) → { idea, dials }`: the row of that level, in it the idea met least, and if a law is due, one that carries it.
 
 **Gauge** = the depth this player solves three times out of four here: general level + kind + world − 1.1. It is read again after a first try in that place, rises only after a right one and falls by one mark only when three of the last five there were misses.
 
@@ -86,7 +86,7 @@ Tags: `kind` · `role` · `law` (one or none) · `falseScent` 0–2 · `dependen
 
 | Type | 1–2 | 3–4 | 5–6 | 7–8 | 9–10 | 11–12 |
 |---|---|---|---|---|---|---|
-| Teach the sorter | one look decides, a card to spare | one look decides, none to spare | "anything but" | two looks together | one look against another | a Sorter with a habit |
+| Teach the sorter | one look decides, a card to spare | the same, with look-alikes in the tray | "anything but", none to spare | two looks together | one look against another | a Sorter with a habit |
 | Give the order | one card, everything moves | one card with a blank | two cards | two cards, and the order counts | the picture says what happens | the whole order first, then three pictures |
 | Probe the box | one step | two steps | only lamps answer | a hidden condition | it remembers the last one | two machines in one |
 | Missing piece | one thing changes | two things change | the first row misleads | one thing decides another | three rules | three rules, one behind another |
@@ -100,7 +100,7 @@ Tags: `kind` · `role` · `law` (one or none) · `falseScent` 0–2 · `dependen
 ## 7. Save, version 1
 Everything is written after every tap. Without a database, rows stay in memory and the app says so. A **visit** begins at the first tap after 30 minutes away; it counts as finished with one finished round.
 - **Core** (small, rewritten): version, player id, file code, settings, draws (order of the six kinds, the band, the order of the sealed puzzles, the order of the visitors, one coin per place), level and offsets, step of each move, laws (places met, own name, stops, last four chances), depth per place, types active and resting, Rematch shelf, wall, weekly goal, rounds played, the plan of the current round, notices shown, and `open: { recipe, work, phase, tries, first, firstAnswer, help, ms, before }`.
-- **Rows** (append only), written once, when the player leaves the puzzle: id, UTC time, round, place in the round, type, version, recipe, dials, difficulty, expected, role of the item (practice, sealed, visitor, held, daily, climb, sent), display, help steps, first try right or wrong, `answer` (the first one; leaves the device only in the playtest report), `end` (right, breaks, none, heavier), second try, seconds to the first tap and to the answer, tests with their worth, refuted (yes/no), trap (which, fell or not), law (which, `without` given or not, turned), told before or after, `skipped`, "my rule fits too", interrupted, app version. Cases: type `case.bet`, `case.objection` or `case.settle`, `choice`, `first` = better option chosen or right verdict.
+- **Rows** (append only), written once, when the player leaves the puzzle: id, UTC time, round, place in the round, type, version, recipe, dials, difficulty, expected, role of the item (practice, lesson, sealed, visitor, held, wall, daily, climb, sent), display, help steps, first try right or wrong, `answer` (the first one; leaves the device only in the playtest report), `end` (right, breaks, none, heavier), second try, seconds to the first tap and to the answer, tests with their worth, refuted (yes/no), trap (which, fell or not), law (which, `without` given or not, turned), told before or after, `skipped`, "my rule fits too", interrupted, app version. Cases: type `case.bet`, `case.objection` or `case.settle`, `choice`, `first` = better option chosen or right verdict.
 - **Events** (append only): lesson, dotted line, question about a line with the first tap, "Where?" with what was tapped and how many pictures were shown, stop, mark held, opening, update, install notice.
 
 Level, gauge, climb and the count of misses move at the first try. `before` holds their old values; "My rule fits too" puts them back. *Skip* before the first try is no try and moves nothing. After a first miss the miss stands. The second try starts from the player's own answer; *Set* stays off until it differs.
@@ -108,9 +108,9 @@ Level, gauge, climb and the count of misses move at the first try. `before` hold
 Merging two saves is a union by id. A backup holds everything. Import checks, shows what will change, and can be undone. Rows are never edited; a later correction is an event.
 
 ## 8. The composer
-`nextRound(save, now) → places`, then `nextItem(place)`. It reads `params.json`, plans in seconds, and is the code the season check runs from M0 on; `tools/sims/season_check.py` is the sketch that came before it, and its checks are the list to port. Order of claims on the second place: lesson, question about a line, third place of a dotted line, sealed pair, new type, held-back piece, floor, least practised. If the second place is taken and a new type is due, it takes the first. The rule for bad runs overrides every target. A dot per place planned at the start; a place dropped for time takes its dot along. The composer writes one line per decision into a debug log that the playtest report includes.
+`nextRound(save, now) → places`, then `nextItem(place)`. It reads `params.json`, plans in seconds, and is the code the season check runs from M0 on; `tools/sims/season_check.py` is the sketch that came before it, and its checks are the list to port. Order of claims on the second place: lesson, question about a line, third place of a dotted line, sealed pair, new type, held-back piece, floor, least practised. If the second place is taken and a new type is due, it takes the first. A closed kind of the draw is not offered as a new type before its first six sealed puzzles are done. Two places are joined by a dotted line only when a third place with that law is open; from the next round on it goes before everything but a lesson and a question about a line. At least six rounds pass between two naming questions; "Where?" has no such limit. On the day a line gets its name it gets no stop. Half of the cases carry a law whose line already has a name. The rule for bad runs overrides every target. A dot per place planned at the start; a place dropped for time takes its dot along. The composer writes one line per decision into a debug log that the playtest report includes.
 
-**The opening script** stands in `params.json` (`first_session`): four puzzles before the map, then fixed entries in rounds 1, 2, 3, 5, 6 and 8; the composer fills the rest. "One new type per 8 puzzles" counts from the seventh type on.
+**The opening script** stands in `params.json` (`first_session`): four puzzles before the map, then fixed entries in rounds 1, 2, 3, 5, 6, 7 and 8; the composer fills the rest. The script goes before the limit of two cases a day; the composer adds no case of its own before round 9. "One new type per 8 puzzles" counts from the seventh type on.
 
 **The first place** is what stood on the last card: the oldest sister on the Rematch shelf that now has 80 % or more, a new type, or an ordinary puzzle at 90 %.
 
@@ -141,18 +141,18 @@ What plays after a wrong answer stands in the catalogue ("The run"). What counts
 | Probe the box | numbers: one prediction, two from level 7; lamps: three in a row for three inputs | lamps 1 in 27 |
 | Missing piece | looks like the answer | about never |
 | Last move | the move wins, or "no move wins" is true. Nothing is marked on the way | 1 in 6 to 10 |
-| Impossible? | all four starts sorted **and** one step more: the way for one that can, or the reason for one that can't (the seed decides). One answer, judged at the end | under 1 in 16 |
+| Impossible? | all four starts sorted **and** one step more: the way for one the player has marked "can", or the reason for one marked "can't". One answer, judged at the end | under 1 in 16 |
 | Truth-tellers | everyone marked rightly, or "can't be known" (offered from level 1; from level 5 on one puzzle in three has a spare sentence) | 1 in 9 with three people |
 
 **Give the order** in detail. Up to level 10 every card acts on the new picture at once; the examples stay as they were, so holding the rule against them is still the player's work. *Run it* plays the cards on the examples one after the other and stops at the first cell that differs. From level 11 on nothing moves before *Run it*, and there are three new pictures.
 
-**Three lines can be named in M1:** *One thing decides* (Give the order, Probe the box, Missing piece; by script in rounds 1 and 2), *Order matters* (Give the order, Probe the box, the voucher; by script in rounds 6 to 9) and *Something never changes* (Impossible?, Probe the box, and Last move or the case about the shorter Friday). *A few can fool you* and *Something else did it* live in cases and in Probe the box; no player sees a name for them yet. 56 ideas, 8 a type.
+**Three lines can be named in M1:** *One thing decides* (Give the order, Probe the box, Missing piece; by script in rounds 1 and 2), *Order matters* (Give the order, Probe the box, the voucher; by script in rounds 6 to 8) and *Something never changes* (Impossible?, Probe the box and the case about the shorter Friday; Last move only once the line has its name). *A few can fool you* and *Something else did it* live in cases and in Probe the box; no player sees a name for them yet. 56 ideas, 8 a type.
 
-**The opening script, item by item** (`first_session` in `params.json`; the puzzles stand in `LAW-PUZZLES.md`)
+**The opening script, item by item** (`first_session` in `params.json`). The puzzles of the two lines, the Plotter's easy ones, *Who can get home?* and two of the three cases stand in `LAW-PUZZLES.md`; the other six (both Sorter puzzles, "darker along each row", the two recipes, "win at once", "each speaks about one other") are written in M1.
 
 | When | Type | What |
 |---|---|---|
-| before the map | Teach the sorter | shown: one solid small ring goes in, the Sorter believes "small ones go in"; the player adds a big one |
+| before the map | Teach the sorter | shown: one full small circle goes in, the Sorter believes "small ones go in"; the player adds a big one |
 | | Teach the sorter | alone: one look decides, a card to spare |
 | | Give the order | shown: "everything falls". The examples move once, a tap on the card moves the new picture, *Run it* |
 | | Give the order | alone: "everything slides to the wall with the lamp" (law *One thing decides*, open) |
@@ -168,11 +168,11 @@ What plays after a wrong answer stands in the catalogue ("The run"). What counts
 | round 5 | Truth-tellers, then a case | each speaks about one other · website ticket or machine ticket: first chance for a stop |
 | round 6 | Give the order | "fall first, or clear first?" (*Order matters*, open) |
 | round 7 | Probe the box | "+3" and "double" on the box, which comes first? (*Order matters*, open). The card joins the two |
-| round 8 | case | the voucher and the discount: third place; the question follows in round 9 |
+| round 8 | case | the voucher and the discount: third place; the question follows in round 10 or 11, after the second lesson |
 
 ## 11. An everyday case is data, never code
-`{ id, form, law, setting, text (≤ 45 words), ask, why (≤ 25 words), names, numbers }` and
-- **Bet:** `options` (2), `better`, `impulse` (which one tempts; in one Bet of three it is the better one), `world: { model, numbers, sentence, piles }`. `model` is one of five shared small worlds: a few draws from a mix, extremes drift back, a second cause, a common or rare start, a sum that stays. It returns a hundred outcomes from a seed.
+`{ id, form, law, setting, text (≤ 45 words), ask, why (≤ 25 words), names, numbers, picture, play }`. `picture` is one small drawing per setting, for "Where?"; `play` is two or three steps `{ show, ok }` for the question about a line. And
+- **Bet:** `options` (2), `better`, `impulse` (which one tempts; in one Bet of three it is the better one), `world: { model, numbers, sentence, piles }`. `model` is one of six shared small worlds: a few draws from a mix, extremes drift back, a second cause, a common or rare start, a sum that stays, two steps in either order. It returns a hundred outcomes from a seed.
 - **Objection:** `claim`, `facts` (4, each `sinks`, `helps` or `nothing`; none sinks = let it stand). One claim in three stands.
 - **Settle it:** two explanations, three checks, which check tells them apart.
 
@@ -180,7 +180,7 @@ A case moves no level and has no gauge. A tap selects, *Set* commits. A Bet has 
 
 ## 12. Shared things
 Every shared text ends with the app link and, in angle brackets, the Chimera link. No player id, no free text except a name the player typed for it.
-- **Daily Machine:** `data/daily.js` is a list of days, each with three recipes of Probe the box: levels 3, 6 and 9. Number = whole UTC days since `brand.dayOne`, plus one; after the last entry the list starts again. The first playable carries 60 days. A stage: test as often as you like, then predict; a wrong prediction adds a cross and sends you back to testing. The first run of a day makes the card. Rows have the role `daily` and move nothing. Before release the strip of signs is looked at for a hundred machines and four ways of testing: friends must get different cards, and no fixed list of tests may crack them all.
+- **Daily Machine:** `data/daily.js` is a list of days, each with three recipes of Probe the box: levels 3, 8 and 12. Number = whole UTC days since `brand.dayOne`, plus one; after the last entry the list starts again. The first playable carries 60 days. A stage: test as often as you like, then predict; a wrong prediction adds a cross and sends you back to testing. The first run of a day makes the card. Rows have the role `daily` and move nothing. Before release the strip of signs is looked at for a hundred machines and four ways of testing: friends must get different cards, and no fixed list of tests may crack them all.
 - **Climb:** `data/climb.js`, one list of fifteen recipes per ISO week, at least seven kinds, level rising from 3 to 12. Never uses a kind that is closed for anyone.
 - **Send:** `<address>#p=<recipe>`. The receiver rebuilds the puzzle; no bank is needed. An unknown type or idea, a held-out one or an older version: "This puzzle needs another version of the app", and Play. While `brand.address` is empty (first playable, file, preview) *Send* copies the bare recipe and Play has *Open a code*. Sealed puzzles, visitors and held-out items have no link. A sent puzzle of a closed kind can be played; it doesn't open the kind.
 - **Hide a machine:** one to three operations; the engine shows whether it can be cracked and its par.
@@ -193,6 +193,7 @@ Text, shown in full before copying. Adults only. File code (used nowhere else), 
 - Per type and level: first tries, right.
 - Moves: silent chances, mistakes; per trap: shown to untaught players, fell for it.
 - Tests: mean worth of the first ten and the last ten; false claims shown and let through, first ten and last ten.
+- New kinds: first two unaided tries right, for the first six and the last six kinds met.
 - Lines: met, named, "Where?" asked, right, pictures shown; first tries on law puzzles before and after naming; taught laws in kept-back settings: shown, right.
 - Held-back assumptions, move systems and ideas: shown, right.
 - Coin: in a second world, the first two tries before any explanation, per side.
@@ -201,7 +202,7 @@ Text, shown in full before copying. Adults only. File code (used nowhere else), 
 No player id, no dates, no typed text, no device facts.
 
 ## 14. Playtest mode
-On in every test build, behind a setting that is off from the release candidate on. After a round: three taps (fun, clear, hard) for each kind of puzzle in it. A note button on every screen. "Copy playtest report": ratings, notes, device facts, frame times, errors, composer log, answers, where the player stopped. Every place can be opened directly, every level set by hand, days skipped.
+On in every test build, behind a setting that is off from the release candidate on. After a round: three taps (fun, clear, hard) for each kind of puzzle in it and one for the round. A note button on every screen. "Copy playtest report": ratings, notes, device facts, frame times, errors, composer log, answers, where the player stopped. Every place can be opened directly, every level set by hand, days skipped.
 
 ## 15. Tests
 Checkers and generators share no code; the checker's author sees only the sentence and the item format. Each engine keeps a receipt: hash of its files and result of its last full run. A round of work re-runs what changed; a release needs a valid receipt for every live type. Long runs in shards. In the browser each type is played once by touch and once by keyboard, with screen, look and host rotating; the full cross runs on five types. The season check and the measurement check run on every change of `params.json`, the catalogue or the composer.

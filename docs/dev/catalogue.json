@@ -672,7 +672,7 @@
    "role": "solver",
    "does": "Four starts under the same moves. Which can reach the goal? Then show the way, or tap why it can't be done.",
    "answer": "sort + act",
-   "depth": "at least 12 move systems, each retired after three meetings",
+   "depth": "at least 12 move systems, each retired after three first-time solutions",
    "check": "full search; every offered quantity tested on every state",
    "near": "",
    "run": "Marked \"can't\" but it can: the shortest way plays. Marked \"can\" but it can't: the way to the closest position plays. \"This is as close as it gets.\"",
@@ -1984,7 +1984,7 @@
  "held_out": {
   "world": "Glyphs (invented strokes, a light skin on the attribute engine): never trained, used for never-practised puzzles only",
   "draw": "For each of the six kinds in the draw, 48 puzzles built from rules, clue types or wirings that no training puzzle uses: three bands of difficulty with 16 each, 12 to be dealt and 4 in reserve. A player gets one band for good; which six come first is drawn per player",
-  "ideas": "40 written ideas next to at least 260 that train",
+  "ideas": "40 written ideas next to at least 360 that train",
   "assumptions": "4 of 20 hidden assumptions in Unspoken rules, 4 of 16 move systems in Impossible?",
   "never_taught": [
    "money already spent",

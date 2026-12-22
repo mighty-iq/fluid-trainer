@@ -107,7 +107,7 @@ place('last', 'Last move', 'move', 12, 'rival', 'A small game against the Rival.
 place('rival', 'Read the rival', 'move', 12, 'rival', 'Study how the Rival has played, predict the next move and beat it.', 'tap', 'a habit that depends on you', 'one habit of the library fits')
 place('code', 'Code breaker', 'move', 4, 'tester', 'Find a hidden row from the answers to your guesses.', 'build', 'answers that say less', 'live set of codes after each guess', 'branded code games: own look and answer rule')
 
-place('impossible', 'Impossible?', 'assume', 16, 'solver', 'Four starts under the same moves. Which can reach the goal? Then show the way, or tap why it can\'t be done.', 'sort + act', 'at least 12 move systems, each retired after three meetings', 'full search; every offered quantity tested on every state')
+place('impossible', 'Impossible?', 'assume', 16, 'solver', 'Four starts under the same moves. Which can reach the goal? Then show the way, or tap why it can\'t be done.', 'sort + act', 'at least 12 move systems, each retired after three first-time solutions', 'full search; every offered quantity tested on every state')
 place('twoways', 'Two ways', 'assume', 6, 'solver', 'The examples fit more than one rule. Build two different answers, then pick the example that would decide.', 'build + tap', 'the second reading is far from the first', 'rival rules listed by the solver')
 place('unspoken', 'Unspoken rules', 'assume', 6, 'solver', 'It looks impossible until you drop something nobody said. Comes unannounced among ordinary puzzles.', 'act', 'at least 16 hidden assumptions, each met a few times', 'one solution class in the wider move space; written by hand')
 place('objection', 'Objection', 'assume', 22, 'critic', 'The Voice makes a confident claim. Build or tap the case that breaks it, or let it stand.', 'build or tap', 'spare facts; claims that nearly hold', 'every case tried; verdicts balanced within each sentence pattern')
@@ -251,7 +251,7 @@ VISITORS = [
 HELD = dict(
     world='Glyphs (invented strokes, a light skin on the attribute engine): never trained, used for never-practised puzzles only',
     draw='For each of the six kinds in the draw, 48 puzzles built from rules, clue types or wirings that no training puzzle uses: three bands of difficulty with 16 each, 12 to be dealt and 4 in reserve. A player gets one band for good; which six come first is drawn per player',
-    ideas='40 written ideas next to at least 260 that train',
+    ideas='40 written ideas next to at least 360 that train',
     assumptions='4 of 20 hidden assumptions in Unspoken rules, 4 of 16 move systems in Impossible?',
     never_taught=['money already spent', 'what else the time or money could buy', 'chances times stakes', 'growth that piles up'],
     domains_trained=['food', 'shopping', 'sport', 'school', 'money', 'travel', 'work shifts', 'games', 'repairs', 'online posts', 'pets', 'weather'],

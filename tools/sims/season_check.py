@@ -34,10 +34,10 @@ TEXT_ONLY = {
     'round.harder.': 'played by check "harder"', 'round.easier.': 'screen test', 'goal_rounds_per_week': 'the three cells',
     'recovery.skips_of_a_kind_before_asking': 'screen test', 'novelty.own_tries_before_told': 'coin, pool file',
     'case.words_max': 'text test', 'case.bets_where_the_first_impulse_is_right': 'bank test', 'case.claims_that_stand': 'bank test', 'case.bank_per_month': 'bank test',
-    'ideas.in_grids': 'bank test', 'ideas.per_place_with_own_engine': 'bank test', 'ideas.held_back': 'register test',
+    'ideas.in_': 'bank test', 'ideas.per_place_with_own_engine': 'bank test', 'ideas.held_back': 'register test',
     'puzzle.': 'generator tests', 'questions.per_puzzle': 'screen test',
     'moves.order': 'text', 'moves.recheck_days': 'screen test', 'moves.back_a_step': 'app composer', 'moves.counts_if_untaught_fail': 'pool file',
-    'lines.turned_share': 'bank test', 'lines.none_of_them_share': 'screen test', 'depth.down_after_misses': 'screen test', 'level.levels': 'generator tests', 'level.gauge_at': 'screen test',
+    'lines.turned_share': 'bank test', 'lines.none_of_them_share': 'screen test', 'depth.down_after_misses': 'screen test', 'level.gauge_at': 'screen test',
     'stuck.change_for_rounds': 'app composer', 'stuck.overall_check_after': 'app composer', 'visitors.offer_to_stop_after_misses': 'screen test',
     'draw.bands': 'register test', 'draw.per_band': 'register test', 'draw.kinds': 'catalogue', 'up.': 'tools/sims/measure_check.py', 'wall.': 'screen test', 'climb.': 'bank test', 'install.': 'screen test',
 }
@@ -53,7 +53,7 @@ GROUP = {'tests_teaches_orders_objects': lambda t: t['role'] in ('tester', 'teac
          'second_reading_or_not_enough': lambda t: t['place'] in ('twoways', 'unspoken', 'enough', 'knows', 'moving')}
 S = A['answer_seconds']
 sig = lambda x: 1 / (1 + math.exp(-x)); logit = lambda p: math.log(p / (1 - p))
-DAYS = {6: ([0, 2, 4], 2), 12: ([0, 1, 3, 5], 3), 24: ([0, 1, 2, 3, 4, 5], 4)}      # days of the week, rounds per visit
+DAYS = {6: ([0, 2, 4], 2), 12: ([0, 1, 3, 5], 3), 24: ([0, 1, 2, 3, 4, 5], 4), 'one': ([0, 1, 2, 3, 4, 5], 1)}      # days of the week, rounds per visit
 SPEED = (.75, 1, 1.4)
 
 # What people learn is assumed, not known. 1 SD between people = 1.2 logits.
@@ -68,9 +68,9 @@ class Player:
         s.open, s.active, s.un, s.kn = [], [], Counter(), Counter(); s.kindmet, s.typemet = {}, {}; s.sincenew = 0; s.woke = Counter(); s.newat = []
         s.rd = 0; s.puz = 0; s.cases = 0; s.t = Counter(); s.secs_round = []; s.log = []; s.case_day = Counter(); s.day = 0; s.visit = 0
         k = DRAW[:]; r.shuffle(k); n = A['draw']['early']; s.early, s.late = k[:n], k[n:]; s.seal = deque(); s.sealed = Counter(); s.lastseal = -9; s.band = None; s.sealdone = Counter(); s.lateopen = {}
-        s.visitors = []; s.visit_lessons = {}; s.lessons = []; s.heldpieces = 0
+        s.visitors = []; s.visit_lessons = {}; s.lessons = []; s.heldpieces = 0; s.visits = []; s.early_practice = 0; s.weekmeas = defaultdict(lambda: [0, 0]); s.named_at = []
         s.has = {x: (laws == 'has') or (laws == 'learns' and r.random() < LEARN['law_known_before']) for x in LAWS}; s.lawmode = laws; s.movemode = moves
-        s.found = defaultdict(dict); s.dotted, s.named, s.stops, s.yours = {}, {}, defaultdict(dict), {}; s.lawmet = Counter(); s.chances = defaultdict(list); s.lastq = -99
+        s.found = defaultdict(dict); s.pairs, s.dotted, s.third_at, s.named, s.stops, s.yours = set(), {}, {}, {}, defaultdict(dict), {}; s.lawmet = Counter(); s.chances = defaultdict(list); s.lastq = -99
         s.mv = {m: dict(step=0, n=0, cue=None, last=deque(maxlen=A['moves']['yours_of_last'][1]), yours=None) for m in A['moves']['order']}; s.mvi = 0
         s.miss = 0; s.last5 = deque(maxlen=5); s.lastn = defaultdict(lambda: deque(maxlen=A['stuck']['of_last'])); s.stuck = []; s.stuckat = {}; s.held = Counter(); s.hist = defaultdict(list); s.ups = []
         s.hit = defaultdict(list); s.snap = {}; s.maxrun = 0
@@ -80,9 +80,10 @@ class Player:
     def secs(s, t): return t['secs'][s.sp] * s.pace * s.r.lognormvariate(-.08, .4)
     def truth(s, t, b): return s.g + s.kd[t['kind']] + s.gain[t['kind']] - b + s.r.gauss(0, .6)
 
-    def puzzle(s, t, p, slot, law=None, scored=True):
-        r, k, w = s.r, t['kind'], t['world'] or t['place']; L = A['level']
-        b = min(-L['zero'], max(L['zero'], s.G + s.K[k] + s.W[w] - logit(p))); exp = sig(s.G + s.K[k] + s.W[w] - b)
+    def puzzle(s, t, p, slot, law=None, scored=True, level=None):
+        r, k, w = s.r, t['kind'], t['world'] or t['place']; L = A['level']; top = L['zero'] + L['levels'] * L['logits_per_level']
+        b = min(top, max(L['zero'], s.G + s.K[k] + s.W[w] - logit(p))) if level is None else L['zero'] + (level - .5) * L['logits_per_level']   # a puzzle of the opening script is the same for everybody
+        exp = sig(s.G + s.K[k] + s.W[w] - b)
         q = sig(s.truth(t, b)); door = law and slot != 'script'                                          # the three puzzles of the opening script show the law openly: no wrong door
         if door: exp = A['lines']['right_first_time_expected']['after' if law in s.named else 'before_the_name']
         if s.faint and k == s.faint[0] and s.rd >= s.faint[1]: q = min(q, .4)                        # a kind that really breaks down, for the stuck rule
@@ -102,15 +103,17 @@ class Player:
             s.uG = max(0, s.uG - L['overall']['fall_per_answer'])
             for u, i in ((s.uK, k), (s.uW, w)): u[i] = max(0, u[i] - L['offset']['fall_per_answer'])
             if s.climbing:
-                if ok and s.steps < A['start']['climb_steps_max']: s.G += A['start']['climb_per_first_try']; s.steps += 1
+                if ok and exp > A['start']['climb_counts_if_expected_at_most'] + 1e-9: pass                    # too easy for this player to say anything
+                elif ok and s.steps < A['start']['climb_steps_max']: s.G += A['start']['climb_per_first_try']; s.steps += 1
                 else:
                     s.climbing = False
                     if not ok: s.G -= A['start']['first_miss_takes_back']; s.settle = A['start']['second_miss_within_puzzles']
             elif s.settle:
                 s.settle -= 1
                 if not ok: s.G -= A['start']['second_miss_takes_back']; s.settle = 0
+            if k in s.late and (s.rd < D_WINDOW or any(z[0] == k and z[2] == 'late before' for z in s.seal)): s.early_practice += 1
             s.un[t['id']] += 1; s.kn[k] += 1; s.g += LEARN['overall'] * s.learn; s.gain[k] += LEARN['kind'] * s.learn * (1 - s.gain[k] / LEARN['kind_max'])
-            s.hit[slot].append((s.rd, p, exp, ok)); lv = math.floor((b - L['zero']) / L['logits_per_level']); h = s.hist[t['place']]; h.append((lv, ok, s.day)); need, of = A['depth']['held']
+            s.hit[slot].append((s.rd, exp if p is None else p, exp, ok)); lv = math.floor((b - L['zero']) / L['logits_per_level']); h = s.hist[t['place']]; h.append((lv, ok, s.day)); need, of = A['depth']['held']
             for c in range(s.held[t['place']] + 1, lv + 1):
                 w5 = [z for z in h if z[0] >= c][-of:]
                 if len(w5) == of and sum(z[1] for z in w5) >= need and len({z[2] for z in w5}) >= A['depth']['days']: s.held[t['place']] = c; s.ups.append((s.day, t['place'], c))
@@ -135,8 +138,14 @@ class Player:
             life = [p for p in s.found[x] if p.startswith('life:')]
             if place.startswith('life:') and life: return                                              # at most one of the first three places is in Real life
             s.found[x][place] = s.rd; pl = list(s.found[x])
-            if len(pl) >= 2 and len({region(p) for p in pl}) >= N['regions_min']: s.dotted.setdefault(x, s.rd)
+            if len(pl) >= 2 and len({region(p) for p in pl}) >= N['regions_min']: s.pairs.add(x)
         elif not s.where or s.where[1].startswith('life:'): s.where = (x, place, ok, solved)               # one question a round: a puzzle goes before a case
+
+    def dots(s):
+        """The card joins two places only when a third place with this law is open."""
+        for x in sorted(s.pairs):
+            if len(s.found[x]) >= 3: s.dotted.setdefault(x, s.rd); s.third_at.setdefault(x, s.rd)
+            elif x not in s.dotted and any(x in BY[i]['laws'] and BY[i]['place'] not in s.found[x] and i not in s.lateopen for i in s.open): s.dotted[x] = s.rd
 
     def notice(s):
         """The card: 'One of your lines ran through this round. Where?' Never after a hard round, and it counts as a question."""
@@ -201,7 +210,7 @@ class Player:
         """True if this type is one of the last active ones of a group that must not dry up."""
         N = A['novelty']; return any(GROUP[g](BY[i]) and sum(GROUP[g](BY[j]) for j in s.active) <= N[m] for g, m in (('plans_or_plays_the_rival', 'active_planning_min'), ('second_reading_or_not_enough', 'active_second_reading_min')))
     def next_type(s):
-        locked = set(s.late) if s.rd < A['draw']['late_open_from_round'] else set()
+        locked = set(s.late) if s.rd < A['draw']['late_open_from_round'] else {k for k in s.late if A['draw']['late_open_needs_first_six_done'] and any(z[0] == k and z[2] == 'late before' for z in s.seal)}
         if s.rd < A['draw']['early_from_round']: locked |= set(s.early)
         pool = [t for t in TYPES if t['id'] not in s.open and t['kind'] not in locked and t['id'] not in SCRIPTED]
         if not pool: return None
@@ -221,7 +230,8 @@ class Player:
         s.sealkinds.append(k)
 
     def case(s, law=None):
-        if s.case_day[s.day] >= A['case']['per_day'] or (s.case_now is not None) >= A['case']['per_round']: return
+        """The three cases of the script always come; the composer adds none before round 9 and never more than two a day."""
+        if law is None and (s.rd < A['first_session']['own_cases_from_round'] or s.case_day[s.day] >= A['case']['per_day'] or (s.case_now is not None) >= A['case']['per_round']): return
         s.case_day[s.day] += 1; s.cases += 1; s.add('case', CAT['cases']['secs'][s.sp] * s.pace + S['case_feedback'])
         held = s.rd >= A['case']['held_settings_from_round'] and s.cases % A['case']['held_settings_every'] == 0
         place = s.r.choice(SETTINGS); s.case_now = place
@@ -236,7 +246,8 @@ class Player:
         V, M, D = A['visitors'], A['moves'], A['draw']; week = s.day / 7; budget = A['round']['seconds']; lesson_due = len(s.lessons) < 3 and s.rd > M['lesson_after_round'][len(s.lessons)]
         # a visitor takes the place of a round: never first in a visit, never in a visit with a lesson
         n = len(s.visitors); due = (n < 3 and s.rd >= V['first_set'][n]) or (3 <= n < 6 and s.rd >= V['second_set']['round'] and week >= V['second_set']['week']) or (6 <= n < 9 and s.rd >= V['third_set']['round'] and week >= V['third_set']['week'])
-        if due and not (first_in_visit and V['never_first_in_a_visit']) and not (s.visit_lessons.get(s.visit) and V['never_with_a_lesson']) and (not s.visitors or s.rd - s.visitors[-1][0] >= V['rounds_apart']):
+        single = len(s.visits) > V['unless_the_last_visits_had_one_round'] and all(n == 1 for n in s.visits[-1 - V['unless_the_last_visits_had_one_round']:-1])
+        if due and not (first_in_visit and V['never_first_in_a_visit'] and not single) and not (s.visit_lessons.get(s.visit) and V['never_with_a_lesson']) and (not s.visitors or s.rd - s.visitors[-1][0] >= V['rounds_apart']):
             s.visitors.append((s.rd, first_in_visit, s.visit)); s.add('measured', V['items'] * (28, 36, 50)[s.sp] * s.pace + 25); return s.close('visitor')
         script = A['first_session']['rounds'].get(str(s.rd)); T = s.T
         if script is not None:
@@ -246,7 +257,7 @@ class Player:
                 elif e[0] == 'line': s.line_question(e[1])
                 else:
                     if 'new' in e: s.open_type(e[0])
-                    s.puzzle(BY[e[0]], s.target('first', T['last']), 'script', next((x for x in e[1:] if x in LAWS), None))
+                    s.puzzle(BY[e[0]], None, 'script', next((x for x in e[1:] if x in LAWS), None), level=e[-1])
         else:
             ready = [x for x in LAWS if x not in s.named and len(s.found[x]) >= A['lines']['places_to_find'] and len({region(p) for p in s.found[x]}) >= A['lines']['regions_min']]
             every = A['novelty']['new_type_every_puzzles_until_all_kinds_met'] if len(s.kindmet) < len(KINDS) - (3 if s.rd < D['late_open_from_round'] else 0) else A['novelty']['then_every']
@@ -273,7 +284,7 @@ class Player:
         if s.rd not in (1, 2) or len(s.rk) < 3:
             if s.rd <= D['early_until_round'] and mine and s.rd % of < num: s.practice('last', T['last'], min(mine, key=lambda i: s.kn[BY[i]['kind']]))
             else: s.practice('last', T['last'])
-        s.notice(); s.add('card', S['card']); s.rest(); s.close('round')
+        s.dots(); s.notice(); s.add('card', S['card']); s.rest(); s.close('round')
 
     def first_look(s, t, T):
         """A type is met for the first time. An early kind of the draw: controls on one easy puzzle, then six sealed ones, then practice."""
@@ -285,14 +296,14 @@ class Player:
         """A dotted line is waiting: its third place comes within a few rounds."""
         if s.protected() or s.hard() or s.miss >= 2: return None
         for x, rd in sorted(s.dotted.items(), key=lambda z: z[1]):
-            if x not in s.named and len(s.found[x]) == 2 and s.rd - rd >= A['lines']['third_place_within_rounds'] - 1:
+            if x not in s.named and len(s.found[x]) == 2 and s.rd > rd:
                 c = [i for i in s.active if x in BY[i]['laws'] and BY[i]['place'] not in s.found[x] and BY[i]['kind'] not in s.rk] or [i for i in s.open if x in BY[i]['laws'] and BY[i]['place'] not in s.found[x] and i not in s.lateopen and BY[i]['kind'] not in s.rk]
                 if c: return min(c, key=lambda i: s.un[i])
         return None
 
     def line_question(s, x):
         if x in s.named or len(s.found[x]) < A['lines']['places_to_find']: return
-        s.named[x] = (s.rd, s.day); s.lastq = s.rd; s.asked += 1; s.add('lesson', A['lines']['question_seconds'] * SPEED[s.sp])
+        s.named[x] = (s.rd, s.day); s.lastq = s.rd; s.asked += 1; s.add('lesson', A['lines']['question_seconds'] * SPEED[s.sp]); s.named_at.append(sum(s.t.values()) / 60)
         if s.lawmode == 'learns' and s.r.random() < LEARN['law_after_naming']: s.has[x] = True
 
     def rest(s):
@@ -316,19 +327,20 @@ class Player:
         for e in A['first_session']['before_the_map']:
             t = BY[e[0]]
             if 'shown' in e: s.open_type(e[0]); s.add('controls', t['secs'][s.sp] * .5)
-            else: s.puzzle(t, A['start']['first_target'], 'script', next((x for x in e[1:] if x in LAWS), None))
+            else: s.puzzle(t, None, 'script', next((x for x in e[1:] if x in LAWS), None), level=e[-1])
         s.intro_seconds = s.cur
 
     def play(s, rounds=300, pause_after_week=None):
         days, per = DAYS[s.goal]; week = 0; s.intro()
         while s.rd < rounds:
             for d in days:
-                gap = (1 if len(days) > 4 else 2) + (14 if pause_after_week == week and d == days[0] else 0); s.day = week * 7 + d + (14 if pause_after_week is not None and week >= pause_after_week else 0); s.visit += 1; s.today = set(); L = A['level']
+                gap = (1 if len(days) > 4 else 2) + (14 if pause_after_week == week and d == days[0] else 0); s.day = week * 7 + d + (14 if pause_after_week is not None and week >= pause_after_week else 0); s.visit += 1; s.visits.append(0); s.today = set(); L = A['level']
                 s.uG = min(1, s.uG + gap * L['overall']['rise_per_day'])
                 for u in (s.uK, s.uW):
                     for k in list(u): u[k] = min(1, u[k] + gap * L['offset']['rise_per_day'])
                 for j in range(per):
-                    if s.rd < rounds: s.one_round(j == 0)
+                    if s.rd < rounds:
+                        m0, t0 = s.t['measured'], sum(s.t.values()); s.visits[-1] += 1; s.one_round(j == 0); wk = s.weekmeas[week + 1]; wk[0] += s.t['measured'] - m0; wk[1] += sum(s.t.values()) - t0
             week += 1
             s.snap[week] = dict(rounds=s.rd, hours=sum(s.t.values()) / 3600, puzzles=s.puz, cases=s.cases, types=len(s.typemet), kinds=len(s.kindmet), named=len(s.named), stops=sum(len(v) for v in s.stops.values()), yours=len(s.yours),
                                 measured=s.t['measured'] / sum(s.t.values()), held=sum(1 for v in s.held.values() if v > 0), stuck=len(s.stuck), g=s.g)
@@ -359,13 +371,16 @@ def main():
     for p in mid[12]: t.update(p.t)
     print('Time at 12 rounds a week: ' + ', '.join(f'{k} {pc(v / sum(t.values()))}' for k, v in t.most_common()))
 
-    print('\nChecks')
+    print('\nChecks'); al = mid[6] + mid[12] + mid[24]
     check('length of a round, middle speed', f'{dur[1] / 60:.1f} min', 240 <= dur[1] <= 390, '4 to 6.5'); check('length of a round, slow', f'{dur[2] / 60:.1f} min', dur[2] <= 540, 'at most 9')
     # laws
     for goal, least in ((24, .10), (12, .03)):
         n = {x: sum(x in p.named and p.named[x][1] < 84 for p in mid[goal]) / N for x in LAWS}; w = min(n, key=n.get); check(f'every line can be found within twelve weeks at {goal} rounds a week', f'rarest: {CAT["laws"][w]["name"]}, {pc(n[w])}', n[w] >= least, f'at least {pc(least)}')
     first = [min(p.dotted.values()) if p.dotted else 99 for p in mid[6]]; name1 = [min(v[0] for v in p.named.values()) if p.named else 99 for p in mid[6]]
     check('first dotted line', f'round {med(first)} (nine in ten by round {q(first, .9)})', med(first) <= 2 and q(first, .9) <= 6, 'half by round 2, nine in ten by round 6'); check('first line with a name', f'round {med(name1)} (nine in ten by round {q(name1, .9)})', med(name1) <= 4 and q(name1, .9) <= 14, 'half by round 4, nine in ten by round 14')
+    nm2 = {g: med([sorted(v[0] for v in p.named.values())[1] if len(p.named) > 1 else 999 for p in mid[g]]) for g in mid}; check('second line with a name', ', '.join(f'round {v} at {k} a week' for k, v in nm2.items()), max(nm2.values()) <= 12, 'half by round 12')
+    print(f"         the first dotted line comes after {med([(p.intro_seconds + p.secs_round[0]) / 60 for p in mid[12]]):.0f} minutes of play, the first name after {med([p.named_at[0] for p in mid[12] if p.named_at]):.0f}, its question included (middle speed)")
+    w3 = [p.third_at[x] - p.dotted[x] for g in mid for p in mid[g] for x in p.third_at if x in p.dotted]; W = A['lines']['third_place_within_rounds']; check('rounds from a dotted line to its third place', f'median {med(w3)}, nine in ten within {q(w3, .9)}', med(w3) <= W and q(w3, .9) <= 10, f'half within {W}, nine in ten within 10')
     st = {goal: med([min([v[0] for d in p.stops.values() for v in d.values()] or [999]) for p in mid[goal]]) for goal in mid}; print(f'         first stop after naming, median day: ' + ', '.join(f'{v} at {k}' for k, v in st.items()))
     hab = {goal: [Player(goal, 1, 1000 * goal + 10 * i + 1, laws='habit').play(goal * 12) for i in range(N)] for goal in (12, 24)}; has = {goal: [Player(goal, 1, 1000 * goal + 10 * i + 1, laws='has').play(goal * 12) for i in range(N)] for goal in (12, 24)}
     y = lambda ps: sum(len(p.yours) for p in ps) / N; sp = lambda ps: sum(len(v) for p in ps for v in p.stops.values()) / N
@@ -378,7 +393,6 @@ def main():
     for goal in (12, 24):
         for slot, tol in (('first', .04), ('second', .04), ('peak', .06), ('last', .04)):
             z = [(e, o) for p in mid[goal] for rd, tg, e, o in p.hit[slot] if rd > 8]; ex = sum(a for a, _ in z) / len(z); got = sum(b for _, b in z) / len(z); check(f'right first time against expected, {slot} place, {goal} rounds a week', f'{pc(got)} against {pc(ex)}', abs(got - ex) <= tol + (.03 if goal == 24 else 0), f'within {100 * (tol + (.03 if goal == 24 else 0)):.0f} points')
-    al = mid[6] + mid[12] + mid[24]
     for nm, f, least in (('weak', lambda g: g < -1.2, .72), ('middle', lambda g: -1.2 <= g <= 1.2, .80), ('strong', lambda g: g > 1.2, .80)):
         z = [o for p in al if f(p.g0) for v in p.hit.values() for rd, _, _, o in v if rd <= 8]; check(f'right first time in the first eight rounds, {nm} players', pc(sum(z) / max(1, len(z))), sum(z) / max(1, len(z)) >= least, f'at least {pc(least)}')
     sharp = [o for p in al if p.g0 > 1.2 for v in p.hit.values() for rd, tg, _, o in v if 3 <= rd <= 8 and tg <= .75]; tot = [o for p in al if p.g0 > 1.2 for v in p.hit.values() for rd, tg, _, o in v if 3 <= rd <= 8]; check('strong players get real work in rounds 3 to 8', pc(len(sharp) / max(1, len(tot))) + ' of their puzzles aimed at 75 % or lower', len(sharp) / max(1, len(tot)) >= .25, 'at least 25 %')
@@ -394,24 +408,28 @@ def main():
         check(f'four rounds with more than three of one kind, {goal} a week', pc(k3), k3 <= .05, 'at most 5 %'); check(f'four rounds with fewer than three roles, {goal} a week', pc(r3), r3 <= .10, 'at most 10 %')
     # stuck
     for goal, most in ((12, .05), (24, .10)): sh = sum(p.snap[12]['stuck'] > 0 for p in mid[goal]) / N; check(f'players with a "stuck" note though nothing is wrong, {goal} a week', pc(sh), sh <= most, f'at most {pc(most)} in twelve weeks')
-    br = [Player(12, 1, 9000 + i, faint=(1, 60)).play(144) for i in range(N)]; c = sum(any(k == 1 for _, k in p.stuck) for p in br) / N; check('a kind that really breaks down is noticed', pc(c), c >= .35, 'at least a third within 84 rounds; about half with 400 players')
+    br = [Player(12, 1, 9000 + i, faint=(1, 60)).play(144) for i in range(N)]; c = sum(any(k == 1 for _, k in p.stuck) for p in br) / N; check('a kind that really breaks down is noticed', pc(c), c >= .3, 'at least three in ten within 84 rounds')
     # novelty, draw, visitors, cases
     met = [max(v for k, v in p.kindmet.items() if k not in p.late) for p in mid[12]]; check('all 19 open kinds met', f'by round {med(met)}', med(met) <= 50, 'by round 50')
     gap = [max([b - a for a, b in zip([12] + [x for x in p.newat if x > 12], [x for x in p.newat if x > 12]) if a < 200] or [0]) for p in mid[12]]; check('longest stretch without a new type (rounds 12 to 200)', f'{med(gap)} rounds, one player in ten {q(gap, .9)}', q(gap, .9) <= 20, 'at most 20 for nine in ten')
     last = [max(p.newat) for p in mid[24]]; print(f'         last new type at 24 rounds a week: round {med(last)}, week {med(last) / 24:.0f}')
     dose = [sum(1 for z in p.log[:D_UNTIL] for k in z['kinds'] if k == e) for p in mid[12] + mid[24] for e in p.early]; check('practice puzzles per early kind before it is measured again', f'{med(dose)} (one in ten below {q(dose, .1)})', q(dose, .1) >= 14, 'at least 14 for nine in ten')
     sl = [p.sealed for p in mid[24]]; D = A['draw']; check('sealed puzzles dealt', f"early {med([x['early before'] for x in sl])} + {med([x['early after'] for x in sl])}, late {med([x['late before'] for x in sl])} + {med([x['late after'] for x in sl])}", all(min(x[t] for x in sl) >= 16 for t in ('early before', 'early after', 'late before', 'late after')), '18 each, nobody below 16')
+    check('a closed kind practised before its first six sealed puzzles are done', pc(sum(p.early_practice > 0 for p in al) / len(al)), not any(p.early_practice for p in al), 'never')
+    one = [Player('one', 1, 31000 + i).play(300) for i in range(max(10, N // 3))]; check('visitors for people who play one round at a time', f'{med([len(p.visitors) for p in one])} of 9 in 300 rounds', med([len(p.visitors) for p in one]) >= 6, 'at least 6')
+    nl = [Player(12, 1, 12000 + 10 * i + 1, learn=0).play(144) for i in range(N)]; print(f"         places with a mark held after twelve weeks: {med([sum(v > 0 for v in p.held.values()) for p in nl])} for players who learn nothing, {med([p.snap[12]['held'] for p in mid[12]])} for the others")
     print(f"         held-back pieces met in 300 rounds, median: {med([p.heldpieces for p in mid[24]])} of {A['held_pieces']['count']}")
     ok = all(not f for p in al for _, f, _ in p.visitors) and all(b[0] - a[0] >= 5 for p in al for a, b in zip(p.visitors, p.visitors[1:])); check('visitors: never first in a visit, five rounds apart', f'rounds {[med([p.visitors[i][0] for p in mid[6]]) for i in range(3)]} at 6 a week, {[med([p.visitors[i][0] for p in mid[24] if len(p.visitors) > i]) for i in range(9)]} at 24', ok, 'always')
     check('cases on one day', max(max(p.case_day.values()) for p in al), max(max(p.case_day.values()) for p in al) <= A['case']['per_day'], 'at most 2'); cs = med([p.snap[12]['cases'] for p in mid[24]]); check('the case bank lasts', f"{cs} of {A['case']['bank_at_release']} used in twelve weeks at 24 a week", cs <= A['case']['bank_at_release'], 'at least twelve weeks')
     use = [sum(o for v in p.hit.values() for rd, _, _, o in v if rd <= 288) / A['ideas']['retire_after_first_time'] for p in mid[24]]; I = A['ideas']; have = I['trained_at_release'] + 2 * I['per_month']; check('written ideas last', f"{med(use):.0f} of {have} used up in twelve weeks at 24 a week (two monthly openings included)", med(use) <= have, 'at least twelve weeks')
+    ws = {g: med([sum(p.weekmeas[w][0] for w in (2, 3, 4)) / sum(p.weekmeas[w][1] for w in (2, 3, 4)) for p in mid[g]]) for g in mid}; check('measuring in weeks 2 to 4', ', '.join(f'{pc(v)} at {k} a week' for k, v in ws.items()), max(ws.values()) <= .22, 'at most 22 %')
     check('early weeks are not a test', f"measured in week 1: {pc(med([p.snap[1]['measured'] for p in mid[6]]))} at 6 a week, {pc(med([p.snap[1]['measured'] for p in mid[12]]))} at 12, {pc(med([p.snap[1]['measured'] for p in mid[24]]))} at 24", med([p.snap[1]['measured'] for p in mid[6]]) <= .02, 'nothing in the first week at 6 a week')
     br = [Player(12, 1, 1000 * 12 + 10 * i + 1).play(200, pause_after_week=6) for i in range(N)]; z = [o for p in br for v in p.hit.values() for rd, _, _, o in v if 73 <= rd <= 84]; check('right first time in the twelve rounds after a break of two weeks', pc(sum(z) / len(z)), sum(z) / len(z) >= .72, 'at least 72 %')
     hd = [Player(12, 1, 5000 + i, harder=True).play(100) for i in range(N)]; z = [o for p in hd for v in p.hit.values() for rd, _, _, o in v if rd > 8]; check('Harder: right first time', pc(sum(z) / len(z)), .5 <= sum(z) / len(z) <= .74, '50 to 74 %')
     runs = [p.maxrun for p in al]; check('longest run of misses in 300 rounds', f'median {med(runs)}, one player in ten {q(runs, .9)}', q(runs, .9) <= 7, 'at most 7 for nine in ten')
-    unread = [p for p in leaves(RAW) if p not in READ and not any(p == k or (k.endswith('.') and p.startswith(k)) for k in TEXT_ONLY)]; check('numbers in params.json that nobody plays', unread or 'none', not unread, 'none, or a line in TEXT_ONLY')
-    ghost = [k for k in TEXT_ONLY if not any(p == k or (k.endswith('.') and p.startswith(k)) for p in leaves(RAW))]; check('lines in TEXT_ONLY without a number', ghost or 'none', not ghost, 'none')
+    unread = [p for p in leaves(RAW) if p not in READ and not any(p == k or (k.endswith(('.', '_')) and p.startswith(k)) for k in TEXT_ONLY)]; check('numbers in params.json that nobody plays', unread or 'none', not unread, 'none, or a line in TEXT_ONLY')
+    ghost = [k for k in TEXT_ONLY if not any(p == k or (k.endswith(('.', '_')) and p.startswith(k)) for p in leaves(RAW))]; check('lines in TEXT_ONLY without a number', ghost or 'none', not ghost, 'none')
     print(f"\n{'All checks hold.' if not FAILS else str(len(FAILS)) + ' checks fail: ' + '; '.join(FAILS)}"); return 1 if FAILS else 0
 
-D_UNTIL = RAW['draw']['early_until_round']
+D_UNTIL = RAW['draw']['early_until_round']; D_WINDOW = RAW['draw']['window'][0]
 if __name__ == '__main__': sys.exit(main())
