@@ -32,14 +32,17 @@ with sync_playwright() as pw:
     else:
         n = 0; seen = set()
         for size in SIZES:
-            p = page(size, 'light'); ideas = p.evaluate(f"TR.places['{place}'].ideas.map(i=>[i.id,i.lv])"); scripts = p.evaluate(f"Object.keys(TR.places['{place}'].script)") + (['controls'] if p.evaluate(f"!!(TR.places['{place}'].controls&&TR.places['{place}'].controls())") else [])
+            p = page(size, 'light'); p.evaluate('()=>{TR.ui.wait=()=>Promise.resolve()}'); ideas = p.evaluate(f"TR.places['{place}'].ideas.map(i=>[i.id,i.lv])"); scripts = p.evaluate(f"Object.keys(TR.places['{place}'].script)") + (['controls'] if p.evaluate(f"!!(TR.places['{place}'].controls&&TR.places['{place}'].controls())") else [])
             if o.ideas: ideas = [i for i in ideas if i[0] in o.ideas.split(',')]; scripts = []
             jobs = [{'type': o.type, 'script': s} for s in scripts] + [{'type': o.type, 'idea': i, 'level': l, 'seed': s} for i, lv in ideas for l in range(lv[0], lv[1] + 1) if not o.levels or str(l) in o.levels.split(',') for s in range(1, o.seeds + 1)]
             for q in jobs:
-                for st in ('start', 'answer', 'trap', 'broke', 0, 1, 2, 3):
-                    r = p.evaluate("([q,st])=>{const i=BENCH.make(q);if(!i)return['no item'];BENCH.show(i);if(typeof st==='number'?!BENCH.look(st):st!=='start'&&!BENCH.fill(st==='broke'?'trap':st))return null;if(st==='broke'){BENCH.screen.act('main');return 'wait'}return BENCH.fit()}", [q, st])
+                for st in ('start', 'answer', 'trap', 'broke', 'told', 'right', 0, 1, 2, 3):
+                    r = p.evaluate("([q,st])=>{const i=BENCH.make(q);if(!i)return['no item'];BENCH.show(i);if(typeof st==='number'?!BENCH.look(st):st!=='start'&&!BENCH.fill(st==='broke'||st==='told'?'trap':st==='right'?'answer':st))return null;if(st==='broke'||st==='told'||st==='right'){BENCH.screen.act('main');return 'wait'}return BENCH.fit()}", [q, st])
                     if r is None: continue
-                    if r == 'wait': p.wait_for_function('()=>!BENCH.screen.busy', timeout=15000); r = p.evaluate('BENCH.fit()')      # what is said after a wrong answer has to fit as well
+                    if r == 'wait': p.wait_for_function('()=>!BENCH.screen.busy', timeout=15000)
+                    if r == 'wait' and st == 'told':      # the second miss: the explanation has to fit as well
+                        p.evaluate("()=>{const s=BENCH.screen,i=BENCH.item,P=TR.places[i.place];for(let k=0;k<4&&s.state.phase!=='told'&&!s.busy;k++){s.act('main');if(s.state.phase==='second'){s.state.work=P.fill(i,i.trap.answer);s.state.lastAnswer=null}}}"); p.wait_for_function('()=>!BENCH.screen.busy', timeout=15000)
+                    if r == 'wait': r = p.evaluate('BENCH.fit()')      # what is said after a wrong answer has to fit as well
                     n += 1
                     for x in r:
                         bad += 1; key = (size, q.get('idea') or q.get('script'), x[:26])

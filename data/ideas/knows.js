@@ -153,7 +153,7 @@
 
   /* 5–6: somebody missed it, and halves of digits */
   add('late', [5, 8], 'The same words tell something else to somebody who missed the sentence before.', {
-    third: 'none', size: l => l < 7 ? [[4, 4, 7], [4, 5, 8], [4, 6, 9]] : [[4, 4, 8], [4, 5, 9], [4, 6, 10], [4, 5, 10]], plan: r => ({ late: r.chance(0.5) }),
+    third: 'none', size: l => l < 7 ? [[4, 4, 7], [4, 5, 8], [4, 6, 9]] : [[4, 5, 8]], plan: r => ({ late: r.chance(0.5) }),
     make(T, G, m, r, level) {
       const p = r.int(2), q = 1 - p, three = level > 6, talk = three ? [say('no', p), { t: 'in', by: null, who: 2 }, say('no', q), say('yes', p)] : [say('no', p), { t: 'in', by: null, who: 2 }, say('yes', q)];
       const run = l => { let S = T.all; for (const s of l) if (s.t !== 'in') { const u = one(G[s.by], S); S = s.t === 'no' ? S & ~u : u; } return S; }, real = run(talk), cem = run(talk.slice(1)); if (!single(real) || !single(cem) || real === cem) return null;
@@ -179,7 +179,7 @@
   }
   add('half', [5, 8], 'Half of a digit is all they see. First find out which digits look the same from there.', {
     size: () => [[2, 5, 8]], draw(r, level) {
-      const k = r.pick(TALKS[level]), by = digitSets()[k], ds = Object.keys(by).map(Number), most = 14, w = ds.map(n => Math.min(most, by[n].length)); let z = r() * TR.sum(w), at = 0; while (at < ds.length - 1 && (z -= w[at]) > 0) at++;      // every digit is the answer about equally often
+      const k = r.pick(TALKS[level]), by = digitSets()[k], ds = Object.keys(by).map(Number), most = 8, w = ds.map(n => Math.min(most, by[n].length)); let z = r() * TR.sum(w), at = 0; while (at < ds.length - 1 && (z -= w[at]) > 0) at++;      // every digit is the answer about equally often
       const o = { why: null, size: () => [[2, 5, 8]], d: 0.4 }, pool = by[ds[at]], turn = r.chance(0.5);
       for (let t = 0; t < 60; t++) {
         const x = r.pick(pool), D = r.shuffle(bits(x.D)), C = Math.ceil(D.length / 2), who = i => turn === !!((i + x.p) % 2) ? 0 : 1;      // who sits on the left changes

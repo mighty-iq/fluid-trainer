@@ -22,6 +22,8 @@
     if (say.scrollHeight > say.parentElement.clientHeight + 1) bad.push('line too long: ' + say.textContent);
     for (const n of app.querySelectorAll('[data-do]')) { const r = n.getBoundingClientRect(); const least = n.closest('.tools') ? 43.5 : 35.5; if (r.width < least || r.height < least) bad.push('small target ' + n.dataset.do + ' ' + Math.round(r.width) + '×' + Math.round(r.height)); }
     for (const n of app.querySelectorAll('.tools button, .bar button')) if (n.scrollWidth > n.clientWidth + 1) bad.push('text cut in ' + (n.dataset.do || n.dataset.ui) + ': ' + n.textContent);
+    const box = plate.getBoundingClientRect();      // words that stick out of the picture
+    for (const n of stage.querySelectorAll('*')) if ([...n.childNodes].some(t => t.nodeType === 3 && t.textContent.trim())) { const r = n.getBoundingClientRect(); if (r.width && (r.left < box.left - 1 || r.right > box.right + 1 || r.top < box.top - 1 || r.bottom > box.bottom + 1)) bad.push('words stick out: ' + n.textContent.trim().slice(0, 30)); }
     return [...new Set(bad)];
   };
   if (q.get('type')) B.show(B.make({ type: q.get('type'), idea: q.get('idea'), level: q.get('level'), seed: q.get('seed'), script: q.get('script') }));

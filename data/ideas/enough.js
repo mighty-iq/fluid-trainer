@@ -23,7 +23,8 @@
           const all = o.offers(r, d, level, m), good = [], bad = []; for (const f of all) (E.settled(d, f) !== null ? good : bad).push(f); if (m.done ? all.length < 3 : !good.length || bad.length < 2) continue;
           const l = m.done ? r.sample(all, 3) : r.sample(bad, 2); if (!m.done) l.splice(m.spot, 0, good[0]); d.more = l; if (o.fair && !o.fair(d, m)) continue;
         }
-        const a = E.solve(d); if (!a || (m.form === 'who' ? (a === 'x') !== m.open : (a === 's') !== m.done)) continue;
+        const a = E.solve(d); if (d.set === 'scale' && d.facts.concat(d.more || []).every(f => f.s || f.l.length + f.r.length > 2) && E.solve(Object.assign({}, d, { apart: true })) !== a) continue;      // the same for somebody who thinks that no two weigh the same
+        if (!a || (m.form === 'who' ? (a === 'x') !== m.open : (a === 's') !== m.done)) continue;
         d.why = o.why(d, a, m); if (!d.why || d.why.split(/\s+/).length > 25) continue;
         const wrong = m.form === 'who' ? a !== 't' + d.voice ? 't' + d.voice : null : a !== 's' ? 's' : null, law = o.law ? o.law(d, a, m) : null; if (o.law && !law) continue;
         return Object.assign({ ask: ask(d), data: d, answer: a, retry: false, trap: wrong ? { move: 'else', answer: wrong } : null, d: TR.clamp((o.d || 0.4) + (a === 'x' || a[0] === 'k' ? 0.1 : 0), 0.05, 0.95) }, o.law ? { law } : {});
@@ -66,7 +67,7 @@
     }
   });
   add('weigh', [5, 8], 'Only the ones that are still in the race have to meet.', {
-    form: () => 'clue', make(r, level, m) { const n = 4, w = level < 7 ? r.shuffle([1, 2, 3, 4]) : range(n).map(() => r.range(1, 4)), d = parcels(n, scales(r, n, m.done ? 3 : level < 7 ? 2 : r.pick([2, 3]), w), q(r)); d.w = w; return new Set(d.facts.flatMap(f => f.l.concat(f.r))).size === n ? d : null; },
+    form: () => 'clue', make(r, level, m) { const n = 4, w = level < 7 ? r.shuffle([1, 2, 3, 4]) : range(n).map(() => r.range(1, 4)), d = parcels(n, scales(r, n, m.done ? 3 : r.pick([2, 3]), w), q(r)); d.w = w; return new Set(d.facts.flatMap(f => f.l.concat(f.r))).size === n ? d : null; },
     offers(r, d) { const used = d.facts.map(pair), l = r.shuffle(range(d.n).flatMap(a => range(a).map(b => flip(r, single(b, a, d.w)))).filter(f => !used.includes(pair(f)))); return l; },
     fair: d => { delete d.w; return true; },
     why(d, a) { const l = keys(d).filter(i => i >= 0); return a === 's' ? `Every other parcel is out already. Only ${LET[E.settled(d)]} can be the ${WORD(d)[2]}, so nothing is missing.` : `So far ${list(l.map(i => LET[i]))} can be the ${WORD(d)[2]}. With this scale only ${LET[E.settled(d, d.more[+a[1]])]} is left.`; }
@@ -83,7 +84,7 @@
     },
     check: (d, y) => y === null || d.rows.some((x, i) => hid(x) && (i === y || Math.abs(x.t[1] - d.rows[y].t[1]) < 3)),
     tempt: early,
-    why(d, a) { const L = D(d), f = d.q === 'first'; if (a !== 'x') { const y = +a[1], rest = L.filter((_, i) => i !== y).flat(), m = f ? Math.max(...L[y]) : Math.min(...L[y]), h = hid(d.rows[y]); return f ? `${d.rows[y].name} leaves at ${at(d, m)}${h ? ' at the latest' : ''}. No other bus can leave before ${at(d, Math.min(...rest))}.` : `${d.rows[y].name} leaves at ${at(d, m)}${h ? ' at the earliest' : ''}. All other buses have left by ${at(d, Math.max(...rest))}.`; } const [x, z] = keys(d).filter(i => i >= 0); return `${d.rows[x].name} leaves ${span(d, x)}, ${d.rows[z].name} ${span(d, z)}. Either of them can be ${d.q}.`; }
+    why(d, a) { const L = D(d), f = d.q === 'first'; if (a !== 'x') { const y = +a[1], rest = L.filter((_, i) => i !== y).flat(), m = f ? Math.max(...L[y]) : Math.min(...L[y]), h = hid(d.rows[y]); return f ? `${d.rows[y].name} leaves at ${at(d, m)}${h ? ' at the latest' : ''}. No other bus can leave before ${at(d, Math.min(...rest))}.` : `${d.rows[y].name} leaves at ${at(d, m)}${h ? ' at the earliest' : ''}. All other buses have left by ${at(d, Math.max(...rest))}.`; } const [x, z] = E.pair(d).map(p => p[0]); return `${d.rows[x].name} leaves ${span(d, x)}, ${d.rows[z].name} ${span(d, z)}. Either of them can be ${d.q}.`; }
   });
   /** The same list for somebody who thinks that two buses in it may leave in the same minute: which ones can have the time asked for? */
   const loose = d => { const L = D(d); return range(L.length).filter(i => { if (!L[i].includes(d.v)) return false; let last = -1; return L.every((l, j) => { const m = j === i ? d.v : l.find(q => q >= last && q !== d.v); if (m === undefined || m < last) return false; last = m; return true; }); }); };
@@ -108,7 +109,7 @@
   add('both', [4, 6], 'You don’t have to know which way it was if both ways end the same.', {
     make(r, level, m_) {
       const h = r.range(7, 18), m = r.int(60), hide = level < 5 ? [false, true] : r.pick([[false, true], [true, false]]), ride = r.pick([15, 20, 25, 30, 35, 40, 50]), d = { set: 'ship', bus: { name: 'Bus', t: time(h, m), hide }, ride, lines: [`The ride takes ${ride} minutes.`] }, mins = X.ship.minutes(d), a = mins[0] + ride, b = mins[mins.length - 1] + ride, n = level < 6 ? 3 : 4;
-      const k = r.int(n), step = () => r.range(hide[0] ? 14 : 7, hide[0] ? 40 : 28), ts = [level && r.chance(0.5) || !m_.open ? b + r.range(1, 12) : a + r.range(1, b - a)]; for (let i = 0; i < k; i++) ts.unshift(i ? ts[0] - step() : a - r.range(1, 14)); while (ts.length < n) ts.push(ts[ts.length - 1] + step()); if (ts[n - 1] <= b || ts[0] < h * 60) return null;
+      const k = r.int(n), step = () => r.range(hide[0] ? 14 : 7, hide[0] ? 40 : 28), ts = [level && r.chance(0.5) || !m_.open ? b + r.range(1, 12) : a + r.range(1, b - a - 1)]; for (let i = 0; i < k; i++) ts.unshift(i ? ts[0] - step() : a - r.range(1, 14)); while (ts.length < n) ts.push(ts[ts.length - 1] + step()); if (ts[n - 1] <= b || ts[0] < h * 60 || ts.includes(a) || ts.includes(b)) return null;      // never in the very minute of the first or the last arrival
       const nm = names(r, SHIPS, n); d.rows = ts.map((t, i) => ({ name: nm[i], t: time(Math.floor(t / 60), t % 60) })); d.opts = nm; return d;
     },
     check: (d, y) => { const l = X.ship.minutes(d).map(m => m + d.ride), t = d.rows.map(X.ship.at); return y === null || t.some(x => Math.abs(x - l[0]) < 9 || Math.abs(x - l[l.length - 1]) < 9); },      // a near miss
@@ -123,16 +124,16 @@
       const n = level < 11 ? 4 : 5, p = r.shuffle(range(n)), nm = names(r, BUSES, n), end = r.pick(['first', 'last']), l = said(p, ['before', 'right', 'notfirst', 'notlast', 'mid']).filter(x => HOLD(x, p));
       return { set: 'order', q: end, rows: nm.map(x => ({ name: x })), notes: r.sample(l, n - (m.done ? 1 : r.pick([1, 1, 2]))), opts: nm, p };
     },
-    check(d, y) { const all = range(d.notes.length); return new Set(d.notes.flatMap(x => [x.a, x.b, x.c]).filter(x => x !== undefined)).size >= 3 && (y === null || all.every(i => E.settled(d, null, all.filter(j => j !== i)) === null)); },      // settled: every note is needed
-    offers(r, d) { const p = d.p, l = said(p, ['before', 'right', 'first', 'last', 'notfirst', 'notlast', 'mid']).filter(x => HOLD(x, p) && !(x.t === d.q) && !d.notes.some(y => TR.same(x, y))); return r.shuffle(l); },
-    fair(d) { const p = d.p; delete d.p; return d.more.every((x, i) => d.more.every((y, j) => i === j || !TR.same(x, y))) && new Set(d.more.map(x => x.t)).size > 1; },
+    check(d, y) { const all = range(d.notes.length); return d.notes.filter(x => x.t === 'mid').length < 2 && new Set(d.notes.flatMap(x => [x.a, x.b, x.c]).filter(x => x !== undefined)).size >= 3 && (y === null || all.every(i => E.settled(d, null, all.filter(j => j !== i)) === null)); },      // settled: every note is needed
+    offers(r, d) { const p = d.p, l = said(p, ['before', 'right', 'first', 'last', 'notfirst', 'notlast', 'mid']).filter(x => HOLD(x, p) && !(x.t === d.q) && !d.notes.some(y => TR.same(x, y))); return r.shuffle(Object.keys(FACTS)).flatMap(t => r.shuffle(l.filter(x => x.t === t))); },      // kind by kind: otherwise the longest sentence settles it too often
+    fair(d) { delete d.p; return d.more.concat(d.notes).filter(x => x.t === 'mid').length < 3 && d.more.every((x, i) => d.more.every((y, j) => i === j || !TR.same(x, y))) && new Set(d.more.map(x => x.t)).size > 1; },
     why(d, a) { const n = i => d.rows[i].name, l = keys(d); return a === 's' ? `The notes are enough. Whoever tries to put another bus ${d.q} breaks one of them. Only ${n(E.settled(d))} fits.` : `So far ${list(l.map(n))} can be ${d.q}. With “${E.told(d, +a[1]).replace(/\.$/, '')}” only ${n(E.settled(d, d.more[+a[1]]))} is left.`; }
   });
 
   /* ---------- the dog in the snow ---------- */
   /** A walk of k steps over n houses, no trail twice. shut: it ends where it began. */
   function walk(r, n, k, shut) { const s = r.int(n), t = []; let at = s; for (let i = 0; i < k; i++) { const to = r.pick(range(n).filter(x => x !== at && !t.some(q => q[0] === at && q[1] === x) && (i < k - 1 || !shut || x === s))); if (to === undefined) return null; t.push([at, to]); at = to; } return (at === s) === shut ? { t: r.shuffle(t), way: t, s, end: at } : null; }
-  const inOut = (d, i) => X.snow.count(d, i), town = (n, t) => ({ set: 'snow', n, trails: t, lines: ['It snowed all night. All prints are from one dog.'], opts: range(n).map(i => String(i + 1)) });
+  const inOut = (d, i) => X.snow.count(d, i), town = (n, t) => ({ set: 'snow', n, trails: t, lines: ['Fresh snow. All prints are from one dog.'], opts: range(n).map(i => String(i + 1)) });
   const homeWhy = (d, y) => `The dog went into house ${y + 1} once more than out of it. So it is still there.`;
   add('dog', [2, 5], 'Count in and out: where the dog went in once more than out, it still is.', {
     make(r, level, m) { const n = level < 4 ? 3 : 4, w = walk(r, n, level < 3 ? r.pick([2, 3]) : level < 4 ? r.pick([3, 4]) : level < 5 ? r.pick([4, 5]) : r.pick([5, 6]), m.open); return w ? town(n, w.t) : null; },
@@ -151,13 +152,13 @@
   const both = d => { const o = {}, n = d.people.length, h = d.coat.reduce((m, c, i) => c ? m | 1 << i : m, 0); if (d.notes.every(x => X.hooks.holds(d, h, x))) for (let i = 0; i < n; i++) if (!!(h >> i & 1) === (d.q === 'sing')) o[i] = 1; const k = Object.keys(o); return k.length === 1 ? +k[0] : null; };
   E.bothWays = both;
   add('coat', [5, 8], 'The rule runs one way: one kind of hook tells something, the other kind tells nothing.', {
-    lawId: 'if', form: (r, level) => r.chance(0.45) ? 'who' : 'clue', open: 0.4, done: 0.3,
+    lawId: 'if', form: (r, level) => r.chance(0.45) ? 'who' : 'clue', open: 0.42, done: 0.25,
     make(r, level, m) {
       const n = 4, ps = people(r, n), q = r.pick(['sing', 'ring']), true_ = (m.form === 'who' ? !m.open : m.done), rule = (q === 'sing') === true_ ? 'in' : 'out', extra = level > 6 && r.chance(0.6), odd = r.sample(range(n), extra ? 2 : 1), coat = range(n).map(i => odd.includes(i) === (q === 'sing')), d = { set: 'hooks', people: ps, coat, rule, q, lines: [], opts: ps.map(x => x.name), notes: [] };
       d.lines = [X.hooks.rule(d)]; if (extra) d.notes = [{ t: 'is', a: odd[1], home: q !== 'sing' }];      // one more hook of the kind that counts, but that one is known
       return keys(d).length ? d : null;
     },
-    check: d => both(d) !== null, tempt: (d, l) => both(d),
+    check: d => both(d) !== null, tempt: (d, l, r) => l.includes(both(d)) ? both(d) : r.pick(l),
     offers(r, d) { const n = d.people.length, sing = d.q === 'sing', y = both(d), o = [{ t: 'only', home: sing, k: 1 }, { t: 'only', home: !sing, k: n - 1 }]; for (const a of range(n)) o.push({ t: 'is', a, home: sing }, { t: 'is', a, home: !sing }); for (const k of [1, 2]) o.push({ t: 'least', home: !sing, k }, { t: 'least', home: sing, k: 1 }); for (const a of range(n)) for (const b of range(a)) o.push({ t: 'both', l: [b, a], home: !sing }); return r.shuffle(o.filter(x => !d.notes.some(z => TR.same(x, z)) && E.can(d, x)[y] !== undefined)); },
     fair(d) { const l = d.more; return new Set(l.map(x => x.t)).size > 1 && l.every((x, i) => l.every((z, j) => i >= j || E.can(Object.assign({}, d, { notes: d.notes.concat(x) }), z)[both(d)] !== undefined)); },
     law(d, a) { const y = both(d); if (d.form === 'who') return a === 'x' ? { without: 't' + y } : { without: 'x', turned: true }; if (a !== 's') return { without: 's' }; const z = Object.assign({}, d, { rule: d.rule === 'in' ? 'out' : 'in' }), k = d.more.findIndex(x => E.settled(z, x) !== null); return { without: 'k' + Math.max(0, k), turned: true }; },
@@ -180,22 +181,32 @@
       const d = { set: 'bill', things: [{ one: a1, many: a2, p }, { one: b1, many: b2, p: pb }], total, values: [], opts: [] }; const sols = []; for (let x = 1; x * p < total; x++) if ((total - x * p) % pb === 0 && total > x * p) sols.push(x); if (sols.length > 3 || sols.length === 1 && (total % p === 0 || total % pb === 0)) return null;      // settled even for somebody who thinks "none" is a number too
       const near = range(12).map(i => i + 1).filter(x => !sols.includes(x) && x * p < total && Math.abs(x - sols[0]) < 5); d.values = sols.length > 1 ? sols.concat(r.sample(near, 4 - sols.length)) : around(r, sols[0], near, m.rank); if (!d.values || d.values.length < 3) return null; d.values.sort((x, y) => x - y); d.opts = d.values.map(String); return d;
     },
-    why(d, a) { const [x, y] = d.things, two = Object.values(E.can(d)); if (a === 'x') return `${two[0][0]} ${two[0][0] > 1 ? x.many : x.one} and ${two[0][1]} ${two[0][1] > 1 ? y.many : y.one} make ${d.total}. So do ${two[1][0]} and ${two[1][1]}.`; return `Take away one ${y.one}, then two, and so on. Only ${d.total} − ${two[0][1] * y.p} leaves a number that ${x.many} at ${x.p} can make.`; }
+    why(d, a) { const [x, y] = d.things, two = a === 'x' ? E.pair(d).map(p => p[1]) : Object.values(E.can(d)); if (a === 'x') return `${two[0][0]} ${two[0][0] > 1 ? x.many : x.one} and ${two[0][1]} ${two[0][1] > 1 ? y.many : y.one} make ${d.total}. So do ${two[1][0]} and ${two[1][1]}.`; return `Take away one ${y.one}, then two, and so on. Only ${d.total} − ${two[0][1] * y.p} leaves a number that ${x.many} at ${x.p} can make.`; }
+  });
+
+  add('torn', [10, 12], 'Even half a number can be enough, when the rest comes in whole pieces.', {
+    make(r, level, m) {
+      const [a1, a2, b1, b2] = r.pick(THINGS), p = r.range(2, 6), pb = p + r.range(3, 7), n = r.range(level < 12 ? 5 : 6, level < 12 ? 7 : 9), sum = x => x * p + (n - x) * pb, x = r.range(1, n - 1), tens = Math.floor(sum(x) / 10); if (pb > 12 || tens < 1 || sum(1) > 99) return null;
+      const sols = range(n - 1).map(i => i + 1).filter(i => Math.floor(sum(i) / 10) === tens), near = range(n - 1).map(i => i + 1).filter(i => !sols.includes(i)); if (sols.length > 3 || [0, n].some(i => Math.floor(sum(i) / 10) === tens)) return null;      // … also for somebody who thinks "none" is a number
+      const values = sols.length > 1 ? sols.concat(r.sample(near, 4 - sols.length)) : around(r, sols[0], near, m.rank); if (!values || values.length < 3) return null; values.sort((u, v) => u - v);
+      return { set: 'bill', things: [{ one: a1, many: a2, p }, { one: b1, many: b2, p: pb }], pieces: n, tens, values, opts: values.map(String) };
+    },
+    why(d, a) { const [x, y] = d.things, n = d.pieces, all = range(n - 1).map(i => (n - i - 1) * x.p + (i + 1) * y.p), two = a === 'x' ? E.pair(d).map(p => p[1]) : Object.values(E.can(d)); if (a === 'x') { const t = ([u, v]) => `${u} ${u > 1 ? x.many : x.one} and ${v} ${v > 1 ? y.many : y.one} make ${u * x.p + v * y.p}`; return `${t(two[0])}, ${t(two[1])}. Both begin with a ${d.tens}.`; } return `Each ${y.one} instead of a ${x.one} adds ${y.p - x.p}: ${all.join(', ')}. Only ${two[0][0] * x.p + two[0][1] * y.p} begins with a ${d.tens}.`; }
   });
 
   /* ---------- somebody else could solve it ---------- */
   let sums = null;
   function sumDeals() {
     if (sums) return sums; sums = { open: [], done: [] };
-    for (let total = 8; total <= 16; total++) for (const hide of [0, 1, 2]) for (const friend of [true, false]) for (const q of [0, 1, 2]) if (q !== hide) { const l = E.triples(total), n = v => l.filter(w => w[hide] === v).length, fit = l.filter(w => (n(w[hide]) === 1) === friend), v = [...new Set(fit.map(w => w[q]))].sort((a, b) => a - b), all = [...new Set(l.map(w => w[q]))].sort((a, b) => a - b); if (v.length === 1 && all.length > 2 && friend) sums.done.push({ total, hide, friend, ask: q, fit: v, all }); else if (v.length > 1 && v.length < 5 && all.length > 2) sums.open.push({ total, hide, friend, ask: q, fit: v, all }); }
+    for (let total = 8; total <= 20; total++) for (const hide of [0, 1, 2]) for (const friend of [true, false]) for (const q of [0, 1, 2]) if (q !== hide) { const l = E.triples(total), n = v => l.filter(w => w[hide] === v).length, fit = l.filter(w => (n(w[hide]) === 1) === friend), v = [...new Set(fit.map(w => w[q]))].sort((a, b) => a - b), all = [...new Set(l.map(w => w[q]))].sort((a, b) => a - b); if (v.length === 1 && all.length > 2 && friend) sums.done.push({ total, hide, friend, ask: q, fit: v, all }); else if (v.length > 1 && v.length < 5 && all.length > 2) sums.open.push({ total, hide, friend, ask: q, fit: v, all }); }
     return sums;
   }
   E.sumDeals = sumDeals;
   add('friend', [10, 12], 'That somebody else could solve it is a fact, too.', {
     make(r, level, m) {
-      const s = r.pick(sumDeals()[m.open ? 'open' : 'done']), rest = s.all.filter(x => !s.fit.includes(x)), v = m.open ? r.sample(s.fit, 4).concat(r.sample(rest, Math.max(0, 3 - s.fit.length))) : around(r, s.fit[0], rest, m.rank); if (!v || v.length < 3) return null; v.sort((a, b) => a - b);
+      const s = r.pick(sumDeals()[m.open ? 'open' : 'done'].filter(x => level > 11 || x.total < 17)), rest = s.all.filter(x => !s.fit.includes(x)), v = m.open ? r.sample(s.fit, 4).concat(r.sample(rest, Math.max(0, 3 - s.fit.length))) : around(r, s.fit[0], rest, m.rank); if (!v || v.length < 3) return null; v.sort((a, b) => a - b);
       return { set: 'sum', total: s.total, hide: s.hide, friend: s.friend, ask: s.ask, values: v, opts: v.map(x => x + ' kg'), people: people(r, 1) };
     },
-    why(d, a) { const l = Object.values(E.can(d)), all = E.triples(d.total), who = d.people[0].name, n = v => all.filter(w => w[d.hide] === v).length, fit = all.filter(w => (n(w[d.hide]) === 1) === d.friend); if (a === 'x') return `${list(fit[0].map(String))} fit what ${who} says. So do ${list(fit.find(w => w[d.ask] !== fit[0][d.ask]).map(String))}.`; return fit.length === 1 ? `Most numbers fit several sets of three. Only a ${fit[0][d.hide]} as the ${E.RANK[d.hide]} leaves just one: ${list(fit[0].map(String))}.` : null; }
+    why(d, a) { const all = E.triples(d.total), who = d.people[0].name, n = v => all.filter(w => w[d.hide] === v).length, fit = all.filter(w => (n(w[d.hide]) === 1) === d.friend); if (a === 'x') { const [u, v] = E.pair(d).map(p => list(p[1].map(String))); return `${u} fit what ${who} says. So do ${v}.`; } return fit.length === 1 ? `Most numbers fit several sets of three. Only a ${fit[0][d.hide]} as the ${E.RANK[d.hide]} leaves just one: ${list(fit[0].map(String))}.` : null; }
   });
 })();

@@ -197,10 +197,10 @@
 
   /** Everything is sized by the box: the words take what they need, the cards get the rest. On a phone held sideways the talk moves to the other side. */
   function sizes(d, box) {
-    const fs = TR.ui && TR.ui.fs || 1, wide = !!box.wide, w = Math.min(box.w, 560), n = d.people.length, R = d.rows, C = d.cols, tight = wide || box.h < 440 * fs, gap = tight ? 3 : 6, edge = tight ? 13 : 24, least = 36;
+    const fs = TR.ui && TR.ui.fs || 1, wide = !!box.wide, w = Math.min(box.w, 560), n = d.people.length, R = d.rows, C = d.cols, tight = wide || box.h < 440 * fs, edge = tight ? 13 : 24, least = 36; let gap = tight ? 3 : 6;
     const tall = (t, room, f) => lines(t, room / (f * fs)) * f * fs * (tight ? 1.17 : 1.2), said = f => TR.sum(d.talk.map(s => Math.max(tight ? 21 : 31, tall(text(d, s), event(s) ? w - (tight ? 38 : 50) : w - (tight ? 58 + 27 * fs : 78 + 30 * fs), f) + (event(s) ? 2 : tight ? 7 : 15)) + (tight ? 3 : 6))) + (d.rule ? tall(d.rule, w - 26, f) + (tight ? 9 : 16) : 0);
     const head = tight ? Math.max(33, ...d.people.map(p => tall(p.name + ' ' + sees(p), w / n - (n > 2 ? 32 : 42), n > 2 ? 11.5 : 12.5))) + 4 : 14 + (n > 1 ? 4 : 3) * 15.5 * fs + 20;
-    const list_ = tight ? [15, 14.5, 14, 13.5, 13, 12.5, 12] : [16.5, 16, 15.5, 15, 14.5], f = wide ? 13 : list_.find(f => head + said(f) + edge + R * (least + gap) + 10 <= box.h) || list_[list_.length - 1];
+    const list_ = tight ? [15, 14.5, 14, 13.5, 13, 12.5, 12] : [16.5, 16, 15.5, 15, 14.5], f = wide ? 13 : list_.find(f => head + said(f) + edge + R * (least + gap) + 10 <= box.h) || list_[list_.length - 1]; if (tight && !wide && head + said(f) + edge + R * (least + gap) + 10 > box.h) gap = 1;
     const room = box.h - head - (wide ? 0 : said(f)) - edge - 10, cw = Math.floor(Math.min((w - (tight ? 13 : 20)) / C - gap, wide ? 60 : tight ? 76 : 92)), ch = Math.floor(Math.min(room / R - gap, cw * 1.18, wide ? 60 : 96));
     return { w, f, cw: Math.max(36, cw), ch: Math.max(36, ch), gap, tight, wide, flat: ch < cw * 0.92 };
   }
@@ -213,18 +213,18 @@
   const KEY = { pick: `<svg viewBox="0 0 34 30" aria-hidden="true"><rect x="8" y="2" width="18" height="25" rx="3" fill="var(--panel)" stroke="var(--mark)" stroke-width="3"/><path d="m12.500 15 3.500 3.500 6-7" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg>`, lay: '<svg viewBox="0 0 34 30" aria-hidden="true"><path d="M9 17h16l7 9H2Z" fill="var(--panel)" stroke="currentColor" stroke-width="2.300" stroke-linejoin="round"/><path d="M17 3v9M13.500 8.500 17 12l3.500-3.500" fill="none" stroke="currentColor" stroke-width="2.300" stroke-linecap="round" stroke-linejoin="round"/></svg>', up: '<svg viewBox="0 0 34 30" aria-hidden="true"><rect x="5" y="4" width="11" height="17" rx="2" fill="var(--panel)" stroke="currentColor" stroke-width="2.300"/><rect x="18" y="4" width="11" height="17" rx="2" fill="var(--panel)" stroke="currentColor" stroke-width="2.300"/><path d="M4 26.500h26" stroke="currentColor" stroke-width="2.300" stroke-linecap="round"/></svg>' };
   function tools(d, w, box) {
     const key = (id, icon, label, on, off) => `<button class="key knows-key" data-do="${id}" aria-label="${label}"${on === null ? '' : ` aria-pressed="${on}"`}${off ? ' disabled' : ''}>${KEY[icon]}${box.wide ? '' : `<b>${label}</b>`}</button>`, keys = `<div class="knows-keys">${key('lay0', 'pick', 'Choose', !w.lay)}${key('lay1', 'lay', 'Lay down', !!w.lay)}${key('up', 'up', 'All up', null, !w.down.length)}</div>`; if (!box.wide) return keys;
-    const f = [14.5, 14, 13.5, 13, 12.5].find(f => TR.sum(d.talk.map(s => Math.max(21, lines(text(d, s), (event(s) ? 246 : 194) / f) * f * 1.17 + 6) + 2)) + (d.rule ? lines(d.rule, 256 / f) * f * 1.17 + 8 : 0) <= 140) || 12;
+    const fs = TR.ui && TR.ui.fs || 1, H = Math.min(140, (box.h || 148) - 8), f = [14.5, 14, 13.5, 13, 12.5, 12, 11.5, 11, 10.5].find(f => { const z = f * fs; return TR.sum(d.talk.map(s => Math.max(21, lines(text(d, s), (event(s) ? 246 : 221 - 27 * fs) / z) * z * 1.17 + 6) + 2)) + (d.rule ? lines(d.rule, 256 / z) * z * 1.17 + 8 : 0) <= H; }) || 10;
     return `<div class="knows-wide"><div class="knows-side" style="--f:${f}px">${talk(d)}</div>${keys}</div>`;
   }
 
   /* ---------- the run ---------- */
-  /** Plays the talk with this card: sentence after sentence, the cards that are out fall. */
+  /** Plays the talk with this card: sentence after sentence, the cards that are out fall. At the sentence that doesn't fit only this card falls: the others stay up, so that there is something left to find. */
   function scenes(d, c, h, o) {
     const steps = [], skip = o.skip || [];
     for (let i = 0; i < d.talk.length; i++) {
-      const s = d.talk[i], bad = h.stop === i, deaf = skip.includes(i), by = o.swap && !event(s) ? 1 - s.by : d.voices ? s.by : undefined, t = (o.t || '') + i, still = h.sets[i + 1] === h.sets[i];
+      const s = d.talk[i], bad = h.stop === i, deaf = skip.includes(i), by = o.swap && !event(s) ? 1 - s.by : d.voices ? s.by : undefined, t = (o.t || '') + i, still = h.sets[i + 1] === h.sets[i], S = bad ? h.sets[i] & ~(1 << c) : h.sets[i + 1];
       steps.push({ at: 's' + i, show: row(d, i, { st: deaf ? 'deaf' : bad ? 'clash' : 'fine', by }), ok: true, t });
-      if (!still || bad || !i) steps.push({ at: 'table', show: table(d, { pick: c, down: [], gone: [] }, { S: h.sets[i + 1], was: h.sets[i] }), ok: !bad, t });
+      if (!still || bad || !i) steps.push({ at: 'table', show: table(d, { pick: c, down: [], gone: [] }, { S, was: h.sets[i] }), ok: !bad, t });
       if (bad) return steps;
     }
     return steps;
@@ -238,7 +238,7 @@
     levels: ['One sentence', 'One after the other', 'Somebody missed it', 'What they are sure of', 'Not yet, still not', 'Three, and “if”'],
     ideas: [], script: {},
     controls: () => ({ ask: 'Ada talks about one of these cards. Which one?', level: 1, data: { set: 'cards', nums: true, rows: 3, cols: 2, cards: [[0, 0, 1, 0, 0], [0, 0, 2, 0, 1], [3, 0, 2, 1, 1], [4, 0, 1, 2, 0], [4, 0, 2, 2, 1]], people: [{ name: 'Ada', hair: 'bob', col: 0, has: [], sees: 'shape' }], talk: [{ t: 'yes', by: 0 }], rule: null, why: 'There is only one star. Ada sees only the shape, and that is enough.' }, answer: 2,
-      guide: [{ say: 'Ada sees only the shape, and knows the card. Which shape is there only once? Tap the star.', at: 'c2' }, { say: 'That is your card. Check it.', at: 'main' }] }),
+      guide: [{ say: 'Ada sees only the shape and knows it. Which shape is there once? Tap it.', at: 'c2' }, { say: 'That is your card. Check it.', at: 'main' }] }),
 
     start: () => ({ pick: null, down: [], gone: [], lay: false }),
     plate: (it, w, box) => plate(it.data, w, box),
@@ -267,7 +267,7 @@
       const d = it.data, right = a === it.answer, skip = d.ask === 'late' ? d.miss : null, again = right || a === null ? undefined : { pick: null, down: w ? w.down.filter(c => c !== a) : [], gone: (w ? w.gone : []).concat(a), lay: false };
       if (d.voices) {
         const one = hold(d, a), two = hold(d, a, null, true); if (right) { const swap = one.stop !== null; return { end: 'right', say: `So ${name(d, swap ? 1 - d.talk[0].by : d.talk[0].by)} spoke first. No other card fits.`, steps: clear(d, a, w).concat(scenes(d, a, swap ? two : one, { swap }), stand(d, a)) }; }
-        return { end: 'breaks', say: 'With this card it doesn’t work, whoever speaks first.', steps: clear(d, a, w).concat(scenes(d, a, one, { t: 'a' }), [{ at: 'table', show: table(d, { pick: a, down: [], gone: [] }, { S: -1, was: 0 }), ok: true, t: 'b' }], d.talk.map((s, i) => ({ at: 's' + i, show: row(d, i), ok: true, t: 'b' })), scenes(d, a, two, { swap: true, t: 'c' })), work: again };
+        return { end: 'breaks', say: 'With this card it doesn’t work, whoever speaks first.', steps: clear(d, a, w).concat(scenes(d, a, one, { t: 'a' }), [{ at: 'table', show: table(d, { pick: a, down: [], gone: [] }, { S: -1, was: 0 }), ok: true, t: 'b' }], d.talk.map((s, i) => ({ at: 's' + i, show: row(d, i), ok: true, t: 'b' })), scenes(d, a, two, { swap: true, t: 'c' }), [{ at: 'table', show: table(d, { pick: a, down: [], gone: [] }, { S: (1 << d.cards.length) - 1 & ~(1 << a), was: 0 }), ok: false, t: 'd' }]), work: again };      // at the end only this card is down: what falls in the wrong order says nothing
       }
       const h = hold(d, a, skip), steps = clear(d, a, w).concat(scenes(d, a, h, { skip }));
       if (!right) return { end: 'breaks', say: h.say, steps, work: again };

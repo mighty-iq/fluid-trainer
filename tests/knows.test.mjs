@@ -148,7 +148,7 @@ ok(P.ideas.length >= 10, 'ten ideas');
   ok(t('c1').pick === 1 && t('c1', 'c1').pick === null && t('c1', 'c2').pick === 2, 'choose'); ok(TR.same(t('lay1', 'c1', 'c2').down, [1, 2]) && TR.same(t('lay1', 'c1', 'c2', 'c1').down, [2]) && t('c1', 'lay1', 'c1').pick === null, 'lay down'); ok(TR.same(t('lay1', 'c1', 'lay0', 'c1'), Object.assign(P.start(it), { pick: 1 })), 'a chosen card stands up'); ok(t('lay1', 'c1', 'up').down.length === 0 && P.tap(it, w0, 'up') === w0 && P.tap(it, w0, 'c99') === w0 && P.tap(it, w0, 'lay0') === w0, 'nothing happened: the same work'); ok(t('right').pick === 0 && t('right', 'right').pick !== 0, 'arrows');
   const r = P.run(it, it.trap.answer, t('lay1', 'c0')); ok(r.work.gone.includes(it.trap.answer) && r.work.pick === null && P.tap(it, r.work, 'c' + it.trap.answer) === r.work && !P.main(it, r.work).ready, 'the tapped card is out after a miss');
 }
-const S = { rival: {}, dumb: {}, dumbBy: {}, pairs: Array(6).fill(0), pic: [], fixed: [], place: [], said: 0, times: [], n: 0, trap: 0, late: 0, luck: [] }, learn = {};
+const S = { rival: {}, dumb: {}, dumbBy: {}, pairs: Array(6).fill(0), pic: [], fixed: [], place: [], said: 0, times: [], n: 0, trap: 0, late: 0, luck: [], left: {} }, learn = {};
 for (const i of P.ideas) for (let l = i.lv[0]; l <= i.lv[1]; l++) {
   const looks = new Set(), feat = {}, spot = {}; let n = 0, traps = 0, turned = 0, cards = 0; const pair = (l - 1) >> 1;
   for (let s = 1; s <= SEEDS; s++) {
@@ -159,7 +159,8 @@ for (const i of P.ideas) for (let l = i.lv[0]; l <= i.lv[1]; l++) {
     // every sentence of a talk counts
     if (b.talk.filter(x => x.who).length > 1 && !/late|tea|voices|quiet|cat/.test(i.id)) b.talk.forEach((x, k) => { if (x.who) { const z = solve(b, { skip: k }); ok(!(z.length === 1 && z[0] === c), `${it.recipe}: sentence ${k + 1} isn't needed`); } });
     // every card gets a run that ends as it should and says something true
-    for (const x of b.cards) if (!x.taken) { const a = x.id, r = P.run(it, a, P.fill(it, a)), right = a === it.answer; ok(r.end === (right ? 'right' : 'breaks'), `${it.recipe} ${x.words}: ends as ${r.end}`); ok(right ? r.steps.every(q => q.ok) : r.steps.at(-1).ok === false, it.recipe + ' ' + x.words + ': last step'); ok(r.say.split(/\s+/).length <= 14, 'too long: ' + r.say); const v = right ? won(b, r.say, x) : said(b, r.say, x); ok(v, `${it.recipe} ${x.words}: ${v === false ? 'not true' : 'can not be read'}: ${r.say}`); S.said++; ok(right || P.refuted(it, a), it.recipe + ': not refuted'); }
+    for (const x of b.cards) if (!x.taken) { const a = x.id, r = P.run(it, a, P.fill(it, a)), right = a === it.answer; ok(r.end === (right ? 'right' : 'breaks'), `${it.recipe} ${x.words}: ends as ${r.end}`); ok(right ? r.steps.every(q => q.ok) : r.steps.at(-1).ok === false, it.recipe + ' ' + x.words + ': last step'); ok(r.say.split(/\s+/).length <= 14, 'too long: ' + r.say); const v = right ? won(b, r.say, x) : said(b, r.say, x); ok(v, `${it.recipe} ${x.words}: ${v === false ? 'not true' : 'can not be read'}: ${r.say}`); S.said++; ok(right || P.refuted(it, a), it.recipe + ': not refuted');
+      if (!right) { const up = [...r.steps.at(-1).show.matchAll(/class="([^"]*knows-card[^"]*)"[^>]*data-do="c(\d+)"/g)].filter(m => !/knows-(down|taken)/.test(m[1])).map(m => +m[2]), z = S.left[i.id] = S.left[i.id] || [0, 0]; ok(up.includes(it.answer) && !up.includes(a), `${it.recipe} ${x.words}: the right card lies down or the wrong one is up`); z[0]++; if (up.length === 1) z[1]++; } }
     const w = WHY[i.id](P.why(it), b, c); ok(w, `${it.recipe}: ${w === false ? 'not true' : 'can not be read'}: ${P.why(it)}`); S.said++; ok(P.why(it).split(/\s+/).length <= 25, 'why too long: ' + P.why(it));
     // other ways to read the talk
     for (const k in ALT) { const alt = ALT[k], z = solve(b, alt); S.rival[k] = S.rival[k] || { n: 0, other: 0, open: 0 }; S.rival[k].n++; if (z.length === 1 && z[0] !== c) { S.rival[k].other++; (S.rival[k].by = S.rival[k].by || {})[i.id] = (S.rival[k].by[i.id] || 0) + 1; } if (z.length > 1) S.rival[k].open++; }
@@ -168,9 +169,10 @@ for (const i of P.ideas) for (let l = i.lv[0]; l <= i.lv[1]; l++) {
   }
   if (l >= 5) { S.late += n; S.trap += traps; }
   const top = o => Object.entries(o).sort((a, b) => b[1] - a[1])[0], ff = top(feat), sp = top(spot); S.pic.push([looks.size / n, i.id + ' ' + l]); S.fixed.push([ff[1] / n, `${i.id} ${l} “${ff[0]}”`]); S.place.push([sp[1] / n, `${i.id} ${l} ${sp[0]}`]);
+  // late: half of the questions are answered by taking every sentence for itself, because the one who came late did just that. if: both sentences are about the start
   const d = Object.entries(S.dumbBy[i.id + ' ' + l]).filter(([k]) => !(i.id === 'count' && k === 'every sentence for itself' || i.id === 'voices' && k === 'who sees what mixed up')).map(      // there it is the right way
     ([k, v]) => [v / n, k]).sort((a, b) => b[0] - a[0]);
-  if (l >= 4) ok(d[0][0] <= (SEEDS < 40 ? 0.75 : 0.56), `${i.id} ${l}: “${d[0][1]}” solves ${(d[0][0] * 100).toFixed(0)} %`);
+  if (l >= 4) ok(d[0][0] <= (SEEDS < 40 || /^(late|if)$/.test(i.id) ? 0.75 : 0.56), `${i.id} ${l}: “${d[0][1]}” solves ${(d[0][0] * 100).toFixed(0)} %`);
   if (table) console.log(`${i.id.padEnd(7)} ${String(l).padStart(2)}  cards ${(cards / n).toFixed(1)}  different ${looks.size}/${n}  trap ${(traps / n).toFixed(2)}${i.law ? '  turned ' + (turned / n).toFixed(2) : ''}  same word ${(ff[1] / n).toFixed(2)}  same place ${(sp[1] / n).toFixed(2)}  best careless: ${d.slice(0, 3).map(x => `${x[1]} ${(x[0] * 100).toFixed(0)}`).join(', ')}`);
 }
 for (const k in S.dumb) for (let p = 1; p < 6; p++) if (p > 1) ok(S.dumb[k][p] / S.pairs[p] <= 0.4, `“${k}” solves ${(100 * S.dumb[k][p] / S.pairs[p]).toFixed(0)} % on levels ${2 * p + 1} and ${2 * p + 2}`);
@@ -180,4 +182,5 @@ const worst = l => l.sort((a, b) => b[0] - a[0])[0];
 console.log('careless players, % right the first time, levels 1-2 … 11-12'); for (const k in S.dumb) console.log('  ' + k.padEnd(50) + S.dumb[k].map((x, p) => String(Math.round(100 * x / S.pairs[p])).padStart(4)).join(''));
 console.log('other readings, % that lead to another single card / to several: ' + Object.entries(S.rival).map(([k, v]) => `${k} ${(100 * v.other / v.n).toFixed(1)} / ${(100 * v.open / v.n).toFixed(0)}`).join(' · '));
 console.log(`answer from memory: a word ${worst(S.fixed).map(x => x.toFixed ? x.toFixed(2) : x).join(' ')}, a place ${worst(S.place).map(x => x.toFixed ? x.toFixed(2) : x).join(' ')} · fewest different pictures ${S.pic.sort((a, b) => a[0] - b[0])[0]} · luck ${(TR.sum(S.luck) / S.luck.length).toFixed(3)}, most ${Math.max(...S.luck).toFixed(2)} · a false scent from level 5 on ${(S.trap / S.late).toFixed(2)} · ${S.said} sentences checked · TR.make ${med.toFixed(2)} ms, slowest ${most.toFixed(0)} ms`);
+console.log('after a miss only the right card is still up, % of all misses: ' + Object.entries(S.left).map(([k, v]) => `${k} ${(100 * v[1] / v[0]).toFixed(0)}`).join(' · '));
 end('knows');
