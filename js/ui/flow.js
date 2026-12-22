@@ -27,7 +27,7 @@
     const cue = step.role === 'practice' && m.step === 1 && item.trap && item.trap.move === 'fits' ? 'Does it fit everything?' : null;
     F.screen = TR.itemScreen(root, item, {
       dots: o.dots, title: o.title, role: step.role, state: o.state, unlimited: o.unlimited, count: step.role === 'practice' && !step.shown, cue, onLabel: o.onLabel,
-      onState: st => { const x = { step: o.keep || step, state: st, before: info, mode: o.mode || 'round' }; if (SIDE.includes(o.mode)) (S.side = S.side || {})[o.mode] = x; else S.now = x; F.touch(); save(); },
+      onState: st => { const x = { step: o.keep || step, state: st, before: info, mode: o.mode || 'round', name: o.name, seen: o.seen }; if (SIDE.includes(o.mode)) (S.side = S.side || {})[o.mode] = x; else S.now = x; F.touch(); save(); },
       onFirst: (ok, answer) => {
         if (step.role !== 'practice' || step.shown || o.mode === 'lesson') return { expected: null };
         const a = R.first(S, step, item, ok, day); info = { before: a.before, expected: a.expected, marks: a.marks, rose: a.rose };
@@ -74,7 +74,7 @@
   /** Goes to whatever is due: the open puzzle, the opening, the round. */
   F.on = function () {
     F.touch();
-    if (S.now && S.now.mode !== 'lesson') { const n = S.now; if (n.mode === 'controls') return controls(n.step, () => step(), n.state); if (n.mode === 'intro') return intro(n.state); return step(n); }
+    if (S.now && S.now.mode !== 'lesson') { const n = S.now; if (n.mode === 'controls') return controls(n.step, () => step(), n.state, n.name, n.seen); if (n.mode === 'intro') return intro(n.state); return step(n); }
     if (R.intro(S)) return intro();
     if (!S.plan) { C.start(S, F.day()); save(); }
     step();
@@ -91,15 +91,16 @@
   }
   const dots = () => [S.plan.slots.length, S.plan.i];
   /** The first puzzle of a new type is preceded by an easy one that shows how the screen works. */
-  function controls(s, then, state) {
-    const it = TR.scripted(s.type, 'controls'); if (!it) return then(s);
-    puzzle({ what: 'puzzle', type: s.type, recipe: it.recipe, role: 'lesson', slot: 'controls' }, { mode: 'controls', keep: s, state, title: 'New: ' + TR.places[it.place].name, then: () => { S.seen['c:' + s.type] = 1; save(); then(s); } });
+  function controls(s, then, state, name, seen) {
+    const it = TR.scripted(s.type, name || 'controls'); if (!it) return then(s);
+    puzzle({ what: 'puzzle', type: s.type, recipe: it.recipe, role: 'lesson', slot: 'controls' }, { mode: 'controls', keep: s, name, seen, state, title: 'New: ' + TR.places[it.place].name, then: () => { S.seen[seen || 'c:' + s.type] = 1; save(); then(s); } });
   }
   /** The step the plan is at. */
   function step(now) {
     const p = S.plan, s = now ? now.step : p.step; if (!s) return next();
     if (s.what === 'line') return line(s); if (s.what === 'lesson') return lesson(s);
     if (!now && s.controls && !S.seen['c:' + s.type]) return controls(s, () => step());
+    if (!now && s.recipe) { const [type, , idea] = s.recipe.split('~'), id = type.split('.')[0], seen = 'f:' + id + idea; if (!S.seen[seen] && TR.places[id].script['first_' + idea]) return controls(s, () => step(), null, 'first_' + idea, seen); }
     puzzle(s, { mode: 'round', dots: dots(), state: now && now.state, before: now && now.before, then: (r, item) => { if (!r) { p.i++; p.step = null; } else C.left(S, s, item, r, F.day()); next(); } });
   }
   function next() {

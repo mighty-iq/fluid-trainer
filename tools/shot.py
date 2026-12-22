@@ -32,7 +32,7 @@ with sync_playwright() as pw:
     else:
         n = 0; seen = set()
         for size in SIZES:
-            p = page(size, 'light'); ideas = p.evaluate(f"TR.places['{place}'].ideas.map(i=>[i.id,i.lv])"); scripts = p.evaluate(f"Object.keys(TR.places['{place}'].script)") + ['controls']
+            p = page(size, 'light'); ideas = p.evaluate(f"TR.places['{place}'].ideas.map(i=>[i.id,i.lv])"); scripts = p.evaluate(f"Object.keys(TR.places['{place}'].script)") + (['controls'] if p.evaluate(f"!!(TR.places['{place}'].controls&&TR.places['{place}'].controls())") else [])
             if o.ideas: ideas = [i for i in ideas if i[0] in o.ideas.split(',')]; scripts = []
             jobs = [{'type': o.type, 'script': s} for s in scripts] + [{'type': o.type, 'idea': i, 'level': l, 'seed': s} for i, lv in ideas for l in range(lv[0], lv[1] + 1) if not o.levels or str(l) in o.levels.split(',') for s in range(1, o.seeds + 1)]
             for q in jobs:

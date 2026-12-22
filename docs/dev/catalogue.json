@@ -204,7 +204,7 @@
  "places": {
   "sequence": {
    "id": "sequence",
-   "name": "Sequence",
+   "name": "Keep it going",
    "region": "next",
    "kind": 1,
    "role": "solver",
@@ -232,7 +232,7 @@
   },
   "flaw": {
    "id": "flaw",
-   "name": "Find the flaw",
+   "name": "One is wrong",
    "region": "next",
    "kind": 1,
    "role": "solver",
@@ -260,7 +260,7 @@
   },
   "transform": {
    "id": "transform",
-   "name": "Transform",
+   "name": "Draw the after",
    "region": "done",
    "kind": 3,
    "role": "solver",
@@ -288,7 +288,7 @@
   },
   "carry": {
    "id": "carry",
-   "name": "Carry over",
+   "name": "Same rule, new things",
    "region": "done",
    "kind": 5,
    "role": "solver",
@@ -316,7 +316,7 @@
   },
   "sort": {
    "id": "sort",
-   "name": "Sort",
+   "name": "In or out",
    "region": "rule",
    "kind": 2,
    "role": "solver",
@@ -372,7 +372,7 @@
   },
   "kinds": {
    "id": "kinds",
-   "name": "Kinds",
+   "name": "Every jar its rule",
    "region": "rule",
    "kind": 17,
    "role": "solver",
@@ -386,7 +386,7 @@
   },
   "moving": {
    "id": "moving",
-   "name": "Moving rules",
+   "name": "Three cups",
    "region": "rule",
    "kind": 14,
    "role": "solver",
@@ -400,7 +400,7 @@
   },
   "lineup": {
    "id": "lineup",
-   "name": "Lineup",
+   "name": "The queue",
    "region": "true",
    "kind": 7,
    "role": "solver",
@@ -498,7 +498,7 @@
   },
   "spark": {
    "id": "spark",
-   "name": "Sparkers",
+   "name": "What lights it?",
    "region": "cause",
    "kind": 4,
    "role": "tester",
@@ -512,7 +512,7 @@
   },
   "fault": {
    "id": "fault",
-   "name": "Fault finder",
+   "name": "What broke?",
    "region": "cause",
    "kind": 15,
    "role": "solver",
@@ -540,7 +540,7 @@
   },
   "barter": {
    "id": "barter",
-   "name": "Barter",
+   "name": "Swap your way",
    "region": "much",
    "kind": 10,
    "role": "solver",
@@ -568,7 +568,7 @@
   },
   "evidence": {
    "id": "evidence",
-   "name": "Evidence",
+   "name": "How sure?",
    "region": "much",
    "kind": 13,
    "role": "solver",
@@ -596,7 +596,7 @@
   },
   "routes": {
    "id": "routes",
-   "name": "Routes",
+   "name": "The cheapest way",
    "region": "move",
    "kind": 11,
    "role": "planner",
@@ -610,7 +610,7 @@
   },
   "crates": {
    "id": "crates",
-   "name": "Crates",
+   "name": "Moving day",
    "region": "move",
    "kind": 11,
    "role": "planner",
@@ -652,7 +652,7 @@
   },
   "code": {
    "id": "code",
-   "name": "Code breaker",
+   "name": "Crack the lock",
    "region": "move",
    "kind": 4,
    "role": "tester",

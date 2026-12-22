@@ -7,6 +7,7 @@
      ideas      [{ id, lv: [from, to], say, law?, draw(r, level) → item part or null }]
                 law: { id, open?, turned?, holds: [1,0,1,1], breaks: { 1: 'why statement 1 fails here' } }  (order of the statements: data/laws)
      script     { name: () → item part }   the fixed puzzles of the opening (first_session)
+     script['first_' + idea id]           optional: a guided easy puzzle for an idea that is played differently from the rest of the place; shown once before it, never counted
      controls() → item part with a guide: one easy puzzle that shows how the screen works and needs no insight
 
      An item part is { ask, data, answer, trap?, law?, retry?, d?, guide?, level?, sister? }  (level and sister only for script and controls:
@@ -31,7 +32,7 @@
      keys?(item, work) → { key: data-do }    extra keys of the keyboard
      ruleFits?  true if a player can hold a rule of their own that fits (Missing piece, Do the same, Probe the box)
      run(item, answer, work) → { end, say, steps, work }     end: right · breaks: something on the screen says no, the last step has ok: false · none: no rule gives this answer; it shakes,
-                                             say how many parts don't fit, never which · heavier: fits everything shown, a simpler rule gives something else; costs nothing the first time. run and tell get no box
+                                             say how many parts don't fit, never which · heavier: fits everything shown, a simpler rule gives something else; costs nothing the first time. An answer that is allowed but not the best (a dearer way) ends as breaks, the last step where the better one goes another way. run and tell get no box
      tell(item) → { say, steps, work }       the right rule, played slowly; `say` is why(item)
      refuted(item, answer, work?) → { at } | null   the first visible thing the answer contradicts (work: the player's own tests, where there are some)
      why(item) → one sentence, at most 25 words
@@ -83,7 +84,7 @@
   };
   /** A fixed puzzle: from the opening script, or 'controls'. */
   TR.scripted = function (type, name) {
-    const p = placeOf(type), part = name === 'controls' ? p.controls() : p.script[name] && p.script[name]();
+    const p = placeOf(type), part = name === 'controls' ? p.controls && p.controls() : p.script[name] && p.script[name]();
     return part ? finish(type, p, part, '_' + name, part.level || 1, 0) : null;
   };
   /** Rebuilds an item from its recipe. Null if this version of the app does not know it. */
@@ -129,6 +130,7 @@
     }
     const t = p.tell(item);
     say(t.steps && t.steps.length && t.steps.every(s => s.ok), 'tell plays only good steps');
+    const w1 = p.fill(item, item.trap ? item.trap.answer : item.answer); if (item.trap && p.main(item, w1).now) { const q = p.run(item, item.trap.answer, w1); say(q.work && !p.main(item, q.work).now, 'after a try that ended by itself run hands back no work to go on from'); }
     const all = (w, attr) => new Set([...(p.plate(item, w, box) + p.tools(item, w, box)).matchAll(new RegExp('data-' + attr + '="([^"]+)"', 'g'))].map(m => m[1]));
     for (const [what, steps, w] of [['the right run', good.steps, full], ['tell', t.steps, t.work || full]]) { const ats = all(w, 'at'); for (const s of steps) say(!s.at || ats.has(s.at), what + ' points at ' + s.at + ', which is not on the screen'); }
     let g = w0; for (const s of item.guide || []) { say(s.at === 'main' || all(g, 'do').has(s.at), 'the guide points at ' + s.at + ', which can not be tapped then'); if (s.at !== 'main' || !p.main(item, g).final) g = p.tap(item, g, s.at); }

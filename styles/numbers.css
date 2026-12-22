@@ -1,0 +1,2 @@
+/* World Numbers. Classes start with nu-. */
+.nu-pad{display:grid;grid-template-columns:repeat(6,minmax(44px,1fr));gap:6px}.nu-pad .key{height:48px;font-size:calc(18px*var(--fs))}

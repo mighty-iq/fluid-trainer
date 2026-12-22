@@ -1,0 +1,52 @@
+{
+ "teach.figures": {
+  "version": 1,
+  "n": 99,
+  "h": "1074835667"
+ },
+ "order.grids": {
+  "version": 1,
+  "n": 231,
+  "h": "529034973"
+ },
+ "probe.machines": {
+  "version": 1,
+  "n": 294,
+  "h": "229198010"
+ },
+ "missing.figures": {
+  "version": 1,
+  "n": 93,
+  "h": "1439872379"
+ },
+ "last": {
+  "version": 2,
+  "n": 126,
+  "h": "3841203691"
+ },
+ "impossible": {
+  "version": 2,
+  "n": 114,
+  "h": "4155045500"
+ },
+ "truth": {
+  "version": 1,
+  "n": 96,
+  "h": "2855433590"
+ },
+ "bet": {
+  "version": 1,
+  "n": 288,
+  "h": "4272503538"
+ },
+ "objection": {
+  "version": 1,
+  "n": 288,
+  "h": "4024893604"
+ },
+ "settle": {
+  "version": 1,
+  "n": 144,
+  "h": "928870310"
+ }
+}
