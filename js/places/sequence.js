@@ -6,7 +6,8 @@
    P.rules    families of readings { name: (settings, data) → [{ id, w, need, say, next(h, i, column), miss?, tag? }] }. The first one is the rule, the others are what else one may think.
               h are the columns of this run that stand before place i, every column a list with one number per row; next gives such a list (undefined: it says nothing about this row).
               say: at most seven words · shy: true: it has to come out right once before it can be somebody’s reason · miss(real, mine) → a sentence of its own · tag(h, i, column) → what is written on a pillar when the rule is played
-   P.build    makes a puzzle; throws it away if any reading that fits everything shown says something else. Ideas: data/ideas/sequence.js */
+   P.build    makes a puzzle; throws it away if any reading that fits everything shown says something else, or something that can’t be typed; and mostly if somebody gets it who only goes on
+              from the last numbers (P.habits). What is longer to say and fits as well (W.longer, or every row by itself) ends with “That fits too”. Ideas: data/ideas/sequence.js */
 (function () {
   'use strict';
   const TR = globalThis.TR, W = TR.worlds.numbers, cap = s => s[0].toUpperCase() + s.slice(1), GAP = 3;
@@ -14,7 +15,7 @@
 
   /* ---------- reading: what a rule expects, where it breaks, what it says for the gaps ---------- */
   const real = (D, c) => D.v.map(l => l[c]), good = x => Number.isInteger(x) && x >= 0 && x <= 99;
-  /** Follows one reading over everything shown: { good: columns that came out right, stop: { c, l, p } | null, says: [answers] | null }. */
+  /** Follows one reading over everything shown: { good: columns that came out right, stop: { c, l, p } | null, says: [answers] | null, over: it says a whole number that can’t be typed }. */
   function follow(D, r) {
     let h = [], s = 0, n = 0, stop = null;
     for (let c = 0; c < D.n; c++) {
@@ -29,21 +30,25 @@
       h.push(D.v.map((l, k) => { const given = D.far ? null : l[c]; return given === null || given === undefined || given < 0 ? p[k] : given; }));
     }
     for (const [l, c] of D.ask) says.push(h[(D.far ? end : c) - s][l]);
-    if (!says.every(good)) says = null;
+    const over = !says.every(good) && says.every(Number.isInteger); if (!says.every(good)) says = null;
     if (says && !stop && r.sum) { const t = TR.sum(real(D, 0)), k = h.findIndex((q, i) => i + s >= D.n && TR.sum(q) !== t); if (k >= 0) stop = { c: k + s, l: D.v.length - 1, p: TR.sum(h[k]), sum: t }; }      // water that comes from nowhere
-    return { good: n, stop, says };
+    return { good: n, stop, says, over };
   }
   const kept = new WeakMap();
   /** Everything one may read here: the family of the rule, then what one may read in one row of numbers alone (row: which one). */
   function readings(D) {
     let list = kept.get(D); if (list) return list; list = [];
     P.rules[D.rule[0]](D.rule[1], D).forEach((r, k) => list.push(Object.assign({ r, own: k }, follow(D, r))));
-    if (D.v.length === 1 || !D.lone) D.v.forEach((v, l) => {
+    if (D.v.length === 1 || !D.lone) list.push(...rowwise(D, W.readings));
+    kept.set(D, list); return list;
+  }
+  /** What one may read in every asked row alone. */
+  function rowwise(D, all) {
+    const list = []; D.v.forEach((v, l) => {
       if (!D.ask.some(q => q[0] === l) || v.slice(0, D.n).includes(-1)) return;
       const seen = v.slice(0, D.n), at = D.cut ? D.cut : 0;
-      for (const r of W.readings(D.cut ? seen.slice(at) : seen)) { const next = (h, i) => { const x = r.next(h.map(q => q[l]), i); if (x === undefined) return null; const o = D.v.map(() => undefined); o[l] = x; return o; }; list.push(Object.assign({ r: Object.assign({}, r, { next }), row: l }, alone(D, l, next, r))); }
-    });
-    kept.set(D, list); return list;
+      for (const r of all(D.cut ? seen.slice(at) : seen)) { const next = (h, i) => { const x = r.next(h.map(q => q[l]), i); if (x === undefined) return null; const o = D.v.map(() => undefined); o[l] = x; return o; }; list.push(Object.assign({ r: Object.assign({}, r, { next }), row: l }, alone(D, l, next, r))); }
+    }); return list;
   }
   /** The same for a reading that looks at one row only: it says something about the gaps of this row. */
   function alone(D, l, next, r) {
@@ -52,15 +57,24 @@
     const says = [], end = D.far ? D.far - 1 : D.v[0].length - 1;
     for (let c = D.n; c <= end; c++) { const p = next(h, c - s), given = D.far ? null : D.v[l][c], o = D.v.map(() => 0); o[l] = given === null || given === undefined || given < 0 ? (p ? p[l] : NaN) : given; h.push(o); }
     for (const [k, c] of D.ask) if (k === l) says.push(h[(D.far ? end : c) - s][l]);
-    return { good: n, stop, says: says.every(good) ? says : null };
+    return { good: n, stop, says: says.every(good) ? says : null, over: !says.every(good) && says.every(Number.isInteger) };
   }
+  /** People who only go on from the last numbers of every row: the last number again, the last step again, one back, what came after this number, after this step or after these two steps the last time, the last two to five steps in turn, two or three rows woven into one, the first step again, the step it took before this one from now on, back the way it came, from the beginning.
+      With each habit: how many of the puzzles in which it is right are thrown away. */
+  const steps = a => a.slice(1).map((x, i) => x - a[i]), end = a => a[a.length - 1], woven = q => a => 2 * a[a.length - q] - a[a.length - 2 * q], round = p => a => end(a) + a[a.length - p] - a[a.length - p - 1], called = k => a => { const s = steps(a), n = s.length; for (let j = n - k - 1; j >= 0; j--) if (s.slice(j, j + k).every((x, c) => x === s[n - k + c])) return end(a) + s[j + k]; return end(a) + s[n - 1]; };
+  const HABITS = [[0.9, end, 1], [0.9, a => 2 * end(a) - a[a.length - 2], 1], [0.9, a => a[a.length - 2], 1], [0.9, a => { const j = a.lastIndexOf(end(a), a.length - 2); return j < 0 ? 2 * end(a) - a[a.length - 2] : a[j + 1]; }], [0.95, called(1)], [0.95, called(2)], [0.95, round(2)], [0.96, round(3)], [0.95, round(4)], [0.98, round(5)], [0.9, woven(2)], [0.9, woven(3)],
+    [0.9, a => end(a) + a[1] - a[0], 1], [0.8, (a, n) => { const s = steps(a.slice(0, n)), x = s.filter(y => y !== end(s)); return end(a) + (x.length ? end(x) : end(s)); }, 1], [0.9, (a, n) => a[2 * n - 2 - a.length], 1], [0.9, (a, n) => a[a.length - n]]];      // n: so many numbers are shown; 1: it doesn’t look further back
+  const habits = D => HABITS.map(([, f]) => { const rows = D.v.map(v => v.slice(D.cut || 0, D.n).filter(x => x !== -1)), long = rows.map(a => a.length), last = D.far ? D.far - 1 : 0; return D.ask.map(([l, c]) => { const a = rows[l], k = D.far ? last : c - (D.cut || 0); while (a.length <= k && a.length < 200) a.push(f(a, long[l])); return a[k]; }); });
   const truth = D => readings(D)[0], mine = (D, a, l) => l === undefined ? a : a.filter((_, j) => D.ask[j][0] === l), same = TR.same;
   /** Why this answer? right · breaks (q: the reading, it stops at q.stop) · heavier: a reading that fits everything shown · none (off: how many numbers no reading gives) */
   function reason(it, a) {
     const D = it.data; if (same(a, it.answer)) return { end: 'right' };
-    const L = readings(D).filter(q => !q.r.shy || q.good > 0), score = q => Math.min(q.good, 5) - q.r.w + (q.own !== undefined ? 1.5 : 0) + (D.door === q.r.id ? 9 : 0), best = l => l.slice().sort((x, y) => score(y) - score(x))[0];
-    const full = L.filter(q => q.row === undefined ? q.says && same(q.says, a) : D.v.length === 1 && q.says && same(q.says, a)), fits = full.filter(q => !q.stop && q.good > 1), stops = full.filter(q => q.stop);
-    if (fits.length) return { end: 'heavier', q: best(fits) };
+    const L = readings(D).filter(q => !q.r.shy || q.good > 0 || q.r.id === D.door), score = q => Math.min(q.good, 5) - q.r.w + (q.own !== undefined ? 1.5 : 0) + (D.door === q.r.id ? 9 : 0), best = l => l.slice().sort((x, y) => score(y) - score(x))[0];
+    const full = L.filter(q => (q.row === undefined || D.v.length === 1) && q.says && same(q.says, a)), stops = full.filter(q => q.stop), live = q => !q.stop && q.good > 0 && q.says, one = D.v.length === 1, fits = full.filter(live), door = stops.find(q => q.r.id === D.door);
+    if (fits.length) return { end: 'heavier', q: best(fits) };                                                             // it fits everything shown
+    if (door || (!one && stops.length)) return { end: 'breaks', q: door || best(stops) };
+    /* something longer, or one reading for every row that is asked for */
+    const long = L.concat(rowwise(D, W.longer)).filter(q => q.row !== undefined && live(q)), by = [...new Set(D.ask.map(q => q[0]))].map(l => long.find(q => q.row === l && same(q.says, mine(D, a, l)))); if (by.every(Boolean)) return { end: 'heavier', q: by[0], by };
     if (stops.length) return { end: 'breaks', q: best(stops) };
     if (D.v.length > 1) {                                                // every row for itself: each wrong one needs a reading of its own
       const rows = [...new Set(D.ask.map(q => q[0]))].filter(l => !same(mine(D, a, l), mine(D, it.answer, l))), by = rows.map(l => L.filter(q => q.row === l && q.says && same(q.says, mine(D, a, l)) && q.stop));
@@ -165,7 +179,7 @@
 
   const P = TR.place({
     id: 'sequence', name: 'Keep it going', version: 1, ruleFits: true,
-    how: 'Every pillar is one step, and its number says how high it is. Everything you see is true. Type what comes next. With more than one gap, tap the gap you want to fill, or tap Next.',
+    how: 'Every pillar is one step, and its number says how high it is. Everything you see is true. Type what comes next. With more than one gap, tap the gap you want to fill, or tap Next. A striped pillar isn’t asked for.',
     levels: ['Two steps take turns', 'A longer round', 'Something turns it round', 'It breaks late', 'It remembers', 'Each waits for the other'],
     ideas: [], script: {}, controls: () => null, rules: {},
 
@@ -215,17 +229,19 @@
   });
 
   /* ---------- making a puzzle ---------- */
-  /** o: { th, v: every number of every row, n, ask: how many columns, or [[row, column]…], veil: cells at the end that are neither shown nor asked for, rule, trap: the reading behind the wrong door, its name or the numbers it gives ('auto': the most tempting one), needs: a wrong door must exist, law, … } */
-  P.build = function (o) {
+  /** o: { level, th, v: every number of every row, n, ask: how many columns, or [[row, column]…], habit: true if going on from the last numbers is the rule itself, 'kinds' if the idea itself makes the next steps go now this way, now that way, or a number under 1 for fewer thrown away, veil: cells at the end that are neither shown nor asked for, rule, trap: the reading behind the wrong door, its name or the numbers it gives ('auto': the most tempting one), needs: a wrong door must exist, law, … } */
+  P.build = function (r, o) {
     const K = o.v[0].length, ask = o.ask || Array.from({ length: K - o.n }, (_, i) => [0, o.n + i]), D = { th: [].concat(o.th), v: o.v.map(l => l.slice()), n: o.n, ask, rule: o.rule };
     if (!o.v.every(l => l.every(x => x === -1 || good(x)))) return null;
     const answer = ask.map(([l, c]) => D.v[l][c]); for (const [l, c] of ask) D.v[l][c] = null; for (const [l, c] of o.veil || []) D.v[l][c] = -1; if (answer.includes(-1)) return null;
     for (const k of ['lamp', 'cut', 'names', 'far', 'given', 'rows', 'face', 'lone', 'why', 'win']) if (o[k] !== undefined) D[k] = o[k];
+    if (o.level > 4 && o.habit !== true) { const easy = Math.max(0, ...habits(D).map((a, k) => (o.habit !== 'kinds' || !HABITS[k][2]) && same(a, answer) ? HABITS[k][0] : 0)); if (easy && r.chance(o.habit > 0 ? easy * o.habit : easy)) return null; }      // too easy to get without a look at the rule
     const L = readings(D), t = L[0]; if (t.stop || !t.says || !same(t.says, answer)) return null;
     for (const q of L) {                                                 // one rule behind it
-      if (q.stop || !q.says || q.good < (q.r.need || 2)) continue;
-      if (!same(q.says, q.row === undefined ? answer : mine(D, answer, q.row))) return null;
+      if (q.stop || q.good < (q.r.need || 2)) continue; if (q.over && (q.row === undefined || D.v.length === 1)) return null;
+      if (q.says && !same(q.says, q.row === undefined ? answer : mine(D, answer, q.row))) return null;
     }
+    if (D.v.length === 1 && !D.cut && !D.far) for (const q of [4, 5]) { const h = D.v[0].slice(0, D.n), n = D.n, next = i => 2 * h[i - q] - h[i - 2 * q]; if (h.includes(-1) || n <= 2 * q || !h.every((x, i) => i < 2 * q || x === next(i))) continue; if (answer.some((_, j) => { h.push(next(n + j)); return !good(h[n + j]); })) return null; }      // woven rows whose number can’t be typed
     const item = { ask: o.say, data: D, answer, trap: null };
     if (o.trap) {
       const open = q => q.stop && q.says && !same(q.says, answer) && (q.row === undefined || D.v.length === 1);
@@ -236,5 +252,5 @@
     if (o.d !== undefined) item.d = o.d;
     return item;
   };
-  Object.assign(P, { readings, reason, follow, layout, truth, signed, ord, cap });
+  Object.assign(P, { readings, reason, follow, layout, truth, habits, signed, ord, cap });
 })();

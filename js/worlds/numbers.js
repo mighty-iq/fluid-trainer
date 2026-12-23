@@ -17,7 +17,8 @@
 
   /* ---------- what somebody may read in one row of numbers ----------
      readings(a) → [{ id, w, need, say, next(h, i) }]: next gives the number that this reading expects at place i when h stands before it (undefined: it says nothing there).
-     w: how heavy it is (1 the lightest) · need: how many numbers must have come out right before somebody can rely on it · say: at most seven words, small first letter */
+     w: how heavy it is (1 the lightest) · need: how many numbers must have come out right before somebody can rely on it · say: at most seven words, small first letter
+     W.longer(a) gives the same kind of list for what is longer to say: nobody is told that they thought so, but if it fits all numbers, it fits */
   W.readings = function (a) {
     const out = [], n = a.length, step = i => a[i] - a[i - 1], steps = new Set(), bends = new Set(), add = (id, w, need, say, next) => out.push({ id, w, need, say, next });
     for (let i = 1; i < n; i++) steps.add(step(i)); for (let i = 2; i < n; i++) if (step(i) * step(i - 1) > 0) bends.add(step(i) - step(i - 1));
@@ -25,9 +26,9 @@
     for (const d of steps) if (d) add('step', 1, 2, `always ${Math.abs(d)} ${d > 0 ? 'more' : 'less'}`, (h, i) => i ? h[i - 1] + d : undefined);
     add('double', 2, 2, 'always double', (h, i) => i ? h[i - 1] * 2 : undefined);
     add('half', 2, 2, 'always half', (h, i) => i ? h[i - 1] / 2 : undefined);
-    for (let p = 2; p <= 6; p++) {
+    for (let p = 2; p <= 9; p++) {
       add('turns', p, 2, p === 2 ? 'two steps take turns' : `the same ${WORD[p]} steps again and again`, (h, i) => i > p ? h[i - 1] + h[i - p] - h[i - p - 1] : undefined);
-      add('again', p, 2, p === 2 ? 'two numbers take turns' : `the same ${WORD[p]} numbers again and again`, (h, i) => i >= p ? h[i - p] : undefined);
+      if (p < 7) add('again', p, 2, p === 2 ? 'two numbers take turns' : `the same ${WORD[p]} numbers again and again`, (h, i) => i >= p ? h[i - p] : undefined);
     }
     for (let q = 1; q < 4; q++) for (let p = 2; p <= 6; p++) if (n > q + p + 1) add('later', p + 1, 2, `the same ${WORD[p]} again, after a start`, (h, i) => i >= p + q ? h[i - p] : undefined);
     /* two or three doings take turns, and one of them is double or half */
@@ -35,9 +36,32 @@
       const at = c => a.map((_, i) => i).filter(i => i && (i - 1) % p === c), kinds = Array.from({ length: p }, (_, c) => { const l = at(c); if (l.length < 2) return null; const d = step(l[0]); if (l.every(i => step(i) === d)) return x => x + d; const f = [x => 2 * x, x => Math.floor(x / 2), x => Math.ceil(x / 2)].find(g => l.every(i => g(a[i - 1]) === a[i])); return f || null; });
       if (kinds.every(Boolean)) add('doings', p + 1, 3, `${WORD[p]} different steps take turns`, (h, i) => i ? kinds[(i - 1) % p](h[i - 1]) : undefined);
     }
-    for (const q of [2, 3]) add('rows', q + 1, q, `${WORD[q]} rows take turns`, (h, i) => i >= 2 * q ? 2 * h[i - q] - h[i - 2 * q] : undefined);
+    for (const q of [2, 3]) add('rows', q + 1, 2, `${WORD[q]} rows take turns`, (h, i) => i >= 2 * q ? 2 * h[i - q] - h[i - 2 * q] : undefined);
     for (const c of bends) if (c && Math.abs(c) < 7) { const up = step(n - 1) > 0; add('grow', 3, 2, `each step ${WORD[Math.abs(c)]} ${c > 0 === up ? 'longer' : 'shorter'}`, (h, i) => i > 1 ? 2 * h[i - 1] - h[i - 2] + c : undefined); }
     add('sum', 4, 2, 'the last two together', (h, i) => i > 1 ? h[i - 1] + h[i - 2] : undefined);
+    return out;
+  };
+
+  W.longer = function (a) {
+    const out = [], n = a.length, st = a.slice(1).map((x, i) => x - a[i]), m = st.length, add = (id, w, next) => out.push({ id, w, need: 1, say: '', next }), kinds = [...new Set(st)], up = Math.max(...kinds), down = Math.min(...kinds), turn = v => +[...String(Math.abs(v))].reverse().join('');
+    for (let p = 10; p < 13; p++) add('turns', p, (h, i) => i > p ? h[i - 1] + h[i - p] - h[i - p - 1] : undefined);
+    for (const q of [4, 5]) add('rows', q + 1, (h, i) => i >= 2 * q ? 2 * h[i - q] - h[i - 2 * q] : undefined);
+    for (let p = 2; p <= 8; p++) for (let q = 0; q < n - p; q++) if (a.slice(q + p).every((x, i) => x === a[q + i])) add('later', p + q / 2, (h, i) => i >= p + q ? h[i - p] : undefined);
+    /* how high it stands decides, with one line or with two */
+    if (kinds.length === 2) for (const [lo, hi] of [[up, down], [down, up]]) { const U = Math.max(...a.slice(0, m).filter((_, i) => st[i] === lo)), V = Math.min(...a.slice(0, m).filter((_, i) => st[i] === hi)); if (U < V) for (const T of new Set([U, V - 1])) add('line', 4, (h, i) => i ? h[i - 1] + (h[i - 1] > T ? hi : lo) : undefined); }
+    if (kinds.length === 2 && up > 0 && down < 0) for (let H = Math.max(...a) - up - 1; H <= Math.max(...a) + 1; H++) for (let L = Math.min(...a) - 1; L <= Math.min(...a) - down + 1; L++) if (L <= H) { const next = (h, i) => { if (!i) return undefined; const v = h[i - 1], rising = i > 1 ? v > h[i - 2] : st[0] > 0; return (rising ? v <= H : v < L) ? v + up : v + down; }; if (a.every((x, i) => !i || next(a, i) === x)) add('lines', 5, next); }
+    /* the steps, or the numbers, call each other: go on as the last time */
+    for (let k = 1; k < 4; k++) add('calls', 3 + k, (h, i) => { const d = h.slice(1).map((x, j) => x - h[j]); if (d.length <= k) return undefined; for (let j = d.length - k - 1; j >= 0; j--) if (d.slice(j, j + k).every((x, c) => x === d[d.length - k + c])) return h[i - 1] + d[j + k]; return undefined; });
+    add('after', 4, (h, i) => { const j = i > 1 ? h.lastIndexOf(h[i - 1], i - 2) : -1; return j < 0 ? undefined : h[j + 1]; });
+    /* runs that get one longer, runs that start one higher, a mirror, a number turned round, times something and more */
+    for (let j = 1; j < 5; j++) for (const u of new Set([st[0], j > 1 && st[0] % j === 0 ? st[0] / j : st[0]])) for (const back of [false, true]) { const f = i => { let l = j, k = i; while (k >= l) { k -= l; l++; } return back ? u * (l - k) : u * (k + 1); }; add('runs', 5, (h, i) => i ? h[i - 1] + f(i - 1) : undefined); }
+    for (let p = 2; p < 6; p++) if (m > p) { const g = st[p] - st[0]; add('higher', p + 2, (h, i) => i > p ? h[i - 1] + h[i - p] - h[i - p - 1] + g : undefined); }
+    if (kinds.length === 2 && up > 0 && down < 0) for (const long of [up, down]) for (let l0 = 1; l0 < 6; l0++) for (let c = 1; c < 5; c++) for (let from = 0; from < l0 + c; from++) { const seq = []; for (let l = l0; seq.length < 40; l++) { for (let k = 0; k < l; k++) seq.push(long); for (let k = 0; k < c; k++) seq.push(up + down - long); } if (st.every((x, i) => x === seq[from + i])) add('longer', 6, (h, i) => i ? h[i - 1] + seq[from + i - 1] : undefined); }
+    for (let c = n; c < 2 * n - 3; c++) add('mirror', 5, (h, i) => c - i < i && c - i >= 0 ? h[c - i] : undefined);
+    for (let e = 2; e < 5; e++) for (let o = 0; o < e; o++) { const p = a.map((x, i) => i % e === o ? turn(x) : x), d = p[1] - p[0]; add('flips', 5, (h, i) => i ? i % e === o ? turn(p[0] + d * i) : p[0] + d * i : undefined); }
+    for (const f of [2, 3, 0.5, -1]) add('times', 4, (h, i) => i ? f * h[i - 1] + a[1] - f * a[0] : undefined); add('apart', 4, (h, i) => i > 1 ? Math.abs(h[i - 1] - h[i - 2]) : undefined);
+    for (let x = 0; x < 10; x++) if (st[0]) add('without', 4, (h, i) => { if (!i) return undefined; const d = Math.sign(st[0]) * Math.min(...st.map(Math.abs)); let v = h[i - 1]; if (!d) return undefined; do v += d; while (String(Math.abs(v)).includes(x) && Math.abs(v) < 200); return v; });
+    if (new Set(a.map(v => v % 2)).size > 1) { const by = [0, 1].map(c => { const at = a.map((_, i) => i).filter(i => i < m && a[i] % 2 === c); return at.length > 1 ? at.every(i => st[i] === st[at[0]]) ? v => v + st[at[0]] : at.every(i => a[i + 1] * 2 === a[i]) ? v => v / 2 : at.every(i => a[i + 1] === a[i] * 2) ? v => v * 2 : null : null; }); if (by.every(Boolean)) add('parity', 4, (h, i) => i ? by[Math.abs(h[i - 1]) % 2](h[i - 1]) : undefined); }
     return out;
   };
 
