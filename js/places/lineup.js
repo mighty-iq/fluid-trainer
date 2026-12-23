@@ -189,7 +189,7 @@
       return `<${tag} class="${cls}" style="--j:${j}"${o.live ? ` data-do="q${j}" aria-label="Place ${j + 1}: ${x ? esc(x.name) + (o.hand === p ? ', picked up' : '') : 'free'}"` : ''}>`
         + `<span class="lineup-fig"${x ? ` data-k="p${p}"${scale(d, x)}` : ''}>${x ? L.face(x, o.faces && o.faces[p] || null) : ghost}${x && has(o.seen, p) ? eye : ''}${o.won && !j && d.set === 'queue' ? cone : ''}</span><span class="lineup-floor"><b>${x ? esc(x.name) : '&nbsp;'}</b><i>${j + 1}</i></span></${tag}>`;
     };
-    const post = SIDE[d.set] ? `<span class="lineup-post">${SIDE[d.set]}${d.set === 'lift' ? `<em>${o.rev ? 'out' : 'in'}</em>` : ''}</span>` : '', cells = `<div class="lineup-cells">${(o.rev ? line.slice().reverse() : line).map(cell).join('')}</div>`;
+    const post = SIDE[d.set] ? `<span class="lineup-post">${SIDE[d.set]}${d.set === 'lift' ? `<em>${o.rev ? 'out' : 'in'}</em>` : d.set === 'bench' ? '' : '<em>front</em>'}</span>` : '', cells = `<div class="lineup-cells">${(o.rev ? line.slice().reverse() : line).map(cell).join('')}</div>`;
     return d.set === 'bench' && d.lamp ? cells + post : post + cells;
   }
   const signOf = (d, st) => `<div class="lineup-sign${st ? ' lineup-' + st : ''}">${esc(d.note || L.plain(d, d.sign))}</div>`;
@@ -238,6 +238,12 @@
     return { steps, stop: bad < (d.wrong || 0) ? 'none' : null, bad };
   }
 
+  /** After two people the wrong way round: which way the word in the sentence points. */
+  const wayOf = (d, c, at) => {
+    if (c.when || d.set !== 'queue' && d.set !== 'tiles') return ''; const back = c.t === 'behind' || c.t === 'later'; if (!back && c.t !== 'ahead' && c.t !== 'earlier' || at[c.a] > at[c.b] === back) return '';
+    return back ? ' “Behind” means further back.' : ' “Before” means closer to the kiosk.';
+  };
+
   const P = TR.place({
     id: 'lineup', name: 'The queue', version: 1,
     how: 'Tap a person, then a place. Place 1 is on the left. Changed your mind? Tap somebody in the queue, then another place; tap them twice to send them back. Everybody tells the truth, unless the board says otherwise. Then tap Check.',
@@ -279,7 +285,7 @@
       const d = it.data, h = hold(d, a), N = plainly(d);
       if (h.stop === 'old') return { end: 'breaks', steps: h.steps, say: `${N(h.a)} stood behind ${N(h.b)} before, and nobody passed anybody.` };
       if (h.stop === 'none') return { end: 'breaks', steps: h.steps.map((s, i) => i < h.steps.length - 1 ? s : Object.assign({}, s, { ok: false })), say: `Here ${h.bad ? 'only ' + NUM[h.bad] : 'nobody'} is wrong. It must be ${NUM[d.wrong]}.` };
-      if (h.stop !== null) return { end: 'breaks', steps: h.steps, say: d.wrong && h.stop !== 'sign' ? `That makes ${NUM[h.bad]} wrong sentences. Only ${NUM[d.wrong]} ${d.wrong > 1 ? 'are' : 'is'} wrong.` : `In your line, ${L.instead(d, clue(d, h.stop), places(a))}.` };
+      if (h.stop !== null) return { end: 'breaks', steps: h.steps, say: d.wrong && h.stop !== 'sign' ? `That makes ${NUM[h.bad]} wrong sentences. Only ${NUM[d.wrong]} ${d.wrong > 1 ? 'are' : 'is'} wrong.` : `In your line, ${L.instead(d, clue(d, h.stop), places(a))}.${wayOf(d, clue(d, h.stop), places(a))}` };
       if (!this.judge(it, a).right) return { end: 'heavier', steps: h.steps, say: 'This works. So does another.' };
       return { end: 'right', steps: h.steps.concat({ at: 'line', show: stand(d, a, { faces: Object.fromEntries(a.map(p => [p, 'ok'])), won: true }), ok: true, t: 'won' }), say: d.wrong ? `${cap(NUM[d.wrong])} wrong, the others right. No other line does that.` : 'Everybody is right. No other line fits.' };
     },

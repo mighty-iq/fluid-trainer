@@ -65,6 +65,7 @@ export const solve = (b, alt = {}) => all(b.names).filter(q => (!b.sign || alt.n
 /* ---------- what the run says about a wrong line, and why the right one is right ---------- */
 const V = '(?:stands?|stood|sits?|sat|came)';
 function said(b, say, q) {
+  { const k = / “(Behind|Before)” means (further back|closer to the kiosk)\.$/.exec(say); if (k) { if ((k[1] === 'Behind') !== (k[2] === "further back") || !b.says.some(([, s]) => s.includes(k[1].toLowerCase()))) return false; say = say.slice(0, k.index); if (!/ (stands|stood) before /.test(say)) return false; } }
   let t = say.replace(/\.$/, ''), m; const list = s => s.split(/, | and /);
   if ((m = /^That makes (two|three) wrong sentences\. Only (one is|two are) wrong$/.exec(t))) return b.wrong + 1 === NUM[m[1]] && wrongs(b, q) >= NUM[m[1]] && b.wrong === NUM[m[2].split(' ')[0]];
   if ((m = /^Here (nobody|only one) is wrong\. It must be (one|two)$/.exec(t))) return wrongs(b, q) === (m[1] === 'nobody' ? 0 : 1) && b.wrong === NUM[m[2]];

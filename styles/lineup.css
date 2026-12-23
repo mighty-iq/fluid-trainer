@@ -61,3 +61,6 @@
 .lineup-side{display:grid;gap:4px;justify-items:center;padding-top:6px}.lineup-side .lineup-top,.lineup-side .lineup-old{padding:0}
 .lineup-key{align-content:center;gap:1px}.lineup-key .tt-p{width:34px;height:35px}.lineup-key b{font-size:calc(12.5px*var(--fs));line-height:1.05;font-weight:700}
 .lineup-key.lineup-there .tt-p,.lineup-key.lineup-there b{opacity:.36}
+/* The floor points to the front. */
+:is(.lineup-queue,.lineup-tiles) .lineup-cells{position:relative}:is(.lineup-queue,.lineup-tiles) .lineup-cells::before{content:"";position:absolute;left:-5px;bottom:calc(34px*var(--fs) - 7.500px);border:6px solid transparent;border-right:9px solid var(--ink);border-left:0}
+:is(.lineup-queue,.lineup-tiles) .lineup-post em{font-size:calc(12px*var(--fs))}
