@@ -89,6 +89,7 @@ The counts of "found" are the numbered points in each report, not single puzzles
 | The queue, Who has what: second-round fixes, one new idea | builder | Opus | max | 599,745 (last number) | lineup, who | | |
 | What lights it?, Crack the lock: second-round fixes | builder | Opus | max | 685,705 (last number) | spark, code | | |
 | What broke?, The cheapest way: second-round fixes | builder | Opus | max | 580,569 (last number) | fault, routes | | |
+| 55 cases, Objection with cards: second-round fixes | builder | Opus | max | 517,851 (last number) | bet, objection, settle, box | | |
 | Sentences for nine laws | ideas | Fable | high | 348,219 (last number) | all with a law | | |
 
 "Last run": a restart of the machine at about 18:04 UTC stopped these six builders after two to three hours. They went on from their saved state, and only the part after the restart has a number.
