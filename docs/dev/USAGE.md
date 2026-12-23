@@ -115,3 +115,5 @@ The counts of "found" are the numbered points in each report, not single puzzles
 
 ## Main chat
 Measured once, on 22 December 2026, for the part since midday UTC: 95 requests, 202 fresh input tokens, 432 thousand written to cache, 33.9 million read from cache, 100 thousand output. Not comparable with the numbers above.
+
+Measured again on 23 December 2026, 23:04 UTC, for the part since about 20:35 UTC the day before (most of the second build): 157 requests, 314 fresh input tokens, 1.08 million written to cache, 77.2 million read from cache, 165 thousand output. By weight: instructions 61 %, files and commands 28 %, starting helpers 5 %, the conversation 2 %, the rest 4 %.
