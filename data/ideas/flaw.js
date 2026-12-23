@@ -27,7 +27,7 @@
   };
   const FIXED = ['the last', 'the first', 'the middle', 'any piece'], hit = (d, k) => Math.max(...Object.keys(P.guess).filter(g => !FIXED.includes(g)).map(g => { const l = P.guess[g](d); return l.includes(k) ? 1 / l.length : 0; }));
 
-  /** o: { truth: the readings that are this idea, form, C, rows, full: the board as it should be, flaws: [[cell, wrong piece] …], only, count, waves, tags, tint, scene, path, ask, right, why: text or fn(cell, right piece, wrong piece), door: which reading may be the wrong door, need: a door there must be, seen: it may be a piece that stands out, law } */
+  /** o: { truth: the readings that are this idea, form, C, rows, full: the board as it should be, flaws: [[cell, wrong piece] …], only, count, waves, tags, tint, scene, path, ask, right, why: text or fn(cell, right piece, wrong piece), door: which reading may be the wrong door, need: a door there must be, seen: it may be a piece that stands out, not: readings that must have more than one exception, however heavy they are, and then what doesn’t count may not have a pattern either, law } */
   function build(r, level, o) {
     if (!o.full.every(p => p.every((v, f) => v >= W.lo[f] && v <= W.hi[f]))) return null; if (o.only && new Set(o.only.map(i => o.full.slice(i - o.C + 1, i).map(look).join())).size < o.only.length) return null;      // two rows that start alike would say by themselves which result is wrong
     const n = o.full.length, say = (x, k, p, q) => typeof x === 'function' ? x(k, p, q) : x;
@@ -37,7 +37,8 @@
       if (!o.only && !others.some(i => t[i][f0] === p[f0])) continue;      // what it should be is seen elsewhere as well, or nobody can know that there is such a thing here
       const twin = i => area.some(j => j !== i && look(t[j]) === look(t[i])); if (!o.only && !twin(k) && others.filter(twin).length > others.length * 0.7) continue;      // where all others come more than once, this one does, too
       const d = { form: o.form, C: o.C }; for (const x of ['rows', 'only']) if (o[x]) d[x] = o[x]; d.t = t; d.count = o.count || [1, 1, 1, 1]; d.waves = o.waves || span(n).map(i => [i]); for (const x of ['tags', 'tint', 'scene', 'path']) if (o[x]) d[x] = say(o[x], k, p, q);
-      const v = P.fair(d, k, p, o.truth); if (!v) continue;
+      const v = P.fair(d, k, p, o.truth); if (!v || (o.not && P.readings(d, t, { f: f0, upto: 3 }).some(x => o.not.test(x.id) && x.off.length < 2))) continue;
+      if (o.not && [0, 1, 2, 3].some(f => f !== f0 && !d.count[f] && P.readings(d, t, { f, upto: 2.5 }).some(x => x.off.length < 2))) continue;      // for beginners: what doesn’t count has no pattern of its own, not even one with one mistake in it
       const h = o.seen ? 0 : hit(d, k); if (h > 0.3 && !r.chance(level < 3 ? 0.25 : level < 5 ? 0.35 : 0.12)) continue;
       d.right = say(o.right, k, p, q); d.why = say(o.why, k, p, q);
       const item = { ask: o.ask || 'One piece is wrong. Tap it and put it right.', data: d, answer: [k, p.slice()], trap: null }, a = door(item, v, o); if (!a && (o.need || level > 4 && !r.chance(0.6))) continue;
@@ -61,13 +62,14 @@
 
   const an = s => (/^[aeiou]/.test(s) ? 'an ' : 'a ') + s;
   /** One piece gives another: it gets more or fewer, bigger or smaller. What decides? loud: full or empty jumps to the eye and has nothing to do with it.
-      As shown, only one row speaks against the look that decides, and at least two against every other one, the number or size at the start included. No two rows start with the same piece. */
+      As shown, only one row speaks against the look that decides, and at least two against every other one, the number or size at the start included. No two rows start with the same piece.
+      Which row is wrong, and how many go which way, is drawn: a fixed list of rows would tell the wrong one to whoever has seen it twice. */
   function pairs(r, level, loud) {
     const f = r.pick(level === 7 ? [3] : [3, 3, 2]), g = loud ? r.pick(f === 2 ? [0] : [0, 2]) : r.pick(level === 7 ? [1] : f === 2 ? [1, 0] : [1, 0, 2]), [A, B] = r.sample(g === 0 ? vals(0) : [0, 2], 2), R = 6, lo = W.lo[f], hi = W.hi[f], base = plain(r), main = r.pick([1, -1]), step = k => k === A ? main : -main;
     // the looks that are only noise: for a loud puzzle full or empty, otherwise the shape or the filling; where sizes change, a number helps to keep the rows apart
     const noise = [loud ? 1 : g === 1 ? 0 : 1].concat(f === 2 ? [3] : []), pool = h => h === 3 ? [1, 2] : loud ? [0, 2] : vals(h);
-    for (let tries = 0; tries < 250; tries++) {
-      const rows = r.shuffle(loud ? [[A, 2], [A, 0], [B, 0], [B, 0], [B, 2], [B, 2, 1]] : [[A], [A], [A], [B], [B], [B, , 1]]).map(([k, ink, bad]) => { const a = base.slice(), s = step(k); for (const h of noise) a[h] = r.pick(pool(h)); if (loud) a[1] = ink; a[g] = k; a[f] = bad ? r.range(lo + 1, hi - 1) : s > 0 ? r.range(lo, hi - 1) : r.range(lo + 1, hi); return { a, s, bad: !!bad, up: bad ? -s : s }; });
+    for (let tries = 0; tries < 400; tries++) {
+      const few = r.pick([2, 3, 3]), wrong = few < 3 ? r.range(2, 5) : r.int(6), rows = r.shuffle(span(6).map(i => [i < few ? A : B, i === wrong])).map(([k, bad]) => { const a = base.slice(), s = step(k); for (const h of noise) a[h] = r.pick(pool(h)); a[g] = k; a[f] = bad ? r.range(lo + 1, hi - 1) : s > 0 ? r.range(lo, hi - 1) : r.range(lo + 1, hi); return { a, s, bad, up: bad ? -s : s }; });
       if (new Set(rows.map(x => look(x.a))).size < R) continue; const against = h => { const m = {}; rows.forEach(x => { const c = m[x.a[h]] = m[x.a[h]] || [0, 0]; c[+(x.up > 0)]++; }); return TR.sum(Object.values(m).map(c => Math.min(...c))); }; if ([0, 1, 2, 3].some(h => h !== g && new Set(rows.map(x => x.a[h])).size > 1 && against(h) < 2)) continue;
       const full = rows.flatMap(x => [x.a, put(x.a, f, x.a[f] + x.s)]), bad = rows.findIndex(x => x.bad), at = bad * 2 + 1, does = s => f === 3 ? s > 0 ? 'get one more' : 'get one fewer' : s > 0 ? 'get bigger' : 'get smaller';
       return build(r, level, { truth: new RegExp('^way' + g), form: 'res', C: 2, full, only: span(R).map(i => i * 2 + 1), flaws: [[at, put(full[at], f, full[at - 1][f] + main)]], ask: 'One of the results is wrong. Tap it and put it right.', waves: chunk(span(2 * R), 2), door: loud ? q => q.id === 'way10' : q => q.id === 'plus' + main + '0', law: { holds: [1, 0, +(f === 3), 0], breaks: Object.assign({ 1: `All ${ones(g, A)} do the same.`, 3: 'No lamp here.' }, f === 3 ? {} : { 2: 'Here they get bigger or smaller.' }) },
@@ -106,7 +108,7 @@
         const f = r.pick([1, 1, 2, 3]), C = 4, R = level === 1 ? 2 : 3, ord = R < 3 ? f === 3 ? r.pick([[1, 3], [1, 4], [2, 4]]) : [0, 2] : f === 3 ? r.pick([[1, 2, 3], [1, 2, 4], [1, 3, 4]]) : [0, 1, 2], noise = level < 3 ? [0] : f === 1 ? [0, 2] : [0, 1], pool = level === 1 ? r.sample(vals(0), 2) : null, base = plain(r);
         const full = span(R * C).map(i => { const a = base.slice(); for (const g of noise) a[g] = r.pick(pool || vals(g)); a[f] = ord[Math.floor(i / C)]; return a; }), count = [0, 1, 2, 3].map(g => +!noise.includes(g)), what = ord.map(v => ones(f, v));
         const right = k => k < C ? 'Lighter now: it floats.' : k < (R - 1) * C ? 'Now it hangs in the middle.' : 'Heavy enough: it sinks.';
-        return build(r, level, { truth: /^rows/, form: 'table', C, full, count, flaws: spoil(full, span(R * C), f), waves: chunk(span(R * C), C), scene: 'water', right, why: `${cap(what[0])} float, ${R > 2 ? `${what[1]} hang in the middle, ` : ''}${what[R - 1]} sink. ${noise.length > 1 ? cap(names(noise.map(g => LOOK[g]))) + ' don’t' : `The ${LOOK[noise[0]]} doesn’t`} count.` });
+        return build(r, level, { truth: /^rows/, not: /^map/, form: 'table', C, full, count, flaws: spoil(full, span(R * C), f), waves: chunk(span(R * C), C), scene: 'water', right, why: `${cap(what[0])} float, ${R > 2 ? `${what[1]} hang in the middle, ` : ''}${what[R - 1]} sink. ${noise.length > 1 ? cap(names(noise.map(g => LOOK[g]))) + ' don’t' : `The ${LOOK[noise[0]]} doesn’t`} count.` });
       } },
     { id: 'beat', lv: [2, 4], say: 'Every third (or fourth) one is loud. The wrong one makes no noise: it should have been loud.',
       draw(r, level) {

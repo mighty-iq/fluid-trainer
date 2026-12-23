@@ -209,7 +209,7 @@
   const column = (d, T, hit, mark) => d.things.map((t, i) => `<i class="spark-cell${hit >> i & 1 ? ' spark-hit' : ''}">${T >> i & 1 ? t.w ? `<b class="spark-w1 spark-c${t.c}">${t.w}</b>` : icon(d, i) : '<u></u>'}</i>`).join('') + `<i class="spark-out">${bulb(lights(d, T))}${mark === 'ok' ? TICK : mark === 'no' ? CROSS : ''}</i>`;
   const blank = d => d.things.map(() => '<i class="spark-cell"></i>').join('') + '<i class="spark-out"></i>';
   const labels = (d, long) => d.things.map((t, i) => `<i class="spark-cell${d.gone >> i & 1 ? ' spark-gone' : ''}${d.stuck >> i & 1 ? ' spark-held' : ''}">${icon(d, i)}${t.w ? `<b>${t.w}</b>` : long ? `<em>${t.k}</em>` : ''}</i>`).join('') + `<i class="spark-out">${long ? '<em>lamp</em>' : ''}</i>`;
-  const caps = { test: (d, l, any) => l < 1 ? 'No tests left. Tap Answer.' : any ? `<b>${l}</b> ${l === 1 ? 'test' : 'tests'} left.` : `You have <b>${l}</b> ${l === 1 ? 'test' : 'tests'}.`, ask: d => d.tests ? 'Now your answer. As few as possible.' : 'No tests this time. All you need is here.' };
+  const caps = { test: (d, l, any) => l < 1 ? 'No tests left. Tap Answer.' : any ? `<b>${l}</b> ${l === 1 ? 'test' : 'tests'} left.` : `You have <b>${l}</b> ${l === 1 ? 'test' : 'tests'}.`, ask: d => d.tests ? 'Now your answer. As few as possible.' : d.stuck ? 'Not switched on yet. All you need is here.' : 'No tests this time. All you need is here.' };      // the waiting face isn’t the dark one: nobody has tried what is stuck on it now
   const cap = (html, cls) => `<span class="${cls || ''}">${html}</span>`;
   /** How big everything is: the tape first, the machine gets the rest. */
   function layout(d, cols, box) {

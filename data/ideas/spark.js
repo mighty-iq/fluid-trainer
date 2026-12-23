@@ -249,7 +249,10 @@
       const lives = bits(live & ~stuck), f = 1 << lives[0], z = lives.length > 1 ? 1 << lives[1] : 0; if (!lives.length) return null;      // f: the one that turns it over and is still free; another one is lost
       return tries(80, () => {                                                       // two things light it alone and leave it dark together: only turning over explains that
         const alone = r.chance(need ? 0.4 : 0.7), show = (need ? alone ? [a, f, a | f, b] : [a, b, a | b, r.pick([a, b]) | f] : alone ? [a, f, a | f] : [a, b, a | b].filter(T => stuck !== T)).concat(r.chance(0.5) ? [r.pick([a, b]) | (z || some(r, duds, 1))] : []);      // the free one lights it alone on some tapes, whatever the answer is
-        const pool = S.subsets((1 << n) - 1).filter(T => T && count(T) < 5 && T !== f && T !== (stuck | f) && T !== stuck), shown = [...new Set([...new Set(show.concat(some(r, duds, 1)))].concat(r.sample(pool, 9)))].slice(0, r.range(7, level < 12 ? 9 : 8));
+        const pool = S.subsets((1 << n) - 1).filter(T => T && count(T) < 5 && T !== f && T !== (stuck | f) && T !== stuck), shown = [...new Set(show.concat(some(r, duds, 1)))], size = r.range(7, level < 12 ? 9 : 8), asked = ((1 << n) - 1) & ~z;
+        // the tape settles what everything does that isn’t lost, one thing after the other: nothing is stuck on the machine that nobody has tried
+        for (let u; (u = asked & ~settles(shown, live)) && shown.length < 9;) { const known = settles(shown, live), l = pool.filter(T => !shown.includes(T) && count(T & ~known) === 1 && (T & u)); if (!l.length) return null; shown.push(r.pick(l)); }
+        if (asked & ~settles(shown, live)) return null; for (const T of r.shuffle(pool)) if (shown.length < size && !shown.includes(T)) shown.push(T);
         const tape = r.shuffle(shown), lost = z, S0 = stuck, dark = T => count(T & live) % 2 === 0, doors = need ? [0, ...bits(((1 << n) - 1) & ~stuck & ~lost & ~f).map(i => 1 << i)].filter(m => tape.some(T => (T & (m | S0)) === (m | S0) && dark(T))) : [f].filter(m => tape.some(T => (T & (m | S0)) === (m | S0) && dark(T)));
         return build(r, level, { things: kit(r, n), rule: { odd: bits(live) }, lib: OPEN.concat('rescue', 'odd', 'nottwo', 'cover', 'gang', 'selfrescue'), shown: tape, stuck, gone: lost, look: true, trap: doors.length ? r.pick(doors) : null, need: [0, 0], d: 0.4,
           why: d => { const i = stuck & ~live; return `Some turn the lamp over: one lights it, two put it out, three light it again. ${i ? `${big(the(d, i))} does nothing. ` : ''}${need ? `So add ${the(d, f)}.` : 'It is lit now.'}`; },
@@ -280,6 +283,8 @@
       });
     } }
   ];
+  /** If each of `live` turns the lamp over: the things of which these tests prove whether they do. A test with one unknown thing on it settles that one, and so on. */
+  function settles(tape, live) { let known = 0; for (let go = true; go;) { go = false; for (const T of tape) if (count(T & ~known) === 1) { known |= T; go = true; } } return known; }
   const sum = (d, m) => S.and(bits(m).map(i => String(d.things[i].w))).replace(/, | and /g, ' + ');
 
   /* ---------- the first puzzle, and the one that shows the second row ---------- */

@@ -11,6 +11,7 @@
 .sequence-c>b.mine{color:var(--mark);font-weight:750}.sequence-c>b.old{opacity:.6}
 .sequence-p.ok{border-top-color:var(--ok);border-top-style:solid}.sequence-gap .sequence-p.ok{border:2px solid var(--ok);border-top-width:3.5px;background:var(--ok2)}.sequence-gap .sequence-p.ok~b{color:var(--ok)}
 .sequence-c>em{font-style:normal;font-weight:700;font-size:min(calc(12px*var(--fs)),14px);line-height:14px;color:var(--mute);white-space:nowrap;left:-8px;right:-8px;text-align:center}
+.sequence-c>em.sequence-when{color:var(--mark);left:-2px;right:-2px;letter-spacing:-.01em}
 .sequence-c>.sequence-ghost{border:2px dashed var(--bad);border-radius:5px 5px 2px 2px;background:color-mix(in srgb,var(--bad) 13%,transparent)}.sequence-hit{opacity:.55}
 .sequence-c>.sequence-no{left:-8px;right:-8px;text-align:center;color:var(--bad);font-weight:750;font-size:min(calc(17px*var(--fs)),19px);line-height:20px;text-decoration-thickness:2.5px}
 .sequence small{position:absolute;color:var(--mute);font-weight:600;font-size:calc(12px*var(--fs));line-height:16px;white-space:nowrap}

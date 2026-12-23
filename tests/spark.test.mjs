@@ -151,6 +151,10 @@ for (const idea of P.ideas) { if (only && idea.id !== only) continue; for (let l
     pics.add(JSON.stringify([d.things, d.shown, d.look, it.answer])); tests += d.tests; if (it.law && it.law.turned) turned++;
     const wins = smallest(d); if (!same(wins.slice().sort(), d.wins.slice().sort())) note('trying every set gives other smallest sets'); if (d.shown.concat(d.good).some(T => !!S.lights(d, T) !== lit(d, T))) note('the second machine lights elsewhere');
     if (d.stop) { const off = set(bits(S.free(d) & ~wins[0]).filter(i => !lit(d, wins[0] | d.stuck | 1 << i))); if (off !== d.away || !off) note('something else must stay away'); }
+    if (d.stuck && bits(d.stuck).some(i => !d.shown.some(T => T >> i & 1))) note('a stuck thing was never on the machine in a shown test');
+    if (idea.id === 'odd') {      // every set of things that could turn the lamp over and fits all shown tests: the same for all that isn’t lost, so the tape alone says what a stuck thing does, and what lights it now
+      const L = []; for (let m = 0; m < 1 << d.things.length; m++) if (d.shown.every(T => (count(T & m) % 2 === 1) === lit(d, T))) L.push(m & ~d.gone); if (new Set(L).size !== 1 || L[0] !== (set(d.rule.odd) & ~d.gone)) note('the tape does not settle which things turn the lamp over');
+    }
     if (d.good.length > d.tests) note('fewer tests than a good player needs'); if (new Set(d.shown.concat(d.good)).size < d.shown.length + d.good.length) note('a test stands there twice'); if (rows(it.ask, 33) > 2) note('ask too long: ' + it.ask); if (rows(d.win, 27) > 2) note('win too long at 130 %: ' + d.win);
     if (d.things.length > 8 || (d.stop && d.things.length > 6)) note('too many things');
     sentences += 2; const claim = CLAIM[idea.id]; if (!claim(d, it)) { untrue++; note('not true: ' + d.why); } if (named(d, d.win) & ~(it.answer.on | d.away | d.stuck | d.gone | (it.law ? it.law.without.on : 0) | named(d, d.why))) { untrue++; note('the last words name something else: ' + d.win); }

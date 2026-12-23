@@ -4,7 +4,7 @@
            count: [1, 1, 0, 1] the looks that count here, waves: [[cell …] …] the order in which the pattern is read, tags: a short sign per cell once the rule is known, tint: its group (1 to 4),
            scene: what else shows the rule then ('water' | 'fold' | 'turn' | 'path' | 'edges'), path: the four places of the mended piece when the board turns, door: the reading behind the wrong door, by its key, right, why }
    answer: [cell, piece], a piece is [shape, fill, size, count]
-   work:   { at: the tapped cell or null, p: what the keys made of it }; done, told: the plate shows the rule
+   work:   { at: the tapped cell or null, p: what the keys made of it }; back: another one was changed before and has just gone back; done, told: the plate shows the rule
 
    readings(d, t): what somebody could take for the rule, one look at a time. A puzzle is only dealt if no reading as light as the true one, or up to 1 heavier, wants another piece changed (fair). */
 (function () {
@@ -51,7 +51,7 @@
       add('chess', 1.5, i => (row[i] + col[i]) % 2, { tell: f => `the ${LOOK[f]}s take turns like on a chessboard` });
       for (const s of [1, -1]) for (const m of [3, 4]) if (Math.max(R, C) >= m) add('slant' + m + s, m === 3 ? 2.5 : 3, i => mod(col[i] + s * row[i], m), { tell: f => `one ${LOOK[f]} for each slanted line` });
       add('sides', 2, orbit(I, H), { tell: f => `the ${LOOK[f]}s are the same left and right` }); add('flip', 2, orbit(I, V), { tell: f => `the ${LOOK[f]}s are the same top and bottom` }); add('fold', 2.5, orbit(I, H, V, Z), { tell: f => `the ${LOOK[f]}s match on all four sides` }); add('half', 3, orbit(I, Z), { tell: f => `the ${LOOK[f]}s are the same upside down` });
-      if (square) add('diag', 3, i => Math.min(i, B.at(col[i], row[i])), { tell: f => `the ${LOOK[f]}s are the same across the corner` });
+      if (square) for (const [id, twin] of [['diag', i => B.at(col[i], row[i])], ['diagback', i => B.at(C - 1 - col[i], C - 1 - row[i])]]) add(id, 3, i => Math.min(i, twin(i)), { tell: f => `the ${LOOK[f]}s are the same across the corner` });
       if (square) add('quarter', 3.5, orbit(I, (r, c) => [c, C - 1 - r], Z, (r, c) => [C - 1 - c, r]), { tell: f => `the ${LOOK[f]}s are the same after a quarter turn` });
       if (square) add('rings', 2.5, i => Math.min(row[i], col[i], R - 1 - row[i], C - 1 - col[i]), { tell: f => `one ${LOOK[f]} for each ring` });
       const round = snail(R, C).map(([r, c]) => B.at(r, c)), there = all.slice().sort((a, b) => row[a] - row[b] || (row[a] % 2 ? col[b] - col[a] : col[a] - col[b]));
@@ -242,15 +242,20 @@
     return { seen, stop: -1 };
   }
 
+  /** What is said when one mirror fits and the other doesn't. */
+  const MIRROR = { sides: 'Left and right match now. Top and bottom don’t.', flip: 'Top and bottom match now. Left and right don’t.', half: 'Upside down it matches now. Left and right don’t.', turn: 'Upside down it matches now. After a quarter turn it doesn’t.' };
   /* ---------- why this answer? ----------
-     right · heavier { r, more }: after the change this rule has no exception left, whichever piece was changed (more: the true rule is not lighter, but it holds more pieces together)
-     breaks: { r: the plain rule behind it, seen, stop } · { how: 'still' }: the right piece, not right yet · { how: 'was' }: the changed piece was right before · none: the changed piece still fits, the flaw is somewhere else (said without showing where) */
+     right · heavier { r, more }: after the change this rule has no exception left, whichever piece was changed (more: 0 the true rule is lighter, 1 it is as light, 2 it isn’t lighter, but it holds more pieces together)
+     breaks: { r: the plain rule behind it, seen, stop } · { how: 'half', first, seen, stop }: one mirror fits now, but it leaves two pieces to choose from, and the other mirror (or the quarter turn) says no to this one · { how: 'still' }: the right piece, not right yet · { how: 'was' }: the changed piece was right before · none: the changed piece still fits, the flaw is somewhere else (said without showing where) */
   function reason(it, a) {
     const d = it.data, k = it.answer[0], [at, p] = a; if (P.judge(it, a).right) return { end: 'right' };
     const t1 = d.t.slice(); t1[at] = p; const looks = [0, 1, 2, 3].filter(f => p[f] !== d.t[at][f]);
     if (looks.length === 1) {
       const f = looks[0], was = new Map(readings(d, d.t).map(r => [r.key, r])), now = readings(d, t1), ok = r => { const b = was.get(r.key); return !!b && b.off.length > r.off.length; }, held = g => Math.min(9, ...[...was.values()].filter(r => r.f === g && !r.off.length && !r.aloud).map(r => r.w)), fit = now.filter(r => !r.off.length && !r.aloud && ok(r) && r.w < held(r.f) && !(r.g === f && !d.t.some(q => q[f] === p[f]))).sort((x, y) => x.w - y.w)[0];      // a look that was in order isn’t mended by a change, and a filling that is seen nowhere else can’t decide anything
-      if (fit) { const mine = [...was.values()].filter(r => P.TRUE(it, r)).sort((x, y) => x.w - y.w)[0]; return { end: 'heavier', r: fit, more: !!mine && mine.w >= fit.w, mine }; }
+      if (fit) {
+        const mine = [...was.values()].filter(r => P.TRUE(it, r)).sort((x, y) => x.w - y.w)[0], b = was.get(fit.key), w = MIRROR[fit.id] && mine && /^(fold|quarter)$/.test(mine.id) && b.fix.length > 1 && isFix(b, k, it.answer[1]) ? walk(d, t1, mine, at) : null; if (w && w.stop >= 0) return { end: 'breaks', how: 'half', first: mine.id === 'quarter' ? 'turn' : fit.id, seen: w.seen, stop: w.stop };
+        return { end: 'heavier', r: fit, more: !mine || mine.w < fit.w ? 0 : mine.sure > fit.sure ? 2 : 1, mine };
+      }
       if (at !== k) {
         const most = r => r.chain ? 4 : d.t.length > 14 && !d.only ? 3 : 2, good = now.filter(r => r.f === f && r.w <= 3.5 && PLAIN.test(r.id) && ok(r) && !r.lines && r.off.length && r.off.length <= most(r) && !(r.exp[at] !== undefined && r.exp[at] !== p[f]) && !(r.cls && r.cls[at] < 0)).sort((x, y) => x.off.length + x.w * 0.4 - y.off.length - y.w * 0.4);
         for (const r of [good.find(x => x.key === d.door), ...good]) { if (!r) continue; const w = walk(d, t1, r, at); if (w.stop >= 0 && w.stop !== at) return { end: 'breaks', r, seen: w.seen, stop: w.stop }; }
@@ -319,21 +324,22 @@
     controls() {
       const t = [0, 1, 2, 3, 4, 5, 6, 7].map(i => [0, i === 5 ? 0 : 2, 2, 1]);
       return { ask: 'One piece is wrong. Tap it and put it right.', data: { form: 'row', C: 4, t, count: [1, 1, 1, 1], waves: [span(4), span(4).map(i => i + 4)], right: 'All of them are full.', why: 'All of them are full. One was empty.' }, answer: [5, [0, 2, 2, 1]], d: 0,
-        guide: [{ say: 'All are full but one. Tap the one that is wrong.', at: 'c5' }, { say: 'These keys change it. It should be full, like the others.', at: 'fill2' }, { say: 'Now it fits. Check it.', at: 'main' }] };
+        guide: [{ say: 'All are full but one. Tap the one that is wrong.', at: 'c5' }, { say: 'Now make it full, like the others: tap the key with the full circle.', at: 'fill2' }, { say: 'Now it fits. Tap Check.', at: 'main' }] };
     },
 
     start: () => ({ at: null, p: null }),
     plate(it, w, box) { last = box; return draw(it.data, w, box); },
-    tools: (it, w) => w.at === null ? '<p class="flaw-hint">Tap the one that is wrong.<br>Then you can change it here.</p>' : TR.places.missing.tools(null, { p: w.p }),
+    tools: (it, w) => w.at === null ? '<p class="flaw-hint">Tap the one that is wrong.<br>The keys that change it come up here.</p>' : TR.places.missing.tools(null, { p: w.p }),
     toolsHeight: (it, v) => 106 + (it.guide && v.wide ? 6 : 0),
     tap(it, w, id) {
-      const d = it.data, m = /^c(\d+)$/.exec(id); if (known(w)) return w;
-      if (m) { const i = +m[1]; if (!d.t[i] || !can(d, i)) return w; return w.at === i && !moved(d, w) ? w : { at: i, p: d.t[i].slice() }; }
+      const d = it.data, m = /^c(\d+)$/.exec(id), other = x => moved(d, w) && x.at !== w.at ? Object.assign(x, { back: 1 }) : x; if (known(w)) return w;      // back: the piece that was changed before has just gone back
+      if (m) { const i = +m[1]; if (!d.t[i] || !can(d, i)) return w; return w.at === i && !moved(d, w) ? w : other({ at: i, p: d.t[i].slice() }); }
       const go = { left: [0, -1], right: [0, 1], up: [-1, 0], down: [1, 0] }[id];
-      if (go) { const B = board(d), l = d.only || span(B.n); if (w.at === null) return { at: l[0], p: d.t[l[0]].slice() }; const k = l.indexOf(w.at), j = d.only ? l[k + go[0] + go[1]] : go[0] ? B.at(B.row[w.at] + go[0], B.col[w.at]) : w.at + go[1]; return j === undefined || j < 0 || j >= B.n ? w : { at: j, p: d.t[j].slice() }; }
+      if (go) { const B = board(d), l = d.only || span(B.n); if (w.at === null) return { at: l[0], p: d.t[l[0]].slice() }; const k = l.indexOf(w.at), j = d.only ? l[k + go[0] + go[1]] : go[0] ? B.at(B.row[w.at] + go[0], B.col[w.at]) : w.at + go[1]; return j === undefined || j < 0 || j >= B.n ? w : other({ at: j, p: d.t[j].slice() }); }
       if (w.at === null) return w; const q = TR.places.missing.tap(null, { p: w.p }, id); return TR.same(q.p, w.p) ? w : { at: w.at, p: q.p };
     },
     main: (it, w) => ({ label: 'Check', ready: moved(it.data, w), final: true, why: w.at === null ? 'Tap the piece that is wrong first.' : 'Now change it with the keys.' }),
+    ask: (it, w) => w.back && !known(w) ? 'Only one is wrong, so the other one went back. Now change this one.' : it.ask,
     value: (it, w) => [w.at, w.p ? w.p.slice() : null], fill: (it, a) => ({ at: a[0], p: a[1] ? a[1].slice() : null }),
     judge(it, a) { const [k, p] = it.answer; return { right: a[0] === k && !!a[1] && p.every((v, f) => !it.data.count[f] || a[1][f] === v) }; },
     keys: (it, w) => Object.assign({ ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' }, w.at === null ? {} : TR.places.missing.keys(null, { p: w.p })),
@@ -342,8 +348,9 @@
       const d = it.data, q = reason(it, a), g = geometry(d, last), t = d.t.map((p, i) => i === a[0] ? a[1] : p), show = (i, o) => inner(d, g, i, t[i], Object.assign({ pen: i === a[0] }, o)), steps = [], tick = (i, n) => steps.push({ at: 'c' + i, show: show(i, { tick: true }), ok: true, t: n }), stop = () => steps.push({ at: 'c' + q.stop, show: show(q.stop, { cross: true }), ok: false, t: 'stop' });
       if (q.end === 'right') return { end: 'right', say: d.right, steps: P.read(it, a, g), work: { at: a[0], p: a[1].slice(), done: true } };
       if (q.end === 'none') { tick(a[0], 0); return { end: 'none', say: 'The changed piece still fits. Another one breaks the pattern.', steps }; }
-      if (q.end === 'heavier') { (q.r.order || span(t.length)).forEach((i, n) => tick(i, n)); return { end: 'heavier', say: q.more ? 'That fits too. Another rule holds more of them together.' : 'That fits too. A simpler rule changes something else.', steps }; }
+      if (q.end === 'heavier') { (q.r.order || span(t.length)).forEach((i, n) => tick(i, n)); return { end: 'heavier', say: ['That fits too. A simpler rule changes something else.', 'That fits too. Another rule changes something else.', 'That fits too. Another rule holds more of them together.'][q.more], steps }; }
       if (q.r) { q.seen.forEach(tick); stop(); return { end: 'breaks', say: `“${cap(q.r.tell)}”? This one says no.`, steps }; }
+      if (q.how === 'half') { q.seen.forEach(tick); stop(); return { end: 'breaks', say: MIRROR[q.first], steps }; }
       if (q.how === 'was') { steps.push({ at: 'c' + a[0], show: inner(d, g, a[0], d.t[a[0]], { tick: true }), ok: true, t: 0 }); stop(); return { end: 'breaks', say: 'This one was right before. Now it breaks the pattern.', steps }; }
       d.waves.some((l, n) => { const halt = l.includes(q.stop); for (const i of l) if (i !== q.stop) steps.push({ at: 'c' + i, show: halt ? null : show(i, { tick: true }), ok: true, t: n }); return halt; }); stop();
       const n = it.answer[1].filter((v, f) => d.count[f] && a[1][f] !== v).length; return { end: 'breaks', say: `The right piece. ${n > 1 ? `${cap(W.nums(n))} things about it don’t` : 'One thing about it doesn’t'} fit yet.`, steps };

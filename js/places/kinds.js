@@ -2,7 +2,7 @@
    One card alone could mean many things; only the kind of rule, learned from the three jars, says what counts. Where the card allows two rules of the right kind, one of them is a jar’s already.
 
    data: { jars: [[card, card, card] …three], one: the card in the new jar, six: [card …], kind: [id, …], n: figures on a card, arrow: true (the left one becomes the right one), price: true (a number stands behind the figures),
-           looks: the looks that differ somewhere, most: the highest count, labels: what the four labels say in the end, door: [kind, answer] behind the wrong door, right, why }
+           looks: the looks that differ somewhere, most: the highest count, labels: what the four labels say in the end, short: the same for narrow jars, where the kind has no short form of its own, door: [kind, answer] behind the wrong door, right, why }
    card:  [[shape, fill, size, count] …], with a price its number at the end
    answer: [0, 1, 0, 0, 1, 0], a 1 for every card that belongs in the new jar        work: { on: [0 | 1 …] }; done, told: the labels are written */
 (function () {
@@ -15,12 +15,12 @@
   const VALS = [[0, 1, 2, 3], [0, 1, 2], [0, 1, 2], [1, 2, 3, 4]], vals = f => VALS[f];
   /** The one figure that is alone with its value of f while all others agree, or -1. */
   const lone = (c, f) => { const v = col(c, f), u = kinds(c, f); if (v.length < 3 || u.length !== 2) return -1; const a = v.filter(x => x === u[0]).length; return a === 1 ? v.indexOf(u[0]) : v.length - a === 1 ? v.indexOf(u[1]) : -1; };
-  const top = (c, s, by) => { const v = col(c, by || 2).map(x => x * s), m = Math.max(...v); return v.indexOf(m) === v.lastIndexOf(m) ? v.indexOf(m) : -1; }, WAY = { 2: ['smaller', 'bigger'], 1: ['emptier', 'fuller'], 3: ['fewer', 'more'] }, a1 = (f, v) => an(one(f, v));
+  const top = (c, s, by) => { const v = col(c, by || 2).map(x => x * s), m = Math.max(...v); return v.indexOf(m) === v.lastIndexOf(m) ? v.indexOf(m) : -1; }, WAY = { 2: ['smaller', 'bigger'], 1: ['emptier', 'fuller'], 3: ['fewer', 'more'] }, a1 = (f, v) => an(one(f, v)), amount = v => v % 10 === 1 ? `one ${LOOK[Math.floor(v / 10)]}` : `${W.nums(v % 10)} ${LOOK[Math.floor(v / 10)]}s`;      // how many different ones of a look, 12 = two fillings
 
   /* ---------- kinds of rules ----------
      A kind is a question that every card answers; in one jar all cards give the same answer. [id, …parameters]
      w: how soon somebody thinks of it · keys(d, card, …) → the answers this card allows (mostly one, none if it doesn't fit the question) · tell(…, d): the kind in at most 8 words · label(answer, …, d): what stands on the jar ·
-     short(answer, …): for a jar that breaks the kind, and on narrow jars · say(answer, …, d): the label in words, only for kinds of which one card can allow several answers · on(card, answer, …): the figures that show it · seen(card): one card of the jar has to show it */
+     short(answer, …): for a jar that breaks the kind, and on narrow jars · say(answer, …, d): the label in words, only for kinds of which one card can allow several answers · on(card, answer, …): the figures that show it · seen(card): one card of a jar has to show it */
   const K = {
     all: { w: 1.5, keys: (d, c, f) => kinds(c, f).length === 1 ? kinds(c, f) : [], tell: f => `one ${LOOK[f]} in every jar`, label: (v, f) => noun(f, v), short: (v, f) => sign(f, v), no: 'mixed' },
     tone: { w: 2.5, keys: (d, c, f) => { const u = kinds(c, f); return [u.length === 1 ? u[0] : 9]; }, tell: f => `one ${LOOK[f]} per jar, or a mix`, label: (v, f) => v === 9 ? 'a mix' : noun(f, v), short: (v, f) => v === 9 ? 'a mix' : sign(f, v) },
@@ -48,6 +48,8 @@
     differ: { w: 3.5, keys: (d, c) => d.looks.filter(f => kinds(c, f).length === d.n), tell: d => `always the same thing ${d.n > 2 ? 'is all different' : 'differs'}`, label: f => `all ${LOOK[f]}s differ`, short: f => LOOK[f], say: (f, d) => d.n > 2 ? `${LOOK[f]}s all different` : `different ${LOOK[f]}s` },
     differs: { w: 3.5, keys: (d, c) => { const l = d.looks.filter(f => kinds(c, f).length === d.n); return l.length ? [l.join('')] : []; }, tell: d => `always the same things ${d.n > 2 ? 'are all different' : 'differ'}`, label: v => 'all differ: ' + v.split('').map(f => LOOK[f]).join(' + '), short: v => v.split('').map(f => LOOK[f]).join(' + ') },
     boss: { w: 3.5, keys: (d, c, s, g, by) => { const k = top(c, s, by); return k < 0 ? [] : [figs(c)[k][g]]; }, tell: (s, g, by) => by === 3 ? `the ${s > 0 ? 'bigger' : 'smaller'} group has one ${LOOK[g]}` : `the ${s > 0 ? 'biggest' : 'smallest'} one has one ${LOOK[g]}`, label: (v, s, g, by) => `${by === 3 ? s > 0 ? 'more' : 'fewer' : s > 0 ? 'biggest' : 'smallest'}: ${sign(g, v)}`, short: (v, s, g) => sign(g, v), on: (c, v, s, g, by) => [top(c, s, by)] },
+    chief: { w: 4, keys: (d, c, s) => { const k = top(c, s); return k < 0 ? [] : [0, 1].filter(f => d.looks.includes(f)).map(f => f * 10 + figs(c)[k][f]); }, tell: s => `the ${s > 0 ? 'biggest' : 'smallest'} one always keeps one look`, label: (v, s) => `${s > 0 ? 'biggest' : 'smallest'}: ${sign(Math.floor(v / 10), v % 10)}`, short: v => sign(Math.floor(v / 10), v % 10), say: (v, s) => `${s > 0 ? 'biggest' : 'smallest'} one ${v < 10 ? a1(0, v) : word(1, v % 10)}`, on: (c, v, s) => [top(c, s)] },
+    count: { w: 4, keys: (d, c) => d.looks.map(f => f * 10 + kinds(c, f).length), tell: d => `as many different ${d.looks.slice(0, -1).map(f => LOOK[f] + 's').join(', ')} or ${LOOK[d.looks[d.looks.length - 1]]}s`, label: v => amount(v), short: v => amount(v), say: v => amount(v) },
     way: { w: 3.5, keys: (d, c) => d.looks.filter(f => f).flatMap(f => { const v = col(c, f), up = v.every((x, i) => !i || x > v[i - 1]), down = v.every((x, i) => !i || x < v[i - 1]); return up ? [f * 10 + 1] : down ? [f * 10] : []; }), tell: () => 'always the same direction', label: v => WAY[Math.floor(v / 10)][v % 10], short: v => WAY[Math.floor(v / 10)][v % 10], say: v => WAY[Math.floor(v / 10)][v % 10] },
     stands: { w: 4, keys: (d, c) => d.looks.filter(f => lone(c, f) >= 0), tell: () => 'always the same thing stands out', label: f => `odd ${LOOK[f]}`, short: f => LOOK[f], say: f => `odd ${LOOK[f]}`, on: (c, f) => [lone(c, f)] },
     trays: { w: 4.5, keys: (d, c) => { const l = []; for (const f of d.looks) for (const g of d.looks) if (f !== g && kinds(c, f).length === 1 && kinds(c, g).length === d.n) l.push(f * 10 + g); return l; }, tell: () => 'one thing alike, another all different', label: v => `= ${LOOK[Math.floor(v / 10)]} ≠ ${LOOK[v % 10]}`, short: v => `= ${LOOK[Math.floor(v / 10)]}`, say: v => `same ${LOOK[Math.floor(v / 10)]}, different ${LOOK[v % 10]}s` },
@@ -58,17 +60,19 @@
   };
   const where = (c, fn) => { const l = []; figs(c).forEach((p, i) => { if (fn(p)) l.push(i); }); return l; };
   const keys = (d, k, c) => K[k[0]].keys(d, c, ...k.slice(1)), weight = (d, k) => K[k[0]].w - (k[0] === 'all' && d.n === 1 ? 0.5 : 0) + (k[0] === 'at' && k[1] > 0 ? 0.5 : 0), tell = (d, k) => K[k[0]].tell(...k.slice(1), d), label = (d, k, v) => K[k[0]].label(v, ...k.slice(1), d), short = (k, v) => K[k[0]].short(v, ...k.slice(1)), on = (k, c, v) => K[k[0]].on ? K[k[0]].on(c, v, ...k.slice(1)) : [];
-  /** The answers that all these cards allow. A swap has to be seen on one of them. */
-  const common = (d, k, cards) => K[k[0]].seen && !cards.some(K[k[0]].seen) ? [] : cards.map(c => keys(d, k, c)).reduce((a, b) => a.filter(x => b.includes(x)));
+  /** The answers that all these cards allow. In a jar a swap has to be seen on one of them; the one card in the new jar may show a shape that stays. */
+  const common = (d, k, cards) => K[k[0]].seen && cards.length > 1 && !cards.some(K[k[0]].seen) ? [] : cards.map(c => keys(d, k, c)).reduce((a, b) => a.filter(x => b.includes(x)));
   /** Every kind of rule for cards like these, light ones first. */
   const books = new Map();
   function library(d) {
-    const key = [d.n, d.looks, !!d.price, d.most > 1, !!d.arrow].join('|'); if (books.has(key)) return books.get(key); const L = [], put = (...k) => L.push(k), F = d.looks, n = d.n;
+    const half = !!d.kind && ['trays', 'stands'].includes(d.kind[0]);      // “one shape, three fillings” is what those two say in other words: it always fits, and always leaves a choice
+    const key = [d.n, d.looks, !!d.price, d.most > 1, !!d.arrow, half].join('|'); if (books.has(key)) return books.get(key); const L = [], put = (...k) => L.push(k), F = d.looks, n = d.n;
     for (const f of F) {
       put('all', f); if (n === 1) { for (const g of F) if (g > f) put('two', f, g); continue; }
       put('tone', f); put('at', 0, f); put('at', -1, f); for (let k = 1; k < n - 1; k++) put('at', k, f); put('has', f); put('set', f); put('miss', f); put('many', f); put('order', f); if (f < 3) for (const v of vals(f)) { put('num', f, v); put('seat', f, v); if (n > 2) put('seats', f, v); if (d.most > 1) put('parts', f, v); } if (n === 2 && f && f < 3) put('step', f);
       if (n > 2) { put('bag', f); put('oddat', f); } for (const by of [2, 3]) if (f !== by && F.includes(by) && (by === 3 || n > 2)) for (const s of [1, -1]) if (by === 3) put('boss', s, f, 3); else put('boss', s, f);
     }
+    if (n > 2 && F.includes(0) && F.includes(1) && F.includes(2)) { put('chief', 1); put('chief', -1); } if (n > 2 && F.length > 1 && !half) put('count');
     if (n > 1) {
       if (F.includes(3)) { put('sum'); if (n === 2) put('gap'); put('peak', 1); put('peak', -1); }
       put('share'); put('shares'); if (d.arrow) { put('change'); put('changes'); put('swap'); put('turns'); } else { put('differ'); put('differs'); } if (F.some(f => f)) put('way'); if (n > 2) { put('stands'); if (n === 3) put('trays'); } if (d.price) { put('fee'); put('price'); }
@@ -104,11 +108,11 @@
   const pick = (d, k) => { const E = keys(d, k, d.one), t = E.map(v => d.six.map(c => +keys(d, k, c).includes(v))); return t.length && t.every(x => same(x, t[0])) && !empty(t[0]) ? { six: t[0], v: E[0] } : null; };
 
   /* ---------- why this answer? ----------
-     right · part: only right ones, but not all · heavier { q }: this kind gives every jar a label of its own and takes in these cards · breaks { q }: the kind behind it, and where it stops · none */
+     right · part: only right ones, but not all · heavier { q }: this kind gives every jar a label of its own and takes in these cards · breaks { q }: the kind behind it, and where it stops · none: how many don’t belong, how many are missing */
   function reason(it, a) {
     const d = it.data; if (same(a, it.answer)) return { end: 'right' }; const wrong = a.filter((x, i) => x && !it.answer[i]).length, open = it.answer.filter((x, i) => x && !a[i]).length; if (!wrong) return { end: 'part', n: open };
     const l = views(d, 0, 9).filter(q => same(q.six, a)), fits = l.find(x => x.stop === 3), few = a.filter(Boolean).length < 4; if (fits) return { end: 'heavier', q: fits };
-    const q = d.door && l.find(x => TR.same([x.k, x.v], d.door)) || (few && (l.find(x => TR.same(x.k, d.kind)) || l.filter(x => x.w <= 4).sort((x, y) => (y.stop - x.stop) * 0.8 + x.w - y.w)[0])); return q ? { end: 'breaks', q } : { end: 'none', n: wrong + open };
+    const q = d.door && l.find(x => TR.same([x.k, x.v], d.door)) || (few && (l.find(x => TR.same(x.k, d.kind)) || l.filter(x => x.w <= 4).sort((x, y) => (y.stop - x.stop) * 0.8 + x.w - y.w)[0])); return q ? { end: 'breaks', q } : { end: 'none', wrong, open };
   }
 
   /* ---------- drawing ----------
@@ -159,7 +163,7 @@
   /** The first of these texts that can be read on the label of jar i; the last one always can. */
   const legible = (g, i, l) => l.find(t => (g.jars[i][2] - 34) / wide(t) >= 9) || l[l.length - 1];
   /** The four labels at the end, or their short forms if one of them would get too small and the short form says it all. v: the answers of the jars */
-  const named = (d, g, v) => ['sum', 'gap', 'num', 'seat', 'many'].includes(d.kind[0]) && d.labels.some((t, i) => fits(g, t, i, true) < 11) ? v.map(x => short(d.kind, x)) : d.labels;
+  const named = (d, g, v) => !d.labels.some((t, i) => fits(g, t, i, true) < 11) ? d.labels : d.short || (['sum', 'gap', 'num', 'seat', 'many'].includes(d.kind[0]) ? v.map(x => short(d.kind, x)) : d.labels);
   const blank = '<i class="kinds-blank"></i>', known = w => w.done || w.told, truth = d => { const e = entries(d, { k: d.kind, w: 0 }).find(x => x.stop === 3); return e.labels.concat([e.v]); };
   function shelf(d, w, box) {
     const g = geometry(d, box), end = known(w), v = end ? truth(d) : null, L = end && named(d, g, v);
@@ -194,7 +198,7 @@
     run(it, a) {
       const d = it.data, q = reason(it, a), g = geometry(d, last), now = { on: a };
       if (q.end === 'right') return { end: 'right', say: d.right, steps: P.write(it, a, g), work: { on: a.slice(), done: true } };
-      if (q.end === 'none') return { end: 'none', say: `Not all of these belong in it. ${Num[q.n]} ${q.n === 1 ? 'card is' : 'cards are'} in the wrong place.`, steps: [{ at: 'j3', show: null, ok: true }] };
+      if (q.end === 'none') return { end: 'none', say: `${Num[q.wrong]} ${q.wrong === 1 ? 'doesn’t' : 'don’t'} belong, ${q.open ? `${Num[q.open].toLowerCase()} ${q.open === 1 ? 'is' : 'are'}` : 'nothing is'} missing.`, steps: [{ at: 'j3', show: null, ok: true }] };
       if (q.end === 'part') return { end: 'none', say: `All of that belongs in it. ${Num[q.n]} more ${q.n === 1 ? 'does' : 'do'}, too.`, steps: [{ at: 'j3', show: null, ok: true }] };
       const { k, v, labels, stop, twin, other } = q.q, say = (x, i, sign) => { const t = label(d, k, x), b = short(k, x); return fits(g, t, i) < 11 ? legible(g, i, [b, b.replace(/ \+ /g, '+'), sign || '✓']) : t; }, steps = [{ at: 'l3', show: written(g, say(v, 3), 3), ok: true, t: 'new' }, { at: 'j3', show: filled(d, g, now, k, v), ok: true, t: 'new' }];
       for (let i = 0; i < Math.min(3, stop); i++) steps.push({ at: 'l' + i, show: written(g, say(labels[i], i), i), ok: true, t: i }, { at: 'j' + i, show: inside(d, g, d.jars[i], k, labels[i]), ok: true, t: i });

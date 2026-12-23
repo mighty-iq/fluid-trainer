@@ -5,7 +5,7 @@
   'use strict';
   const TR = globalThis.TR, W = TR.worlds.figures, cap = W.cap, P = TR.places.kinds, Q = P.Q, figs = Q.figs, LOOK = W.table.thing, span = n => Array.from({ length: n }, (_, i) => i), uniq = l => [...new Set(l)];
   const V = [[0, 1, 2, 3], [0, 1, 2], [0, 1, 2], [1, 2, 3, 4]], id = c => c.map(p => Array.isArray(p) ? p.join('') : '=' + p).join('.'), same = (a, b) => a.every((x, i) => !!x === !!b[i]), other = (r, l, ...no) => r.pick(l.filter(x => !no.includes(x))), copy = c => c.map(p => Array.isArray(p) ? p.slice() : p);
-  const col = (c, f) => figs(c).map(p => p[f]), and = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1];
+  const col = (c, f) => figs(c).map(p => p[f]), and = l => l.length < 2 ? l.join('') : l.slice(0, -1).map(x => l.every(y => / ones$/.test(y)) ? x.slice(0, -5) : x).join(', ') + ' and ' + l[l.length - 1];      // striped and full ones
 
   /* ---------- players without the kind: which cards would they put in? ---------- */
   const like = (a, b) => { const x = figs(a), y = figs(b); let s = 0; x.forEach((p, i) => { if (y[i]) for (let f = 0; f < 4; f++) s += p[f] === y[i][f]; }); return s; }, bag = (a, b) => { const y = figs(b).slice(); let s = 0; for (const p of figs(a)) { let t = -1, k = -1; y.forEach((q, i) => { const m = p.filter((v, f) => v === q[f]).length; if (m > t) { t = m; k = i; } }); if (k >= 0) { s += t; y.splice(k, 1); } } return s; };
@@ -23,10 +23,15 @@
 
   /** o: { kind, n, looks, most, arrow, price, values: the answers that four jars can give (or a function that draws four, the new jar's last),
           card(v, at, q, must): a card with this answer; at: its place in jar q (undefined for a card on offer or in the new jar), must: a shape that has to be on it, elsewhere,
-          pure: every card on offer allows only this answer (default true), loose: the cards of a jar may allow more, the three together don't · ok(jars): jars that may be shown,
-          more: how many other jars' rules the new card allows as well, both(x, ys): such a card, taken(X, Y, jars, x, ys): the sentence that rules them out · link: one jar always has the shape of the new one, too, and the other way round,
-          veil: a look that can lay a false scent, label(v), brief(v): the answer on the label and in the sentence at the end, lure(card, x, ys): another card that looks like it, two: how many belong, right, lead: the kind as a sentence, why(brief): if the sentence is built another way } */
+          loose: the cards of a jar may allow more, the three together don't · ok(jars): jars that may be shown,
+          more: how many other jars' rules the new card allows as well, both(x, ys): such a card, whole: it always allows all of them, taken(X, Y, jars, x, ys): the sentence that rules them out · link: one jar always has the shape of the new one, too, and the other way round,
+          veil: a look that can lay a false scent, label(v), short(v), brief(v): the answer on the label, on a narrow one, and in the sentence at the end, lure(card, x, ys): another card that looks like it, two: how many belong, right, lead: the kind as a sentence, why(brief, x, ys): if the sentence is built another way } */
   function build(r, level, o) {
+    if (!o.more) return attempt(r, level, o);
+    // how many cards follow the right rule, then the taken ones: the right rule has the fewest as often as the most, so counting says nothing. Drawn once and kept, or the plans that work out more easily would come more often
+    const plan = r.pick(o.more > 1 ? [[2, 2, 2], [2, 2, 2], [2, 3, 1], [3, 2, 1], [2, 3, 3]] : [[2, 2], [3, 3], [2, 3], [3, 2]]); for (let i = 0; i < 60; i++) { const it = attempt(r, level, o, plan); if (it) return it; } return null;
+  }
+  function attempt(r, level, o, plan) {
     const d = { n: o.n, looks: o.looks, most: o.most || 1 }; if (o.arrow) d.arrow = true; if (o.price) d.price = true; const allow = c => Q.keys(d, o.kind, c), v = typeof o.values === 'function' ? o.values(r) : r.shuffle(o.values).slice(0, 4); if (!v || v.length < 4) return null; const x = v[3], own = c => allow(c).filter(y => v.includes(y)).length === 1;
     const draw = (val, taken, only, ...at) => { for (let i = 0; i < 40; i++) { const c = o.card(val, ...at); if (!c || taken.has(id(c))) continue; const a = allow(c); if (a.includes(val) && (!only || only(c, a))) { taken.add(id(c)); return c; } } return null; }, sole = (c, a) => a.length === 1;
     // a false scent: the first jar or the first two, and the card in the new one, are all of one filling as well; the others have cards of one filling and mixed ones, so neither “one filling” nor “one filling, or a mix” holds
@@ -39,19 +44,28 @@
         const t = new Set(); let l = span(3).map(at => draw(v[q], t, o.loose || o.more ? null : sole, at, q, q === j0 ? x : undefined)); if (l.includes(null)) return null; if (veil && q < veil.n) l = l.map(c => paint(c, veil.v[q])); else if (veil) { l[0] = paint(l[0], r.pick(V[f])); if (!mixed(l[1]) && !mixed(l[2])) continue; }
         const c = Q.common(d, o.kind, l); if (c.length === 1 && c[0] === v[q] && uniq(l.map(id)).length === 3 && (!o.ok || o.ok(l, q))) j = r.shuffle(l);
       } if (!j) return null; jars.push(j); j.forEach(c => old.add(id(c))); }
-    const t = o.two || r.pick([2, 2, 3]), yes = o.belong ? o.belong(x, one) : span(t).map(() => draw(x, taken, o.pure === false ? null : own)); if (yes.includes(null) || uniq(yes.map(id).concat(id(one))).length <= t || yes.some(c => !allow(c).includes(x))) return null; yes.forEach(c => taken.add(id(c)));
-    // the others have another answer: some follow the rules that the new card allows as well, most of them look much like the card in the jar, one looks less like it than those that belong, so that likeness says nothing either way
-    const near = c => bag(c, one) + like(c, one) * 0.5, no = []; for (let i = 0; i < 150 && no.length < 26; i++) { let c = o.lure && r.chance(0.6) ? o.lure(one, x, ys) : o.card(r.pick(v)); if (c && veil && r.chance(0.35)) c = paint(c, veil.v[2]); if (i === 110 && no.length > 7) break; if (!c || taken.has(id(c)) || (i < 110 && old.has(id(c)))) continue; const a = allow(c); if (!a.length || a.includes(x)) continue; taken.add(id(c)); no.push([c, bag(c, one), near(c) + r() * 2.5, a.some(y => ys.includes(y))]); }
-    if (no.length < 6 - t) return null; no.sort((a, b) => b[2] - a[2]); const low = Math.min(...yes.map(c => bag(c, one))), scent = ys.length ? no.filter(a => a[3]).slice(0, 2) : [], rest = no.filter(a => !scent.includes(a)); if (ys.length && !scent.length) return null;
-    const need = 6 - t - scent.length, far = need > 0 ? r.shuffle(rest.slice(need)).find(a => a[1] < low) || rest[rest.length - 1] : null, out = scent.concat(need > 0 ? rest.filter(a => a !== far).slice(0, need - 1).concat([far]) : []); if (out.length !== 6 - t || out.includes(undefined)) return null;
+    // the right cards; now and then one of them follows a taken rule as well
+    const t = plan ? plan[0] : o.two || r.pick([2, 2, 3]), want = plan && r.shuffle(plan.slice(1)), mine = c => allow(c).filter(y => v.includes(y)), slots = 6 - t;
+    const also = !plan ? [] : o.whole ? want.every(k => k > 2) || r.chance(0.3) ? ys : [] : r.chance(0.3) ? [r.pick(ys)] : [], both = (a, b) => { for (let i = 0; i < 25; i++) { const c = o.both(a, b), m = c ? mine(c) : []; if (c && !taken.has(id(c)) && m.length === b.length + 1 && m.includes(a) && b.every(y => m.includes(y))) { taken.add(id(c)); return c; } } return null; };
+    // likeness says nothing either way: some of the right cards look much like the card in the jar, some of the wrong ones don't
+    const near = c => bag(c, one) + like(c, one) * 0.5, alikest = () => { const l = span(8).map(i => i % 2 ? o.lure(one, x, [x]) : o.card(x)).filter(c => c && !taken.has(id(c)) && allow(c).includes(x) && own(c)).sort((a, b) => near(b) - near(a)); if (!l.length) return null; taken.add(id(l[0])); return l[0]; };
+    const yes = span(t).map(i => !i && also.length ? both(x, also) : plan && r.chance(0.5) ? alikest() : draw(x, taken, own)); if (yes.includes(null)) return null;
+    // the others have another answer: some follow a taken rule, most of them look much like the card in the jar, one looks less like it than those that belong
+    const no = []; for (let i = 0; i < 150 && no.length < 26; i++) { let c = ys.length > 1 && !o.whole && r.chance(0.15) ? o.both(ys[0], [ys[1]]) : o.lure && r.chance(0.6) ? o.lure(one, x, ys) : o.card(r.pick(v)); if (c && veil && r.chance(0.35)) c = paint(c, veil.v[2]); if (i === 110 && no.length > 7) break; if (!c || taken.has(id(c)) || (i < 110 && old.has(id(c)))) continue; const a = allow(c); if (!a.length || a.includes(x)) continue; taken.add(id(c)); no.push([c, bag(c, one), near(c) + r() * (plan ? 6 : 2.5), span(ys.length).filter(j => a.includes(ys[j])).join('')]); }
+    if (no.length < slots) return null; no.sort((a, b) => b[2] - a[2]); const low = Math.min(...yes.map(c => bag(c, one))); let out;
+    if (plan) {
+      const need = ys.map((y, j) => want[j] - also.includes(y)), pair = Math.max(0, TR.sum(need) - slots), part = { '01': pair }; need.forEach((k, j) => { part[j] = k - pair; }); part[''] = slots - TR.sum(need) + pair; if (Object.values(part).some(k => k < 0)) return null;
+      out = Object.entries(part).flatMap(([k, q]) => { const l = no.filter(a => a[3] === k).slice(0, q); return l.concat(Array(q - l.length).fill(null)); }); if (out.includes(null)) return null;
+      if (!out.some(a => a[1] < low)) for (const i of r.shuffle(span(slots))) { const f = no.find(a => a[3] === out[i][3] && a[1] < low); if (f) { out[i] = f; break; } }
+    } else { const far = r.shuffle(no.slice(slots)).find(a => a[1] < low) || no[no.length - 1]; out = no.filter(a => a !== far).slice(0, slots - 1).concat([far]); }
     const all = r.shuffle(yes.map(c => [c, 1]).concat(out.map(a => [a[0], 0]))), answer = all.map(a => a[1]);
     Object.assign(d, { jars, one, six: all.map(a => a[0]), kind: o.kind }); d.looks = [0, 1, 2, 3].filter(g => uniq(jars.flat().concat([one], d.six).flatMap(c => col(c, g))).length > 1); if (o.looks.some(g => !d.looks.includes(g))) return null;
-    const mine = Q.says(d, o.kind); if (!mine || !same(mine, answer) || Q.rival(d, o.kind, answer)) return null;
+    const said = Q.says(d, o.kind); if (!said || !same(said, answer) || Q.rival(d, o.kind, answer)) return null;
     if (lucky(d, answer) && !r.chance(level < 3 ? 0.5 : level < 5 ? 0.3 : 0.12)) return null; if (level > 4 && same(P.guess['the rule of jars 1 and 2'](d), answer) && !r.chance(0.5)) return null;
     // the wrong door: the right kind with a rule that another jar has already, or a kind that says something else about the new jar and gets past the first one
     const weight = Q.weight(d, o.kind), size = q => q.six.filter(Boolean).length, doors = Q.views(d, 0, Math.max(weight, 2.5) + 0.5).filter(q => q.stop < 3 && size(q) < 4 && q.six.some((y, i) => y && !answer[i])).sort((a, b) => TR.same(b.k, o.kind) - TR.same(a.k, o.kind) || (b.stop - a.stop) * 0.9 + a.w - b.w); if (level > 4 && !doors.some(q => q.stop > 0 || TR.same(q.k, o.kind)) && !r.chance(0.4)) return null;
-    const brief = v.map(y => o.brief ? o.brief(y) : Q.label(d, o.kind, y)), at = ys.map(y => v.indexOf(y) + 1).sort(), Y = at.map(i => brief[i - 1]); d.labels = v.map(y => o.label ? o.label(y) : Q.label(d, o.kind, y)); const item = { ask: P.ASK, data: d, answer, trap: null };
-    d.right = ys.length ? o.taken(brief[3], Y, at, x, at.map(i => v[i - 1])) : typeof o.right === 'function' ? o.right(d.labels[3], x) : o.right; d.why = o.why ? o.why(brief) : `${o.lead}: ${brief.slice(0, 3).join(', ')}. ${ys.length ? `The new one can’t be jar ${at.join(' or ')} again, so` : 'In the new one'}: ${brief[3]}.`;
+    const brief = v.map(y => o.brief ? o.brief(y) : Q.label(d, o.kind, y)), at = ys.map(y => v.indexOf(y) + 1).sort(), Y = at.map(i => brief[i - 1]); d.labels = v.map(y => o.label ? o.label(y) : Q.label(d, o.kind, y)); if (o.short) d.short = v.map(o.short); const item = { ask: P.ASK, data: d, answer, trap: null };
+    d.right = ys.length ? o.taken(brief[3], Y, at, x, at.map(i => v[i - 1])) : typeof o.right === 'function' ? o.right(d.labels[3], x) : o.right; d.why = o.why ? o.why(brief, x, ys) : `${o.lead}: ${brief.slice(0, 3).join(', ')}. ${ys.length ? `The new one can’t be jar ${at.join(' or ')} again, so` : 'In the new one'}: ${brief[3]}.`;
     for (const q of doors) { d.door = [q.k, q.v]; const a = Q.reason(item, q.six); if (a.end === 'breaks' && TR.same([a.q.k, a.q.v], d.door)) { item.trap = { move: 'fits', answer: q.six }; break; } delete d.door; } return item;
   }
   P.build = build;
@@ -62,6 +76,8 @@
   /** A figure: the looks in `vary` differ, the others are fixed for the puzzle. */
   const maker = (r, vary, sets) => { const S = sets || V, fix = [r.int(4), r.pick([0, 2]), 2, 1]; return (f, v) => { const p = fix.map((x, g) => vary.includes(g) ? r.pick(S[g]) : x); if (f !== undefined) p[f] = v; return p; }; };
   const turn = (r, c, sets) => { const x = copy(c), k = r.int(figs(x).length), f = r.pick(sets[1]); x[k][f] = r.pick(sets[0][f]); return x; };
+  /** Rules of two looks, f and g: two jars go by f and one by g, whatever the new one goes by; and the card in it, which has both, follows one of the jars as well. */
+  const two = (f, F, g, G) => q => { const a = q.shuffle(F).map(v => f * 10 + v), b = q.shuffle(G).map(v => g * 10 + v), by = q.chance(0.5); return q.shuffle(by ? [b[0], a[1], a[2]] : [a[0], a[1], b[1]]).concat(by ? a[0] : b[0]); };
   const TIMES = ['', 'once', 'twice', 'three times', 'four times'], PLACE = ['first', 'second', 'third', 'fourth'];
 
   P.ideas.push(
@@ -73,7 +89,7 @@
     { id: 'caves', lv: [1, 2], say: 'Every cave answers a fixed number of times, whatever is called.',
       draw(r, level) {
         const looks = level === 1 ? [0, 3] : [0, 1, 3], fig = maker(r, looks), card = v => { const p = fig(3, 1), q = p.slice(); q[3] = v; return [p, q]; };
-        return build(r, level, { kind: ['at', -1, 3], n: 2, looks, most: 4, arrow: true, values: V[3], card, two: 2, lure: c => { const x = copy(c); x[1][3] = r.range(1, 4); return x; }, label: v => ['', 'once', 'twice', '3 times', '4 times'][v], brief: v => TIMES[v], right: (l, v) => `Call what you like: this cave answers ${TIMES[v]}.`, lead: 'Every jar is a cave that answers a fixed number of times' });
+        return build(r, level, { kind: ['at', -1, 3], n: 2, looks, most: 4, arrow: true, values: V[3], card, two: 2, lure: c => { const x = copy(c); x[1][3] = r.range(1, 4); return x; }, label: v => ['', 'as many', 'twice as many', 'three times as many', 'four times as many'][v], short: v => `× ${v}`, brief: v => TIMES[v], right: (l, v) => `Call what you like: this cave answers ${TIMES[v]}.`, lead: 'Every jar is a cave that answers a fixed number of times' });
       } },
     { id: 'couple', lv: [1, 3], say: 'In every jar it is always the same two shapes, in any order.',
       draw(r, level) {
@@ -108,29 +124,36 @@
     { id: 'missing', lv: [6, 8], say: 'What is never there tells the jar. One card can miss two shapes; only one is missing on all of them.',
       draw(r, level) {
         const looks = [0, 1], fig = maker(r, looks), n = 4, thin = level === 6 ? 1 : 2, of = (v, k) => { const l = r.sample(V[0].filter(x => x !== v), k); return r.shuffle(l.concat(span(n - k).map(() => r.pick(l)))).map(x => fig(0, x)); };
-        return build(r, level, { veil: 1, kind: ['miss', 0], n, looks, values: V[0], loose: true, pure: true, more: level > 7 ? 1 : 0, both: (x, ys) => { const l = V[0].filter(s => s !== x && !ys.includes(s)); return r.shuffle(l.concat(r.pick(l), r.pick(l))).map(s => fig(0, s)); }, card: (v, at) => of(v, at === undefined ? 3 : at < thin ? 2 : 3), lure: c => turn(r, c, [V, [0]]), brief: v => 'no ' + W.word(0, v), right: 'What is not there gave it away.', taken: (X, Y, at) => `“${cap(Y[0])}” is jar ${at[0]} already. So here it is “${X}”.`, lead: 'In every jar one shape is never there' });
+        return build(r, level, { veil: 1, kind: ['miss', 0], n, looks, values: V[0], loose: true, more: level > 7 ? 1 : 0, both: (x, ys) => { const l = V[0].filter(s => s !== x && !ys.includes(s)); return r.shuffle(l.concat(r.pick(l), r.pick(l))).map(s => fig(0, s)); }, card: (v, at) => of(v, at === undefined ? 3 : at < thin ? 2 : 3), lure: c => turn(r, c, [V, [0]]), brief: v => 'no ' + W.word(0, v), right: 'What is not there gave it away.', taken: (X, Y, at) => `“${cap(Y[0])}” is jar ${at[0]} already. So here it is “${X}”.`, lead: 'In every jar one shape is never there' });
       } },
     { id: 'copier', lv: [7, 8], say: 'Every copier has one fault: the same thing always comes out different. Other things go wrong now and then.',
       draw(r, level) {
         const looks = [0, 1, 2, 3], S = level === 7 ? [V[0], [0, 2], [0, 2], [1, 2]] : [V[0], V[1], [1, 2], [1, 2]], fig = maker(r, looks, S), thick = level === 7 ? 1 : 2, print = l => { const p = fig(), q = p.slice(); for (const f of l) q[f] = other(r, S[f], p[f]); return [p, q]; };
-        return build(r, level, { kind: ['change'], n: 2, looks, most: 2, arrow: true, values: looks, more: level === 7 ? 1 : r.pick([1, 2]), both: (x, ys) => print([x, ...ys]), card: (v, at) => print(at !== undefined && at < thick ? [v, other(r, looks, v)] : [v]), lure: (c, x, ys) => print([r.chance(0.6) ? r.pick(ys) : other(r, looks, x)]), brief: f => LOOK[f],
+        return build(r, level, { kind: ['change'], n: 2, looks, most: 2, arrow: true, values: looks, more: level === 7 ? 1 : r.pick([1, 2, 2]), both: (x, ys) => print([x, ...ys]), card: (v, at) => print(at !== undefined && at < thick ? [v, other(r, looks, v)] : [v]), lure: (c, x, ys) => print([r.chance(0.6) ? r.pick(ys) : other(r, looks, x)]), brief: f => LOOK[f],
           taken: (X, Y, at) => `${jarsHave(at, `gets the ${Y[0]} wrong`, `have ${and(Y)}`)}. This one gets the ${X} wrong.`, lead: 'Every copier always gets one thing wrong' });
       } },
-    { id: 'boss', lv: [8, 9], say: 'Only the biggest one (or the smallest) counts, wherever it stands. That a shape is always there is not enough.',
+    { id: 'boss', lv: [8, 9], say: 'Only the biggest one (or the smallest) counts, wherever it stands: in one jar its shape, in another its filling.',
       draw(r, level) {
-        const looks = level === 8 ? [0, 2] : [0, 1, 2], fig = maker(r, looks), s = r.pick([1, 1, -1]), g = 0, top = s > 0 ? 2 : 0;
-        return build(r, level, { veil: looks.includes(1) ? 1 : undefined, kind: ['boss', s, g], n: 3, looks, values: V[g], link: true, card: (v, at, q, must) => { const z = r.shuffle(r.pick(s > 0 ? [[2, 1, 0], [2, 1, 1], [2, 0, 0], [2, 1, 0]] : [[0, 1, 2], [0, 1, 1], [0, 2, 2], [0, 1, 2]])), k = z.indexOf(top), c = z.map(x => fig(2, x)); c[k][g] = v; if (must !== undefined) c[other(r, span(3), k)][g] = must; return c; },
-          lure: c => { const x = copy(c), z = x.map(p => p[2]), y = r.shuffle(z); x.forEach((p, i) => { p[2] = y[i]; }); return x; }, brief: v => W.word(0, v), right: s > 0 ? 'The boss gives the jar its name.' : 'The little one gives the jar its name.', lead: `In every jar the ${s > 0 ? 'biggest' : 'smallest'} one has one shape` });
+        // the new card has a boss with a shape and a filling: one of them is the rule of another jar. Two jars go by the shape and one by the filling, whatever the new one goes by
+        const looks = [0, 1, 2], fig = maker(r, looks), s = r.pick([1, 1, -1]), top = s > 0 ? 2 : 0, rows = level === 8 ? s > 0 ? [[2, 0, 0], [2, 0, 0], [2, 1, 0]] : [[0, 2, 2], [0, 2, 2], [0, 1, 2]] : s > 0 ? [[2, 1, 0], [2, 1, 1], [2, 0, 0], [2, 1, 0]] : [[0, 1, 2], [0, 1, 1], [0, 2, 2], [0, 1, 2]];
+        const trio = (a, b) => { const z = r.shuffle(r.pick(rows)), c = z.map(x => fig(2, x)), k = z.indexOf(top); if (a !== undefined) c[k][0] = a; if (b !== undefined) c[k][1] = b; return c; }, card = v => v < 10 ? trio(v) : trio(undefined, v - 10), who = s > 0 ? 'biggest' : 'smallest';
+        return build(r, level, { kind: ['chief', s], n: 3, looks, loose: true, values: two(0, V[0], 1, V[1]), more: 1, both: (x, ys) => { const a = [x, ...ys].find(v => v < 10), b = [x, ...ys].find(v => v > 9); return a === undefined || b === undefined ? null : trio(a, b - 10); }, card,
+          lure: (c, x, ys) => { if (r.chance(0.5)) return card(r.pick(ys)); const l = copy(c), z = r.shuffle(l.map(p => p[2])); l.forEach((p, i) => { p[2] = z[i]; }); return l; }, brief: v => W.word(Math.floor(v / 10), v % 10),
+          taken: (X, Y, at, x, ys) => `“${cap(Q.K.chief.say(ys[0], s))}” is jar ${at[0]}. So here the ${who} is ${x < 10 ? 'a ' : ''}${X}.`, lead: `The ${who} one always keeps one look` });
       } },
-    { id: 'variety', lv: [8, 9], say: 'Every jar has its own number of different shapes. Which shapes they are does not matter.',
+    { id: 'variety', lv: [8, 9], say: 'Every jar counts different ones: two shapes in one, three fillings in another. Which they are does not matter.',
       draw(r, level) {
-        const looks = level === 8 ? [0] : [0, 1], fig = maker(r, looks), n = 4, of = k => { const s = r.sample(V[0], k), l = s.concat(span(n - k).map(() => r.pick(s))); return r.shuffle(l); };
-        return build(r, level, { veil: looks.includes(1) ? 1 : undefined, kind: ['many', 0], n, looks, values: [1, 2, 3, 4], card: k => of(k).map(x => fig(0, x)), lure: c => turn(r, c, [V, [0]]), right: 'Count the kinds, not the heads.', lead: 'Every jar has its own number of different shapes' });
+        const looks = level === 8 ? [0, 1] : [0, 1, 2], S = [V[0], V[1], [0, 2], V[3]], fig = maker(r, looks, S), n = 4, many = f => S[f].map((_, i) => i + 1), mix = (f, k) => { const s = r.sample(S[f], k); return r.shuffle(s.concat(span(n - k).map(() => r.pick(s)))); }, amount = v => Q.label({}, ['count'], v);
+        const card = (...l) => { const c = span(n).map(() => fig()); for (const f of looks) { const v = l.find(x => Math.floor(x / 10) === f), m = mix(f, v === undefined ? r.pick(many(f)) : v % 10); c.forEach((p, i) => { p[f] = m[i]; }); } return c; };
+        return build(r, level, { kind: ['count'], n, looks, loose: true, more: level === 8 ? 1 : 2, both: (x, ys) => uniq([x, ...ys].map(v => Math.floor(v / 10))).length < ys.length + 1 ? null : card(x, ...ys), card: v => card(v), lure: (c, x, ys) => card(r.pick(ys)), brief: amount,
+          // level 9: one jar for every look, the new one has another number of one of them
+          values: level === 8 ? two(0, many(0), 1, many(1)) : q => { const [f, g, h] = q.shuffle(looks), [a, b] = q.sample(many(f), 2); return q.shuffle([f * 10 + b, g * 10 + q.pick(many(g)), h * 10 + q.pick(many(h))]).concat(f * 10 + a); },
+          taken: (X, Y, at) => at.length > 1 ? `“${cap(Y[0])}” and “${Y[1]}” are jars ${at.join(' and ')}. So here: “${X}”.` : `“${cap(Y[0])}” is jar ${at[0]} already. So here it is “${X}”.`, lead: 'Every jar has one fixed count' });
       } },
     { id: 'common', lv: [9, 10], say: 'The two on a card always have the same thing in common, and in every jar it is another one.',
       draw(r, level) {
         const looks = [0, 1, 2, 3], S = level === 9 ? [V[0], [0, 2], [0, 2], [1, 2]] : [V[0], V[1], [1, 2], [1, 2]], fig = maker(r, looks, S), thick = level === 9 ? 1 : 2, two = l => { const p = fig(); return [p, p.map((x, f) => l.includes(f) ? x : other(r, S[f], x))]; };
-        return build(r, level, { kind: ['share'], n: 2, looks, most: 2, values: looks, more: level === 9 ? 1 : r.pick([1, 2]), both: (x, ys) => two([x, ...ys]), card: (v, at) => two(at !== undefined && at < thick ? [v, other(r, looks, v)] : [v]), lure: (c, x, ys) => two([r.chance(0.6) ? r.pick(ys) : other(r, looks, x)]), brief: f => LOOK[f],
+        return build(r, level, { kind: ['share'], n: 2, looks, most: 2, values: looks, more: level === 9 ? 1 : r.pick([1, 2, 2]), both: (x, ys) => two([x, ...ys]), card: (v, at) => two(at !== undefined && at < thick ? [v, other(r, looks, v)] : [v]), lure: (c, x, ys) => two([r.chance(0.6) ? r.pick(ys) : other(r, looks, x)]), brief: f => LOOK[f],
           taken: (X, Y, at) => `${jarsHave(at, `has the ${Y[0]}`, `have ${and(Y)}`)}. So here it is the ${X}.`, lead: 'In every jar the two always share one thing' });
       } },
     { id: 'way', lv: [9, 10], say: 'From left to right one look always goes the same way, and every jar has its own direction.',
@@ -143,28 +166,32 @@
     { id: 'price', lv: [10, 11], say: 'The price counts something, and in every shop it is something else.',
       draw(r, level) {
         const looks = [0, 1, 2], S = [V[0], level === 10 ? [0, 2] : V[1], [0, 2], [1]], fig = maker(r, looks, S), n = 3, values = [0, 1, 2, 3].concat(S[1].map(x => 10 + x), [20, 22]), tag = (c, v) => { const f = Math.floor(v / 10), k = c.filter(p => p[f] === v % 10).length; return k ? c.concat(k) : null; };
-        return build(r, level, { kind: ['price'], n, looks, price: true, values: q => { const l = q.shuffle(values).slice(0, 4); return uniq(l.map(v => Math.floor(v / 10))).length < 2 ? null : l; }, loose: true, more: level === 10 ? 1 : r.pick([1, 2]), both: x => tag(span(n).map(() => fig()), x), card: v => tag(span(n).map(() => fig()), v), lure: (c, x, ys) => tag(span(n).map(() => fig()), r.pick(ys)), brief: v => Q.label({}, ['price'], v),
+        return build(r, level, { kind: ['price'], n, looks, price: true, values: q => { const l = q.shuffle(values).slice(0, 4); return uniq(l.map(v => Math.floor(v / 10))).length < 2 ? null : l; }, loose: true, more: level === 10 ? 1 : r.pick([1, 2, 2]), both: x => tag(span(n).map(() => fig()), x), card: v => tag(span(n).map(() => fig()), v), lure: (c, x, ys) => tag(span(n).map(() => fig()), r.pick(ys)), brief: v => Q.label({}, ['price'], v),
           taken: (X, Y, at) => `${jarsHave(at, `counts the ${Y[0]}`, `count ${and(Y)}`)}. Here ${X} cost money.`, lead: 'Every shop counts something else' });
       } },
     { id: 'odd', lv: [11, 12], say: 'One always stands out by the same thing, and in every jar it is another thing. Others may stand out as well, now and then.',
       draw(r, level) {
         const looks = [0, 1, 2, 3], S = [V[0], V[1], [1, 2], [1, 2]], fig = maker(r, looks, S), n = 3, thick = level === 11 ? 1 : 2, row = l => { const p = fig(), c = span(n).map(() => p.slice()), at = r.shuffle(span(n)); l.forEach((f, i) => { c[at[i]][f] = other(r, S[f], p[f]); }); return c; };
-        return build(r, level, { kind: ['stands'], n, looks, most: 2, values: looks, more: level === 11 ? 1 : r.pick([1, 2]), both: (x, ys) => row([x, ...ys]), card: (f, at) => row(at !== undefined && at < thick ? [f, other(r, looks, f)] : [f]), lure: (c, x, ys) => row([r.chance(0.6) ? r.pick(ys) : other(r, looks, x)]), brief: f => LOOK[f],
+        return build(r, level, { kind: ['stands'], n, looks, most: 2, values: looks, more: level === 11 ? 1 : r.pick([1, 2, 2]), both: (x, ys) => row([x, ...ys]), card: (f, at) => row(at !== undefined && at < thick ? [f, other(r, looks, f)] : [f]), lure: (c, x, ys) => row([r.chance(0.6) ? r.pick(ys) : other(r, looks, x)]), brief: f => LOOK[f],
           taken: (X, Y, at) => `${jarsHave(at, `has the ${Y[0]}`, `have ${and(Y)}`)}. So here it is the ${X}.`, lead: 'In every jar one stands out by the same thing' });
       } },
     { id: 'trays', lv: [11, 12], say: 'On every card one look is the same for all and another one is different for all. Which looks these are names the jar.',
       draw(r, level) {
         const looks = [0, 1, 2], fig = maker(r, looks), values = [1, 2, 10, 12, 20, 21], lay = (al, di) => { const l = span(3).map(() => fig()); for (const f of looks) { const a = r.sample(V[f], al.includes(f) ? 1 : di.includes(f) ? 3 : 2), z = al.includes(f) ? [a[0], a[0], a[0]] : di.includes(f) ? a : r.shuffle([a[0], a[0], a[1]]); l.forEach((p, i) => { p[f] = z[i]; }); } return l; }, thick = level === 11 ? 1 : 2;
         return build(r, level, { kind: ['trays'], n: 3, looks, values, more: 1, both: (x, ys) => { const s = [x, ...ys], al = uniq(s.map(v => Math.floor(v / 10))), di = uniq(s.map(v => v % 10)); return al.some(f => di.includes(f)) ? null : lay(al, di); }, card: (v, at) => { const f = Math.floor(v / 10), g = v % 10, h = 3 - f - g; return at !== undefined && at < thick ? r.chance(0.5) ? lay([f, h], [g]) : lay([f], [g, h]) : lay([f], [g]); },
-          lure: (c, x, ys) => { const v = r.chance(0.6) ? r.pick(ys) : other(r, values, x); return lay([Math.floor(v / 10)], [v % 10]); }, taken: (X, Y, at, x, ys) => x % 10 === ys[0] % 10 ? `Jar ${at[0]} already has the same ${LOOK[Math.floor(ys[0] / 10)]}. So here it is the same ${LOOK[Math.floor(x / 10)]}.` : `In jar ${at[0]} the ${LOOK[ys[0] % 10]}s all differ already. So here the ${LOOK[x % 10]}s do.`,
+          lure: (c, x, ys) => { const v = r.chance(0.6) ? r.pick(ys) : other(r, values, x); return lay([Math.floor(v / 10)], [v % 10]); }, taken: (X, Y, at, x, ys) => { const [f, g, a, b] = [Math.floor(x / 10), x % 10, Math.floor(ys[0] / 10), ys[0] % 10].map(i => LOOK[i]); return g === b ? `Different ${g}s, as in jar ${at[0]}, but with the same ${f}, not ${a}.` : `Same ${f}, as in jar ${at[0]}, but with different ${g}s, not ${b}s.`; },      // both halves of both rules: another jar may have one of them
+         
           brief: v => `same ${LOOK[Math.floor(v / 10)]}, all ${LOOK[v % 10]}s different`, why: b => `In every jar one look is always the same, another always all different. In the new one: ${b[3]}.` });
       } },
-    { id: 'swap', lv: [11, 12], say: 'An old television swaps two shapes and leaves the others alone. You see one half of the swap, the rest follows.',
+    { id: 'swap', lv: [11, 12], say: 'An old television swaps two shapes and leaves the others alone. The new one only shows a shape that stays; the other jars tell the rest.',
       draw(r, level) {
-        const looks = level === 11 ? [0, 1] : [0, 1, 2], fig = maker(r, looks), values = [], half = r.int(3); for (let a = 0; a < 4; a++) for (let b = a + 1; b < 4; b++) values.push(a * 10 + b);
-        const show = (v, a) => { const x = Math.floor(v / 10), y = v % 10, p = fig(0, a), q = p.slice(); q[0] = a === x ? y : a === y ? x : a; return [p, q]; }, ends = v => [Math.floor(v / 10), v % 10], rest = v => V[0].filter(s => !ends(v).includes(s)), calm = v => r.pick(rest(v));      // two of the three jars show both ways, the third one only one
-        return build(r, level, { veil: looks.includes(1) ? 1 : undefined, kind: ['swap'], n: 2, looks, arrow: true, values, loose: true, pure: false, card: (v, at, q) => show(v, at === undefined ? r.pick(ends(v)) : at === 0 ? ends(v)[q % 2] : at === 1 && q !== half ? ends(v)[1 - q % 2] : at === 1 ? rest(v)[0] : q === half ? rest(v)[1] : calm(v)), two: 3, belong: (v, one) => { const a = one[0][0], b = one[1][0]; return [show(v, b), show(v, calm(v)), show(v, r.pick([a, b, calm(v)]))]; },
-          lure: c => { const p = fig(), q = p.slice(); q[0] = r.int(4); return [p, q]; }, brief: v => `${W.word(0, Math.floor(v / 10))} and ${W.word(0, v % 10)}`, right: 'The old television swaps two and leaves the rest alone.', lead: 'In every jar two shapes swap, the others stay' });
+        // the shape a stays in the new jar, so three swaps are left: two are the rules of other jars. The third jar swaps a with something
+        const looks = level === 11 ? [0, 1] : [0, 1, 2], fig = maker(r, looks), half = r.int(3), ends = v => [Math.floor(v / 10), v % 10], rest = v => V[0].filter(s => !ends(v).includes(s)), duo = (x, y) => x < y ? x * 10 + y : y * 10 + x;
+        const show = (v, a) => { const [x, y] = ends(v), p = fig(0, a), q = p.slice(); q[0] = a === x ? y : a === y ? x : a; return [p, q]; }, stays = l => V[0].filter(s => !l.some(v => ends(v).includes(s)));      // two of the three jars show both ways, the third one only one
+        return build(r, level, { veil: looks.includes(1) ? 1 : undefined, kind: ['swap'], n: 2, looks, arrow: true, loose: true, whole: true, more: 2, values: q => { const [a, b, c, e] = q.shuffle(V[0]); return q.shuffle([duo(b, e), duo(c, e), duo(a, q.pick([b, c, e]))]).concat(duo(b, c)); },
+          both: (x, ys) => { const l = stays([x, ...ys]); return l.length ? show(x, l[0]) : null; }, card: (v, at, q) => show(v, at === undefined ? r.pick(V[0]) : at === 0 ? ends(v)[q % 2] : at === 1 && q !== half ? ends(v)[1 - q % 2] : at === 1 ? rest(v)[0] : q === half ? rest(v)[1] : r.pick(rest(v))),
+          lure: (c, x, ys) => { if (r.chance(0.6)) return show(r.pick(ys), r.pick(V[0])); const p = fig(), q = p.slice(); q[0] = r.int(4); return [p, q]; }, brief: v => ends(v).map(x => W.word(0, x)).join(' and '),
+          taken: (X, Y, at, x, ys) => `The ${W.word(0, stays([x, ...ys])[0])} stays. Jars ${at.join(' and ')} leave only ${X}.`, why: (b, x, ys) => `Two shapes swap in every jar: ${b.slice(0, 3).join(', ')}. The ${W.word(0, stays([x, ...ys])[0])} stays here, so: ${b[3]}.` });
       } }
   );
 })();
