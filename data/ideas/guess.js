@@ -20,6 +20,21 @@
     const n = r.range(2, 4), given = o.start(card, n, { r, b, B, f, A, g, C }), x = { b, B, f, A, g, C };
     return build(r, { given, list: o.ops.map(op => ['cross', op, b, B, f, A, g, C]), tests: o.tests, win: show, tip: q => o.tip(q[1], x) });
   }
+  /* even: which numbers go in, as sets that can be said in a few words (“one or four” can't). A puzzle shows one number k that goes in. Its list: [k] alone and three wider sets which two cards can tell apart.
+     out: a number that none of them lets in, shown as well (level 4: two numbers are left) · first: the numbers that two of the four let in. Level 5: two or three of these, level 6: only one, so the first card has to be found. */
+  const SETS = ['1', '2', '3', '4', '12', '23', '34', '123', '234', '1234', '24', '13', '134', '124'], NUM4 = ['1', '2', '3', '4'];
+  const numbers = (b, B, s) => s === '24' ? ['even', b, B] : s === '13' ? ['odd', b, B] : s === '134' ? ['skip', b, B, 2] : s === '124' ? ['skip', b, B, 3] : ['count', b, B, +s[0], +s[s.length - 1]];
+  const NUMBERS = NUM4.flatMap(k => {
+    const wide = SETS.filter(s => s.length > 1 && s.includes(k)), out = [], halves = (l, n) => l.filter(s => s.includes(n)).length * 2 === l.length;
+    wide.forEach((x, i) => wide.slice(i + 1).forEach((y, j) => wide.slice(i + j + 2).forEach(z => {
+      const sets = [k, x, y, z], first = NUM4.filter(n => halves(sets, n) && [true, false].every(yes => NUM4.some(m => halves(sets.filter(s => s.includes(n) === yes), m)))), none = NUM4.find(n => !sets.some(s => s.includes(n))); if (!first.length || !sets.some(s => ['24', '13', '134', '124'].includes(s))) return;
+      out.push({ k: +k, sets, out: none ? +none : 0, open: NUM4.filter(n => n !== k && n !== none).map(Number), first: first.map(Number), level: none ? 4 : first.length > 1 ? 5 : 6 });
+    }))); return out;
+  });
+  /* twoof: three looks A, B and C. shown: how many of them the card at the start has right (1: A, 2: A and B). rules: the four, the narrow one first (AB: both, A|B: one of the two, 1 2 3: at least so many of three).
+     first: which looks a card has to have right so that two rules let it in and two don't (100: only A, 101: A and C). It is another one from set to set, so there is no fixed order of cards to learn. */
+  const THREE = [{ lv: [5], shown: 2, rules: ['AB', 2, 1, 'A|B'], first: '100' }, { lv: [5, 6], shown: 2, rules: ['AB', 'A', 'B', 2], first: '101' }, { lv: [6], shown: 2, rules: ['AB', 'A', 'A|B', 2], first: '100' },
+    { lv: [6, 7], shown: 1, rules: ['A', 'A|B', 'A|C', 1], first: '010' }, { lv: [7], shown: 3, rules: [3, 'AB', 'A', 2], first: '101' }, { lv: [7], shown: 3, rules: [3, 'A', 2, 1], first: '100' }];
   const away = (r, c, b) => turn(r, c, b), SHOW = { and: 'It wants them all. A fussy gate.', a: 'The other look was just for show.', c: 'The other look was just for show.', or: 'One of the two is enough for it.', all: 'It never cared about the rest.', iff: 'Both or neither. Half is no good.', must: x => `Of the ${no(x.b, x.B)}, it is strict only with ${no(x.f, x.A)}.`, turn: x => `Of the ${no(x.b, x.B)}, it is strict only with ${no(x.g, x.C)}.`, anot: 'It wants one and can’t stand the other.', xor: 'One of the two. Never both.', nand: 'Each alone is fine. Together they are not.', nor: 'It can’t stand either of them.', nota: x => `Of the ${no(x.b, x.B)}, only ${no(x.f, x.A)} stay out.`, notc: x => `Of the ${no(x.b, x.B)}, only ${no(x.g, x.C)} stay out.` }, show = q => { const w = SHOW[q[1]], [, , b, B, f, A, g, C] = q; return typeof w === 'function' ? w({ b, B, f, A, g, C }) : w; };
 
   P.ideas.push(
@@ -42,13 +57,17 @@
       draw: (r, level) => crossed(r, { ops: ['and', 'a', 'c', 'or'], tests: 4, start: (card, n, x) => { const c = card(0, 1); return [c, away(r, c, x.b), card(0, n), card(3, 1)]; }, tip: () => 'Try each of the two looks without the other.' }) },
     { id: 'even', lv: [4, 6], say: 'Numbers need no border. Two and four may go in, and three may not.',
       draw(r, level) {
-        const b = r.pick([0, 0, 1, 2]), c = count(figure(r), 2), d = turn(r, c, ...ALL.filter(x => x !== b)), n = away(r, r.pick([c, d]), b), one = count(r.pick([c, d]), 1);
-        return build(r, { given: [c, one, d, n], list: [['count', b, c[b], 2, 2], ['count', b, c[b], 2, 3], ['count', b, c[b], 2, 4], ['even', b, c[b]]], tests: level === 4 ? 3 : 2, win: q => q[0] === 'even' ? 'They come in pairs, or not at all.' : q[4] === 2 ? 'Two, and only two.' : q[4] === 4 ? 'The more, the merrier.' : 'Two or three. Four is a crowd.', tip: () => 'Three and four: only both together tell.' });
+        const b = r.pick([0, 0, 1, 2]), L = r.pick(NUMBERS.filter(x => x.level === level)), c = count(figure(r), L.k), d = turn(r, c, ...ALL.filter(x => x !== b)), n = away(r, r.pick([c, d]), b), num = W.num;
+        return build(r, { given: [c].concat(L.out ? [count(r.pick([c, d]), L.out)] : [], [d, n]), list: L.sets.map(s => numbers(b, c[b], s)), tests: level === 4 ? 3 : 2,
+          win: q => q[0] === 'even' ? 'They come in pairs, or not at all.' : q[0] === 'odd' ? 'One is always left over.' : q[0] === 'skip' ? `${W.cap(num[q[3]])} is the only number it can’t stand.` : q[3] === q[4] ? `${W.cap(num[q[3]])}, and only ${num[q[3]]}.` : q[4] < 4 ? `More than ${num[q[4]]} is a crowd.` : q[3] > 1 ? 'The more, the merrier.' : 'It never counted.',
+          tip: () => L.out ? `${W.cap(num[L.open[0]])} and ${num[L.open[1]]}: only both together tell.` : `${W.cap(num[L.first[0]])} first: that halves the list.` });
       } },
     { id: 'twoof', lv: [5, 7], say: 'It counts how many of three looks are right. Which ones they are does not matter.',
-      draw(r) {
-        const c = figure(r), f = r.pick([1, 2]), L = [[f, c[f]], [0, c[0]]], T = L.concat([[3, c[3]]]), x = turn(r, c, 3);      // two of three are right at the start; nobody has seen the number that counts
-        return build(r, { given: [x, turn(r, c, 0, 1, 2, 3)], list: [['yes', 'and', ...L[0], ...L[1]], ['least', 2, T], ['least', 1, T], ['yes', 'or', ...L[0], ...L[1]]], tests: 2, win: q => q[0] === 'yes' ? 'The number was just for show.' : q[1] === 2 ? 'Two out of three is good enough.' : 'It is easy to please.', tip: () => 'Take one look away, then see whether the number helps.' });
+      draw(r, level) {
+        const c = count(figure(r), r.range(1, 4)), S = r.pick(THREE.filter(x => x.lv.includes(level))), [f, g, h] = r.shuffle(ALL), e = S.shown > 1 && r.chance(0.6) ? 3 : h, [A, B, C] = [f, g, e].map(x => [x, c[x]]), T = r.shuffle([A, B, C]), or = (a, b) => ['yes', 'or', ...a, ...b], name = ([f, v]) => `“${f === 3 ? `${W.num[v]} figure${v > 1 ? 's' : ''}` : W.word(f, v)}”`;
+        const rule = { AB: ['yes', 'and', ...A, ...B], A: is(...A), B: is(...B), 'A|B': or(A, B), 'A|C': or(A, C), 1: ['least', 1, T], 2: ['least', 2, T], 3: ['least', 3, T] };
+        return build(r, { given: [turn(r, c, ...[g, e].slice(S.shown - 1)), turn(r, c, 0, 1, 2, 3)], list: S.rules.map(x => rule[x]), tests: 2, win: q => q[0] === 'least' ? ['', 'It is easy to please.', 'Two out of three is good enough.', 'It wants all three. A fussy gate.'][q[1]] : { and: 'The third look was just for show.', is: 'One look was all it wanted.', or: SHOW.or }[q[1]],
+          tip: () => `${S.first === '100' ? `Leave only ${name(A)} right` : S.shown > 2 ? `Take only ${name(B)} away` : S.shown > 1 ? `Swap ${name(B)} for ${name(C)}` : `Swap ${name(A)} for ${name(B)}`}: that halves the list.` });
       } },
     { id: 'fence', lv: [4, 6], say: 'If a rule is a border, start in the middle, not one step at a time.',
       draw(r, level) {
@@ -68,9 +87,11 @@
         return build(r, { given: [c, d, n], list: spans.map(([x, y]) => ['count', b, c[b], x, y]), tests: 3, win: q => q[3] > 1 && q[4] < 4 ? 'Not too few and not too many.' : q[4] === 4 ? 'The more, the merrier.' : `More than ${W.num[q[4]]} is a crowd.`, tip: () => 'A yes in the middle has a border on both sides.' });
       } },
     { id: 'turns', lv: [8, 10], say: 'Maybe it counts. The same card can go in once and stay out the next time.',
-      draw(r, level) {
-        const x = figure(r), l = r.sample([0, 1, 2], level === 8 ? 1 : 2).sort((a, b) => b - a).map(f => [f, x[f]]), one = () => { const c = figure(r); return l.every(([f, v]) => c[f] === v) ? null : c; }, a = one(), b = one(); if (!a || !b) return null;      // nobody has sent such a card yet
-        return build(r, { mem: true, given: [a, b], list: [['on', 1, l], ['on', 2, l], ['on', 3, l], ['any']], tests: 2, win: q => q[0] === 'any' ? 'It lets everybody in. It only looks strict.' : q[1] === 1 ? 'It never forgives.' : 'It counted the cards. Now and then it is strict.', tip: () => 'The cards at the start show no such card. Send one, and then the same again.' });
+      draw(r, level) {      // how many cards are shown moves the turns that tell: 8: one or two, 9: three, and one turn tells nothing, 10: which of two kinds, and on which turn?
+        const x = figure(r), look = f => [f, x[f]], down = (a, b) => b - a, n = level === 8 ? r.pick([1, 2]) : level === 9 ? 3 : r.pick([1, 3]);
+        const [b, f, g] = r.shuffle(ALL), kinds = (level === 8 ? [[f]] : level === 9 ? [[f, g]] : [[b, f], [b, g]]).map(l => l.sort(down).map(look)), given = Array.from({ length: n }, () => figure(r)); if (given.some(c => kinds.some(l => l.every(([f, v]) => c[f] === v))) || new Set(given.map(String)).size < n) return null;      // nobody has sent such a card yet
+        return build(r, { mem: true, given, list: level < 10 ? [1, 2, 3].map(k => ['on', k, kinds[0]]).concat([['any']]) : kinds.flatMap(l => [['on', 2, l], ['on', 3, l]]), tests: level === 8 ? 2 : 3, win: q => q[0] === 'any' ? 'It lets everybody in. It only looks strict.' : q[1] === 1 ? 'It never forgives.' : 'It counted the cards. Now and then it is strict.',
+          tip: () => level === 8 ? 'The cards at the start show no such card. Send one, and then the same again.' : level === 9 ? 'No such card was shown. Send one again and again, and count the turns.' : 'First a card of both kinds: it tells the turn. Then one of only one kind.' });
       } },
     { id: 'corners', lv: [7, 9], say: 'Number and shape belong together. Take the shape, take the number, then keep both and change them.',
       draw(r) {

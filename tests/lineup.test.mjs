@@ -8,12 +8,12 @@ const N = '([A-Z][a-z]+)', re = s => new RegExp('^' + s.replace(/N/g, '([A-Z][a-
 /** The board as a player reads it: names, hats, heights, sentences in words. */
 function read(it) {
   const d = it.data, names = d.people.map(p => p.name), note = d.note || '', sw = new RegExp(`^${N} and ${N} have swapped places\\.$`).exec(note), w = /^Exactly (one|two) sentences? (?:is|are) wrong\.$/.exec(note);
-  return { names, hat: Object.fromEntries(d.people.map(p => [p.name, p.has.includes('hat')])), tall: Object.fromEntries(d.people.map(p => [p.name, p.tall || 0])), says: d.says.filter(s => s.t).map(s => [s.by === null ? null : names[s.by], L.plain(d, s)]), sign: d.sign ? L.plain(d, d.sign) : null, old: d.old ? d.old.map(q => q.map(p => names[p])) : null, swap: sw && sw.slice(1), wrong: w ? NUM[w[1]] : 0, lift: /^The last one in/.test(note), served: /^First come/.test(note), lamp: d.set === 'bench' ? d.lamp : null };
+  return { names, hat: Object.fromEntries(d.people.map(p => [p.name, p.has.includes('hat')])), tall: Object.fromEntries(d.people.map(p => [p.name, p.tall || 0])), says: d.says.filter(s => s.t).map(s => [s.by === null ? null : names[s.by], L.plain(d, s)]), sign: d.sign ? L.plain(d, d.sign) : null, old: d.old ? d.old.map(q => q.map(p => names[p])) : null, swap: sw && sw.slice(1), wrong: w ? NUM[w[1]] : 0, lift: /^The last one in/.test(note), served: /^First come/.test(note), lamp: d.set === 'bench' ? d.lamp : null, stairs: d.set === 'stairs' };
 }
 /** The same board from what a screen reader says, and from nothing else: the words and the question. */
 export function readWords(text, ask) {
   const take = re => { const m = re.exec(text); if (m) text = text.replace(m[0], ' '); return m; }, list = s => s.split(', ');
-  const folk = take(/^People: ([^.]*)\. /)[1].split('; ').map(x => x.split(', ')), names = folk.map(x => x[0]), sign = take(/A sign: (.*?\.(?: Then they go home\.)?) /), old = []; let m; while ((m = take(/(?:Before|Old queue \d), front first: ([^.]*)\. /))) old.push(list(m[1]));
+  const folk = take(/^People: ([^.]*)\. /)[1].split('; ').map(x => x.split(', ')), names = folk.map(x => x[0]), sign = take(/A sign: (.*?\.(?: Then they go home\.)?) /), old = []; let m; while ((m = take(/(?:Earlier|Old queue \d), front first: ([^.]*)\. /))) old.push(list(m[1]));
   const small = take(/From small to tall: ([^.]*)\. /), places = take(/ Places: (.*)\.$/)[1].split(', '), lamp = take(/The lamp stands next to place (\d)\./), note = sign ? sign[1] : '', sw = new RegExp(`^${N} and ${N} have swapped places\\.$`).exec(note), w = /^Exactly (one|two) sentences? (?:is|are) wrong\.$/.exec(note);
   const front = take(/Place 1 is at the front, next to the kiosk\./) || take(/Place 1 got in first\./) || take(/Place 1 is the lowest step, place \d the highest\./) || take(/Place 1 is on your left\./); if (!front) throw new Error('which end is the front? ' + text); take(/They look at you\./);
   const says = []; for (const x of text.trim().split(/(?=(?:\b[A-Z][a-z]+ says: )|A photo shows)/)) { if ((m = /^([A-Z][a-z]+) says: (.*?)\s*$/.exec(x))) says.push([m[1], m[2]]); else if (/^A photo/.test(x)) says.push([null, x.trim()]); else if (x.trim()) throw new Error('what is this? ' + x); }
@@ -69,7 +69,7 @@ function said(b, say, q) {
   let t = say.replace(/\.$/, ''), m; const list = s => s.split(/, | and /);
   if ((m = /^That makes (two|three) wrong sentences\. Only (one is|two are) wrong$/.exec(t))) return b.wrong + 1 === NUM[m[1]] && wrongs(b, q) >= NUM[m[1]] && b.wrong === NUM[m[2].split(' ')[0]];
   if ((m = /^Here (nobody|only one) is wrong\. It must be (one|two)$/.exec(t))) return wrongs(b, q) === (m[1] === 'nobody' ? 0 : 1) && b.wrong === NUM[m[2]];
-  if ((m = new RegExp(`^${N} stood behind ${N} before, and nobody passed anybody$`).exec(t))) return b.old.some(l => l.includes(m[2]) && l.indexOf(m[1]) > l.indexOf(m[2])) && q.indexOf(m[1]) < q.indexOf(m[2]);
+  if ((m = new RegExp(`^${N} stood behind ${N} earlier, and nobody passed anybody$`).exec(t))) return b.old.some(l => l.includes(m[2]) && l.indexOf(m[1]) > l.indexOf(m[2])) && q.indexOf(m[1]) < q.indexOf(m[2]);
   if (!(m = /^In your line, (.*?)( on the way in| on the way out| before the swap| now)?$/.exec(t))) return null; t = m[1];
   if (m[2] === ' on the way out') q = q.slice().reverse(); if (m[2] === ' before the swap') q = q.map(x => x === b.swap[0] ? b.swap[1] : x === b.swap[1] ? b.swap[0] : x);
   const at = x => { const i = q.indexOf(x); if (i < 0) throw new Error('nobody called ' + x); return i; }, n = q.length, X = s => new RegExp('^' + s.replace(/N/g, N).replace(/V/g, V) + '$').exec(t), many = '(nobody|one person|two people|three people|four people|five people)', sees = x => q.slice(0, at(x)).filter((y, i, l) => !l.slice(i + 1).some(z => b.tall[z] > b.tall[y]));
@@ -78,7 +78,7 @@ function said(b, say, q) {
   if ((m = X('N and N (?:V next to each other|stood together|came one right after the other)'))) return Math.abs(at(m[1]) - at(m[2])) === 1;
   if ((m = X('N and N both V (before|behind) N'))) return [m[1], m[2]].every(x => m[3] === 'before' ? at(x) < at(m[4]) : at(x) > at(m[4]));
   if ((m = X(many + ' V (before|behind) N'))) return (m[2] === 'before' ? at(m[3]) : n - 1 - at(m[3])) === NUM[m[1].split(' ')[0]];
-  if ((m = X('N V before N'))) return at(m[1]) < at(m[2]);
+  if ((m = X('N V (before|below) N'))) return (m[2] === 'below') === !!b.stairs && at(m[1]) < at(m[3]);      // on a staircase one stands below, never before
   if ((m = X('N (?:is|was) (first|last)'))) return at(m[1]) === (m[2] === 'first' ? 0 : n - 1);
   if ((m = X('N sees (no|one|two|three) hats?'))) return q.slice(0, at(m[1])).filter(x => b.hat[x]).length === NUM[m[2]];
   if ((m = X('N sees ' + many))) return sees(m[1]).length === NUM[m[2].split(' ')[0]];

@@ -39,9 +39,9 @@ const AGAIN = {
   nights([n], s) { const on = said(s, /works (\w+) nights/), off = said(s, /has (\w+) nights/), len = on + off; return [n % len >= on ? 0 : 1, [Math.floor(n / len), len, n % len]]; },
   grey: ([r, g]) => [r > g ? 0 : 1, [r, g]],
   repairshops: ([k, n, K, N]) => [(k + 2) / (n + 3) > K / N ? 0 : 1, [K, N, n]],
-  trousers: ([x, y]) => { const left = x * 0.9; return [Math.abs(left - y) < 1e-9 ? 1 : 0, [x, y, left, x - left, left - y]]; }
+  trousers([x, y], s, d) { const left = Math.round(x * 9) / 10, c = +/^Wash, then cut (\d+) cm off$/.exec(d.opts.find(o => /cut/.test(o)))[1]; ok((left - c === y) !== (left === y), 'trousers: exactly one of the two makes them right: ' + s); return [left === y ? 1 : 0, [x, y, left, c, left - c]]; }
 };
-const LABEL = { twobuses: /blue/, shortgame: /short/, pizza: /big/, queues: /left/, birthday: /again/, oven: /^Yes/, updown: /shop one/, trainapp: /On time/, stairs: /^Two/, taxi: /^A taxi/, league: /^Yes/, giftbags: /toys/, bikes: /school/, nights: /^Yes/, grey: /^Rain/, repairshops: /new/, trousers: /then cut$/, lastboat: /16:50/, light: null, van: null, driving: null };
+const LABEL = { twobuses: /blue/, shortgame: /short/, pizza: /big/, queues: /left/, birthday: /again/, oven: /^Yes/, updown: /shop one/, trainapp: /On time/, stairs: /^Two/, taxi: /^A taxi/, league: /^Yes/, giftbags: /toys/, bikes: /school/, nights: /^Yes/, grey: /^Rain/, repairshops: /new/, trousers: /then cut \d+ cm off$/, lastboat: /16:50/, light: null, van: null, driving: null };
 let checked = 0;
 function again(id, d, answer) {
   const [better, may] = AGAIN[id](nums(d.text), d.text, d), l = LABEL[id], zero = l ? d.opts.findIndex(o => l.test(o)) : d.sides.indexOf(0); ok(zero >= 0 && d.sides[zero] === 0, id + ': the options are where they should be'); ok(answer === d.sides.indexOf(better), `${id}: worked out again, the better side is ${better}: ${d.text}`);
@@ -119,7 +119,8 @@ const THUMB = {      // what somebody taps who follows one rule and doesn't work
   for (const it of at('objection', 'speed', 40)) { const km = +/(\d+) km long/.exec(it.data.facts.join(' '))[1], [v] = nums(it.data.text), [w] = nums(it.data.claim), saves = 60 * km / v - 60 * km / w; ok(saves === (it.answer === 'stand' ? 10 : 3), 'speed: exactly ten or three minutes, not ' + saves); }
   for (const it of at('objection', 'payday', 40)) ok(it.answer === 'stand' ? 52 / 4 - 1 === 12 && /one of the pay days is left out/.test(it.data.facts.join(' ')) : 52 / 4 === 13, 'payday: thirteen, or one of them left out');
   for (const it of at('settle', 'catfed', 20)) ok(/its bowl is empty/.test(it.data.text) && (/food box/.test(it.data.checks[it.answer].q) ? /in the box/ : /Only \w+ knows/).test(it.data.why), 'catfed: the bowl is known, and the reason speaks of what was looked at');
-  { const T = at('bet', 'trousers', 60), only = T.filter(it => /^Only/.test(it.data.opts[it.answer])).length; ok(only > 15 && only < 45, 'trousers: washing is enough in some puzzles and not in others: ' + only + ' of 60'); }
+  { const T = at('bet', 'trousers', 60), only = T.filter(it => /^Only/.test(it.data.opts[it.answer])).length; ok(only > 15 && only < 45, 'trousers: washing is enough in some puzzles and not in others: ' + only + ' of 60');
+    for (const it of T) { const cut = /cut (\d+) cm off/.exec(it.data.opts.join(' '))[1]; ok(shown(it, 0).includes(`>cut ${cut}<`), 'trousers: the picture cuts what the option says: ' + cut); } }
   for (const it of at('bet', 'taxi', 10)) ok(/^On the road now: /.test(it.data.text), 'taxi: all cars are on the road'); for (const it of at('bet', 'nights', 10)) ok(/ nights after tonight\./.test(it.data.text), 'nights: counted from tonight'); for (const it of at('bet', 'updown', 10)) ok(!/by \d+,/.test(it.data.text), 'updown: a number has its unit');
   for (const id of ['stars', 'eight', 'oldchairs']) for (const it of at('objection', id, 80)) ok(!/for free|small pieces|flat box/.test(it.data.facts.join(' ')), id + ': a second good answer');
   ok(!TR.places.objection.ideas.find(i => i.id === 'track').law && !TR.places.bet.ideas.find(i => i.id === 'trousers').law, 'track and trousers carry no law'); }

@@ -8,6 +8,7 @@
   const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], from = i => DAYS.slice(i).concat(DAYS.slice(0, i)), week = (i, n) => ({ do: 'laps', len: 7, n, yes: [0], week: 1, names: from(i) });
   const shift = (n, on, len, a, b) => ({ do: 'laps', len, n, yes: Array.from({ length: len - on }, (_, i) => on + i), names: Array.from({ length: len }, (_, i) => i < on ? a : b) });
   const TENTH = '+ a tenth', LESS = '− a tenth', SHOPS = ['Shop one', 'Shop two'];
+  const cutOff = (x, need, c) => ({ do: 'steps', x, need, ways: [[['cut', 1, 10], ['less', c]], [['cut', 1, 10], ['less', 0]]], names: ['Washed, then cut', 'Only washed'], says: [['wash', 'cut ' + c], ['wash', 'no cut']] });      // the wash takes a tenth, the scissors c cm
 
   C.add('bet', [
     { id: 'twobuses', idea: 'Most people come in the long gap, so the bus that ends the long gap gets most of them.', setting: 'travel', pic: 'bus', names: 1,
@@ -131,12 +132,13 @@
       world: { model: 'few', view: 'bars', range: [0, 1], of: 100, cap: 'How good is each shop really? A hundred guesses that fit the numbers. Each dot goes to the better one.' },
       say: '{K} of {N} is surely bad.', why: '{n} people say little. But {N} people show for sure that the old shop is bad.', miss: 'The old shop won only {x} of a hundred times.' },
 
+    /* The option names its cut: “then cut” alone could mean “then cut what is still too long”, and that is never wrong. In half of the rows the wash takes just what is too long; there the cut is the same number again. */
     { id: 'trousers', idea: 'The wash takes its share first; only then you see what is left to cut.', setting: 'shopping', pic: 'trousers', names: 1,      // no law on purpose: all four sentences of “order” would hold here, and then the question about a line has two right answers
-      rows: [{ w: 1, x: 100, w2: 90, p: { do: 'steps', x: 100, need: 90, ways: [[['cut', 1, 10], ['less', 10]], [['cut', 1, 10], ['less', 0]]], names: ['Washed, then cut', 'Only washed'], says: [['wash', 'cut 10'], ['wash', 'no cut']] }, better: 1, impulse: 0, say: 'The wash does it all.', why: 'The wash leaves {w2} cm. That is just right, and nothing is left to cut.', miss: 'The wash alone makes them {w2} cm long. Cut again, they are too short.' },
-        { w: 1, x: 110, w2: 99, p: { do: 'steps', x: 110, need: 90, ways: [[['cut', 1, 10], ['less', 9]], [['cut', 1, 10], ['less', 0]]], names: ['Washed, then cut', 'Only washed'], says: [['wash', 'cut 9'], ['wash', 'no cut']] }, better: 0, impulse: 0 }],
-      text: '{A}’s new trousers are {x} cm long, and {A} needs 90 cm. In the first wash they get a tenth shorter.', ask: 'What must {A} do with them?', opts: ['Wash them, then cut', 'Only wash them'], best: ['“Wash them, then cut”', '“Only wash them”'],
+      rows: [...[[2, 100, 90, 10, 80], [1, 110, 99, 11, 88]].map(([w, x, y, c, z]) => ({ w, x, y, c, z, w2: y, p: cutOff(x, y, c), better: 1, impulse: 0, say: 'The wash does it all.', why: 'The wash leaves {w2} cm. That is just right, and nothing is left to cut.', miss: 'The wash alone takes {c} cm. With the cut, they are only {z}.' })),
+        ...[[110, 90, 99, 9], [100, 80, 90, 10], [120, 100, 108, 8]].map(([x, y, w2, c]) => ({ w: 1, x, y, c, w2, p: cutOff(x, y, c), better: 0, impulse: 0 }))],
+      text: '{A}’s new trousers are {x} cm long, and {A} needs {y} cm. In the first wash they get a tenth shorter.', ask: 'What must {A} do with them?', opts: ['Wash, then cut {c} cm off', 'Only wash them'], best: ['“Wash, then cut”', '“Only wash them”'],
       world: { model: 'sure', view: 'steps', cap: 'How long they are after each step, in cm.' },
-      say: '{w2} cm are still too long.', why: 'The wash leaves {w2} cm. That is still 9 cm too long.', miss: 'Only washed, they are still {w2} cm long.' }
+      say: '{w2} cm is still too long.', why: 'The wash leaves {w2} cm. That is still {c} cm too long.', miss: 'Only washed, they are still {w2} cm long.' }
   ]);
 
   const WRONG = 'Which fact shows that this is wrong?';

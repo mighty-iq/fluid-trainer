@@ -17,8 +17,8 @@
     noun(ps) { const by = Object.fromEntries(ps); return [by[2] === undefined ? '' : SIZE[by[2]], by[1] === undefined ? '' : FILL[by[1]], by[0] === undefined ? 'ones' : SHAPE[by[0]] + 's'].filter(Boolean).join(' '); },
     one(ps) { return B.noun(ps).replace(/s$/, ''); },
     a: ps => { const s = B.one(ps); return (/^[aeio]/.test(s) ? 'an ' : 'a ') + s; },
-    /** What a claim says about them, for many: "are full", "aren’t circles", "come in pairs" */
-    are: ([f, v], not) => f === 3 ? (not ? 'don’t come ' : 'come ') + COME[v] : (not ? 'aren’t ' : 'are ') + (f === 0 ? SHAPE[v] + 's' : f === 1 ? FILL[v] : SIZE[v]),
+    /** What a claim says about them, for many: "are full", "aren’t circles", "come in pairs". n: of so many of them; of 1 it is "is full", "isn’t a circle" */
+    are: ([f, v], not, n) => n === 1 ? TR.boxWords.is([0, 0, 0, 1], [f, v], not, true) : f === 3 ? (not ? 'don’t come ' : 'come ') + COME[v] : (not ? 'aren’t ' : 'are ') + (f === 0 ? SHAPE[v] + 's' : f === 1 ? FILL[v] : SIZE[v]),
     /** The same about one card: "It is full", "They aren’t circles" */
     is(c, [f, v], not, bare) { const many = c[3] > 1, who = bare ? '' : many ? 'They ' : 'It '; return who + (f === 3 ? not ? `${many ? 'don’t' : 'doesn’t'} come ${COME[v]}` : `${many ? 'come' : 'comes'} ${COME[v]}` : `${many ? 'are' : 'is'}${not ? 'n’t' : ''} ` + (f === 0 ? many ? SHAPE[v] + 's' : 'a ' + SHAPE[v] : f === 1 ? FILL[v] : SIZE[v])); }
   };

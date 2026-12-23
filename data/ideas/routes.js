@@ -96,13 +96,14 @@
       return part(d, S.way, trap, why, hard(d, S.way));
     });
   }
-  /* ---------- the dearest line is a present ---------- */
+  /* ---------- the dearest line is a present ----------
+     turned: no line of 7 or more is worth it. On the small maps of levels 1 and 2 the best way is then mostly a shortest one; most of those are thrown away. */
   function gift(r, lv, turned) {
     const g = land(r, ...SIZE[lv < 3 ? lv : lv < 5 ? 3 : 4]); if (!g) return null; const least = lv < 2 ? 2 : lv < 4 ? 3 : 4;
     return many(50, () => {
       const d = data(g, () => r.range(1, turned ? 6 : 5), { gift: 1, rule: 'The dearest line of your way is free. Only that one.' }); for (const k of r.sample(range(d.e.length), r.range(2, 4))) d.e[k][2] = r.range(7, 9);
-      const S = solve(d), W = walk(d, S.way), l = W.legs.map(q => q.pay).sort((a, b) => b - a); d.best = S.best; if (S.way.length <= least || S.way.length > 8 || (turned ? l[0] > 6 : l[0] < 7) || l[1] === l[0] || !caught(d) || lucky(d) || easy(r, d, S.way)) return null;
-      const over = l.length < 3 ? `${via(d, S.way)} the ${l[0]} is free, so it costs ${d.best}.` : `${via(d, S.way)} the ${l[0]} is the free one: ${bill(d, S.way)}.`; if (turned) { const x = reach(d, s => s.top > 6); if (!x || x.cost <= d.best) return null; return part(d, S.way, x.way, `${over} With a 7 or more it is at least ${x.cost}.`, hard(d, S.way) + 0.1); }
+      const S = solve(d), W = walk(d, S.way), l = W.legs.map(q => q.pay).sort((a, b) => b - a); d.best = S.best; if (S.way.length <= least || S.way.length > 8 || (turned ? l[0] > 6 : l[0] < 7) || l[1] === l[0] || !caught(d) || lucky(d) || easy(r, d, S.way) || turned && lv < 3 && fewest(d).length >= S.way.length && r.chance(0.6)) return null;
+      const over = l.length < 3 ? `${via(d, S.way)} the ${l[0]} is free, so it costs ${d.best}.` : `${via(d, S.way)} the ${l[0]} is the free one: ${bill(d, S.way)}.`; if (turned) { const x = reach(d, s => s.top > 6); if (!x || x.cost <= d.best) return null; const why = `${over} With a 7 or more it is at least ${x.cost}.`; return part(d, S.way, x.way, why.split(' ').length > 25 ? why.replace(' it is at least', ', at least') : why, hard(d, S.way) + 0.1); }      // over five stops the sentence gets too long
       const small = solve(bare(d)).way; return part(d, S.way, small, `${over} The way of small prices costs ${total(d, small)}.`, hard(d, S.way));
     });
   }
@@ -243,7 +244,7 @@
 
   const I = (id, lv, sentence, draw, more) => P.ideas.push(Object.assign({ id, lv, say: sentence, draw }, more)), again = f => (r, lv) => many(20, () => f(r, lv)), both = (share, f) => (r, lv) => { const turned = r.chance(share); return many(60, () => f(r, lv, turned)); };      // both: whether the puzzle is turned round is drawn once, before the map
   I('bait', [1, 3], 'A cheap first line can lead to dear ones.', again(bait));
-  I('gift', [1, 6], 'If the dearest line is free, a dear line can be worth looking for.', (r, lv) => { const turned = lv > 1 && r.chance(lv < 4 ? 0.5 : lv < 5 ? 0.62 : 0.74); return many(60, () => gift(r, lv, turned)); });
+  I('gift', [1, 6], 'If the dearest line is free, a dear line can be worth looking for.', (r, lv) => { const turned = r.chance([0.67, 0.76, 0.55, 0.62, 0.74, 0.74][lv - 1]); return many(60, () => gift(r, lv, turned)); });      // turned maps are harder to find, so they are asked for more often than they shall come: half of the puzzles up to level 4, then nearly two in three
   I('change', [2, 7], 'What a line costs depends on the one before. A change has to earn its 3.', (r, lv) => { const turned = r.chance(lv < 4 ? 0.45 : 0.64); return many(150, () => change(r, lv, turned)); });
   I('key', [3, 8], 'Walking away from the gate can be the way through it.', (r, lv) => { const turned = r.chance(lv < 7 ? 0.12 : 0.45); return many(60, () => key(r, lv, turned)); });
   I('ticket', [5, 8], 'A ticket is worth the detour only if enough blue lines are still ahead.', (r, lv) => { const turned = r.chance(lv < 7 ? 0.12 : 0.45); return many(60, () => ticket(r, lv, turned)); });

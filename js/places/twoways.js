@@ -153,9 +153,9 @@
   const singles = tray => O.singles(tray), asks = tray => singles(tray).filter(c => c[0] === 'crowd' || c[1] === 'most'), calm = (l, cards) => cards.every(c => l.every(e => !W.tie(c, at(e)))), diff = (a, b) => { let n = 0; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) n++; return n; };
   const steady = (cards, e) => W.play(cards, at(e)).every(x => !W.tie(x.card, x.prev)), busy = (cards, e) => W.play(cards, at(e)).every(x => text(x.prev) !== text(x.state));
   const pic = e => ({ before: e[0], lamp: e[1] || null });
-  /** spec: { his, mine, like?, ways?, tray, ex: [text, lamp], new: [text, lamp] or a function that makes one, why, win, d } → item part, or null: the two readings must make the same of the shown picture and something else of the new one
+  /** spec: { his, mine, like?, ways?, clear?, tray, ex: [text, lamp], new: [text, lamp] or a function that makes one, why, win, d } → item part, or null: the two readings must make the same of the shown picture and something else of the new one
       (two cells at least); no shorter reading fits the pair; nobody meets a tie for "most common" or "fullest"; and at most one card in four is right by luck.
-      like: a third reading that fits the pair and ends like the Voice's on the new picture. Whoever stops at "it fits" builds that one, so it is the wrong door. ways: how many cards fit the pair, the Voice's included */
+      like: a third reading that fits the pair and ends like the Voice's on the new picture. Whoever stops at "it fits" builds that one, so it is the wrong door. ways: how many cards fit the pair, the Voice's included · clear: a step that is in every way that fits */
   P.build = function (sp) {
     if (!sp.ex || !sp.ex[0] || !sp.new) return null;
     const ex = pic(sp.ex), { his, mine, like, tray } = sp, max = his.length, end = res(his, ex), ones = singles(tray), look = asks(tray);
@@ -163,7 +163,7 @@
     const good1 = e => { const v = res(his, e); return e.before !== ex.before && diff(v, res(mine, e)) > 1 && diff(v, e.before) > 1 && (!like || res(like, e) === v) && calm([e], look) && [his, mine].every(c => steady(c, e)); };
     let nw = null; for (let i = 0; i < (typeof sp.new === 'function' ? 60 : 1) && !nw; i++) { const e = typeof sp.new === 'function' ? sp.new() : sp.new; if (e && e[0] && good1(pic(e))) nw = pic(e); } if (!nw) return null;
     if (max > 1 && look.length && ones.some(c => look.some(q => [[c, q], [q, c]].some(w => !steady(w, ex) || !steady(w, nw))))) return null;      // no way that somebody can lay meets a tie
-    const all = O.search(tray, at(ex), W.parse(end, ex.lamp), max), good = all.filter(c => res(c, nw) !== res(his, nw)); if ((max > 1 && all.some(c => c.length < max)) || (sp.ways && all.length !== sp.ways)) return null;
+    const all = O.search(tray, at(ex), W.parse(end, ex.lamp), max), good = all.filter(c => res(c, nw) !== res(his, nw)); if ((max > 1 && all.some(c => c.length < max)) || (sp.ways && all.length !== sp.ways) || (sp.clear && !all.every(c => c.some(q => TR.same(q, sp.clear))))) return null;
     if (max === 1 && good.length / ones.length > 0.25) return null;
     // without a third reading the wrong door is the nearest miss: ends differently, and nearly fits: as many pieces, few of them in the wrong place
     const miss = like ? { c: like } : (max === 1 ? ones.map(c => [c]) : ones.flatMap(c => [mine.slice(0, 1).concat([c]), [c].concat(mine.slice(1)), his.slice(0, 1).concat([c]), [c].concat(his.slice(1))])).map(c => ({ c, n: diff(res(c, ex), end) })).filter(x => x.n && res(x.c, nw) !== res(his, nw) && busy(x.c, ex)).map(x => Object.assign(x, { n: x.n + 2 * Math.abs(run(x.c, ex).p.length - W.parse(end).p.length) })).sort((a, b) => a.n - b.n)[0];

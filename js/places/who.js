@@ -61,7 +61,7 @@
     cup2: c => g(cup.replace(P0, C(+c + 1)) + `<g transform="translate(1.500 10) scale(.75)">${PAT[c]}</g>`),
     door: n => g(`<path d="M7 3h18v26H7Z" ${P0}/>${dot(21, 22.5, 1.5)}<path d="M4 29h24"/>${text(n, 16, 16, 12.5)}`),
     platform: n => g(`<path d="M16 21v8M11 29h10"/><circle cx="16" cy="12" r="9.500" ${P0}/>${text(n, 16, 16.6, 13)}`),
-    string: n => g(`<path d="M16 1 29 15 16 31 3 15Z" ${C(n)}/><circle cx="16" cy="15" r="7.800" ${P0}/>${text(n, 16, 19.6, 12.5)}`),
+    string: n => g(`<path d="M16 1 29 15 16 31 3 15Z" ${n < 5 ? C(n) : P0}/><circle cx="16" cy="15" r="7.800" ${P0}/>${text(n, 16, 19.6, 12.5)}`),
     shells: n => g(SHELLS[n - 1].map(([a, b]) => `<path d="M${a - 1.5} ${b + 5}c-9-3-7-10.500 1.500-10.500S${a + 10.5} ${b + 2} ${a + 1.5} ${b + 5}Z" ${C(4)}/><path d="M${a} ${b + 4.5}v-7M${a} ${b + 4.5}l-3-6M${a} ${b + 4.5}l3-6" stroke-width="1.100"/>`).join(''), 1.4),
     cup: ([a, b]) => g(`<path d="M3 26.500h21c0 2-3 3-10.500 3S3 28.500 3 26.500Z" ${P0}/><path d="M5 10h15v8.500a7 7 0 0 1-7 7h-1a7 7 0 0 1-7-7Z" ${P0}/><path d="M20 12h2.500a3.300 3.300 0 0 1 0 6.600H20"/>${+a ? `<path d="M10 10s-1 4 0 5.500"/><path d="M7.500 15.500h5.500v6H7.500Z" ${C(2)}/>` : ''}${+b ? '<path d="M31 3.500c-2-1-4 1.500-3 4M28 7.500 25.500 27" stroke-width="2.200"/><ellipse cx="29.300" cy="5" rx="2" ry="3" transform="rotate(20 29.300 5)" fill="currentColor"/>' : ''}`, 1.8),
     plate: ([a, b]) => g(`<ellipse cx="16" cy="17.500" rx="14" ry="10.500" ${P0}/><ellipse cx="16" cy="17" rx="9.500" ry="6.500"/>${+a ? `<g ${C(4)}><circle cx="11.500" cy="16" r="1.900"/><circle cx="15.500" cy="18.800" r="1.900"/><circle cx="13.500" cy="13.500" r="1.900"/></g>` : ''}${+b ? '<path d="M19 13.500l1.500 1M21.500 17l1.800-.6M18.500 18l1 1.400M20.500 20.500l1.500.3M22 14.200l.8.2" stroke="var(--c2)" stroke-width="2.600"/>' : ''}`, 1.7),
@@ -86,7 +86,7 @@
     food: Object.assign({ label: 'food', things: ['egg', 'bread', 'cake', 'cheese'] }, has),
     platform: Object.assign({ label: 'waits at', things: ['platform:1', 'platform:2', 'platform:3', 'platform:4'] }, nth('platform', ['waits at', 'doesn’t wait at', 'at'])),
     door: Object.assign({ label: 'door', things: ['door:1', 'door:2', 'door:3', 'door:4', 'door:5'] }, nth('door', ['opens', 'doesn’t open', 'behind'])),
-    string: Object.assign({ label: 'kite', things: ['string:1', 'string:2', 'string:3', 'string:4'] }, nth('kite', ['holds', 'doesn’t hold', 'with'])),
+    string: Object.assign({ label: 'kite', things: ['string:1', 'string:2', 'string:3', 'string:4', 'string:5'] }, nth('kite', ['holds', 'doesn’t hold', 'with'])),
     left: Object.assign({ label: 'left over', things: ['tomatoes', 'onions', 'olives', 'mushrooms'], bare: true }, has, { have: (s, x) => `${s} left ${x}`, not: (s, x) => `${s} didn’t leave ${x}` }),
     umbrella: Object.assign({ label: 'umbrella', things: ['umbrella:0', 'umbrella:1', 'umbrella:2', 'umbrella:3'], owned: true }, has),
     shells: Object.assign({ label: 'shells', things: ['shells:1', 'shells:2', 'shells:3', 'shells:4', 'shells:5'], word: k => NUM[+k.split(':')[1]], bare: true }, has),
@@ -146,7 +146,7 @@
     noown: { say: () => 'nobody has their own umbrella', is: (c, T) => T[0].every((x, p) => x !== p), miss: (c, T, d, w) => { const p = T[0].findIndex((x, q) => x === q); return `${w.p(p)} has ${w.p(p)}’s own umbrella`; }, who: (c, T) => T[0].map((x, p) => x === p ? p : -1).filter(p => p >= 0).slice(0, 1) },
     doors: { say: () => 'they go one by one, from left to right. Each tries the closed doors in order. Open doors stay open', is: () => true, miss: () => '', who: () => [] },
     try: { say: (c, w) => `${w.p(c.p)}’s key fits at the ${ORD[c.n]} try`, is: (c, T) => tries(T, c.p) === c.n, miss: (c, T, d, w) => `${w.p(c.p)}’s key fits at the ${ORD[tries(T, c.p)]} try`, who: c => [c.p] },
-    /* straight strings from the people to the kites 1 to 4 above them: two cross if left and right change places */
+    /* straight strings from the people to the kites 1 to 4 (or 5) above them: two cross if left and right change places */
     cross: { say: (c, w) => `${w.p(c.p)}’s string crosses ${w.p(c.q)}’s`, is: (c, T) => crossed(T, c.p, c.q), miss: (c, T, d, w) => `${w.p(c.p)}’s string doesn’t cross ${w.p(c.q)}’s`, who: c => [c.p, c.q] },
     uncross: { say: (c, w) => `${w.p(c.p)}’s string doesn’t cross ${w.p(c.q)}’s`, is: (c, T) => !crossed(T, c.p, c.q), miss: (c, T, d, w) => `${w.p(c.p)}’s string crosses ${w.p(c.q)}’s`, who: c => [c.p, c.q] },
     crosses: { say: (c, w) => `${w.p(c.p)}’s string crosses ${others(c.n)}`, is: (c, T) => crossings(T, c.p) === c.n, miss: (c, T, d, w) => `${w.p(c.p)}’s string crosses ${others(crossings(T, c.p))}`, who: c => [c.p] },
@@ -212,8 +212,8 @@
   /* ---------- the picture ---------- */
   const clueHtml = (d, i, st) => { const c = d.clues[i]; return `<p class="who-clue${c.rule ? ' who-rule' : ''}${st ? ' who-' + st : ''}"><span>${cap(say(d, c, richW(d)))}.</span></p>`; };
   const thing = (d, k, x, cls) => { const K = KIND[d.kinds[k].id]; return `<span class="who-thing${cls || ''}" data-k="t${k}.${x}" role="img" aria-label="${esc(spoken(d, k, x))}">${K.many ? `<i class="who-parcel">${pic('box')}<b>${esc(d.people[x].name)}</b></i>` : pic(d.kinds[k].things[x])}${d.prices ? `<b class="who-price">${d.prices[k][x]}</b>` : ''}</span>`; };
-  /* Where hats and cups have colours, the shirts have none. */
-  const body = (d, x, mood) => { const s = L.face(x, mood); return d.kinds[0].id === 'hat' ? s.replace(/var\(--c\d\)/g, 'var(--line)') : s; };
+  /* Where hats, cups or kites have colours, the shirts have none: the same colour on both would look like a clue. */
+  const body = (d, x, mood) => { const s = L.face(x, mood); return ['hat', 'string'].includes(d.kinds[0].id) ? s.replace(/var\(--c\d\)/g, 'var(--line)') : s; };
   /** The kites in their order, and the cloud before the strings. o.open: the strings show, from everybody who holds one. */
   const CLOUD = '<svg class="who-cloud" viewBox="1 0 364 40" preserveAspectRatio="none" aria-hidden="true"><path d="M14 34C-2 34-2 18 12 17 14 6 34 5 42 12 54 1 78 2 86 11c12-10 34-9 42 1 10-11 36-12 46-1 12-11 36-10 44 1 10-11 36-11 46 0 12-10 34-9 42 1 14-8 34-6 38 5 20 0 24 16 6 16Z"/></svg>';
   const sky = (d, rows, o) => {
@@ -251,7 +251,7 @@
   /** Does the board fit on the three tightest screens? */
   W.fits = d => { const t = d.kinds.length === 1 ? 74 : 16 + 46 * d.kinds.length; return sizes(d, { w: 256, h: 284, wide: true }, 1).need <= 283 && sizes(d, { w: 336, h: 392 - t }, 1).need <= 391 - t && sizes(d, { w: 336, h: 458 - t }, 1.3).need <= 457 - t; };
   const rows = (d, f) => d.clues.map((c, i) => f(c) ? `<div class="who-row" data-at="c${i}">${clueHtml(d, i)}</div>` : '').join('');
-  const plate = (d, w, box) => { const z = sizes(d, box); return `<div class="who-box${z.lean ? ' who-lean' : ''}${z.free ? '' : ' who-tight'}" style="width:${z.W}px;min-height:${z.H}px;--n:${d.people.length};--f:${z.f}px;--fig:${z.fig}px;--th:${z.th}px${flies(d) ? `;--sky:${skyH(z.th)}px` : ''}"><div class="who-clues">${rows(d, c => !(c.rule && box.wide))}${likes(d, z.W < 360)}</div><div class="who-scene" data-at="scene">${scene(d, w.rows, { pick: z.free && (z.th > 35 || z.W >= 36 * (flies(d) ? 4 : TR.sum(d.kinds.map(k => KIND[k.id].many ? d.people.length : k.things.length)))), hand: w.hand })}</div></div>`; };
+  const plate = (d, w, box) => { const z = sizes(d, box); return `<div class="who-box${z.lean ? ' who-lean' : ''}${z.free ? '' : ' who-tight'}" style="width:${z.W}px;min-height:${z.H}px;--n:${d.people.length};--f:${z.f}px;--fig:${z.fig}px;--th:${z.th}px${flies(d) ? `;--sky:${skyH(z.th)}px` : ''}"><div class="who-clues">${rows(d, c => !(c.rule && box.wide))}${likes(d, z.W < 360)}</div><div class="who-scene" data-at="scene">${scene(d, w.rows, { pick: z.free && (z.th > 35 || z.W >= 36 * (flies(d) ? d.kinds[0].things.length : TR.sum(d.kinds.map(k => KIND[k.id].many ? d.people.length : k.things.length)))), hand: w.hand })}</div></div>`; };
 
   /* ---------- the run ---------- */
   const empty = d => d.kinds.map(() => d.people.map(() => null));

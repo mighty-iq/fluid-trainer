@@ -41,7 +41,7 @@
 
   /* ---------- the clue table ---------- */
   const who = (at, i) => at.indexOf(i), gap = (a, b, at) => at[a] - at[b], far = (a, b, at) => Math.abs(at[a] - at[b]);
-  const order = (a, b, w) => `${w.o(a)} ${w.one} before ${w.o(b)}`;      // a before b
+  const order = (a, b, w) => `${w.o(a)} ${w.one} ${w.low || 'before'} ${w.o(b)}`;      // a before b; on a staircase the front is below
   /** What stands between two of them. */
   const apart = (a, b, at, w) => { const m = at.map((x, p) => p).filter(p => (at[p] - at[a]) * (at[p] - at[b]) < 0); return m.length ? `${m.length === 1 ? w.o(m[0]) : many(m.length)} ${m.length === 1 ? w.one : w.more} between ${w.o(a)} and ${w.o(b)}` : `${w.o(a)} and ${w.o(b)} ${w.near}`; };
   const hat = (d, p) => d.people[p].has.includes('hat'), hatText = d => d.people.map((x, p) => hat(d, p) ? 1 : 0).join('');
@@ -146,7 +146,7 @@
 
   /* ---------- clues in words ---------- */
   const LEAD = { in: 'getting in, ', out: 'getting out, ', was: 'before the swap, ', now: 'now ' }, LATE = { in: ' on the way in', out: ' on the way out', was: ' before the swap', now: ' now' };
-  const writer = (d, c, name, me) => { const past = !!c.when && c.when !== 'now', verb = d.set === 'bench' ? ['sits', 'sit', 'sat'] : ['stands', 'stand', 'stood'], [one, more] = c.when === 'came' ? ['came', 'came'] : past ? [verb[2], verb[2]] : verb; return { me, be: p => p === me ? past ? 'I was' : 'I’m' : name(p) + (past ? ' was' : ' is'), o: p => p === me ? 'me' : name(p), i: p => p === me ? 'I' : name(p), see: p => p === me ? 'I see' : name(p) + ' sees', st: p => p === me ? 'I stand' : name(p) + ' stands', is: past ? 'was' : 'is', one, more, near: c.when === 'came' ? 'came one right after the other' : past ? 'stood together' : more + ' next to each other' }; };
+  const writer = (d, c, name, me) => { const past = !!c.when && c.when !== 'now', verb = d.set === 'bench' ? ['sits', 'sit', 'sat'] : ['stands', 'stand', 'stood'], [one, more] = c.when === 'came' ? ['came', 'came'] : past ? [verb[2], verb[2]] : verb; return { me, low: d.set === 'stairs' ? 'below' : '', be: p => p === me ? past ? 'I was' : 'I’m' : name(p) + (past ? ' was' : ' is'), o: p => p === me ? 'me' : name(p), i: p => p === me ? 'I' : name(p), see: p => p === me ? 'I see' : name(p) + ' sees', st: p => p === me ? 'I stand' : name(p) + ' stands', is: past ? 'was' : 'is', one, more, near: c.when === 'came' ? 'came one right after the other' : past ? 'stood together' : more + ' next to each other' }; };
   /** A clue as a sentence. name(p) writes somebody. */
   const text = L.text = (d, c, name) => c.chat || cap((LEAD[c.when] || '') + T[c.t].say(c, writer(d, c, name, c.by === undefined ? null : c.by))) + '.';
   const plainly = d => p => d.people[p].name;
@@ -167,8 +167,8 @@
   const eye = `<svg class="lineup-eye" viewBox="0 0 20 12" aria-hidden="true"><path d="M1 6c5-6 13-6 18 0-5 6-13 6-18 0Z" fill="var(--panel)" stroke="currentColor" stroke-width="1.700"/><circle cx="10" cy="6" r="2.700" fill="currentColor"/></svg>`;
   const scale = (d, x) => x.tall ? ` style="--tall:${(0.58 + 0.42 * (x.tall - 1) / (d.people.length - 1)).toFixed(3)}"` : '';
   const named = (x, cls, d) => `<span class="${cls}"${d ? scale(d, x) : ''}>${L.face(x, null, !(d && x.tall))}<b>${esc(x.name)}</b></span>`;
-  /** The rows of heads above the sentences: how they stood before, the two old queues, or everybody by height. */
-  const stripsOf = d => d.old ? d.old.map(q => [d.old.length > 1 ? '' : 'before', q]) : d.people[0].tall ? [['small to tall', d.people.map((x, p) => p).sort((a, b) => d.people[a].tall - d.people[b].tall)]] : [];
+  /** The rows of heads above the sentences: how they stood earlier, the two old queues, or everybody by height. (“Before” is a place on this board, “earlier” is a time.) */
+  const stripsOf = d => d.old ? d.old.map(q => [d.old.length > 1 ? '' : 'earlier', q]) : d.people[0].tall ? [['small to tall', d.people.map((x, p) => p).sort((a, b) => d.people[a].tall - d.people[b].tall)]] : [];
 
   /* Somebody's thumb in front of the lens. */
   const thumb = '<svg class="lineup-thumb" viewBox="0 0 34 44" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round"><path d="M4 45V18C4 8 9.500 2.500 17 2.500S30 8 30 18v27" fill="var(--mute)" fill-opacity=".28"/><path d="M10 20.500V16c0-5.500 2.500-8.500 7-8.500s7 3 7 8.500v4.500c0 3.200-14 3.200-14 0Z" fill="var(--panel)"/><path d="M10.500 30.500c4 1.600 9 1.600 13 0M12.500 35.500c3 1 6 1 9 0"/></g></svg>';
@@ -283,7 +283,7 @@
     keys: it => Object.assign(Object.fromEntries(it.data.people.map((_, i) => [String(i + 1), 'p' + i])), { ArrowLeft: 'left', ArrowRight: 'right' }),
     run(it, a) {
       const d = it.data, h = hold(d, a), N = plainly(d);
-      if (h.stop === 'old') return { end: 'breaks', steps: h.steps, say: `${N(h.a)} stood behind ${N(h.b)} before, and nobody passed anybody.` };
+      if (h.stop === 'old') return { end: 'breaks', steps: h.steps, say: `${N(h.a)} stood behind ${N(h.b)} earlier, and nobody passed anybody.` };
       if (h.stop === 'none') return { end: 'breaks', steps: h.steps.map((s, i) => i < h.steps.length - 1 ? s : Object.assign({}, s, { ok: false })), say: `Here ${h.bad ? 'only ' + NUM[h.bad] : 'nobody'} is wrong. It must be ${NUM[d.wrong]}.` };
       if (h.stop !== null) return { end: 'breaks', steps: h.steps, say: d.wrong && h.stop !== 'sign' ? `That makes ${NUM[h.bad]} wrong sentences. Only ${NUM[d.wrong]} ${d.wrong > 1 ? 'are' : 'is'} wrong.` : `In your line, ${L.instead(d, clue(d, h.stop), places(a))}.${wayOf(d, clue(d, h.stop), places(a))}` };
       if (!this.judge(it, a).right) return { end: 'heavier', steps: h.steps, say: 'This works. So does another.' };
@@ -305,7 +305,7 @@
     /* Everything the picture shows, so that the puzzle can be solved from these words alone. */
     words(it, w) {
       const d = it.data, N = plainly(d), n = d.people.length, where = { queue: 'Place 1 is at the front, next to the kiosk.', tiles: 'Place 1 is at the front, next to the kiosk.', lift: 'Place 1 got in first.', stairs: `Place 1 is the lowest step, place ${n} the highest.`, bench: `Place 1 is on your left. The lamp stands next to place ${(d.lamp || 0) + 1}. They look at you.` }[d.set];
-      return `People: ${d.people.map((x, p) => N(p) + (hat(d, p) ? ', with a hat' : '')).join('; ')}. ` + (d.sign || d.note ? `A sign: ${d.note || L.plain(d, d.sign)} ` : '') + (d.old ? d.old.map((q, k) => `${d.old.length > 1 ? 'Old queue ' + (k + 1) : 'Before'}, front first: ${q.map(N).join(', ')}. `).join('') : '')
+      return `People: ${d.people.map((x, p) => N(p) + (hat(d, p) ? ', with a hat' : '')).join('; ')}. ` + (d.sign || d.note ? `A sign: ${d.note || L.plain(d, d.sign)} ` : '') + (d.old ? d.old.map((q, k) => `${d.old.length > 1 ? 'Old queue ' + (k + 1) : 'Earlier'}, front first: ${q.map(N).join(', ')}. `).join('') : '')
         + (d.people[0].tall ? `From small to tall: ${d.people.map((x, p) => p).sort((a, b) => d.people[a].tall - d.people[b].tall).map(N).join(', ')}. ` : '') + d.says.map(s => s.by === null ? L.plain(d, s) : `${N(s.by)} says: ${L.plain(d, s)}`).join(' ')
         + ` ${where} Places: ` + w.line.map((p, i) => `${i + 1}${d.set === 'tiles' ? i % 2 ? ' light' : ' dark' : ''} ${p === null ? 'free' : N(p)}`).join(', ') + '.' + (w.hand === null ? '' : ` Picked up: ${N(w.hand)}.`);
     },

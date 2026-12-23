@@ -98,7 +98,7 @@
 
   /* 1–2 */
   add('chain', [1, 2], 'Find somebody whose place is certain. The others hang on, one behind the other.', {
-    n: 4, ask: 'That is how they stood before. Who stands where now?',
+    n: 4, ask: 'That is how they stood earlier. Who stands where now?',
     make(r, b) {      // whoever stood at an end and moved can only have gone one way; the rest is a chain from there
       const { z, level } = b, i = level === 1 ? r.pick([0, 3]) : r.int(4), s = z[i], rest = r.shuffle(z.filter(p => p !== s)), end = r.pick([0, 3].filter(e => e !== i)), old = end ? rest.concat(s) : [s].concat(rest), k = Math.abs(end - i), says = [{ by: s, t: 'moved', a: s, k }];
       for (const j of r.shuffle([0, 1, 2]).slice(0, 2)) says.push(link(r, z[j], z[j + 1])); return { says, old: [old], r: { s, end, k } };
@@ -190,7 +190,7 @@
     key: (d, m) => L.parts(d).filter(i => i !== index(d, m.w)).concat(index(d, m.w))
   });
   add('moved', [6, 9], 'They say how far they moved, not which way. At the ends there is only one way.', {
-    n: l => l < 8 ? 5 : 6, chat: 0, spare: 'any', skip: 0.55, ask: 'That is how they stood before. Who stands where now?',
+    n: l => l < 8 ? 5 : 6, chat: 0, spare: 'any', skip: 0.55, ask: 'That is how they stood earlier. Who stands where now?',
     make(r, b) { const { z, n } = b, old = r.shuffle(z), says = r.shuffle(z).slice(0, n - (r.chance(0.35) ? 0 : 1)).map(p => ({ by: p, t: 'moved', a: p, k: Math.abs(z.indexOf(p) - old.indexOf(p)) })); return { says, old: [old], r: { old } }; },
     check(d, a, m) { const k = d.says.map(s => s.k); return k.filter(x => !x).length < 2 && Math.max(...k) > 1 && [m.old[0], m.old[a.length - 1]].some(p => d.says.some(s => s.a === p && s.k)); },
     trap(d, a, m) { const n = a.length, k = p => { const s = d.says.find(x => x.a === p); return s ? s.k : 1; }, go = (l, way) => { const out = Array(n).fill(null); for (const p of l) { const i = m.old.indexOf(p), t = [i - way * k(p), i + way * k(p)].find(j => j >= 0 && j < n && out[j] === null); out[t === undefined ? out.indexOf(null) : t] = p; } return out; }; return [go(m.old, 1), go(m.old.slice().reverse(), -1)].find(l => !TR.same(l, a)) || null; },

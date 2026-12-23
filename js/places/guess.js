@@ -18,8 +18,9 @@
      ['group', b, B, s, n]            n figures of shape s · s null: of any shape · n null: any number of shape s
      ['corner', b, B]                 as many figures as corners
      ['yes', …]                       a rule of the world Figures
-     ['least', k, [[f, v] × 3]]       at least k of three looks are right, whichever they are
-     ['even', b, B]                   an even number of them
+     ['least', k, [[f, v] × 3]]       at least k of three looks are right, whichever they are (k 3: all of them)
+     ['even', b, B] · ['odd', b, B]   an even or an odd number of them
+     ['skip', b, B, n]                any number of them but n
      ['any']                          every card
      ['mem', want, when, looks]       compared with the card sent before (when 'last') or with all cards sent before ('ever'), in or not: want 0: never alike in these looks, 1: always alike
      ['on', n, looks]                 cards with these looks stay out: 1 always, 2 on every second card, 3 on every third */
@@ -35,6 +36,8 @@
       case 'yes': return Y.fits(r.slice(1), a);
       case 'least': return r[2].filter(([f, v]) => a[f] === v).length >= r[1];
       case 'even': return inBase(r[1], r[2], a) && a[3] % 2 === 0;
+      case 'odd': return inBase(r[1], r[2], a) && a[3] % 2 === 1;
+      case 'skip': return inBase(r[1], r[2], a) && a[3] !== r[3];
       case 'any': return true;
       case 'on': return ((before || []).length + 1) % r[1] !== 0 || !r[2].every(([f, v]) => a[f] === v);
       default: { const l = before || []; if (!l.length) return true; const hit = r[2] === 'last' ? alike(a, l[l.length - 1], r[3]) : l.some(b => alike(a, b, r[3])); return r[1] ? hit : !hit; }
@@ -57,8 +60,9 @@
       case 'group': { const n = r[4] === null ? 'any number of' : W.num[r[4]], who = crowd(r[3] === null ? [[r[1], r[2]]] : [[r[1], r[2]], [0, r[3]]]); return r[3] === null ? `${cap(n)} ${who} go in, whatever the shape.` : `${cap(n)} ${who} ${r[4] === null ? 'goes' : 'go'} in.`; }
       case 'corner': return `${cap(crowd([[r[1], r[2]]]))} go in if there are as many as the shape has corners.`;
       case 'yes': return Y.tell(r.slice(1));
-      case 'least': return `At least ${W.num[r[1]]} of three must be right: ${r[2].map(([f, v]) => f === 3 ? `${W.num[v]} figure${v > 1 ? 's' : ''}` : W.word(f, v)).join(', ')}.`;
-      case 'even': return `An even number of ${crowd([[r[1], r[2]]])} goes in.`;
+      case 'least': return `${r[1] > 2 ? 'All three' : `At least ${W.num[r[1]]} of three`} must be right: ${r[2].map(([f, v]) => f === 3 ? `${W.num[v]} figure${v > 1 ? 's' : ''}` : W.word(f, v)).join(', ')}.`;
+      case 'even': case 'odd': return `An ${r[0]} number of ${crowd([[r[1], r[2]]])} goes in.`;
+      case 'skip': return `Any number of ${crowd([[r[1], r[2]]])} goes in, but not ${W.num[r[3]]}.`;
       case 'any': return 'All cards go in.';
       case 'on': { const c = crowd(r[2]); return r[1] === 1 ? `${cap(c)} never go in.` : `On every ${['second', 'third'][r[1] - 2]} card, ${c} stay out.`; }
       default: { const all = r[3].length === 4, l = r[3].map(f => LOOK[f]), what = l.length > 1 ? `${l.slice(0, -1).join(', ')} and ${l[l.length - 1]}` : l[0]; return r[1] ? `It needs the same ${what} as the card sent before.` : r[2] === 'ever' ? all ? 'Each card goes in only once.' : `Cards with the same ${what} go in only once.` : `Never the same ${all ? 'card' : what} as the card sent before.`; }
@@ -103,7 +107,7 @@
   function worth(it, w) {
     const d = D(it), res = [], cards = d.given.slice(), y = told(it, w), split = (m, all) => all ? 2 * m / all * (1 - m / all) : 0, says = d.open ? (q, c) => G.fits(q, c, cards) : (q, c) => q.says[no(c)], mass = q => d.open ? 1 : q.m; let alive = d.open ? d.list : library().filter(q => d.given.every((a, i) => q.says[no(a)] === y[i]));
     w.sent.forEach((a, i) => {
-      const all = alive.reduce((s, q) => s + mass(q), 0), of = c => split(alive.reduce((s, q) => s + (says(q, c) ? mass(q) : 0), 0), all), best = Math.max(...W.all.map(of)); if (!(w.plus || []).includes(i)) res.push(best > 0 ? Math.round(100 * of(a) / best) / 100 : 0);
+      const all = alive.reduce((s, q) => s + mass(q), 0), of = c => split(alive.reduce((s, q) => s + (says(q, c) ? mass(q) : 0), 0), all), best = Math.max(...W.all.map(of)); if (!(w.plus || []).includes(i)) res.push(best > 0 ? Math.round(100 * of(a) / best) / 100 : d.open && alive.length > 1 ? 1 : 0);      // a gate that counts: on some turns no card tells anything, so none was better
       const real = y[d.given.length + i]; alive = alive.filter(q => says(q, a) === real); cards.push(a);
     });
     return res;
@@ -212,7 +216,7 @@
       }
       const next = sent => round.work = put(w, { mode: 'ask', pick: a, out: (w.out || []).concat([a]), sent, more: sent.length - d.tests + 1 });      // exactly one more card, whatever was left
       if (stop >= 0) {
-        for (let i = 0; i < stop; i++) steps.push(at(i, true)); steps.push(at(stop, false)); const long = G.tell(mine).split(/\s+/).length > 9;
+        for (let i = 0; i < stop; i++) steps.push(at(i, true)); steps.push(at(stop, false)); const long = G.tell(mine).split(/\s+/).length > 9 || G.tell(mine).length > 42;      // with the whole rule in it the line would get too long for large text
         return { end: 'breaks', say: y[stop] ? 'That rule keeps this one out. But it went in.' : long ? 'That rule lets this one in. But it stayed out.' : `${own} But this one stayed out.`, steps, work: next(w.sent) };
       }
       // it fits every card: one more card shows the difference
