@@ -1,6 +1,6 @@
 # STATE (rewrite at every milestone; under 100 lines)
 
-Phase 2, build. PLAN v4 is approved. **The second build (M2) is out and the work pauses here** until the owner has played (his wish, 22 December 2026). 23 December 2026, 11:45 UTC.
+Phase 2, build. PLAN v4 is approved. **The pause is over:** the owner said go on (23 December 2026, 23:05 UTC). The rest of the second build is under way. 23 December 2026, 23:15 UTC.
 
 ## What stands
 - The go came on 22 December 2026, 11:23 UTC, with the repository name. The board had no answers, so its recommendations stand: name Isoline, Field map look, World maker later, the draw for everyone. The name lives in `data/brand.js` only.
@@ -16,13 +16,16 @@ Phase 2, build. PLAN v4 is approved. **The second build (M2) is out and the work
 - All twelve laws have sentences (`data/laws.js`, `data/lawlines.js`); `two`, `many`, `round` have too few places for a line.
 - The map grows downwards with the lit places. Working files of the reviews and builders are in `scratch/` (git-ignored, only in this container).
 
-## Not built yet from M2
-Moves 2 and 3, sealed puzzles, visitors, weekly goal, Climb: they wait for the playtest, because it may change the loop. The draw is not switched on in test builds.
+## In progress: the rest of the second build
+- Two playtests came in (fun 3 and 5; clear 3 to 5; difficulty 3 and 1 to 2). Two findings: Undo in a guided puzzle left the guide behind (fixed, `tests/e2e/guide_test.py`); slips on the easy script puzzles drop the level far too low, so strong players get easy puzzles for eight rounds.
+- Agent `start-level` (Opus max): new start model in `level.js`, `params.json` "start", season checks; notes `scratch/build/start-notes.md`. Then two reviewers (Fable, Opus), then the test page gets both repairs.
+- `docs/dev/CONTRACTS-LOOP.md` v1: who builds which file for moves 2 and 3, *Show me*, sealed puzzles and the draw, visitors, Climb, weekly goal, new land, stuck, pool file. Under review by `contract-fable` and `contract-opus` (lists in `scratch/build/loop-contract-review-*.md`).
+- Agent `visitor-ideas` (Fable high): specifications of nine visitors, `scratch/build/visitor-ideas.md`.
 
 ## Next steps
-1. Read the owner's and his friend's reports (test page, collection `reports`, or pasted text). Save them to BRIEF.md word for word. Decide the loop with him.
-2. Build those screens; then M3 (25 more types, 12 dated ones, 240 cases).
-3. Install on a real phone needs a web address (GitHub Pages, with his yes).
+1. Merge the two contract reviews, correct the contract, start the builders: E, S, F, H, C (Opus; E and S max, the others high), V1 to V3 (max). At most five at a time.
+2. Review by part (Fable and Opus for E and S and the visitors), fixes, new players (Haiku), test page.
+3. Then M3 (25 more types, 12 dated ones, 240 cases). Install on a real phone needs a web address (GitHub Pages, with the owner's yes).
 
 ## Open questions for the owner
 - Name, look, language models in the app, the draw: on the board, recommendations taken until the owner says otherwise.

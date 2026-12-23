@@ -129,3 +129,6 @@ Reasons and what was not followed: R22 §9. Where these lines differ from the bl
 - 2026-12-23 In Guess my rule the four rules can be opened at any time from height 4 on. Reason: the cards that tell the rules apart are often ones only the rules suggest.
 - 2026-12-23 Three cups goes on from the stone the player sees after an odd time, and four misses lose. Reason: the old way went on from where the stone should have been, which contradicted the screen.
 - 2026-12-23 Every pair of places gets two first reviewers (135 findings by Fable, 183 by Opus; about 73 in common) and a second round by one reviewer after the fixes.
+- 2026-12-23 **The pause after the second build is over;** the rest of the loop is built as planned. Two playtests support it: every round was rated, both went on after round 1, and what they brought were a fault and a level that was too low, not a loop that has to change.
+- 2026-12-23 **The world Glyphs moves to the third build.** The sealed puzzles are built from held-back ideas of the six places in the draw; a new skin would only touch one of the six kinds.
+- 2026-12-23 **The start of the level is built anew:** all first answers together, with room for slips, instead of a fixed loss for the first and second miss. Reason: two playtests and a trace with a made-up strong player ended two logits too low.
