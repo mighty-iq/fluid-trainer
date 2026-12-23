@@ -106,6 +106,7 @@ The counts of "found" are the numbered points in each report, not single puzzles
 | New player: Draw the after, Two ways, In or out, Guess my rule | tester | Haiku | default | 179,886 | transform, twoways, sort, guess | 3 | |
 | Second round: One is wrong, Every jar its rule | reviewer | Fable | max | 470,785 (last number) | flaw.figures, kinds | 11 (2 of them old and not gone) | no second reader |
 | Second round: Keep it going, Same rule new things | reviewer | Fable | max | 506,859 (last number) | sequence.numbers, carry.figures | 14 (4 of them old and not gone) | no second reader |
+| Second look at the 33 newest ideas | reviewer | Fable | max | 355,173 (last number) | ideas in guess, who, lineup, spark, box, routes, twoways, two cases | 11 (none of them stops a type) | no second reader |
 | Sentences for nine laws | ideas | Fable | high | 348,219 (last number) | all with a law | | |
 
 "Last run": a restart of the machine at about 18:04 UTC stopped these six builders after two to three hours. They went on from their saved state, and only the part after the restart has a number.
