@@ -111,10 +111,10 @@
   function rest(r, lv) {
     const offers = lv < 5 ? 3 : r.range(3, 4), n = r.range(7, lv < 5 ? 11 : 14), l = r.sample([[2, 1], [3, 2], [4, 3], [5, 3], [5, 4], [3, 1], [4, 2], [6, 5], [6, 4], [7, 5]], offers), via = lv > 4 && r.chance(0.6) ? r.int(offers) : -1, S = []; l.forEach(([a, b], i) => { if (i === via) S.push([{ 0: a }, { 2: b + 1 }], [{ 2: b + 1 }, { 1: b }]); else S.push([{ 0: a }, { 1: b }]); }); if (via < 0) S.push([{ 0: 2 }, { 2: 3 }], [{ 2: r.range(4, 5) }, { 1: 1 }]);
     const [d, to] = mix(r, market(3, { 0: n }, S)), Z = best(d); if (!Z || Z.best > 9 || Z.n > 7 || Z.n < (lv > 4 ? 3 : 2) || easy(d, Z.best)) return null; const end = P.end(d, Z.way); if (end[0] || end[2]) return null;
-    const direct = range(d.stalls.length).filter(k => d.stalls[k].i[0] && gives(d, k)), G = top(direct, k => rate(d, null, k)), trap = play(d, can => { const c = can.filter(k => direct.includes(k)); return can.includes(G) ? G : c.length ? top(c, k => rate(d, null, k)) : -1; }), y = value(d, trap), left = P.end(d, trap)[0]; if (y >= Z.best || !left) return null;
+    const direct = range(d.stalls.length).filter(k => d.stalls[k].i[0] && gives(d, k)), G = top(direct, k => rate(d, null, k)), trap = play(d, can => { const c = can.filter(k => direct.includes(k)); return can.includes(G) ? G : c.length ? top(c, k => rate(d, null, k)) : -1; }), y = value(d, trap), left = P.end(d, trap)[0], on = reach(d, { c: P.end(d, trap), n: trap.length, u: d.stalls.map((_, k) => trap.filter(x => x === k).length), far: 0 }); if (y >= Z.best || !left || !on || on.best > y) return null;      // and nothing more can be had from there
     const big = play(d, can => { const c = can.filter(k => direct.includes(k)); return c.length ? top(c, k => d.stalls[k].i[0]) : -1; }), small = play(d, can => { const c = can.filter(k => direct.includes(k)); return c.length ? top(c, k => -d.stalls[k].i[0]) : -1; }); if ((lv > 3 && (value(d, big) === Z.best || value(d, small) === Z.best)) || luck(r, d, Z.best) > 0.2) return null;
     const cnt = range(d.stalls.length).map(k => Z.way.filter(x => x === k).length), T = ['', 'once', 'twice', 'three times', 'four times', 'five times'];
-    return part(r, d, { way: Z.way, trap, d: hard(d, Z), why: d => `${cap(list(range(d.stalls.length).filter(k => cnt[k]).map(k => `${T[cnt[k]]} ${LET(k)}`)))}: nothing is left over. ${LET(G)} looks like the best price, but then ${N(d, left, 0)} ${left === 1 ? 'buys' : 'buy'} nothing.` });
+    return part(r, d, { way: Z.way, trap, d: hard(d, Z), why: d => `${cap(list(range(d.stalls.length).filter(k => cnt[k]).map(k => `${T[cnt[k]]} ${LET(k)}`)))}: nothing is left over. ${LET(G)} looks best, but leaves ${N(d, left, 0)}, too few for one more ${one(d.kinds[1])}.` });
   }
 
   /* ---------- 5: give away what you came for ---------- */
@@ -191,7 +191,7 @@
     const bestFar = top(range(d.stalls.length).filter(k => d.stalls[k].far), k => rate(d, null, k)), kind = d.stalls[bestFar].i.findIndex(Boolean), M = d.stalls.findIndex(a => !a.half && a.o[kind]); const trap = play(d, (can, s) => { if (!s.far) return M >= 0 && can.includes(M) ? M : T; const l = can.filter(k => gives(d, k)); return l.length ? top(l, k => rate(d, null, k)) : -1; }), y = value(d, trap); if (y >= Z.best || y < 0 || luck(r, d, Z.best) > 0.2) return null;
     /* from 10 on the trick alone, one of everything that can be had, isn't enough; and the most that a pile can bring is searched */
     const pile = piled(d, T); if (pile >= Z.best || pile < y) return null;
-    return part(r, d, { way: Z.way, trap, d: hard(d, Z), rule: () => 'You cross only once. The troll keeps half of every pile. A single thing he can’t halve.', why: d => `One of each is safe: ${list(before.map((x, i) => x ? P.an(d.kinds[i]) : null).filter(Boolean))} bring ${N(d, Z.best, 1)}. With a pile it is ${num(pile)} at the most.` });
+    return part(r, d, { way: Z.way, trap, d: hard(d, Z), rule: () => 'You cross only once. The troll keeps half of every pile. A single thing he can’t halve.', why: d => `One of each is safe: ${list(before.map((x, i) => x ? P.an(d.kinds[i]) : null).filter(Boolean))} bring ${N(d, Z.best, 1)}. With a pile it is at most ${num(pile)}.` });
   }
 
   /* ---------- 12: once round the market ---------- */
@@ -210,7 +210,7 @@
   const same = (a, b) => a.every((x, i) => x === b[i]), apart = (a, b) => a.reduce((s, x, i) => s + Math.abs(x - b[i]), 0);
   /** Four bags, and only one can be filled. how: count (every stall gives as many as it takes) · worth (all swaps are fair) · odd (always two more or two fewer). */
   function fair(r, lv) {
-    const how = lv < 6 ? 'count' : lv < 8 ? r.pick(['count', 'worth']) : r.pick(['worth', 'odd']), K = lv < 6 ? 3 : r.range(3, 4), w = [1].concat(r.shuffle([2, 3, 4]).slice(0, K - 1)), S = [], used = new Set(), n = lv < 6 ? 5 : r.range(5, 6), stalls = lv < 6 ? 5 : 6;
+    const how = lv < 6 ? 'count' : lv < 8 ? r.pick(['count', 'worth']) : r.pick(['worth', 'odd']), K = lv < 6 ? 3 : lv < 9 ? r.range(3, 4) : 4, w = [1].concat(r.shuffle([2, 3, 4]).slice(0, K - 1)), S = [], used = new Set(), n = lv < 6 ? 5 : r.range(5, lv < 9 ? 6 : 7), stalls = lv < 6 ? 5 : lv < 9 ? 6 : lv < 11 ? 7 : 8;
     for (let t = 0; t < 60 && S.length < stalls; t++) {
       const a = range(K).map(() => 0), b = a.slice(), k = r.sample(range(K), r.chance(0.35) && K > 2 ? 3 : 2);
       if (how === 'count') { const x = r.range(1, 2); if (k.length > 2) { a[k[0]] = 1; a[k[1]] = 1; b[k[2]] = 2; if (r.chance(0.5)) { a.splice(0, K, ...b.splice(0, K, ...a)); } } else { a[k[0]] = x; b[k[1]] = x; } }
@@ -219,7 +219,7 @@
       const id = a + '>' + b; if (used.has(id) || Math.max(...a, ...b) > 4 || same(a, b)) continue; used.add(id); S.push([Object.fromEntries(a.map((x, i) => [i, x])), Object.fromEntries(b.map((x, i) => [i, x]))]);
     }
     if (S.length < 4) return null; const have = range(K).map(() => 0); for (let i = 0; i < n; i++) have[r.int(K)]++; if (have.some(x => x > 4)) return null; const [d] = mix(r, market(K, have, S, { goal: 'bag', bags: [], wish: 0 })), A = states(d); if (!A || A.all.length < 6) return null; const seen = new Set(A.all.map(([c]) => c.join())), size = sum(have);
-    if (how !== 'count' && d.stalls.every(a => sum(a.i) === sum(a.o))) return null; const good = r.shuffle(A.all).find(([c, q]) => { const l = A.Z.to(q).length; return l >= (lv < 6 ? 3 : 4) && l <= 7 && sum(c) >= 2 && sum(c) <= 6 && apart(c, have) > 2; }); if (!good) return null; const wrong = [];
+    if (how !== 'count' && d.stalls.every(a => sum(a.i) === sum(a.o))) return null; const good = r.shuffle(A.all).find(([c, q]) => { const l = A.Z.to(q).length; return l >= (lv < 6 ? 3 : lv < 10 ? 4 : 5) && l <= 8 && sum(c) >= 2 && sum(c) <= 6 && apart(c, have) > 2; }); if (!good) return null; const wrong = [];
     for (let t = 0; t < 80 && wrong.length < 3; t++) { const c = r.pick(A.all)[0].slice(), i = r.int(K), up = r.chance(0.5) ? 1 : -1; c[i] += up; if (c[i] < 0 || sum(c) < 2 || sum(c) > 6 || seen.has(c.join()) || wrong.some(x => same(x, c)) || apart(c, have) < 3) continue; if (how === 'odd' && (sum(c) - size) % 2 === 0) continue; if (how === 'worth' && !wrong.length && t < 50 && sum(c) !== size) continue; wrong.push(c); } if (wrong.length < 3) return null;
     const bags = r.shuffle([good[0]].concat(wrong)), at = bags.indexOf(good[0]); d.bags = bags; const Z = { way: neat(d, A.Z.to(good[1])), n: A.Z.to(good[1]).length, best: 1 };
     /* the habit: towards a bag that looks near, until one thing is missing or too many */
@@ -238,8 +238,8 @@
   }
   /** Which of the three runs out first? Not the one with the smallest number. */
   function short(r, lv, turned) {
-    const A = range(3).map(() => r.range(1, 4)), have = [r.range(2, lv < 8 ? 2 : 3), 0].concat(range(3).map(() => r.range(2, 9))), give = range(3).map(() => r.range(2, 4)), S = [[{ 2: A[0], 3: A[1], 4: A[2] }, { 1: 1 }]].concat(range(3).map(i => [{ 0: 1 }, { [2 + i]: give[i] }])); if (lv > 6) S.push([{ [2 + r.int(3)]: r.range(2, 3) }, { [2 + r.int(3)]: 1 }]); if (S.length > 4 && S[4][0][Object.keys(S[4][1])[0]]) return null; if (sum(A) > 7 || new Set(have.slice(2)).size < 3) return null;
-    const [d, to] = mix(r, market(5, have, S)), Z = best(d); if (!Z || Z.best < 2 || Z.best > 4 || Z.n > 7) return null; const enough = range(3).map(i => Math.floor(have[2 + i] / A[i])), now = Math.min(...enough), tight = enough.indexOf(now); if (enough.filter(x => x === now).length > 1 || Z.best < now + 1) return null; const least = c => 2 + [0, 1, 2].sort((x, y) => c[2 + x] - c[2 + y])[0], most = 2 + [0, 1, 2].sort((x, y) => A[y] - A[x])[0];
+    const A = range(3).map(() => r.range(1, 4)), have = [r.range(2, lv < 8 ? 2 : 3), 0].concat(range(3).map(() => r.range(2, 9))), give = range(3).map(() => r.range(2, 4)), S = [[{ 2: A[0], 3: A[1], 4: A[2] }, { 1: 1 }]].concat(range(3).map(i => [{ 0: 1 }, { [2 + i]: give[i] }])); if (lv > 6) S.push([{ [2 + r.int(3)]: r.range(2, 3) }, { [2 + r.int(3)]: 1 }]); if (lv > 8) S.push([{ [2 + r.int(3)]: r.range(2, 3) }, { [2 + r.int(3)]: 1 }]); if (S.slice(4).some(([a, b]) => a[Object.keys(b)[0]]) || S.length > 5 && TR.same(S[4], S[5])) return null; if (sum(A) > 7 || new Set(have.slice(2)).size < 3) return null;
+    const [d, to] = mix(r, market(5, have, S)), Z = best(d); if (!Z || Z.best < 2 || Z.best > 4 || Z.n > (lv < 9 ? 7 : 8) || lv > 8 && Z.n < 5) return null; const enough = range(3).map(i => Math.floor(have[2 + i] / A[i])), now = Math.min(...enough), tight = enough.indexOf(now); if (enough.filter(x => x === now).length > 1 || Z.best < now + 1) return null; const least = c => 2 + [0, 1, 2].sort((x, y) => c[2 + x] - c[2 + y])[0], most = 2 + [0, 1, 2].sort((x, y) => A[y] - A[x])[0];
     if ((have.slice(2).indexOf(Math.min(...have.slice(2))) === tight) !== turned) return null; const fetch = pick => play(d, (can, s) => { if (s.c[0]) return to(1 + pick(s.c) - 2); return can.includes(to(0)) ? to(0) : -1; }), habit = turned ? [most, 2, 3, 4].filter(i => i !== 2 + tight).map(i => fetch(() => i)).find(w => value(d, w) >= 0 && value(d, w) < Z.best) : fetch(least); if (!habit || value(d, habit) >= Z.best || value(d, habit) < 0 || easy(d, Z.best) || luck(r, d, Z.best) > 0.2) return null;
     /* what the habit fetches instead: it must be another thing, and one the best way never fetches */
     const got = way => way.filter(k => d.stalls[k].i[0]).map(k => d.stalls[k].o.findIndex(Boolean)), low = got(habit).find(x => x !== 2 + tight); if (now < 1 || low === undefined || Z.way.some(k => d.stalls[k].o[low]) || !got(Z.way).includes(2 + tight)) return null; const at = i => d.stalls.findIndex(a => a.i[0] && a.o[i]);
@@ -276,18 +276,18 @@
   I('wants', [1, 3], 'Ask who gives the wish, then who gives what that one wants. Backwards there is only one way.', again(40, wants));
   I('detour', [1, 4], 'Two swaps can bring more than one, or less. Go both ways in your head.', both(0.3, 400, detour));
   I('keep', [2, 6], 'The last stall wants two things: don’t swap everything before you get there.', again(400, keep));
-  I('rest', [3, 7], 'The best price can leave something that buys nothing.', again(400, rest));
+  I('rest', [3, 5], 'The best price can leave something that buys nothing.', again(400, rest));
   I('give', [4, 9], 'Give away what you came for, if more of it comes back.', both(0.35, 900, give));
-  I('close', [5, 10], 'With few swaps left, a big bad deal beats a small good one.', again(600, close));
+  I('close', [5, 8], 'With few swaps left, a big bad deal beats a small good one.', again(600, close));
   I('ice', [5, 9], 'What melts goes first, unless it is worth more at the end.', both(0.4, 900, ice));
   I('goat', [6, 11], 'Get rid of what eats, even for a bad price, unless it is worth more at the end.', both(0.35, 900, goat));
-  I('set', [6, 12], 'Take what you don’t want, if somebody else wants it.', both(0.25, 900, set));
+  I('set', [6, 9], 'Take what you don’t want, if somebody else wants it.', both(0.25, 900, set));
   I('junk', [7, 12], 'He counts and doesn’t look: see how many small things you can make.', both(0.3, 900, junk));
   I('troll', [8, 12], 'He halves piles. One of each is safe.', again(900, troll));
   I('fair', [4, 11], 'However much you swap, one thing stays: how many there are, what they are worth, odd or even.', again(300, fair), { law: { id: 'never' } });
   I('parts', [4, 10], 'Count back from the end: what does it take, and what does that take?', both(0.33, 900, parts), { law: { id: 'back' } });
-  I('short', [5, 11], 'What runs out first need not be what there is least of.', both(0.38, 900, short), { law: { id: 'narrow' } });
-  I('pot', [3, 9], 'What you get back pays again and again.', both(0.3, 600, pot), { held: true });
+  I('short', [5, 9], 'What runs out first need not be what there is least of.', both(0.38, 900, short), { law: { id: 'narrow' } });
+  I('pot', [3, 6], 'What you get back pays again and again.', both(0.3, 600, pot), { held: true });
   I('dear', [3, 9], 'The good price gets worse with every visit. Share out.', again(600, dear), { held: true });
   I('ring', [2, 9], 'No two want each other’s thing, but a whole circle does.', again(400, ring), { held: true });
   I('round', [8, 12], 'A round of swaps can bring you back with more than you had.', again(900, round));

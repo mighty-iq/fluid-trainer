@@ -21,7 +21,7 @@
   /** Shows the puzzle of a step. o: { title, dots, then(result), unlimited, state, before } */
   function puzzle(step, o) {
     const item = TR.remake(step.recipe); if (!item) { TR.playtest.errors.push('cannot rebuild ' + step.recipe); return o.then(null); }
-    if (!step.shown) item.guide = item.idea === '_controls' ? item.guide : null;
+    if (!step.shown) item.guide = /^_(controls|first_)/.test(item.idea) ? item.guide : null;
     const day = F.day(), m = S.moves.fits; let info = o.before || null;
     show(); document.body.dataset.at = 'item';
     const cue = step.role === 'practice' && m.step === 1 && item.trap && item.trap.move === 'fits' ? 'Does it fit everything?' : null;

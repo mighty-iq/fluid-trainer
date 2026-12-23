@@ -6,7 +6,7 @@
   const NO_CLOCK = 'No clock here. Nothing is early or late.', FOUR = 'Here you look for one fact among four.', FACT = 'Nobody bets here. One fact is looked for.', COUNTED = 'Nothing is counted here. One card would be enough.', OPEN = 'Nothing is dark. All cards lie open.';
   globalThis.TR.lawlines = {
     /* ---------- few: 1 What happened last counts most. · 2 Who never missed is the best. · 3 You choose between two. ---------- */
-    'evidence.wheel': { holds: [1, 0, 0, 0], breaks: { 1: 'No turn is last here. Only the sums are shown.', 2: 'The wheel that never missed is not the lucky one.', 3: 'There are four wheels.' } },
+    'evidence.wheel': { holds: [1, 0, 0, 0], breaks: { 1: 'No turn is last here. Only the sums are shown.', 2: 'The wheel that never missed is not the surest one.', 3: 'There are four wheels.' } },
     'evidence.wheel turned': { holds: [1, 0, 1, 0], breaks: { 1: 'No turn is last here. Only the sums are shown.', 3: 'There are four wheels.' } },
     'moving.once': { holds: [1, 0, 0, 0], breaks: { 1: 'One time was odd. After it the old habit went on.', 2: 'Nobody is the best here. A stone goes its way.', 3: 'There are four cups.' } },
     'moving.once turned': { holds: [1, 1, 0, 0], breaks: { 2: 'Nobody is the best here. A stone goes its way.', 3: 'There are four cups.' } },

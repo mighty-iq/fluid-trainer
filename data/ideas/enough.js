@@ -117,12 +117,12 @@
   });
   add('lift', [6, 8], 'Most leaves cover something nobody needs. One of them decides.', {
     form: () => 'leaf', tries: 3000,
-    /** ones: the leaf that decides covers the last digit. far: how many buses of the wrong hour have a leaf that looks as if anything could be under it. */
-    plan: r => ({ ones: r.chance(0.5), far: r.pick([0, 1, 1, 2]) }),
+    /** ones: the leaf that decides covers the last digit. near: how many leaves in the hour that counts cover nothing that matters. far: how many buses of the wrong hour have a leaf that looks as if anything could be under it. */
+    plan(r) { const near = r.pick([1, 1, 2]); return { ones: r.chance(0.6), near, far: near < 2 && r.chance(0.85) ? 1 : 0 }; },
     make(r, level, m) {
-      const n = level < 8 ? 4 : 5, q = r.pick(['first', 'last']), up = q === 'first' ? 1 : -1, T = r.range(12, 47), mins = [], hides = []; let far = m.far;      // T: the time of the one that is first if the leaf that decides doesn't say something else. Built for "first" in the hours 0 and 1, turned round for "last"
+      const n = level < 8 ? 4 : 5, q = r.pick(['first', 'last']), up = q === 'first' ? 1 : -1, T = r.range(12, 47), mins = [], hides = []; let far = m.far, near = m.near;      // T: the time of the one that is first if the leaf that decides doesn't say something else. Built for "first" in the hours 0 and 1, turned round for "last"
       if (m.done) { const leaf = r.chance(0.6); mins.push(T); hides.push(leaf ? ONES : null); if (leaf) { const z = r.range(ten(T) + 1, 11) * 10; mins.push(z + r.int(10), z + r.int(10)); hides.push(null, ONES); } } else { mins.push(T, m.ones ? ten(T) * 10 + r.int(10) : r.int(6) * 10 + r.int(10)); hides.push(null, m.ones ? ONES : TENS); }
-      while (mins.length < n) { const open = hides.filter(Boolean).length < 3; if (open && far > 0) { far--; mins.push(60 + r.int(60)); hides.push(TENS); } else { mins.push(r.range(ten(T) * 10 + 10, 119)); hides.push(open ? ONES : null); } }
+      while (mins.length < n) { const open = hides.filter(Boolean).length < 3; if (open && near > 0) { near--; mins.push(r.range(ten(T) * 10 + 10, 59)); hides.push(ONES); } else if (open && far > 0) { far--; mins.push(60 + r.int(60)); hides.push(TENS); } else { mins.push(r.range(ten(T) * 10 + 10, 119)); hides.push(open ? ONES : null); } }
       if (hides.filter(Boolean).length !== 3) return null; const flip = x => up > 0 ? x : 119 - x, order = r.shuffle(range(n)), h = r.range(7, 20);
       const d = Object.assign(sheet(r, order.map(i => flip(mins[i])), order.map(i => hides[i]), h), { q, apart: true, lines: ['No two buses leave in the same minute.'] }); d.leaves = range(n).filter(i => hid(d.rows[i])); return new Set(mins).size === n ? d : null;
     },
@@ -131,21 +131,24 @@
   });
   add('both', [4, 6], 'You don’t have to know which way it was if all ways end the same.', {
     /** note: what a note says about the time under the leaf. Without it the ship would be open; it leaves the early or the late part, so that no digit is always a good guess. For an open one it is a note that doesn't settle it.
-        low, high: how many ships leave before and after the one that makes the difference. */
+        both: a note on either side. low, high: how many ships leave before and after the ones that make the difference. */
     plan(r, level, m) {
-      const n = level < 6 ? 3 : 4, note = m.open ? r.pick([null, 'after', 'before', 'after', 'before']) : r.pick([null, 'before', 'before', 'before', 'after', 'after', 'after', 'after']), end = r.chance(0.6);
-      if (note === null && !m.open) { const low = r.int(n); return { note, low, high: n - low }; }      // no ship in between
-      const low = m.open ? r.int(n - 1) : note === 'after' ? end ? n - 2 : r.int(n - 1) : end ? 0 : r.int(n - 1); return { note, low, high: n - 1 - low };
+      const n = 4, note = m.open ? r.pick([null, 'after', 'before', 'after', 'before']) : r.chance(0.12) ? null : level > 4 && r.chance(0.35) ? 'both' : r.pick(['before', 'after']), low = r.int(note === null && !m.open ? n + 1 : n - 1);
+      return { note, low, high: n - low - (note === null && !m.open ? 0 : note === 'both' ? 2 : 1), mid: r.chance(0.35) };      // mid: whoever puts the middle digit under the leaf is right, although the note says otherwise or doesn't matter
     },
     make(r, level, m) {
-      const h = r.range(7, 18), hide = level < 5 || r.chance(0.5) ? ONES : TENS, bus = { name: 'Bus', t: E.time(h * 60 + r.int(60)), hide }, ride = r.pick([15, 20, 25, 30, 35, 40, 50]), all = E.digits(bus), wide = hide === TENS, v = wide ? h * 60 + r.pick(m.note === 'after' ? [30, 40] : [20, 30, 40]) : all[0] + (m.note === 'after' ? r.range(4, 7) : r.range(3, 6));
-      const d = { set: 'ship', bus, ride, lines: [`The ride takes ${ride} minutes.`], notes: m.note ? [{ t: m.note, v }] : [], rows: [] }, left = X.ship.minutes(d); if (left.length < 2) return null; const a = left[0] + ride, b = left[left.length - 1] + ride, A = all[0] + ride, B = all[all.length - 1] + ride;      // there between a and b; without the note between A and B
-      const cut = m.low + m.high < (level < 6 ? 3 : 4) ? m.open ? r.range(a + 1, b - 1) : m.note === 'after' ? r.range(Math.ceil((A + a) / 2), a - 1) : r.range(b + 1, Math.floor((b + B) / 2)) : null, gap = () => r.range(wide ? 14 : 7, wide ? 40 : 28), ts = cut === null ? [] : [cut];      // cut: the ship that makes the difference
-      for (let i = 0, t = B + r.range(1, 12); i < m.high; i++, t += gap()) ts.push(t); for (let i = 0, t = A - r.range(1, 14); i < m.low; i++, t -= gap()) ts.unshift(t); if (ts[0] < h * 60 || cut !== null && [a, b, A, B].includes(cut)) return null;      // never in the very minute of the first or the last arrival
+      const h = r.range(7, 18), hide = level < 5 || r.chance(0.5) ? ONES : TENS, bus = { name: 'Bus', t: E.time(h * 60 + r.int(60)), hide }, ride = r.pick([15, 20, 25, 30, 35, 40, 50]), all = E.digits(bus), wide = hide === TENS, step = wide ? 10 : 1, base = wide ? h * 60 : all[0], M = all[wide ? 3 : 5] + ride, notes = [], cuts = [], A = all[0] + ride, B = all[all.length - 1] + ride;      // there between A and B, at M with the middle digit
+      if (m.open || m.note === 'after' || m.note === 'before') { if (m.note) notes.push({ t: m.note, v: base + step * (m.open ? wide ? 3 : 5 : m.note === 'after' ? m.mid ? r.pick(wide ? [3, 4] : [4, 5, 6, 7]) : wide ? 4 : r.pick([6, 7]) : m.mid ? r.pick(wide ? [3, 4] : [4, 5, 6]) : r.pick(wide ? [2, 3] : [3, 4])) }); }
+      else if (m.note === 'both') { const [v, w] = r.pick(wide ? m.mid ? [[1, 4], [2, 5]] : [[1, 3], [3, 5], [3, 5]] : m.mid ? [[2, 7], [3, 7], [3, 8]] : [[1, 5], [1, 4], [5, 9], [5, 8], [5, 9], [5, 8]]); notes.push({ t: 'after', v: base + step * v }, { t: 'before', v: base + step * w }); }
+      const d = { set: 'ship', bus, ride, lines: [`The ride takes ${ride} minutes.`], notes, rows: [] }, left = X.ship.minutes(d); if (left.length < 2) return null; const a = left[0] + ride, b = left[left.length - 1] + ride, cut = (x, y) => { if (x > y) return false; cuts.push(r.range(x, y)); return true; };
+      /* the ships that make the difference: with an early time under the leaf one would catch the first of them, with a late one miss the second */
+      if (m.open) { if (!cut(a + 1, b - 1)) return null; } else if (m.note) { const early = m.note !== 'before', late = m.note !== 'after', out = M < a || M > b; if (m.note === 'both' && out === m.mid) return null; if (early && !(m.mid ? cut(A + 2 * step + 1, Math.min(M, a) - 1) : M < a ? cut(M + 1, a - 1) : cut(A + 1, a - 1)) || late && !(m.mid ? cut(Math.max(M, b) + 1, Math.max(Math.max(M, b) + 1, A + 7 * step - 1)) : M > b ? cut(b + 1, M - 1) : cut(b + 1, B - 1))) return null; }
+      const ts = cuts.slice(), gap = () => r.range(wide ? 14 : 7, wide ? 40 : 28);
+      for (let i = 0, t = B + r.range(1, 12); i < m.high; i++, t += gap()) ts.push(t); for (let i = 0, t = A - r.range(1, 14); i < m.low; i++, t -= gap()) ts.unshift(t); if (ts[0] < h * 60 || cuts.some(c => [a, b, A, B].includes(c))) return null;      // never in the very minute of the first or the last arrival
       const nm = names(r, SHIPS, ts.length); d.rows = ts.map((t, i) => ({ name: nm[i], t: E.time(t), hide: [false, false] })); d.opts = nm; return d;
     },
-    check(d, y, m) { const bare = E.settled(Object.assign({}, d, { notes: [] })); if (m.note && y !== null && bare !== null) return false; const l = X.ship.minutes(d).map(q => q + d.ride), t = d.rows.map(X.ship.at); return y === null || t.some(x => Math.abs(x - l[0]) < 9 || Math.abs(x - l[l.length - 1]) < 9); },      // the note is needed, and there is a near miss
-    why(d, a) { const l = X.ship.minutes(d).map(m => m + d.ride), i = d.rows.map(X.ship.at), x = d.rows[i.findIndex(t => t > l[0])], by = d.notes.length ? 'With the note, you' : 'You'; return a === 'x' ? `${by} are there at ${at(l[0])} at the earliest and at ${at(l[l.length - 1])} at the latest. The ${x.name} leaves in between.` : `${by} are there between ${at(l[0])} and ${at(l[l.length - 1])}. No ship leaves in that time, so it is the ${d.rows[+a[1]].name} either way.`; }
+    check(d, y, m) { if (m.note && y !== null && d.notes.some((_, i) => E.settled(Object.assign({}, d, { notes: d.notes.filter((_, j) => j !== i) })) !== null)) return false; const l = X.ship.minutes(d).map(q => q + d.ride), t = d.rows.map(X.ship.at); return y === null || t.some(x => Math.abs(x - l[0]) < 9 || Math.abs(x - l[l.length - 1]) < 9); },      // every note is needed, and there is a near miss
+    why(d, a) { const l = X.ship.minutes(d).map(m => m + d.ride), i = d.rows.map(X.ship.at), x = d.rows[i.findIndex(t => t > l[0])], by = d.notes.length ? `With the note${d.notes.length > 1 ? 's' : ''}, you` : 'You'; return a === 'x' ? `${by} are there at ${at(l[0])} at the earliest and at ${at(l[l.length - 1])} at the latest. The ${x.name} leaves in between.` : `${by} are there between ${at(l[0])} and ${at(l[l.length - 1])}. No ship leaves in that time, so it is the ${d.rows[+a[1]].name} either way.`; }
   });
   const FACTS = { before: 2, right: 2, first: 1, last: 1, notfirst: 1, notlast: 1, mid: 3 };
   /** Every true sentence about this order. p: the place of each bus. */
@@ -171,11 +174,11 @@
   const homeWhy = (d, y) => `The dog went into house ${y + 1} once more than out of it. So it is still there.`;
   add('dog', [2, 5], 'Count in and out: where the dog went in once more than out, it still is.', {
     /** note, from level 4 on: a round trip can be settled by a note, and one that doesn't help leaves it open. */
-    plan: (r, level, m) => ({ round: m.open || level > 3 && r.chance(0.3), note: level > 3 && (m.open ? r.chance(0.4) : r.chance(0.2)) }),
+    plan: (r, level, m) => ({ round: m.open || level > 3 && r.chance(0.15), note: level > 3 && (m.open ? r.chance(0.4) : r.chance(0.5)), slept: r.chance(0.6) }),      // slept: where it slept is said about walks that end somewhere else, too
     make(r, level, m) {
       const n = level < 4 ? r.pick([3, 4]) : 4, w = walk(r, n, level < 3 ? r.pick([2, 3]) : level < 4 ? r.pick([3, 4]) : level < 5 ? r.pick([4, 5]) : r.pick([5, 6]), m.round); if (!w) return null; const d = town(n, w.t);
       if (m.round && !m.open) d.notes = [{ t: 'slept', a: w.s }];
-      else if (m.note) { const l = range(n).filter(a => a !== w.s && inOut(d, a)[0]).map(a => ({ t: 'notslept', a })).concat(m.round ? [] : [{ t: 'slept', a: w.s }]); if (!l.length) return null; d.notes = [r.pick(l)]; }
+      else if (m.note) { const l = range(n).filter(a => a !== w.s && inOut(d, a)[0]).map(a => ({ t: 'notslept', a })).concat(m.round ? [] : [{ t: 'slept', a: w.s }]), f = l.filter(x => m.round || (x.t === 'slept') === m.slept); if (!f.length) return null; d.notes = [r.pick(f)]; }
       return d;
     },
     tempt(d, l, r) { const c = l.filter(i => inOut(d, i)[0] > 0).concat(l.filter(i => inOut(d, i)[0] > 1)); return r.pick(c.length ? c : l); },
@@ -309,4 +312,9 @@
       const many = h.filter(x => n(x) > 1); return fit.length === 1 && many.length ? `With ${or(many.map(String))} as the ${rank}, several sets of ${of} fit. Only ${fit[0][d.hide]} leaves just one: ${list(fit[0].map(String))}.` : null;
     }
   });
+
+  /* ---------- the Voice can be right. One guided puzzle after the first one, in which it was wrong ---------- */
+  const heard = () => ({ ask: 'Which parcel is the heaviest?', level: 1, retry: false, d: 0.1, answer: 't1', data: { set: 'scale', form: 'who', n: 3, q: 'most', facts: [{ l: [0], r: [1], s: -1 }, { l: [1], r: [2], s: 1 }], notes: [], more: null, opts: ['A', 'B', 'C'], voice: 1, why: 'A and C both go up against B. So B is the heaviest, and the Voice is right this time.' },
+    guide: [{ say: 'A and C both go up against B. So this time the Voice is right. Tap B.', at: 't1' }, { say: 'The Voice always sounds sure. Look for yourself every time. Check it.', at: 'main' }] });
+  heard.once = 'voice'; for (const i of P.ideas) P.script['first_' + i.id] = heard;
 })();

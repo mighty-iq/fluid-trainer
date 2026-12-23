@@ -331,7 +331,7 @@
       }
       if (y !== null) return { end, say: `It was settled before that: only ${short(d, y)} fits.`, steps: fail(cross(d, y)) };
       if (right) return { end, say: `With that, only ${short(d, settled(d, more(d, k)))} is left.`, steps: cross(d, settled(d, more(d, k)), k) };
-      return { end, say: 'Even with that, two answers are left.', steps: fail(both(d, d.voice, k).steps) };
+      return { end, say: 'Even with that, more than one answer is left.', steps: fail(both(d, d.voice, k).steps) };
     },
     tell(it) { const d = it.data, a = it.answer, y = settled(d), k = a[0] === 'k' ? +a[1] : undefined, steps = a === 'x' ? both(d, d.voice).steps : cross(d, k === undefined ? y : settled(d, more(d, k)), k); return { say: this.why(it), steps, work: { pick: a } }; },
     refuted(it, a) { return a === null || a === it.answer ? null : { at: it.data.set === 'order' ? 'notes' : 'scene' }; },
