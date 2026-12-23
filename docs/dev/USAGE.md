@@ -101,6 +101,7 @@ The counts of "found" are the numbered points in each report, not single puzzles
 | Keep it going, Same rule new things: 8 fixes | builder | Opus | max | 357,304 (last number) | sequence.numbers, carry.figures | | |
 | Draw the after, Two ways, In or out, Guess my rule: second-round fixes | builder | Opus | max | 216,617 (last number) | transform.grids, twoways.grids, sort.figures, guess.figures | | |
 | Who knows?, Enough?, Swap your way, Moving day: second-round fixes | builder | Opus | max | 585,393 (last number) | knows, enough, barter, crates | | |
+| New player: Keep it going, Same rule new things, One is wrong, Every jar its rule, Objection | tester | Haiku | default | 173,265 | sequence, carry, flaw, kinds, box | 6 (one: Objection didn't open at all) | |
 | Sentences for nine laws | ideas | Fable | high | 348,219 (last number) | all with a law | | |
 
 "Last run": a restart of the machine at about 18:04 UTC stopped these six builders after two to three hours. They went on from their saved state, and only the part after the restart has a number.

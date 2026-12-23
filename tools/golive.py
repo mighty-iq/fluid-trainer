@@ -7,6 +7,7 @@ for t in ids: assert t in nx['types'], t + ' does not wait under "next"'
 places = {t.split('.')[0] for t in ids}; stem = lambda f: pathlib.PurePath(f).stem; rest = {t.split('.')[0] for t in nx['types'] if t not in ids}
 move = lambda f: stem(f) in places or (stem(f) not in rest)      # a file that belongs to no waiting place (a world) goes with the first type
 e = [f for f in nx['engine'] if move(f)]; c = [f for f in nx['css'] if move(f)]; at = man['engine'].index('js/cases/worlds.js')
-man['engine'][at:at] = e; at = man['css'].index('styles/app.css'); man['css'][at:at] = c
+late = [f for f in e if stem(f) == 'box']; man['engine'][at:at] = [f for f in e if f not in late]; at = man['engine'].index('data/cases2.js') + 1; man['engine'][at:at] = late      # claims about cards use the drawing of the cases
+at = man['css'].index('styles/app.css'); man['css'][at:at] = c
 nx['engine'] = [f for f in nx['engine'] if f not in e]; nx['css'] = [f for f in nx['css'] if f not in c]; nx['types'] = [t for t in nx['types'] if t not in ids]; live['types'] += ids
 M.write_text(json.dumps(man, indent=2, ensure_ascii=False) + '\n'); L.write_text(json.dumps(live, indent=1, ensure_ascii=False) + '\n'); print('moved', len(ids), 'types,', len(e), 'scripts,', len(c), 'styles')
