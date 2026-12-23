@@ -32,14 +32,20 @@
 
   /* ---------- other ways to hear the talk: which cards would fit then? ---------- */
   const with_ = (d, f) => Object.assign({}, d, { talk: d.talk.map(f) });
+  /** The cards that fit if "now" means nothing but "at this moment". */
+  const anyNow = d => W.solve(with_(d, s => s.t === 'now' ? Object.assign({}, s, { t: 'yes' }) : s));
+  /** Silence taken person by person instead of all at once. */
+  const inTurn = (d, order) => { if (!d.talk.some(s => s.t === 'hush')) return 0; const G = W.groups(d), all = (1 << d.cards.length) - 1; let S = all; for (const s of d.talk) if (s.t === 'hush') { for (const p of order) if (d.people[p].sees !== 'none' && p !== s.mute) S &= ~one(G[p], S); } else S = W.after(d, G, S, all, s.t === 'now' ? Object.assign({}, s, { t: 'yes' }) : s); return S; };
   const RIVALS = W.rivals = {
-    '“now” = at this moment': d => W.solve(with_(d, s => s.t === 'now' ? Object.assign({}, s, { t: 'yes' }) : s)),
+    '“now” = at this moment': anyNow, 'silence one after the other': d => inTurn(d, [0, 1]), 'silence one after the other, turned round': d => inTurn(d, [1, 0]),
     'nobody listens to the others': d => { const G = W.groups(d), all = (1 << d.cards.length) - 1; if (d.voices || d.ask || d.talk.some(s => s.t === 'now')) return 0; let m = all; for (const s of d.talk) m &= W.after(d, G, all, all, s); return m; },
     'counted after the other had spoken': d => { const G = W.groups(d); let S = (1 << d.cards.length) - 1; if (!d.talk.every(s => s.t === 'fit')) return 0; for (const s of d.talk) { let m = 0; for (const c of bits(S)) if (pop(G[s.by][c] & S) === s.k) m |= 1 << c; S = m; } return S; },
     'sure even after the first half was said': d => { const i = d.talk.findIndex(s => s.t === 'sure'); if (i < 0) return 0; const s = d.talk[i]; return W.solve(Object.assign({}, d, { talk: d.talk.slice(0, i).concat({ t: 'no', by: s.by }, s, d.talk.slice(i + 1)) })); },
     'whoever is quiet at the end doesn’t know it': d => { if (!d.talk.some(s => s.t === 'hush')) return 0; const S = W.play(d), n = d.talk.length, G = W.groups(d), q = 1 - d.talk[n - 1].by; let m = 0; for (const c of bits(S[n])) if (pop(G[q][c] & S[n - 1]) > 1) m |= 1 << c; return m; },
     '“if you don’t, I do”, said by somebody who knows it anyway': d => { const i = d.talk.findIndex(s => s.t === 'if'); if (i < 0) return 0; const G = W.groups(d), s = d.talk[i], all = (1 << d.cards.length) - 1, ask = all & ~one(G[s.to], all); let m = 0; for (const c of range(d.cards.length)) if (pop(G[s.by][c] & ask) <= 1) m |= 1 << c; return W.after(d, G, m, all, d.talk[i + 1]); }
   };
+  /** The second half of "I don't know it. But …" alone, as if somebody had missed the first half: it has to lead to the same card. */
+  const secondHalf = d => W.solve(with_(d, s => s.t === 'could' || s.t === 'if' ? Object.assign({}, s, { bare: true }) : s));
   /** The readings under which somebody finds exactly one card, and it is another one. */
   W.misread = d => { const c = W.solve(d); return Object.keys(RIVALS).filter(k => { const m = RIVALS[k](d); return single(m) && m !== c; }); };
 
@@ -64,7 +70,7 @@
     Object.assign(d, { talk: x.talk, rule: x.rule || null, miss: x.miss || null, ask: x.ask || null, voices: !!x.voices }); if (x.who !== undefined) d.who = x.who;
     const S = W.solve(d); if (!single(S)) return null; const c = first(S);
     if (o.needed !== false && d.talk.length > 1) { const count = d.talk.map((s, i) => i).filter(i => d.talk[i].by !== null && !(d.ask === 'late' && d.miss.includes(i))); if (count.length > 1) for (const i of count) if (W.without(d, i) === S) return null; }      // every sentence counts
-    if (W.misread(d).length) return null;
+    if (W.misread(d).length || secondHalf(d) !== S) return null;
     if (x.trap === c || x.trap === undefined) return null;
     d.why = o.why(d, c, m, x); if (d.why.split(/\s+/).length > 25) return null; const w = o.win && o.win(d, c, m, x); if (w) d.win = w;
     return { ask: o.ask ? o.ask(d, m) : W.ask(d), data: d, answer: c, trap: x.trap === null ? null : { move: 'fits', answer: x.trap }, law: o.law && x.law ? x.law : null, d: TR.clamp((o.d || 0.3) + (d.cards.length - o.size(level, m)[0][2]) * 0.08 + (d.talk.length - 2) * 0.05, 0.05, 0.95) };
@@ -76,7 +82,6 @@
   const seen = (d, p, c) => W.val(d, d.cards[c], d.people[p].sees), noun = (d, p, c, k) => W.noun(d.people[p].sees, seen(d, p, c), k), names = (d, l) => list(l.map(c => W.card(d, c, true)));
   const kinds = (d, p, l) => { const v = [...new Set(l.map(c => seen(d, p, c)))]; return v.map(x => W.noun(d.people[p].sees, x, 2)); };
   const short = (long, other) => long.split(/\s+/).length > 25 ? other : long;
-  const either = (d, p, l) => [...new Set(l.map(c => seen(d, p, c)))].map(v => W.kind(d.people[p].sees, v)).join(', ').replace(/, ([^,]*)$/, ' or $1');      // a circle or a diamond
   const left = (d, p, c) => `only one ${noun(d, p, c)} is left: ${W.card(d, c)}`;
 
   /* 1–2: one sentence */
@@ -133,7 +138,7 @@
   /* the law: nobody says a word */
   const RULE = 'Whoever knows it says so within a minute.';
   add('quiet', [3, 9], 'Nobody says a word, and that takes cards out. Unless somebody can’t speak.', {
-    law: { id: 'silence' }, needed: false, plan: (r, l) => ({ turned: r.chance(1 / 3), k: l < 5 ? 1 : l < 8 ? 2 : r.pick([2, 3]) }),
+    law: { id: 'silence' }, needed: false, plan: (r, l) => { const turned = r.chance(1 / 3); return { turned, k: l < 5 ? 1 : l < 8 ? 2 : r.pick([2, 3]), cake: !turned && l > 5 && r.chance(0.45) }; },
     size: (l, m) => m.turned ? l < 5 ? [[4, 4, 7], [4, 5, 8]] : [[4, 5, 8], [4, 4, 8], [4, 5, 9], [5, 4, 9], [5, 5, 10]] : l < 5 ? [[3, 4, 7], [4, 3, 7], [4, 4, 8]] : [[4, 4, 8], [4, 5, 9], [5, 4, 9], [4, 5, 10], [5, 5, 11]],
     make(T, G, m, r, level) {
       const p = r.int(2), q = 1 - p, was = one(G[q], T.all); let S = T.all;
@@ -141,12 +146,18 @@
         const no = T.all & ~one(G[p], T.all), deep = level > 4; if (no === T.all) return null; let c = was, o = one(G[q], no); if (deep) { const s1 = T.all & ~was, t1 = no & ~o; if (!was || !o) return null; c = one(G[p], s1); o = one(G[p], t1); }
         if (!single(c) || !single(o) || c === o) return null; return { rule: RULE, talk: [{ t: 'mute', by: null, who: p }].concat(deep ? [say('no', q), say('yes', p)] : say('yes', q)), trap: first(o), law: { without: first(o), turned: true }, was };
       }
+      if (m.cake) {      // in the last minute p can't speak, so only q's silence counts there. p knew it all the time and says so with an empty mouth. Whoever counts both finds no card at all
+        const own = one(G[p], T.all), cut = []; for (let i = 0; i < m.k; i++) { const u = (i === m.k - 1 ? 0 : one(G[p], S)) | one(G[q], S); if (!u || u === S) return null; cut.push(u); S &= ~u; }
+        const c = one(G[p], S); if (!single(c) || !single(own) || c === own) return null;
+        return { rule: RULE, talk: cut.map((u, i) => Object.assign({ t: 'hush', by: null, n: i }, i === m.k - 1 ? { mute: p } : {})).concat(say('yes', p)), trap: first(own), law: { without: first(own) }, cut };
+      }
       const cut = []; for (let i = 0; i < m.k; i++) { const u = one(G[0], S) | one(G[1], S); if (!u || u === S) return null; cut.push(u); S &= ~u; }
       const c = one(G[q], S); if (!single(c) || !single(was) || c === was || c & one(G[p], S)) return null;
       return { rule: RULE, talk: cut.map((u, i) => ({ t: 'hush', by: null, n: i })).concat(say('now', q)), trap: first(was), law: { without: first(was) }, cut };
     },
     why(d, c, m, x) {
       const q = d.talk[d.talk.length - 1].by, mute = d.talk[0].who; if (m.turned) return d.talk.length < 3 ? `${name(d, mute)} couldn’t speak, so that silence tells nothing. ${name(d, q)} knows it from the start: there is only one ${noun(d, q, c)}.` : `${name(d, mute)} couldn’t speak, so only ${name(d, 1 - q)}’s sentence counts. It takes out ${names(d, bits(x.was))}. Now only one ${noun(d, q, c)} is left.`;
+      if (m.cake) return `The minutes take out ${list(x.cut.map(u => String(pop(u))))} cards: in minute ${m.k} only ${name(d, 1 - q)} could speak. Now only one ${noun(d, q, c)} is left.`;
       return m.k === 1 ? `The silence takes out ${pop(x.cut[0])} cards: with those, somebody would have known it. Now only one ${noun(d, q, c)} is left.` : `Every silent minute takes cards out: first ${list(x.cut.map((u, i) => pop(u) + (i ? ' more' : '')))}. Now only one ${noun(d, q, c)} is left.`;
     }
   });
@@ -201,7 +212,7 @@
       const was = one(G[q], T.all), l = one(G[q], S); if (!single(l) || l & was || l & v) return null; const half = m.not ? one(G[q], T.all & ~v & ~one(G[p], T.all)) & ~l : v & S; if (!half) return null;
       return { talk: [say('could', p, { x, not: m.not }), say('now', q)], trap: first(half), S };
     },
-    why(d, c, m, x) { const s = d.talk[0], p = s.by, q = 1 - p; return `${m.not ? 'None' : 'One'} of ${name(d, p)}’s cards ${m.not ? 'can' : 'must'} be ${W.kind(s.f, s.v)}, so ${name(d, p)} sees ${either(d, p, bits(x.S))}. There, only one ${noun(d, q, c)} is left.`; }
+    why(d, c, m, x) { const s = d.talk[0], p = s.by, q = 1 - p; return `${name(d, p)} doesn’t know it, and ${m.not ? 'none' : 'one'} of ${name(d, p)}’s cards is ${W.kind(s.f, s.v)}. That leaves ${list(kinds(d, p, bits(x.S)))}, and there only one ${noun(d, q, c)}.`; }
   });
   add('voices', [7, 9], 'You don’t know who spoke first. Try both: only one way works.', {
     needed: false, size: l => l < 8 ? [[3, 4, 7], [4, 3, 7], [4, 4, 8]] : [[4, 4, 8], [4, 5, 9], [5, 4, 9], [4, 6, 11], [4, 5, 10]], plan: r => ({ swap: r.chance(0.5) }),
@@ -213,11 +224,13 @@
     ask: d => `Two voices behind a door: ${name(d, 0)} and ${name(d, 1)}, but who is who? Which card?`,
     why: (d, c, m) => `If ${name(d, m.swap ? 0 : 1)} spoke first, no card would fit. So ${name(d, m.swap ? 1 : 0)} did, and then only ${W.card(d, c)} is left.`
   });
+  /** Is c among the cards that share their row and their column with somebody, but with the fewest? */
+  const fewest = (T, G, c) => { const l = range(T.n).filter(i => pop(G[0][i]) > 1 && pop(G[1][i]) > 1), n = i => pop(G[0][i]) + pop(G[1][i]), i = first(c); return l.includes(i) && n(i) === Math.min(...l.map(n)); };
   add('sure', [7, 11], 'To be sure that you don’t know, I must look at every card I still think possible.', {
-    size: l => l < 9 ? [[4, 4, 9], [4, 4, 10], [4, 5, 10], [4, 5, 11]] : [[3, 5, 10], [4, 5, 10], [4, 6, 11], [4, 6, 12], [3, 6, 12]],
+    size: l => l < 9 ? [[4, 4, 9], [4, 4, 10], [4, 5, 10], [4, 5, 11]] : [[3, 5, 10], [4, 5, 10], [4, 6, 11], [4, 6, 12], [3, 6, 12]], plan: r => ({ few: r.chance(0.3) }),
     make(T, G, m, r, level) {
       const p = r.int(2), q = 1 - p, was = one(G[q], T.all); let S = 0; for (let i = 0; i < T.n; i++) if (pop(G[p][i]) > 1 && !(G[p][i] & was)) S |= 1 << i; if (!S || !was) return null;
-      const s2 = one(G[q], S) & ~was, deep = level > 8; let c = s2; if (deep) c = one(G[p], s2) & ~one(G[p], S); if (!single(c) || deep && pop(s2) < 2) return null;
+      const s2 = one(G[q], S) & ~was, deep = level > 8; let c = s2; if (deep) c = one(G[p], s2) & ~one(G[p], S); if (!single(c) || deep && (pop(s2) < 2 || fewest(T, G, c) !== m.few)) return null;
       const no = T.all & ~one(G[p], T.all), h = one(G[q], no) & ~c, t = h || was; return { talk: [say('sure', p, { to: q }), say('now', q)].concat(deep ? say('now', p, { w: 'then' }) : []), trap: first(t), S, s2 };
     },
     why(d, c, m, x) { const p = d.talk[0].by, q = 1 - p, w = WORD[d.people[q].sees]; return d.talk.length < 3 ? `${name(d, p)}’s ${WORD[d.people[p].sees]} never comes with a ${w} that is there only once. That leaves ${list(kinds(d, p, bits(x.S)))}, and there ${left(d, q, c).replace(/ is left: .*/, '')}.` : short(`“I’m sure” leaves only ${list(kinds(d, p, bits(x.S)))}. “Now I know it” leaves ${names(d, bits(x.s2))}. Only one is ${article(d, p, c)}.`, `“I’m sure” leaves ${pop(x.S)} cards, “now I know it” leaves ${pop(x.s2)}. Of these, only one is ${article(d, p, c)}.`); }
@@ -242,16 +255,16 @@
   }
   add('trio', [9, 12], 'Three people, three things to see: each clears the way a little for the next.', {
     size: () => [[4, 4, 9]], draw(r, level) {
-      const order = r.shuffle([0, 1, 2]), k = level < 11 ? 3 : level < 12 ? 4 : r.pick([4, 5]), o = { size: () => [[4, 4, 9]], d: 0.3, ask: () => 'They talk about one of these cards. Which one?', why: null }, last = order[(k - 1) % 3];
+      const order = r.shuffle([0, 1, 2]), k = level < 11 ? 3 : level < 12 ? 4 : r.pick([4, 5]), o = { size: () => [[4, 4, 9]], d: 0.3, ask: () => 'They talk about one of these cards. Which one?', why: null }, last = order[(k - 1) % 3], two = r.chance(0.4);
       for (let t = 0; t < 4000; t++) {
-        const T = triple(r, r.pick([9, 10, 11])); let S = T.all, ok = true; const left_ = [T.n];
-        for (let i = 0; i < k - 1 && ok; i++) { const u = one(T.G[order[i % 3]], S); if (!u || u === S) ok = false; else { S &= ~u; left_.push(pop(S)); } } if (!ok) continue;
-        const c = one(T.G[last], S), w = one(T.G[last], T.all) & ~c; if (!single(c) || !w) continue;
+        const T = triple(r, r.pick([9, 10, 11])); let S = T.all, was = S, ok = true; const left_ = [T.n];
+        for (let i = 0; i < k - 1 && ok; i++) { const g = T.G[order[i % 3]], u = one(g, S), next = two && i === k - 2 ? u : S & ~u; if (!u || u === S || next === u && (pop(u) < 2 || u & one(g, was))) ok = false; else { was = S; S = next; left_.push(pop(S)); } } if (!ok) continue;      // two: the last but one knows it now, and that helps the last one
+        const start = one(T.G[last], T.all), all = one(T.G[last], S), c = two ? all & ~start : all, w = start & ~c; if (!single(c) || !w || two && (c & one(T.G[last], was) || pop(all) > 2)) continue;      // "then": whoever would have known it at the start doesn't say so
         const rows = [...new Set(T.l.map(x => x[0]))], C = Math.max(...rows.map(a => T.l.filter(x => x[0] === a).length)); if (C > 5 || rows.length < 3) continue;
         const sh = r.sample(range(6), 4), nu = r.sample([1, 2, 3, 4, 5, 6], 4).sort(), at = {}, seat = r.shuffle([0, 1, 2]);
         const d = { set: 'cards', nums: true, fills: true, rows: rows.length, cols: C, cards: T.l.map(x => { const j = rows.indexOf(x[0]); at[j] = (at[j] || 0) + 1; return [sh[x[0]], x[1], nu[x[2]], j, at[j] - 1]; }), people: people(r, seat.map(f => ['shape', 'fill', 'num'][f])) };
-        const talk = range(k - 1).map(i => say('no', seat.indexOf(order[i % 3]), i > 2 ? { w: 'still' } : i ? { w: 'too' } : {})).concat(say('now', seat.indexOf(last)));
-        o.why = (e, z) => `Every sentence takes cards out: ${left_.slice(0, -1).join(', ')}, then ${left_[left_.length - 1]} are left. Of these, only one is ${article(e, seat.indexOf(last), z)}.`;
+        const talk = range(k - 1).map(i => two && i === k - 2 ? say('now', seat.indexOf(order[i % 3])) : say('no', seat.indexOf(order[i % 3]), i > 2 ? { w: 'still' } : i ? { w: 'too' } : {})).concat(say('now', seat.indexOf(last), two ? { w: 'then' } : {}));
+        o.why = (e, z) => pop(all) > 1 ? `After ${name(e, seat.indexOf(order[(k - 2) % 3]))}, ${left_[left_.length - 1]} cards are left. With ${W.card(e, first(all & ~c))}, ${name(e, seat.indexOf(last))} would have known it before. So it is ${W.card(e, z)}.` : `Every sentence takes cards out: ${left_.slice(0, -1).join(', ')}, then ${left_[left_.length - 1]} are left. Of these, only one is ${article(e, seat.indexOf(last), z)}.`;
         const part = finish(r, o, d, { talk, trap: first(w) }, {}, level); if (part) return part;
       }
       return null;
@@ -277,4 +290,13 @@
     },
     why(d, c, m, x) { const p = d.talk[0].by, q = 1 - p, o = W.card(d, x.trap, true), z = W.card(d, c, true), n = name(d, q); return `${name(d, p)} is left with ${z} and ${o}. With ${o}, ${n} ${m.knew ? 'couldn’t' : 'would'} have known it all along. So it is ${z}.`; }
   });
+
+  /* ---------- "Now I know it" means: not before. One guided puzzle, shown once, before the first one in which that decides ---------- */
+  const now = () => ({ ask: 'Ada and Bo talk about one of these cards. Which one?', level: 3, sister: 'now', d: 0.1, answer: 1, trap: { move: 'fits', answer: 4 },
+    data: { set: 'cards', nums: true, fills: false, rows: 3, cols: 3, cards: [[0, 0, 1, 0, 0], [3, 0, 1, 1, 0], [3, 0, 2, 1, 1], [4, 0, 2, 2, 1], [4, 0, 3, 2, 2]], people: [{ name: 'Ada', hair: 'bob', col: 0, has: [], sees: 'shape' }, { name: 'Bo', hair: 'crop', col: 1, has: [], sees: 'num' }], talk: [say('no', 0), say('now', 1)], rule: null, miss: null, ask: null, voices: false,
+      why: 'With the heart 3, Bo would have known it before Ada spoke. Only the star 1 is alone now and wasn’t before.', win: 'Alone only now: that is what “now” means.' },
+    guide: [{ say: 'Ada would know the only circle at once, so it is out. Tap “Lay down”.', at: 'lay1' }, { say: 'Tap the circle to put it aside.', at: 'c0' }, { say: 'The 1 and the 3 are alone now. With the 3, Bo knew it before. Tap “Choose”.', at: 'lay0' }, { say: '“Now” means: not before. So it is the star with the 1. Tap it.', at: 'c1' }, { say: 'Check it and see them talk.', at: 'main' }] });
+  /** Read as "at this moment", would another card fit, too? */
+  now.when = item => !single(anyNow(item.data)); now.once = 'now';
+  for (const id of ['thanks', 'now', 'half', 'voices', 'trio', 'if']) P.script['first_' + id] = now;      // the ideas in which that happens
 })();

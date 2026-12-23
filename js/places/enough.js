@@ -4,19 +4,22 @@
    item.data = { set, form: 'who' (which one is it, or can't be known yet) | 'clue' (which fact would settle it, or is it settled already) | 'leaf' (which leaf has to go),
                  opts: [what can be the answer, in words], notes: [facts in words under the picture], more: [the facts on offer], voice: the option the Voice is sure of, why, … }
      set 'scale'   n parcels, facts: [{ l: [parcels], r: [parcels], s: 1 left goes down · 0 level · -1 right goes down }], q: 'most' | 'least'
-     set 'times'   rows: [{ name, t: [hour, tens, ones], hide: [tens?, ones?] }], q: 'first' | 'last' | 'at' (v: the minute asked for), sorted: the list runs from early to late, leaves: [the rows whose leaf is on offer]
+     set 'times'   rows: [{ name, t: [hour, tens, ones], hide: [tens?, ones?] }], q: 'first' | 'last' | 'at' (v: the time asked for), sorted: the list runs from early to late, apart: no two buses in the same minute,
+                   leaves: [the rows whose leaf is on offer]. Everywhere a time is one number: minutes since midnight
      set 'order'   rows: [{ name }] with leaves over whole times, q: 'first' | 'last'
-     set 'ship'    bus: { t, hide }, ride: minutes, rows: [ships, all to be read]
+     set 'ship'    bus: { t, hide }, ride: minutes, rows: [ships, all to be read], notes: { t: 'after' | 'before', v: a time }
      set 'snow'    n houses, trails: [[from, to], …]: the walks of one dog, in no order
-     set 'hooks'   people, coat: [is it on the hook?], rule: 'out' (nobody goes out without it) | 'in' (whoever is at home has hung it up), q: 'sing' (inside) | 'ring' (outside)
+     set 'hooks'   people, coat: [is it on the hook?], rule: 'out' (nobody goes out without it) | 'in' (whoever is at home has hung it up), q: 'sing' (somebody inside) | 'ring' (somebody outside)
      set 'bill'    things: [{ one, many, p }], total, counts under leaves, the question: how many of the first; or pieces: how many things in all, tens: only the first digit of the total can be read
-     set 'sum'     three different whole numbers with a sum, hide: which is under the leaf (0 the lowest …), friend: did somebody who saw it know all three?, ask: which one is asked for
+     set 'sum'     n different whole numbers with a sum, most: none is higher, hide: which is under the leaf (0 the lowest …), friend: did somebody who saw it know all of them?, ask: which one is asked for
    answer    = 't0' … an option · 'x' can't be known yet · 'k0' … a fact on offer · 's' it is settled already
    work      { pick } */
 (function () {
   'use strict';
   const TR = globalThis.TR, K = TR.truth, E = TR.enough = {}, esc = TR.esc, range = n => Array.from({ length: n }, (_, i) => i), cap = E.cap = s => s[0].toUpperCase() + s.slice(1);
   const NUM = E.num = ['no', 'one', 'two', 'three', 'four', 'five', 'six'], list = E.list = x => x.length < 2 ? x.join('') : x.slice(0, -1).join(', ') + ' and ' + x[x.length - 1];
+  /** With its article: a cup, an egg, an 8. */
+  const an = E.an = x => (/^([aeiou]|8|11$|18$)/i.test(String(x)) ? 'an ' : 'a ') + x;
   const S = E.sets = {}, set = d => S[d.set];
 
   /* ---------- the engine ---------- */
@@ -62,14 +65,15 @@
   const tilt = (f, w) => { let s = 0; for (let i = 0; i < f.l.length; i++) s += w[f.l[i]]; for (let i = 0; i < f.r.length; i++) s -= w[f.r[i]]; return s > 0 ? 1 : s < 0 ? -1 : 0; };
   /** Which one is the most or the least? -1: two of them. */
   const top = (w, q) => { const up = q === 'most'; let k = 0, two = false; for (let i = 1; i < w.length; i++) if (w[i] === w[k]) two = true; else if (w[i] > w[k] === up) { k = i; two = false; } return two ? -1 : k; };
+  /** Parcels that nobody has weighed. */
+  const idle = d => range(d.n).filter(i => !d.facts.some(f => f.l.concat(f.r).includes(i)));
   S.scale = {
     facts: d => d.facts.length, range: d => d.facts.concat(d.more || []).some(f => f.l.length + f.r.length > 2) ? d.quick ? 4 : 7 : 5,      // quick: a first look while pictures are dealt
     each(d, more, use, f) { const l = (use ? use.map(i => d.facts[i]) : d.facts).concat(more || []); const all = weights(d.n, S.scale.range(d)); next: for (let j = 0; j < all.length; j++) { const w = all[j]; for (let i = 0; i < l.length; i++) if (tilt(l[i], w) !== l[i].s) continue next; if (d.apart && new Set(w).size < w.length) continue; if (f(w, top(w, d.q))) return; } },
     at: (d, w, x) => w.every(v => d.q === 'most' ? v <= w[x] : v >= w[x]),      // is x at the top, alone or not?
     icon: (d, i) => parcel(i), name: (d, i) => 'parcel ' + LET[i], ask: d => `Which parcel is the ${d.q === 'most' ? 'heaviest' : 'lightest'}?`, voice: (d, i) => `It’s ${LET[i]}. I’m sure.`,
     scene(d, o) {
-      const idle = range(d.n).filter(i => !d.facts.some(f => f.l.concat(f.r).includes(i)));      // nobody has weighed these
-      return `<div class="enough-bals">${d.facts.map((x, i) => `<span class="${o.lit && o.lit.includes(i) ? 'enough-lit' : ''}">${balance(x)}</span>`).join('')}${o.more ? `<span class="enough-new">${balance(o.more)}</span>` : d.form === 'clue' ? '<span class="enough-free"></span>' : ''}${idle.length ? `<span class="enough-idle">${idle.map(parcel).join('')}</span>` : ''}</div>`;
+      const rest = idle(d); return `<div class="enough-bals">${d.facts.map((x, i) => `<span class="${o.lit && o.lit.includes(i) ? 'enough-lit' : ''}">${balance(x)}</span>`).join('')}${o.more ? `<span class="enough-new">${balance(o.more)}</span>` : d.form === 'clue' ? '<span class="enough-free"></span>' : ''}${rest.length ? `<span class="enough-idle">${rest.map(parcel).join('')}</span>` : ''}</div>`;
     },
     mini: (d, w) => `<div class="enough-kgs">${w.map((v, i) => `<span class="${top(w, d.q) === i ? 'enough-top' : ''}">${parcel(i)}<b>${v}<i> kg</i></b></span>`).join('')}</div>`, then: (d, a) => LET[a],
     card: f => balance(f), say: f => `${list(f.l.map(i => LET[i]))} ${f.s ? f.s > 0 ? (f.l.length > 1 ? 'are' : 'is') + ' heavier than' : (f.l.length > 1 ? 'are' : 'is') + ' lighter than' : f.l.length > 1 ? 'weigh as much as' : 'weighs as much as'} ${list(f.r.map(i => LET[i]))}.`,
@@ -87,15 +91,17 @@
       const r = S.scale.reason(all, x, use); return { lit: use, say: !r ? `Together these scales show it: ${LET[x]} isn’t the ${word}.` : r.split(' ').length > 9 ? r : `${r} So ${LET[x]} isn’t the ${word}.` }; }
   };
 
-  /* ---------- a timetable with leaves on it ---------- */
-  const min = t => t[1] * 10 + t[2], clock = E.clock = m => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`, digits = r => range(60).filter(m => (r.hide[0] || Math.floor(m / 10) === r.t[1]) && (r.hide[1] || m % 10 === r.t[2]));
+  /* ---------- a timetable with leaves on it. A time is one number: minutes since midnight ---------- */
+  const min = E.min = t => t[0] * 60 + t[1] * 10 + t[2], time = E.time = m => [Math.floor(m / 60), Math.floor(m % 60 / 10), m % 10], clock = E.clock = m => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
+  /** Every time that can be under the leaves of this row. */
+  const digits = r => range(60).filter(m => (r.hide[0] || Math.floor(m / 10) === r.t[1]) && (r.hide[1] || m % 10 === r.t[2])).map(m => r.t[0] * 60 + m);
   const shown = (r, html) => { const L = html ? LEAF : '▓'; return `${r.t[0]}:${r.hide[0] ? L : r.t[1]}${r.hide[1] ? L : r.t[2]}`; };
   const sheet = (rows, o) => `<div class="enough-sheet"${o.cls ? ` data-kind="${o.cls}"` : ''}>${rows.map((x, i) => `<div class="enough-line${o.lit && o.lit.includes(i) ? ' enough-lit' : ''}${o.top === i ? ' enough-top' : ''}"><b>${x[0]}</b><span class="enough-t">${x[1]}</span></div>`).join('')}</div>`;
   /** A time in a world: the digits that were under a leaf stand out. */
-  const filled = (r, m) => `${r.t[0]}:${r.hide[0] ? `<u>${Math.floor(m / 10)}</u>` : Math.floor(m / 10)}${r.hide[1] ? `<u>${m % 10}</u>` : m % 10}`;
+  const filled = (r, m) => { const [h, a, b] = time(m); return `${h}:${r.hide[0] ? `<u>${a}</u>` : a}${r.hide[1] ? `<u>${b}</u>` : b}`; };
   const pickRow = (d, w) => { if (d.q === 'at') { const l = w.map((m, i) => m === d.v ? i : -1).filter(i => i >= 0); return l.length === 1 ? l[0] : l.length ? -1 : null; } return top(w, d.q === 'first' ? 'least' : 'most'); };
   /** A list from early to late, row x at the minute asked for: is there a time left for row i, when only x and the rows that can be read stand around it? */
-  const room = (d, x, i) => { const D = d.rows.map((r, j) => j === x ? [d.v] : digits(r)), sure = range(D.length).filter(j => j !== i && D[j].length === 1), lo = Math.max(-1, ...sure.filter(j => j < i).map(j => D[j][0])), hi = Math.min(60, ...sure.filter(j => j > i).map(j => D[j][0])); return D[i].some(m => m > lo && m < hi); };
+  const room = (d, x, i) => { const D = d.rows.map((r, j) => j === x ? [d.v] : digits(r)), sure = range(D.length).filter(j => j !== i && D[j].length === 1), lo = Math.max(-1, ...sure.filter(j => j < i).map(j => D[j][0])), hi = Math.min(1440, ...sure.filter(j => j > i).map(j => D[j][0])); return D[i].some(m => m > lo && m < hi); };
   S.times = {
     facts: d => d.rows.length,
     each(d, more, use, f) {
@@ -104,15 +110,15 @@
         for (let i = 0; i < D.length; i++) if (D[i].includes(d.v)) { let last = -1, ok = true; const z = D.map((l, j) => { const m = j === i ? d.v > last ? d.v : undefined : l.find(q => q > last && (j > i || q < d.v)); if (m === undefined) ok = false; else last = m; return m; }); if (ok && f(z, i)) return; }
         return;
       }
-      const go = i => { if (i === D.length) { const a = pickRow(d, w); return a !== null && f(w.slice(), a); } for (const m of D[i]) { w.length = i; w[i] = m; if (go(i + 1)) return true; } w.length = i; return false; }; go(0);
+      const go = i => { if (i === D.length) { const a = pickRow(d, w); return a !== null && f(w.slice(), a); } for (const m of D[i]) { w.length = i; if (d.apart && w.includes(m)) continue; w[i] = m; if (go(i + 1)) return true; } w.length = i; return false; }; go(0);
     },
-    /** Lift leaf k: is it settled then, whatever is under it? */
-    sure: (d, k) => digits(d.rows[d.leaves[k]]).every(m => settled(d, { row: d.leaves[k], t: [0, Math.floor(m / 10), m % 10] }) !== null),
-    icon: () => '', name: (d, i) => 'the ' + d.rows[i].name + ' bus', ask: d => d.q === 'at' ? `One bus leaves at ${d.rows[0].t[0]}:${String(d.v).padStart(2, '0')}. Which one?` : `Which bus leaves ${d.q}?`, voice: (d, i) => `It’s the ${d.rows[i].name} bus. I’m sure.`,
+    /** Lift leaf k: is it settled then, whatever is under it? (A digit that can't be there doesn't count.) */
+    sure: (d, k) => digits(d.rows[d.leaves[k]]).every(m => { const x = { row: d.leaves[k], t: time(m) }; if (settled(d, x) !== null) return true; let any = false; if (d.apart) S.times.each(d, x, null, () => any = true); return !!d.apart && !any; }),
+    icon: () => '', name: (d, i) => 'the ' + d.rows[i].name + ' bus', ask: d => d.q === 'at' ? `Only one bus leaves at ${clock(d.v)}. Which one?` : `Which bus leaves ${d.q}?`, voice: (d, i) => `It’s the ${d.rows[i].name} bus. I’m sure.`,
     scene: (d, o) => sheet(d.rows.map((r, i) => [esc(r.name), o.more && o.more.row === i ? filled(r, min(r.t)) : shown(r, true)]), { lit: o.lit }), then: (d, a) => d.rows[a].name,
     mini: (d, w) => sheet(d.rows.map((r, i) => [esc(r.name), filled(r, w[i])]), { top: pickRow(d, w) }),
     out(d, x) {
-      const r = d.rows[x], D = d.rows.map(digits), n = i => d.rows[i].name, at = m => `${r.t[0]}:${String(m).padStart(2, '0')}`, hid = i => d.rows[i].hide[0] || d.rows[i].hide[1];
+      const r = d.rows[x], D = d.rows.map(digits), n = i => d.rows[i].name, at = clock, hid = i => d.rows[i].hide[0] || d.rows[i].hide[1];
       if (d.q === 'at') {
         if (!D[x].includes(d.v)) return { lit: [x], say: hid(x) ? `Look at what you can read: ${n(x)} can’t leave at ${at(d.v)}.` : `${n(x)} leaves at ${at(min(r.t))}, not at ${at(d.v)}.` };
         const L = Math.max(...range(x).map(i => Math.min(...D[i])), -1), up = x > 0 && L >= d.v; const j = up ? range(x).find(i => Math.min(...D[i]) >= d.v) : range(D.length).find(i => i > x && Math.max(...D[i]) <= d.v);
@@ -130,9 +136,11 @@
   const RULE = {
     before: (x, p) => p[x.a] < p[x.b], right: (x, p) => p[x.a] === p[x.b] + 1, first: (x, p) => p[x.a] === 0, last: (x, p) => p[x.a] === p.length - 1, notfirst: (x, p) => p[x.a] !== 0, notlast: (x, p) => p[x.a] !== p.length - 1, mid: (x, p) => (p[x.a] - p[x.b]) * (p[x.a] - p[x.c]) < 0
   };
+  /** The same for somebody who hears "between A and B" as "first A, then B": the puzzles are dealt so that it makes no difference. */
+  const ONEWAY = Object.assign({}, RULE, { mid: (x, p) => p[x.b] < p[x.a] && p[x.a] < p[x.c] });
   S.order = {
     facts: d => d.notes.length,
-    each(d, more, use, f) { const l = (use ? use.map(i => d.notes[i]) : d.notes).concat(more || []); for (const p of perms(d.rows.length)) if (l.every(x => RULE[x.t](x, p)) && f(p, d.q === 'first' ? p.indexOf(0) : p.indexOf(p.length - 1))) return; },
+    each(d, more, use, f) { const l = (use ? use.map(i => d.notes[i]) : d.notes).concat(more || []), rule = d.oneway ? ONEWAY : RULE; for (const p of perms(d.rows.length)) if (l.every(x => rule[x.t](x, p)) && f(p, d.q === 'first' ? p.indexOf(0) : p.indexOf(p.length - 1))) return; },
     icon: () => '', name: S.times.name, ask: d => `Which bus leaves ${d.q}?`, voice: S.times.voice, then: S.times.then,
     scene: (d, o) => sheet(d.rows.map(r => [esc(r.name), `${LEAF}${LEAF}`]), { cls: 'whole' }),
     mini: (d, p) => `<ol class="enough-order">${range(p.length).map(k => { const i = p.indexOf(k); return `<li class="${k === (d.q === 'first' ? 0 : p.length - 1) ? 'enough-top' : ''}">${esc(d.rows[i].name)}</li>`; }).join('')}</ol>`,
@@ -142,20 +150,23 @@
 
   /* ---------- a bus and the ships: which one do you catch? ---------- */
   S.ship = {
-    facts: () => 1, minutes: d => digits(d.bus).map(m => d.bus.t[0] * 60 + m), at: r => r.t[0] * 60 + min(r.t),
+    facts: () => 1, minutes: d => digits(d.bus).filter(m => (d.notes || []).every(x => x.t === 'after' ? m > x.v : m < x.v)), at: r => min(r.t),
     each(d, more, use, f) { for (const m of S.ship.minutes(d)) { const there = m + d.ride, i = d.rows.findIndex(r => S.ship.at(r) >= there); if (f(m, i < 0 || S.ship.at(d.rows[i]) === there ? -1 : i)) return; } },
     icon: () => '', name: (d, i) => 'the ' + d.rows[i].name, ask: () => 'You take this bus and then the next ship. Which ship is it?', voice: (d, i) => `It’s the ${d.rows[i].name}. I’m sure.`, then: (d, a) => 'the ' + d.rows[a].name,
+    say: x => `The bus leaves ${x.t} ${clock(x.v)}.`,
     scene: (d, o) => `<div class="enough-pair">${sheet([['Bus', shown(d.bus, true)]], { lit: o.lit && o.lit.includes(9) ? [0] : null, cls: 'bus' })}${sheet(d.rows.map(r => [esc(r.name), clock(S.ship.at(r))]), { lit: o.lit })}</div>`,
-    mini: (d, m) => { const i = d.rows.findIndex(r => S.ship.at(r) > m + d.ride); return `<ol class="enough-trip"><li>bus <b>${d.bus.t[0]}:${filled(d.bus, m % 60).split(':')[1]}</b></li><li>there <b>${clock(m + d.ride)}</b></li><li class="enough-top">${esc(d.rows[i].name)} <b>${clock(S.ship.at(d.rows[i]))}</b></li></ol>`; },
+    mini: (d, m) => { const i = d.rows.findIndex(r => S.ship.at(r) > m + d.ride); return `<ol class="enough-trip"><li>bus <b>${filled(d.bus, m)}</b></li><li>there <b>${clock(m + d.ride)}</b></li><li class="enough-top">${esc(d.rows[i].name)} <b>${clock(S.ship.at(d.rows[i]))}</b></li></ol>`; },
     out(d, x) { const l = S.ship.minutes(d).map(m => m + d.ride), early = l[0], late = l[l.length - 1], t = S.ship.at(d.rows[x]), prev = d.rows[x - 1]; return t < early ? { lit: [9, x], say: `You are there at ${clock(early)} at the earliest. The ${d.rows[x].name} has left.` } : { lit: [9, x - 1], say: `You are there by ${clock(late)}, in time for the ${prev.name}.` }; }
   };
 
   /* ---------- a dog's prints in the snow ---------- */
   const AT = { 3: [[62, 44], [258, 44], [160, 134]], 4: [[56, 42], [264, 42], [56, 134], [264, 134]] };
+  const WALKS = new WeakMap();
   S.snow = {
     facts: d => d.n,
-    /** Every walk that uses each trail exactly once. */
-    each(d, more, use, f) { const T = d.trails, go = (at, left, way) => { if (!left.length) { const w = { way, from: T[way[0]][0], to: at }; return (!more || S.snow.holds(d, w, more)) && f(w, at); } for (const i of left) if (T[i][0] === at && go(T[i][1], left.filter(x => x !== i), way.concat(i))) return true; return false; }; for (let h = 0; h < d.n; h++) if (go(h, range(T.length), [])) return; },
+    /** Every walk that uses each trail exactly once, worked out once for each picture. */
+    walks(d) { let l = WALKS.get(d.trails); if (l) return l; l = []; const T = d.trails, go = (at, left, way) => { if (!left.length) l.push({ way, from: T[way[0]][0], to: at }); for (const i of left) if (T[i][0] === at) go(T[i][1], left.filter(x => x !== i), way.concat(i)); }; for (let h = 0; h < d.n; h++) go(h, range(T.length), []); WALKS.set(T, l); return l; },
+    each(d, more, use, f) { const all = (d.notes || []).concat(more || []); for (const w of S.snow.walks(d)) if (all.every(x => S.snow.holds(d, w, x)) && f(w, w.to)) return; },
     holds(d, w, x) { const seq = w.way.map(i => d.trails[i][1]); return x.t === 'slept' ? w.from === x.a : x.t === 'notslept' ? w.from !== x.a : x.t === 'first' ? seq[0] === x.a : x.t === 'before' ? w.way.indexOf(x.i) < w.way.indexOf(x.j) : x.t === 'last' ? d.trails[w.way[w.way.length - 1]][0] === x.a : w.to !== x.a; },
     icon: (d, i) => `<svg class="enough-ic" viewBox="-23 -20 46 46" aria-hidden="true">${HOUSE}<text y="17" text-anchor="middle" font-size="20" font-weight="800">${i + 1}</text></svg>`, name: (d, i) => 'house ' + (i + 1), ask: () => 'In which house is the dog now?', voice: (d, i) => `It’s in house ${i + 1}. I’m sure.`, then: (d, a) => 'house ' + (a + 1),
     /** o.lit: this house, o.way: the walk in its order, with the dog at the end. */
@@ -179,27 +190,31 @@
         return `<path d="M${f1(x)} ${f1(y)}L${f1(X)} ${f1(Y)}" stroke="currentColor" stroke-width="1.700"/><path d="M-5-4.500 4 0l-9 4.500Z" transform="translate(${f1(X)} ${f1(Y)}) rotate(${Math.round(r)})" fill="currentColor"/><circle cx="${f1(mx)}" cy="${f1(my)}" r="7.500" fill="var(--mark)"/><text x="${f1(mx)}" y="${f1(my + 4)}" text-anchor="middle" font-size="11.500" font-weight="800" style="fill:var(--onmark)">${k + 1}</text>`; }).join('');
       return `<svg class="enough-map" viewBox="0 0 160 102" data-way="${w.way.join()}" aria-hidden="true">${lines}${P.map((p, i) => `<g transform="translate(${p[0]} ${p[1]})"><circle r="13.500" fill="var(--panel)" stroke="${w.to === i ? 'var(--mark)' : 'currentColor'}" stroke-width="${w.to === i ? 3 : 1.900}"/>${w.to === i ? `<g transform="translate(1 1) scale(.7)">${DOG}</g><text x="${p[0] < 80 ? -20 : 20}" y="5" text-anchor="middle" font-size="13" font-weight="800">${i + 1}</text>` : `<text y="5" text-anchor="middle" font-size="14" font-weight="800">${i + 1}</text>`}</g>`).join('')}</svg>`;
     },
-    say: x => x.t === 'before' ? `It went ${x.p[0] + 1} → ${x.p[1] + 1} before it went ${x.q[0] + 1} → ${x.q[1] + 1}.` : ({ slept: `The dog slept in house ${x.a + 1}.`, notslept: `The dog didn’t sleep in house ${x.a + 1}.`, first: `First it went to house ${x.a + 1}.`, last: `Its last walk began at house ${x.a + 1}.`, notnow: `It isn’t in house ${x.a + 1} now.` }[x.t]),
+    say: x => x.t === 'before' ? `It went ${x.p[0] + 1} → ${x.p[1] + 1} before it went ${x.q[0] + 1} → ${x.q[1] + 1}.` : ({ slept: `The dog slept in house ${x.a + 1}.`, notslept: `The dog didn’t sleep in house ${x.a + 1}.`, first: `Its first walk ended at house ${x.a + 1}.`, last: `Its last walk began at house ${x.a + 1}.`, notnow: `It isn’t in house ${x.a + 1} now.` }[x.t]),
     count: (d, x) => [d.trails.filter(t => t[1] === x).length, d.trails.filter(t => t[0] === x).length],
-    out(d, x, more) { const [i, o] = S.snow.count(d, x), n = k => ['never', 'once', 'twice', 'three times'][k]; return { lit: x, say: !i && !o ? `No prints at house ${x + 1}. The dog wasn’t there.` : i === o ? more ? `${S.snow.say(more)} Then it can’t be in house ${x + 1}.` : `House ${x + 1}: in ${n(i)}, out ${n(o)}. The dog went on.` : `House ${x + 1}: in ${n(i)}, out ${n(o)}. The dog has left.` }; }
+    out(d, x, more) { const [i, o] = S.snow.count(d, x), n = k => ['never', 'once', 'twice', 'three times'][k], round = range(d.n).every(q => { const [a, b] = S.snow.count(d, q); return a === b; }), slept = round && d.notes.find(z => z.t === 'slept'), not = round && d.notes.find(z => z.t === 'notslept' && z.a === x); return { lit: x, say: slept && i ? `A round trip: the dog is back where it slept, in house ${slept.a + 1}.` : not ? `The dog didn’t sleep in house ${x + 1}, so its round trip doesn’t end there.` : !i && !o ? `No prints at house ${x + 1}. The dog wasn’t there.` : i === o ? more ? `${S.snow.say(more)} Then it can’t be in house ${x + 1}.` : `House ${x + 1}: in ${n(i)}, out ${n(o)}. The dog went on.` : `House ${x + 1}: in ${n(i)}, out ${n(o)}. The dog has left.` }; }
   };
 
   /* ---------- coats on hooks ---------- */
+  /** Who is at home, one bit per person. First come the ones with the fewest people on the side the question is about: so nobody stands outside in the picture for no reason. */
+  const CROWD = {}, crowd = (n, side) => CROWD[n + ':' + side] = CROWD[n + ':' + side] || range(1 << n).map(h => [range(n).filter(i => !!(h >> i & 1) === side).length, h]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[1]);
   S.hooks = {
     facts: () => 1,
     each(d, more, use, f) {
-      const n = d.people.length; for (let h = 0; h < 1 << n; h++) {      // bit i: at home
-        const at = i => h >> i & 1; if (!d.coat.every((c, i) => d.rule === 'out' ? at(i) || !c : !at(i) || c)) continue; if (d.notes.concat(more || []).some(x => !S.hooks.holds(d, h, x))) continue;
-        for (let i = 0; i < n; i++) if (!!at(i) === (d.q === 'sing') && f({ h, who: i }, i)) return;
+      const n = d.people.length, side = d.q === 'sing', all = d.notes.concat(more || []);
+      for (const h of crowd(n, side)) {      // bit i: at home
+        const at = i => h >> i & 1; if (!d.coat.every((c, i) => d.rule === 'out' ? at(i) || !c : !at(i) || c)) continue;
+        for (let i = 0; i < n; i++) if (!!at(i) === side && all.every(x => S.hooks.holds(d, { h, who: i }, x)) && f({ h, who: i }, i)) return;
       }
     },
-    holds(d, h, x) { const n = d.people.length, at = i => !!(h >> i & 1), home = range(n).filter(at).length; return x.t === 'is' ? at(x.a) === x.home : x.t === 'only' ? (x.home ? home : n - home) === x.k : x.t === 'least' ? (x.home ? home : n - home) >= x.k : x.l.every(i => at(i) === x.home); },
-    icon: (d, i) => head(d.people[i]), name: (d, i) => d.people[i].name, ask: d => d.q === 'sing' ? 'One of them is singing inside. Who?' : 'One of them stands outside and rings the bell. Who?', voice: (d, i) => `It’s ${d.people[i].name}. I’m sure.`, then: (d, a) => d.people[a].name,
-    rule: d => d.rule === 'out' ? 'Nobody here goes out without their coat.' : 'Whoever is at home has a coat on the hook.',
+    /** Is this fact true in this world? 'coat' is about the one who rings or sings: is that one's coat on the hook? */
+    holds(d, w, x) { const n = d.people.length, at = i => !!(w.h >> i & 1), home = range(n).filter(at).length; return x.t === 'is' ? at(x.a) === x.home : x.t === 'only' ? (x.home ? home : n - home) === x.k : x.t === 'least' ? (x.home ? home : n - home) >= x.k : x.t === 'coat' ? d.coat[w.who] === x.on : x.l.every(i => at(i) === x.home); },
+    icon: (d, i) => head(d.people[i]), name: (d, i) => d.people[i].name, ask: d => d.q === 'sing' ? 'Somebody at home is singing. Who?' : 'Somebody who is out rings the bell. Who?', voice: (d, i) => `It’s ${d.people[i].name}. I’m sure.`, then: (d, a) => d.people[a].name,
+    rule: d => d.rule === 'out' ? 'Nobody here goes out without their coat.' : 'Whoever is at home has hung up their coat.', some: d => `One or more of them are ${d.q === 'sing' ? 'at home' : 'out'}.`,
     scene: (d, o) => `<div class="enough-hooks" style="--n:${d.people.length}">${d.people.map((x, i) => `<span class="${o.lit === i ? 'enough-lit' : ''}">${hook(COL[x.col], d.coat[i])}<i class="enough-bust">${K.person(x, null)}</i><b>${esc(x.name)}</b></span>`).join('')}</div>`,
     mini(d, w) { const one = i => `<span class="enough-in${w.who === i ? ' enough-top' : ''}" data-p="${i}">${head(d.people[i])}${w.who === i ? d.q === 'sing' ? NOTE : BELL : ''}</span>`, in_ = range(d.people.length).filter(i => w.h >> i & 1), out_ = range(d.people.length).filter(i => !(w.h >> i & 1)); return `<div class="enough-home"><span class="enough-roof"><svg viewBox="0 0 100 16" preserveAspectRatio="none" aria-hidden="true"><path d="M2 15 50 2l48 13" fill="none" stroke="currentColor" stroke-width="2.200" vector-effect="non-scaling-stroke"/></svg></span><span class="enough-inside">${in_.map(one).join('')}</span><span class="enough-outside">${out_.map(one).join('')}</span></div>`; },
-    say(x, d) { const n = i => d.people[i].name; return x.t === 'is' ? `${n(x.a)} is ${x.home ? 'at home' : 'out'}.` : x.t === 'only' ? `Exactly ${NUM[x.k]} of them ${x.k > 1 ? 'are' : 'is'} ${x.home ? 'at home' : 'out'}.` : x.t === 'least' ? `At least ${NUM[x.k]} of them ${x.k > 1 ? 'are' : 'is'} ${x.home ? 'at home' : 'out'}.` : `${list(x.l.map(n))} are both ${x.home ? 'at home' : 'out'}.`; },
-    out(d, x, more) { const n = d.people[x].name; return d.q === 'sing' && d.rule === 'in' && !d.coat[x] ? { lit: x, say: `No coat on ${n}’s hook. So ${n} isn’t at home.` } : d.q === 'ring' && d.rule === 'out' && d.coat[x] ? { lit: x, say: `${n}’s coat is here. So ${n} isn’t out.` } : { lit: x, say: `${more ? S.hooks.say(more, d) : 'The notes say more.'} So it isn’t ${n}.` }; }
+    say(x, d) { const n = i => d.people[i].name, where = x.home ? 'at home' : 'out'; return x.t === 'is' ? `${n(x.a)} is ${where}.` : x.t === 'only' ? `Exactly ${NUM[x.k]} ${x.k > 1 ? 'are' : 'is'} ${where}.` : x.t === 'least' ? `At least ${NUM[x.k]} ${x.k > 1 ? 'are' : 'is'} ${where}.` : x.t === 'coat' ? `The one who ${d.q}s ${x.on ? d.q === 'sing' ? 'has hung up their coat' : 'left their coat on the hook' : 'is wearing their coat'}.` : `${list(x.l.map(n))} are ${x.l.length > 2 ? 'all' : 'both'} ${where}.`; },
+    out(d, x, more) { const n = d.people[x].name, note = more || d.notes.find(z => { let some = false; S.hooks.each(Object.assign({}, d, { notes: [z] }), null, null, (w, a) => some = a === x); return !some; }); return d.q === 'sing' && d.rule === 'in' && !d.coat[x] ? { lit: x, say: `No coat on ${n}’s hook. So ${n} isn’t at home.` } : d.q === 'ring' && d.rule === 'out' && d.coat[x] ? { lit: x, say: `${n}’s coat is here. So ${n} isn’t out.` } : { lit: x, say: note ? `${S.hooks.say(note, d)} So it isn’t ${n}.` : `The notes say more. So it isn’t ${n}.` }; }
   };
 
   /* ---------- a bill with leaves on it ---------- */
@@ -212,21 +227,23 @@
     mini: (d, w) => S.bill.paper(d, d.things.map((x, i) => [`<u>${w[i]}</u> ${w[i] > 1 ? x.many : x.one}`, String(w[i] * x.p)]), d.pieces ? `${d.tens}<u>${(w[0] * d.things[0].p + w[1] * d.things[1].p) % 10}</u>` : d.total),
     out(d, x) {
       const [a, b] = d.things, k = d.values[x], w = k > 1 ? a.many : a.one; if (d.pieces) { const y = d.pieces - k; return { lit: 0, say: y < 1 ? `${k} ${w} would leave no ${b.one} at all.` : `${k} ${w} and ${y} ${y > 1 ? b.many : b.one} make ${k * a.p + y * b.p}, not ${d.tens}0 to ${d.tens}9.` }; }
-      const rest = d.total - k * a.p; return { lit: 0, say: rest < 0 ? `${k} ${w} cost ${k * a.p}. That is more than ${d.total}.` : rest === 0 ? `${k} ${w} cost ${k * a.p}. Nothing is left for a ${b.one}.` : `${k} ${w} cost ${k * a.p}. That leaves ${rest}, and ${b.many} cost ${b.p}.` };
+      const rest = d.total - k * a.p, cost = `${k} ${w} ${k > 1 ? 'cost' : 'costs'} ${k * a.p}`; return { lit: 0, say: rest < 0 ? `${cost}. That is more than ${d.total}.` : rest === 0 ? `${cost}. Nothing is left for ${an(b.one)}.` : `${cost}. That leaves ${rest}, and ${an(b.one)} costs ${b.p}.` };
     }
   };
 
-  /* ---------- three parcels, one number under a leaf, and a friend who saw it ---------- */
-  const RANK = ['lightest', 'middle one', 'heaviest'], triples = T => { const o = []; for (let a = 1; a < T; a++) for (let b = a + 1; a + b < T; b++) { const c = T - a - b; if (c > b) o.push([a, b, c]); } return o; };
-  E.triples = triples;
+  /* ---------- a few parcels, one number under a leaf, and a friend who saw it ---------- */
+  const RANK = n => n > 3 ? ['lightest', 'second lightest', 'second heaviest', 'heaviest'] : ['lightest', 'middle one', 'heaviest'], SETS = {};
+  /** All sets of n different whole numbers with this sum, none above most. */
+  const packs = E.packs = d => { const n = d.n || 3, most = d.most || d.total, k = n + ':' + d.total + ':' + most; if (SETS[k]) return SETS[k]; const o = [], go = (l, low, left) => { const rest = n - l.length; if (!rest) { if (!left) o.push(l); return; } for (let v = low; v <= most && v * rest <= left; v++) go(l.concat(v), v + 1, left - v); }; go([], 1, d.total); return SETS[k] = o; };
+  const kilos = E.kilos = v => `${v} ${v > 1 ? 'kilos' : 'kilo'}`, some = E.some = d => NUM[d.n || 3];
   S.sum = {
-    facts: () => 1,
-    each(d, more, use, f) { const all = triples(d.total), n = v => all.filter(w => w[d.hide] === v).length; for (const w of all) if ((n(w[d.hide]) === 1) === d.friend && f(w, d.values.indexOf(w[d.ask]))) return; },
-    icon: () => '', name: (d, i) => `${d.values[i]} kilos`, ask: d => `How much does the ${RANK[d.ask]} weigh?`, voice: (d, i) => `${d.values[i]} kilos. I’m sure.`, then: (d, a) => String(d.values[a]),
-    scene: d => `<div class="enough-pair" data-kind="sum"><div class="enough-sheet" data-kind="bill"><div class="enough-line"><b>3 parcels, whole kilos, all different</b></div><div class="enough-line"><b>together</b><span class="enough-t">${d.total}<i> kg</i></span></div><div class="enough-line"><b>the ${RANK[d.hide]}</b><span class="enough-t">${LEAF}<i> kg</i></span></div></div>`
-      + `<div class="enough-friend">${head(d.people[0])}<p>${d.friend ? 'I saw the number. So I know all three.' : 'I saw the number. I still don’t know all three.'}</p></div></div>`,
-    mini: (d, w) => `<div class="enough-kgs">${w.map((v, i) => `<span class="${i === d.ask ? 'enough-top' : ''}"><svg class="enough-ic" viewBox="0 0 30 32" aria-hidden="true"><path d="M10 5l5 4 5-4" stroke="currentColor" stroke-width="1.700" fill="none"/><rect x="${5 - i * 2}" y="${15 - i * 4 + 0.5}" width="${20 + i * 4}" height="${14.500 + i * 4}" rx="2.500" fill="var(--panel)" stroke="currentColor" stroke-width="1.900"/></svg><b>${i === d.hide ? `<u>${v}</u>` : v}<i> kg</i></b></span>`).join('')}</div>`,
-    out(d, x) { const v = d.values[x], l = triples(d.total).filter(w => w[d.ask] === v), who = d.people[0].name; if (!l.length) return { lit: 0, say: `With ${v}, no three different numbers make ${d.total}.` }; const h = l[0][d.hide], n = triples(d.total).filter(w => w[d.hide] === h).length; return { lit: 0, say: d.friend ? `Then ${who} saw a ${h}. But ${n} sets of three fit that.` : `Then ${who} saw a ${h}, and would have known all three.` }; }
+    facts: () => 1, fits: d => { const all = packs(d), n = v => all.filter(w => w[d.hide] === v).length; return all.filter(w => (n(w[d.hide]) === 1) === d.friend); },
+    each(d, more, use, f) { for (const w of S.sum.fits(d)) if (f(w, d.values.indexOf(w[d.ask]))) return; },
+    icon: () => '', name: (d, i) => kilos(d.values[i]), ask: d => `How much does the ${RANK(d.n)[d.ask]} weigh?`, voice: (d, i) => `${cap(kilos(d.values[i]))}. I’m sure.`, then: (d, a) => String(d.values[a]),
+    scene: d => `<div class="enough-pair" data-kind="sum"><div class="enough-sheet" data-kind="bill"><div class="enough-line"><b>${d.n || 3} parcels, whole kilos, all different</b></div><div class="enough-line"><b>together</b><span class="enough-t">${d.total}<i> kg</i></span></div><div class="enough-line"><b>the ${RANK(d.n)[d.hide]}</b><span class="enough-t">${LEAF}<i> kg</i></span></div></div>`
+      + `<div class="enough-friend">${head(d.people[0])}<p>I saw the number. ${d.friend ? `So I know all ${some(d)}.` : `I still don’t know all ${some(d)}.`}</p></div></div>`,
+    mini: (d, w) => `<div class="enough-kgs" data-n="${w.length}">${w.map((v, i) => { const s = i * 6 / w.length; return `<span class="${i === d.ask ? 'enough-top' : ''}"><svg class="enough-ic" viewBox="0 0 30 32" aria-hidden="true"><path d="M10 5l5 4 5-4" stroke="currentColor" stroke-width="1.700" fill="none"/><rect x="${f1(5 - s)}" y="${f1(15.5 - s * 2)}" width="${f1(20 + s * 2)}" height="${f1(14.5 + s * 2)}" rx="2.500" fill="var(--panel)" stroke="currentColor" stroke-width="1.900"/></svg><b>${i === d.hide ? `<u>${v}</u>` : v}<i> kg</i></b></span>`; }).join('')}</div>`,
+    out(d, x) { const v = d.values[x], l = packs(d).filter(w => w[d.ask] === v), who = d.people[0].name; if (!l.length) return { lit: 0, say: `With ${v}, no ${some(d)} different numbers make ${d.total}.` }; const h = l[0][d.hide], n = packs(d).filter(w => w[d.hide] === h).length; return { lit: 0, say: d.friend ? `Then ${who} saw ${an(h)}. But ${n} sets of ${some(d)} fit that.` : `Then ${who} saw ${an(h)}, and would have known all ${some(d)}.` }; }
   };
 
   /* ---------- the picture ---------- */
@@ -248,7 +265,7 @@
       sh = b.h - TR.sum(said.map(t => rows(t.length) + (tight ? 5 : 8))) - low - (tight ? 14 : 30); if (sh >= least) break;
     }
     sh = Math.max(least, Math.min(sh, tight ? 190 : 290));
-    const slots = d.set === 'scale' ? d.facts.length + (d.form === 'clue' ? 1 : 0) + (range(d.n).some(i => !d.facts.some(f => f.l.concat(f.r).includes(i))) ? 1 : 0) : 1, big = c => Math.min((W / c - 10) / 128, (sh / Math.ceil(slots / c) - 10) / 84), cols = [1, 2, 3, 4].reduce((a, c) => big(c) > big(a) + 0.02 ? c : a, 1);
+    const slots = d.set === 'scale' ? d.facts.length + (d.form === 'clue' ? 1 : 0) + (idle(d).length ? 1 : 0) : 1, big = c => Math.min((W / c - 10) / 128, (sh / Math.ceil(slots / c) - 10) / 84), cols = [1, 2, 3, 4].reduce((a, c) => big(c) > big(a) + 0.02 ? c : a, 1);
     return { W, tight, f, sh: Math.floor(sh), low: Math.floor(low), wh, n, cols, rows: Math.ceil(slots / cols) };
   }
   E.sizes = sizes;
@@ -320,8 +337,8 @@
     refuted(it, a) { return a === null || a === it.answer ? null : { at: it.data.set === 'order' ? 'notes' : 'scene' }; },
     why: it => it.data.why,
     words(it, w) {
-      const d = it.data, s = { scale: () => d.facts.map((f, i) => `Scale ${i + 1}: ${f.s ? `${list((f.s > 0 ? f.l : f.r).map(j => LET[j]))} ${(f.s > 0 ? f.l : f.r).length > 1 ? 'go' : 'goes'} down, ${list((f.s > 0 ? f.r : f.l).map(j => LET[j]))} ${(f.s > 0 ? f.r : f.l).length > 1 ? 'go' : 'goes'} up` : `${list(f.l.map(j => LET[j]))} and ${list(f.r.map(j => LET[j]))} are level`}.`).join(' '), times: () => 'Timetable: ' + d.rows.map(r => `${r.name} ${shown(r).replace(/▓/g, ' leaf ')}`).join('; ') + '.', order: () => `Timetable: ${list(d.rows.map(r => r.name))}. All times are under leaves.`, ship: () => `Bus ${shown(d.bus).replace(/▓/g, ' leaf ')}. Ships: ${d.rows.map(r => r.name + ' ' + clock(S.ship.at(r))).join(', ')}.`,
-        snow: () => `${cap(NUM[d.n])} houses. Prints lead ${list(d.trails.map(t => `from ${t[0] + 1} to ${t[1] + 1}`))}.`, hooks: () => `Hooks: ${d.people.map((x, i) => `${x.name}, ${d.coat[i] ? 'coat' : 'empty'}`).join('; ')}.`, bill: () => `A bill: some ${list(d.things.map(x => `${x.many} at ${x.p} each`))}, ${d.pieces ? `${d.pieces} things, together ${d.tens} and a digit under a leaf` : `together ${d.total}`}. The numbers of things are under leaves.`, sum: () => `A note: 3 parcels, whole kilos, all different, together ${d.total} kilos. The number for the ${RANK[d.hide]} is under a leaf. ${d.people[0].name}: I saw the number. ${d.friend ? 'So I know all three.' : 'I still don’t know all three.'}` }[d.set]();
+      const d = it.data, s = { scale: () => d.facts.map((f, i) => `Scale ${i + 1}: ${list(f.l.map(j => LET[j]))} on the left, ${list(f.r.map(j => LET[j]))} on the right. ${f.s ? `The ${f.s > 0 ? 'left' : 'right'} side goes down.` : 'Both sides are level.'}`).join(' ') + (idle(d).length ? ` On no scale: ${list(idle(d).map(j => LET[j]))}.` : ''), times: () => 'Timetable: ' + d.rows.map(r => `${r.name} ${shown(r).replace(/▓/g, ' leaf ')}`).join('; ') + '.', order: () => `Timetable: ${list(d.rows.map(r => r.name))}. All times are under leaves.`, ship: () => `Bus ${shown(d.bus).replace(/▓/g, ' leaf ')}. Ships: ${d.rows.map(r => r.name + ' ' + clock(S.ship.at(r))).join(', ')}.`,
+        snow: () => `${cap(NUM[d.n])} houses. Prints lead ${list(d.trails.map(t => `from ${t[0] + 1} to ${t[1] + 1}`))}.`, hooks: () => `Hooks: ${d.people.map((x, i) => `${x.name}, ${d.coat[i] ? 'coat' : 'empty'}`).join('; ')}.`, bill: () => `A bill: some ${list(d.things.map(x => `${x.many} at ${x.p} each`))}, ${d.pieces ? `${d.pieces} things, together ${d.tens} and a digit under a leaf` : `together ${d.total}`}. The numbers of things are under leaves.`, sum: () => `A note: ${d.n || 3} parcels, whole kilos, all different, together ${d.total} kilos. The number for the ${RANK(d.n)[d.hide]} is under a leaf. ${d.people[0].name}: I saw the number. ${d.friend ? `So I know all ${some(d)}.` : `I still don’t know all ${some(d)}.`}` }[d.set]();
       return `${s} ${(d.lines || []).concat(d.notes.map((_, i) => words(d, i))).join(' ')} The Voice: ${set(d).voice(d, d.voice)}`.replace(/\s+/g, ' ') + (d.form !== 'who' ? ` On offer: ${range(3).map(k => told(d, k)).join(' ')}` : '') + (w.pick === null ? '' : ` You say: ${w.pick === 'x' ? 'can’t be known yet' : w.pick === 's' ? 'it is settled already' : w.pick[0] === 'k' ? told(d, +w.pick[1]) : d.opts[+w.pick[1]]}.`);
     },
     looks: it => it.data.form === 'who' ? [{ pick: 'x' }] : [{ pick: 's' }, { pick: 'k1' }],

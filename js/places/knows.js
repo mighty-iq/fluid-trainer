@@ -16,11 +16,12 @@
      fit k     Two cards fit what I see.        k cards on the whole table look like that
      all       Ada knows it. Bo doesn't.        said by somebody who sees the whole card: yes: [who knows], no: [who doesn't]
      cat x     a cat takes card x away. It isn't the one.
-     hush      nobody says a word               nobody knows it yet; n: which minute it is
+     hush      nobody says a word               nobody knows it yet; n: which minute it is; mute: one of them can't speak in this minute, so that one's silence tells nothing
      mute      somebody can't speak: tells nothing
-     could v   For me, it could be a 3.         not: true = it can't be a 3 · f: what the 3 is about
+     could v   I don't know it. But it could be a 3.      not: true = it can't be a 3 · f: what the 3 is about
      sure      I don't know it. And I'm sure you don't either.
-     if        If you don't know it, then I do!
+     if        I don't know it. But if you don't either, then I do!
+               bare: true = somebody heard only the second half of "could" and "if" (the puzzles are dealt so that it makes no difference)
      in, out   somebody comes in late, goes out: tells nothing */
 (function () {
   'use strict';
@@ -47,10 +48,10 @@
       case 'fit': return keep(c => pop(g[c] & all) === s.k);
       case 'all': return keep(c => s.yes.every(p => one(G[p], c, S)) && s.no.every(p => !one(G[p], c, S)));
       case 'cat': return S & ~(1 << s.x);
-      case 'hush': return keep(c => d.people.every((p, i) => p.sees === 'none' || !one(G[i], c, S)));
-      case 'could': return keep(c => !one(g, c, S) && bits(g[c] & S).some(i => val(d, d.cards[i], s.f) === s.v) !== !!s.not);
+      case 'hush': return keep(c => d.people.every((p, i) => p.sees === 'none' || i === s.mute || !one(G[i], c, S)));
+      case 'could': return keep(c => (s.bare || !one(g, c, S)) && bits(g[c] & S).some(i => val(d, d.cards[i], s.f) === s.v) !== !!s.not);
       case 'sure': return keep(c => !one(g, c, S) && bits(g[c] & S).every(i => !one(G[s.to], i, S)));
-      case 'if': { const ask = keep(c => !one(G[s.to], c, S)); return keep(c => !one(g, c, S) && one(g, c, ask)); }
+      case 'if': { const ask = keep(c => !one(G[s.to], c, S)); return keep(c => (s.bare || !one(g, c, S)) && one(g, c, ask)); }
       case 'in': case 'out': case 'mute': return S;
     }
     throw new Error('unknown sentence ' + s.t);
@@ -94,11 +95,11 @@
       case 'fit': return `${cap(NUM[s.k])} ${s.k === 1 ? 'card fits' : 'cards fit'} what I see.`;
       case 'all': return s.yes.length === 2 ? `${name(d, 0)} knows it, and ${name(d, 1)} does too.` : s.no.length === 2 ? `${name(d, 0)} doesn’t know it, and ${name(d, 1)} doesn’t either.` : `${name(d, s.yes[0])} knows it. ${name(d, s.no[0])} doesn’t.`;
       case 'cat': return 'The cat takes a card. It isn’t the one.';
-      case 'hush': return `Minute ${s.n + 1}: nobody says a word.`;
+      case 'hush': return `Minute ${s.n + 1}: nobody says a word.${s.mute === undefined ? '' : ` ${name(d, s.mute)}’s mouth is full of cake.`}`;
       case 'mute': return `${name(d, s.who)} says nothing. ${name(d, s.who)}’s mouth is full of cake.`;
-      case 'could': return `For me, it ${s.not ? 'can’t' : 'could'} be ${kind(s.f, s.v)}.`;
+      case 'could': return `I don’t know it. But it ${s.not ? 'can’t' : 'could'} be ${kind(s.f, s.v)}.`;
       case 'sure': return 'I don’t know it. And I’m sure you don’t either.';
-      case 'if': return 'If you don’t know it, then I do!';
+      case 'if': return 'I don’t know it. But if you don’t either, then I do!';
       case 'in': return s.back ? `${name(d, s.who)} is back and thinks it was quiet.` : `${name(d, s.who)} comes in and thinks they just began.`;
       case 'out': return `${name(d, s.who)} goes out to get tea.`;
     }
@@ -117,7 +118,7 @@
       case 'had': return `${say(s.by, G[s.by][c] & was, was)}. ${n} couldn’t know it before.`;
       case 'fit': return d.set === 'digits' ? `${say(s.by, G[s.by][c], all)}. ${n} speaks of ${NUM[s.k]}.` : `${say(s.by, G[s.by][c], all)}. But ${n} speaks of ${NUM[s.k]} card${s.k === 1 ? '' : 's'}.`;
       case 'all': { const p = s.yes.find(q => !one(q)); return p !== undefined ? open(p) : knew(s.no.find(one)); }
-      case 'hush': return knew(range(d.people.length).find(p => d.people[p].sees !== 'none' && one(p)), 'would have spoken');
+      case 'hush': return knew(range(d.people.length).find(p => d.people[p].sees !== 'none' && p !== s.mute && one(p)), 'would have spoken');
       case 'could': return one(s.by) ? knew(s.by) : `There is ${s.not ? '' : 'no '}${s.not ? kind(d.people[s.by].sees, val(d, d.cards[c], d.people[s.by].sees)) : W.noun(d.people[s.by].sees, val(d, d.cards[c], d.people[s.by].sees))} ${s.f === 'num' ? `with a ${s.v}` : `that is ${s.f === 'fill' ? W.fills[s.v] : kind(s.f, s.v)}`}. ${n} couldn’t say that.`;
       case 'sure': { if (one(s.by)) return knew(s.by); const x = bits(g(s.by)).find(q => pop(G[s.to][q] & S) === 1), v = val(d, d.cards[x], d.people[s.to].sees); return `${cap(card(d, x))} is the only ${d.set === 'digits' ? 'one like that ' + HALF[d.people[s.to].sees] : W.noun(d.people[s.to].sees, v)}. ${n} couldn’t be sure.`; }
       case 'if': { if (one(s.by)) return knew(s.by); const ask = after(d, G, S, was, { t: 'no', by: s.to }); const m = G[s.by][c] & ask; return m ? `If ${name(d, s.to)} doesn’t know it, ${lot(d, s.by, m, false)}. ${n} couldn’t be sure.` : `Then ${name(d, s.to)} would know it for sure. ${n} wouldn’t say “if”.`; }
@@ -177,7 +178,7 @@
   /** One sentence of the talk. o: { st: 'fine' | 'clash' | 'deaf', by: who says it, if that isn't what the puzzle says } */
   function row(d, i, o) {
     const s = d.talk[i], st = o && o.st ? ' knows-' + o.st : '', by = o && o.by !== undefined ? o.by : s.by, right = by === 1;
-    if (event(s)) { const who = idle(s) ? d.people[s.who] : null; return `<div class="knows-event${st}">${who ? `<span class="knows-mini">${face(who, s.t === 'mute' ? 'cake' : null, true)}</span>` : s.t === 'cat' ? CAT : CLOCK}<p>${esc(text(d, s))}</p></div>`; }
+    if (event(s)) { const who = idle(s) ? d.people[s.who] : null, cake = s.mute === undefined ? '' : `<span class="knows-mini">${face(d.people[s.mute], 'cake', true)}</span>`; return `<div class="knows-event${st}">${who ? `<span class="knows-mini">${face(who, s.t === 'mute' ? 'cake' : null, true)}</span>` : s.t === 'cat' ? CAT : CLOCK}<p>${esc(text(d, s))}</p>${cake}</div>`; }
     const hidden = d.voices && !(o && o.by !== undefined), x = d.people[by];
     return `<div class="knows-line${right && !hidden ? ' knows-right' : ''}${hidden && i % 2 ? ' knows-right' : ''}"><span class="knows-mini">${hidden ? HIDDEN : face(x, o && o.st === 'clash' ? 'no' : null, true)}</span>${hidden ? '' : `<b>${esc(x.name)}</b>`}<p class="knows-say${st}">${esc(text(d, s))}</p></div>`;
   }
@@ -191,14 +192,15 @@
       return `<button class="${cls}" style="grid-area:${x[3] + 1}/${x[4] + 1}" data-do="c${c}"${stop(c) || taken ? ' disabled' : ''} aria-pressed="${mine}" aria-label="${esc(card(d, c, true))}${taken ? ', taken away' : stop(c) ? ', tried' : out ? ', lies down' : ''}"><span class="knows-face">${inner}</span>${taken ? PUSS : ''}</button>`;
     }).join('');
   }
-  /** Who sees what. */
-  const strip = d => d.people.map(p => `<div class="knows-p"><span class="knows-head">${face(p, null, false)}</span><span class="knows-sees"><b>${esc(p.name)}</b> <em>${sees(p)}</em><span class="knows-view">${EYE}${view(d, p)}</span></span></div>`).join('');
+  /** Who sees what. When the question is what somebody thinks, that one stands out and holds the card with the question mark; the table below is drawn as a thought. */
+  const ASKED = '<svg class="knows-q" viewBox="0 0 20 24" aria-hidden="true"><rect x="1.500" y="1.500" width="17" height="21" rx="3.500" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/><path d="M6.800 9c0-4.500 6.400-4.500 6.400 0 0 3-3.200 2.600-3.200 5.600M10 18.200v.1" fill="none" stroke="var(--ink)" stroke-width="2.300" stroke-linecap="round"/></svg>', asked = (d, i) => d.ask === 'late' && d.who === i;
+  const strip = d => d.people.map((p, i) => `<div class="knows-p"><span class="knows-head">${face(p, null, false)}${asked(d, i) ? ASKED : ''}</span><span class="knows-sees${asked(d, i) ? ' knows-asked' : ''}"><b>${esc(p.name)}</b> <em>${sees(p)}</em><span class="knows-view">${EYE}${view(d, p)}</span></span></div>`).join('');
   const talk = d => (d.rule ? `<p class="knows-rule">${esc(d.rule)}</p>` : '') + d.talk.map((s, i) => `<div class="knows-row" data-at="s${i}">${row(d, i)}</div>`).join('');
 
   /** Everything is sized by the box: the words take what they need, the cards get the rest. On a phone held sideways the talk moves to the other side. */
   function sizes(d, box) {
     const fs = TR.ui && TR.ui.fs || 1, wide = !!box.wide, w = Math.min(box.w, 560), n = d.people.length, R = d.rows, C = d.cols, tight = wide || box.h < 440 * fs, edge = tight ? 13 : 24, least = 36; let gap = tight ? 3 : 6;
-    const tall = (t, room, f) => lines(t, room / (f * fs)) * f * fs * (tight ? 1.17 : 1.2), said = f => TR.sum(d.talk.map(s => Math.max(tight ? 21 : 31, tall(text(d, s), event(s) ? w - (tight ? 38 : 50) : w - (tight ? 58 + 27 * fs : 78 + 30 * fs), f) + (event(s) ? 2 : tight ? 7 : 15)) + (tight ? 3 : 6))) + (d.rule ? tall(d.rule, w - 26, f) + (tight ? 9 : 16) : 0);
+    const tall = (t, room, f) => lines(t, room / (f * fs)) * f * fs * (tight ? 1.17 : 1.2), said = f => TR.sum(d.talk.map(s => Math.max(tight ? 21 : 31, tall(text(d, s), event(s) ? w - (tight ? 38 : 50) - (s.mute === undefined ? 0 : tight ? 27 : 37) : w - (tight ? 58 + 27 * fs : 78 + 30 * fs), f) + (event(s) ? 2 : tight ? 7 : 15)) + (tight ? 3 : 6))) + (d.rule ? tall(d.rule, w - 26, f) + (tight ? 9 : 16) : 0);
     const head = tight ? Math.max(33, ...d.people.map(p => tall(p.name + ' ' + sees(p), w / n - (n > 2 ? 32 : 42), n > 2 ? 11.5 : 12.5))) + 4 : 14 + (n > 1 ? 4 : 3) * 15.5 * fs + 20;
     const list_ = tight ? [15, 14.5, 14, 13.5, 13, 12.5, 12] : [16.5, 16, 15.5, 15, 14.5], f = wide ? 13 : list_.find(f => head + said(f) + edge + R * (least + gap) + 10 <= box.h) || list_[list_.length - 1]; if (tight && !wide && head + said(f) + edge + R * (least + gap) + 10 > box.h) gap = 1;
     const room = box.h - head - (wide ? 0 : said(f)) - edge - 10, cw = Math.floor(Math.min((w - (tight ? 13 : 20)) / C - gap, wide ? 60 : tight ? 76 : 92)), ch = Math.floor(Math.min(room / R - gap, cw * 1.18, wide ? 60 : 96));
@@ -208,12 +210,12 @@
   function plate(d, w, box) {
     const z = sizes(d, box);
     return `<div class="knows-box${z.tight ? ' knows-tight' : ''}${z.flat ? ' knows-flat' : ''}" data-n="${d.people.length}" style="width:${z.w}px;min-height:${Math.min(box.h, 700)}px;--cols:${d.cols};--rows:${d.rows};--cw:${z.cw}px;--ch:${z.ch}px;--gap:${z.gap}px;--f:${z.f}px">`
-      + `<div class="knows-people">${strip(d)}</div>${z.wide ? '' : `<div class="knows-talk">${talk(d)}</div>`}<div class="knows-table" data-at="table">${table(d, w)}</div></div>`;
+      + `<div class="knows-people">${strip(d)}</div>${z.wide ? '' : `<div class="knows-talk">${talk(d)}</div>`}<div class="knows-table${d.ask === 'late' ? ' knows-mind' : ''}" data-at="table">${table(d, w)}</div></div>`;
   }
   const KEY = { pick: `<svg viewBox="0 0 34 30" aria-hidden="true"><rect x="8" y="2" width="18" height="25" rx="3" fill="var(--panel)" stroke="var(--mark)" stroke-width="3"/><path d="m12.500 15 3.500 3.500 6-7" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg>`, lay: '<svg viewBox="0 0 34 30" aria-hidden="true"><path d="M9 17h16l7 9H2Z" fill="var(--panel)" stroke="currentColor" stroke-width="2.300" stroke-linejoin="round"/><path d="M17 3v9M13.500 8.500 17 12l3.500-3.500" fill="none" stroke="currentColor" stroke-width="2.300" stroke-linecap="round" stroke-linejoin="round"/></svg>', up: '<svg viewBox="0 0 34 30" aria-hidden="true"><rect x="5" y="4" width="11" height="17" rx="2" fill="var(--panel)" stroke="currentColor" stroke-width="2.300"/><rect x="18" y="4" width="11" height="17" rx="2" fill="var(--panel)" stroke="currentColor" stroke-width="2.300"/><path d="M4 26.500h26" stroke="currentColor" stroke-width="2.300" stroke-linecap="round"/></svg>' };
   function tools(d, w, box) {
     const key = (id, icon, label, on, off) => `<button class="key knows-key" data-do="${id}" aria-label="${label}"${on === null ? '' : ` aria-pressed="${on}"`}${off ? ' disabled' : ''}>${KEY[icon]}${box.wide ? '' : `<b>${label}</b>`}</button>`, keys = `<div class="knows-keys">${key('lay0', 'pick', 'Choose', !w.lay)}${key('lay1', 'lay', 'Lay down', !!w.lay)}${key('up', 'up', 'All up', null, !w.down.length)}</div>`; if (!box.wide) return keys;
-    const fs = TR.ui && TR.ui.fs || 1, H = Math.min(140, (box.h || 148) - 8), f = [14.5, 14, 13.5, 13, 12.5, 12, 11.5, 11, 10.5].find(f => { const z = f * fs; return TR.sum(d.talk.map(s => Math.max(21, lines(text(d, s), (event(s) ? 246 : 221 - 27 * fs) / z) * z * 1.17 + 6) + 2)) + (d.rule ? lines(d.rule, 256 / z) * z * 1.17 + 8 : 0) <= H; }) || 10;
+    const fs = TR.ui && TR.ui.fs || 1, H = Math.min(140, (box.h || 148) - 8), f = [14.5, 14, 13.5, 13, 12.5, 12, 11.5, 11, 10.5].find(f => { const z = f * fs; return TR.sum(d.talk.map(s => Math.max(21, lines(text(d, s), (event(s) ? s.mute === undefined ? 246 : 219 : 221 - 27 * fs) / z) * z * 1.17 + 6) + 2)) + (d.rule ? lines(d.rule, 256 / z) * z * 1.17 + 8 : 0) <= H; }) || 10;
     return `<div class="knows-wide"><div class="knows-side" style="--f:${f}px">${talk(d)}</div>${keys}</div>`;
   }
 
@@ -234,7 +236,7 @@
 
   const P = TR.place({
     id: 'knows', name: 'Who knows?', version: 1,
-    how: 'One card is meant. Each person sees only one thing about it, but everybody sees the whole table and hears every word. They think well and never say anything false. Tap the card that fits what they say. With “Lay down” you can put cards aside while you think; that changes nothing.',
+    how: 'One card is meant. Each person sees only one thing about it, but everybody sees the whole table and hears every word. They think well and never say anything false. “Now I know it” means: not before. Tap the card that fits what they say. With “Lay down” you can put cards aside while you think; that changes nothing.',
     levels: ['One sentence', 'One after the other', 'Somebody missed it', 'What they are sure of', 'Not yet, still not', 'Three, and “if”'],
     ideas: [], script: {},
     controls: () => ({ ask: 'Ada talks about one of these cards. Which one?', level: 1, data: { set: 'cards', nums: true, rows: 3, cols: 2, cards: [[0, 0, 1, 0, 0], [0, 0, 2, 0, 1], [3, 0, 2, 1, 1], [4, 0, 1, 2, 0], [4, 0, 2, 2, 1]], people: [{ name: 'Ada', hair: 'bob', col: 0, has: [], sees: 'shape' }], talk: [{ t: 'yes', by: 0 }], rule: null, why: 'There is only one star. Ada sees only the shape, and that is enough.' }, answer: 2,
@@ -282,7 +284,7 @@
     words(it, w) {
       const d = it.data, say = l => l.map(c => card(d, c, true)).join(', ');
       return `On the table: ${say(range(d.cards.length))}. ` + d.people.map(p => `${p.name} ${sees(p)}.`).join(' ') + (d.rule ? ' ' + d.rule : '') + ' '
-        + d.talk.map((s, i) => event(s) ? text(d, s) + (s.t === 'cat' ? ` It takes the ${card(d, s.x, true)}.` : '') : `${d.voices ? 'Voice ' + (i + 1) : name(d, s.by)}: ${text(d, s)}`).join(' ') + (w.pick === null ? '' : ` You chose the ${card(d, w.pick, true)}.`) + (w.down.length ? ` Laid down: ${say(w.down)}.` : '') + (w.gone.length ? ` Tried: ${say(w.gone)}.` : '');
+        + d.talk.map((s, i) => event(s) ? text(d, s) + (s.t === 'cat' ? ` It takes the ${card(d, s.x, true)}.` : '') : `${d.voices ? 'Voice ' + (s.by + 1) : name(d, s.by)}: ${text(d, s)}`).join(' ') + (w.pick === null ? '' : ` You chose the ${card(d, w.pick, true)}.`) + (w.down.length ? ` Laid down: ${say(w.down)}.` : '') + (w.gone.length ? ` Tried: ${say(w.gone)}.` : '');
     },
     looks: it => { const o = range(it.data.cards.length).filter(c => c !== it.answer); return [{ pick: it.answer, down: o.slice(0, 3), gone: [], lay: true }, { pick: null, down: [], gone: [o[0]], lay: false }]; },
     thumb(it, b) {
