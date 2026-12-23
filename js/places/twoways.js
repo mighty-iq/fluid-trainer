@@ -37,7 +37,8 @@
   const cap2 = (word, html) => `<div class="twoways-col"><small>${word}</small>${html}</div>`;
   const MID = 20, SURE = ' I’m sure.';
   /** Height of the bubble when it may be so wide. */
-  const tall = (words, w, fs) => Math.ceil(words.length / Math.max(6, (w - 46 - 8 * fs - 24) / (6.9 * fs)) * 1.12) * 16.5 * fs + 13;
+  /** How high the Voice's bubble gets: its words laid into lines one after the other, or by their number, whichever is higher. */
+  const tall = (words, w, fs) => { const most = Math.max(6, (w - 46 - 8 * fs - 24) / (6.9 * fs)); let n = 1, k = 0; for (const x of words.split(' ')) { if (k && k + 1 + x.length > most) { n++; k = 0; } k += (k ? 1 : 0) + x.length; } return Math.max(n, Math.ceil(words.length / most * 1.12)) * 16.5 * fs + 13; };
   /** Height of the cards of a way, with its name above them: about nine letters stand on one line. */
   const chipsHigh = (cards, fs) => 15 * fs + TR.sum(cards.map(c => { let n = 1, k = 0; for (const x of W.short(c).split(' ')) { if (k && k + 1 + x.length > 9) { n++; k = 0; } k += (k ? 1 : 0) + x.length; } return Math.max(18, 13.5 * n * fs) + 13; }));
   /** c: cells of the shown pair, C: cells of the row below, side: the Voice stands beside the pair, not above it, say: width of the bubble, top: height of the upper part (it stays the same while things run) */
@@ -46,10 +47,10 @@
     let best = null;
     for (const side of me ? [true, false] : [true, false]) for (let C = 9; C <= 34; C += 0.25) {      // on the higher levels `side` only says whether the face has room
       if ((me ? w * C + 2 * Math.max(chip, w * C) : 3 * w * C) + 2 * MID > box.w) break;
-      const H = box.h - Math.max(h * C + 15 * fs, me ? Math.max(...[D.his, D.mine].map(l => chipsHigh(l, fs))) : 0) - 9;
+      const H = box.h - Math.max(h * C + 15 * fs, me ? Math.max(...[D.his, D.mine].map(l => chipsHigh(l, fs))) : 0) - 12;
       for (let c = 34; c >= 9; c -= 0.25) {
         const pw = 2 * z.w * c + MID, ph = z.h * c, say = side ? box.w - pw - 10 : box.w; if (3 * z.w * c + 2 * MID > box.w || (me && pw + (D.third ? 10 + Math.max(chip, w * c) : 0) + (side ? 56 + 8 * fs : 0) > box.w)) continue;
-        if (!me && side && say < 46 + 92 * fs) continue; const b = me ? 0 : tall(words, say, fs), top = side ? Math.max(ph, b) : me ? Math.max(ph, D.third ? h * c + 15 * fs : 0) : b + 7 + ph; if (top > H) continue;
+        if (!me && side && say < 46 + 92 * fs) continue; const b = me ? 0 : tall(words, say, fs), top = side ? Math.max(ph, b) : me ? Math.max(ph, D.third ? Math.max(h * c + 15 * fs, chipsHigh(D.third, fs)) : 0) : b + 7 + ph; if (top > H) continue;
         const v = Math.min(c, C) + 0.4 * Math.max(c, C) + (me && side ? 1.5 : 0); if (!best || v > best.v + 0.01) best = { v, c, C, side, say: Math.min(say, 340), top: Math.ceil(top) }; break;
       }
     }
@@ -152,24 +153,21 @@
   const singles = tray => O.singles(tray), asks = tray => singles(tray).filter(c => c[0] === 'crowd' || c[1] === 'most'), calm = (l, cards) => cards.every(c => l.every(e => !W.tie(c, at(e)))), diff = (a, b) => { let n = 0; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) n++; return n; };
   const steady = (cards, e) => W.play(cards, at(e)).every(x => !W.tie(x.card, x.prev)), busy = (cards, e) => W.play(cards, at(e)).every(x => text(x.prev) !== text(x.state));
   const pic = e => ({ before: e[0], lamp: e[1] || null });
-  /** spec: { his, mine, tray, ex: [text, lamp], new: [text, lamp], why, win, d } → item part, or null: the two readings must make the same of the shown picture and something else of the new one (two cells at least);
-      no shorter reading fits the pair; nobody meets a tie for "most common" or "fullest"; and at most one card in four is right by luck */
+  /** spec: { his, mine, like?, ways?, tray, ex: [text, lamp], new: [text, lamp] or a function that makes one, why, win, d } → item part, or null: the two readings must make the same of the shown picture and something else of the new one
+      (two cells at least); no shorter reading fits the pair; nobody meets a tie for "most common" or "fullest"; and at most one card in four is right by luck.
+      like: a third reading that fits the pair and ends like the Voice's on the new picture. Whoever stops at "it fits" builds that one, so it is the wrong door. ways: how many cards fit the pair, the Voice's included */
   P.build = function (sp) {
-    if (!sp.ex || !sp.new) return null;
-    const ex = pic(sp.ex), { his, mine, tray } = sp, max = his.length, end = res(his, ex); let nw;
-    if (typeof sp.new === 'function') {      // many new pictures: one on which "ends differently" has to be looked at, because another way that fits the pair ends like the Voice's there
-      const others = singles(tray).map(c => [c]).filter(c => res(c, ex) === end && !TR.same(c, his)); let any = null;
-      for (let i = 0; i < 60 && !(nw && others.length > 1); i++) { const e = pic(sp.new()), v = res(his, e); if (diff(v, res(mine, e)) < 2 || diff(v, e.before) < 2 || e.before === ex.before) continue; any = any || e; if (others.some(c => res(c, e) === v)) nw = e; else if (others.length < 2) nw = e; }
-      nw = nw || any; if (!nw) return null;
-    } else nw = pic(sp.new);
-    if (ex.before === nw.before || end !== res(mine, ex) || diff(end, ex.before) < 3 || diff(res(his, nw), res(mine, nw)) < 2 || diff(res(his, nw), nw.before) < 2) return null;
-    if (!calm([ex, nw], asks(tray)) || ![his, mine].every(c => steady(c, ex) && steady(c, nw) && busy(c, ex))) return null;
-    if (max > 1 && asks(tray).length && singles(tray).some(c => asks(tray).some(q => [[c, q], [q, c]].some(w => !steady(w, ex) || !steady(w, nw))))) return null;      // no way that somebody can lay meets a tie
-    const all = O.search(tray, at(ex), W.parse(end, ex.lamp), max), good = all.filter(c => res(c, nw) !== res(his, nw)); if (max > 1 && all.some(c => c.length < max)) return null;
-    const ones = singles(tray); if (max === 1 && good.length / ones.length > 0.25) return null;
-    // the nearest miss: ends differently, and nearly fits: as many pieces, few of them in the wrong place
-    const trap = (max === 1 ? ones.map(c => [c]) : ones.flatMap(c => [mine.slice(0, 1).concat([c]), [c].concat(mine.slice(1)), his.slice(0, 1).concat([c]), [c].concat(his.slice(1))])).map(c => ({ c, n: diff(res(c, ex), end) })).filter(x => x.n && res(x.c, nw) !== res(his, nw) && busy(x.c, ex)).map(x => Object.assign(x, { n: x.n + 2 * Math.abs(run(x.c, ex).p.length - W.parse(end).p.length) })).sort((a, b) => a.n - b.n)[0];
-    return { ask: 'Find another way that fits, and that ends differently below.', answer: mine, trap: trap ? { move: 'fits', answer: trap.c } : null, d: sp.d === undefined ? 0.5 : sp.d, data: { ex: { before: ex.before, after: end, lamp: ex.lamp }, news: nw, his, tray, max, why: sp.why, win: sp.win } };
+    if (!sp.ex || !sp.ex[0] || !sp.new) return null;
+    const ex = pic(sp.ex), { his, mine, like, tray } = sp, max = his.length, end = res(his, ex), ones = singles(tray), look = asks(tray);
+    if (end !== res(mine, ex) || diff(end, ex.before) < 3 || (like && res(like, ex) !== end) || !calm([ex], look) || ![his, mine].concat(like ? [like] : []).every(c => steady(c, ex) && busy(c, ex))) return null;
+    const good1 = e => { const v = res(his, e); return e.before !== ex.before && diff(v, res(mine, e)) > 1 && diff(v, e.before) > 1 && (!like || res(like, e) === v) && calm([e], look) && [his, mine].every(c => steady(c, e)); };
+    let nw = null; for (let i = 0; i < (typeof sp.new === 'function' ? 60 : 1) && !nw; i++) { const e = typeof sp.new === 'function' ? sp.new() : sp.new; if (e && e[0] && good1(pic(e))) nw = pic(e); } if (!nw) return null;
+    if (max > 1 && look.length && ones.some(c => look.some(q => [[c, q], [q, c]].some(w => !steady(w, ex) || !steady(w, nw))))) return null;      // no way that somebody can lay meets a tie
+    const all = O.search(tray, at(ex), W.parse(end, ex.lamp), max), good = all.filter(c => res(c, nw) !== res(his, nw)); if ((max > 1 && all.some(c => c.length < max)) || (sp.ways && all.length !== sp.ways)) return null;
+    if (max === 1 && good.length / ones.length > 0.25) return null;
+    // without a third reading the wrong door is the nearest miss: ends differently, and nearly fits: as many pieces, few of them in the wrong place
+    const miss = like ? { c: like } : (max === 1 ? ones.map(c => [c]) : ones.flatMap(c => [mine.slice(0, 1).concat([c]), [c].concat(mine.slice(1)), his.slice(0, 1).concat([c]), [c].concat(his.slice(1))])).map(c => ({ c, n: diff(res(c, ex), end) })).filter(x => x.n && res(x.c, nw) !== res(his, nw) && busy(x.c, ex)).map(x => Object.assign(x, { n: x.n + 2 * Math.abs(run(x.c, ex).p.length - W.parse(end).p.length) })).sort((a, b) => a.n - b.n)[0];
+    return { ask: 'Find another way that fits, and that ends differently below.', answer: mine, trap: miss ? { move: 'fits', answer: miss.c } : null, d: sp.d === undefined ? 0.5 : sp.d, data: { ex: { before: ex.before, after: end, lamp: ex.lamp }, news: nw, his, tray, max, why: sp.why, win: sp.win } };
   };
   /** spec: { his, mine, third?, ex, opts: [[text, lamp] × 4], right: number, truth, why, win, d } → item part, or null: all readings make the same of the shown picture; exactly one of the four pictures parts them all;
       no two pictures alike, no ties */

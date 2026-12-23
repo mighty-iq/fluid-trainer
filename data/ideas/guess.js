@@ -40,10 +40,15 @@
       } },
     { id: 'inside', lv: [2, 3], say: 'What the no has shown stays as it is. Inside that, try each of the two other looks without its partner.',
       draw: (r, level) => crossed(r, { ops: ['and', 'a', 'c', 'or'], tests: 4, start: (card, n, x) => { const c = card(0, 1); return [c, away(r, c, x.b), card(0, n), card(3, 1)]; }, tip: () => 'Try each of the two looks without the other.' }) },
-    { id: 'stripes', lv: [4, 5], say: 'Everything that went in has one more thing in common. Is that needed? Send what has not been sent.',
+    { id: 'even', lv: [4, 6], say: 'Numbers need no border. Two and four may go in, and three may not.',
       draw(r, level) {
-        const f = r.pick([1, 2]), [b, h] = r.shuffle(ALL.filter(x => x !== f)), c = figure(r), d = count(turn(r, c, h), r.range(2, 4)), n = away(r, c, b), [x, y] = V[f].filter(v => v !== c[f]), X = (op, v) => ['cross', op, b, c[b], f, v, h, 0];
-        return build(r, { given: [c, n, d], list: [['yes', 'and', b, c[b], f, c[f]], X('nota', x), X('nota', y), X('all', x)], tests: level === 4 ? 3 : 2, win: q => q[0] === 'yes' ? 'It is a fussy gate.' : show(q), tip: () => `Two ${LOOK[f] === 'size' ? 'sizes' : 'fillings'} were never sent. Send both.` });
+        const b = r.pick([0, 0, 1, 2]), c = count(figure(r), 2), d = turn(r, c, ...ALL.filter(x => x !== b)), n = away(r, r.pick([c, d]), b), one = count(r.pick([c, d]), 1);
+        return build(r, { given: [c, one, d, n], list: [['count', b, c[b], 2, 2], ['count', b, c[b], 2, 3], ['count', b, c[b], 2, 4], ['even', b, c[b]]], tests: level === 4 ? 3 : 2, win: q => q[0] === 'even' ? 'They come in pairs, or not at all.' : q[4] === 2 ? 'Two, and only two.' : q[4] === 4 ? 'The more, the merrier.' : 'Two or three. Four is a crowd.', tip: () => 'Three and four: only both together tell.' });
+      } },
+    { id: 'twoof', lv: [5, 7], say: 'It counts how many of three looks are right. Which ones they are does not matter.',
+      draw(r) {
+        const c = figure(r), f = r.pick([1, 2]), L = [[f, c[f]], [0, c[0]]], T = L.concat([[3, c[3]]]), x = turn(r, c, 3);      // two of three are right at the start; nobody has seen the number that counts
+        return build(r, { given: [x, turn(r, c, 0, 1, 2, 3)], list: [['yes', 'and', ...L[0], ...L[1]], ['least', 2, T], ['least', 1, T], ['yes', 'or', ...L[0], ...L[1]]], tests: 2, win: q => q[0] === 'yes' ? 'The number was just for show.' : q[1] === 2 ? 'Two out of three is good enough.' : 'It is easy to please.', tip: () => 'Take one look away, then see whether the number helps.' });
       } },
     { id: 'fence', lv: [4, 6], say: 'If a rule is a border, start in the middle, not one step at a time.',
       draw(r, level) {
@@ -62,19 +67,17 @@
         const b = r.pick([0, 0, 0, 1, 2]), m = r.pick([2, 3]), c = count(figure(r), m), d = turn(r, c, ...ALL.filter(x => x !== b)), n = away(r, r.pick([c, d]), b), spans = m === 2 ? [[2, 2], [2, 3], [1, 2], [2, 4]] : [[3, 3], [2, 3], [3, 4], [1, 3]];
         return build(r, { given: [c, d, n], list: spans.map(([x, y]) => ['count', b, c[b], x, y]), tests: 3, win: q => q[3] > 1 && q[4] < 4 ? 'Not too few and not too many.' : q[4] === 4 ? 'The more, the merrier.' : `More than ${W.num[q[4]]} is a crowd.`, tip: () => 'A yes in the middle has a border on both sides.' });
       } },
-    { id: 'mustbe', lv: [7, 9], say: 'A rule about circles may say nothing about the others. Test cards that it doesn’t speak about.',
-      draw: r => crossed(r, { ops: ['and', 'c', 'must', 'iff'], tests: 3, start: (card, n, x) => { const c = card(0, 1); return [c, card(1, 1), card(0, n), away(r, c, x.b)]; }, tip: (op, x) => `Try cards that are ${x.f ? 'not ' + W.word(x.f, x.A) : 'no ' + W.word(0, x.A) + 's'}: once ${x.g ? W.word(x.g, x.C) : a1(0, x.C)}, once not.` }) },
+    { id: 'turns', lv: [8, 10], say: 'Maybe it counts. The same card can go in once and stay out the next time.',
+      draw(r, level) {
+        const x = figure(r), l = r.sample([0, 1, 2], level === 8 ? 1 : 2).sort((a, b) => b - a).map(f => [f, x[f]]), one = () => { const c = figure(r); return l.every(([f, v]) => c[f] === v) ? null : c; }, a = one(), b = one(); if (!a || !b) return null;      // nobody has sent such a card yet
+        return build(r, { mem: true, given: [a, b], list: [['on', 1, l], ['on', 2, l], ['on', 3, l], ['any']], tests: 2, win: q => q[0] === 'any' ? 'It lets everybody in. It only looks strict.' : q[1] === 1 ? 'It never forgives.' : 'It counted the cards. Now and then it is strict.', tip: () => 'The cards at the start show no such card. Send one, and then the same again.' });
+      } },
     { id: 'corners', lv: [7, 9], say: 'Number and shape belong together. Take the shape, take the number, then keep both and change them.',
       draw(r) {
         const s = r.pick([1, 2, 3]), k = W.corners[s], b = r.pick([1, 2]), c = [s, r.int(3), r.int(3), k], n = away(r, c, b), d = turn(r, c, b === 1 ? 2 : 1), q = other(r, 0, s), m = c.slice(); m[0] = q; m[3] = r.pick([1, 2, 3, 4].filter(v => v !== k && v !== W.corners[q]));      // m: another shape with a number that is no good for any of the four
         return build(r, { given: [c, n, d, m], list: [['group', b, c[b], s, k], ['group', b, c[b], s, null], ['group', b, c[b], null, k], ['corner', b, c[b]]], tests: 3, win: q => q[0] === 'corner' ? 'This gate counts corners.' : q[3] === null ? `${W.cap(W.num[k])}, please. The shape was just for show.` : q[4] === null ? 'It never counted.' : SHOW.and, tip: () => 'Take the shape without the number, then the number without the shape.' });
       } },
-    { id: 'never', lv: [8, 10], say: 'One look has not been sent by anybody. Send it, with the right partner and without.',
-      draw(r) {
-        const g = 1, [b, f] = r.chance(0.7) ? [0, 2] : [2, 0];
-        return crossed(r, { looks: [b, f, g], ops: ['anot', 'a', 'xor', 'or'], tests: 3, start: (card, n, x) => { const [p, q] = V[g].filter(v => v !== x.C), c = card(1, 1), d = card(1, n), m = card(3, 1); c[g] = p; d[g] = q; m[g] = r.pick([p, q]); return [c, away(r, c, x.b), d, m]; }, tip: (op, x) => `Nobody had sent ${a1(x.g, x.C)} yet.` });
-      } },
-    { id: 'open', lv: [10, 12], say: 'Only one mixture is known. Three are open, and there are three cards.',
+    { id: 'open', lv: [9, 12], say: 'Only one mixture is known. Three are open, and there are three cards.',
       draw: r => crossed(r, { looks: [0].concat(r.shuffle([1, 2])), ops: ['and'].concat(r.sample(['a', 'c', 'or', 'iff', 'must', 'turn', 'all'], 3)), tests: 3, start: (card, n, x) => { const c = card(0, 1); return [c, away(r, c, x.b), card(0, n)]; }, tip: () => 'Only one mixture was known. Try the other three.' }) },
     { id: 'bored', lv: [10, 12], say: 'The same card gets another answer the second time: the gate looks at what came before.',
       draw(r, level) {
@@ -86,7 +89,7 @@
         const x = count(figure(r), r.range(1, 3)), f = 0, g = r.pick([1, 2]), y = count(turn(r, x, 0, 1, 2), r.range(1, 4)), all = [0, 1, 2, 3];
         return build(r, { mem: true, given: [x, y, y], list: [['mem', 0, 'ever', [f, g]], ['mem', 0, 'ever', all], ['mem', 0, 'last', [f, g]], ['mem', 0, 'last', all]], tests: 3, win: q => q[2] === 'ever' ? 'It never forgets.' : 'It has a very short memory.', tip: () => 'Two questions: how far back, and what counts as the same?' });
       } },
-    { id: 'echo', lv: [12, 12], say: 'Every card is compared with the one before, so each of your cards changes the question.',
+    { id: 'echo', lv: [12, 12], say: 'Every card is compared with the card sent before, so each of your cards changes the question.',
       draw(r) {
         const x = figure(r), y = count(x, r.range(2, 4)), z = turn(r, y, 0, 1, 2), M = (...l) => ['mem', 1, 'last', l];
         return build(r, { mem: true, given: [x, y, z], list: [M(0, 1, 2), M(0, 1), M(0, 2), M(1, 2)], tests: 3, win: () => 'It likes what it knows.', tip: () => 'Keep two looks and change the third.' });

@@ -113,10 +113,10 @@
         const ends = () => { const c = Array.from({ length: n }, part); like(c[0], c[n - 1]); return c; };
         return build(r, level, { rule: ['ends', f], n, vary, part, ins: [ends], outs: [() => { const c = Array.from({ length: n }, part); like(c[0], c[1]); return c; }, () => { const c = Array.from({ length: n }, part); like(c[n - 1], c[n - 2]); return c; }], right: 'The ends match. The middle may be anything.', why: `Both ends have the same ${LOOK[f]}. What stands between them doesn’t count.` });
       } },
-    { id: 'hands', lv: [4, 6], say: 'The one in the middle is smaller (or bigger) than both its neighbours. How big it is doesn’t count.',
-      draw(r, level) {
-        const d = r.pick([1, 1, -1]), vary = level === 4 ? [2, r.pick([0, 1])] : ALL, part = figures(r, vary), of = (...v) => () => (d > 0 ? v : v.map(x => 2 - x)).map(x => { const p = part(); p[2] = x; return p; });
-        return build(r, level, { rule: ['valley', 2, d], n: 3, vary, part, ins: [of(2, 1, 2), of(1, 0, 2), of(2, 0, 1)], outs: [r.pick([of(0, 2, 1), of(1, 2, 0), of(0, 2, 0), of(0, 1, 0), of(1, 2, 1)])].concat(r.shuffle([of(0, 0, 2), of(2, 0, 0), of(1, 1, 2), of(0, 1, 2), of(2, 2, 2), of(2, 1, 0)])), right: d > 0 ? 'The little one holds two hands.' : 'The tallest in the middle, as in a team photo.', why: `The middle one is ${d > 0 ? 'smaller' : 'bigger'} than both its neighbours. How big it is doesn’t count.` });
+    { id: 'hands', lv: [4, 6], say: 'The one in the middle is smaller than both its neighbours, or bigger, emptier or fuller. How big it is doesn’t count.', set: r => ({ f: r.pick([2, 1]), d: r.pick([1, -1]) }),
+      draw(r, level, { f, d }) {
+        const vary = level === 4 ? [f, r.pick([0, 1, 2].filter(g => g !== f))] : ALL, part = figures(r, vary), of = (...v) => () => (d > 0 ? v : v.map(x => 2 - x)).map(x => { const p = part(); p[f] = x; return p; }), more = f === 2 ? d > 0 ? 'smaller' : 'bigger' : d > 0 ? 'emptier' : 'fuller';
+        return build(r, level, { rule: ['valley', f, d], n: 3, vary, part, ins: [of(2, 1, 2), of(1, 0, 2), of(2, 0, 1)], outs: [r.pick([of(0, 2, 1), of(1, 2, 0), of(0, 2, 0), of(0, 1, 0), of(1, 2, 1)])].concat(r.shuffle([of(0, 0, 2), of(2, 0, 0), of(1, 1, 2), of(0, 1, 2), of(2, 2, 2), of(2, 1, 0)])), right: f === 2 ? d > 0 ? 'The little one holds two hands.' : 'The tallest in the middle, as in a team photo.' : d > 0 ? 'A light one between two darker ones.' : 'A dark one between two lighter ones.', why: `The middle one is ${more} than both its neighbours. How ${f === 2 ? 'big' : 'full'} it is doesn’t count.` });
       } },
     { id: 'boss', lv: [4, 6], say: 'Only the biggest (or smallest) one has to have the right look.',
       draw(r, level) {
@@ -129,10 +129,12 @@
         const f = r.pick([0, 0, 1]), [v, u] = two(r, f), part = figures(r, ALL), rest = vals(f).filter(x => x !== v && x !== u), of = (...l) => () => r.shuffle(l.map(x => { const p = part(); p[f] = x === 'v' ? v : x === 'u' ? u : r.pick(rest); return p; }));
         return build(r, level, { rule: ['never', f, v, f, u], n: 3, vary: ALL, part, ins: [of('v', '-', 'v'), of('u', '-', 'u'), of('v', '-', '-'), of('u', '-', '-')], outs: [of('v', 'u', '-'), of('v', 'u', 'u'), of('v', 'v', 'u')], right: 'Like cat and dog: never in one room.', why: `Never ${A(f, v)} and ${A(f, u)} together. One without the other may go in.` });
       } },
-    { id: 'onemore', lv: [4, 6], say: 'One more on one side. Exactly one: two more is too many.',
-      draw(r, level) {
-        const d = r.pick([1, 1, -1]), vary = level === 4 ? [3, r.pick([0, 1])] : [0, 1, 3], part = figures(r, vary), of = (a, b) => () => (d > 0 ? [a, b] : [b, a]).map(x => { const p = part(); p[3] = x; return p; });
-        return build(r, level, { rule: ['step', d], n: 2, most: 4, vary, part, ins: [of(1, 2), of(2, 3), of(3, 4)], outs: r.shuffle([of(1, 3), of(2, 4), of(2, 2), of(3, 3), of(3, 2), of(2, 1), of(1, 4)]), right: d > 0 ? 'One more, please. But not two.' : 'One fewer, please. But not two.', why: `There is always exactly one more on the ${d > 0 ? 'right' : 'left'}. Two more are too many.` });
+    { id: 'onemore', lv: [4, 6], say: 'One more on one side, or two more. Exactly that many, always on the same side or on either.', set: r => ({ any: r.chance(1 / 3), d: r.pick([1, -1]), k: r.range(1, 2) }),
+      draw(r, level, { any, d, k }) {
+        const vary = level === 4 ? [3, r.pick([0, 1])] : [0, 1, 3], part = figures(r, vary), of = (a, b) => () => (d > 0 ? [a, b] : [b, a]).map(x => { const p = part(); p[3] = x; return p; }), side = d > 0 ? 'right' : 'left', N = ['', 'one', 'two'][k], few = k < 2 ? 'Two more are too many.' : 'One more is too few.';
+        const good = k < 2 ? [[1, 2], [2, 3], [3, 4]] : [[1, 3], [2, 4]], near = k < 2 ? [[1, 3], [2, 4], [1, 4], [2, 2], [3, 3]] : [[1, 2], [2, 3], [3, 4], [1, 4], [2, 2], [3, 3]], back = l => l.map(([a, b]) => [b, a]);
+        return build(r, level, { rule: any ? ['apart', k] : ['step', d * k], n: 2, most: 4, vary, part, ins: r.shuffle((any ? good.concat(back(good)) : good).map(x => of(...x))).slice(0, 4), outs: r.shuffle(near.concat(any ? back(near) : back(good)).map(x => of(...x))).slice(0, 7), right: any ? `${cap(N)} more on one side. It doesn’t mind which.` : k > 1 ? 'Two more, please. One is not enough.' : d > 0 ? 'One more, please. But not two.' : 'One fewer, please. But not two.',
+          why: any ? `One side always has exactly ${N} more. It doesn’t matter which side. ${few}` : `There ${k > 1 ? 'are' : 'is'} always exactly ${N} more on the ${side}. ${few}` });
       } },
     { id: 'sandwich', lv: [5, 6], say: 'The ends are alike and the middle is different. Three alike stay out.',
       draw(r, level) {
@@ -148,10 +150,12 @@
         if (!item) return null; const without = item.data.news.map(c => +R.fits(lazy, c)); if (TR.same(without, item.answer)) return null;
         item.data.door = lazy; item.trap.answer = without; item.law = { turned, without }; return P.reason(item, without).end === 'breaks' ? item : null;
       } },
-    { id: 'common', lv: [5, 6], say: 'The two have one thing in common, no more and no less.',
-      draw(r, level) {
-        const part = figures(r, ALL), pair = k => () => { const p = part(), q = part(), s = r.sample(ALL, k); for (const f of ALL) if (s.includes(f)) q[f] = p[f]; else if (q[f] === p[f]) q[f] = r.pick(vals(f).filter(x => x !== p[f])); return [p, q]; };
-        return build(r, level, { rule: ['common', 1], n: 2, vary: ALL, part, ins: [0, 1, 2].map(f => () => { for (let i = 0; i < 30; i++) { const c = pair(1)(); if (c[0][f] === c[1][f]) return c; } return null; }), outs: [pair(0), pair(2), pair(2)], right: 'One thing in common. That is enough to talk.', why: 'Exactly one thing is the same: shape, filling or size. Two are too many.' });
+    { id: 'common', lv: [5, 6], say: 'How many things do the two have in common: exactly one, exactly two, none, or is any number but none enough?', set: r => ({ k: r.int(4) }),
+      draw(r, level, { k }) {
+        const part = figures(r, ALL), pair = n => () => { const p = part(), q = part(), s = r.sample(ALL, n); for (const f of ALL) if (s.includes(f)) q[f] = p[f]; else if (q[f] === p[f]) q[f] = r.pick(vals(f).filter(x => x !== p[f])); return [p, q]; }, each = n => [0, 1, 2].map(f => () => { for (let i = 0; i < 30; i++) { const c = pair(n)(); if ((c[0][f] === c[1][f]) === (n < 2)) return c; } return null; });      // each look once as the one that is alike, or as the one that isn't
+        const o = [{ rule: ['common', 1], ins: each(1), outs: [pair(0), pair(2), pair(2)], right: 'One thing in common. That is enough to talk.', why: 'Exactly one thing is the same: shape, filling or size. Two are too many.' }, { rule: ['common', 2], ins: each(2), outs: [pair(1), pair(1), pair(3), pair(0)], right: 'Almost twins. One thing gives them away.', why: 'Exactly two things are the same, and one is different: the shape, the filling or the size.' },
+          { rule: ['noshare'], ins: [pair(0)], outs: each(1).concat([pair(2)]), right: 'Opposites attract.', why: 'Nothing is the same: other shape, other filling, other size. One thing alike is already too much.' }, { rule: ['share'], ins: each(1).concat([pair(2)]), outs: [pair(0)], right: 'They have something to talk about.', why: 'At least one thing is the same: shape, filling or size. More than one is fine, too.' }][k];
+        return build(r, level, Object.assign({ n: 2, vary: ALL, part }, o));
       } },
     { id: 'vote', lv: [3, 6], held: true, say: 'More than half of the figures have the look; it doesn’t matter where they stand.',
       draw(r, level) {
@@ -165,16 +169,16 @@
         const f = r.pick(ALL), vary = level === 7 ? [f, r.pick(ALL.filter(g => g !== f))] : ALL, part = figures(r, vary), set = (...l) => () => { const [x, y, z] = r.shuffle(vals(f)), by = { x, y, z }; return r.shuffle(l).map(k => { const p = part(); p[f] = by[k]; return p; }); };
         return build(r, level, { rule: ['odd', f], n: 4, vary, part, ins: [set('x', 'x', 'x', 'y')], outs: r.shuffle([set('x', 'x', 'x', 'x'), set('x', 'x', 'y', 'y'), set('x', 'x', 'y', 'z')]), right: 'One odd one out. Not none, and not two.', why: `Exactly one has another ${LOOK[f]}, wherever it stands. The other three are alike in that.` });
       } },
-    { id: 'scales', lv: [7, 8], say: 'As many on the left as on the right, or always more on one side, however big they are.',
-      draw(r, level) {
-        const vary = level === 7 ? [2, 3, r.pick([0, 1])] : [0, 1, 2, 3], part = figures(r, vary), of = (a, b) => () => [a, b].map(x => { const p = part(); p[3] = x; return p; }), k = r.shuffle([1, 2, 3, 4]), tip = r.pick([0, 1, -1]), o = { n: 2, most: 4, vary, part };
+    { id: 'scales', lv: [7, 8], say: 'As many on the left as on the right, or always more on one side, however big they are.', set: r => ({ tip: r.pick([0, 1, -1]) }),
+      draw(r, level, { tip }) {
+        const vary = level === 7 ? [2, 3, r.pick([0, 1])] : [0, 1, 2, 3], part = figures(r, vary), of = (a, b) => () => [a, b].map(x => { const p = part(); p[3] = x; return p; }), k = r.shuffle([1, 2, 3, 4]), o = { n: 2, most: 4, vary, part };
         if (!tip) return build(r, level, Object.assign(o, { rule: ['same', 3], ins: [of(k[0], k[0]), of(k[1], k[1]), of(k[2], k[2])], outs: [of(k[0], k[1]), of(k[2], k[0]), of(k[1], k[2])], nail: () => { const p = part(); p[3] = k[3]; return p; }, right: 'The scales balance.', why: `The same number on both sides. ${others(3, vary)}` }));
         const on = (a, b) => tip > 0 ? of(a, b) : of(b, a), side = tip > 0 ? 'right' : 'left';
         return build(r, level, Object.assign(o, { rule: ['up', 3, tip], ins: r.shuffle([on(1, 2), on(2, 4), on(1, 4), on(3, 4), on(2, 3), on(1, 3)]), outs: r.shuffle([on(2, 2), on(3, 1), on(4, 3), on(4, 4), on(2, 1)]), nail: i => { const p = part(); p[3] = (i === 1) === (tip > 0) ? r.range(2, 4) : r.range(1, 3); return p; }, right: `The scales always tip to the ${side}.`, why: `Always more on the ${side}. One more is enough. ${others(3, vary)}` }));
       } },
-    { id: 'puddle', lv: [7, 9], say: 'Rain stays where something bigger stands on both sides, even far away. Is there such a hole, a hill, or neither?',
-      draw(r, level) {
-        const vary = level === 7 ? [2, r.pick([0, 1])] : ALL, part = figures(r, vary), d = r.pick([1, -1]), none = r.chance(0.5), of = (...v) => () => v.map(x => { const p = part(); p[2] = d > 0 ? x : 2 - x; return p; }), low = d > 0 ? 'smaller' : 'bigger', high = d > 0 ? 'bigger' : 'smaller';
+    { id: 'puddle', lv: [7, 9], say: 'Rain stays where something bigger stands on both sides, even far away. Is there such a hole, a hill, or neither?', set: r => ({ d: r.pick([1, -1]), none: r.chance(0.5) }),
+      draw(r, level, { d, none }) {
+        const vary = level === 7 ? [2, r.pick([0, 1])] : ALL, part = figures(r, vary), of = (...v) => () => v.map(x => { const p = part(); p[2] = d > 0 ? x : 2 - x; return p; }), low = d > 0 ? 'smaller' : 'bigger', high = d > 0 ? 'bigger' : 'smaller';
         const holes = r.shuffle([of(2, 1, 1, 2), of(1, 0, 0, 2), of(2, 0, 1, 0), of(0, 2, 1, 2), of(1, 0, 2, 2)]), dry = r.shuffle([of(0, 0, 1, 2), of(2, 1, 0, 0), of(0, 2, 1, 0), of(0, 1, 2, 2), of(2, 2, 1, 1), of(1, 2, 2, 0)]);
         return build(r, level, { rule: [none ? 'flat' : 'valley', 2, d], n: 4, vary, part, lock: none ? [0, 3] : null, nail: none ? () => { const p = part(); p[2] = d > 0 ? 2 : 0; return p; } : null, ins: none ? dry : holes, outs: none ? holes : dry, right: none ? d > 0 ? 'No puddle anywhere. The rain runs off.' : 'No hill in the way. A clear view.' : d > 0 ? 'Here the rain makes a puddle.' : 'There is a hill with a view on both sides.',
           why: none ? `Nowhere does a ${low} one stand between two ${high} ones, not even far apart.` : `Somewhere a ${low} one stands between two ${high} ones, even if they are far apart.${d > 0 ? ' Rain would stay there.' : ''}` });
@@ -189,30 +193,32 @@
         const f = r.pick([0, 0, 1]), [v, u] = two(r, f), n = 3, vary = level === 9 ? [f, r.pick(ALL.filter(g => g !== f))] : ALL, part = figures(r, vary), rest = vals(f).filter(x => x !== v && x !== u), of = (...l) => () => r.shuffle(l.slice(0, n).map(x => { const p = part(); p[f] = x === 'v' ? v : x === 'u' ? u : r.pick(rest); return p; }));
         return build(r, level, { rule: ['xor', f, v, f, u], n, vary, part, ins: [of('v', '-', '-'), of('u', '-', '-'), of('v', 'v', '-'), of('u', 'u', '-')], outs: [of('v', 'u', '-'), of('-', '-', '-')], right: 'Cream or nuts, but never both.', why: `There is ${A(f, v)} or ${A(f, u)} on it, never both. A card with neither stays out, too.` });
       } },
-    { id: 'opposites', lv: [7, 9], say: 'The two have nothing in common, or everything but one thing.',
-      draw(r, level) {
-        const part = figures(r, ALL), k = r.pick([0, 2]), some = (n, f) => () => { const p = part(), q = part(), s = f === undefined ? r.sample(ALL, n) : n === 1 ? [f] : ALL.filter(g => g !== f); for (const g of ALL) if (s.includes(g)) q[g] = p[g]; else if (q[g] === p[g]) q[g] = r.pick(vals(g).filter(x => x !== p[g])); return [p, q]; };
-        const three = n => r.shuffle(ALL).map(f => some(n, f)), o = { n: 2, vary: ALL, part };      // three(n): each look once as the one that is alike, or the one that isn't
+    { id: 'opposites', lv: [7, 9], say: 'What do the two have in common: nothing, everything but one thing, only one certain look, or everything but that look?', set: r => ({ k: r.int(4), f: r.int(3) }),
+      draw(r, level, { k, f }) {
+        const part = figures(r, ALL), some = (n, g0) => () => { const p = part(), q = part(), s = g0 === undefined ? r.sample(ALL, n) : n === 1 ? [g0] : ALL.filter(g => g !== g0); for (const g of ALL) if (s.includes(g)) q[g] = p[g]; else if (q[g] === p[g]) q[g] = r.pick(vals(g).filter(x => x !== p[g])); return [p, q]; }, rest = ALL.filter(g => g !== f), both = `${LOOK[rest[0]]} and ${LOOK[rest[1]]}`;
+        const three = n => r.shuffle(ALL).map(g => some(n, g)), o = { n: 2, vary: ALL, part };      // three(n): each look once as the one that is alike, or the one that isn't
         if (!k) return build(r, level, Object.assign(o, { rule: ['noshare'], ins: [some(0)], outs: three(1).concat([some(2)]), right: 'Opposites attract.', why: 'The two have nothing in common: other shape, other filling, other size. One thing alike is already too much.' }));
-        return build(r, level, Object.assign(o, { rule: ['common', 2], ins: three(2), outs: [some(1), some(1), some(3), some(0)], right: 'Almost twins. One thing gives them away.', why: 'Only one thing is different: shape, filling or size. The other two are the same.' }));
+        if (k === 1) return build(r, level, Object.assign(o, { rule: ['common', 2], ins: three(2), outs: [some(1), some(1), some(3), some(0)], right: 'Almost twins. One thing gives them away.', why: 'Only one thing is different: shape, filling or size. The other two are the same.' }));
+        if (k === 2) return build(r, level, Object.assign(o, { rule: ['only1', f], ins: [some(1, f)], outs: r.shuffle([some(2, rest[0]), some(2, rest[1])]).concat([some(0), some(1, rest[0]), some(1, rest[1]), some(3)]), right: `The ${LOOK[f]} is all they share.`, why: `They have the same ${LOOK[f]}, and nothing else: ${both} are different.` }));
+        return build(r, level, Object.assign(o, { rule: ['but1', f], ins: [some(2, f)], outs: r.shuffle([some(1, rest[0]), some(1, rest[1])]).concat([some(3), some(2, rest[0]), some(2, rest[1]), some(0)]), right: `Only the ${LOOK[f]} gives them away.`, why: `Only the ${LOOK[f]} is different. ${cap(both)} are the same.` }));
       } },
     { id: 'partners', lv: [9, 11], say: 'Two of each: everybody has exactly one partner.',
       draw(r, level) {
         const f = r.pick(ALL), vary = level === 9 ? [f, r.pick(ALL.filter(g => g !== f))] : ALL, part = figures(r, vary), set = (...l) => () => { const [x, y, z] = r.shuffle(vals(f)), by = { x, y, z }; return l.map(k => { const p = part(); p[f] = by[k]; return p; }); };
         return build(r, level, { rule: ['twice', f], n: 4, vary, part, ins: r.shuffle([set('x', 'y', 'x', 'y'), set('x', 'y', 'y', 'x'), set('x', 'x', 'y', 'y')]), outs: [set('x', 'x', 'x', 'x')].concat(r.shuffle([set('x', 'x', 'x', 'y'), set('x', 'y', 'x', 'x'), set('x', 'x', 'y', 'z'), set('x', 'y', 'z', 'x'), set('x', 'y', 'z', 'y')])), right: 'Everybody has exactly one partner.', why: `Every ${LOOK[f]} is there exactly twice. Alone is too few, and four alike are no pairs.` });
       } },
-    { id: 'corner', lv: [10, 12], say: 'What the single one is says how many stand on the other side: its corners count, or its size.',
-      draw(r, level) {
-        const part = figures(r, level === 10 ? [0, 2, 3] : [0, 1, 2, 3]), k = r.int(2), by = r.pick([0, 1, -1]), lone = k ? 1 : 0, [here, there] = k ? ['right', 'left'] : ['left', 'right'], num = by ? z => by > 0 ? z + 1 : 3 - z : z => W.corners[z], f = by ? 2 : 0;
-        // the single one stands at place `lone`; z is met only on a card that stays out, and then on the player's own
+    { id: 'corner', lv: [10, 12], say: 'What the single one is says how many stand on the other side: its corners count, or its size.', set: r => ({ k: r.int(2), by: r.pick([0, 1, -1]), shown: r.chance(0.5) }),
+      draw(r, level, { k, by, shown }) {
+        const part = figures(r, level === 10 ? [0, 2, 3] : [0, 1, 2, 3]), lone = k ? 1 : 0, [here, there] = k ? ['right', 'left'] : ['left', 'right'], num = by ? z => by > 0 ? z + 1 : 3 - z : z => W.corners[z], f = by ? 2 : 0;
+        // the single one stands at place `lone`; z is what stands on the player's own card. In half of the puzzles a card inside shows how many belong to it, in the others it is met only on a card that stays out, and the rest has to be thought on
         const of = (z, n) => () => { const c = [part(), part()]; c[lone][f] = z; c[lone][3] = 1; c[1 - lone][3] = n; return c; }, [x, y, z] = r.shuffle(by ? ALL : [1, 2, 3]), bad = z => r.pick((by ? [1, 2, 3, 4] : [2, 3, 4]).filter(n => n !== num(z)));
-        return build(r, level, { rule: by ? ['sized', k, by] : ['corner', k], n: 2, most: 4, vary: [0, 1, 2, 3], part: i => { const p = part(); if (i === lone) p[3] = 1; return p; }, ins: [of(x, num(x)), of(y, num(y))], outs: [of(x, bad(x)), of(y, bad(y)), of(z, bad(z))].concat(by ? [] : [of(0, r.range(1, 4))]), lock: [lone], nail: () => { const p = part(); p[f] = z; p[3] = 1; return p; },
+        return build(r, level, { rule: by ? ['sized', k, by] : ['corner', k], n: 2, most: 4, vary: [0, 1, 2, 3], part: i => { const p = part(); if (i === lone) p[3] = 1; return p; }, ins: [of(x, num(x)), of(y, num(y))].concat(shown ? [of(z, num(z))] : []), outs: [of(x, bad(x)), of(y, bad(y)), of(z, bad(z))].concat(by ? [] : [of(0, r.range(1, 4))]), lock: [lone], nail: () => { const p = part(); p[f] = z; p[3] = 1; return p; },
           right: by > 0 ? 'The bigger the boss, the bigger the crowd.' : by ? 'Little ones never come alone.' : 'As many as it has corners.',
           why: by ? `Small on the ${here}: ${by > 0 ? 'one' : 'three'} on the ${there}. Medium: two. Big: ${by > 0 ? 'three' : 'one'}.` : `The ${here} one’s corners say how many stand on the ${there}: three for a triangle, four for a square or a diamond.` });
       } },
-    { id: 'ladder', lv: [10, 12], say: 'From one to the next the same number of things changes: one, two or all three.',
-      draw(r) {
-        const part = figures(r, ALL), next = (p, k) => { const q = p.slice(); for (const f of r.sample(ALL, k)) q[f] = r.pick(vals(f).filter(x => x !== p[f])); return q; }, walk = (...k) => () => { const c = [part()]; for (const x of k) c.push(next(c[c.length - 1], x)); return c; }, n = r.pick([1, 2, 3]);
+    { id: 'ladder', lv: [10, 12], say: 'From one to the next the same number of things changes: one, two or all three.', set: r => ({ n: r.range(1, 3) }),
+      draw(r, level, { n }) {
+        const part = figures(r, ALL), next = (p, k) => { const q = p.slice(); for (const f of r.sample(ALL, k)) q[f] = r.pick(vals(f).filter(x => x !== p[f])); return q; }, walk = (...k) => () => { const c = [part()]; for (const x of k) c.push(next(c[c.length - 1], x)); return c; };
         const outs = { 1: [[1, 2], [2, 1], [1, 0], [0, 1], [2, 2]], 2: [[2, 1], [1, 2], [2, 3], [3, 2], [1, 1]], 3: [[3, 2], [2, 3], [3, 2], [2, 3], [2, 2]] }[n];
         return build(r, 12, { rule: ['ladder', 3 - n], n: 3, vary: ALL, part, ins: [walk(n, n)], outs: r.shuffle(outs.map(l => walk(...l))), right: ['', 'One thing at a time.', 'Two things change, one stays.', 'Everything new, every time.'][n], why: ['', 'From one to the next only one thing changes: the shape, the filling or the size.', 'From one to the next exactly two things change. One stays: the shape, the filling or the size.', 'From one to the next everything changes: the shape, the filling and the size.'][n] });
       } },
@@ -232,6 +238,9 @@
         return build(r, level, { rule: ['tie', f, v, u], n: 4, vary: ALL, part, ins: [of('v', 'u', '-', '-'), of('v', 'v', 'u', 'u')], outs: [of('v', 'v', 'u', '-'), of('v', 'u', 'u', '-')].concat(r.shuffle([of('v', '-', '-', '-'), of('u', '-', '-', '-'), of('v', 'v', 'v', 'u'), of('u', 'u', 'u', 'v')])), nail: () => { const p = part(); p[f] = r.pick([v, u]); return p; }, right: 'A fair match: as many on each side.', why: `There are as many ${THEM(f, v)} as ${THEM(f, u)}. All the others don’t count.` });
       } }
   );
+
+  /* What kind of rule it is, is drawn first (`set`), and it stays while boards are tried: drawn again with every try, the kinds that work more often would come more often. */
+  for (const i of P.ideas) if (i.set) { const one = i.draw; i.draw = (r, level) => { const o = i.set(r, level); for (let k = 0; k < 40; k++) { const x = one(r, level, o); if (x) return x; } return null; }; }
 
   /* ---------- guided puzzles ---------- */
   P.controls = () => ({ level: 1, ask: 'Where do the two new ones go?', answer: [1, 0], trap: null,

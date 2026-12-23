@@ -110,7 +110,7 @@ place('code', 'Crack the lock', 'move', 4, 'tester', 'Find a hidden row from the
 place('impossible', 'Impossible?', 'assume', 16, 'solver', 'Four starts under the same moves. Which can reach the goal? Then show the way, or tap why it can\'t be done.', 'sort + act', 'at least 12 move systems, each retired after three first-time solutions', 'full search; every offered quantity tested on every state')
 place('twoways', 'Two ways', 'assume', 6, 'solver', 'The examples fit more than one rule, and the Voice is sure of one. Build another that fits as well; deeper down, find the picture that would decide.', 'build + tap', 'the second reading is far from the first', 'rival rules listed by the solver')
 place('unspoken', 'Unspoken rules', 'assume', 6, 'solver', 'It looks impossible until you drop something nobody said. Comes unannounced among ordinary puzzles.', 'act', 'at least 16 hidden assumptions, each met a few times', 'one solution class in the wider move space; written by hand')
-place('objection', 'Objection', 'assume', 22, 'critic', 'The Voice makes a confident claim. Build or tap the case that breaks it, or let it stand.', 'build or tap', 'spare facts; claims that nearly hold', 'every case tried; verdicts balanced within each sentence pattern')
+place('objection', 'Objection', 'assume', 22, 'critic', 'The Voice claims something about cards. Which card, pair, row or table shows that it is wrong, or does none of these?', 'tap', 'spare facts; claims that nearly hold', 'every case tried; verdicts balanced within each sentence pattern')
 
 T = []
 def typ(pid, world, wave, secs, laws, note=''):

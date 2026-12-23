@@ -99,6 +99,7 @@ The counts of "found" are the numbered points in each report, not single puzzles
 | What broke?, The cheapest way: what the new player met | builder | Opus | max | 621,313 (last number) | fault, routes | | |
 | One is wrong, Every jar its rule: 14 fixes | builder | Opus | max | 129,529 (last number) | flaw.figures, kinds | | |
 | Keep it going, Same rule new things: 8 fixes | builder | Opus | max | 357,304 (last number) | sequence.numbers, carry.figures | | |
+| Draw the after, Two ways, In or out, Guess my rule: second-round fixes | builder | Opus | max | 216,617 (last number) | transform.grids, twoways.grids, sort.figures, guess.figures | | |
 | Sentences for nine laws | ideas | Fable | high | 348,219 (last number) | all with a law | | |
 
 "Last run": a restart of the machine at about 18:04 UTC stopped these six builders after two to three hours. They went on from their saved state, and only the part after the restart has a number.

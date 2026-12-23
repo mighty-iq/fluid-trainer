@@ -97,9 +97,13 @@
     common: { w: 4.5, fits: (c, k) => c.length === 2 && shares(c[0], c[1]) === k, tell: (n, k) => `they have exactly ${NUM[k]} thing${k > 1 ? 's' : ''} in common` },
     share: { w: 3.5, fits: c => c.length === 2 && shares(c[0], c[1]) > 0, tell: () => 'they have something in common' },
     noshare: { w: 3.5, fits: c => c.length === 2 && !shares(c[0], c[1]), tell: () => 'they have nothing in common' },
+    only1: { w: 4, fits: (c, f) => c.length === 2 && [0, 1, 2].every(g => (c[0][g] === c[1][g]) === (g === f)), tell: (n, f) => `only the ${LOOK[f]} is the same` },
+    but1: { w: 4, fits: (c, f) => c.length === 2 && [0, 1, 2].every(g => (c[0][g] === c[1][g]) === (g !== f)), tell: (n, f) => `only the ${LOOK[f]} is different` },
     ladder: { w: 5.5, fits: (c, k) => c.every((p, i) => !i || shares(p, c[i - 1]) === k), tell: (n, k) => ['everything changes each time', 'exactly two things change each time', 'only one thing changes each time'][k] },
     // readings that only weed: people hold them, the app never says them
     mono: { w: 3, odd: true, fits: (c, f) => [1, -1].some(d => c.every((p, i) => !i || (p[f] - c[i - 1][f]) * d > 0)) },
+    inorder: { w: 3, odd: true, fits: (c, f) => [1, -1].some(d => c.every((p, i) => !i || (p[f] - c[i - 1][f]) * d >= 0)) },      // one way or the other, and two alike may stand side by side
+    disorder: { w: 3.5, odd: true, fits: (c, f) => !K.inorder.fits(c, f) },
     link: { w: 4.5, odd: true, fits: c => c.every((p, i) => !i || shares(p, c[i - 1]) > 0) },
     zig: { w: 4.5, odd: true, fits: (c, f) => c.length === 3 && (c[1][f] - c[0][f]) * (c[1][f] - c[2][f]) > 0 },
     low: { w: 4, odd: true, fits: (c, f, d, i) => i < c.length && c.every(p => (p[f] - c[i][f]) * d >= 0) },
@@ -122,8 +126,8 @@
   R.tell = (r, n) => K[r[0]].tell(n, ...r.slice(1));
   R.on = (r, c) => { const l = K[r[0]].on ? K[r[0]].on(c, ...r.slice(1)).filter(i => i >= 0) : null; return l && l.length ? l : c.map((_, i) => i); };
   const test = r => { const fn = K[r[0]].fits, [, a, b, c, d, e, f] = r; switch (r.length) { case 8: return x => fn(x, a, b, c, d, e, f, r[7]); case 1: return x => fn(x); case 2: return x => fn(x, a); case 3: return x => fn(x, a, b); case 4: return x => fn(x, a, b, c); case 5: return x => fn(x, a, b, c, d); default: return x => fn(x, a, b, c, d, e, f); } };
-  /** Words between two neighbours, for rules about what they share (common, noshare) or what changes (ladder): [[left neighbour, text] …] or null. */
-  R.notes = (r, c) => ['common', 'noshare', 'ladder'].includes(r[0]) ? c.slice(1).map((p, i) => { const l = [0, 1, 2].filter(f => (p[f] === c[i][f]) === (r[0] !== 'ladder')).map(f => LOOK[f]); return [i, l.length > 2 ? 'all three' : !l.length ? 'nothing' : c.length > 2 && l.length > 1 ? 'two' : l.join(', ')]; }) : null;
+  /** Words between two neighbours, for rules about what they share (common, noshare and the like) or what changes (ladder): [[left neighbour, text] …] or null. */
+  R.notes = (r, c) => ['common', 'share', 'noshare', 'only1', 'but1', 'ladder'].includes(r[0]) ? c.slice(1).map((p, i) => { const l = [0, 1, 2].filter(f => (p[f] === c[i][f]) === (r[0] !== 'ladder')).map(f => LOOK[f]); return [i, l.length > 2 ? 'all three' : !l.length ? 'nothing' : c.length > 2 && l.length > 1 ? 'two' : l.join(', ')]; }) : null;
   const kept = {}, vals = f => { const x = []; for (let v = W.lo[f]; v <= W.hi[f]; v++) x.push(v); return x; };
   /** Every rule of the table above for cards with this many figures, light ones first: [{ r, w, t(card), odd }]. counts: the numbers differ, too. */
   R.library = function (ns, counts) {
@@ -134,10 +138,10 @@
     for (const f of F) {
       put('same', f); put('diff', f); for (const g of F) if (g !== f) { put('samebut', f, g); if (g > f) { put('sames', f, g); put('eitherSame', f, g); put('map', f, g); } }
       if (many) { for (const k of ['notsame', 'notdiff', 'ends', 'endsdiff', 'adj', 'noadj', 'odd', 'partner', 'twice', 'mirror', 'beat']) put(k, f); for (const k of spots) put('oddat', f, k); for (const k of [0, 1]) { put('pair', k, f); put('nopair', k, f); } for (let k = 2; k < hi; k++) put('kinds', f, k); }
-      if (many && f) { put('mono', f); put('zig', f); }
+      if (many && f) for (const k of ['mono', 'zig', 'inorder', 'disorder']) put(k, f);
       if (f) for (const d of [1, -1]) { put('up', f, d); if (many) { put('slope', f, d); put('rise', f, d); put('valley', f, d); put('flat', f, d); for (const i of ns[0] === hi ? Array.from({ length: hi - 2 }, (_, j) => j + 1) : []) put('low', f, d, i); for (const k of spots) put('peak', f, d, k); } if (f < 3) for (const [g, u] of V) if (g !== f) put('boss', f, d, g, u); }
     }
-    for (const k of ['twins', 'notwins', 'clones']) put(k); for (const k of [2, 1, 0]) put('ladder', k); if (many) put('link'); if (lo < 3) { put('share'); put('noshare'); put('common', 1); put('common', 2); }
+    for (const k of ['twins', 'notwins', 'clones']) put(k); for (const k of [2, 1, 0]) put('ladder', k); if (many) put('link'); if (lo < 3) { put('share'); put('noshare'); put('common', 1); put('common', 2); for (const f of [0, 1, 2]) { put('only1', f); put('but1', f); } }
     if (counts) { for (let k = 2; k <= 4 * hi; k++) { put('sum', k); put('many', k); } put('even', 0); put('even', 1); for (const d of [1, -1, 2, -2]) put('step', d); put('apart', 1); put('apart', 2); put('double', 1); put('double', -1); for (const k of [0, 1]) { put('corner', k); for (const d of [1, -1]) put('sized', k, d); } put('corners'); }
     V.forEach(([f, v], i) => V.forEach(([g, u], j) => {
       if (f !== g) { put('must', f, v, g, u); if (j > i) for (const k of ['both', 'noboth', 'allboth']) if (g < 3) put(k, f, v, g, u); for (const a of f === 3 ? [] : vals(f)) if (a !== v) put('orders', g, u, f, v, a); }
@@ -180,14 +184,18 @@
      Two grounds side by side: IN has a fence around it, OUT is open. New cards wait on the fence and glide to one side. All figures of a board have one scale, because size is something one looks at. */
   let last = { w: 336, h: 330 };                                       // the box the plate was last drawn for: a run draws into the same cards
   const STEP = [0.42, 0.69, 1];                                         // small, medium, big, as in the world: single figures stand on one line
+  /** On a small board the steps of a group are closer together, so that a small one still shows its stripes. */
+  const steps = u => u < 22 ? [0.62, 0.81, 1] : STEP;
+  /** How many can stand at this place at most: at the locked place nobody changes the number, and where only single ones ever stand they are drawn bigger. */
+  const crowdAt = (d, i) => i === d.lock ? Math.max(...d.ins.concat(d.outs, [d.card]).map(c => c[i][3])) : d.most;
   function geometry(d, box) {
     const wide = !!box.wide, w = Math.min(box.w, 500), rows = Math.max(d.ins.length, d.outs.length), big = box.h > 430, lane = wide ? 8 : 12, pad = 5, cw = Math.floor((w - lane) / 2) - 2 * pad, build = made(d), stack = build && (cw - 9) / d.n < 36;
     const gap = big ? 7 : box.h < 290 ? 2 : 3, head = big ? 24 : 16, between = big ? 16 : 6, low = build ? (big ? 20 : 14) : 0, more = build ? (stack ? 2 : 1) : d.news.length, least = build ? 42 : 36, space = box.h - head - pad - between - more * low - gap * (rows + more - 2) - 1;
     // the rows of the board and the player's rows share the height; what the player taps never gets lower than `least`
     const hn = Math.max(least, Math.min(build ? 92 : 64, Math.floor(space / (rows / (build ? 1.45 : 1.06) + more)))); const h = Math.max(24, Math.min(build ? 62 : 60, Math.floor((space - more * hn) / rows))), mw = stack ? w - 2 * pad : cw;
     const y0 = head, y1 = y0 + rows * (h + gap) - gap + between, H = y1 + more * (hn + low + gap) - gap + pad;
-    const slot = (a, b) => d.most > 2 ? Math.max(Math.min(a / d.most, b), Math.min(a / 2, b / 2)) : Math.min(a / d.most, b), unit = Math.floor(Math.min(50, slot((cw - 6) / d.n, h - 9) * (d.most > 1 ? 0.9 : 0.96)));
-    return { w, H, cw, h, hn, mw, gap, lane, pad, y0, y1, low, stack, unit, big, wide, x: side => side ? pad : w - pad - cw, mid: Math.round((w - cw) / 2) };
+    const slot = (a, b, m) => m > 2 ? Math.max(Math.min(a / m, b), Math.min(a / 2, b / 2)) : Math.min(a / m, b), room = m => Math.floor(Math.min(50, slot((cw - 6) / d.n, h - 9, m) * (d.most > 1 ? 0.9 : 0.96))), unit = room(d.most), many = d.most > 1 ? Array.from({ length: d.n }, (_, i) => crowdAt(d, i)) : null;
+    return { w, H, cw, h, hn, mw, gap, lane, pad, y0, y1, low, stack, unit, many, units: many && many.map(m => Math.min(room(m), unit * 2)), big, wide, x: side => side ? pad : w - pad - cw, mid: Math.round((w - cw) / 2) };
   }
   const f1 = x => String(Math.round(x * 10) / 10), OK = '<i class="sort-ok"><svg viewBox="0 0 24 24"><path d="m5 13 5 5L19 7"/></svg></i>';
   /** Where the figures of a card stand: [x, width] each. */
@@ -204,7 +212,7 @@
   /** The inside of a card. o: { bar: figures with a line under them, yes: the line is whole, else broken, ok: a tick, mine: the bars belong to a player's rule, not to the true one } */
   function face(d, g, c, w, h, o) {
     o = o || {}; const words = o.bar && !o.mine && h > 40 ? R.notes(d.rule, c) : null, s = stand(d, g, c, w, o.own), hh = h - (words ? 15 : 7);
-    const fig = (p, i, cls) => `<g${cls || ''} transform="translate(${f1(s[i][0])} ${f1(2 + (d.most > 1 ? 0 : g.unit * (1 - STEP[p[2]]) / 2))})">${W.marks(p, { w: s[i][1], h: hh }, { most: d.most, max: g.unit })}</g>`; let m = c.map((p, i) => fig(p, i)).join('');
+    const fig = (p, i, cls) => `<g${cls || ''} transform="translate(${f1(s[i][0])} ${f1(2 + (d.most > 1 ? 0 : g.unit * (1 - STEP[p[2]]) / 2))})">${g.many ? W.marks([p[0], p[1], 2, p[3]], { w: s[i][1], h: hh }, { most: g.many[i], max: g.units[i] * steps(g.units[i])[p[2]] }) : W.marks(p, { w: s[i][1], h: hh }, { most: 1, max: g.unit })}</g>`; let m = c.map((p, i) => fig(p, i)).join('');
     const a = o.bar && !o.mine ? act(d, g, c, s, w, h, hh, o.yes) : null;
     if (d.most > 1) m += s.slice(1).map(q => `<path class="sort-mid" d="M${f1(q[0])} ${f1(h * 0.24)}V${f1(h * 0.76)}"/>`).join('');
     if (a) m = `${a.back || ''}${(a.dry || []).map(i => fig([c[i][0], 2, c[i][2], c[i][3]], i, ' class="sort-dry"')).join('')}<g${a.turn ? ` transform="rotate(${a.turn} ${f1(w / 2)} ${f1(h - 7)})"` : ''}>${m}${a.front || ''}</g>`;

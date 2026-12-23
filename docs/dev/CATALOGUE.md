@@ -2,7 +2,7 @@
 
 Do not edit by hand: change the data and run `python3 tools/catalogue/catalogue.py --write`.
 
-**Counts.** 37 places in 8 puzzle regions, 65 puzzle types (53 open at release, 12 open later, one a month), 22 kinds of thinking, 7 roles, 51 types answered by building or acting and not by choosing from options, 6 worlds plus everyday situations and one world that is never trained. By build step: first playable 7, second build +21, release +25, dated 12.
+**Counts.** 37 places in 8 puzzle regions, 65 puzzle types (53 open at release, 12 open later, one a month), 22 kinds of thinking, 7 roles, 48 types answered by building or acting and not by choosing from options, 6 worlds plus everyday situations and one world that is never trained. By build step: first playable 7, second build +21, release +25, dated 12.
 
 Two types are of the same **kind** when one method card solves both without changing a step, once the picture has been read (test and first count: F06). A **role** is what the player does: solver 43, tester 9, programmer 3, teacher 3, critic 3, planner 2, rival 2 (types per role).
 
@@ -104,7 +104,7 @@ A **law** is one thought that is the key to puzzles in unlike places. Players ne
 | **Impossible?** | 16 What never changes? | solver | Four starts under the same moves. Which can reach the goal? Then show the way, or tap why it can't be done. | sort + act | Marked "can't" but it can: the shortest way plays. Marked "can" but it can't: the way to the closest position plays. "This is as close as it gets." | your marks, that start settled | at least 12 move systems, each retired after three first-time solutions | full search; every offered quantity tested on every state | X | own engine (M1) |
 | **Two ways** | 6 Is there another reading? | solver | The examples fit more than one rule, and the Voice is sure of one. Build another that fits as well; deeper down, find the picture that would decide. | build + tap | Both of your rules play on the examples; the one that breaks stops. | the answer that held | the second reading is far from the first | rival rules listed by the solver | T C X | Grids (M2), Numbers (M3), Strings (dated), Machines (M3) |
 | **Unspoken rules** | 6 Is there another reading? | solver | It looks impossible until you drop something nobody said. Comes unannounced among ordinary puzzles. | act | Your move plays and stops where the goal is still open. Nothing says what you took for granted. | the start | at least 16 hidden assumptions, each met a few times | one solution class in the wider move space; written by hand | X | own engine (M3) |
-| **Objection** | 22 What would sink it? | critic | The Voice makes a confident claim. Build or tap the case that breaks it, or let it stand. | build or tap | The fact slides onto the claim. It falls, or nothing happens: "True or not, the claim stands." | the fact you tried is grey | spare facts; claims that nearly hold | every case tried; verdicts balanced within each sentence pattern | R E | Box (M2), Claims (M3), Echo (M3) |
+| **Objection** | 22 What would sink it? | critic | The Voice claims something about cards. Which card, pair, row or table shows that it is wrong, or does none of these? | tap | The fact slides onto the claim. It falls, or nothing happens: "True or not, the claim stands." | the fact you tried is grey | spare facts; claims that nearly hold | every case tried; verdicts balanced within each sentence pattern | R E | Box (M2), Claims (M3), Echo (M3) |
 
 ### Real life
 

@@ -18,7 +18,11 @@
      ['group', b, B, s, n]            n figures of shape s · s null: of any shape · n null: any number of shape s
      ['corner', b, B]                 as many figures as corners
      ['yes', …]                       a rule of the world Figures
-     ['mem', want, when, looks]       compared with the card before (when 'last') or with all cards before ('ever'): want 0: never alike in these looks, 1: always alike */
+     ['least', k, [[f, v] × 3]]       at least k of three looks are right, whichever they are
+     ['even', b, B]                   an even number of them
+     ['any']                          every card
+     ['mem', want, when, looks]       compared with the card sent before (when 'last') or with all cards sent before ('ever'), in or not: want 0: never alike in these looks, 1: always alike
+     ['on', n, looks]                 cards with these looks stay out: 1 always, 2 on every second card, 3 on every third */
   const CROSS = { and: [1, 0, 0, 0], a: [1, 1, 0, 0], c: [1, 0, 1, 0], or: [1, 1, 1, 0], all: [1, 1, 1, 1], iff: [1, 0, 0, 1], must: [1, 0, 1, 1], turn: [1, 1, 0, 1], anot: [0, 1, 0, 0], xor: [0, 1, 1, 0], nand: [0, 1, 1, 1], nor: [0, 0, 0, 1], nota: [0, 0, 1, 1], notc: [0, 1, 0, 1] };
   const G = { CROSS }, inBase = (b, B, a) => b < 0 || a[b] === B, alike = (a, b, l) => l.every(f => a[f] === b[f]);
   /** Does this card go in? before: the cards that were sent earlier, in or not. */
@@ -29,6 +33,10 @@
       case 'group': return inBase(r[1], r[2], a) && (r[3] === null || a[0] === r[3]) && (r[4] === null || a[3] === r[4]);
       case 'corner': return inBase(r[1], r[2], a) && a[3] === W.corners[a[0]];
       case 'yes': return Y.fits(r.slice(1), a);
+      case 'least': return r[2].filter(([f, v]) => a[f] === v).length >= r[1];
+      case 'even': return inBase(r[1], r[2], a) && a[3] % 2 === 0;
+      case 'any': return true;
+      case 'on': return ((before || []).length + 1) % r[1] !== 0 || !r[2].every(([f, v]) => a[f] === v);
       default: { const l = before || []; if (!l.length) return true; const hit = r[2] === 'last' ? alike(a, l[l.length - 1], r[3]) : l.some(b => alike(a, b, r[3])); return r[1] ? hit : !hit; }
     }
   };
@@ -49,7 +57,11 @@
       case 'group': { const n = r[4] === null ? 'any number of' : W.num[r[4]], who = crowd(r[3] === null ? [[r[1], r[2]]] : [[r[1], r[2]], [0, r[3]]]); return r[3] === null ? `${cap(n)} ${who} go in, whatever the shape.` : `${cap(n)} ${who} ${r[4] === null ? 'goes' : 'go'} in.`; }
       case 'corner': return `${cap(crowd([[r[1], r[2]]]))} go in if there are as many as the shape has corners.`;
       case 'yes': return Y.tell(r.slice(1));
-      default: { const all = r[3].length === 4, what = all ? 'card' : r[3].map(f => LOOK[f]).join(' and '); if (r[1]) { const l = r[3].map(f => LOOK[f]); return `Cards with the same ${l.slice(0, -1).join(', ')} and ${l[l.length - 1]} as the one before go in.`; } return r[2] === 'last' ? `Never the same ${what} twice in a row.` : all ? 'Each card goes in only once.' : `Cards with the same ${what} go in only once.`; }
+      case 'least': return `At least ${W.num[r[1]]} of three must be right: ${r[2].map(([f, v]) => f === 3 ? `${W.num[v]} figure${v > 1 ? 's' : ''}` : W.word(f, v)).join(', ')}.`;
+      case 'even': return `An even number of ${crowd([[r[1], r[2]]])} goes in.`;
+      case 'any': return 'All cards go in.';
+      case 'on': { const c = crowd(r[2]); return r[1] === 1 ? `${cap(c)} never go in.` : `On every ${['second', 'third'][r[1] - 2]} card, ${c} stay out.`; }
+      default: { const all = r[3].length === 4, l = r[3].map(f => LOOK[f]), what = l.length > 1 ? `${l.slice(0, -1).join(', ')} and ${l[l.length - 1]}` : l[0]; return r[1] ? `It needs the same ${what} as the card sent before.` : r[2] === 'ever' ? all ? 'Each card goes in only once.' : `Cards with the same ${what} go in only once.` : `Never the same ${all ? 'card' : what} as the card sent before.`; }
     }
   };
   /** The rules of a list that are true of these cards. told: what the gate did with each. */
@@ -73,13 +85,13 @@
     for (let n = 0; n < 6; n++) {
       const l = G.live(d.list, cards, G.play(real, cards)); if (l.length < 2) return res; let best = null, top = -1;
       for (const a of W.all) { if (!d.mem && cards.some(b => same(a, b))) continue; const y = G.fits(real, a, cards), gone = l.filter(i => G.fits(d.list[i], a, cards) !== y).length, near = Math.max(...cards.map(b => CARD.filter(f => a[f] === b[f]).length)), s = gone * 10 + near - a[3] * 0.01; if (gone && s > top) { top = s; best = a; } }
-      if (!best) return null; res.push(best); cards.push(best);
+      if (!best && !d.mem) return null; if (!best) best = d.given[0]; res.push(best); cards.push(best);      // a gate that counts: this turn tells nothing, so a plain card passes it
     }
     return null;
   };
 
   /* ---------- how good was a test? ----------
-     All rules somebody might hold, each with a weight; a test is worth as much as it splits them. */
+     A test is worth as much as it splits the rules that are still possible, against the best card there was. */
   let book = null; const PRIOR = { is: 1, not: 0.5, and: 0.5, nand: 0.1, or: 0.15, corners: 0.4, must: 0.07, xor: 0.05 }, no = (a) => a[0] * 36 + a[1] * 12 + a[2] * 4 + a[3] - 1;
   function library() {
     if (book) return book; const L = [], put = (m, fn) => L.push({ m, says: W.all.map(fn) }), V = [[0, 1, 2, 3], [0, 1, 2], [0, 1, 2]], spans = [[1, 2], [1, 3], [2, 3], [2, 4], [3, 4]];
@@ -87,12 +99,11 @@
     V.forEach((vs, b) => vs.forEach(B => { for (const [x, y] of spans) put(0.12, a => a[b] === B && a[3] >= x && a[3] <= y); put(0.05, a => a[b] === B && a[3] === W.corners[a[0]]); for (const r of Y.list()) if (r[0] !== 'is' && r[0] !== 'corners' && r[1] !== b && r[3] !== b) put(PRIOR[r[0]] * 0.3, a => a[b] === B && Y.fits(r, a)); }));
     return book = L;
   }
-  const MEM = (() => { const L = []; for (let m = 1; m < 16; m++) { const l = CARD.filter(f => m >> f & 1); for (const when of ['last', 'ever']) for (const want of [0, 1]) L.push(['mem', want, when, l]); } return L; })();
+  /** Where the four rules can be looked at (data.open), a card is worth what it splits of those four, each of them as likely as the others. Before that nobody knows them: then the library stands for what one might think of. */
   function worth(it, w) {
-    const d = D(it), res = [], cards = d.given.slice(), y = told(it, w), split = (m, all) => all ? 2 * m / all * (1 - m / all) : 0; let alive = d.mem ? MEM.filter(r => same(G.play(r, d.given), y.slice(0, d.given.length))) : library().filter(q => d.given.every((a, i) => q.says[no(a)] === y[i]));
+    const d = D(it), res = [], cards = d.given.slice(), y = told(it, w), split = (m, all) => all ? 2 * m / all * (1 - m / all) : 0, says = d.open ? (q, c) => G.fits(q, c, cards) : (q, c) => q.says[no(c)], mass = q => d.open ? 1 : q.m; let alive = d.open ? d.list : library().filter(q => d.given.every((a, i) => q.says[no(a)] === y[i]));
     w.sent.forEach((a, i) => {
-      const says = d.mem ? (q, c) => G.fits(q, c, cards) : (q, c) => q.says[no(c)], mass = q => d.mem ? 1 : q.m, all = alive.reduce((s, q) => s + mass(q), 0), of = c => split(alive.reduce((s, q) => s + (says(q, c) ? mass(q) : 0), 0), all);
-      const best = Math.max(...W.all.map(of)); if (!(w.plus || []).includes(i)) res.push(best > 0 ? Math.round(100 * of(a) / best) / 100 : 0);
+      const all = alive.reduce((s, q) => s + mass(q), 0), of = c => split(alive.reduce((s, q) => s + (says(q, c) ? mass(q) : 0), 0), all), best = Math.max(...W.all.map(of)); if (!(w.plus || []).includes(i)) res.push(best > 0 ? Math.round(100 * of(a) / best) / 100 : 0);
       const real = y[d.given.length + i]; alive = alive.filter(q => says(q, a) === real); cards.push(a);
     });
     return res;
@@ -205,10 +216,11 @@
         return { end: 'breaks', say: y[stop] ? 'That rule keeps this one out. But it went in.' : long ? 'That rule lets this one in. But it stayed out.' : `${own} But this one stayed out.`, steps, work: next(w.sent) };
       }
       // it fits every card: one more card shows the difference
-      cards.forEach((_, i) => steps.push(at(i, true))); const c = G.apart(it, a, cards), real = G.fits(rule(it), c, cards);
+      cards.forEach((_, i) => steps.push(at(i, true))); const pass = []; let c = G.apart(it, a, cards); while (!c && pass.length < 4) { pass.push(d.given[0]); c = G.apart(it, a, cards.concat(pass)); } const real = G.fits(rule(it), c, cards.concat(pass));      // a gate that counts: plain cards until the turn comes that tells the two apart
+      pass.forEach((p, i) => steps.push({ at: 'gate', show: moment(it, w, { mood: 'yes', card: p, inside: true }), ok: true, t: 'p' + i }, { at: 'cap', show: '<span>This one goes in with both rules.</span>', ok: true, t: 'p' + i }));
       steps.push({ at: 'gate', show: moment(it, w, { mood: 'wait', card: c }), ok: true, t: 'try' }, { at: 'cap', show: '<span>One more card.</span>', ok: true, t: 'try' });
       steps.push({ at: 'gate', show: moment(it, w, { mood: real ? 'yes' : 'no', card: c, inside: real }), ok: true, t: 'end' }, { at: 'cap', show: `<span class="guess-mine">${own}</span>`, ok: true, t: 'end' }, { at: 'more', show: cell(c, real, g, !real), ok: false, t: 'end' });
-      return { end: 'breaks', say: `${w.sent.length ? 'Your cards' : 'The cards'} fit that rule. But this one ${real ? 'goes in as well' : 'stays out'}.`, steps, work: Object.assign(next(w.sent.concat([c])), { plus: (w.plus || []).concat([w.sent.length]) }) };      // round.work is the same object
+      return { end: 'breaks', say: `${w.sent.length ? 'Your cards' : 'The cards'} fit that rule. But this one ${real ? 'goes in as well' : 'stays out'}.`, steps, work: Object.assign(next(w.sent.concat(pass, [c])), { plus: (w.plus || []).concat(pass.concat([c]).map((_, i) => w.sent.length + i)) }) };      // round.work is the same object
     },
     /** The player's own cards stay. What they left open is settled by cards of the app; then the right rule goes over all of them, and the card with which the chosen rule was wrong is marked. */
     tell(it, now) {

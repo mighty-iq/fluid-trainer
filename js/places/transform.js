@@ -3,7 +3,7 @@
               a: the picture before, z: after, as text ("b.~/…", signs in SIGNS) · geo: what belongs to the place and never changes: { lines: [[x1, y1, x2, y2]], … }
               f: the frame · back: it lies in the before, the after is given · veil: the new after shows only that something stands there, not what · fog: the cells beside the frame are covered until the end, or they would tell which way it goes and nobody had to read the pairs · door: the rival behind the wrong door of a law
    answer     the rows of the frame as text: "b.o/~~~/..."      work  { cells: the same, ink: the sign the next tap draws }
-   P.rules    families of rules { needs, all() → [settings], of(settings) → [{ if, run(state) → [state, …] }] }. The first of a family is the rule, the others are what else one may read
+   P.rules    families of rules { needs, all() → [settings], of(settings) → [{ if, run(state) → [state, …] }], as?(other settings, own settings) → words }. The first of a family is the rule, the others are what else one may read
               in the pictures; `if` goes on after the word If and says all that sets it apart from the other rules of the family (mute: it has no such words; it only counts when a puzzle is checked). A state is one of world Grids, with more signs. The ideas (data/ideas/transform.js) fill it
    P.build    makes a puzzle out of pictures: works out the afters, throws the puzzle away if another reading fits and says something else, and chooses the frame */
 (function () {
@@ -167,6 +167,8 @@
   P.rivals = rivals;
   /** The right rule of a family in each of its settings. */
   const first1 = {}, firsts = id => first1[id] = first1[id] || P.rules[id].all().map(o => P.rules[id].of(o)[0]);
+  /** The right rule in every other setting, the nearest settings first (`near`: only one thing is different), in words that name what is different from this puzzle: `as(o, own)` of the family, or the words of the rule itself where they tell the whole setting. Without such words `if` is missing, and it is never told. */
+  const elsewhere = (id, own) => { const F = P.rules[id]; return F.all().map((o, i) => ({ o, i, n: Object.keys(o).filter(k => !TR.same(o[k], own[k])).length })).filter(x => x.n).sort((a, b) => a.n - b.n || a.i - b.i).map(({ o, n }) => { const r = F.of(o)[0]; return { if: F.as ? F.as(o, own) : r.mute ? null : r.if, run: r.run, near: n === 1 }; }); };
 
   const HUE = { blue: 'b', orange: 'o', green: 'g', purple: 'p', grey: 'x' };
   /** Does a sentence name only colours that stand in some picture of the puzzle? */
@@ -174,17 +176,17 @@
   /** The rule that makes what the player drew, and the first thing on the screen it can't explain. Own family first; the more pictures a rule explains before it breaks, the better. */
   function reading(it, a) {
     const D = it.data, S = D.ex.map(state), full = state(D.back ? { a: paste(D.new.a, D.f, a), geo: D.new.geo } : D.new), own = P.rules[D.rule[0]].of(D.rule[1]), shown = D.back ? D.new.z : D.veil || D.fog ? null : paste(D.new.z, D.f, a);
-    // one cell off is a slip: nobody held a rule that makes just that, unless it is the reading the puzzle leads to
-    if (gap(a, it.answer) === 1 && !(it.trap && it.trap.answer === a) && !(it.law && it.law.without === a)) return null;
-    const gives = r => { const t = text(end(r, full)); return D.back ? t === D.new.z : cut(t, D.f) === a; };
+    const gives = r => { const t = text(end(r, full)); return D.back ? t === D.new.z : cut(t, D.f) === a; }, away = elsewhere(D.rule[0], D.rule[1]);
+    // one cell off is a slip: nobody held a rule that makes just that, unless it is the reading the puzzle leads to or the rule in the setting next to this one
+    if (gap(a, it.answer) === 1 && !(it.trap && it.trap.answer === a) && !(it.law && it.law.without === a) && !away.some(r => r.near && gives(r))) return null;
     if (D.back && a === cut(text(end(own[0], after(D.new))), D.f)) {      // the picture after the after
       const f = own[0].run(full), z = f[f.length - 1], cell = W.differ(z, after(D.new)); if (cell) return { at: 'new', cell, say: 'That comes after this picture. Draw what came before it.', steps: play(it, -1, a, own[0], full).concat({ at: 'new', show: pair(it, -1, a, { now: z, mid: 'no', mark: cell }), ok: false }) };
     }
     // what is said comes from this story or is something anybody may think; the stories of the other families stay out. The other settings of the story come in with their right rule only, whose words tell the setting;
-    // the other readings always run in the setting of this puzzle, so that their words are true here
-    const words = new Set(own.map(r => r.if)), others = firsts(D.rule[0]).filter(r => !words.has(r.if) && words.add(r.if)), all = D.ex.map(e => e.a + e.z).join() + D.new.a + D.new.z; let best = null;
+    // the other readings always run in the setting of this puzzle, so that their words are true here. Where two explain the same, the setting next to this one is what somebody most likely meant
+    const words = new Set(own.map(r => r.if)), others = away.filter(r => r.if && !words.has(r.if) && words.add(r.if)), all = D.ex.map(e => e.a + e.z).join() + D.new.a + D.new.z; let best = null;
     const same = !D.veil && a === cut(D.back ? D.new.z : D.new.a, D.f);      // left as it was
-    for (const r of (D.door && gives(own[D.door]) ? [own[D.door]] : (same ? [NOTHING] : []).concat(own.slice(1), others, plainOnes()))) {
+    for (const r of (D.door && gives(own[D.door]) ? [own[D.door]] : (same ? [NOTHING] : []).concat(others.filter(r => r.near), own.slice(1), others.filter(r => !r.near), plainOnes()))) {
       if (r.mute || !named(r, all) || !gives(r)) continue;
       let k = 0; while (k < S.length && text(end(r, S[k])) === D.ex[k].z) k++;
       if (k === S.length && (shown === null || text(end(r, full)) === shown)) continue;
@@ -222,28 +224,29 @@
         trap: number of a rival or a list, scent: the (first) trap fits one of the examples, and all of them say something else in the frame, move, law: number of the rival behind the wrong door, lawMore: what the law says differently here, high: rows of the frame (3),
         most: signs to draw at most, least (2), veil, why, win, d, ask, r: for the choice between frames, wild: how much chance has a say there, at: [x, y] of the frame if it is given } → item part, or null if the puzzle is not good:
       a picture in which less than two cells change, two pictures alike; another reading that fits the examples and all that is shown of the new after, and says something else in the frame; a trap that is right or that nothing refutes;
-      a frame that needs less than two signs, that can be copied from the other picture but for one cell, or in which the right signs can lie in less than twenty ways; a frame that comes out the same in every setting of the family, so that nobody would have to look at the pairs */
+      a frame that needs less than two signs, that can be copied from the other picture but for one cell, or in which the right signs can lie in less than twenty ways; a frame that comes out right in many settings of the family although the pairs speak against them, so that whoever knows the story could guess */
   P.build = function (sp) {
     const list = sp.ex.concat([sp.new]).map(e => typeof e === 'string' ? { a: e, geo: null } : e); if (list.some(e => !e)) return null;
     const fam = P.rules[sp.rule[0]], R = fam.of(sp.rule[1]), n = sp.ex.length, fog = !sp.veil && (sp.fog === undefined ? !sp.back : sp.fog), S = list.map(state), A = list.map(e => e.a), T = S.map(s => text(end(R[0], s))), fits = r => T.every((t, i) => i === n || text(end(r, S[i])) === t);
     if (new Set(A).size < A.length || A.some((a, i) => gap(a, T[i]) < 2)) return null;
     const other = r => text(end(r, S[n])) !== T[n], traps = [].concat(sp.trap === undefined ? [] : sp.trap).map(i => R[i]).filter(r => (sp.scent || sp.back || other(r)) && named(r, A.concat(T).join())).concat(sp.law === undefined ? [] : R[sp.law]);      // the reading behind the wrong door is the last one
     if (sp.scent && !(traps.length && T.some((t, i) => i < n && text(end(traps[0], S[i])) === t))) return null;
-    const others = new Set(); for (const r of rivals(S[0], T[0])) if (fits(r)) { if (sp.avoid && sp.avoid.test(r.if)) return null; const t = text(end(r, S[n])); if (t !== T[n]) others.add(t); }
-    const turns = sp.free || sp.back ? null : firsts(sp.rule[0]).map(r => text(end(r, S[n]))).filter(t => t !== T[n] && t !== A[n]);      // what the other settings would make of the new picture
-    if (sp.back && others.size) return null;
+    const sets = sp.free || sp.back ? null : firsts(sp.rule[0]).map(r => ({ t: text(end(r, S[n])), no: !fits(r) })), few = sets && Math.max(0, Math.floor(sets.length / 4) - 1);      // what each setting would make of the new picture. Of those that the pairs speak against (no), hardly any may make the right thing of the frame, or a guess would be good enough
     const lies = sp.back ? A[n] : T[n], beside = sp.back ? T[n] : A[n], later = sp.back && text(end(R[0], after({ z: T[n], geo: list[n].geo }))), made = traps.map(r => text(end(r, S[n]))), wrong = sp.back ? [later] : made, all = R.slice(1).map(r => text(end(r, S[n])));
-    const w = S[n].w, h = S[n].h, high = sp.high || 3, drawn = (t, a) => t !== a && /[^/w.]/.test(t); let best = null;      // drawn: a wrong picture that can be drawn at all
+    const w = S[n].w, h = S[n].h, high = sp.high || 3, drawn = (t, a) => t !== a && /[^/w.]/.test(t), frames = [];      // drawn: a wrong picture that can be drawn at all
     for (let y = 0; y + high <= h; y++) for (let x = 0; x + 3 <= w; x++) {
       if (sp.at && (sp.at[0] !== x || sp.at[1] !== y)) continue;
       const f = [x, y, 3, high], a = cut(lies, f), k = a.replace(/[/.w]/g, '').length; if (k < (sp.least || 2) || k > (sp.most || 6) || gap(a, cut(beside, f)) < 2 || ways(a, sp.veil) < 20) continue;
       if (sp.ok && !sp.ok(f, a)) continue;
-      if ([...others].some(t => cut(t, f) !== a && (sp.veil || fog || paste(t, f, a) === T[n]))) continue;
-      const other1 = turns && new Set(turns.map(t => cut(t, f)).filter(t => drawn(t, a))).size; if (turns && !other1) continue; if (sp.scent && !sp.back && made.some(t => cut(t, f) === a)) continue;
+      const cuts = sets && sets.map(x => cut(x.t, f)), other1 = sets && new Set(cuts.filter((t, i) => sets[i].t !== A[n] && drawn(t, a))).size; if (sets && (!other1 || cuts.filter((t, i) => sets[i].no && t === a).length > few)) continue; if (sp.scent && !sp.back && made.some(t => cut(t, f) === a)) continue;
       if (wrong.length && (sp.scent || sp.back) && !drawn(cut(wrong[0], f), a)) continue; if (sp.law !== undefined && !drawn(cut(made[made.length - 1], f), a)) continue;
       const inside = wrong.length ? gap(cut(wrong[0], f), a) : 0, seen = wrong.length && !sp.back && !fog ? gap(wrong[0], T[n]) - inside : 0, v = 3 * inside - 2 * seen + (other1 || 0) + new Set(all.map(t => cut(t, f))).size + gap(a, cut(beside, f)) + (sp.r ? sp.r() * (sp.wild || 1.5) : 0);
-      if (!best || v > best.v) best = { v, f, a };
+      frames.push({ v, f, a });
     }
+    if (!frames.length) return null;
+    // the long look at every other reading comes last: most pictures have no good frame anyway
+    const others = new Set(); for (const r of rivals(S[0], T[0])) if (fits(r)) { if (sp.avoid && sp.avoid.test(r.if)) return null; const t = text(end(r, S[n])); if (t !== T[n]) { if (sp.back) return null; others.add(t); } }
+    const best = frames.sort((a, b) => b.v - a.v).find(({ f, a }) => ![...others].some(t => cut(t, f) !== a && (sp.veil || fog || paste(t, f, a) === T[n])));
     if (!best) return null;
     const { f, a } = best, data = { ex: list.slice(0, n).map((e, i) => ({ a: e.a, z: T[i], geo: e.geo || null })), new: { a: A[n], z: T[n], geo: list[n].geo || null }, f, back: !!sp.back, veil: !!sp.veil, fog, rule: sp.rule, door: sp.law || 0, inks: Object.keys(SIGNS).filter(c => c !== 'w' && c !== 'u' && c !== '.' && A.concat(T).some(t => t.includes(c))), why: sp.why, win: sp.win };
     const bad = i => { const t = cut(wrong[i], f); return drawn(t, a) && (sp.back || !fits(traps[i])) ? t : null; };

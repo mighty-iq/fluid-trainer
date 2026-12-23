@@ -712,8 +712,8 @@
    "region": "assume",
    "kind": 22,
    "role": "critic",
-   "does": "The Voice makes a confident claim. Build or tap the case that breaks it, or let it stand.",
-   "answer": "build or tap",
+   "does": "The Voice claims something about cards. Which card, pair, row or table shows that it is wrong, or does none of these?",
+   "answer": "tap",
    "depth": "spare facts; claims that nearly hold",
    "check": "every case tried; verdicts balanced within each sentence pattern",
    "near": "",
@@ -2034,6 +2034,6 @@
   },
   "open_at_release": 53,
   "worlds": 6,
-  "built": 51
+  "built": 48
  }
 }
