@@ -177,7 +177,7 @@
     if (right) return { end: 'right', say: d.weak ? `${W.total} tons get through. No other way takes more.` : `${W.total}. No way is cheaper.`, steps };
     const k = fork(d, a), i = a[k]; steps.push({ at: 's' + i, show: stop(d, i, W.states[k], 'turn'), ok: false, t: 'end' });
     const again = k > 0 && a.filter(x => x === i).length > 1, nth = ['first', 'second', 'third', 'fourth', 'fifth'][a.slice(0, k + 1).filter(x => x === i).length - 1], at = name(d, i);      // a stop that the way passes twice
-    return { end: 'breaks', say: again ? `${W.total}. A way for ${d.best} turns off the ${nth} time at ${at}.` : (d.weak ? `${W.total} tons get through. Another way takes ${d.best}.` : `${W.total}. There is a way for ${d.best}.`) + ` It turns off ${k ? 'at ' + at : 'at the start'}.`, steps };
+    return { end: 'breaks', say: again ? `${d.weak ? `${W.total} tons, not ${d.best}. Better: turn off` : `${W.total}. A way for ${d.best} turns off`} the ${nth} time at ${at}.` : (d.weak ? `${W.total} tons get through. Another way takes ${d.best}.` : `${W.total}. There is a way for ${d.best}.`) + ` It turns off ${k ? 'at ' + at : 'at the start'}.`, steps };
   }
   const tell = item => ({ say: item.data.why, steps: go(item.data, item.answer, true).steps, work: { way: item.answer.slice() } });
   function refuted(item, a) { const W = walk(item.data, a); return !W || !W.done || judge(item, a).right ? null : { at: 's' + a[fork(item.data, a)] }; }

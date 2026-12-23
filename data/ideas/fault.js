@@ -175,13 +175,14 @@
     return done(d, m, ['p' + near], why, 0.1 + 0.07 * n + 0.15 * (k - 2) + (rung ? 0.1 : 0));
   }
   /* ---------- which curtain? ---------- */
-  /** The curtains somebody opens who only looks where they hang: right before the first dark window, before a dark one in its row, nearest to a dark one, or the first in the row of a dark one. */
+  /** The curtains somebody opens who only looks where they hang, one per habit: the first · the last · right before the first dark window · right after the last one · nearest to a dark one · farthest from them ·
+      nearest of those that hang on another part than the dark ones · nearest to the source · farthest from it · in the row of a dark one, before it · the first in the row of a dark one · the middle one. */
   const habits = P.habits = (d, hide) => {
-    const N = net(d), at = i => d.n[N.W[i]], dark = d.seen.map((x, i) => x ? -1 : i).filter(i => i >= 0), near = (l, f) => l.slice().sort((a, b) => f(a) - f(b) || a - b)[0], far = i => Math.min(...dark.map(j => { const x = (at(i)[0] - at(j)[0]) * d.size[0], y = (at(i)[1] - at(j)[1]) * d.size[1]; return x * x + y * y; })), trunk = d.n[N.S[0]][0];
-    const before = hide.filter(i => i < dark[0]), row = hide.filter(i => dark.some(j => at(i)[1] === at(j)[1])), left = row.filter(i => dark.some(j => at(i)[1] === at(j)[1] && at(i)[0] < at(j)[0]));
-    return [before.length ? before[before.length - 1] : hide[0], near(left.length && d.shape === 'floors' ? left : hide, far), near(hide, far), row.length ? near(row, i => Math.abs(at(i)[0] - trunk)) : -1];
+    const N = net(d), at = i => d.n[N.W[i]], sq = (a, b) => { const x = (a[0] - b[0]) * d.size[0], y = (a[1] - b[1]) * d.size[1]; return x * x + y * y; }, dark = d.seen.map((x, i) => x ? -1 : i).filter(i => i >= 0), pick = (l, f) => l.slice().sort((a, b) => f(a) - f(b) || a - b)[0], src = d.n[N.S[0]], own = i => N.near[N.W[i]][0][0];
+    const far = i => Math.min(...dark.map(j => sq(at(i), at(j)))), end = i => sq(at(i), src), h = hide.slice().sort((a, b) => a - b), before = h.filter(i => i < dark[0]), after = h.filter(i => i > dark[dark.length - 1]), other = h.filter(i => !dark.some(j => own(j) === own(i))), row = h.filter(i => dark.some(j => at(i)[1] === at(j)[1])), left = row.filter(i => dark.some(j => at(i)[1] === at(j)[1] && at(i)[0] < at(j)[0]));
+    return [h[0], h[h.length - 1], before.length ? before[before.length - 1] : h[0], after.length ? after[0] : h[h.length - 1], pick(h, far), pick(h, i => -far(i)), pick(other.length ? other : h, far), pick(h, end), pick(h, i => -end(i)), d.shape === 'floors' && left.length ? pick(left, far) : -1, row.length ? pick(row, i => Math.abs(at(i)[0] - src[0])) : -1, h[h.length >> 1]];
   };
-  function curtain(r, lv, how, place) {
+  function curtain(r, lv, how, wrong) {
     const k = how === 'one' ? 1 : 2; let d;
     if (how === 'ring') { const g = ring(r, { p: [5, 8], w: [6, 8], rung: r.chance(0.4) ? 1 : 0 }); if (!g) return null; d = put(r, 'village', g); }
     else d = r.chance(0.35) ? map(r, { w: [6, 6], p: [6, 9], deep: 3, own: 0.5, top: 0.5 }, 'tree', r.pick(['house', 'news'])) : map(r, { f: [4, 5], p: [6, 9], w: [6, 8], skip: 0.15, long: k > 1 || r.chance(0.5) }, 'floors', r.pick(['house', 'news']));
@@ -190,8 +191,8 @@
       const m = mask(r.sample(range(n), k)), x = N.dark(m); d.ask = 'look'; if (!x || x === all(N)) return null; const real = seen(N, m), hide = r.sample(range(w), r.range(4, Math.min(5, w - 2)));
       d.seen = real.map((q, i) => hide.includes(i) ? 2 : q); if (!d.seen.includes(0) || !d.seen.includes(1)) return null;
       const l = stories(d, k); if (l.length !== 2 || size(l[0]) !== k) return null; const diff = (N.dark(l[0]) ^ N.dark(l[1])) & mask(hide); if (size(diff) !== 1) return null;
-      const good = bits(diff)[0]; if (hide.sort((a, b) => a - b).indexOf(good) !== Math.floor(place * hide.length) || (how === 'ring' && other(d, diff, 'down'))) return null;
-      if (habits(d, hide).includes(good) && r.chance(0.93)) return null; const same = hide.filter(i => i !== good), both = same.filter(i => N.dark(l[0]) >> i & 1), door = r.pick(both.length && r.chance(0.75) ? both : same); d.real = r.int(2);
+      const good = bits(diff)[0], H = habits(d, hide); if (wrong.some(k => H[k] === good) || (how === 'ring' && other(d, diff, 'down'))) return null;
+      const same = hide.filter(i => i !== good), both = same.filter(i => N.dark(l[0]) >> i & 1), door = r.pick(both.length && r.chance(0.75) ? both : same); d.real = r.int(2);
       const people = d.set === 'news', o = { ask: people ? k > 1 ? 'Two people slept, and two pairs would fit. Whom do you ask to know which?' : 'One person slept, and two would fit. Whom do you ask to know which?' : k > 1 ? 'Two parts broke, and two pairs would fit. Which curtain do you open?' : 'One part broke, and two would fit. Which curtain do you open to know?' };
       d.rule = people ? 'You may ask one person. Whoever slept passed nothing on.' : how === 'ring' ? 'You may open one curtain. Light can come from either side.' : 'You may open one curtain. Behind a broken part it is dark.';
       return done(d, ['w' + good], ['w' + door], `It was ${nums(l[0])} or ${nums(l[1])}. Only ${LET(good)} is different in the two stories.`, 0.25 + 0.05 * n + 0.1 * (k - 1), o);
@@ -248,14 +249,14 @@
     const cover = range(n).filter(i => N.dark(1 << i) & x && !(m >> i & 1)).sort((a, b) => size(N.dark(1 << b) & x) - size(N.dark(1 << a) & x)), door = cover.find(i => P.trace(d, 1 << i).bad); if (door === undefined) return null;
     return done(d, m, ['p' + door], k > 1 ? `No single part is needed for every missing dish and for no served one. It takes ${nums(m)}.` : `Every missing dish needs ${nums(m)}, and no served one does.`, 0.2 + 0.07 * n + 0.15 * (k - 1));
   }
-  /** Streets: water pipes from the top, cables from the left. A hole cuts everything at that place. */
-  function streets(r, lv) {
-    const p = [], e = [], node = {}, used = {}, side = [], ways = [], place = (x, y) => { const k = x + '.' + y; if (node[k] === undefined) { p.push([x, y, 'p']); node[k] = p.length - 1; } return node[k]; };
+  /** Streets: water pipes from the top, cables from the left. A hole cuts everything at that place. Two pipes, or two cables, never share a place: one couldn't see which goes on where. */
+  function streets(r, lv, k) {
+    const p = [], e = [], node = {}, used = {}, shared = {}, side = [], ways = [], place = (x, y) => { const k = x + '.' + y; if (node[k] === undefined) { p.push([x, y, 'p']); node[k] = p.length - 1; } return node[k]; };
     const pipes = r.range(2, 3), cables = r.range(2, 3); const run = (down, start) => { const l = [start]; for (let k = 1; k < 3; k++) l.push(TR.clamp(l[k - 1] + r.pick([-1, 0, 0, 1]), 0, 2)); return l.map((v, k) => down ? [v + 1, k + 1] : [k + 1, v + 1]); };
-    const draw = (down, starts) => { for (const s of starts) { const l = run(down, s), t = side.length, a = down ? [l[0][0], 0] : [0, l[0][1]], z = down ? [l[2][0], 4] : [4, l[2][1]]; const steps = [a, ...l, z]; for (let k = 1; k < steps.length; k++) { const key = [steps[k - 1].join('.'), steps[k].join('.')].sort().join('-'); if (used[key]) return false; used[key] = 1; } if (ways.some(q => q.end === z.join('.'))) return false; side.push(down ? 0 : 1); ways.push({ end: z.join('.') }); p.push([a[0], a[1], 's', t]); const A = p.length - 1; p.push([z[0], z[1], 'w', t]); const Z = p.length - 1, all = [A, ...l.map(q => place(...q)), Z]; for (let k = 1; k < all.length; k++) e.push([all[k - 1], all[k], t]); } return true; };
+    const draw = (down, starts) => { for (const s of starts) { const l = run(down, s), t = side.length, a = down ? [l[0][0], 0] : [0, l[0][1]], z = down ? [l[2][0], 4] : [4, l[2][1]]; if (l.some(q => shared[(down ? 'w' : 'l') + q.join('.')])) return false; for (const q of l) shared[(down ? 'w' : 'l') + q.join('.')] = 1; const steps = [a, ...l, z]; for (let k = 1; k < steps.length; k++) { const key = [steps[k - 1].join('.'), steps[k].join('.')].sort().join('-'); if (used[key]) return false; used[key] = 1; } if (ways.some(q => q.end === z.join('.'))) return false; side.push(down ? 0 : 1); ways.push({ end: z.join('.') }); p.push([a[0], a[1], 's', t]); const A = p.length - 1; p.push([z[0], z[1], 'w', t]); const Z = p.length - 1, all = [A, ...l.map(q => place(...q)), Z]; for (let k = 1; k < all.length; k++) e.push([all[k - 1], all[k], t]); } return true; };
     if (!draw(true, r.sample([0, 1, 2], pipes)) || !draw(false, r.sample([0, 1, 2], cables))) return null;
     for (const a of Object.keys(used)) for (const b of Object.keys(used)) if (a < b) { const [p1, p2] = a.split('-').map(q => q.split('.').map(Number)), [q1, q2] = b.split('-').map(q => q.split('.').map(Number)); if (p1[0] !== p2[0] && p1[1] !== p2[1] && q1[0] !== q2[0] && q1[1] !== q2[1] && p1[0] + p2[0] === q1[0] + q2[0] && p1[1] + p2[1] === q1[1] + q2[1]) return null; }      // two lines may only meet at a place
-    const d = put(r, 'street', { p, e, cols: 5, rows: 4, top: 1, shape: 'streets' }, { net: 'two', side }), N = net(d), n = N.P.length, k = lv < 7 ? 1 : 2, m = mask(r.sample(range(n), k)), x = N.dark(m); if (n < 7) return null; d.seen = seen(N, m); if (size(x) < 2 || size(all(N) & ~x) < 1 || !only(d, m)) return null;
+    const d = put(r, 'street', { p, e, cols: 5, rows: 4, top: 1, shape: 'streets' }, { net: 'two', side }), N = net(d), n = N.P.length, m = mask(r.sample(range(n), k)), x = N.dark(m); if (n < 7) return null; d.seen = seen(N, m); if (size(x) < 2 || size(all(N) & ~x) < 1 || !only(d, m)) return null;
     const door = range(n).filter(i => !(m >> i & 1) && N.dark(1 << i) & x && N.dark(1 << i) & ~x).sort((a, b) => size(N.dark(1 << b) & x) - size(N.dark(1 << a) & x))[0]; if (door === undefined) return null; if (count(N, x) === m && r.chance(0.85)) return null;      // mostly another place lies on as many of the cut lines
     return done(d, m, ['p' + door], k > 1 ? `No single place lies on every line that is cut and on no other. It takes ${nums(m)}.` : `Every line that is cut runs through ${nums(m)}, and no other line does.`, 0.2 + 0.06 * n + 0.15 * (k - 1));
   }
@@ -271,7 +272,7 @@
   }
 
   const I = (id, lv, say, draw, more) => P.ideas.push(Object.assign({ id, lv, say, draw }, more));
-  const plain = f => (r, lv) => many(r, 12, () => f(r, lv)), look = how => (r, lv) => { const place = r(); return many(r, 60, () => curtain(r, lv, how, place)); }, both = (share, f) => (r, lv) => { const turned = r.chance(share); return many(r, 80, () => f(r, lv, turned)); };      // the place of the telling curtain is drawn once, then maps are tried until one has it there
+  const plain = f => (r, lv) => many(r, 12, () => f(r, lv)), look = how => (r, lv) => { const wrong = range(12).filter(k => r.chance(k === 2 || k === 6 ? 0.66 : 0.48)); return many(r, 250, () => curtain(r, lv, how, wrong)); }, both = (share, f) => (r, lv) => { const turned = r.chance(share); return many(r, 80, () => f(r, lv, turned)); };      // which habits of place must be wrong is drawn once, then maps are tried until they are: so none of them is right in much more than a third
   I('shared', [1, 3], 'The culprit stands before everything that is dark and before nothing that is lit.', plain((r, lv) => one(r, lv, 'tree')));
   I('floors', [1, 3], 'The first dark floor tells you where it broke, not the last one.', plain((r, lv) => one(r, lv, 'floors')));
   I('apart', [3, 6], 'A lit window between dark ones means that two things broke.', (r, lv) => { const turned = r.chance(0.28); return many(r, 60, () => two(r, lv, r.pick(['tree', 'tree', 'floors']), turned)); }, { law: { id: 'two' } });
@@ -283,10 +284,10 @@
   I('curtain', [9, 11], 'Look where the two stories differ, not where it is dark in both.', look('one'));
   I('pairs', [10, 12], 'Two pairs fit. The look that settles it is where one pair leaves light.', look('two'));
   I('circle', [11, 12], 'With light from both sides the telling curtain can be far from the dark ones.', look('ring'));
-  I('suspect', [3, 8], 'What is new is blamed first. Look at the dark window it can’t have reached.', (r, lv) => { const turned = r.chance(0.28), more = r.chance(lv < 5 ? 0.6 : 0.92); return many(r, 80, () => suspect(r, lv, turned, more)); }, { law: { id: 'other' } });
+  I('suspect', [3, 6], 'What is new is blamed first. Look at the dark window it can’t have reached.', (r, lv) => { const turned = r.chance(0.28), more = r.chance(lv < 5 ? 0.75 : 0.92); return many(r, 80, () => suspect(r, lv, turned, more)); }, { law: { id: 'other' } });
   I('calls', [3, 8], 'Who has a phone and does not call has light.', both(0.33, calls), { law: { id: 'silence' } });
   I('kitchen', [3, 9], 'Whatever came out clears everything it needed.', (r, lv) => { const k = lv > 5 && r.chance(0.6) ? 2 : 1; return many(r, 200, () => kitchen(r, lv, k)); }, { held: true });
-  I('hole', [3, 9], 'Look for the place where the cut lines meet.', plain(streets), { held: true });
+  I('hole', [3, 9], 'Look for the place where the cut lines meet.', (r, lv) => { const k = lv > 4 && r.chance(lv < 7 ? 0.4 : 0.65) ? 2 : 1; return many(r, 200, () => streets(r, lv, k)); }, { held: true });
   I('gossip', [2, 9], 'The first one is not the one with most friends, but the one from whom all are near enough.', plain(friends), { held: true });
 
   /* ---------- fixed puzzles: how the screen works, and one before every idea that shows something new ---------- */
@@ -295,9 +296,9 @@
   P.controls = () => small('house', { cols: 3, rows: 2, p: [[1, 0, 's'], [0, 1, 'p'], [1.5, 1, 'p'], [0, 2, 'w'], [1, 2, 'w'], [2, 2, 'w']], e: [[0, 1], [0, 2], [1, 3], [2, 4], [2, 5]] }, 2, { why: 'Every dark window is behind 2, and no lit one is.' },
     { guide: [say('b and c are dark. Both are behind part 2. Tap it.', 'p1'), say('Check breaks this part and holds it against every window.', 'main')] });
   P.script.first_hidden = () => small('house', { cols: 4, rows: 3, p: [[1.5, 0, 's'], [0.5, 1, 'p'], [2.5, 1, 'p'], [1, 2, 'p'], [0, 3, 'w'], [1, 3, 'w'], [2, 3, 'w'], [3, 3, 'w']], e: [[0, 1], [0, 2], [1, 4], [1, 3], [3, 5], [2, 6], [2, 7]] }, 5, { tries: [{ f: [0] }], rule: TAPE, why: 'The new 1 brought a back. But b stayed dark, so 3 was broken too.' },
-    { level: 4, ask: 'What was broken at first? Tap as few parts as you can.', guide: [say('First a and b were dark. Then a new 1 went in, and a had light. So tap 1.', 'p0'), say('b was dark all the same. Tap 3 as well.', 'p2'), say('Check plays the first picture, then the row below.', 'main')] });
+    { level: 3, ask: 'What was broken at first? Tap as few parts as you can.', guide: [say('First a and b were dark. Then a new 1 went in, and a had light. So tap 1.', 'p0'), say('b was dark all the same. Tap 3 as well.', 'p2'), say('Check plays the first picture, then the row below.', 'main')] });
   P.script.first_travels = () => small('garden', { cols: 4, rows: 3, p: [[1.5, 0, 's'], [0.5, 1, 'p'], [2.5, 1, 'p'], [0.5, 2, 'p'], [2.5, 2, 'p'], [0.5, 3, 'w'], [2.5, 3, 'w']], e: [[0, 1], [0, 2], [1, 3], [2, 4], [3, 5], [4, 6]] }, 4, { tries: [{ x: [2, 3] }], rule: SWAP, why: 'When 3 and 4 changed places, the dry spot changed sides too. 3 took it along.' },
-    { level: 5, ask: 'What is broken? Tap as few parts as you can.', guide: [say('First a was dry. Then 3 and 4 changed places, and b was dry. Tap 3.', 'p2'), say('Check plays the first picture, then the row below.', 'main')] });
+    { level: 4, ask: 'What is broken? Tap as few parts as you can.', guide: [say('First a was dry. Then 3 and 4 changed places, and b was dry. Tap 3.', 'p2'), say('Check plays the first picture, then the row below.', 'main')] });
   P.script.first_single = () => small('house', { cols: 4, rows: 3, p: [[1.5, 0, 's'], [0.5, 1, 'p'], [2.5, 1, 'p'], [0.5, 2, 'p'], [0, 3, 'w'], [1, 3, 'w'], [2, 3, 'w'], [3, 3, 'w']], e: [[0, 1], [0, 2], [1, 3], [3, 4], [3, 5], [2, 6], [2, 7]] }, 5, { tries: [{ f: [0] }, { f: [2] }, { f: [0, 2] }], rule: TAPES, why: 'A new 1 didn’t help, because 3 was broken as well. It takes both.' },
     { level: 6, ask: 'What was broken at first? Tap as few parts as you can.', guide: [say('Three tries. A new 1, a new 3, and both. Light came back only with both. Tap 1.', 'p0'), say('Now tap 3.', 'p2'), say('Check plays the first picture, then row after row.', 'main')] });
   const LOOP = (more, extra) => ({ cols: 6, rows: 4, top: 0.8, shape: 'ring', route: 'line', byRow: true, p: [[2.5, 0, 's'], [1, 0, 'c'], [1, 1, 'j'], [0, 1, 'w'], [1, 2, 'p'], [1, 3, 'c'], [2.5, 3, 'j'], [2.5, 4, 'w'], [4, 3, 'c'], [4, 2, 'p'], [4, 1, 'j'], [5, 1, 'w'], [4, 0, 'c']].concat(more || []), e: [[0, 1], [1, 2], [2, 3], [2, 4], [4, 5], [5, 6], [6, 7], [6, 8], [8, 9], [9, 10], [10, 11], [10, 12], [12, 0]].concat(extra || []) });
