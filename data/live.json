@@ -1,1 +1,32 @@
-{"_about": "The puzzle types that are open in this build. The rest of the catalogue is fog.", "types": ["teach.figures", "order.grids", "probe.machines", "missing.figures", "last", "impossible", "truth"]}
+{
+ "_about": "The puzzle types that are open in this build. The rest of the catalogue is fog.",
+ "types": [
+  "teach.figures",
+  "order.grids",
+  "probe.machines",
+  "missing.figures",
+  "last",
+  "impossible",
+  "truth",
+  "transform.grids",
+  "twoways.grids",
+  "flaw.figures",
+  "sort.figures",
+  "guess.figures",
+  "carry.figures",
+  "sequence.numbers",
+  "kinds",
+  "lineup",
+  "who",
+  "knows",
+  "enough",
+  "spark",
+  "fault",
+  "barter",
+  "evidence",
+  "routes",
+  "crates",
+  "code",
+  "moving"
+ ]
+}

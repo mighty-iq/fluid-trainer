@@ -53,7 +53,7 @@ button.quiet{background:none;border:0;min-height:44px;padding:0 10px;font-size:c
 @media(min-width:620px),(max-height:480px){.sheet-back{place-items:center}}
 .sheet{background:var(--panel);border:1.5px solid var(--ink);border-radius:18px;padding:20px 18px 18px;width:min(100%,460px);max-height:calc(100dvh - 24px);overflow:auto;display:grid;gap:10px}
 .sheet h2,.sheet p{margin:0}.sheet .row{display:flex;gap:10px;flex-wrap:wrap}.sheet .row>*{flex:1 1 130px}
-.toast{position:fixed;left:50%;top:56px;width:max-content;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:10px;padding:10px 14px;z-index:60;max-width:min(92vw,420px);font-weight:600;font-size:calc(15px*var(--fs))}
+.toast{position:fixed;pointer-events:none;left:50%;top:56px;width:max-content;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:10px;padding:10px 14px;z-index:60;max-width:min(92vw,420px);font-weight:600;font-size:calc(15px*var(--fs))}
 
 /* ---------- shared pieces for places ---------- */
 .key{background:var(--panel);border:1.5px solid var(--edge);border-radius:9px;min-width:44px;min-height:44px;padding:0;display:grid;place-items:center;font-weight:650;color:var(--ink)}
