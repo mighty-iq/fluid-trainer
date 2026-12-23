@@ -27,17 +27,18 @@
   };
   const FIXED = ['the last', 'the first', 'the middle', 'any piece'], hit = (d, k) => Math.max(...Object.keys(P.guess).filter(g => !FIXED.includes(g)).map(g => { const l = P.guess[g](d); return l.includes(k) ? 1 / l.length : 0; }));
 
-  /** o: { truth: the readings that are this idea, form, C, rows, full: the board as it should be, flaws: [[cell, wrong piece] …], only, count, waves, tags, tint, scene, ask, right, why: text or fn(cell, right piece, wrong piece), door: which reading may be the wrong door, need: a door there must be, law } */
+  /** o: { truth: the readings that are this idea, form, C, rows, full: the board as it should be, flaws: [[cell, wrong piece] …], only, count, waves, tags, tint, scene, path, ask, right, why: text or fn(cell, right piece, wrong piece), door: which reading may be the wrong door, need: a door there must be, seen: it may be a piece that stands out, law } */
   function build(r, level, o) {
-    if (!o.full.every(p => p.every((v, f) => v >= W.lo[f] && v <= W.hi[f]))) return null;
+    if (!o.full.every(p => p.every((v, f) => v >= W.lo[f] && v <= W.hi[f]))) return null; if (o.only && new Set(o.only.map(i => o.full.slice(i - o.C + 1, i).map(look).join())).size < o.only.length) return null;      // two rows that start alike would say by themselves which result is wrong
     const n = o.full.length, say = (x, k, p, q) => typeof x === 'function' ? x(k, p, q) : x;
     for (const [k, q] of r.shuffle(o.flaws).slice(0, 8)) {
       const p = o.full[k], t = o.full.slice(), f0 = [0, 1, 2, 3].find(f => p[f] !== q[f]); t[k] = q; if (f0 === undefined) continue;
       const area = o.only || span(n), others = area.filter(i => i !== k); if (others.filter(i => t[i][f0] === q[f0]).length < (o.only ? 1 : 2)) continue;      // plausible on its own: its look is seen elsewhere
+      if (!o.only && !others.some(i => t[i][f0] === p[f0])) continue;      // what it should be is seen elsewhere as well, or nobody can know that there is such a thing here
       const twin = i => area.some(j => j !== i && look(t[j]) === look(t[i])); if (!o.only && !twin(k) && others.filter(twin).length > others.length * 0.7) continue;      // where all others come more than once, this one does, too
-      const d = { form: o.form, C: o.C }; for (const x of ['rows', 'only']) if (o[x]) d[x] = o[x]; d.t = t; d.count = o.count || [1, 1, 1, 1]; d.waves = o.waves || span(n).map(i => [i]); for (const x of ['tags', 'tint', 'scene']) if (o[x]) d[x] = say(o[x], k, p, q);
+      const d = { form: o.form, C: o.C }; for (const x of ['rows', 'only']) if (o[x]) d[x] = o[x]; d.t = t; d.count = o.count || [1, 1, 1, 1]; d.waves = o.waves || span(n).map(i => [i]); for (const x of ['tags', 'tint', 'scene', 'path']) if (o[x]) d[x] = say(o[x], k, p, q);
       const v = P.fair(d, k, p, o.truth); if (!v) continue;
-      const h = hit(d, k); if (h > 0.3 && !r.chance(level < 3 ? 0.25 : level < 5 ? 0.35 : 0.12)) continue;
+      const h = o.seen ? 0 : hit(d, k); if (h > 0.3 && !r.chance(level < 3 ? 0.25 : level < 5 ? 0.35 : 0.12)) continue;
       d.right = say(o.right, k, p, q); d.why = say(o.why, k, p, q);
       const item = { ask: o.ask || 'One piece is wrong. Tap it and put it right.', data: d, answer: [k, p.slice()], trap: null }, a = door(item, v, o); if (!a && (o.need || level > 4 && !r.chance(0.6))) continue;
       if (a) item.trap = { move: 'fits', answer: a }; if (o.law) { if (!a) continue; item.law = Object.assign({ without: a }, o.law); }
@@ -48,7 +49,7 @@
   /** The wrong door: a plain reading that is right about all but two or three pieces. Its change is made to a piece that was right. */
   function door(item, v, o) {
     const d = item.data, [k] = item.answer, own = [9, 9, 9, 9], n = d.only ? d.only.length : d.t.length; for (const q of v.list) if (!q.off.length) own[q.f] = Math.min(own[q.f], q.w);
-    const l = v.list.filter(q => q.exp && !q.lines && (o.door || P.PLAIN.test(q.id)) && q.off.length > 1 && q.off.length <= (q.chain ? 4 : n > 8 ? 3 : 2) && q.w <= Math.max(v.w, 2.5) + 0.5 && q.w < own[q.f] && (!o.door || o.door(q))).sort((a, b) => (a.off.length - b.off.length) + (a.w - b.w) * 0.7 + (a.off.includes(k) - b.off.includes(k)) * 0.8);
+    const l = v.list.filter(q => q.exp && !q.lines && !q.aloud && (o.door || P.PLAIN.test(q.id)) && q.off.length > 1 && q.off.length <= (q.chain ? 4 : n > 8 ? 3 : 2) && q.w <= Math.max(v.w, 2.5) + 0.5 && q.w < own[q.f] && (!o.door || o.door(q))).sort((a, b) => (a.off.length - b.off.length) + (a.w - b.w) * 0.7 + (a.off.includes(k) - b.off.includes(k)) * 0.8);
     for (const q of l) for (const j of q.off) { if (j === k || q.exp[j] === undefined || q.exp[j] < W.lo[q.f] || q.exp[j] > W.hi[q.f]) continue; const a = [j, put(d.t[j], q.f, q.exp[j])]; d.door = q.key; const x = P.reason(item, a); if (x.end === 'breaks' && x.r && x.r.key === q.key) return a; }
     delete d.door; return null;
   }
@@ -59,15 +60,20 @@
   const plain = r => [r.int(4), r.pick([0, 2, 2]), 2, 1];
 
   const an = s => (/^[aeiou]/.test(s) ? 'an ' : 'a ') + s;
-  /** One piece gives another: it gets more or fewer, bigger or smaller. What decides? loud: full or empty jumps to the eye and has nothing to do with it. */
+  /** One piece gives another: it gets more or fewer, bigger or smaller. What decides? loud: full or empty jumps to the eye and has nothing to do with it.
+      As shown, only one row speaks against the look that decides, and at least two against every other one, the number or size at the start included. No two rows start with the same piece. */
   function pairs(r, level, loud) {
-    const f = r.pick(level === 7 ? [3] : [3, 3, 2]), g = loud ? r.pick(f === 2 ? [0] : [0, 2]) : r.pick(level === 7 ? [1] : f === 2 ? [1, 0] : [1, 0, 2]), [A, B] = r.sample(g === 0 ? vals(0) : [0, 2], 2), h = loud ? 1 : [0, 1].find(x => x !== g), R = 6, lo = W.lo[f], hi = W.hi[f], full = [], only = span(R).map(i => i * 2 + 1), base = plain(r), main = r.pick([1, -1]);
-    // which kind and, if there is a loud look, which filling: the loud one fits all rows but two, and it fits the wrong one
-    const kinds = r.shuffle(loud ? [[A, 2], [B, 0], [B, 0], [A, 0], [B, 2], [B, 2]] : [[A], [A], [A], [B], [B], [B]]), bad = r.pick(span(R).filter(i => kinds[i][0] === B && (!loud || kinds[i][1] === 2))), step = k => k === A ? main : -main;
-    for (let i = 0; i < R; i++) { const [k, ink] = kinds[i], s = step(k), a = base.slice(), v = r.range(lo + 1, hi - 1), x = i === bad || r.chance(0.7) ? v : s > 0 ? r.range(lo, hi - 1) : r.range(lo + 1, hi); a[h] = loud ? ink : r.pick(vals(h)); if (!loud && level === 8) a[h] = r.pick(vals(h)); a[g] = k; a[f] = x; full.push(a, put(a, f, x + s)); }
-    const at = bad * 2 + 1, more = f === 3 ? ['one more', 'one fewer'] : ['bigger', 'smaller'], does = s => (f === 3 ? 'get ' : 'get ') + (s > 0 ? more[0] : more[1]), kindOf = (x, s) => `${cap(ones(g, x))} ${does(s)}`;
-    return build(r, level, { truth: /^way/, form: 'res', C: 2, full, only, flaws: [[at, put(full[at], f, full[at - 1][f] + main)]], ask: 'One of the results is wrong. Tap it and put it right.', waves: chunk(span(2 * R), 2), door: loud ? q => q.id === 'way10' : q => q.id === 'plus' + main + '0', law: { holds: [1, 0, +(f === 3), 0], breaks: Object.assign({ 1: `All ${ones(g, A)} do the same.`, 3: 'No lamp here.' }, f === 3 ? {} : { 2: 'Here they get bigger or smaller.' }) },
-      tags: full.map((_, i) => i % 2 ? step(full[i][g]) > 0 ? f === 3 ? '+1' : '↑' : f === 3 ? '−1' : '↓' : ''), tint: full.map(p => p[g] === A ? 1 : 2), right: loud ? `Full or empty was only noise. The ${LOOK[g]} decides.` : 'The wrong one was the one that looked right.', why: `${kindOf(A, main)}, ${ones(g, B)} ${does(-main)}.${loud ? ' Full or empty has nothing to do with it.' : ' First see what decides.'}` });
+    const f = r.pick(level === 7 ? [3] : [3, 3, 2]), g = loud ? r.pick(f === 2 ? [0] : [0, 2]) : r.pick(level === 7 ? [1] : f === 2 ? [1, 0] : [1, 0, 2]), [A, B] = r.sample(g === 0 ? vals(0) : [0, 2], 2), R = 6, lo = W.lo[f], hi = W.hi[f], base = plain(r), main = r.pick([1, -1]), step = k => k === A ? main : -main;
+    // the looks that are only noise: for a loud puzzle full or empty, otherwise the shape or the filling; where sizes change, a number helps to keep the rows apart
+    const noise = [loud ? 1 : g === 1 ? 0 : 1].concat(f === 2 ? [3] : []), pool = h => h === 3 ? [1, 2] : loud ? [0, 2] : vals(h);
+    for (let tries = 0; tries < 250; tries++) {
+      const rows = r.shuffle(loud ? [[A, 2], [A, 0], [B, 0], [B, 0], [B, 2], [B, 2, 1]] : [[A], [A], [A], [B], [B], [B, , 1]]).map(([k, ink, bad]) => { const a = base.slice(), s = step(k); for (const h of noise) a[h] = r.pick(pool(h)); if (loud) a[1] = ink; a[g] = k; a[f] = bad ? r.range(lo + 1, hi - 1) : s > 0 ? r.range(lo, hi - 1) : r.range(lo + 1, hi); return { a, s, bad: !!bad, up: bad ? -s : s }; });
+      if (new Set(rows.map(x => look(x.a))).size < R) continue; const against = h => { const m = {}; rows.forEach(x => { const c = m[x.a[h]] = m[x.a[h]] || [0, 0]; c[+(x.up > 0)]++; }); return TR.sum(Object.values(m).map(c => Math.min(...c))); }; if ([0, 1, 2, 3].some(h => h !== g && new Set(rows.map(x => x.a[h])).size > 1 && against(h) < 2)) continue;
+      const full = rows.flatMap(x => [x.a, put(x.a, f, x.a[f] + x.s)]), bad = rows.findIndex(x => x.bad), at = bad * 2 + 1, does = s => f === 3 ? s > 0 ? 'get one more' : 'get one fewer' : s > 0 ? 'get bigger' : 'get smaller';
+      return build(r, level, { truth: new RegExp('^way' + g), form: 'res', C: 2, full, only: span(R).map(i => i * 2 + 1), flaws: [[at, put(full[at], f, full[at - 1][f] + main)]], ask: 'One of the results is wrong. Tap it and put it right.', waves: chunk(span(2 * R), 2), door: loud ? q => q.id === 'way10' : q => q.id === 'plus' + main + '0', law: { holds: [1, 0, +(f === 3), 0], breaks: Object.assign({ 1: `All ${ones(g, A)} do the same.`, 3: 'No lamp here.' }, f === 3 ? {} : { 2: 'Here they get bigger or smaller.' }) },
+        tags: full.map((_, i) => i % 2 ? step(full[i][g]) > 0 ? f === 3 ? '+1' : '↑' : f === 3 ? '−1' : '↓' : ''), tint: full.map(p => p[g] === A ? 1 : 2), right: loud ? `Full or empty was only noise. The ${LOOK[g]} decides.` : 'The wrong one was the one that looked right.', why: `${cap(ones(g, A))} ${does(main)}, ${ones(g, B)} ${does(-main)}.${loud ? ' Full or empty has nothing to do with it.' : ' First see what decides.'}` });
+    }
+    return null;
   }
 
   /* ---------- still(good, now, looks, f): does the rule of the idea hold on the board `now`, on which these looks of one piece are others than on the good one? f: the look that was wrong ---------- */
@@ -90,19 +96,17 @@
         const g = level === 2 && p === 3 ? r.pick([0, 1].filter(x => x !== f)) : null, two = g === null ? null : r.sample(g === 1 ? [0, 2] : vals(g), 2), full = span(n).map(i => { const a = put(base, f, lap[i % p]); if (two) a[g] = two[i % 2]; return a; });
         return build(r, level, { truth: /^(lap|climb)/, form: 'row', C, full, flaws: spoil(full, span(n).slice(1, -1), f), waves: chunk(span(n), p), tags: full.map((_, i) => String(i % p + 1)), tint: full.map((_, i) => i % p + 1), right: 'Round and round, and nobody out of step.', why: `Always the same ${W.nums(p)}, again and again: ${names(lap.map(v => word(f, v)))}.` });
       } },
-    { id: 'breath', lv: [1, 2], say: 'Up and down again, one step at a time.',
+    { id: 'stairs', lv: [1, 2], say: 'Every row is a staircase: one more at every step.',
       draw(r, level) {
-        const f = level === 1 ? r.pick([1, 2, 3]) : 3, [lo, hi] = f < 3 ? [0, 2] : level === 1 ? r.pick([[1, 3], [2, 4]]) : [1, 4], per = 2 * (hi - lo), n = per === 4 ? r.range(10, 12) : r.range(13, 14), q = r.int(per), base = plain(r), C = 5, tri = k => { const x = k % per; return lo + (x <= per / 2 ? x : per - x); };
-        const full = span(n).map(i => put(base, f, tri(i + q))), up = i => (i + q) % per < per / 2;
-        const why = f === 3 ? `Up to ${W.num[hi]}, down to ${W.num[lo]} and up again, always one step at a time.` : f === 2 ? 'It grows step by step, then it shrinks again: small, medium, big, medium, small.' : 'It fills step by step, then it empties again: empty, striped, full, striped, empty.';
-        return build(r, level, { truth: /^breath/, form: 'row', C, full, flaws: spoil(full, span(n).slice(1, -1), f, (i, v) => Math.abs(v - full[i][f]) === 1 || Math.abs(v - full[i][f]) === 2), tags: full.map((_, i) => i ? up(i - 1) ? '↑' : '↓' : ''), right: 'In and out. Now it breathes again.', why });
+        const R = level === 1 ? 3 : 4, up = r.pick([1, 1, -1]), base = plain(r), noisy = r.chance(level === 1 ? 0.5 : 1), full = span(R).flatMap(() => { const a = r.pick([1, 2]), c = r.int(4); return [0, 1, 2].map(k => [level === 1 ? noisy ? c : base[0] : r.int(4), base[1], 2, up > 0 ? a + k : a + 2 - k]); }); if (new Set(full.filter((_, i) => i % 3 === 0).map(p => p[3])).size < 2) return null;
+        return build(r, level, { truth: new RegExp('^along' + up), form: 'table', C: 3, full, count: [+(level === 1), 1, 1, 1], flaws: spoil(full, span(3 * R), 3), waves: chunk(span(3 * R), 3), tags: full.map((_, i) => i % 3 ? up > 0 ? '+1' : '−1' : ''), tint: full.map((_, i) => i % 3 + 1), right: 'Nobody trips on these stairs any more.', why: `Every row is a staircase: one ${up > 0 ? 'more' : 'fewer'} at every step, from left to right.${level === 1 ? '' : ' The shape doesn’t count.'}` });
       } },
-    { id: 'float', lv: [2, 3], say: 'What is light floats on top, what is heavy lies at the bottom. Only one look says what is heavy.',
+    { id: 'float', lv: [1, 3], say: 'What is light floats on top, what is heavy lies at the bottom. Only one look says what is heavy.',
       draw(r, level) {
-        const f = r.pick([1, 1, 2, 3]), C = level === 2 ? 3 : 4, ord = f === 3 ? r.pick([[1, 2, 3], [1, 2, 4], [1, 3, 4]]) : [0, 1, 2], noise = f === 1 ? level === 2 ? [0] : [0, 2] : f === 2 ? level === 2 ? [0] : [0, 1] : level === 2 ? [0] : [0, 1], base = plain(r);
-        const full = span(3 * C).map(i => { const a = base.slice(); for (const g of noise) a[g] = r.pick(vals(g)); a[f] = ord[Math.floor(i / C)]; return a; }), count = [0, 1, 2, 3].map(g => +!noise.includes(g)), what = [ones(f, ord[0]), ones(f, ord[1]), ones(f, ord[2])];
-        const right = k => ['Lighter now: it floats.', 'Now it hangs in the middle.', 'Heavy enough: it sinks.'][Math.floor(k / C)];
-        return build(r, level, { truth: /^rows/, form: 'table', C, full, count, flaws: spoil(full, span(3 * C), f), waves: chunk(span(3 * C), C), scene: 'water', right, why: `${cap(what[0])} float, ${what[1]} hang in the middle, ${what[2]} sink. ${noise.length > 1 ? cap(names(noise.map(g => LOOK[g]))) + ' don’t' : `The ${LOOK[noise[0]]} doesn’t`} count.` });
+        const f = r.pick([1, 1, 2, 3]), C = 4, R = level === 1 ? 2 : 3, ord = R < 3 ? f === 3 ? r.pick([[1, 3], [1, 4], [2, 4]]) : [0, 2] : f === 3 ? r.pick([[1, 2, 3], [1, 2, 4], [1, 3, 4]]) : [0, 1, 2], noise = level < 3 ? [0] : f === 1 ? [0, 2] : [0, 1], pool = level === 1 ? r.sample(vals(0), 2) : null, base = plain(r);
+        const full = span(R * C).map(i => { const a = base.slice(); for (const g of noise) a[g] = r.pick(pool || vals(g)); a[f] = ord[Math.floor(i / C)]; return a; }), count = [0, 1, 2, 3].map(g => +!noise.includes(g)), what = ord.map(v => ones(f, v));
+        const right = k => k < C ? 'Lighter now: it floats.' : k < (R - 1) * C ? 'Now it hangs in the middle.' : 'Heavy enough: it sinks.';
+        return build(r, level, { truth: /^rows/, form: 'table', C, full, count, flaws: spoil(full, span(R * C), f), waves: chunk(span(R * C), C), scene: 'water', right, why: `${cap(what[0])} float, ${R > 2 ? `${what[1]} hang in the middle, ` : ''}${what[R - 1]} sink. ${noise.length > 1 ? cap(names(noise.map(g => LOOK[g]))) + ' don’t' : `The ${LOOK[noise[0]]} doesn’t`} count.` });
       } },
     { id: 'beat', lv: [2, 4], say: 'Every third (or fourth) one is loud. The wrong one makes no noise: it should have been loud.',
       draw(r, level) {
@@ -123,11 +127,17 @@
         const full = span(n).map(i => { const a = [call[Math.floor(i / 3)][0], call[Math.floor(i / 3)][1], 2, 1]; a[f] = down[i % 3]; return a; }), g = r.int(2);
         return build(r, level, { truth: /^block3/, form: 'row', C, full, flaws: spoil(full, span(n), g), waves: chunk(span(n), 3), tags: full.map((_, i) => String(i % 3 + 1)), tint: full.map((_, i) => Math.floor(i / 3) % 4 + 1), right: 'The echo says the same thing, only quieter.', why: `Each one comes three times and gets ${f === 2 ? 'smaller' : 'fewer'}. What comes back is always the same one.` });
       } },
-    { id: 'carpet', lv: [4, 5], say: 'Left and right are alike, and so are top and bottom: everything is there four times.',
+    { id: 'carpet', lv: [4, 4], say: 'Left and right are alike, and so are top and bottom: everything is there four times.',
       draw(r, level) {
-        const vary = level === 4 ? r.sample([0, 1, 2], 2) : [0, 1, 2], base = plain(r), four = span(4).map(() => { const a = base.slice(); for (const f of vary) a[f] = r.pick(vals(f)); return a; }); if (new Set(four.map(look)).size < 4) return null;
+        const vary = r.sample([0, 1, 2], 2), base = plain(r), four = span(4).map(() => { const a = base.slice(); for (const f of vary) a[f] = r.pick(vals(f)); return a; }); if (new Set(four.map(look)).size < 4) return null;
         const id = i => { const a = Math.floor(i / 4), b = i % 4; return Math.min(a, 3 - a) * 2 + Math.min(b, 3 - b); }, full = span(16).map(i => four[id(i)].slice()), f = r.pick(vary);
         return build(r, level, { truth: /^fold/, form: 'table', C: 4, full, flaws: spoil(full, span(16), f), waves: span(4).map(k => span(16).filter(i => id(i) === k)), tint: full.map((_, i) => id(i) + 1), scene: 'fold', right: 'Fold it twice: each one lands on its twins.', why: 'Left and right are the same, top and bottom too. So every piece is there four times.' });
+      } },
+    { id: 'mill', lv: [5, 6], say: 'Turn the board by a quarter, and it looks the same. Left and right are not alike here.',
+      draw(r, level) {
+        const vary = level === 5 ? r.sample([0, 1, 2], 2) : [0, 1, 2], base = plain(r), four = span(4).map(() => { const a = base.slice(); for (const f of vary) a[f] = r.pick(vals(f)); return a; }); if (new Set(four.map(look)).size < 4) return null;
+        const turn = i => (i % 4) * 4 + 3 - Math.floor(i / 4), ring = i => [i, turn(i), turn(turn(i)), turn(turn(turn(i)))], home = [0, 1, 2, 5].map(ring), id = i => home.findIndex(l => l.includes(i)), full = span(16).map(i => four[id(i)].slice()), f = r.pick(vary);
+        return build(r, level, { truth: /^quarter/, form: 'table', C: 4, full, flaws: spoil(full, span(16), f), waves: home, tint: full.map((_, i) => id(i) + 1), scene: 'turn', path: k => home[id(k)], right: 'It turns like a mill, and nothing changes.', why: 'Turn the board by a quarter and it looks the same. So every piece is there four times.' });
       } },
     { id: 'weave', lv: [4, 6], say: 'Two rows are woven into one: every second piece belongs to the other row.',
       draw(r, level) {
@@ -143,16 +153,13 @@
       } },
     { id: 'families', lv: [5, 6], say: 'The groups grow: one, then two, then three, then four. Or they shrink.',
       draw(r, level) {
-        const S = r.pick(level === 5 ? [[1, 2, 3, 4], [4, 3, 2, 1], [2, 3, 4], [4, 3, 2]] : [[1, 2, 3, 4, 5], [5, 4, 3, 2, 1], [2, 3, 4, 5], [5, 4, 3, 2]]), up = S[1] > S[0], f = r.pick([0, 1, 1, 2]), two = r.chance(0.6), v = two ? r.sample(f === 0 ? vals(0) : [0, 2], 2) : null, seq = [], groups = []; let was = -1;
+        const S = r.pick([[1, 2, 3, 4], [4, 3, 2, 1], [3, 4, 5], [5, 4, 3], [2, 3, 4, 5], [5, 4, 3, 2], [1, 2, 3, 4, 5], [5, 4, 3, 2, 1]]), up = S[1] > S[0], f = r.pick([0, 0, 1, 2]), two = r.chance(level === 5 ? 0.35 : 0.6), v = two ? r.sample(f === 0 ? vals(0) : [0, 2], 2) : null, seq = [], groups = []; let was = -1;
         S.forEach((k, i) => { const x = two ? v[i % 2] : r.pick(vals(f).filter(y => y !== was)); was = x; groups.push(span(k).map(q => seq.length + q)); for (let q = 0; q < k; q++) seq.push(x); });
         const base = plain(r), g = level === 6 ? r.pick([0, 1].filter(x => x !== f)) : null, n = seq.length, full = seq.map(x => { const a = put(base, f, x); if (g !== null) a[g] = r.pick(vals(g)); return a; }), home = i => groups.findIndex(l => l.includes(i));
-        return build(r, level, { truth: /^(grow|shrink)/, form: 'row', C: r.pick([4, 5]), full, count: [0, 1, 2, 3].map(x => +(x !== g)), flaws: spoil(full, span(n), f), waves: groups, tint: seq.map((_, i) => home(i) % 4 + 1), tags: seq.map((_, i) => String(groups[home(i)].indexOf(i) + 1)), right: up ? 'Each family has one child more.' : 'Each family has one child less.', why: `First ${S.map(k => W.nums(k)).join(', then ')}: every group is one ${up ? 'longer' : 'shorter'} than the one before.${g === null ? '' : ` The ${LOOK[g]} doesn’t count.`}` });
-      } },
-    { id: 'wheels', lv: [5, 7], say: 'Every look goes round in its own time. Look at one of them alone.',
-      draw(r, level) {
-        const p = level === 5 ? r.pick([[2, 3], [3, 4]]) : level === 6 ? [3, 4] : r.pick([[2, 3, 4], [3, 4, 3]]), n = r.range(12, 14), C = 5, fs = r.shuffle(level === 7 ? [0, 1, 2] : [0, 1]), lapOf = (f, k) => k === 4 && f ? (() => { const [a, b, c] = r.shuffle(vals(f)); return r.pick([[a, b, a, c], [a, a, b, c], [a, a, b, b]]); })() : r.sample(vals(f), k), laps = fs.map((f, i) => lapOf(f, p[i]));
-        const base = plain(r), full = span(n).map(i => { const a = base.slice(); fs.forEach((f, k) => { a[f] = laps[k][i % p[k]]; }); return a; }), bad = r.int(fs.length), f = fs[bad];
-        return build(r, level, { truth: /^lap/, form: 'row', C, full, flaws: spoil(full, span(n).slice(1, -1), f), waves: chunk(span(n), p[bad]), tags: full.map((_, i) => String(i % p[bad] + 1)), tint: full.map((_, i) => i % p[bad] + 1), right: `${cap(W.nums(fs.length))} wheels of different size, side by side.`, why: `Look at one thing alone: ${fs.map((x, k) => `the ${LOOK[x]}s come again after ${W.nums(p[k])}`).join(', ')}.` });
+        // one piece at a border goes over to the other group. Mostly not next to the longest group: “the longest one gives a piece away” must not be a rule that finds it
+        const over = groups.slice(1).flatMap((l, i) => [[groups[i][groups[i].length - 1], seq[l[0]]], [l[0], seq[groups[i][0]]]]), habit = ([i, x]) => { const m = [], t = seq.slice(); t[i] = x; t.forEach((y, j) => { if (j && y === t[j - 1]) m[m.length - 1].push(j); else m.push([j]); }); const top = Math.max(...m.map(l => l.length)), j = m.findIndex(l => l.length === top), near = [m[j - 1], m[j + 1]].filter(Boolean).sort((a, b) => b.length - a.length)[0]; return (near === m[j + 1] ? m[j][top - 1] : m[j][0]) === i; };
+        const stranger = r.chance(S[0] > 4 && S.length > 3 ? 0.65 : 0.25), old = r.chance(0.2), flaws = stranger ? spoil(full, span(n).filter(i => groups[home(i)].length > 2 && groups[home(i)][0] !== i && groups[home(i)][groups[home(i)].length - 1] !== i), f) : over.filter(x => habit(x) === old).map(([i, x]) => [i, put(full[i], f, x)]);
+        return build(r, level, { truth: /^(grow|shrink)/, form: 'row', C: r.pick([4, 5]), full, count: [0, 1, 2, 3].map(x => +(x !== g)), flaws, seen: stranger, waves: groups, tint: seq.map((_, i) => home(i) % 4 + 1), tags: seq.map((_, i) => String(groups[home(i)].indexOf(i) + 1)), right: up ? 'Each family has one child more.' : 'Each family has one child less.', why: `First ${S.map(k => W.nums(k)).join(', then ')}: every group is one ${up ? 'longer' : 'shorter'} than the one before.${g === null ? '' : ` The ${LOOK[g]} doesn’t count.`}` });
       } },
     { id: 'fish', lv: [6, 7], say: 'The bigger group swallows the smaller one: it stays what it is and grows by what it ate.',
       draw(r, level) {
@@ -213,7 +220,7 @@
       draw(r, level) {
         const rows = level === 11 ? [2, 3, 4, 5] : [1, 2, 3, 4, 5], n = TR.sum(rows), B = P.board({ form: 'wall', rows, t: span(n), C: 5 }), base = plain(r), three = level === 12 && r.chance(0.6), f = three ? r.pick([0, 1]) : 1, v = three ? r.sample(vals(f), 3) : r.shuffle([0, 2]), val = new Array(n);
         for (const i of B.up) { const b = B.below[i]; val[i] = !b ? r.pick(v) : val[b[0]] === val[b[1]] ? three ? val[b[0]] : v[0] : three ? v.find(x => x !== val[b[0]] && x !== val[b[1]]) : v[1]; }
-        const g = level === 12 && !three ? 0 : null, full = val.map(x => { const a = put(base, f, x); if (g !== null) a[g] = r.pick(vals(0)); return a; }), over = i => span(n).filter(j => B.below[j] && B.below[j].includes(i)).length, name = x => f ? word(1, x) : P.A(0, x);
+        const g = level === 12 && !three ? 0 : null, both = r.sample(vals(0), 2), full = val.map(x => { const a = put(base, f, x); if (g !== null) a[g] = r.pick(both); return a; }), over = i => span(n).filter(j => B.below[j] && B.below[j].includes(i)).length, name = x => f ? word(1, x) : P.A(0, x);
         return build(r, level, { truth: /^(below|third)/, form: 'wall', C: 5, rows, full, count: [0, 1, 2, 3].map(x => +(x !== g)), flaws: spoil(full, span(n).filter(i => over(i) > 1 || (over(i) && B.below[i])), f), waves: rows.map((_, k) => span(n).filter(i => B.row[i] === rows.length - 1 - k)), tags: val.map((_, i) => B.below[i] ? val[B.below[i][0]] === val[B.below[i][1]] ? '=' : '≠' : ''),
           right: three ? 'Two alike carry the same, two different ones carry the third.' : `Two alike carry ${an(word(1, v[0]))} one, two different ones ${an(word(1, v[1]))} one.`, why: three ? `Every brick looks at the two it stands on. Two alike: the same again. Two different ones: the third ${LOOK[f]}.` : `Every brick looks at the two it stands on. Two alike make it ${name(v[0])}, two different ones make it ${name(v[1])}.${g === null ? '' : ' The shape doesn’t count.'}` });
       } }

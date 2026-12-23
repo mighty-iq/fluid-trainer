@@ -5,8 +5,8 @@
 .flaw-wall .flaw-cell{border-radius:4px}
 .flaw-given{border-color:transparent;background:none}
 .flaw-on,.flaw-new{border:2.5px dashed var(--mark);background:var(--mark2)}.flaw-new{border-style:solid}
-.flaw-cell::before{content:"";position:absolute;inset:0;border-radius:inherit;opacity:0;pointer-events:none}
-.flaw-t1::before{background:var(--c1);opacity:.13}.flaw-t2::before{background:var(--c2);opacity:.17}.flaw-t3::before{background:var(--c3);opacity:.15}.flaw-t4::before{background:var(--lamp);opacity:.2}
+.flaw-wash{position:absolute;inset:0;border-radius:7px;pointer-events:none}.flaw-wall .flaw-wash{border-radius:3px}
+.flaw-t1{background:var(--c1);opacity:.13}.flaw-t2{background:var(--c2);opacity:.17}.flaw-t3{background:var(--c3);opacity:.15}.flaw-t4{background:var(--lamp);opacity:.2}
 .flaw-cell .fig{position:relative}
 .flaw-cell.lit{filter:none;border-color:var(--ink)}.flaw-given.lit{border-color:var(--line)}.flaw-new.lit{border-color:var(--mark)}
 .flaw-cell.bad{border-color:var(--bad);box-shadow:0 0 0 2px var(--bad);z-index:2}
@@ -19,6 +19,7 @@
 .flaw-edges{position:absolute;left:0;top:0;pointer-events:none}.flaw-edges path{fill:var(--ok)}
 .flaw-sea{fill:var(--c1);opacity:.13}.flaw-wave{fill:none;stroke:var(--c1);stroke-width:2;opacity:.8}
 .flaw-fold{fill:none;stroke:var(--ok);stroke-width:2;stroke-dasharray:6 5}
+.flaw-turn{fill:none;stroke:var(--ok);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
 .flaw-path{fill:none;stroke:var(--ok);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;opacity:.38}
 .flaw-hint{display:grid;place-content:center;height:100%;margin:0;text-align:center;color:var(--mute);font-weight:600;font-size:calc(15.5px*var(--fs));line-height:1.35}
 /* a paler figure would look like another filling: guided puzzles only fade the frames */
