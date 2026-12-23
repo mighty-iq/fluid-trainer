@@ -86,6 +86,7 @@ The counts of "found" are the numbered points in each report, not single puzzles
 | Second round: The queue, Who has what, What lights it?, Crack the lock | reviewer | Fable | max | 557,284 (last number) | lineup, who, spark, code | 15 (4 of them old and not gone) | no second reader |
 | Who knows?, Enough?: 11 fixes | builder | Opus | max | 283,344 (last number) | knows, enough | | |
 | Swap your way, Moving day: 11 fixes | builder | Opus | max | 596,040 (last number) | barter, crates | | |
+| The queue, Who has what: second-round fixes, one new idea | builder | Opus | max | 599,745 (last number) | lineup, who | | |
 | Sentences for nine laws | ideas | Fable | high | 348,219 (last number) | all with a law | | |
 
 "Last run": a restart of the machine at about 18:04 UTC stopped these six builders after two to three hours. They went on from their saved state, and only the part after the restart has a number.

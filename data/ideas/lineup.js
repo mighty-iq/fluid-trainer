@@ -80,7 +80,7 @@
         }
         if (level > 2 && t < 250) {      // nor should making one sentence after the other true, or not reading the last one
           const last = d.says[d.says.length - 1]; if (last.t ? !d.wrong && L.count(d, d.says.length - 1) < 3 && r.chance(level < 5 ? 0.75 : 0.6) : r.chance(0.92)) continue;
-          const up = d.set === 'stairs'; if (TR.same(sweep(d, 1), answer) ? r.chance(up ? 0.97 : id === 'photo' ? 0.5 : level > 4 ? 0.8 : id === 'lift' ? 0.72 : 0.65) : TR.same(sweep(d, 2), answer) && r.chance(up ? 0.8 : level < 5 ? 0.25 : 0.5)) continue;
+          const up = d.set === 'stairs'; if (TR.same(sweep(d, 1), answer) ? r.chance(up ? 0.97 : id === 'photo' ? 0.5 : level > 4 ? 0.8 : id === 'lift' ? 0.72 : 0.65) : TR.same(sweep(d, 2), answer) && r.chance(up ? 0.97 : level < 5 ? 0.25 : 0.5)) continue;
         }
         if (L.misread(d).length) continue;
         if (o.check && !o.check(d, answer, roles, level, r)) continue;
@@ -97,17 +97,15 @@
   const index = (d, by) => d.says.findIndex(s => s.by === by && s.t);
 
   /* 1–2 */
-  add('chain', [1, 2], 'Who stands right behind whom makes a chain, and a chain moves as one.', {
-    n: 4,
-    make(r, b) {
-      const { z, level } = b;
-      if (level === 1 || r.chance(0.5)) {
-        const s = r.int(2), [x, y, w] = z.slice(s, s + 3), one = s ? z[0] : z[3], ends = s ? level === 1 ? [{ t: 'first', a: one }, { t: 'last', a: w }] : [{ t: 'notlast', a: one }, { t: 'notfirst', a: x }] : level === 1 ? [{ t: 'last', a: one }, { t: 'first', a: x }] : [{ t: 'notfirst', a: one }, { t: 'notlast', a: w }];
-        const e = r.pick(ends), l1 = link(r, x, y), l2 = link(r, y, w); return { says: [l1, l2, Object.assign({ by: e.a }, e)], r: { chain: [x, y, w], one, before: !!s } };
-      }
-      const [a, c, e, f] = z, end = r.pick([{ t: 'notfirst', a: e }, { t: 'notlast', a: c }, { t: 'first', a }, { t: 'last', a: f }]); return { says: [link(r, a, c), link(r, e, f), Object.assign({ by: end.a }, end)], r: { two: [a, c, e, f] } };
+  add('chain', [1, 2], 'Find somebody whose place is certain. The others hang on, one behind the other.', {
+    n: 4, ask: 'That is how they stood before. Who stands where now?',
+    make(r, b) {      // whoever stood at an end and moved can only have gone one way; the rest is a chain from there
+      const { z, level } = b, i = level === 1 ? r.pick([0, 3]) : r.int(4), s = z[i], rest = r.shuffle(z.filter(p => p !== s)), end = r.pick([0, 3].filter(e => e !== i)), old = end ? rest.concat(s) : [s].concat(rest), k = Math.abs(end - i), says = [{ by: s, t: 'moved', a: s, k }];
+      for (const j of r.shuffle([0, 1, 2]).slice(0, 2)) says.push(link(r, z[j], z[j + 1])); return { says, old: [old], r: { s, end, k } };
     },
-    why: (d, a, m) => m.two ? `${name(d, m.two[0])} and ${name(d, m.two[1])} go together, and so do ${name(d, m.two[2])} and ${name(d, m.two[3])}. The third sentence says which two come first.` : `${lineText(d, m.chain)}: that chain stays together. So ${name(d, m.one)} is first or last, and one sentence says which.`
+    check: (d, a, m) => !TR.same(a, d.old[0]),
+    trap: d => d.old[0],
+    why: (d, a, m) => `${name(d, m.s)} was ${m.end ? 'last' : 'first'} and moved ${NUM[m.k]} ${m.k > 1 ? 'places' : 'place'}, so now ${name(d, m.s)} is on place ${a.indexOf(m.s) + 1}. The others hang on from there.`
   });
   add('turn', [1, 3], '“Between” says who is in the middle, not which way round.', {
     n: l => l < 3 ? 4 : 5,
@@ -216,8 +214,8 @@
     make(r, b) {
       const { d, z, n } = b, k = r.pick(n === 5 ? [2, 3] : [3]); r.sample(z, k).forEach(p => d.people[p].has.push('hat')); const count = i => z.slice(0, i).filter(p => d.people[p].has.length).length;
       let says; for (let go = 0; go < 12; go++) {      // several sets of sentences for one staircase
-        says = r.shuffle(z).slice(0, n - r.int(2)).map((p, j) => { const i = z.indexOf(p); return j < 3 || r.chance(0.5) ? { by: p, t: 'hats', a: p, k: count(i) } : i === 0 ? { by: p, t: 'sees', a: p, k: 0 } : r.chance(0.7) ? { by: p, t: 'seep', a: p, b: r.pick(z.slice(0, i)) } : { by: p, t: 'sees', a: p, k: i }; });
-        const e = Object.assign({}, d, { says }); if (L.count(e) === 1 && says.filter((x, i) => L.count(e, i) === 1).length < 2) break;
+        says = r.shuffle(z).slice(0, n - r.int(2)).map((p, j) => { const i = z.indexOf(p); return j < 3 ? { by: p, t: 'hats', a: p, k: count(i) } : j === 3 ? tell(r, z, p, ['next', 'gap', 'apart']) : r.chance(0.3) ? { by: p, t: 'hats', a: p, k: count(i) } : i === 0 ? { by: p, t: 'sees', a: p, k: 0 } : r.chance(0.7) ? { by: p, t: 'seep', a: p, b: r.pick(z.slice(0, i)) } : { by: p, t: 'sees', a: p, k: i }; });
+        if (!says[3]) continue; const e = Object.assign({}, d, { says }); if (L.count(e) === 1 && says.filter((x, i) => L.count(e, i) === 1).length < 2) break;
       }
       return { says, r: {} };
     },

@@ -24,7 +24,8 @@
   const extra = (r, b) => { const k = r.int(b.d.kinds.length), p = r.int(b.n); return { t: 'not', k, p, x: r.pick(range(b.d.kinds[k].things.length).filter(x => x !== b.T[k][p])) }; };
 
   /** How many tables are left for somebody who skips every sentence with a “not” in it? (9 if there is none, or nothing else) */
-  const bare = d => { const says = range(d.clues.length).filter(i => !d.clues[i].rule), nots = says.filter(i => ['not', 'nor', 'untie', 'notat'].includes(d.clues[i].t) || d.clues[i].t === 'line' && d.clues[i].c.t === 'apart'); return nots.length && nots.length < says.length ? W.count(d, nots) : 9; };
+  const nay = d => { const says = range(d.clues.length).filter(i => !d.clues[i].rule), nots = says.filter(i => ['not', 'nor', 'untie', 'notat', 'uncross'].includes(d.clues[i].t) || d.clues[i].t === 'line' && d.clues[i].c.t === 'apart' || d.clues[i].t === 'crosses' && !d.clues[i].n); return nots.length && nots.length < says.length ? nots : null; };
+  const bare = d => { const l = nay(d); return l ? W.count(d, l) : 9; };
 
   /** Adds true sentences until one table is left, then takes out what isn't needed. At most `most` stay; open: one of them is dropped again. */
   function grow(r, d, base, make, most, open) {
@@ -49,7 +50,7 @@
         if (level > 3 && t < 250 && !open && TR.sum(needed.map(k => 1 / k)) / needed.length > (o.skip || 0.4)) continue;      // whoever leaves out a sentence has too many tables left to guess
         if (o.least && !open && Math.min(...needed) < o.least) continue;
         if (d.clues.some(c => c.t === 'if')) { const l = W.space(d).filter(T => d.clues.every(c => c.t === 'if' ? W.val(d, c.a, T) === W.val(d, c.b, T) : W.val(d, c, T))); if (l.length && !TR.same(W.marks(l), some)) continue; }      // whoever reads “if” as “exactly if” must not find something else
-        if (level > 4 && t < 250 && !open && bare(d) < 3) continue;      // and whoever skips every “not”, too
+        if (level > 4 && t < 250 && !open && (bare(d) < 3 || nay(d) && TR.same(W.solve(d, nay(d))[0], some) && r.chance(0.75))) continue;      // and whoever skips every “not”, too
         if (!W.fits(d)) continue;
         for (let i = 0; spare && i < 4; i++) { const c = (o.extra || extra)(r, { d, T: r.pick(sols), n, level }), e = Object.assign({}, d, { clues: d.clues.concat(c) }); if (d.clues.some(x => TR.same(x, c) || W.implies(d, x, c)) || W.count(e) !== sols.length || !open && bare(e) < 3 || !W.fits(e)) continue; d.clues.splice(r.range(d.clues.filter(x => x.rule).length, d.clues.length), 0, c); break; }
         if (o.rule && d.clues.some((c, i) => c.rule && W.count(d, i) === sols.length)) continue;                      // the rule has to be needed
@@ -154,7 +155,7 @@
     guide: [{ say: 'Ada has the dog. Tap the field below Ada.', at: 'f0.0' }, { say: 'Bo can have the cat. Tap the field below Bo.', at: 'f0.1' }, { say: 'But the fish works just as well. Tap again.', at: 'f0.1' }, { say: 'Nobody can know which. Once more, for “?”: can’t be known.', at: 'f0.1' }, { say: 'Then Cem is “?” too. Check it.', at: 'main' }]
   });
   maybe.once = 'maybe'; maybe.when = it => it.answer.some(r => r.includes('?'));
-  for (const id of ['breakfast', 'row', 'pair', 'tied', 'shells', 'half', 'ifs', 'twocolours', 'across', 'paid']) P.script['first_' + id] = maybe;
+  for (const id of ['breakfast', 'row', 'pair', 'strings', 'shells', 'half', 'ifs', 'twocolours', 'across', 'paid']) P.script['first_' + id] = maybe;
 
   /* ---------- people and things ---------- */
   const VERBS = ['is waiting for', 'phones', 'is older than', 'waves at', 'is talking to', 'is looking for'], SMALL = ['pet', 'luggage', 'toy', 'fruit', 'wear'];
@@ -198,7 +199,9 @@
     n: 4, kinds: r => [pick(r, r.pick(['drink', 'stuff']), 5)], open: 0.5, spare: false, ask: 'Five things, four people. Who has what?',
     make(r, b) {
       const { T } = b, [p, q, s, u] = r.shuffle(range(4)), [x, y, z, w] = [p, q, s, u].map(i => T[0][i]), or = (i, ...xs) => ({ t: 'or', k: 0, p: i, xs: r.shuffle(xs) }), t = r.pick([x, y]), clues = [or(p, x, y), or(q, x, y), or(s, z, t), or(u, w, r.pick([x, y, z]))];
-      if (!b.open) { const [f, g] = r.shuffle([p, q]), [i, j] = r.pick([[s, z], [u, w]]); clues.push({ t: 'if', a: { t: 'has', k: 0, p: i, x: j }, b: { t: 'has', k: 0, p: f, x: T[0][f] } }); } return { clues, r: { two: [p, q], xs: [x, y], s, t } };
+      /* Always one “if”. It settles the two if it begins with something certain, or if it ends with something impossible; else it says nothing new. */
+      const h = (i, j) => ({ t: 'has', k: 0, p: i, x: j }), [f, g] = r.shuffle([p, q]), wrong = T[0][g], v = clues[3].xs.find(j => j !== w), [i, j] = r.pick([[s, z], [u, w]]), [i2, j2] = r.pick([[s, t], [u, v]]);
+      clues.push(Object.assign({ t: 'if' }, b.open ? r.pick([{ a: h(s, t), b: h(u, v) }, { a: h(u, v), b: h(s, t) }, { a: h(s, z), b: h(u, w) }, ...range(6).map(() => ({ a: h(f, wrong), b: h(g, T[0][f]) }))]) : r.chance(0.3) ? { a: h(i, j), b: h(f, T[0][f]) } : { a: h(f, wrong), b: h(i2, j2) })); if (clues[4].a.x === clues[4].b.x) return null; return { clues, r: { two: [p, q], xs: [x, y], s, t } };
     },
     check: (d, a) => !TR.same(cross(d), a),
     trap(d, a, m, r) { const l = W.space(d).filter(T => T[0][m.s] === m.t), score = T => d.clues.filter(x => W.val(d, x, T)).length, best = Math.max(...l.map(score)); return r.pick(l.filter(T => score(T) === best)); },
@@ -215,17 +218,23 @@
     trap(d) { const m = d.kinds[0].things.length, q = range(4).map(() => null); for (const c of d.clues) if (c.t === 'try') { let x = c.n - 1; while (q.includes(x)) x = (x + 1) % m; q[c.p] = x; } return [fill(q, m)]; },
     why(d, a) { const c = d.clues.filter(x => x.t === 'try' && x.n < a[0][x.p] + 1).sort((x, y) => (a[0][y.p] - y.n) - (a[0][x.p] - x.n))[0], x = a[0][c.p], shut = range(x).filter(y => a[0].indexOf(y) >= 0 && a[0].indexOf(y) < c.p).map(y => y + 1); return `When ${name(d, c.p)} came, ${shut.length > 1 ? 'doors' : 'door'} ${list(shut)} ${shut.length > 1 ? 'were' : 'was'} open already. So the ${ORD[c.n]} try was door ${x + 1}, not door ${c.n}.`; }
   });
-  add('tied', [5, 8], 'A thing can be tied to a thing. Who doesn’t have the one doesn’t have the other.', {
-    n: 3, kinds: (r, l) => { const n = 3, a = r.pick(['pet', 'wear', 'luggage']), b = r.pick(['platform', 'platform', 'drink', 'food']); return [pick(r, a, n), b === 'platform' ? first(b, n) : pick(r, b, n)]; },
-    ask: d => d.kinds[1].id === 'platform' ? 'Who has what, and who waits where?' : 'Who has what?',
+  add('strings', [5, 8], 'Straight strings cross only if left and right change places.', {
+    n: 4, kinds: () => [first('string', 4)], ask: 'The cloud hides the strings. They are all straight. Who holds which kite?', need: 0.9,
     make(r, b) {
-      const { T, n } = b, x = r.int(n), o = inv(T, 0, x), x2 = T[1][o], p = other(r, n, o), clues = [{ t: 'tie', k: 0, x, k2: 1, x2 }, r.chance(0.6) ? { t: 'not', k: 1, p, x: x2 } : { t: 'not', k: 0, p, x }], more = [];
-      for (let i = 0; i < (b.level < 7 ? 2 : 3); i++) { const k = r.int(2), q = r.int(n); more.push(r.pick([() => ({ t: 'not', k, p: q, x: r.pick(range(n).filter(y => y !== T[k][q])) }), () => b.level < 7 ? { t: 'has', k, p: q, x: T[k][q] } : { t: 'not', k, p: q, x: r.pick(range(n).filter(y => y !== T[k][q])) }, () => { const y = r.int(n), w = r.pick(range(n).filter(z => z !== T[1][inv(T, 0, y)])); return { t: 'untie', k: 0, x: y, k2: 1, x2: w }; }, () => { const y = r.int(n); return { t: 'tie', k: 0, x: y, k2: 1, x2: T[1][inv(T, 0, y)] }; }])()); }
-      return { clues: clues.concat(more), r: { x, x2, p, k: clues[1].k } };
+      const { T, n, level } = b, clues = [], two = p => { const q = other(r, n, p); return { t: W.crossed(T, p, q) ? 'cross' : 'uncross', p, q }; };
+      for (const p of r.shuffle(range(n)).slice(0, 3)) clues.push(r.chance(level < 7 ? 0.5 : 0.85) ? { t: 'crosses', p, n: W.crossings(T, p) } : r.chance(0.8) ? two(p) : { t: 'not', k: 0, p, x: r.pick(range(n).filter(x => x !== T[0][p])) });
+      if (level > 6 && clues.filter(c => c.t === 'crosses' && [0, 3].includes(c.p)).length > 1) return null; return { clues, r: {} };      // an end and its number name the kite at once
     },
-    check: (d, a, m) => d.clues.filter(c => c.t === 'has').length < 2 && !d.clues.some(c => c.t === 'has' && c.p === m.p),
-    trap(d, a, m, r) { const i = d.clues.findIndex(c => c.t === 'tie' && c.x === m.x), l = W.solve(d, i).filter(T => !W.val(d, d.clues[i], T)); return l.length ? r.pick(l) : undefined; },
-    why(d, a, m) { const no = W.plain(d, { t: 'not', k: m.k, p: m.p, x: m.k ? m.x2 : m.x }).replace(/\.$/, ''), then = W.plain(d, { t: 'not', k: 1 - m.k, p: m.p, x: m.k ? m.x : m.x2 }).replace(/\.$/, ''); return m.k ? `${no}, but the one with ${the(d, 0, m.x)} does. So ${then}.` : `${no}, and whoever has ${the(d, 0, m.x)} has the other thing in that sentence too. So ${then}.`; }
+    extra: (r, b) => { const p = r.int(4), q = other(r, 4, p); return { t: W.crossed(b.T, p, q) ? 'cross' : 'uncross', p, q }; },
+    /* Somebody at an end whose number of crossings names the kite, somebody who crosses all or nobody, or two who cross. */
+    check(d, a, m) { const c = d.clues.find(x => x.t === 'crosses' && [0, 3].includes(x.p)) || d.clues.find(x => x.t === 'crosses' && x.n % 3 === 0) || d.clues.find(x => x.t === 'cross'); m.c = c; return !!c; },
+    trap(d, a) { const flip = { cross: 'uncross', uncross: 'cross' }, l = W.solve(Object.assign({}, d, { clues: d.clues.map(c => flip[c.t] ? Object.assign({}, c, { t: flip[c.t] }) : c.t === 'crosses' ? Object.assign({}, c, { n: 3 - c.n }) : c) })); return l[0] || [range(4)]; },
+    why(d, a, m) {
+      const c = m.c, p = name(d, c.p), many = NUM[c.n], s = c.n === 1 ? '' : 's';
+      if (c.t === 'cross') { const [l, r] = c.p < c.q ? [c.p, c.q] : [c.q, c.p]; return `${p}’s and ${name(d, c.q)}’s strings cross. So ${name(d, l)}, who stands further left, holds the kite further right.`; }
+      if (c.p === 0 || c.p === 3) { const left = c.p === 0; return `${p} stands at the ${left ? 'left' : 'right'} end. So every crossing means a kite further ${left ? 'left' : 'right'}: ${c.n ? many : 'no'} crossing${s}, kite ${left ? c.n + 1 : 4 - c.n}.`; }
+      return c.n ? `${p}’s string crosses everybody’s. So left and right change places completely: ${p} holds kite ${4 - c.p}.` : `${p}’s string crosses nobody’s. So nobody changes sides: ${p} holds kite ${c.p + 1}.`;
+    }
   });
   add('shells', [7, 10], 'A total cuts deeper than any “not”: few pairs of numbers make it.', {
     n: 4, kinds: (r, l) => [first('shells', l < 9 ? 4 : 5)], ask: d => d.kinds[0].things.length > 4 ? 'One to five shells, no two have the same number. Who has how many?' : 'One, two, three and four shells. Who has how many?', need: 0.8,

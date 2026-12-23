@@ -61,6 +61,7 @@
     cup2: c => g(cup.replace(P0, C(+c + 1)) + `<g transform="translate(1.500 10) scale(.75)">${PAT[c]}</g>`),
     door: n => g(`<path d="M7 3h18v26H7Z" ${P0}/>${dot(21, 22.5, 1.5)}<path d="M4 29h24"/>${text(n, 16, 16, 12.5)}`),
     platform: n => g(`<path d="M16 21v8M11 29h10"/><circle cx="16" cy="12" r="9.500" ${P0}/>${text(n, 16, 16.6, 13)}`),
+    string: n => g(`<path d="M16 1 29 15 16 31 3 15Z" ${C(n)}/><circle cx="16" cy="15" r="7.800" ${P0}/>${text(n, 16, 19.6, 12.5)}`),
     shells: n => g(SHELLS[n - 1].map(([a, b]) => `<path d="M${a - 1.5} ${b + 5}c-9-3-7-10.500 1.500-10.500S${a + 10.5} ${b + 2} ${a + 1.5} ${b + 5}Z" ${C(4)}/><path d="M${a} ${b + 4.5}v-7M${a} ${b + 4.5}l-3-6M${a} ${b + 4.5}l3-6" stroke-width="1.100"/>`).join(''), 1.4),
     cup: ([a, b]) => g(`<path d="M3 26.500h21c0 2-3 3-10.500 3S3 28.500 3 26.500Z" ${P0}/><path d="M5 10h15v8.500a7 7 0 0 1-7 7h-1a7 7 0 0 1-7-7Z" ${P0}/><path d="M20 12h2.500a3.300 3.300 0 0 1 0 6.600H20"/>${+a ? `<path d="M10 10s-1 4 0 5.500"/><path d="M7.500 15.500h5.500v6H7.500Z" ${C(2)}/>` : ''}${+b ? '<path d="M31 3.500c-2-1-4 1.500-3 4M28 7.500 25.500 27" stroke-width="2.200"/><ellipse cx="29.300" cy="5" rx="2" ry="3" transform="rotate(20 29.300 5)" fill="currentColor"/>' : ''}`, 1.8),
     plate: ([a, b]) => g(`<ellipse cx="16" cy="17.500" rx="14" ry="10.500" ${P0}/><ellipse cx="16" cy="17" rx="9.500" ry="6.500"/>${+a ? `<g ${C(4)}><circle cx="11.500" cy="16" r="1.900"/><circle cx="15.500" cy="18.800" r="1.900"/><circle cx="13.500" cy="13.500" r="1.900"/></g>` : ''}${+b ? '<path d="M19 13.500l1.500 1M21.500 17l1.800-.6M18.500 18l1 1.400M20.500 20.500l1.500.3M22 14.200l.8.2" stroke="var(--c2)" stroke-width="2.600"/>' : ''}`, 1.7),
@@ -85,6 +86,7 @@
     food: Object.assign({ label: 'food', things: ['egg', 'bread', 'cake', 'cheese'] }, has),
     platform: Object.assign({ label: 'waits at', things: ['platform:1', 'platform:2', 'platform:3', 'platform:4'] }, nth('platform', ['waits at', 'doesn’t wait at', 'at'])),
     door: Object.assign({ label: 'door', things: ['door:1', 'door:2', 'door:3', 'door:4', 'door:5'] }, nth('door', ['opens', 'doesn’t open', 'behind'])),
+    string: Object.assign({ label: 'kite', things: ['string:1', 'string:2', 'string:3', 'string:4'] }, nth('kite', ['holds', 'doesn’t hold', 'with'])),
     left: Object.assign({ label: 'left over', things: ['tomatoes', 'onions', 'olives', 'mushrooms'], bare: true }, has, { have: (s, x) => `${s} left ${x}`, not: (s, x) => `${s} didn’t leave ${x}` }),
     umbrella: Object.assign({ label: 'umbrella', things: ['umbrella:0', 'umbrella:1', 'umbrella:2', 'umbrella:3'], owned: true }, has),
     shells: Object.assign({ label: 'shells', things: ['shells:1', 'shells:2', 'shells:3', 'shells:4', 'shells:5'], word: k => NUM[+k.split(':')[1]], bare: true }, has),
@@ -106,6 +108,7 @@
   const number = (d, k, x) => +d.kinds[k].things[x].split(':')[1], count = (d, T, p) => number(d, 0, T[0][p]);
   /** At which try does the key of p fit, if they come one after the other from the left and nobody tries an open door? */
   const tries = W.tries = (T, p) => { let n = 1; for (let x = 0; x < T[0][p]; x++) { const q = T[0].indexOf(x); if (q < 0 || q > p) n++; } return n; };
+  const crossed = W.crossed = (T, p, q) => (p < q) !== (T[0][p] < T[0][q]), crossings = W.crossings = (T, p) => at.filter(q => q < T[0].length && q !== p && crossed(T, p, q)).length, others = n => n ? `exactly ${NUM[n]} other${n > 1 ? 's' : ''}` : 'no other';
   const ref = (r, T) => r.p !== undefined ? r.p : owner(T, r.k, r.x), at = range(6);
   const price = (d, T, p) => d.kinds.reduce((s, k, i) => s + d.prices[i][T[i][p]], 0);
   /* A square table: 0 and 1 sit on one side, 2 and 3 on the other; 0 is across from 2, 1 from 3. */
@@ -131,7 +134,7 @@
     line: {
       say: (c, w) => L.table[c.c.t].say(c.c, { me: null, be: r => w.r(r) + ' is', o: w.r, one: 'stands', more: 'stand', is: 'is' }), who: (c, T) => [c.c.a, c.c.b, c.c.c].filter(Boolean).map(r => ref(r, T)),
       is: (c, T, d) => { const p = [c.c.a, c.c.b, c.c.c].map(r => r && ref(r, T)); if (p[0] === p[1] && c.c.t === 'apart') return true; if (p[0] === p[1] || p[2] !== undefined && (p[0] === p[2] || p[1] === p[2])) return false; return L.table[c.c.t].is({ a: p[0], b: p[1], c: p[2], k: c.c.k }, at, d.people.length); },
-      miss: (c, T, d, w) => { const e = c.c, a = ref(e.a, T), b = ref(e.b, T), t = e.a.x !== undefined ? e.a : e.b, k = Math.abs(a - b) - 1, s = w.have(t.k, w.p(ref(t, T)), t.x); return a === b ? `${s} and can’t stand next to ${w.p(a)}` : e.t === 'gap' ? k > 0 ? `${s}, with ${L.many(k)} between ${w.p(a)} and ${w.p(b)}` : `${s}, right next to ${w.p(t === e.a ? b : a)}` : `${s}, and ${w.p(a)} ${e.t === 'next' ? 'isn’t' : 'is'} next to ${w.p(b)}`; }
+      miss: (c, T, d, w) => { const e = c.c, a = ref(e.a, T), b = ref(e.b, T), t = e.a.x !== undefined ? e.a : e.b, k = Math.abs(a - b) - 1, s = w.have(t.k, w.p(ref(t, T)), t.x); return a === b ? e.t === 'gap' ? `${s}. But that sentence is about two people` : `${s} and can’t stand next to ${w.p(a)}` : e.t === 'gap' ? k > 0 ? `${s}, with ${L.many(k)} between ${w.p(a)} and ${w.p(b)}` : `${s}, right next to ${w.p(t === e.a ? b : a)}` : `${s}, and ${w.p(a)} ${e.t === 'next' ? 'isn’t' : 'is'} next to ${w.p(b)}`; }
     },
     /* the traces: a cup with a tea bag belongs to somebody who drinks tea */
     feat: { say: (c, w, d) => `${w.p(c.p)} ${KIND[d.kinds[0].id].says[c.f][c.on]}`, is: (c, T, d) => feat(d, T, 0, c.p, c.f) === c.on, miss: (c, T, d, w) => `${w.p(c.p)}’s ${KIND[d.kinds[0].id].label} ${KIND[d.kinds[0].id].show(c.f, 1 - c.on)}`, who: c => [c.p] },
@@ -143,6 +146,10 @@
     noown: { say: () => 'nobody has their own umbrella', is: (c, T) => T[0].every((x, p) => x !== p), miss: (c, T, d, w) => { const p = T[0].findIndex((x, q) => x === q); return `${w.p(p)} has ${w.p(p)}’s own umbrella`; }, who: (c, T) => T[0].map((x, p) => x === p ? p : -1).filter(p => p >= 0).slice(0, 1) },
     doors: { say: () => 'they go one by one, from left to right. Each tries the closed doors in order. Open doors stay open', is: () => true, miss: () => '', who: () => [] },
     try: { say: (c, w) => `${w.p(c.p)}’s key fits at the ${ORD[c.n]} try`, is: (c, T) => tries(T, c.p) === c.n, miss: (c, T, d, w) => `${w.p(c.p)}’s key fits at the ${ORD[tries(T, c.p)]} try`, who: c => [c.p] },
+    /* straight strings from the people to the kites 1 to 4 above them: two cross if left and right change places */
+    cross: { say: (c, w) => `${w.p(c.p)}’s string crosses ${w.p(c.q)}’s`, is: (c, T) => crossed(T, c.p, c.q), miss: (c, T, d, w) => `${w.p(c.p)}’s string doesn’t cross ${w.p(c.q)}’s`, who: c => [c.p, c.q] },
+    uncross: { say: (c, w) => `${w.p(c.p)}’s string doesn’t cross ${w.p(c.q)}’s`, is: (c, T) => !crossed(T, c.p, c.q), miss: (c, T, d, w) => `${w.p(c.p)}’s string crosses ${w.p(c.q)}’s`, who: c => [c.p, c.q] },
+    crosses: { say: (c, w) => `${w.p(c.p)}’s string crosses ${others(c.n)}`, is: (c, T) => crossings(T, c.p) === c.n, miss: (c, T, d, w) => `${w.p(c.p)}’s string crosses ${others(crossings(T, c.p))}`, who: c => [c.p] },
     /* numbers of shells */
     more: { say: (c, w) => `${w.p(c.p)} has more than ${w.p(c.q)}`, is: (c, T, d) => count(d, T, c.p) > count(d, T, c.q), miss: (c, T, d, w) => `${w.p(c.p)} has ${NUM[count(d, T, c.p)]} and ${w.p(c.q)} ${NUM[count(d, T, c.q)]}`, who: c => [c.p, c.q] },
     twice: { say: (c, w) => `${w.p(c.p)} has twice as many as ${w.p(c.q)}`, is: (c, T, d) => count(d, T, c.p) === 2 * count(d, T, c.q), miss: (c, T, d, w) => `${w.p(c.p)} has ${NUM[count(d, T, c.p)]} and ${w.p(c.q)} ${NUM[count(d, T, c.q)]}`, who: c => [c.p, c.q] },
@@ -176,7 +183,7 @@
     const rows = many ? range(n ** n).map(i => range(n).map(p => Math.floor(i / n ** p) % n)) : m === n ? L.perms(n).map(x => x.at) : L.perms(m).map(x => x.line.slice(0, n)).filter((r, i, all) => !i || !TR.same(r, all[i - 1]));
     let all = [[]]; for (let i = 0; i < d.kinds.length; i++) all = all.flatMap(t => rows.map(r => t.concat([r]))); return SPACE[k] = all;
   };
-  const PLAIN = ['has', 'not', 'nor', 'or', 'tie', 'untie', 'do', 'do2', 'at', 'notat', 'piled', 'try', 'line', 'across', 'half', 'if', 'loves', 'fans'], KNOWN = new Map();      // these don't look at the things themselves, only at their numbers
+  const PLAIN = ['has', 'not', 'nor', 'or', 'tie', 'untie', 'do', 'do2', 'at', 'notat', 'piled', 'try', 'line', 'across', 'half', 'if', 'loves', 'fans', 'cross', 'uncross', 'crosses'], KNOWN = new Map();      // these don't look at the things themselves, only at their numbers
   /** One bit per table: does the clue hold there? */
   function mask(d, c) {
     const h = HELD.get(c); if (h && h.k === d.kinds) return h.m; const all = space(d), key = PLAIN.includes(c.t) ? all.length + '.' + d.people.length + JSON.stringify(c) : c.t === 'twocolours' ? d.kinds.map(k => k.things.join()).join('/') : null; let m = key && KNOWN.get(key);
@@ -207,7 +214,14 @@
   const thing = (d, k, x, cls) => { const K = KIND[d.kinds[k].id]; return `<span class="who-thing${cls || ''}" data-k="t${k}.${x}" role="img" aria-label="${esc(spoken(d, k, x))}">${K.many ? `<i class="who-parcel">${pic('box')}<b>${esc(d.people[x].name)}</b></i>` : pic(d.kinds[k].things[x])}${d.prices ? `<b class="who-price">${d.prices[k][x]}</b>` : ''}</span>`; };
   /* Where hats and cups have colours, the shirts have none. */
   const body = (d, x, mood) => { const s = L.face(x, mood); return d.kinds[0].id === 'hat' ? s.replace(/var\(--c\d\)/g, 'var(--line)') : s; };
-  /** The people, what each has in this table, and what still lies in the middle. o: { faces: { p: mood }, back: [things that jump out, 'k.x'], note: words below the people } */
+  /** The kites in their order, and the cloud before the strings. o.open: the strings show, from everybody who holds one. */
+  const CLOUD = '<svg class="who-cloud" viewBox="1 0 364 40" preserveAspectRatio="none" aria-hidden="true"><path d="M14 34C-2 34-2 18 12 17 14 6 34 5 42 12 54 1 78 2 86 11c12-10 34-9 42 1 10-11 36-12 46-1 12-11 36-10 44 1 10-11 36-11 46 0 12-10 34-9 42 1 14-8 34-6 38 5 20 0 24 16 6 16Z"/></svg>';
+  const sky = (d, rows, o) => {
+    const n = d.people.length, x = i => ((i + 0.5) * 100 / n).toFixed(1), no = p => (o.faces || {})[p] === 'no';
+    return `<div class="who-sky" role="img" aria-label="Kites 1 to ${n} from left to right. ${o.open ? 'The strings show.' : 'A cloud hides the strings.'}">${o.open ? `<svg class="who-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${rows[0].map((k, p) => typeof k === 'number' ? `<path d="M${x(k)} 0 ${x(p)} 100"${no(p) ? ' class="who-cut"' : ''}/>` : '').join('')}</svg>` : CLOUD}<div class="who-kites">${d.kinds[0].things.map(pic).join('')}</div></div>`;
+  };
+  const flies = d => d.kinds[0].id === 'string';
+  /** The people, what each has in this table, and what still lies in the middle. o: { faces: { p: mood }, back: [things that jump out, 'k.x'], note: words below the people, open: the strings show } */
   function scene(d, rows, o) {
     o = o || {}; const many = KIND[d.kinds[0].id].many, faces = o.faces || {}, given = (k, x) => many ? rows[k][x] !== null && rows[k][x] !== '?' : rows[k].includes(x);
     const folk = d.people.map((x, p) => {
@@ -215,14 +229,16 @@
       return `<div class="who-one${faces[p] === 'no' ? ' who-no' : ''}"><span class="who-fig">${body(d, Object.assign({}, x, { has: x.has.concat(wears) }), faces[p] || null)}</span><b>${esc(x.name)}</b><span class="who-spot">${mine.join('')}</span></div>`;
     });
     const free = d.kinds.flatMap((kd, k) => (many ? d.people : kd.things).map((_, x) => given(k, x) ? '' : thing(d, k, x)));
+    if (flies(d)) return sky(d, rows, o) + `<div class="who-folk">${folk.join('')}</div>${o.note ? `<em class="who-note">${o.note}</em>` : ''}`;
     return `<div class="who-folk${d.seats ? ' who-seats' : ''}">${d.seats ? folk.slice(0, 2).join('') + '<i class="who-board"></i>' + folk.slice(2).join('') : folk.join('')}</div><div class="who-free">${o.note ? `<em class="who-note">${o.note}</em>` : ''}${free.join('')}</div>`;
   }
   const likes = (d, narrow) => !d.likes ? '' : `<div class="who-likes${narrow ? ' who-narrow' : ''}">${d.likes.map((l, p) => `<span class="who-like" aria-label="${esc(d.people[p].name)} likes, best first: ${l.map(x => word(d, 0, x)).join(', ')}">${L.face(d.people[p], null, true)}<b>${esc(d.people[p].name)}</b>${l.map((x, i) => `${i ? '<i>›</i>' : ''}${pic(d.kinds[0].things[x])}`).join('')}</span>`).join('')}</div>`;
+  const skyH = th => th > 40 ? 104 : th > 31 ? 84 : th > 27 ? 68 : 58;
   /** How large everything is in this box. need: the least height this board can have. */
   function sizes(d, box, scaled) {
     const n = d.people.length, fs = scaled || TR.ui && TR.ui.fs || 1, Wd = Math.min(box.w, 620), words = d.kinds.flatMap((k, i) => k.things.map((_, x) => word(d, i, x))), glue = t => words.reduce((s, x) => x.includes(' ') ? s.split(x).join(x.replace(' ', '\u00a0')) : s, t), icons = d.people.map(x => x.name).concat(words.map(glue)), texts = d.clues.filter(c => !(c.rule && box.wide)).map(c => glue(W.plain(d, c))), lists = d.likes ? Math.ceil(n / 2) * 36 : 0;
     const high = (f, lean) => texts.map(t => Math.max(26, L.lines(t, (Wd - 24) / (f * fs), lean ? icons.slice(n) : icons) * 1.3 * f * fs + 9));
-    const seen = d.kinds.some(k => KIND[k.id].wordless || k.things.length > n && !KIND[k.id].bare) || !!d.prices, stage = (fig, th, free) => (d.seats ? 2 * (Math.max(fig + 15 * fs, d.kinds.length * th * 0.8) + 3) + 14 : fig + 15 * fs + th + 3) + (free ? Math.ceil(all / Math.floor((Wd + space) / (th + space))) * th + 14 : 8);
+    const seen = d.kinds.some(k => KIND[k.id].wordless || k.things.length > n && !KIND[k.id].bare) || !!d.prices, stage = (fig, th, free) => (d.seats ? 2 * (Math.max(fig + 15 * fs, d.kinds.length * th * 0.8) + 3) + 14 : fig + 15 * fs + th + 3) + (flies(d) ? skyH(th) + 18 : free ? Math.ceil(all / Math.floor((Wd + space) / (th + space))) * th + 14 : 8);
     const all = KIND[d.kinds[0].id].many ? n : TR.sum(d.kinds.map(k => k.things.length)), space = TR.clamp(Wd * 0.03, 4, 14);      // what still lies there can need two rows
     const most = Math.min(112, (Wd / n - 8) * 1.217), big = d.kinds.length === 1 ? 54 : 44;
     for (const [f, fig, th, lean, free] of [[17.5, most, big, false, true], [17, Math.min(most, 92), 38, false, true], [16, Math.min(most, 74), 34, false, true], [15.5, 56, 32, false, true], [14.5, 48, 28, false, true], [14, 40, 28, true, true], [13.5, 38, 26, true, true], [13, 36, 25, true, true], [13, 36, 25, true, seen]]) {      // on the tightest boards the things that are still free are only in the fields
@@ -233,7 +249,7 @@
   /** Does the board fit on the three tightest screens? */
   W.fits = d => { const t = d.kinds.length === 1 ? 74 : 16 + 46 * d.kinds.length; return sizes(d, { w: 256, h: 284, wide: true }, 1).need <= 283 && sizes(d, { w: 336, h: 392 - t }, 1).need <= 391 - t && sizes(d, { w: 336, h: 458 - t }, 1.3).need <= 457 - t; };
   const rows = (d, f) => d.clues.map((c, i) => f(c) ? `<div class="who-row" data-at="c${i}">${clueHtml(d, i)}</div>` : '').join('');
-  const plate = (d, w, box) => { const z = sizes(d, box); return `<div class="who-box${z.lean ? ' who-lean' : ''}${z.free ? '' : ' who-tight'}" style="width:${z.W}px;min-height:${z.H}px;--n:${d.people.length};--f:${z.f}px;--fig:${z.fig}px;--th:${z.th}px"><div class="who-clues">${rows(d, c => !(c.rule && box.wide))}${likes(d, z.W < 360)}</div><div class="who-scene" data-at="scene">${scene(d, w.rows)}</div></div>`; };
+  const plate = (d, w, box) => { const z = sizes(d, box); return `<div class="who-box${z.lean ? ' who-lean' : ''}${z.free ? '' : ' who-tight'}" style="width:${z.W}px;min-height:${z.H}px;--n:${d.people.length};--f:${z.f}px;--fig:${z.fig}px;--th:${z.th}px${flies(d) ? `;--sky:${skyH(z.th)}px` : ''}"><div class="who-clues">${rows(d, c => !(c.rule && box.wide))}${likes(d, z.W < 360)}</div><div class="who-scene" data-at="scene">${scene(d, w.rows)}</div></div>`; };
 
   /* ---------- the run ---------- */
   const empty = d => d.kinds.map(() => d.people.map(() => null));
@@ -250,7 +266,7 @@
       } else {
         for (const p of who) if (ok || faces[p] !== 'no') faces[p] = ok ? 'ok' : 'no';
         const back = ok || !T ? [] : d.kinds.flatMap((_, k) => who.map(p => k + '.' + (KIND[d.kinds[0].id].many ? c.p : T[k][p]))).filter(x => c.k === undefined || x[0] === String(c.k) || x[0] === String(c.k2));
-        steps.push({ at: 'scene', show: scene(d, a, { faces: Object.assign({}, faces), back }), ok: true, t }, { at: t, show: clueHtml(d, i, ok ? 'fine' : 'clash'), ok, t });
+        steps.push({ at: 'scene', show: scene(d, a, { faces: Object.assign({}, faces), back, open: true }), ok: true, t }, { at: t, show: clueHtml(d, i, ok ? 'fine' : 'clash'), ok, t });
       }
       if (!ok) return { steps, stop: i, T };
       left = next;
@@ -262,7 +278,7 @@
   TR.place({
     id: 'who', name: 'Who has what', version: 1,
     how: 'Tap a field and the next free thing goes in; tap again for the one after it. The last free thing goes in by itself. If nothing is free, two people swap. After the things comes “?”: can’t be known. When every field is full, tap Check.',
-    levels: ['Traces on a table', 'Two people, one line', 'A thing tied to a thing', 'Sums and doors', 'Who was home?', 'Half right'],
+    levels: ['Traces on a table', 'Two people, one line', 'Behind the cloud', 'Sums and doors', 'Who was home?', 'Half right'],
     ideas: [], script: {},
     controls: () => ({ ask: 'Who has which pet?', level: 1, data: { people: [{ name: 'Ada', hair: 'bob', col: 0, has: [] }, { name: 'Bo', hair: 'crop', col: 1, has: [] }, { name: 'Cem', hair: 'curls', col: 2, has: [] }], kinds: [{ id: 'pet', things: ['dog', 'cat', 'fish'] }], clues: [{ t: 'has', k: 0, p: 0, x: 0 }, { t: 'not', k: 0, p: 1, x: 1 }], key: [0, 1], why: 'Ada has the dog. Bo doesn’t have the cat, so Bo has the fish. The cat is left for Cem.' }, answer: [[0, 2, 1]],
       guide: [{ say: 'Ada has the dog. Tap the field below Ada.', at: 'f0.0' }, { say: 'Bo doesn’t have the cat. Tap the field below Bo.', at: 'f0.1' }, { say: 'That is the cat. Tap again for the next free pet.', at: 'f0.1' }, { say: 'The last one goes to Cem by itself. Check it.', at: 'main' }] }),
@@ -286,13 +302,17 @@
       if (!many && typeof r[p] === 'number' && all.length === r.length) { const gap = r.indexOf(null), over = all.filter(x => !r.includes(x)); if (gap >= 0 && r.lastIndexOf(null) === gap && over.length === 1) r[gap] = over[0]; }
       return { rows, last, base, step };
     },
-    main(it, w) { const d = it.data, no = d.people.filter((x, p) => w.rows.some(r => r[p] === null)); return { label: 'Check', ready: !no.length, final: true, why: no.length === d.people.length ? 'Tap the fields below the people.' : no.length ? `${list(no.map(x => x.name))} still ${no.length > 1 ? 'have' : 'has'} an empty field.` : '' }; },
+    main(it, w) {
+      const d = it.data, no = d.people.filter((x, p) => w.rows.some(r => r[p] === null)), k = no.length ? -1 : w.rows.findIndex((r, i) => !KIND[d.kinds[i].id].many && d.kinds[i].things.length === r.length && r.filter(x => x === '?').length === 1);
+      if (k >= 0) return { label: 'Check', ready: false, final: true, why: `Only one thing is left for ${d.people[w.rows[k].indexOf('?')].name}. A “?” never stands alone.` };
+      return { label: 'Check', ready: !no.length, final: true, why: no.length === d.people.length ? 'Tap the fields below the people.' : no.length ? `${list(no.map(x => x.name))} still ${no.length > 1 ? 'have' : 'has'} an empty field.` : '' };
+    },
     value: (it, w) => w.rows.map(r => r.slice()),
     fill: (it, a) => ({ rows: a.map(r => r.slice()), last: null, base: null, step: 0 }),
     judge: (it, a) => ({ right: TR.same(a, it.answer) }),
     keys: (it) => Object.assign({ '?': 'known' }, Object.fromEntries(it.data.kinds.flatMap((_, k) => it.data.people.map((_, p) => [String(k * it.data.people.length + p + 1), `f${k}.${p}`])))),
     run(it, a) {
-      const d = it.data, h = hold(d, a), sols = W.solve(d), open = it.answer.some(r => r.includes('?')), all = (o, note) => ({ at: 'scene', show: scene(d, o, { note, faces: Object.fromEntries(d.people.map((_, p) => [p, 'ok'])) }), ok: true });
+      const d = it.data, h = hold(d, a), sols = W.solve(d), open = it.answer.some(r => r.includes('?')), all = (o, note) => ({ at: 'scene', show: scene(d, o, { note, open: true, faces: Object.fromEntries(d.people.map((_, p) => [p, 'ok'])) }), ok: true });
       if (h.stop !== null) return { end: 'breaks', steps: h.steps, say: h.T ? d.clues[h.stop].t === 'best' ? cap(W.instead(d, d.clues[h.stop], h.T)) + '.' : `In your table, ${W.instead(d, d.clues[h.stop], h.T)}.` : 'With this table, that sentence can’t be true.' };
       const names = m => list(d.people.filter((_, p) => m.some(r => r[p] === '?')).map(x => x.name));
       if (TR.same(a, it.answer)) return open ? { end: 'right', say: `More than one table works. So ${names(a)} can’t be known.`, steps: [Object.assign(all(sols[0], 'one table that fits'), { t: 'one' }), Object.assign(all(sols[sols.length - 1], 'another table that fits'), { t: 'two' }), Object.assign(all(a), { t: 'end' })] } : { end: 'right', say: 'Everything fits. No other table does.', steps: h.steps.concat(Object.assign(all(a), { t: 'end' })) };
@@ -305,7 +325,7 @@
       let left = space(d);
       order.forEach((i, j) => {      // what is settled after this clue moves to its owner
         left = left.filter(T => val(d, d.clues[i], T)); const m = W.marks(left), t = 'c' + i; m.forEach((r, k) => r.forEach((x, p) => { if (x !== '?' || j === order.length - 1) rows[k][p] = x; }));
-        steps.push({ at: 'c' + i, show: clueHtml(d, i, 'fine'), ok: true, t }, { at: 'scene', show: scene(d, rows.map(r => r.slice())), ok: true, t });
+        steps.push({ at: 'c' + i, show: clueHtml(d, i, 'fine'), ok: true, t }, { at: 'scene', show: scene(d, rows.map(r => r.slice()), { open: true }), ok: true, t });
       });
       return { say: this.why(it), steps, work: this.fill(it, it.answer) };
     },
@@ -314,7 +334,7 @@
     /* Everything the picture shows, so that the puzzle can be solved from these words alone. */
     words(it, w) {
       const d = it.data, K = k => KIND[d.kinds[k].id], N = d.people.map(x => x.name);
-      return (d.seats ? `Two sit on each side of a table: ${N[0]} faces ${N[2]}, ${N[1]} faces ${N[3]}. ` : '') + `From left to right: ${N.join(', ')}. ` + d.clues.map(c => (c.rule ? 'A rule: ' : '') + W.plain(d, c)).join(' ') + (d.likes ? ' ' + d.likes.map((l, p) => `${N[p]} likes, best first: ${l.map(x => word(d, 0, x)).join(', ')}.`).join(' ') : '')
+      return (d.seats ? `Two sit on each side of a table: ${N[0]} faces ${N[2]}, ${N[1]} faces ${N[3]}. ` : '') + `From left to right: ${N.join(', ')}. ` + (flies(d) ? `Kites 1 to ${N.length} fly above them, also from left to right. ` : '') + d.clues.map(c => (c.rule ? 'A rule: ' : '') + W.plain(d, c)).join(' ') + (d.likes ? ' ' + d.likes.map((l, p) => `${N[p]} likes, best first: ${l.map(x => word(d, 0, x)).join(', ')}.`).join(' ') : '')
         + ' ' + d.kinds.map((kd, k) => K(k).many ? `Parcels can be: ${N.map(x => `at ${x}’s`).join('; ')}.` : `${cap(K(k).label)}: ${kd.things.map((_, x) => spoken(d, k, x) + (d.prices ? ' costs ' + d.prices[k][x] : '')).join('; ')}.`).join(' ')
         + ' Your table: ' + d.people.map((x, p) => `${x.name}${K(0).many ? '’s parcel' : ''}, ${d.kinds.map((kd, k) => w.rows[k][p] === null ? 'nothing yet' : w.rows[k][p] === '?' ? 'can’t be known' : spoken(d, k, w.rows[k][p])).join(', ')}`).join('; ') + '.';
     },

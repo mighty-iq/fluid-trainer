@@ -24,7 +24,10 @@
 @keyframes who-back{25%,65%{transform:rotate(-9deg)}45%,85%{transform:rotate(9deg)}}
 .who-free{display:flex;flex-wrap:wrap;justify-content:center;gap:0 clamp(4px,3%,14px);min-height:calc(var(--th) + 6px);padding-top:5px;background:var(--line);background:color-mix(in srgb,var(--line) 45%,transparent);border-radius:0 0 12px 12px}
 .who-parcel{display:block;position:relative;font-style:normal;width:100%;height:100%;container-type:inline-size}.who-parcel b{position:absolute;left:50%;bottom:16cqw;transform:translateX(-50%);font-size:29cqw;line-height:1;font-weight:800;color:var(--ink);background:var(--panel);border:1px solid var(--ink);border-radius:3px;padding:.06em .16em .1em}
-.who-note{flex:1 1 100%;align-self:center;text-align:center;font-style:normal;font-size:calc(13px*var(--fs));font-weight:650;color:var(--mute);line-height:1.1}
+.who-sky{position:relative;height:var(--sky);margin-bottom:3px}.who-kites{display:grid;grid-template-columns:repeat(var(--n),1fr);justify-items:center}.who-kites .who-pic{width:auto;height:calc(var(--sky)*.42);aspect-ratio:1}
+.who-lines{position:absolute;left:0;top:calc(var(--sky)*.4);width:100%;height:calc(var(--sky)*.6);overflow:visible}.who-lines path{fill:none;stroke:var(--ink);stroke-width:2.2;vector-effect:non-scaling-stroke;stroke-linecap:round}.who-lines .who-cut{stroke:var(--bad);stroke-width:4}
+.who-cloud{position:absolute;left:0;bottom:0;width:100%;height:calc(var(--sky)*.52)}.who-cloud path{fill:var(--line);stroke:var(--edge);stroke-width:2;vector-effect:non-scaling-stroke}
+.who-note{display:block;flex:1 1 100%;align-self:center;text-align:center;font-style:normal;font-size:calc(13px*var(--fs));font-weight:650;color:var(--mute);line-height:1.1}
 .who-price{position:absolute;right:-7px;bottom:-2px;min-width:15px;text-align:center;background:var(--panel);border:1.4px solid var(--ink);border-radius:8px;font-size:calc(11px*var(--fs));line-height:1.15;padding:0 3px}
 
 .who-tight .who-free{display:none}.who-side{padding-top:6px;font-size:14px}.item.wide .who-table{height:calc(16px + 46px*var(--k))}.item.wide .who-single{height:72px}
