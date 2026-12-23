@@ -109,21 +109,26 @@
     return done(d, 1 << p, ['p' + door], d.set === 'news' ? `Everyone without the news stands behind ${p + 1}, and nobody who has it does.` : `Every ${V[d.set][0]} is behind ${p + 1}, and no ${V[d.set][1]} is.`, 0.15 + 0.08 * N.P.length);
   }
   /* ---------- two things broke ---------- */
-  function two(r, lv, how) {
+  function two(r, lv, how, turned) {
+    if (turned) {      // it looks like two, and one part stands before all of it
+      const d = map(r, (how === 'floors' ? FLOOR : TREE)[lv < 5 ? 3 : 4], how); if (!d) return null; const N = net(d), D = i => N.dark(1 << i), c = range(N.P.length).filter(i => size(D(i)) > 2 && size(D(i)) < N.W.length && range(N.P.length).some(q => q !== i && !(D(q) & ~D(i)))); if (!c.length) return null;
+      const p = r.pick(c), x = D(p), low = range(N.P.length).filter(i => i !== p && !(D(i) & ~x)).sort((a, b) => size(D(b)) - size(D(a))); d.seen = seen(N, 1 << p); if (!only(d, 1 << p)) return null;
+      const a = low[0], b = low.find(i => !(D(i) & D(a)) && (D(i) | D(a)) !== x), door = b === undefined ? ['p' + a] : ['p' + a, 'p' + b].sort(); return done(d, 1 << p, door, d.set === 'news' ? `Everyone without the news stands behind ${p + 1}, and nobody who has it does. One sleeper is enough.` : `Every ${V[d.set][0]} is behind ${p + 1}, and no ${V[d.set][1]} is. One fault is enough.`, 0.2 + 0.08 * N.P.length, { law: { without: door, turned: true } });
+    }
     const d = map(r, (how === 'floors' ? FLOOR : TREE)[lv < 5 ? 3 : 4], how); if (!d) return null;
     const N = net(d), n = N.P.length, c = []; for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) { const x = N.dark(1 << a), y = N.dark(1 << b); if (!(x & y) && size(x | y) >= (lv < 4 ? 2 : 3)) c.push(1 << a | 1 << b); } if (!c.length) return null;
     const m = r.pick(c), x = N.dark(m), q = before(N, x); d.seen = seen(N, m); if (x === all(N) || !only(d, m) || q === undefined) return null;
     const lit = bits(N.dark(1 << q) & ~x); if (!lit.length) return null; const w = who(d, lit[0]);
-    return done(d, m, ['p' + q], d.set === 'news' ? `${w} knows it, so ${q + 1} was awake. Then two slept: ${nums(m)}.` : `${w} is ${V[d.set][1].split(' ')[0]}, so ${q + 1} works. Then it takes two: ${nums(m)}.`, 0.1 + 0.08 * n + 0.05 * size(x));
+    return done(d, m, ['p' + q], d.set === 'news' ? `${w} knows it, so ${q + 1} was awake. Then two slept: ${nums(m)}.` : `${w} is ${V[d.set][1].split(' ')[0]}, so ${q + 1} works. Then it takes two: ${nums(m)}.`, 0.1 + 0.08 * n + 0.05 * size(x), { law: { without: ['p' + q], turned: false } });
   }
   /* ---------- one new part, and what it showed ---------- */
   const TAPE = 'Each row is one try with a new part there, and what it did.', TAPES = 'Each row is one try with new parts there, and what it did.', SWAP = 'Each row is one try with these two swapped, and what it did.';
   function hidden(r, lv) {
-    const d = map(r, lv < 6 ? { w: [4, 5], p: [5, 7], deep: 3, own: 0.4, top: 0.4 } : { w: [5, 5], p: [6, 8], deep: 3, own: 0.5, top: 0.5 }, 'tree', r.pick(['house', 'garden'])); if (!d) return null;
+    const d = map(r, lv < 4 ? { w: [4, 4], p: [4, 6], deep: 2, own: 0.5, top: 0.2 } : lv < 6 ? { w: [4, 5], p: [5, 7], deep: 3, own: 0.4, top: 0.4 } : { w: [5, 5], p: [6, 8], deep: 3, own: 0.5, top: 0.5 }, 'tree', r.pick(['house', 'garden'])); if (!d) return null;
     const N = net(d), n = N.P.length, D = i => N.dark(1 << i), pairs = []; for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) if (a !== b && !(D(b) & ~D(a)) && D(a) !== D(b)) pairs.push([a, b]); if (!pairs.length) return null;
     const [p, q] = r.pick(pairs), idle = r.chance(0.16), m = idle ? 1 << p : 1 << p | 1 << q; d.seen = seen(N, m); if (N.dark(m) === all(N)) return null;
     const add = f => { const left = m & ~mask(f); d.tries.push({ f, seen: seen(N, left) }); };
-    if (idle) { add([q]); if (lv > 5 && r.chance(0.6)) { const o = range(n).filter(i => i !== p && i !== q && !(D(i) & ~D(p))); if (!o.length) return null; add([r.pick(o)]); } } else { if (lv > 5) add([q]); add([p]); }
+    if (idle) { add([q]); if (lv > 5 && r.chance(0.6)) { const o = range(n).filter(i => i !== p && i !== q && !(D(i) & ~D(p))); if (!o.length) return null; add([r.pick(o)]); } } else { if (lv > 5) { const o = range(n).filter(i => i !== p && i !== q && D(i) !== D(p)); if (r.chance(0.68) && o.length) add([r.pick(o)]); else add([q]); } add([p]); d.tries.sort((x, y) => x.f[0] - y.f[0]); }      // mostly a sound part was changed as well: the rows don't name the answer
     if (!only(d, m) || (d.tries.length > 1 && other(d, m, 'follow'))) return null;
     const back = N.dark(m) & ~N.dark(1 << q), rest = D(q);
     const o = { ask: 'What was broken at first? Tap as few parts as you can.' }; d.rule = TAPE;
@@ -139,10 +144,10 @@
     for (let k = 0; k < rows; k++) { const f = r.pick([[a], [b], [a], [b], [a].concat(r.sample(others, 1)), [b].concat(r.sample(others, 1)), r.sample(others, 1), [a, b].concat(r.sample(others, 1)), [a, b]]).sort((x, y) => x - y); if (T.some(t => TR.same(t, f))) return null; T.push(f); }
     T.sort((x, y) => x.length - y.length || x[0] - y[0]); d.tries = T.map(f => ({ f, seen: seen(N, m & ~mask(f)) })); if (!only(d, m) || other(d, m, 'follow')) return null;
     const keep = d.tries; for (let k = 0; k < rows; k++) { d.tries = keep.filter((_, j) => j !== k); if (only(d, m)) { d.tries = keep; return null; } } d.tries = keep;      // a row that isn't needed
-    if (T.some(f => TR.same(f, [a, b])) && r.chance(0.7)) return null;
+    if (T.some(f => TR.same(f, [a, b])) && r.chance(0.7)) return null; if (size(mask(T.flat())) === 2 && r.chance(0.6)) return null;      // the rows shouldn't name just the answer
     const flat = keep.find(t => TR.same(t.seen, d.seen) && t.f.some(i => i === a || i === b)); if (!flat) return null;      // a broken part was changed and nothing happened
     const x = flat.f.includes(a) ? a : b, y = x === a ? b : a, clear = mask(keep.filter(t => TR.same(t.seen, d.seen)).flatMap(t => t.f)), first = range(n).filter(i => D(1 << i) === D(m)), naive = first.filter(i => !(clear >> i & 1)), door = (naive.length ? naive : first).find(i => P.refuted({ data: Object.assign({}, d, { why: '' }), answer: ids(m) }, ['p' + i])); if (door === undefined) return null;
-    return done(Object.assign(d, { rule: TAPES }), m, ['p' + door], `A new ${x + 1} didn’t help, because ${y + 1} was broken as well. It takes both.`, 0.3 + 0.05 * n + 0.08 * rows, { ask: 'What was broken at first? Tap as few parts as you can.' });
+    return done(Object.assign(d, { rule: TAPES }), m, ['p' + door], `${flat.f.length > 1 ? `New parts at ${nums(mask(flat.f))}` : `A new ${x + 1}`} didn’t help, because ${y + 1} was broken as well. It takes ${nums(m)}.`, 0.3 + 0.05 * n + 0.08 * rows, { ask: 'What was broken at first? Tap as few parts as you can.' });
   }
   /* ---------- the fault that travels ---------- */
   function swaps(r, lv) {
@@ -153,8 +158,11 @@
     const firsts = stories(Object.assign({}, d, { tries: [] }), 3), door = r.shuffle(firsts.filter(x => x !== m)).map(ids)[0]; if (!door) return null;
     const moved = keep.find(t => !TR.same(t.seen, d.seen) && t.x.some(i => m >> i & 1)), who = moved && moved.x.find(i => m >> i & 1), off = d.set === 'garden' ? 'dry spot' : d.set === 'news' ? 'silence' : 'dark'; let why;
     if (k === 1 && moved) why = `When ${moved.x[0] + 1} and ${moved.x[1] + 1} changed places, the ${off} changed sides too. ${who + 1} took it along.`;
-    else if (k === 1) why = `${keep.map(t => `${t.x[0] + 1} and ${t.x[1] + 1}`).join(', then ')} changed places and nothing else did. That leaves ${nums(m)}.`;
-    else why = `One of them alone would not give all these pictures. It takes both: ${nums(m)}.`;
+    else if (k === 1) why = `${keep.map(t => `${t.x[0] + 1} and ${t.x[1] + 1}`).join(', then ')} changed places, and nothing changed. That leaves ${nums(m)}.`;
+    else {      // one that moved and took the dark along, and what stays dark all the same
+      let x = null; for (const t of keep) { const w = t.x.filter(i => m >> i & 1); if (w.length !== 1) continue; const now = N.dark(P.after(t, m)), was = N.dark(m), rest = now & was & ~N.dark(P.after(t, 1 << w[0])), came = now & ~was; if (came && rest) { x = [t, w[0], came, rest]; break; } } if (!x) return null; const [t, w, came, rest] = x;
+      const late = nums(m & ~(1 << w)), lead = `With ${t.x[0] + 1} and ${t.x[1] + 1} swapped ${letters(came)}`; why = d.set === 'news' ? `${lead} lost the news, so ${w + 1} slept. Still without it: ${letters(rest)}, so ${late} too.` : `${lead} ${d.set === 'garden' ? 'dried out' : 'went dark'}, so ${w + 1} broke. Still ${V[d.set][2]}: ${letters(rest)}, so ${late} too.`;
+    }
     return done(Object.assign(d, { rule: SWAP }), m, door, why, 0.35 + 0.15 * (k - 1) + 0.1 * keep.length, { ask: d.set === 'news' ? 'Who is asleep? Tap as few people as you can.' : 'What is broken? Tap as few parts as you can.' });
   }
   /* ---------- light from both sides ---------- */
@@ -167,6 +175,12 @@
     return done(d, m, ['p' + near], why, 0.1 + 0.07 * n + 0.15 * (k - 2) + (rung ? 0.1 : 0));
   }
   /* ---------- which curtain? ---------- */
+  /** The curtains somebody opens who only looks where they hang: right before the first dark window, before a dark one in its row, nearest to a dark one, or the first in the row of a dark one. */
+  const habits = P.habits = (d, hide) => {
+    const N = net(d), at = i => d.n[N.W[i]], dark = d.seen.map((x, i) => x ? -1 : i).filter(i => i >= 0), near = (l, f) => l.slice().sort((a, b) => f(a) - f(b) || a - b)[0], far = i => Math.min(...dark.map(j => { const x = (at(i)[0] - at(j)[0]) * d.size[0], y = (at(i)[1] - at(j)[1]) * d.size[1]; return x * x + y * y; })), trunk = d.n[N.S[0]][0];
+    const before = hide.filter(i => i < dark[0]), row = hide.filter(i => dark.some(j => at(i)[1] === at(j)[1])), left = row.filter(i => dark.some(j => at(i)[1] === at(j)[1] && at(i)[0] < at(j)[0]));
+    return [before.length ? before[before.length - 1] : hide[0], near(left.length && d.shape === 'floors' ? left : hide, far), near(hide, far), row.length ? near(row, i => Math.abs(at(i)[0] - trunk)) : -1];
+  };
   function curtain(r, lv, how, place) {
     const k = how === 'one' ? 1 : 2; let d;
     if (how === 'ring') { const g = ring(r, { p: [5, 8], w: [6, 8], rung: r.chance(0.4) ? 1 : 0 }); if (!g) return null; d = put(r, 'village', g); }
@@ -177,22 +191,22 @@
       d.seen = real.map((q, i) => hide.includes(i) ? 2 : q); if (!d.seen.includes(0) || !d.seen.includes(1)) return null;
       const l = stories(d, k); if (l.length !== 2 || size(l[0]) !== k) return null; const diff = (N.dark(l[0]) ^ N.dark(l[1])) & mask(hide); if (size(diff) !== 1) return null;
       const good = bits(diff)[0]; if (hide.sort((a, b) => a - b).indexOf(good) !== Math.floor(place * hide.length) || (how === 'ring' && other(d, diff, 'down'))) return null;
-      const same = hide.filter(i => i !== good), both = same.filter(i => N.dark(l[0]) >> i & 1), door = r.pick(both.length && r.chance(0.75) ? both : same); d.real = r.int(2);
+      if (habits(d, hide).includes(good) && r.chance(0.93)) return null; const same = hide.filter(i => i !== good), both = same.filter(i => N.dark(l[0]) >> i & 1), door = r.pick(both.length && r.chance(0.75) ? both : same); d.real = r.int(2);
       const people = d.set === 'news', o = { ask: people ? k > 1 ? 'Two people slept, and two pairs would fit. Whom do you ask to know which?' : 'One person slept, and two would fit. Whom do you ask to know which?' : k > 1 ? 'Two parts broke, and two pairs would fit. Which curtain do you open?' : 'One part broke, and two would fit. Which curtain do you open to know?' };
       d.rule = people ? 'You may ask one person. Whoever slept passed nothing on.' : how === 'ring' ? 'You may open one curtain. Light can come from either side.' : 'You may open one curtain. Behind a broken part it is dark.';
       return done(d, ['w' + good], ['w' + door], `It was ${nums(l[0])} or ${nums(l[1])}. Only ${LET(good)} is different in the two stories.`, 0.25 + 0.05 * n + 0.1 * (k - 1), o);
     });
   }
   /* ---------- the Voice blames what is new (Something else did it) ---------- */
-  function suspect(r, lv, turned) {
+  function suspect(r, lv, turned, more) {
     const how = r.pick(['tree', 'floors']), d = map(r, (how === 'tree' ? TREE : FLOOR)[lv < 5 ? 3 : 4], how, r.pick(['house', 'garden'])); if (!d) return null;
-    const N = net(d), D = i => N.dark(1 << i), n = N.P.length, pair = !turned && lv > 3 && r.chance(0.5), c = range(n).filter(i => size(D(i)) > 1 && size(all(N) & ~D(i)) > 0); if (!c.length) return null; const p = r.pick(c), x = D(p);
+    const N = net(d), D = i => N.dark(1 << i), n = N.P.length, pair = !turned && lv > 3 && more, c = range(n).filter(i => size(D(i)) > 1 && size(all(N) & ~D(i)) > 0); if (!c.length) return null; const p = r.pick(c), x = D(p);
     let m = 1 << p; if (pair) { const o = range(n).filter(i => !(D(i) & x) && size(D(i) | x) < N.W.length); if (!o.length) return null; m |= 1 << r.pick(o); }
     d.seen = seen(N, m); if (!only(d, m) || (pair && before(N, N.dark(m)) === undefined)) return null;
     const low = range(n).filter(i => i !== p && !(D(i) & ~x)).sort((a, b) => size(D(b)) - size(D(a))), high = range(n).filter(i => i !== p && (D(i) & x) === x); if (turned ? !high.length : !low.length) return null;
     const star = turned ? p : low[0], door = ['p' + (turned ? high[0] : star)], miss = bits(x & ~D(star))[0]; if (!turned && miss === undefined) return null; d.star = star; d.right = turned;
     d.voice = r.pick([`“${star + 1} is new since this morning. So it was ${star + 1}.”`, `“They put in a new ${star + 1} today. There you have it.”`, `“It all worked until the new ${star + 1} came. Case closed.”`]);
-    return done(d, m, door, turned ? `Every ${V[d.set][0]} is behind ${p + 1}, and no ${V[d.set][1]} is. This time the new part did it.` : pair ? `${who(d, miss)} is ${V[d.set][2]} too, and it isn’t behind ${star + 1}. It takes ${nums(m)}, and the new part is fine.` : `${who(d, miss)} is ${V[d.set][2]} too, and it isn’t behind ${star + 1}. ${p + 1} stands before them all.`, 0.2 + 0.07 * n + (pair ? 0.1 : 0), { law: { without: door, turned } });
+    return done(d, m, door, turned ? `Every ${V[d.set][0]} is behind ${p + 1}, and no ${V[d.set][1]} is. This time the new part did it.` : pair ? `${who(d, miss)} is ${V[d.set][2]} too, and it isn’t behind ${star + 1}. It takes ${nums(m)}. The new ${star + 1} may well be fine.` : `${who(d, miss)} is ${V[d.set][2]} too, and it isn’t behind ${star + 1}. ${p + 1} stands before them all.`, 0.2 + 0.07 * n + (pair ? 0.1 : 0), { law: { without: door, turned } });
   }
   /* ---------- who did not call (Silence is an answer too) ---------- */
   function calls(r, lv, turned) {
@@ -217,14 +231,20 @@
   /** What somebody taps who counts only what is missing: the part that explains most of it, then the next. */
   const count = (N, x) => { let m = 0, left = x; while (left && size(m) < 4) { const i = N.P.map((_, q) => q).sort((a, b) => size(N.dark(1 << b) & left) - size(N.dark(1 << a) & left))[0]; if (!(N.dark(1 << i) & left)) break; m |= 1 << i; left &= ~N.dark(1 << i); } return m; };
   /** A kitchen: everything needs all that comes down into it. */
-  function kitchen(r, lv) {
+  function kitchen(r, lv, k) {
     const top = r.range(2, 3), mid = 3, rows = lv < 6 ? 2 : 3, low = rows > 2 ? r.range(2, 3) : 0, w = r.range(4, 5), cols = w, p = [], e = [], line = []; const lay = (k, n, y) => { const l = range(n).map(i => { p.push([(i + 0.5) * cols / n - 0.5, y, k]); return p.length - 1; }); line.push(l); return l; };
     lay('p', top, 1); lay('p', mid, 2); if (low) lay('p', low, 3); lay('w', w, line.length + 1);
     for (let k = 1; k < line.length; k++) {      // lines that never cross: walk both rows from left to right
       const A = line[k - 1], B = line[k]; let i = 0, j = 0; e.push([A[0], B[0]]); while (i < A.length - 1 || j < B.length - 1) { const a = i < A.length - 1, b = j < B.length - 1, q = r(); if (a && b && q < 0.3) { i++; j++; } else if (a && (!b || q < 0.6)) i++; else j++; e.push([A[i], B[j]]); }
     }
-    const d = put(r, 'kitchen', { p, e, cols, rows: line.length, top: 0.2, shape: 'layers', byRow: false }, { net: 'all' }), N = net(d), n = N.P.length, k = lv < 6 ? 1 : r.pick([1, 2]), m = mask(r.sample(range(n), k)), x = N.dark(m); d.seen = seen(N, m); if (size(x) < 2 || x === all(N) || !only(d, m)) return null; if (bits(x).every(i => N.near[N.W[i]].some(([q]) => m >> N.P.indexOf(q) & 1)) && r.chance(0.8)) return null;      // mostly not right above every missing dish
-    if ((count(N, x) === m && r.chance(0.8)) || other(d, m, 'some')) return null;
+    const d = put(r, 'kitchen', { p, e, cols, rows: line.length, top: 0.2, shape: 'layers', byRow: false }, { net: 'all' }), N = net(d), n = N.P.length, above = (x, i) => bits(x).filter(q => N.near[N.W[q]].some(([z]) => z === N.P[i])).length;
+    /* On one map several faults are tried: first what is quick to see, the search for other causes last. */
+    const fine = m => {
+      const x = N.dark(m), touch = q => N.near[N.W[q]].some(([z]) => m >> N.P.indexOf(z) & 1); if (size(x) < 2 || x === all(N)) return false; if (bits(x).every(touch) && r.chance(0.8)) return false;      // mostly not right above every missing dish
+      if (k < 2 && above(x, bits(m)[0]) === Math.max(...range(n).map(i => above(x, i))) && r.chance(0.85)) return false;      // nor the one right above most of them
+      if (count(N, x) === m && r.chance(0.8)) return false; d.seen = seen(N, m); return only(d, m) && !other(d, m, 'some');
+    };
+    const m = r.shuffle(P.sets(n, k)).slice(0, 24).find(fine); if (m === undefined) return null; const x = N.dark(m); d.seen = seen(N, m);
     const cover = range(n).filter(i => N.dark(1 << i) & x && !(m >> i & 1)).sort((a, b) => size(N.dark(1 << b) & x) - size(N.dark(1 << a) & x)), door = cover.find(i => P.trace(d, 1 << i).bad); if (door === undefined) return null;
     return done(d, m, ['p' + door], k > 1 ? `No single part is needed for every missing dish and for no served one. It takes ${nums(m)}.` : `Every missing dish needs ${nums(m)}, and no served one does.`, 0.2 + 0.07 * n + 0.15 * (k - 1));
   }
@@ -254,18 +274,18 @@
   const plain = f => (r, lv) => many(r, 12, () => f(r, lv)), look = how => (r, lv) => { const place = r(); return many(r, 60, () => curtain(r, lv, how, place)); }, both = (share, f) => (r, lv) => { const turned = r.chance(share); return many(r, 80, () => f(r, lv, turned)); };      // the place of the telling curtain is drawn once, then maps are tried until one has it there
   I('shared', [1, 3], 'The culprit stands before everything that is dark and before nothing that is lit.', plain((r, lv) => one(r, lv, 'tree')));
   I('floors', [1, 3], 'The first dark floor tells you where it broke, not the last one.', plain((r, lv) => one(r, lv, 'floors')));
-  I('apart', [3, 6], 'A lit window between dark ones means that two things broke.', plain((r, lv) => two(r, lv, r.pick(['tree', 'tree', 'floors']))));
-  I('hidden', [4, 7], 'A second fault can hide behind the first one.', plain(hidden));
-  I('travels', [5, 9], 'Swap two parts: if the fault moves along, you have it in your hand.', plain(swaps));
+  I('apart', [3, 6], 'A lit window between dark ones means that two things broke.', (r, lv) => { const turned = r.chance(0.28); return many(r, 60, () => two(r, lv, r.pick(['tree', 'tree', 'floors']), turned)); }, { law: { id: 'two' } });
+  I('hidden', [3, 7], 'A second fault can hide behind the first one.', plain(hidden));
+  I('travels', [4, 9], 'Swap two parts: if the fault moves along, you have it in your hand.', plain(swaps));
   I('single', [6, 10], 'A new part that didn’t help doesn’t clear the old one.', plain(single));
   I('ring', [6, 10], 'What is fed from two sides goes dark only after two breaks.', plain((r, lv) => round(r, lv, false)));
   I('web', [8, 12], 'Every way in must be cut, and a lit window tells which ones are not.', plain((r, lv) => round(r, lv, true)));
   I('curtain', [9, 11], 'Look where the two stories differ, not where it is dark in both.', look('one'));
   I('pairs', [10, 12], 'Two pairs fit. The look that settles it is where one pair leaves light.', look('two'));
   I('circle', [11, 12], 'With light from both sides the telling curtain can be far from the dark ones.', look('ring'));
-  I('suspect', [3, 8], 'What is new is blamed first. Look at the dark window it can’t have reached.', both(0.33, suspect), { law: { id: 'other' } });
+  I('suspect', [3, 8], 'What is new is blamed first. Look at the dark window it can’t have reached.', (r, lv) => { const turned = r.chance(0.28), more = r.chance(lv < 5 ? 0.6 : 0.92); return many(r, 80, () => suspect(r, lv, turned, more)); }, { law: { id: 'other' } });
   I('calls', [3, 8], 'Who has a phone and does not call has light.', both(0.33, calls), { law: { id: 'silence' } });
-  I('kitchen', [3, 9], 'Whatever came out clears everything it needed.', plain(kitchen), { held: true });
+  I('kitchen', [3, 9], 'Whatever came out clears everything it needed.', (r, lv) => { const k = lv > 5 && r.chance(0.6) ? 2 : 1; return many(r, 200, () => kitchen(r, lv, k)); }, { held: true });
   I('hole', [3, 9], 'Look for the place where the cut lines meet.', plain(streets), { held: true });
   I('gossip', [2, 9], 'The first one is not the one with most friends, but the one from whom all are near enough.', plain(friends), { held: true });
 
@@ -288,10 +308,10 @@
   const LOOK = 'You may open one curtain. Behind a broken part it is dark.';
   P.script.first_curtain = () => small('house', { cols: 4, rows: 3, p: [[1.5, 0, 's'], [1, 1, 'p'], [3, 1, 'p'], [1.5, 2, 'p'], [0, 3, 'w'], [1, 3, 'w'], [2, 3, 'w'], [3, 3, 'w']], e: [[0, 1], [0, 2], [1, 4], [1, 3], [3, 5], [3, 6], [2, 7]] }, 4, { seen: [2, 0, 2, 1], ask: 'look', real: 1, rule: LOOK, why: 'It was 1 or 3. Only a is different in the two stories.' },
     { level: 9, answer: ['w0'], ask: 'One part broke, and two would fit. Which curtain do you open to know?', guide: [say('b is dark: that was 1 or 3. Behind curtain a the two are different. Tap a.', 'w0'), say('Check plays both stories and opens the curtain.', 'main')] });
-  P.script.first_pairs = () => small('house', { cols: 4, rows: 3, p: [[1.5, 0, 's'], [0.5, 1, 'p'], [2.5, 1, 'p'], [1, 2, 'p'], [3, 2, 'p'], [0, 3, 'w'], [1, 3, 'w'], [2, 3, 'w'], [3, 3, 'w']], e: [[0, 1], [0, 2], [1, 5], [1, 3], [3, 6], [2, 7], [2, 4], [4, 8]] }, 12, { seen: [2, 0, 1, 0], ask: 'look', real: 1, rule: LOOK, why: 'It was 1 and 4 or 3 and 4. Only a is different in the two stories.' },
-    { level: 9, answer: ['w0'], ask: 'Two parts broke, and two pairs would fit. Which curtain do you open?', guide: [say('d is dark because of 4. b is dark because of 1 or 3. Tap curtain a.', 'w0'), say('Check plays both stories and opens the curtain.', 'main')] });
-  P.script.first_circle = () => { const g = LOOP([[1, 1.5, 'x']]); g.p.pop(); g.p[4] = [1, 2, 'p']; g.p[1] = [1, 0, 'c']; g.p.push([1.6, 0, 'p']); g.e = g.e.filter(e => !(e[0] === 0 && e[1] === 1)).concat([[0, 13], [13, 1]]); return small('village', g, 6, { seen: [2, 1, 0], ask: 'look', real: 1, rule: 'You may open one curtain. Light can come from either side.', why: 'It was 1 and 3 or 2 and 3. Only a is different in the two stories.' },
-    { level: 9, answer: ['w0'], ask: 'Two parts broke, and two pairs would fit. Which curtain do you open?', guide: [say('c is dark, so both ways are cut: 3, and also 1 or 2. Tap curtain a.', 'w0'), say('Check plays both stories and opens the curtain.', 'main')] }); };
+  P.script.first_pairs = () => small('house', { cols: 5, rows: 3, p: [[2, 0, 's'], [0.5, 1, 'p'], [3, 1, 'p'], [1, 2, 'p'], [3.5, 2, 'p'], [0, 3, 'w'], [1, 3, 'w'], [2, 3, 'w'], [3, 3, 'w'], [4, 3, 'w']], e: [[0, 1], [0, 2], [1, 5], [1, 3], [3, 6], [2, 7], [2, 4], [4, 8], [4, 9]] }, 12, { seen: [2, 0, 1, 0, 2], ask: 'look', real: 1, rule: LOOK, why: 'It was 1 and 4 or 3 and 4. Only a is different in the two stories.' },
+    { level: 9, answer: ['w0'], ask: 'Two parts broke, and two pairs would fit. Which curtain do you open?', guide: [say('4 broke, so e is dark in both stories. Only a tells 1 from 3. Tap a.', 'w0'), say('Check plays both stories and opens the curtain.', 'main')] });
+  P.script.first_circle = () => { const g = LOOP([[1, 1.5, 'x']]); g.p.pop(); g.p[4] = [1, 2, 'p']; g.p[1] = [1, 0, 'c']; g.p.push([1.6, 0, 'p'], [4, 4, 'w']); g.e = g.e.filter(e => !(e[0] === 0 && e[1] === 1)).concat([[0, 13], [13, 1], [8, 14]]); return small('village', g, 6, { seen: [2, 1, 0, 2], ask: 'look', real: 1, rule: 'You may open one curtain. Light can come from either side.', why: 'It was 1 and 3 or 2 and 3. Only a is different in the two stories.' },
+    { level: 9, answer: ['w0'], ask: 'Two parts broke, and two pairs would fit. Which curtain do you open?', guide: [say('d is dark whenever c is. Only a tells 1 from 2. Tap curtain a.', 'w0'), say('Check plays both stories and opens the curtain.', 'main')] }); };
   P.script.first_calls = () => small('house', { cols: 4, rows: 2, p: [[1.5, 0, 's'], [0.5, 1, 'p'], [2.5, 1, 'p'], [0, 2, 'w'], [1, 2, 'w'], [2, 2, 'w'], [3, 2, 'w']], e: [[0, 1], [0, 2], [1, 3], [1, 4], [2, 5], [2, 6]] }, 2, { seen: [2, 2, 2, 2], phone: [0, 0, 1, 1], rule: 'Calls came from c and d. Behind a broken part it is dark.', why: 'Both calls came from behind 2.' },
     { level: 3, ask: 'Whoever sits in the dark calls you. What broke? As few parts as you can.', guide: [say('A ringing phone: it is dark there. c and d are behind 2. Tap it.', 'p1'), say('Check breaks this part and holds it against every phone.', 'main')] });
 })();

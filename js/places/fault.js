@@ -75,13 +75,13 @@
 
   /* ---------- words ---------- */
   const SET = {
-    house: { w: 'Window', one: 'window', off: 'dark', on: 'lit', lose: x => `Window ${x} would go dark too. It is lit.`, keep: x => `Window ${x} is dark. With that it keeps its light.`, had: ['had light', 'was still dark', 'went dark'], here: ['stays dark', 'has light'], right: 'Every window fits.', ask: 'Some windows are dark. What broke? Tap as few parts as you can.', rule: 'Light comes from the roof. Behind a broken part it is dark.' },
-    garden: { w: 'Flower', one: 'flower', off: 'dry', on: 'fresh', lose: x => `Flower ${x} would dry out too. It is fresh.`, keep: x => `Flower ${x} is dry. With that it still gets water.`, had: ['was fresh', 'was still dry', 'dried out'], here: ['stays dry', 'gets water'], right: 'Every flower fits.', ask: 'Some flowers are dry. What is blocked? Tap as few parts as you can.', rule: 'Water comes from the tank. Behind a blocked part it is dry.' },
-    news: { w: '', one: 'person', off: 'without the news', on: 'with it', lose: x => `Then ${x} would never hear it. But ${x} knows.`, keep: x => `${x} never heard it. With that, ${x} would know.`, had: ['knew', 'still didn’t know', 'didn’t know'], here: ['never hears it', 'knows'], right: 'Everyone fits.', ask: 'Some never heard the news. Who fell asleep? Tap as few as you can.', rule: 'The news comes from the top. Whoever sleeps passes nothing on.' },
-    village: { w: 'House', one: 'house', off: 'dark', on: 'lit', lose: x => `House ${x} would go dark too. It is lit.`, keep: x => `House ${x} is dark. With that it still gets light.`, had: ['had light', 'was still dark', 'went dark'], here: ['stays dark', 'has light'], right: 'Every house fits.', ask: 'Some houses are dark. What broke? Tap as few parts as you can.', rule: 'Light can come from either side. One whole way is enough.' },
-    kitchen: { w: 'Dish', one: 'dish', off: 'missing', on: 'served', lose: x => `Dish ${x} would be missing too. It was served.`, keep: x => `Dish ${x} is missing. With that it would be served.`, had: ['', '', ''], here: ['', ''], right: 'Every dish fits.', ask: 'Some dishes never came. What failed? Tap as few parts as you can.', rule: 'A part or a dish needs every line that comes down into it.' },
-    street: { w: '', one: 'place', off: 'cut off', on: 'fine', lose: x => `Then ${x} would be cut off too. It is fine.`, keep: x => `${x} is cut off. With that it is still fine.`, had: ['', '', ''], here: ['', ''], right: 'Everything fits.', ask: 'Somebody dug a hole. Where? Tap as few places as you can.', rule: 'A hole cuts every line through that place. Water and light never mix.' },
-    town: { w: '', one: 'person', off: 'without the news', on: 'with it', lose: x => `Number ${x} would know by then. But ${x} doesn’t.`, keep: x => `Number ${x} knows. From there it takes longer.`, had: ['', '', ''], here: ['', ''], right: 'Everyone fits.', ask: '', rule: 'Every day, whoever knows tells all neighbours on a line.' }
+    house: { w: 'Window', one: 'window', off: 'dark', on: 'lit', lose: x => `Window ${x} would go dark too. It is lit.`, keep: x => `Window ${x} is dark. With that it keeps its light.`, had: ['had light', 'was still dark', 'went dark'], here: ['stays dark', 'goes dark', 'gets light', 'keeps its light'], right: 'Every window fits.', ask: 'Some windows are dark. What broke? Tap as few parts as you can.', rule: 'Light comes from the roof. Behind a broken part it is dark.' },
+    garden: { w: 'Flower', one: 'flower', off: 'dry', on: 'fresh', lose: x => `Flower ${x} would dry out too. It is fresh.`, keep: x => `Flower ${x} is dry. With that it still gets water.`, had: ['was fresh', 'was still dry', 'dried out'], here: ['stays dry', 'dries out', 'gets water', 'stays fresh'], right: 'Every flower fits.', ask: 'Some flowers are dry. What is blocked? Tap as few parts as you can.', rule: 'Water comes from the tank. Behind a blocked part it is dry.' },
+    news: { w: '', one: 'person', off: 'without the news', on: 'with it', lose: x => `Then ${x} would never hear it. But ${x} knows.`, keep: x => `${x} never heard it. With that, ${x} would know.`, had: ['knew', 'still didn’t know', 'didn’t know'], here: ['never hears it', 'never hears it', 'knows', 'knows'], right: 'Everyone fits.', ask: 'Some never heard the news. Who fell asleep? Tap as few as you can.', rule: 'The news comes from the top. Whoever sleeps passes nothing on.' },
+    village: { w: 'House', one: 'house', off: 'dark', on: 'lit', lose: x => `House ${x} would go dark too. It is lit.`, keep: x => `House ${x} is dark. With that it still gets light.`, had: ['had light', 'was still dark', 'went dark'], here: ['stays dark', 'goes dark', 'gets light', 'keeps its light'], right: 'Every house fits.', ask: 'Some houses are dark. What broke? Tap as few parts as you can.', rule: 'Light can come from either side. One whole way is enough.' },
+    kitchen: { w: 'Dish', one: 'dish', off: 'missing', on: 'served', lose: x => `Dish ${x} would be missing too. It was served.`, keep: x => `Dish ${x} is missing. With that it would be served.`, had: ['', '', ''], here: [], right: 'Every dish fits.', ask: 'Some dishes never came. What failed? Tap as few parts as you can.', rule: 'A part or a dish needs every line that comes down into it.' },
+    street: { w: '', one: 'place', off: 'cut off', on: 'fine', lose: x => `Then ${x} would be cut off too. It is fine.`, keep: x => `${x} is cut off. With that it is still fine.`, had: ['', '', ''], here: [], right: 'Everything fits.', ask: 'Somebody dug here. Where? Tap as few places as you can.', rule: 'A hole cuts every line through that place. Each line leads to one end.' },
+    town: { w: '', one: 'person', off: 'without the news', on: 'with it', lose: x => `Number ${x} would know by then. But ${x} doesn’t.`, keep: x => `Number ${x} knows. From there it takes longer.`, had: ['', '', ''], here: [], right: 'Everyone fits.', ask: '', rule: 'Every day, whoever knows tells everyone one line away.' }
   };
   /* Who did it. Shown on the part after a right answer; the second sentence is what the fixer says. */
   const BEAST = {
@@ -167,7 +167,7 @@
   function win(d, i, o) {
     o = o || {}; const icon = ICON[d.set] || ICON.house, x = o.x === undefined ? d.seen[i] : o.x, t = d.side && d.side[d.n[net(d).W[i]][3]];
     const pic = o.two ? `<span class="fault-two">${o.two.map((v, k) => v === null ? '<i></i>' : svg(icon(v, t, i + d.beast), 'h' + k)).join('')}</span>` : svg(d.phone ? PHONE(d.phone[i]) : icon(x, t, i + d.beast));
-    return pic + (!o.two && (d.set === 'news' || (x === 2 && !d.phone)) ? `<span class="fault-talk ${x === 1 ? 'yes' : x === 0 ? 'not' : 'ask'}">${x === 1 ? '!' : '?'}</span>` : '') + `<b>${LET(i)}</b>` + (o.sign ? sign(o.sign) : '');
+    return pic + (!o.two && (d.set === 'news' || (x === 2 && !d.phone)) ? `<span class="fault-talk ${x === 1 ? 'yes' : x === 0 ? 'not' : 'ask'}">${x === 1 ? '!' : x === 2 && d.set === 'news' ? '…' : '?'}</span>` : '') + `<b>${LET(i)}</b>` + (o.sign ? sign(o.sign) : '');
   }
   const wins = (d, w) => net(d).W.map((k, i) => {
     const [x, y] = d.n[k], pos = at(x, y, 'w'), on = w && w.set.includes('w' + i), inner = win(d, i), say = `${S(d).w || (d.set === 'street' ? d.side[d.n[k][3]] ? 'Window' : 'Flower' : 'Person')} ${LET(i)}`;
@@ -216,7 +216,7 @@
       const mark = i => { const s = no < 0 || i < no ? 'ok' : i === no ? 'no' : null, ok = s !== 'no'; step(`r${k}.${i}`, cell(d, t.seen[i], s, i), ok, id); step('w' + i, win(d, i, { x: t.seen[i], sign: s }), ok, id); };
       N.W.forEach((_, i) => { if (i !== no) mark(i); }); if (no < 0) continue; mark(no);
       const was = t.seen[no] ? V.had[0] : clue(d)[no] ? V.had[2] : V.had[1];
-      return { steps: o, bad: { at: 'w' + no, row: k, say: `With ${list((t.x || t.f).map(nameP))} ${t.x ? 'swapped' : 'new'}, ${nameW(d, no)} ${was}. ${NEWS(d) ? `With this answer ${nameW(d, no)}` : 'Here it'} ${V.here[x[no]]}.`, w: no } };
+      return { steps: o, bad: { at: 'w' + no, row: k, say: `With ${list((t.x || t.f).map(nameP))} ${t.x ? 'swapped' : 'new'}, ${nameW(d, no)} ${was}. ${NEWS(d) ? `With this answer ${nameW(d, no)}` : 'Here it'} ${V.here[2 * x[no] + (clue(d)[no] ? 1 : 0)]}.`, w: no } };
     }
     return { steps: o, bad: null };
   }
@@ -242,10 +242,11 @@
   }
   const NEWS = d => d.set === 'news';
   /** What the two stories say about this curtain. */
-  function tale(d, i, l, x, right) {
+  function tale(d, i, l, x) {
     const [a, b] = l.map(pair), w = LET(i), long = bits(l[0]).length > 1;
-    if (NEWS(d)) return x[0] === x[1] ? `With ${a} asleep ${w} ${x[0] ? 'knows' : 'never hears it'}, with ${b} too.${long ? '' : ' That tells you nothing.'}` : `With ${a} asleep ${w} ${x[0] ? 'knows' : 'can’t know'}, with ${b} ${x[1] ? 'yes' : 'not'}.${long ? '' : ` ${up(w)} ${x[d.real] ? 'knows' : 'doesn’t'}.`}`;
-    return `${up(word(d, x[0]))} with ${a}, ${word(d, x[1])} with ${b}.` + (right ? ` It is ${word(d, x[d.real])}.` : long ? '' : ' That tells you nothing.');
+    if (x[0] === x[1]) return `${NEWS(d) ? `${up(w)} ${x[0] ? 'knows' : 'can’t know'}` : up(word(d, x[0]))} in both stories. That tells you nothing.`;
+    if (NEWS(d)) return `With ${a} asleep ${w} ${x[0] ? 'knows' : 'can’t know'}, with ${b} ${x[1] ? 'yes' : 'not'}.${long ? '' : ` ${up(w)} ${x[d.real] ? 'knows' : 'doesn’t'}.`}`;
+    return `${up(word(d, x[0]))} with ${a}, ${word(d, x[1])} with ${b}. It is ${word(d, x[d.real])}.`;
   }
   /** Who did it. After the tries the map goes back to the first picture. */
   function reveal(d, m, t) { const l = bits(m), N = net(d), first = d.tries.length ? [{ at: 'wires', show: wires(d, N.flow(m).edge), ok: true, t }, { at: 'when', show: 'at first', ok: true, t }].concat(N.W.map((_, i) => ({ at: 'w' + i, show: win(d, i, { sign: 'ok' }), ok: true, t }))) : []; return [...first, { at: 'parts', show: parts(d, { broke: m, who: l }), ok: true, t }, { at: 'fixer', show: fixer(d, d.voice ? VOICE[d.right ? 1 : 0][d.beast % 3](d.star + 1) : beast(d)[2], 'T'), ok: true, t }]; }
@@ -257,7 +258,7 @@
   function run(item, a) {
     const d = item.data, right = judge(item, a).right;
     if (d.ask === 'look') {
-      const i = +a[0].slice(1), { l, x, steps } = both(d, i), now = x[d.real], say = tale(d, i, l, x, right);
+      const i = +a[0].slice(1), { l, x, steps } = both(d, i), now = x[d.real], say = tale(d, i, l, x);
       if (!right) { steps.push({ at: 'w' + i, show: win(d, i, { two: x, sign: 'no' }), ok: false, t: 'end' }); return { end: 'breaks', say, steps }; }
       steps.push({ at: 'w' + i, show: win(d, i, { two: x, sign: 'ok' }), ok: true, t: 'eq' }, { at: 'w' + i, show: win(d, i, { x: now }), ok: true, t: 'end' }, { at: 'wires', show: wires(d, net(d).flow(l[d.real]).edge), ok: true, t: 'end' }, ...reveal(d, l[d.real], 'end'));
       return { end: 'right', say, steps };
@@ -273,11 +274,14 @@
     if (d.ask === 'look') return { at: a[0] };
     const b = trace(d, asMask(a)).bad; return b ? { at: b.at } : null;
   }
+  /** Everything on the screen for somebody who doesn't see it: with these words and the question alone the puzzle can be solved (a test does). */
   function words(item, w) {
-    const d = item.data, N = net(d), V = S(d), nm = i => { const [, , k] = d.n[i]; return k === 'p' ? `${NEWS(d) || d.net === 'days' ? 'person' : d.set === 'street' ? 'place' : 'part'} ${N.P.indexOf(i) + 1}` : k === 'w' ? `${V.one === 'place' ? d.side[d.n[i][3]] ? 'window' : 'flower' : V.one} ${LET(N.W.indexOf(i))}` : k === 's' ? 'the source' : 'a joint'; };
+    const d = item.data, N = net(d), V = S(d), people = NEWS(d) || d.net === 'days', J = d.n.map((p, i) => i).filter(i => d.n[i][2] === 'j' || d.n[i][2] === 'c'), end = i => LET(N.W.indexOf(i));
+    const nm = i => { const k = d.n[i][2]; return k === 'p' ? `${people ? 'person' : d.set === 'street' ? 'place' : 'part'} ${N.P.indexOf(i) + 1}` : k === 'w' ? `${V.one === 'place' ? d.side[d.n[i][3]] ? 'window' : 'flower' : V.one} ${end(i)}` : k === 's' ? 'the source' : `joint ${J.indexOf(i) + 1}`; };
     const state = (x, i) => d.phone ? ['did not call', 'called', 'has no phone'][d.phone[i]] : NEWS(d) ? ['never heard the news', 'knows the news', 'was not asked yet'][x] : d.set === 'street' ? ['cut off', 'fine'][x] : [V.off, V.on, 'behind a curtain'][x];
-    const lines = d.net === 'days' ? d.e.map(([a, b]) => `${nm(a)} and ${nm(b)}`).join('; ') : d.n.map((p, i) => { const to = d.e.filter(e => e[0] === i).map(e => nm(e[1])); return to.length && p[2] !== 'w' ? `from ${nm(i)} to ${list(to)}` : ''; }).filter(Boolean).join('; ');
-    return `${d.voice || d.rule} Lines: ${lines}. ` + (d.net === 'days' ? `These know: ${list(d.seen.map((x, i) => x ? nameP(i) : null).filter(Boolean))}.` : d.seen.map((x, i) => `${LET(i)}: ${state(x, i)}`).join(', ') + '.') + d.tries.map((t, k) => ` Try ${k + 1}, ${t.x ? `${t.x[0] + 1} and ${t.x[1] + 1} changed places` : `new ${list(t.f.map(nameP))}`}: ${t.seen.map((x, i) => `${LET(i)} ${state(x, i)}`).join(', ')}.`).join('') + (w.set.length ? ` You chose ${list(w.set.map(x => x[0] === 'p' ? nameP(+x.slice(1)) : LET(+x.slice(1))))}.` : '');
+    const way = t => { const l = []; let at = N.S.find(i => d.n[i][3] === t), from = -1; while (at !== undefined) { l.push(at); const x = N.near[at].find(([b, , q]) => q === t && b !== from); from = at; at = x && x[0]; } return `${d.side[t] ? 'light' : 'water'} runs through ${list(l.slice(1, -1).map(nm))} to ${nm(l[l.length - 1])}`; };      // in `two` every line is told on its own
+    const lines = d.net === 'two' ? d.side.map((_, t) => way(t)).join('; ') : d.net === 'days' || d.shape === 'ring' ? d.e.map(([a, b]) => `${nm(a)} and ${nm(b)}`).join('; ') : d.n.map((p, i) => { const to = d.e.filter(e => e[0] === i).map(e => nm(e[1])); return to.length ? `from ${nm(i)} to ${list(to)}` : ''; }).filter(Boolean).join('; ');
+    return `${d.voice ? d.voice + ' ' : ''}${d.rule} Lines: ${lines}. ` + (d.net === 'days' ? `These know: ${list(d.seen.map((x, i) => x ? nameP(i) : null).filter(Boolean))}.` : d.seen.map((x, i) => `${LET(i)}: ${state(x, i)}`).join(', ') + '.') + d.tries.map((t, k) => ` Try ${k + 1}, ${t.x ? `${t.x[0] + 1} and ${t.x[1] + 1} changed places` : `new ${list(t.f.map(nameP))}`}: ${t.seen.map((x, i) => `${LET(i)} ${state(x, i)}`).join(', ')}.`).join('') + (w.set.length ? ` You chose ${list(w.set.map(x => x[0] === 'p' ? nameP(+x.slice(1)) : LET(+x.slice(1))))}.` : '');
   }
   function thumb(item, b) {
     const d = item.data, N = net(d), m = d.ask === 'look' ? stories(d)[d.real] : asMask(item.answer), h = b.h - 6, w = Math.min(b.w - 6, h * 1.7), X = x => f1((b.w - w) / 2 + x * w / 100), Y = y => f1(3 + y * h / 100), on = d.net === 'days' ? d.e.map(() => true) : N.flow(m).edge, dark = d.net === 'days' ? 0 : N.dark(m);

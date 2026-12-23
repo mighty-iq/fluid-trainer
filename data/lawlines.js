@@ -26,7 +26,7 @@
     'probe.pressed': { holds: [1, 0, 0, 1], breaks: { 1: 'The press does it. Without one the lamp stays dark.', 2: 'Nothing is new. The press was there from the start.' } },
     'probe.turns': { holds: [1, 0, 0, 0], breaks: { 1: 'The box does it: one rule, then the other.', 2: 'Nothing is new. The box took turns from the start.', 3: 'Numbers come out. There is no lamp.' } },
     'spark.suspect': { holds: [1, 0, 0, 1], breaks: { 1: 'A thing on the machine does it.', 2: 'Nothing is new. Every thing was there before.' } },
-    'fault.suspect': { holds: [1, 0, 0, 0], breaks: { 1: 'A part did it. Nothing happens by itself here.', 2: 'The new part is fine. Another part did it.', 3: 'Here something stops. Nothing goes on.' } },
+    'fault.suspect': { holds: [1, 0, 0, 0], breaks: { 1: 'A part did it. Nothing happens by itself here.', 2: 'The new part doesn’t explain all of it.', 3: 'Here something stops. Nothing goes on.' } },
     'fault.suspect turned': { holds: [1, 0, 1, 0], breaks: { 1: 'A part did it. Nothing happens by itself here.', 3: 'Here something stops. Nothing goes on.' } },
     'bet.workshop': { holds: [1, 0, 0, 0], breaks: { 1: 'Somebody fixes the bikes. They don’t mend themselves.', 2: 'Nobody is new here. Both fix bikes every day.', 3: 'No lamp. It is about bikes.' } },
     'bet.driving': { holds: [1, 0, 0, 0], breaks: { 1: 'The teacher does count. Look at the new drivers.', 2: 'Neither teacher is new. Only some students are.', 3: 'No lamp. It is about a driving test.' } },
@@ -35,6 +35,7 @@
     'objection.laps': { holds: [1, 1, 0, 0], breaks: { 2: 'The run was new. Without it they got better, too.', 3: 'No lamp. It is about a team.' } },
     'objection.laps turned': { holds: [1, 0, 1, 0], breaks: { 1: 'The run did it. Without it they lost again.', 3: 'No lamp. It is about a team.' } },
     'objection.umbrella': { holds: [1, 0, 0, 0], breaks: { 1: 'Rain or the umbrella does it. Not nothing.', 2: 'Nothing here is new. Umbrella and rain are old.', 3: 'No lamp. It is about rain and being late.' } },
+    'objection.umbrella turned': { holds: [1, 0, 0, 0], breaks: { 1: 'Without the umbrella it doesn’t happen, rain or not.', 2: 'Nothing here is new. Umbrella and rain are old.', 3: 'No lamp. It is about rain and being late.' } },
     'settle.phone': { holds: [1, 0, 0, 0], breaks: { 1: 'The phone or the holidays did it. Not nothing.', 2: 'Two things are new. A test shows which one it is.', 3: 'No lamp. It is about sleep.' } },
     'settle.walk': { holds: [1, 0, 0, 0], breaks: { 1: 'The word or the jacket does it. Not nothing.', 2: 'Nothing is new. Word and jacket always came together.', 3: 'No lamp. It is about a dog.' } },
     'settle.pen': { holds: [1, 0, 0, 0], breaks: { 1: 'The pen or the learning does it. Not nothing.', 2: 'Nothing is new. Pen and learning were always there.', 3: 'No lamp. It is about marks.' } },
@@ -56,8 +57,10 @@
     'sort.sign': { holds: [1, 0, 0, 1], breaks: { 1: 'Cards the rule doesn’t name are in, too.', 2: 'Nothing is counted here. The rule decides.' } },
     'sort.sign turned': { holds: [0, 1, 0, 1], breaks: { 0: 'Here the rule runs both ways.', 2: 'Nothing is counted here. The rule decides.' } },
     'enough.coat': { holds: [1, 0, 0, 0], breaks: { 1: 'The rule is silent about one kind of hook.', 2: 'No group wins here. One person is looked for.', 3: 'It is about coats and hooks.' } },
-    'box.oneway': { holds: [1, 0, 0, 1], breaks: { 1: 'The box may hold cards the rule doesn’t name.', 2: COUNTED } },
+    'box.oneway': { holds: [1, 0, 0, 1], breaks: { 1: 'What the rule leaves open is allowed in the box.', 2: COUNTED } },
+    'box.oneway turned': { holds: [0, 0, 0, 1], breaks: { 0: 'Here the Voice goes the safe way, not the way back.', 1: 'What the rule leaves open is allowed in the box.', 2: COUNTED } },
     'box.facedown': { holds: [1, 0, 0, 1], breaks: { 1: 'Other figures may have any number behind them.', 2: COUNTED } },
+    'box.facedown turned': { holds: [0, 0, 0, 1], breaks: { 0: 'With “never” the rule runs both ways.', 1: 'Other figures may have any number behind them.', 2: COUNTED } },
     'bet.taxi': { holds: [1, 0, 1, 0], breaks: { 1: 'Other cars may be yellow, too.', 3: 'It is about cars.' } },
     'bet.grey': { holds: [1, 0, 1, 0], breaks: { 1: 'Dry days may start grey, too.', 3: 'It is about the weather.' } },
     'objection.winners': { holds: [1, 0, 0, 0], breaks: { 1: 'Others trained every day, too, and lost.', 2: FACT, 3: 'It is about runners.' } },
@@ -73,8 +76,7 @@
     'bet.nights': { holds: [1, 1, 0, 0], breaks: { 2: 'Nights are left over. It ends on a free night.', 3: 'A round has five or six nights here.' } },
     'bet.nights turned': { holds: [1, 1, 1, 0], breaks: { 3: 'A round has five or six nights here.' } },
     'objection.payday': { holds: [1, 1, 0, 0], breaks: { 2: 'Four weeks are left over: one more pay day.', 3: 'A round is four weeks here, not one.' } },
-    'objection.track': { holds: [0, 1, 1, 0], breaks: { 0: 'Here the full rounds count: five against four.', 3: 'A round is once round the track.' } },
-    'objection.track turned': { holds: [0, 1, 1, 0], breaks: { 0: 'Here the full rounds count: both ran five.', 3: 'A round is once round the track.' } },
+    'objection.payday turned': { holds: [0, 1, 0, 0], breaks: { 0: 'Here one pay day is left out. That decides, not a rest.', 2: 'Money comes again and again. Nothing goes back.', 3: 'A round is four weeks here, not one.' } },
 
     /* ---------- silence: 1 Silence means that all is well. · 2 Wait long enough and the answer comes by itself. · 3 Something stays dark. ---------- */
     'knows.quiet': { holds: [1, 0, 1, 0], breaks: { 1: 'Silent here only means: I don’t know it yet.', 3: OPEN } },
@@ -108,6 +110,8 @@
     'objection.playground turned': { holds: [0, 1, 0, 0], breaks: { 0: 'Here it is one group: nearly all are about twenty.', 2: 'Nothing grows here. It is one group of people.', 3: 'It is about how old people are.' } },
     'objection.meter': { holds: [1, 0, 1, 1], breaks: { 1: 'The price has two parts: the start and the km.' } },
     'objection.meter turned': { holds: [0, 1, 0, 1], breaks: { 0: 'Here only the km count. It is one thing.', 2: 'Nothing is fixed here. Only the km count.' } },
+    'fault.apart': { holds: [1, 0, 0, 0], breaks: { 1: 'No single one explains all of it.', 2: 'Nothing grows here.', 3: 'It is about light, water or news.' } },
+    'fault.apart turned': { holds: [0, 1, 0, 0], breaks: { 0: 'Here it is one fault, in front of all of it.', 2: 'Nothing grows here.', 3: 'It is about light, water or news.' } },
     'settle.bill': { holds: [1, 0, 0, 1], breaks: { 1: 'A bill is the price times the water used.', 2: 'Price and water can both change.' } },
 
     /* ---------- many: 1 The bigger count shows where the trouble is. · 2 Something this rare can’t be chance. · 3 It is about danger. ---------- */
@@ -118,6 +122,23 @@
     'objection.nearhome': { holds: [1, 0, 0, 1], breaks: { 1: 'Most accidents are near home, and it is safer there.', 2: 'Accidents are nothing rare here.' } },
     'objection.nearhome turned': { holds: [1, 1, 0, 1], breaks: { 2: 'Accidents are nothing rare here.' } },
     'objection.called': { holds: [1, 0, 0, 0], breaks: { 1: 'Nothing is counted in two places here.', 2: 'A call after such a thought comes now and then.', 3: 'It is about a friend who calls.' } },
-    'objection.called turned': { holds: [1, 0, 1, 0], breaks: { 1: 'Nothing is counted in two places here.', 3: 'It is about a friend who calls.' } }
+    'objection.called turned': { holds: [1, 0, 1, 0], breaks: { 1: 'Nothing is counted in two places here.', 3: 'It is about a friend who calls.' } },
+
+    /* ---------- never, order, key: most of their puzzles say it themselves. Here stand the claims that may stand: when they do, the thought fails (turned) ----------
+       never: 1 The number of pieces stays the same. · 2 Things swap places. · 3 Something is split into smaller parts.
+       order: 1 First comes what touches everything. · 2 Something goes away. · 3 It is about numbers.
+       key:   1 The rule changes every time. · 2 Everything gets more or fewer. · 3 There is a lamp. */
+    'objection.groups': { holds: [1, 1, 0, 0], breaks: { 2: 'One student moves. Nobody comes back.', 3: 'Nothing is split.' } },
+    'objection.groups turned': { holds: [0, 1, 0, 0], breaks: { 0: 'Here every single mark did change.', 2: 'Nobody moves to the other class here.', 3: 'Nothing is split.' } },
+    'objection.eight': { holds: [1, 0, 0, 1], breaks: { 1: 'Six pieces became eight.', 2: 'Nothing swaps here.' } },
+    'objection.eight turned': { holds: [0, 0, 0, 1], breaks: { 0: 'Here the pizza itself did get bigger.', 1: 'Six pieces became eight.', 2: 'Nothing swaps here.' } },
+    'objection.ceiling': { holds: [1, 1, 0, 0], breaks: { 2: 'Nothing goes away. Paint is added.', 3: 'It is about paint. Nothing is counted.' } },
+    'objection.ceiling turned': { holds: [0, 0, 0, 0], breaks: { 0: 'On covered walls both orders end the same.', 1: 'The cover keeps the paint off the walls.', 2: 'Nothing goes away. Paint is added.', 3: 'It is about paint. Nothing is counted.' } },
+    'objection.boot': { holds: [1, 0, 0, 0], breaks: { 1: 'Nothing touches everything here.', 2: 'Nothing goes away.', 3: 'It is about cases and bags.' } },
+    'objection.boot turned': { holds: [0, 0, 0, 0], breaks: { 0: 'Here both orders leave two things out.', 1: 'Nothing touches everything here.', 2: 'Nothing goes away.', 3: 'It is about cases and bags.' } },
+    'objection.cat': { holds: [1, 0, 0, 0], breaks: { 1: 'The cat’s rule stays the same.', 2: 'Nothing gets more or fewer.', 3: 'No lamp here.' } },
+    'objection.cat turned': { holds: [0, 0, 0, 0], breaks: { 0: 'Same call, same box, two answers. Nothing decides.', 1: 'No rule shows here at all.', 2: 'Nothing gets more or fewer.', 3: 'No lamp here.' } },
+    'objection.bikebus': { holds: [1, 0, 0, 0], breaks: { 1: 'The rule for bikes stays the same.', 2: 'Nothing gets more or fewer.', 3: 'No lamp here.' } },
+    'objection.bikebus turned': { holds: [0, 0, 0, 0], breaks: { 0: 'Here the driver may choose. No fact decides it.', 1: 'It is one rule: the driver may choose each time.', 2: 'Nothing gets more or fewer.', 3: 'No lamp here.' } }
   };
 })();

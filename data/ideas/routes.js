@@ -2,25 +2,25 @@
    the habit named in `trap` costs more, and the best price is reached by one way or a few. js/places/routes.js searches every map completely. */
 (function () {
   'use strict';
-  const TR = globalThis.TR, P = TR.places.routes, { walk, next, solve, rest, step, first, done, list, nameOf: name } = P;
-  const range = n => Array.from({ length: n }, (_, i) => i), many = (n, f) => { for (let i = 0; i < n; i++) { const x = f(i); if (x) return x; } return null; };
+  const TR = globalThis.TR, P = TR.places.routes, { walk, next, solve, rest, step, first, done, list, nameOf: name, pack } = P;
+  const range = n => Array.from({ length: n }, (_, i) => i), hyp = (x, y) => Math.sqrt(x * x + y * y), many = (n, f) => { for (let i = 0; i < n; i++) { const x = f(i); if (x) return x; } return null; };
 
   /* ---------- a map: stops on a loose grid, lines that never cross, room for every price ---------- */
   const SCREENS = [[336, 286], [256, 284]], EDGE = 24;      // the two tightest maps, in px
-  const far = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy))); return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy); };
+  const far = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy))); return hyp(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy); };
   const turn = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]), cross = (a, b, c, d) => turn(a, b, c) * turn(a, b, d) < 0 && turn(c, d, a) * turn(c, d, b) < 0;
   /** n stops and about m lines. Null if it can't be drawn cleanly. The start and the flag lie at opposite ends. */
   function land(r, n, m) {
     const cols = 3, rows = 4, flipX = r.chance(0.5), flipY = r.chance(0.35), all = r.shuffle(range(cols * rows)), s = [r.int(2), 3], g = [2 - r.int(2), 0], id = c => c[1] * cols + c[0], cells = [id(s), id(g)].concat(all.filter(c => c !== id(s) && c !== id(g)).slice(0, n - 2));
     const pts = cells.map((c, i) => { let x = 12 + (c % cols) * 38 + (r() - 0.5) * 13, y = 17 + Math.floor(c / cols) * 24.6 + (r() - 0.5) * 9; if (flipX) x = 100 - x; if (flipY) y = 108 - y; return [Math.round(x), Math.round(TR.clamp(y, 16, 93))]; });
-    const order = [0].concat(range(n).slice(2).sort((a, b) => Math.round((pts[a][1] - pts[b][1]) / 12) || pts[a][0] - pts[b][0]), 1), P2 = order.map(i => pts[i]), px = SCREENS.map(([w, h]) => P2.map(p => [p[0] * w / 100, p[1] * h / 100]));
+    const row = i => { const y = Math.floor(cells[i] / cols); return flipY ? rows - 1 - y : y; }, order = [0].concat(range(n).slice(2).sort((a, b) => row(a) - row(b) || pts[a][0] - pts[b][0] || a - b), 1), P2 = order.map(i => pts[i]), px = SCREENS.map(([w, h]) => P2.map(p => [p[0] * w / 100, p[1] * h / 100]));
     const lines = [], mid = (q, a, b) => [(q[a][0] + q[b][0]) / 2, (q[a][1] + q[b][1]) / 2];
     const fits = (a, b) => px.every(q => {
-      const A = q[a], B = q[b], M = mid(q, a, b); if (Math.hypot(A[0] - B[0], A[1] - B[1]) < 62) return false;
-      for (let i = 0; i < n; i++) if (i !== a && i !== b && (far(q[i], A, B) < EDGE + 2 || Math.hypot(q[i][0] - M[0], q[i][1] - M[1]) < 32)) return false;
+      const A = q[a], B = q[b], M = mid(q, a, b); if (hyp(A[0] - B[0], A[1] - B[1]) < 62) return false;
+      for (let i = 0; i < n; i++) if (i !== a && i !== b && (far(q[i], A, B) < EDGE + 2 || hyp(q[i][0] - M[0], q[i][1] - M[1]) < 32)) return false;
       return lines.every(([c, d]) => { if (![a, b].includes(c) && ![a, b].includes(d) && cross(A, B, q[c], q[d])) return false; const K = mid(q, c, d); return (Math.abs(K[0] - M[0]) >= 31 || Math.abs(K[1] - M[1]) >= 23) && far(K, A, B) >= 15 && far(M, q[c], q[d]) >= 15; });
     });
-    const pairs = []; for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) pairs.push([Math.hypot((P2[a][0] - P2[b][0]) * 0.8, P2[a][1] - P2[b][1]) * (0.75 + r() * 0.5), a, b]);
+    const pairs = []; for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) pairs.push([hyp((P2[a][0] - P2[b][0]) * 0.8, P2[a][1] - P2[b][1]) * (0.75 + r() * 0.5), a, b]);
     const deg = Array(n).fill(0); for (const [, a, b] of pairs.sort((x, y) => x[0] - y[0])) { if (lines.length >= m) break; if (deg[a] > 3 || deg[b] > 3 || !fits(a, b)) continue; lines.push([a, b]); deg[a]++; deg[b]++; }
     if (lines.length < m - 1 || deg.some(x => x < 2)) return null; const seen = new Set([0]); for (let k = 0; k < n; k++) for (const [a, b] of lines) { if (seen.has(a)) seen.add(b); if (seen.has(b)) seen.add(a); } if (seen.size < n) return null;
     return { n: P2, e: lines.sort((a, b) => a[0] - b[0] || a[1] - b[1]), goal: n - 1, deg };
@@ -38,14 +38,19 @@
   /** Step by step, the cheapest line to a new stop, or to an old one if there is no other. It never thinks back. */
   function plod(d) { const sign = d.weak ? -1 : 1; let s = first(d); const way = [0]; for (let i = 0; i < 14 && !done(d, s); i++) { const l = next(d, s).map(([to, k]) => { const g = step(d, s, to, k); return [way.includes(to) ? 1 : 0, sign * g.pay, to, g.s]; }).sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]); if (!l.length) return null; way.push(l[0][2]); s = l[0][3]; } return done(d, s) ? way : null; }
   /** Does somebody who only looks one line ahead get it right? */
-  const lucky = d => total(d, cheapest(d)) === d.best || total(d, plod(d)) === d.best;
+  const bare = d => Object.assign({}, d, { gift: 0, change: 0 }), lucky = d => { const b = bare(d); if (d.change && (total(d, cheapest(d)) === d.best || total(d, plod(d)) === d.best)) return true; return total(d, cheapest(b)) === d.best || total(d, plod(b)) === d.best; };
+  /** Somebody adds up the prices as they are printed and overlooks the rule. The least that one of their cheapest ways really costs. A state counts with [printed, real]; every line costs something, so the states come in order. */
+  function blind(d) {
+    const at = new Map(), q = [], put = (s, p, c) => { const k = pack(d, s), x = at.get(k); if (x === undefined || x[0] > p) { at.set(k, [p, c, s]); (q[p] = q[p] || []).push(k); } else if (x[0] === p && x[1] > c) { x[1] = c; x[2] = s; } }, near = P.map(d).near; put(first(d), 0, 0);
+    for (let p = 0; p < q.length; p++) if (q[p]) { let least = 999; for (const k of q[p]) { const x = at.get(k), s = x[2]; if (x[0] !== p) continue; if (done(d, s)) { least = Math.min(least, x[1]); continue; } for (const [to, e] of near[s.at]) { const g = step(d, s, to, e); if (g) put(g.s, p + d.e[e][2], x[1] + g.pay); } } if (least < 999) return least; } return 999;
+  }
   /** Would as few lines as possible do, or simply walking towards the flag? Then the puzzle is mostly thrown away. */
-  const easy = (r, d, way) => { const few = solve(Object.assign({}, d, { heavy: 1, free: 0, weak: 0, e: d.e.map(e => [e[0], e[1], 1].concat(e[3] && (e[3].one || e[3].lock) ? { one: e[3].one, lock: e[3].lock } : [])) })).way; return (few.length >= way.length && r.chance(0.8)) || (d.goal >= 0 && !d.need && total(d, straight(d)) === d.best && r.chance(0.75)); };
+  const easy = (r, d, way) => { const few = solve(Object.assign({}, d, { heavy: 1, free: 0, weak: 0, gift: 0, change: 0, e: d.e.map(e => [e[0], e[1], 1].concat(e[3] && (e[3].one || e[3].lock) ? { one: e[3].one, lock: e[3].lock } : [])) })).way; return (few.length >= way.length && r.chance(0.8)) || (d.goal >= 0 && !d.need && total(d, straight(d)) === d.best && r.chance(0.75)); };
   /** From the flag back to the house: at every stop the cheapest line but the one just used. Null if two are equally cheap or it comes back to a stop: then nobody could simply follow it. */
   function backwards(d) { const way = [d.goal]; let last = -1; while (way[0] !== 0) { const l = P.map(d).near[way[0]].filter(x => x[1] !== last).sort((a, b) => d.e[a[1]][2] - d.e[b[1]][2]); if (!l.length || (l.length > 1 && d.e[l[0][1]][2] === d.e[l[1][1]][2]) || way.includes(l[0][0])) return null; last = l[0][1]; way.unshift(l[0][0]); } return way; }
   /** The same without a second thought: ties by the letter, never back to a stop, the strongest bridge if it is about tons. */
   function home(d) { const way = [d.goal], sign = d.weak ? -1 : 1; for (let i = 0; i < 10 && way[0] !== 0; i++) { const l = P.map(d).near[way[0]].filter(x => !way.includes(x[0])).sort((a, b) => sign * (d.e[a[1]][2] - d.e[b[1]][2]) || a[0] - b[0]); if (!l.length) return null; way.unshift(l[0][0]); } return way; }
-  const straight = d => { const G = d.n[d.goal]; return habit(d, to => Math.hypot(d.n[to][0] - G[0], d.n[to][1] - G[1])); };
+  const straight = d => { const G = d.n[d.goal]; return habit(d, to => hyp(d.n[to][0] - G[0], d.n[to][1] - G[1])); };
   /** Fewest lines; among those the cheapest. */
   function fewest(d) { let line = new Map([[0, [0, [0]]]]); for (let k = 0; k < 9; k++) { if (line.has(d.goal)) return line.get(d.goal)[1]; const more = new Map(); for (const [at, [c, way]] of line) for (const [to, e] of P.map(d).near[at]) { if (way.includes(to)) continue; const x = c + d.e[e][2]; if (!more.has(to) || more.get(to)[0] > x) more.set(to, [x, way.concat(to)]); } line = more; } return null; }
   const total = (d, way) => { const W = way && walk(d, way); return W && W.done ? W.total : null; };
@@ -71,25 +76,44 @@
 
   /* ---------- words ---------- */
   const say = (d, way) => way.slice(1).map(i => name(d, i)), sums = (d, way) => walk(d, way).legs.map(g => g.pay);
-  const via = (d, way) => { const l = way.slice(1, d.goal < 0 ? undefined : -1).map(i => name(d, i)); return l.length ? 'Over ' + list(l) : 'Straight on'; }, bill = (d, way) => `${sums(d, way).join('+')} = ${walk(d, way).total}`;
+  const via = (d, way) => { const l = way.slice(1, d.goal < 0 ? undefined : -1).map(i => name(d, i)); return l.length ? 'Over ' + list(l) : 'Straight on'; }, bill = (d, way) => { const l = sums(d, way); if (d.gift) l.splice(l.indexOf(Math.max(...l)), 1); return `${l.join('+')} = ${walk(d, way).total}`; };      // the gift is not on the bill
   const TO = 'Which way to the flag is cheapest?';
   function part(d, way, trap, why, dd, more) { return Object.assign({ ask: TO, answer: way, trap: { move: 'plan', answer: trap }, d: TR.clamp(dd, 0.05, 0.95), data: Object.assign(d, { why }) }, more); }
   const SIZE = [null, [6, 8], [7, 9], [8, 11], [9, 12]];
   const hard = (d, way) => 0.1 + 0.05 * d.e.length + 0.05 * way.length;
 
   /* ---------- plain prices ---------- */
-  /** what: which habit must fail, and what the best way must look like. Away from the flag means so on every screen. */
+  /** what: which habit must fail, and what the best way must look like. */
   function plain(r, lv, what) {
     const g = land(r, ...SIZE[lv]); if (!g) return null;
     return many(30, () => {
-      const d = data(g, () => r.range(1, lv < 3 ? 7 : 9)); if (what === 'dear') { const l = d.e.filter(e => e[0] === 0), q = r.pick(l); for (const e of l) e[2] = e === q ? r.range(5, lv < 3 ? 7 : 9) : r.range(1, 3); for (const e of d.e) if (e[0] !== 0 && r.chance(0.35)) e[2] = r.range(1, 3); }
-      const S = solve(d); if (S.way.length < (lv < 2 ? 3 : 4) || S.way.length > 7) return null; const W = walk(d, S.way), greedy = cheapest(d); d.best = S.best;
-      if ((lv > 2 && lucky(d)) || (lv > 3 && ((total(d, home(d)) === d.best && r.chance(0.7)) || easy(r, d, S.way)))) return null; const start = next(d, first(d)).map(([to, k]) => [d.e[k][2], to]).sort((a, b) => a[0] - b[0]); let trap, why;
+      const d = data(g, () => r.range(1, lv < 3 ? 7 : 9)), S = solve(d); if (S.way.length < (lv < 2 ? 3 : 4) || S.way.length > 7) return null; const greedy = cheapest(d); d.best = S.best; let trap, why;
+      if ((lv > 2 && lucky(d)) || (lv > 3 && ((total(d, home(d)) === d.best && r.chance(0.7)) || easy(r, d, S.way)))) return null; const start = next(d, first(d)).map(([to, k]) => [d.e[k][2], to, k]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
       if (what === 'tags') { trap = fewest(d); if (!trap || total(d, trap) <= d.best || trap.length >= S.way.length) return null; why = `${via(d, S.way)}: ${bill(d, S.way)}. Fewer lines can cost more: ${bill(d, trap)}.`; }
-      else if (what === 'bait') { trap = greedy; if (!trap || total(d, trap) <= d.best || S.way[1] === start[0][1] || start.some(x => x[0] === start[0][0] && x[0] + rest(d, step(d, first(d), x[1], P.map(d).near[0].find(q => q[0] === x[1])[1]).s).cost <= d.best)) return null; why = `${via(d, S.way)}: ${bill(d, S.way)}. The cheap ${start[0][0]} at the start leads to dear lines.`; }
-      else if (what === 'dear') { if (start.length < 3 || W.legs[0].pay !== start[start.length - 1][0] || start[start.length - 2][0] === W.legs[0].pay) return null; trap = greedy; if (total(d, trap) <= d.best) return null; why = `${via(d, S.way)}: ${bill(d, S.way)}. The ${W.legs[0].pay} at the start is dear, but all after it is cheap.`; if (W.legs.slice(1).some(q => q.pay >= W.legs[0].pay)) return null; }
-      else { const G = d.n[d.goal]; if (![[336, 286], [256, 284], [366, 483], [470, 560]].every(([w, h]) => { const D = i => Math.hypot((d.n[i][0] - G[0]) * w, (d.n[i][1] - G[1]) * h); return D(S.way[1]) > D(0) + 4; })) return null; trap = straight(d); if (!trap || total(d, trap) <= d.best) return null; why = `${via(d, S.way)}: ${bill(d, S.way)}. It starts away from the flag and is cheaper all the same.`; }
+      else { trap = greedy; const [p, to, k] = start[0]; if (!trap || p > 3 || start[1][0] < p + 2 || total(d, trap) <= d.best || S.way[1] === to || p + rest(d, step(d, first(d), to, k).s).cost <= d.best) return null; why = `${via(d, S.way)}: ${bill(d, S.way)}. The cheap ${p} at the start leads to dear lines.`; }
       return part(d, S.way, trap, why, hard(d, S.way));
+    });
+  }
+  /* ---------- the dearest line is a present ---------- */
+  function gift(r, lv) {
+    const g = land(r, ...SIZE[lv < 3 ? 2 : lv < 5 ? 3 : 4]); if (!g) return null;
+    return many(40, () => {
+      const d = data(g, () => r.range(1, 5), { gift: 1, rule: 'The dearest line of your way is free. Only that one.' }); for (const k of r.sample(range(d.e.length), r.range(2, 4))) d.e[k][2] = r.range(7, 9);
+      const S = solve(d), W = walk(d, S.way), l = W.legs.map(q => q.pay).sort((a, b) => b - a); d.best = S.best; if (S.way.length < 4 || S.way.length > 7 || l[0] < 7 || l[1] > 5) return null;
+      const small = solve(bare(d)).way, c = total(d, small); if (c <= d.best || blind(d) <= d.best || lucky(d) || easy(r, d, S.way)) return null;
+      for (let p = 5; p < 10; p++) if (rest(Object.assign({}, bare(d), { e: d.e.filter(e => e[2] <= p).map(e => [e[0], e[1], e[2] === p ? 0 : e[2]]) }), first(d)).cost < d.best) return null;      // whoever takes every equally dear line as free finds nothing cheaper
+      return part(d, S.way, small, `${via(d, S.way)} the ${l[0]} is the free one: ${bill(d, S.way)}. The way of small prices costs ${c}.`, hard(d, S.way));
+    });
+  }
+  /* ---------- every change of colour costs ---------- */
+  const changes = (d, way) => walk(d, way).legs.map(q => d.e[q.k][3].tram).filter((x, i, a) => i && x !== a[i - 1]).length, TIMES = ['no change', 'one change', 'two changes', 'three changes', 'four changes', 'five changes', 'six changes'];
+  function change(r, lv) {
+    const g = land(r, ...SIZE[lv < 5 ? 3 : 4]); if (!g) return null;
+    return many(60, () => {
+      const d = data(g, () => r.range(1, 6), { change: 3, rule: 'Each change between blue and green costs 3 more.' }); d.e = d.e.map(e => e.concat({ tram: r.range(1, 2) }));
+      const S = solve(d); d.best = S.best; if (S.way.length < 4 || S.way.length > 8) return null; const small = solve(bare(d)).way, c = total(d, small), n = changes(d, S.way), m = changes(d, small);
+      if (c <= d.best || m <= n || n > 2 || blind(d) <= d.best || lucky(d) || easy(r, d, S.way)) return null;
+      return part(d, S.way, small, `${via(d, S.way)}: ${bill(d, S.way)}, with ${TIMES[n]}. The way of small prices has ${TIMES[m]} and costs ${c}.`, hard(d, S.way) + 0.05);
     });
   }
   /* ---------- start at the end (law) ---------- */
@@ -104,7 +128,7 @@
   }
   /* ---------- the weakest bridge (law) ---------- */
   function bridge(r, lv) {
-    const g = land(r, ...SIZE[lv < 6 ? 3 : 4]); if (!g || g.deg[0] < 2) return null;
+    const g = land(r, ...SIZE[lv < 3 ? 2 : lv < 6 ? 3 : 4]); if (!g || g.deg[0] < 2) return null;
     return many(40, () => {
       const d = data(g, () => r.range(2, 9) + (r.chance(0.3) ? 5 : 0), { weak: 1, rule: 'The number says how many tons a bridge can carry.' }), S = solve(d); d.best = S.best; if (S.way.length < 4 || S.way.length > 7) return null;
       const strong = habit(d, (to, pay) => -pay); if (!strong || total(d, strong) >= d.best || total(d, plod(d)) === d.best || (total(d, home(d)) === d.best && r.chance(0.6)) || easy(r, d, S.way)) return null;
@@ -123,7 +147,7 @@
       const S = solve(d), W = S.way && walk(d, S.way); if (!W) return null; const used = W.legs.filter(x => d.e[x.k][3]).map(x => d.e[x.k][3].lock), without = solve(Object.assign({}, d, { e: d.e.filter(e => !e[3]) })); d.best = S.best; if (S.way.length > 9 || S.way.length < 4 || !without.way) return null;
       if (lucky(d)) return null;
       if (turned) { if (used.length) return null; const via1 = many(two ? 2 : 1, i => { const x = rest(d, first(d), d.goal, 1 << i), w = x.way && [0].concat(x.way); return total(d, w) !== null && walk(d, w).legs.some(q => d.e[q.k][3]) ? w : null; }); if (!via1 || total(d, via1) <= d.best || total(d, via1) > d.best + 4 || easy(r, d, S.way) || !holds(d, 'once', S.way)) return null; return part(d, S.way, via1, `Round the gate: ${bill(d, S.way)}. With the detour to the key it is ${total(d, via1)}.`, hard(d, S.way) + 0.1); }
-      if (!used.length || without.best <= d.best || without.best > d.best + 5 || easy(r, d, S.way) || !holds(d, 'once', S.way)) return null; const w = used[0]; return part(d, S.way, without.way, `First to the ${two ? w === 2 ? 'square ' : 'round ' : ''}key, then through the gate: ${bill(d, S.way)}. Without the key it is ${without.best}.`, hard(d, S.way) + 0.1);
+      if (!used.length || without.best <= d.best || without.best > d.best + 5 || easy(r, d, S.way) || !holds(d, 'once', S.way)) return null; const w = used[0]; return part(d, S.way, without.way, `First to the ${two ? w === 2 ? 'square ' : 'round ' : ''}key, then through the gate: ${bill(d, S.way)}. Without ${two ? 'a' : 'the'} gate it is ${without.best}.`, hard(d, S.way) + 0.1);
     });
   }
   function ticket(r, lv, turned) {
@@ -136,29 +160,38 @@
       return part(d, S.way, other.way, has ? `Fetch the ticket, then ${n === 2 ? 'two' : n === 3 ? 'three' : 'four'} blue lines for 1 each: ${bill(d, S.way)}. Without it: ${cost}.` : `Without the ticket: ${bill(d, S.way)}. The detour to it costs more than it saves: ${cost}.`, hard(d, S.way) + 0.1);
     });
   }
-  const FETCH = 'You pay a line every time you walk it.';
+  /** The cheapest way that takes thing i before any other: { cost, way }. */
+  function firstly(d, i) {
+    const other = d.things.filter((t, j) => j !== i).map(t => t[0]), to = solve(Object.assign({}, d, { things: [], need: 0, heavy: 1, goal: d.things[i][0], e: d.e.filter(e => !other.includes(e[0]) && !other.includes(e[1])) })).way; if (!to) return null;
+    const way = to.concat(rest(d, walk(d, to).s).way), c = total(d, way); return c === null ? null : { cost: c, way };
+  }
+  const FETCH = 'You pay every time you walk a line. You may walk past the flag.';
   function fetch(r, lv) {
     const n = lv < 7 ? 2 : 3, g = land(r, ...SIZE[lv < 6 ? 3 : 4]); if (!g) return null;
     return many(30, () => {
       const d = data(g, () => r.range(1, 8), { rule: FETCH }), at = spots(r, d, n); d.things = at.map(s => [s, 'parcel']); d.need = (1 << n) - 1; const S = solve(d); d.best = S.best; if (S.way.length > 10 || S.way.length < 5) return null;
       const near = nearest(d, range(n)), c = total(d, near); if (c === null || c <= d.best) return null; const w = walk(d, S.way), got = w.states.reduce((o, s, i) => { if (i) range(n).forEach(q => { if (s.got >> q & 1 && !(w.states[i - 1].got >> q & 1)) o.push(d.things[q][0]); }); return o; }, []); if (got.length < n) return null;
-      const F = walk(d, near).states.find(s => s.got), firstNear = d.things.find((t, i) => F.got >> i & 1)[0]; if (firstNear === got[0] || lucky(d) || easy(r, d, S.way)) return null;
-      return part(d, S.way, near, `First ${name(d, got[0])}, then ${list(got.slice(1).map(i => name(d, i)))}: ${bill(d, S.way)}. The nearer ${name(d, firstNear)} first makes it ${c}.`, hard(d, S.way) + 0.05 * n, { ask: `Fetch ${n === 2 ? 'both' : 'all three'} parcels, then go to the flag. Which way is cheapest?` });
+      const F = walk(d, near).states.find(s => s.got), fi = range(n).find(i => F.got >> i & 1), firstNear = d.things[fi][0], A = firstly(d, fi); if (firstNear === got[0] || !A || A.cost <= d.best || lucky(d) || easy(r, d, S.way)) return null;
+      return part(d, S.way, A.way, `First ${name(d, got[0])}, then ${list(got.slice(1).map(i => name(d, i)))}: ${bill(d, S.way)}. The nearer ${name(d, firstNear)} first makes it ${A.cost}.`, hard(d, S.way) + 0.05 * n, { ask: `Fetch ${n === 2 ? 'both' : 'all three'} parcels, end at the flag. Which way is cheapest?` });
     });
   }
   /* ---------- the same errands in another order (law) ---------- */
   /** The four sentences of the line about order: which are true here. */
   const ORDER = turned => turned ? { holds: [1, 1, 0, 1], breaks: { 2: 'Nothing goes away here.' } } : { holds: [1, 0, 0, 1], breaks: { 1: 'The piano doubles what comes after it. It comes last.', 2: 'Nothing goes away here.' } };
+  /** What it would cost if the piano could be left standing and fetched later. On the screen whoever comes by takes it; a map where waiting would pay isn't dealt. */
+  function later(d) {
+    const M = P.map(d), cost = new Map([[0, 0]]), q = [[0]]; for (let v = 0; v < q.length; v++) for (const x of q[v] || []) { if (cost.get(x) !== v) continue; const at = x & 15, got = x >> 4; if ((got & d.need) === d.need && at === d.goal) return v; const put = (z, c) => { if (!cost.has(z) || cost.get(z) > c) { cost.set(z, c); (q[c] = q[c] || []).push(z); } };
+      for (const [to, e] of M.near[at]) { const c = v + d.e[e][2] * (got & M.piano ? d.heavy : 1), all = got | M.here[to]; put(to | all << 4, c); put(to | (all & ~M.piano | got & M.piano) << 4, c); } } return 999;
+  }
   function piano(r, lv, turned) {
     const g = land(r, ...SIZE[lv < 7 ? 3 : 4]); if (!g) return null; const near = i => P.map(g2).near[i].map(x => x[0]).filter(q => q && q !== g.goal), g2 = data(g, () => 1), A = near(0), B = near(g.goal);
     const lead = (d, way) => { const W = way && walk(d, way), s = W && W.states.find(q => q.got); return s ? s.got === 3 ? -1 : s.got === 1 ? 0 : 1 : -1; };      // which of the two is fetched first
     return many(60, () => {
-      const d = data(g, () => r.range(1, 5), { heavy: 2, rule: 'With the piano every line costs double.' }), road = turned ? null : solve(Object.assign({}, d)).way.slice(1, -1), at = turned ? [r.pick(A), r.pick(B)] : [road.length ? r.pick(road) : -1, spots(r, d, 1)[0]]; if (at[0] < 1 || at[0] === at[1]) return null; d.things = [[at[0], 'piano'], [at[1], 'parcel']]; d.need = 3; const S = solve(d); d.best = S.best; if (S.way.length > 9 || S.way.length < 4 || d.best > 30) return null;      // the piano stands on the way, so it lures; turned: it stands by the house and the parcel by the flag
-      const best = lead(d, S.way); if (best < 0 || turned !== (best === 0) || (!turned && total(d, solve(Object.assign({}, d, { heavy: 1 })).way) === d.best && r.chance(0.97))) return null;      // if doubling changed nothing, the order would not matter
-      if (lucky(d)) return null; const other = d.things[best][0], to = solve(Object.assign({}, d, { things: [], need: 0, heavy: 1, goal: d.things[1 - best][0], e: d.e.filter(e => e[0] !== other && e[1] !== other) })).way; if (!to) return null;      // the other one first, not coming by this one
-      const bad = to.concat(rest(d, walk(d, to).s).way), c = total(d, bad); if (c === null || c <= d.best + (lv < 7 ? 1 : 0) || easy(r, d, S.way)) return null;
+      const d = data(g, () => r.range(1, 5), { heavy: 2, rule: 'With the piano every line costs double. You may walk past the flag.' }), road = turned ? null : solve(Object.assign({}, d)).way.slice(1, -1), at = turned ? [r.pick(A), r.pick(B)] : [road.length ? r.pick(road) : -1, spots(r, d, 1)[0]]; if (at[0] < 1 || at[0] === at[1]) return null; d.things = [[at[0], 'piano'], [at[1], 'parcel']]; d.need = 3; const S = solve(d); d.best = S.best; if (S.way.length > 9 || S.way.length < 4 || d.best > 30) return null;      // the piano stands on the way, so it lures; turned: it stands by the house and the parcel by the flag
+      const best = lead(d, S.way); if (best < 0 || turned !== (best === 0) || lucky(d) || (!turned && blind(d) <= d.best)) return null;      // whoever overlooks that the lines cost double must not get it right; the piano first is only right where the plain way is
+      const o = firstly(d, 1 - best); if (!o || later(d) < d.best) return null; const bad = o.way, c = o.cost; if (c <= d.best + (lv < 7 ? 1 : 0) || easy(r, d, S.way)) return null;
       if ((!turned && lead(d, nearest(d, [0, 1])) !== 0 && r.chance(0.4)) || !holds(d, 'once', S.way) || !holds(d, 'lift', S.way)) return null;
-      return part(d, S.way, bad, turned ? `This time the piano first: ${bill(d, S.way)}. The parcel first makes it ${c}.` : `The parcel first, the piano late: ${bill(d, S.way)}. The other way round it is ${c}.`, hard(d, S.way) + 0.1, { ask: 'Fetch piano and parcel, then go to the flag. Which way is cheapest?', law: Object.assign({ without: bad, turned }, ORDER(turned)) });
+      return part(d, S.way, bad, turned ? `This time the piano first: ${bill(d, S.way)}. The parcel first makes it ${c}.` : `The parcel first, the piano late: ${bill(d, S.way)}. The other way round it is ${c}.`, hard(d, S.way) + 0.1, { ask: 'Fetch piano and parcel, end at the flag. Which way is cheapest?', law: Object.assign({ without: bad, turned }, ORDER(turned)) });
     });
   }
 
@@ -186,9 +219,9 @@
   function mud(r, lv) {
     const n = lv < 11 ? 1 : 2, g = land(r, ...(lv < 11 ? [7, 10] : [8, 11])), more = lv < 11 ? r.pick([2, 3]) : 3; if (!g) return null;
     return many(50, () => {
-      const d = data(g, () => r.range(1, 6), { rule: `After every use a brown line costs ${more} more, in both directions.` }), at = spots(r, d, n); d.things = at.map(s => [s, 'parcel']); d.need = (1 << n) - 1; const brown = r.sample(range(d.e.length), r.range(3, 5)); for (const k of brown) d.e[k] = [d.e[k][0], d.e[k][1], r.range(1, 3), { mud: more }];
-      const S = solve(d); d.best = S.best; if (S.way.length > 10 || S.way.length < 5) return null; const dry = solve(Object.assign({}, d, { e: d.e.map(e => e.slice(0, 3)) })), c = total(d, dry.way); if (c === null || c <= d.best) return null; const W = walk(d, dry.way), twice = W.legs.find((q, i) => d.e[q.k][3] && W.legs.findIndex(z => z.k === q.k) < i); if (!twice || lucky(d) || easy(r, d, S.way)) return null;
-      const a = name(d, twice.from), b = name(d, twice.to); return part(d, S.way, dry.way, `Back by another way: ${bill(d, S.way)}. Twice between ${b} and ${a} costs ${d.e[twice.k][2]} and then ${twice.pay}, in all ${c}.`, hard(d, S.way) + 0.05, { ask: `Fetch ${n === 1 ? 'the parcel' : 'both parcels'}, then go to the flag. Which way is cheapest?` });
+      const d = data(g, () => r.range(1, 6), { rule: `After every walk over it, either way, a brown line costs ${more} more.` }), at = spots(r, d, n); d.things = at.map(s => [s, 'parcel']); d.need = (1 << n) - 1; const brown = r.sample(range(d.e.length), r.range(3, 5)); for (const k of brown) d.e[k] = [d.e[k][0], d.e[k][1], r.range(1, 3), { mud: more }];
+      const S = solve(d); d.best = S.best; if (S.way.length > 10 || S.way.length < 5) return null; const dry = solve(Object.assign({}, d, { e: d.e.map(e => e.slice(0, 3)) })), c = total(d, dry.way); if (c === null || c <= d.best) return null; const W = walk(d, dry.way), twice = W.legs.find((q, i) => d.e[q.k][3] && W.legs.findIndex(z => z.k === q.k) < i); if (!twice || blind(d) <= d.best || lucky(d) || easy(r, d, S.way)) return null; const B = walk(d, S.way).legs; if (S.way.slice(1, -1).includes(d.goal) || B.some((q, i) => d.e[q.k][3] && B.findIndex(z => z.k === q.k) < i)) return null;      // the best way goes over no brown line twice, and not past the flag
+      const a = name(d, twice.from), b = name(d, twice.to); return part(d, S.way, dry.way, `Not twice over the brown line between ${b} and ${a}: ${bill(d, S.way)}. The second time it costs ${twice.pay}, and the whole way ${c}.`, hard(d, S.way) + 0.05, { ask: `Fetch ${n === 1 ? 'the parcel' : 'both parcels'}, end at the flag. Which way is cheapest?` });
     });
   }
   /** The best way that comes to no stop twice. */
@@ -198,48 +231,52 @@
     return many(60, () => {
       const d = data(g, () => r.range(1, 6), { free: 3, rule: 'Every third line you walk is free: the 3rd, the 6th.' }); for (const k of r.sample(range(d.e.length), r.range(2, 4))) d.e[k][2] = r.range(8, 9);
       const S = solve(d), W = walk(d, S.way), was = W.legs.map(q => d.e[q.k][2]); d.best = S.best; if (S.way.length < 4 || S.way.length > 8) return null; const top = Math.max(...was.filter((q, i) => i % 3 === 2)), again = S.way.some((q, i) => S.way.indexOf(q) < i), trick = [0, 3].some(i => S.way[i + 2] !== undefined && S.way[i] === S.way[i + 2] && was[i + 2] === top); if (top < 7 || again !== twice || trick !== twice) return null;
-      const habit = twice ? simple(d) : solve(Object.assign({}, d, { free: 0 })).way, c = total(d, habit); if (c === null || c <= d.best || lucky(d) || easy(r, d, S.way)) return null;
+      const habit = twice ? simple(d) : solve(Object.assign({}, d, { free: 0 })).way, c = total(d, habit); if (c === null || c <= d.best || blind(d) <= d.best || lucky(d) || easy(r, d, S.way)) return null;
       return part(d, S.way, habit, twice ? `One line out and back, then the ${top} is the free one: ${bill(d, S.way)}. Without this it is ${c}.` : `${via(d, S.way)} the ${top} is the free one: ${bill(d, S.way)}. The way of small prices costs ${c}.`, hard(d, S.way) + 0.1);
     });
   }
 
   const I = (id, lv, sentence, draw, more) => P.ideas.push(Object.assign({ id, lv, say: sentence, draw }, more)), again = f => (r, lv) => many(20, () => f(r, lv)), both = (share, f) => (r, lv) => { const turned = r.chance(share); return many(60, () => f(r, lv, turned)); };      // both: whether the puzzle is turned round is drawn once, before the map
-  I('tags', [1, 3], 'More lines can cost less than fewer lines. Add up.', again((r, lv) => plain(r, lv, 'tags')));
-  I('bait', [1, 4], 'A cheap first line can lead to dear ones.', again((r, lv) => plain(r, lv, 'bait')));
-  I('dear', [2, 4], 'A dear first line can open the cheap way.', again((r, lv) => plain(r, lv, 'dear')));
-  I('away', [2, 4], 'The cheap way can start in the wrong direction.', again((r, lv) => plain(r, lv, 'away')));
-  I('key', [5, 8], 'Walking away from the gate can be the way through it.', both(0.33, key));
-  I('ticket', [5, 8], 'A ticket is worth the detour only if enough blue lines are still ahead.', both(0.3, ticket));
+  I('tags', [1, 2], 'More lines can cost less than fewer lines. Add up.', again((r, lv) => plain(r, lv, 'tags')));
+  I('bait', [1, 3], 'A cheap first line can lead to dear ones.', again((r, lv) => plain(r, lv, 'bait')));
+  I('gift', [2, 6], 'If the dearest line is free, a dear line is worth looking for.', again(gift));
+  I('change', [3, 7], 'What a line costs depends on the one before: stay on your colour.', again(change));
+  I('key', [3, 8], 'Walking away from the gate can be the way through it.', (r, lv) => { const turned = r.chance(lv < 7 ? 0.12 : 0.45); return many(60, () => key(r, lv, turned)); });
+  I('ticket', [5, 8], 'A ticket is worth the detour only if enough blue lines are still ahead.', (r, lv) => { const turned = r.chance(lv < 7 ? 0.12 : 0.45); return many(60, () => ticket(r, lv, turned)); });
   I('fetch', [5, 8], 'The nearest parcel first can cost more in the end.', again(fetch));
   I('arrows', [9, 12], 'The stop beside the flag may have no line into it: you pass it and come round.', again(arrows));
   I('letters', [9, 12], 'The stop you can’t leave comes last, however near it is.', again(letters));
   I('mud', [9, 12], 'What you have used gets dearer, so come back another way.', again(mud));
   I('stamps', [10, 12], 'Walk so that the dear line is the free one.', again(stamps));
   I('gate', [3, 8], 'Look from the flag: there the cheap way has fewer branches.', both(0.33, gate), { law: { id: 'back' } });
-  I('bridge', [4, 9], 'Only the weakest bridge on the way counts.', again(bridge), { law: { id: 'narrow' } });
+  I('bridge', [2, 9], 'Only the weakest bridge on the way counts.', again(bridge), { law: { id: 'narrow' } });
   I('piano', [5, 8], 'The same errands cost less in the other order.', both(0.24, piano), { law: Object.assign({ id: 'order' }, ORDER(false)) });
 
   /* ---------- fixed puzzles: how the screen works, and one before every idea with a rule of its own ---------- */
   const tip = (text, at) => ({ say: text, at }), GO = tip('Walk it shows what your way costs.', 'main');
   const fixed = (n, e, goal, way, trap, more, o) => { const d = Object.assign({ n, e, goal, things: [], need: 0, rule: PAY }, more); d.best = solve(d).best; return Object.assign({ ask: TO, answer: way, trap: { move: 'plan', answer: trap }, level: 5, d: 0.1, data: d }, o); };
-  P.controls = () => fixed([[50, 84], [16, 50], [84, 50], [50, 16]], [[0, 1, 1], [0, 2, 2], [1, 3, 7], [2, 3, 3]], 3, [0, 2, 3], [0, 1, 3], { why: 'Over B: 2+3 = 5. The cheap 1 at the start leads to dear lines.' },
-    { level: 1, guide: [tip('Two ways to the flag. Over A you pay 1 and 7, over B 2 and 3. Tap B.', 's2'), tip('Now tap the flag.', 's3'), GO] });
-  P.script.first_key = () => fixed([[50, 84], [14, 74], [84, 50], [50, 16]], [[0, 1, 1], [0, 3, 2, { lock: 1 }], [0, 2, 5], [2, 3, 4]], 3, [0, 1, 0, 3], [0, 2, 3], { things: [[1, 'key1']], rule: 'The gate opens only if you have been at the key.', why: 'First to the key, then through the gate: 1+1+2 = 4. Without the key it is 9.' },
+  P.controls = () => fixed([[50, 84], [16, 50], [84, 50], [50, 16]], [[0, 1, 1], [0, 2, 3], [1, 3, 7], [2, 3, 2]], 3, [0, 2, 3], [0, 1, 3], { why: 'Over B: 3+2 = 5. The cheap 1 at the start leads to dear lines.' },
+    { level: 1, guide: [tip('Two ways to the flag. Over A you pay 1 and 7, over B 3 and 2. Tap B.', 's2'), tip('Now tap the flag.', 's3'), GO] });
+  P.script.first_key = () => fixed([[50, 84], [14, 74], [84, 50], [50, 16]], [[0, 1, 1], [0, 3, 2, { lock: 1 }], [0, 2, 5], [2, 3, 4]], 3, [0, 1, 0, 3], [0, 2, 3], { things: [[1, 'key1']], rule: 'The gate opens only if you have been at the key.', why: 'First to the key, then through the gate: 1+1+2 = 4. Without the gate it is 9.' },
     { guide: [tip('The short line has a gate. Its key lies at A. Tap A.', 's1'), tip('Now back to the house.', 's0'), tip('You have the key, so the gate opens. Tap the flag.', 's3'), GO] });
-  P.script.first_ticket = () => fixed([[84, 84], [20, 80], [20, 24], [84, 16]], [[0, 1, 2], [0, 3, 8], [1, 2, 5, { blue: 1 }], [2, 3, 6, { blue: 1 }]], 3, [0, 1, 2, 3], [0, 3], { things: [[1, 'ticket']], rule: 'Once you have been at the ticket, every blue line costs 1.', why: 'Fetch the ticket, then two blue lines for 1 each: 2+1+1 = 4. Without it: 8.' },
-    { guide: [tip('At A lies a ticket. After that every blue line costs 1. Tap A.', 's1'), tip('This line costs 1 now. Tap B.', 's2'), tip('And this one too. Tap the flag.', 's3'), GO] });
-  P.script.first_fetch = () => fixed([[50, 84], [16, 60], [84, 60], [50, 16]], [[0, 1, 3], [0, 2, 1], [1, 3, 2], [2, 3, 7]], 3, [0, 2, 0, 1, 3], [0, 1, 0, 2, 3], { things: [[1, 'parcel'], [2, 'parcel']], need: 3, rule: FETCH, why: 'First B, then A: 1+1+3+2 = 7. The other way round it is 14.' },
-    { ask: 'Fetch both parcels, then go to the flag. Which way is cheapest?', guide: [tip('Both parcels have to come along. Tap B.', 's2'), tip('Back to the house. You pay the line again.', 's0'), tip('Now to A.', 's1'), tip('You have both. Tap the flag.', 's3'), GO] });
-  P.script.first_piano = () => fixed([[50, 84], [16, 50], [84, 50], [50, 16]], [[0, 1, 2], [1, 3, 3], [0, 2, 4], [1, 2, 1], [2, 3, 1]], 3, [0, 1, 2, 3], [0, 1, 3], { things: [[1, 'piano']], need: 1, heavy: 2, rule: 'With the piano every line costs double.', why: 'With the piano 1 and 1 cost 2 and 2: 2+2+2 = 6. The straight line costs 6 instead of 3.' },
-    { ask: 'Fetch the piano, then go to the flag. Which way is cheapest?', guide: [tip('The piano stands at A. Tap A.', 's1'), tip('From here on every line costs double. 1 becomes 2. Tap B.', 's2'), tip('And again. Tap the flag.', 's3'), GO] });
+  P.script.first_gift = () => fixed([[50, 84], [16, 50], [84, 50], [50, 16]], [[0, 1, 1], [0, 2, 3], [1, 3, 9], [2, 3, 2]], 3, [0, 1, 3], [0, 2, 3], { gift: 1, rule: 'The dearest line of your way is free. Only that one.', why: 'Over A the 9 is free, so it costs 1. The way of small prices costs 2.' },
+    { level: 2, guide: [tip('Over B you pay 2, because the 3 is free. Over A the 9 is free. Tap A.', 's1'), tip('Take the 9. It costs nothing. Tap the flag.', 's3'), GO] });
+  P.script.first_change = () => fixed([[50, 84], [16, 50], [84, 50], [50, 16]], [[0, 1, 1, { tram: 1 }], [0, 2, 3, { tram: 1 }], [1, 3, 2, { tram: 2 }], [2, 3, 1, { tram: 1 }]], 3, [0, 2, 3], [0, 1, 3], { change: 3, rule: 'Each change between blue and green costs 3 more.', why: 'Over B: 3+1 = 4, with no change. The way of small prices has one change and costs 6.' },
+    { level: 3, guide: [tip('Over A it is 1 and 2, but blue turns into green: 3 more. Tap B.', 's2'), tip('Blue again, so no change. Tap the flag.', 's3'), GO] });
+  P.script.first_ticket = () => fixed([[50, 84], [14, 74], [84, 50], [50, 16]], [[0, 1, 1], [0, 2, 5, { blue: 1 }], [0, 3, 9], [2, 3, 6, { blue: 1 }]], 3, [0, 1, 0, 2, 3], [0, 3], { things: [[1, 'ticket']], rule: 'Once you have been at the ticket, every blue line costs 1.', why: 'Fetch the ticket, then two blue lines for 1 each: 1+1+1+1 = 4. Without it: 9.' },
+    { guide: [tip('At A lies a ticket. After that every blue line costs 1. Tap A.', 's1'), tip('You may walk back. Tap the house.', 's0'), tip('This line costs 1 now. Tap B.', 's2'), tip('And this one too. Tap the flag.', 's3'), GO] });
+  P.script.first_fetch = () => fixed([[50, 84], [16, 50], [84, 50], [50, 16]], [[0, 1, 3], [0, 2, 6], [1, 3, 1], [2, 3, 2]], 3, [0, 1, 3, 2, 3], [0, 2, 3, 1, 3], { things: [[1, 'parcel'], [2, 'parcel']], need: 3, rule: FETCH, why: 'First A, then B: 3+1+2+2 = 8. The other way round it is 10.' },
+    { ask: 'Fetch both parcels, end at the flag. Which way is cheapest?', guide: [tip('Both parcels have to come along. Tap A.', 's1'), tip('You may walk past the flag. Tap it.', 's3'), tip('One parcel is still missing. Tap B.', 's2'), tip('You have both. Back to the flag; you pay the 2 again.', 's3'), GO] });
+  P.script.first_piano = () => fixed([[50, 84], [16, 50], [84, 50], [50, 16]], [[0, 1, 5], [0, 2, 3], [0, 3, 1], [1, 3, 1], [2, 3, 3]], 3, [0, 3, 1, 3], [0, 1, 3], { things: [[1, 'piano']], need: 1, heavy: 2, rule: 'With the piano every line costs double. You may walk past the flag.', why: 'Past the flag and back: 1+1+2 = 4. Straight to A and then to the flag it is 7.' },
+    { ask: 'Fetch the piano, end at the flag. Which way is cheapest?', guide: [tip('The piano stands at A. The cheap way goes past the flag. Tap the flag.', 's3'), tip('Whoever comes by takes the piano at once. Tap A.', 's1'), tip('Now every line costs double. 1 becomes 2. Tap the flag.', 's3'), GO] });
   P.script.first_bridge = () => fixed([[50, 84], [16, 50], [84, 50], [50, 16]], [[0, 1, 9], [0, 2, 5], [1, 3, 2], [2, 3, 6]], 3, [0, 2, 3], [0, 1, 3], { weak: 1, rule: 'The number says how many tons a bridge can carry.', why: 'Over B every bridge can carry 5 tons. The strong ones lead to one for only 2.' },
     { level: 4, ask: 'Which way lets the heaviest truck through?', guide: [tip('A truck of 5 tons can cross 5 and 6. It can’t cross 2. Tap B.', 's2'), tip('Now tap the flag.', 's3'), tip('Walk it shows how many tons get through.', 'main')] });
   P.script.first_arrows = () => fixed([[50, 84], [30, 48], [84, 48], [50, 14]], [[0, 1, 1], [3, 1, 2, { one: 1 }], [1, 2, 2], [0, 2, 6], [2, 3, 2]], 3, [0, 1, 2, 3], [0, 2, 3], { rule: 'A line with arrows can only be walked that way.', why: 'From A no line goes to the flag, only one back. Over A and B: 1+2+2 = 5.' },
     { level: 9, guide: [tip('The arrows by the flag point down to A. Nobody gets up there. Tap A.', 's1'), tip('Round it: tap B.', 's2'), tip('Now tap the flag.', 's3'), GO] });
   P.script.first_letters = () => fixed([[50, 60], [16, 30], [84, 30], [50, 90]], [[0, 1, 1, { one: 1 }], [0, 2, 3], [0, 3, 2], [2, 3, 6]], -1, [0, 3, 0, 2, 0, 1], [0, 2, 3, 0, 1], { things: [[1, 'letter'], [2, 'letter'], [3, 'letter']], need: 7, rule: 'Where you end doesn’t matter. Lines with arrows go one way only.', why: 'No line leaves A, so it comes last. C, B, A: 2+2+3+3+1 = 11.' },
     { level: 9, ask: 'Bring all three letters to their stops. Which way is cheapest?', guide: [tip('From A no line goes on, so A comes last. Tap C.', 's3'), tip('Back to the house.', 's0'), tip('Now B.', 's2'), tip('Back to the house.', 's0'), tip('And A. You may end here.', 's1'), GO] });
-  P.script.first_mud = () => fixed([[24, 80], [24, 26], [80, 66]], [[0, 1, 2, { mud: 3 }], [0, 2, 1], [1, 2, 4]], 2, [0, 1, 2], [0, 1, 0, 2], { things: [[1, 'parcel']], need: 1, rule: 'After every use a brown line costs 3 more, in both directions.', why: 'Back by another way: 2+4 = 6. Twice over the brown line costs 2 and then 5, in all 8.' },
-    { level: 9, ask: 'Fetch the parcel, then go to the flag. Which way is cheapest?', guide: [tip('The brown line costs 2 now. Tap A for the parcel.', 's1'), tip('Back over it would cost 5. The other line costs 4. Tap the flag.', 's2'), GO] });
+  P.script.first_mud = () => fixed([[24, 80], [24, 26], [80, 66]], [[0, 1, 2, { mud: 3 }], [0, 2, 1], [1, 2, 4]], 2, [0, 1, 2], [0, 1, 0, 2], { things: [[1, 'parcel']], need: 1, rule: 'After every walk over it, either way, a brown line costs 3 more.', why: 'Not twice over the brown line between the house and A: 2+4 = 6. The second time it costs 5, and the whole way 8.' },
+    { level: 9, ask: 'Fetch the parcel, end at the flag. Which way is cheapest?', guide: [tip('The brown line costs 2 now. Tap A for the parcel.', 's1'), tip('Back over it would cost 5. The other line costs 4. Tap the flag.', 's2'), GO] });
   P.script.first_stamps = () => fixed([[20, 84], [20, 26], [80, 26], [80, 80]], [[0, 1, 2], [0, 3, 4], [1, 2, 1], [2, 3, 9]], 3, [0, 1, 2, 3], [0, 3], { free: 3, rule: 'Every third line you walk is free: the 3rd, the 6th.', why: 'Over A and B the 9 is the free one: 2+1+0 = 3. The way of small prices costs 4.' },
     { level: 10, guide: [tip('The third line you walk is free. Let it be the 9. Tap A.', 's1'), tip('That is the second line. Tap B.', 's2'), tip('And the third is free. Tap the flag.', 's3'), GO] });
 })();
