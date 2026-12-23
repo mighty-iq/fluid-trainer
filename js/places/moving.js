@@ -68,12 +68,13 @@
   }
 
   /* ---------- a game ---------- */
-  /** Everything after these calls. s: where the stone was, as shown; R: what the habits go by; over: null | 'won' | 'lost'; lostAt: the time at which the first game was lost. */
+  /** Everything after these calls. s: where the stone was, plan: where the habit would have had it at the odd time; R: what the habits go by, which is what everybody can see;
+      over: null | 'won' | 'lost'; lostAt: the time at which the first game was lost. A surprise that hasn't come by then doesn't come any more: the second game goes on with the habit there is. */
   function table(d, calls) {
-    const R = { n: d.n, s: d.s.slice(), q: d.q.slice(), cue: d.cues, v: d.at }, T = { s: d.s.slice(), q: R.q, R, need: d.need, lives: d.lives, got: 0, miss: 0, over: null, game: 1, lostAt: null, given: d.s.length };
+    const R = { n: d.n, s: d.s.slice(), q: d.q.slice(), cue: d.cues, v: d.at }, T = { s: R.s, q: R.q, R, need: d.need, lives: d.lives, got: 0, miss: 0, over: null, game: 1, lostAt: null, given: d.s.length, plan: {} }, due = d.b ? d.at : d.odd ? d.odd[0] : 0;
     for (const c of calls) {
       if (T.over === 'won' || (T.over && T.game > 1)) break; if (T.over) second(T);
-      const t = R.s.length, x = next(d.b && t >= d.at ? d.b : d.a, R, t), y = d.odd && d.odd[0] === t ? d.odd[1] : x; R.s.push(x); R.q.push(c); T.s.push(y);
+      const t = R.s.length, calm = T.lostAt !== null && due > T.lostAt, x = next(d.b && t >= d.at && !calm ? d.b : d.a, R, t), y = d.odd && d.odd[0] === t && !calm ? d.odd[1] : x; if (y !== x) T.plan[t] = x; R.s.push(y); R.q.push(c);
       if (c === y) T.got++; else T.miss++; if (T.got >= T.need) T.over = 'won'; else if (T.miss >= T.lives) { T.over = 'lost'; if (T.game === 1) T.lostAt = t; }
     }
     return T;
@@ -88,19 +89,19 @@
   let last = { p: 90, rh: 24, W: 366, m: 48, n: 3 };      // run() gets no box: it draws as big as the plate did
   /** p: width of a lane, so that the lanes stand over the cups; m: what is left on both sides. */
   const lane = (d, W, m) => Math.floor(Math.min(100, (W - 2 * m) / d.n));
-  const signed = d => d.cue === 'eyes' || d.cue === 'hat', side = (d, W) => W < 300 ? signed(d) ? 46 : 38 : 52;      // room for the pile and the number, or for the pile and what he does
+  const signed = d => d.cue === 'eyes' || d.cue === 'hat', side = (d, W) => (W < 300 ? { eyes: 62, hat: 50 }[d.cue] || 38 : { eyes: 72, hat: 60 }[d.cue] || 52), signAt = d => d.cue === 'eyes' ? 20 : 15;      // room for the pile and the number, or for the pile and what he does
   function geo(d, box) { const W = Math.floor(Math.min(box.w, 480)), m = side(d, W), p = lane(d, W, m), rh = Math.floor(TR.clamp((box.h - 6) / (ROWS + 1.15), 16, 31) * 10) / 10; return { W, m, p, rh, n: d.n, x0: (W - d.n * p) / 2, H: Math.ceil(rh * (ROWS + 1.15) + 4) }; }
-  const eyes = (x, y, h, g, n) => { const r = h * 0.27, k = (g / (n - 1) - 0.5) * 2; return [-1, 1].map(i => `<circle class="moving-white" cx="${f1(x + i * r * 1.12)}" cy="${f1(y)}" r="${f1(r)}"/><circle class="moving-ink" cx="${f1(x + i * r * 1.12 + k * r * 0.48)}" cy="${f1(y)}" r="${f1(r * 0.52)}"/>`).join(''); };
+  const eyes = (x, y, h, g, n) => { const r = h * 0.38, k = (g / (n - 1) - 0.5) * 2; return [-1, 1].map(i => `<circle class="moving-white" cx="${f1(x + i * r * 1.08)}" cy="${f1(y)}" r="${f1(r)}"/><circle class="moving-ink" cx="${f1(x + i * r * 1.08 + k * r * 0.6)}" cy="${f1(y)}" r="${f1(r * 0.42)}"/>`).join(''); };
   /** A head with its hat on, or with the hat lifted and tilted. */
   const hatOf = (x, y, h, up) => { const k = h / 26; return `<g transform="translate(${f1(x)} ${f1(y + 0.8 * h / 26)}) scale(${Math.round(k * 100) / 100})"><circle class="moving-white" cx="${up ? -2 : 0}" cy="6" r="5.600"/><path class="moving-hat" transform="${up ? 'translate(2.500 -3.500) rotate(27)' : 'translate(0 1.500)'}" d="M-5.500 1.500v-8q5.500-2 11 0v8ZM-10 2.500q10-3 20 0-10 1.800-20 0Z"/></g>`; };
   const sign = (d, t, x, y, h) => d.cue === 'eyes' ? eyes(x, y, h, d.cues[t], d.n) : hatOf(x, y, h * 1.08, d.cues[t]);
   const number = (d, t, x0, L, y) => signed(d) ? `<text class="moving-no" x="${f1(x0 + d.n * L.p + 5)}" y="${f1(y + 4)}">${t + 1}</text>` : `<text class="moving-no" x="${f1(x0 - 5)}" y="${f1(y + 4)}" text-anchor="end">${t + 1}</text>`;
-  /** One row of the roll. o: { ghost: a cup that a habit names, bad: it is wrong, tone: 'a' | 'b' colours the way, plan: where the habit would have put it (an odd time), from: where the way comes from, first } */
+  /** One row of the roll. o: { ghost: a cup that a habit names, bad: it is wrong, tone: 'a' | 'b' colours the way, plan: where the habit would have put it (an odd time), first } */
   function row(d, T, t, L, o) {
-    o = o || {}; const { p, rh, x0 } = L, x = k => x0 + (k + 0.5) * p, y = rh / 2, own = t >= T.given, s = T.s[t], q = T.q[t], r = Math.min(rh * 0.42, 12), odd = o.plan !== undefined, tone = o.tone ? ' moving-' + o.tone : '', from = o.from === undefined ? T.s[t - 1] : o.from, right = x0 + d.n * p + (signed(d) ? 19 : 4);
-    return `<rect class="moving-ground${own ? ' moving-own' : ''}" x="${f1(x0)}" y="0.500" width="${f1(d.n * p)}" height="${f1(rh - 1)}"/>${number(d, t, x0, L, y)}` + (signed(d) ? sign(d, t, x0 - 16, y, Math.min(rh, 21)) : d.cue === 'chip' ? mini(x(d.cues[t]), y, rh) : '')
-      + (o.first ? '' : `<path class="moving-way${tone}" d="M${f1(x(from))} ${f1(y - rh)}L${f1(x(odd ? o.plan : s))} ${f1(y)}"/>`) + (odd ? `<circle class="moving-plan" cx="${f1(x(o.plan))}" cy="${f1(y)}" r="${f1(r * 0.6)}"/>` : '')
-      + `<ellipse class="moving-stone${odd ? '' : tone}" cx="${f1(x(s))}" cy="${f1(y)}" rx="${f1(r * 0.76)}" ry="${f1(r * 0.6)}"/><circle class="moving-ring${own ? ' moving-own' : ''}" cx="${f1(x(q))}" cy="${f1(y)}" r="${f1(r)}"/>`
+    o = o || {}; const { p, rh, x0 } = L, x = k => x0 + (k + 0.5) * p, y = rh / 2, own = t >= T.given, s = T.s[t], q = T.q[t], r = Math.min(rh * 0.42, 12), odd = o.plan !== undefined, tone = o.tone && !odd ? ' moving-' + o.tone : '', from = T.s[t - 1], right = x0 + d.n * p + (signed(d) ? 19 : 4);
+    return `<rect class="moving-ground${own ? ' moving-own' : ''}" x="${f1(x0)}" y="0.500" width="${f1(d.n * p)}" height="${f1(rh - 1)}"/>${number(d, t, x0, L, y)}` + (signed(d) ? sign(d, t, x0 - signAt(d), y, Math.min(rh, 21)) : d.cue === 'chip' ? mini(x(d.cues[t]), y, rh) : '')
+      + (o.first ? '' : `<path class="moving-way${tone}" d="M${f1(x(from))} ${f1(y - rh)}L${f1(x(s))} ${f1(y)}"/>`) + (odd ? `<circle class="moving-plan" cx="${f1(x(o.plan))}" cy="${f1(y)}" r="${f1(r * 0.6)}"/>` : '')
+      + `<ellipse class="moving-stone${tone}" cx="${f1(x(s))}" cy="${f1(y)}" rx="${f1(r * 0.76)}" ry="${f1(r * 0.6)}"/><circle class="moving-ring${own ? ' moving-own' : ''}" cx="${f1(x(q))}" cy="${f1(y)}" r="${f1(r)}"/>`
       + (o.ghost === undefined || o.ghost === null ? '' : `<circle class="moving-ghost${o.bad ? ' moving-wrong' : ''}" cx="${f1(x(o.ghost))}" cy="${f1(y)}" r="${f1(r + 2.500)}"/>` + (o.bad ? `<path class="moving-cross" d="M${f1(x(o.ghost) - r * 0.55)} ${f1(y - r * 0.55)}l${f1(r * 1.1)} ${f1(r * 1.1)}m0-${f1(r * 1.1)}l-${f1(r * 1.1)} ${f1(r * 1.1)}"/>` : `<path class="moving-tick" d="M${f1(right)} ${f1(y)}l3.500 4 6-8"/>`));
   }
   /** The cracked cup, small, behind what lies in this lane. */
@@ -111,22 +112,22 @@
     const d = D(it), all = T.s.length, from = Math.max(0, all - ROWS), n = all - from, first = (ROWS - n) * L.rh + 2, ask = first + n * L.rh, { x0, p, rh } = L, live = !T.over;
     const lanes = seq(d.n + 1).map(k => `<path class="moving-lane${k % d.n ? '' : ' moving-end'}" d="M${f1(x0 + k * p)} ${f1(first)}V${f1(ask + rh)}"/>`).join('');
     const rows = seq(n).map(i => { const t = from + i; return `<g class="moving-row" data-at="r${t}" data-k="r${t}" transform="translate(0 ${f1(first + i * rh)})">${row(d, T, t, L, { first: !i })}</g>`; }).join('');
-    const open = `<g class="moving-row"${live ? ` data-k="r${all}"` : ''} transform="translate(0 ${f1(ask)})"><rect class="moving-ask" x="${f1(x0)}" y="1" width="${f1(d.n * p)}" height="${f1(rh - 1)}"/>${live ? number(d, all, x0, L, rh / 2) + (d.cue === 'chip' ? mini(x0 + (d.cues[all] + 0.5) * p, rh / 2, rh) : d.cue ? sign(d, all, x0 - 16, rh / 2, Math.min(rh, 21)) : '') + seq(d.n).map(k => `<text class="moving-q" x="${f1(x0 + (k + 0.5) * p)}" y="${f1(rh / 2 + 5)}" text-anchor="middle">?</text>`).join('') : ''}</g>`;
-    const base = ask + rh - 1, far = L.W < 300 ? signed(d) ? 37 : 30 : signed(d) ? 40 : 36; return `<svg class="moving-roll" viewBox="0 0 ${L.W} ${L.H}" width="${L.W}" height="${L.H}" aria-hidden="true">${open}${rows}${lanes}${pile(x0 - far, base, L, T.got, T.need, 'yo', 'You')}${pile(x0 + d.n * p + far - 5, base, L, T.miss, T.lives, 'rv', 'Rival')}</svg>`;
+    const open = `<g class="moving-row"${live ? ` data-k="r${all}"` : ''} transform="translate(0 ${f1(ask)})"><rect class="moving-ask" x="${f1(x0)}" y="1" width="${f1(d.n * p)}" height="${f1(rh - 1)}"/>${live ? number(d, all, x0, L, rh / 2) + (d.cue === 'chip' ? mini(x0 + (d.cues[all] + 0.5) * p, rh / 2, rh) : d.cue ? sign(d, all, x0 - signAt(d), rh / 2, Math.min(rh, 21)) : '') + seq(d.n).map(k => d.cue === 'chip' && k === d.cues[all] ? '' : `<text class="moving-q" x="${f1(x0 + (k + 0.5) * p)}" y="${f1(rh / 2 + 5)}" text-anchor="middle">?</text>`).join('') : ''}</g>`;
+    const base = ask + rh - 1, far = L.W < 300 ? { eyes: 51, hat: 40 }[d.cue] || 30 : { eyes: 59, hat: 47 }[d.cue] || 36, right = L.W < 300 ? 30 : 36; return `<svg class="moving-roll" viewBox="0 0 ${L.W} ${L.H}" width="${L.W}" height="${L.H}" aria-hidden="true">${open}${rows}${lanes}${pile(x0 - far, base, L, T.got, T.need, 'yo', 'You')}${pile(x0 + d.n * p + (signed(d) ? right + 4 : right - 5), base, L, T.miss, T.lives, 'rv', 'Rival')}</svg>`;
   }
 
   /* ---------- drawing: the Rival and the cups ---------- */
   const LID = '<path class="moving-ln" d="M16.500 31.500q5-2.500 10.500-.5M33 31q5.500-2 10.500.5"/>';
   const FACE = {
-    calm: (g => `${eyes(30, 35, 19, g, 3)}${LID}<path class="moving-ln" d="M24 47h12"/>`), won: () => '<path class="moving-ln" d="M17 35q4.500-5 9 0M34 35q4.500-5 9 0M23 45.500q8 3 14-3"/>',
+    calm: (g => `${eyes(30, 35, 14, g, 3)}${LID}<path class="moving-ln" d="M24 47h12"/>`), won: () => '<path class="moving-ln" d="M17 35q4.500-5 9 0M34 35q4.500-5 9 0M23 45.500q8 3 14-3"/>',
     lost: () => '<path class="moving-ln" d="M16 28l8-2M44 28l-8-2"/><circle class="moving-ink" cx="22" cy="35" r="2.500"/><circle class="moving-ink" cx="38" cy="35" r="2.500"/><ellipse class="moving-ln" cx="30" cy="47" rx="3" ry="3.600"/>'
   };
   /** gaze: where he looks, 0 to 2 (1 = at you) · up: he lifts the hat */
   const face = (mood, gaze, up) => `<svg class="moving-face" viewBox="0 -10 60 74" aria-hidden="true"><path class="moving-head" d="M12 24v14c0 11 8 17 18 17s18-6 18-17v-14z"/>${FACE[mood](gaze)}<g transform="${mood === 'lost' ? 'rotate(-11 30 22) translate(0 -4)' : up ? 'translate(0 -9)' : ''}"><path class="moving-hat" d="M15 22v-11q15-7 30 0v11zM6 25q24-7 48 0q-24-3-48 0z"/></g>${up ? '<path class="moving-hand" d="M50 26c4-6 9-4 8 0l-3 12h-8Z"/>' : ''}<path class="moving-tie" d="M30 58l-9-4v8zM30 58l9-4v8z"/></svg>`;
-  const HIT = ['“Found.”', '“Hm.”', '“Lucky.”', '“Again, then.”', '“You have good eyes.”', '“That was a present.”'], MISS = ['“Not there.”', '“Over here.”', '“Ha.”', '“Cold. Very cold.”', '“Missed me.”'], WON = ['“You read me like a menu.”', '“I need a new trick.”', '“My hat gave me away.”', '“Take the stone. I have more.”', '“Who told you?”'], LOST = ['“The stone stays with me.”', '“I could do this all day.”', '“Thank you for playing.”', '“Nobody finds everything.”'];
-  const quip = (it, l, k) => l[TR.hash(it.idea + it.seed + '.' + k) % l.length];
+  const HIT = ['“Found.”', '“Hm.”', '“Lucky.”', '“Again, then.”', '“You have good eyes.”', '“That was a present.”'], MISS = ['“Not there.”', '“Over here.”', '“Ha.”', '“Missed me.”'], WON = ['“You read me like a menu.”', '“I need a new trick.”', '“Take the stone. I have more.”', '“Who told you?”'], LOST = ['“The stone stays with me.”', '“I could do this all day.”', '“Thank you for playing.”', '“Nobody finds everything.”'];
+  const TELL = { hat: '“My hat gave me away.”', eyes: '“I can’t help looking.”' }, quip = (it, l, k) => l[TR.hash(it.idea + it.seed + '.' + k) % l.length];
   function speech(it, T, w) {
-    if (T.over) return T.over === 'won' ? quip(it, WON, 0) : quip(it, LOST, 0); if (!w.fresh) return T.game > 1 ? '“Once more: find it three times, before you miss twice.”' : `“Find it ${num(T.need)} times, and you win. Miss it ${num(T.lives)} times, and I win.”`;
+    if (T.over) return T.over === 'won' ? quip(it, TELL[D(it).cue] ? WON.concat(TELL[D(it).cue]) : WON, 0) : quip(it, LOST, 0); if (!w.fresh) return T.game > 1 ? '“Once more: find it three times, before you miss twice.”' : `“Find it ${num(T.need)} times, and you win. Miss it ${num(T.lives)} times, and I win.”`;
     const hit = T.q[T.q.length - 1] === T.s[T.s.length - 1]; return T.need - T.got === 1 ? '“One more, and you win.”' : !hit && T.lives - T.miss === 1 ? '“One more miss, and I win.”' : quip(it, hit ? HIT : MISS, T.s.length);
   }
   function rival(it, T, w, mood) { const d = D(it), t = T.s.length, hit = w.fresh && T.q[t - 1] === T.s[t - 1]; return face(mood || (T.over ? T.over === 'won' ? 'lost' : 'won' : 'calm'), d.cue === 'eyes' && !T.over ? d.cues[t] : 1, d.cue === 'hat' && !T.over && d.cues[t]) + `<p class="moving-bubble${hit || T.over ? ' moving-talk' : ''}">${speech(it, T, w)}</p>`; }
@@ -139,7 +140,7 @@
     return `<div class="moving-cups${open ? ' moving-open' : shown ? ' moving-fresh' : ''}" style="width:${d.n * L.p}px;height:${h}px">` + seq(d.n).map(k => {
       const f = from(k), stone = shown && T.s[t] === f, up = shown && (stone || T.q[t] === f);
       return `<button class="moving-cup${up ? ' moving-up' : ''}${shown && T.q[t] === f ? ' moving-called' : ''}" data-do="c${k}" aria-label="Cup ${k + 1}${k === crack ? ', cracked' : ''}" style="width:${L.p}px;--dx:${(f - k) * L.p}px"><svg viewBox="0 -22 90 116" width="${L.p}" height="${h}" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${stone ? '<ellipse class="moving-pebble" cx="45" cy="78" rx="13" ry="9.500"/>' : ''}<g class="moving-lift">${CUP}${k === crack ? CRACK : ''}</g></svg></button>`;
-    }).join('') + '</div>';
+    }).join('') + (shown && !open ? '<i class="moving-wait"></i>' : '') + '</div>';      // a second tap within 0.4 s of a call is a slip of the finger: a pane lies over the cups
   }
   const small = v => v.wide || v.h < 600;
   function tools(it, w, box) { const d = D(it), T = view(it, w), wide = box && box.wide, W = box ? box.w : 336, low = box ? box.h < 160 : true, L = { p: wide ? Math.floor(Math.min(100, W / d.n)) : lane(d, Math.min(W, 480), side(d, W)), cup: low ? 82 : 108 }; last.cups = L; return `<div class="moving-tools"><div class="moving-rival" data-at="rival">${rival(it, T, w)}</div><div data-at="cups">${cups(it, T, w, L, !!T.over)}</div></div>`; }
@@ -153,35 +154,39 @@
   /** How a game ended: 'won' · 'held': lost by holding on to a habit that was over · 'let go': lost by dropping one that still held · 'early': lost before anything happened · 'open' */
   function kind(d, a) {
     const T = table(d, a || []); if (T.over !== 'lost') return T.over || 'open'; const v = breaks(d, T), miss = seq(T.s.length).filter(t => t >= T.given && T.q[t] !== T.s[t]), late = miss.filter(t => v >= 0 && t >= v); if (v < 0 || late.length < 2) return 'early';
-    return d.odd ? 'let go' : late.filter(t => T.q[t] === old(d, T, t)).length > late.length / 2 ? 'held' : 'searched';
+    return T.plan[v] !== undefined ? 'let go' : late.filter(t => T.q[t] === old(d, T, t)).length > late.length / 2 ? 'held' : 'searched';
   }
 
   /* ---------- the run ---------- */
-  /** Around an odd time the way runs through the cup where the habit would have had the stone. */
-  const strange = (d, T, t) => !d.odd ? {} : t === d.odd[0] ? { plan: T.R.s[t] } : t === d.odd[0] + 1 ? { from: T.R.s[t - 1] } : {};
+  /** At an odd time a dotted ring shows the cup that the habit would have taken. */
+  const strange = (T, t) => T.plan[t] === undefined ? {} : { plan: T.plan[t] };
+  /** What he did, as the rows of this game show it. */
+  function story(d, T) { const v = breaks(d, T), A = say(d, d.a)[1]; return v < 0 ? `${cap(A)}, from the first time to the last.` : T.plan[v] !== undefined ? `${cap(A)}, from the first time to the last. Only time ${v + 1} was odd.` : `First ${A}. From time ${v + 1} on ${say(d, d.b)[1]}.`; }
   /** The last answer stays in sight while the rows are gone through. */
   const still = (it, T, w) => [{ at: 'cups', show: cups(it, T, w, last.cups || { p: 90, cup: 82 }, true), ok: true, t: 0 }];
   function run(it, a, w) {
     const d = D(it), T = table(d, a), all = T.s.length, from = Math.max(0, all - ROWS), L = last.x0 === undefined ? geo(d, { w: 336, h: 252 }) : last, v = breaks(d, T), at = (t, o, ok) => ({ at: 'r' + t, show: row(d, T, t, L, Object.assign({ first: t === from }, o)), ok: ok !== false, t: 'r' + t }), me = { at: 'rival', show: rival(it, T, w || {}), t: 0, ok: true };
-    const steps = still(it, T, w || {}).concat(me);
+    const steps = still(it, T, w || {}).concat(me), odd = v >= 0 && T.plan[v] !== undefined, missed = t => T.q[t] !== T.s[t];
     if (T.over === 'won') {
-      const late = d.b && v >= 0 ? v : all; for (let t = from; t < all; t++) steps.push(at(t, Object.assign({ tone: t < late ? 'a' : 'b' }, strange(d, T, t))));
-      return { end: 'right', say: d.b && v >= 0 ? `Both found. From time ${v + 1} on he did something else.` : d.odd && v >= 0 ? `Well held. Only time ${v + 1} was odd.` : 'Found out. He did the same thing every time.', steps, work: Object.assign({}, w || fill(it, a)) };
+      const late = v >= 0 && !odd ? v : all; for (let t = from; t < all; t++) steps.push(at(t, Object.assign({ tone: t < late ? 'a' : 'b' }, strange(T, t))));
+      return { end: 'right', say: v < 0 ? 'Found out. He did the same thing every time.' : odd ? `Well held. Only time ${v + 1} was odd.` : `Both found. From time ${v + 1} on he did something else.`, steps, work: Object.assign({}, w || fill(it, a)) };
     }
-    const back = { c: a.slice(), again: true }, first = seq(all).find(t => t >= Math.max(from, T.given) && T.q[t] !== T.s[t]), held = say(d, d.a)[0], good = seq(v < 0 ? all : v).filter(t => t >= needs(d.a)).length;
-    if (v < 0 || T.s.length - 1 < v + 1 && !d.odd || seq(all).filter(t => t >= Math.max(v, T.given) && T.q[t] !== T.s[t]).length < 2) {      // lost before anything changed: the habit is there in every row
+    const back = { c: a.slice(), again: true }, held = say(d, d.a)[0], start = Math.max(from, needs(d.a)), after = seq(all).filter(t => t >= Math.max(v, T.given) && missed(t));
+    if (v < 0 || after.length < 2) {      // lost before anything changed: the habit is there in every row
       for (let t = from; t < all - 1; t++) steps.push(at(t, {})); steps.push(at(all - 1, { ghost: T.q[all - 1], bad: true }, false)); return { end: 'breaks', say: v < 0 ? 'He did the same thing every time. Compare the rows.' : `Up to time ${v} he did the same thing every time.`, steps, work: back };
     }
-    if (d.odd) {      // the habit held all the way, one time was odd: the first call after that which left it
-      const x = seq(all).find(t => t > v && T.q[t] !== T.s[t]); for (let t = Math.max(from, needs(d.a)); t < x; t++) steps.push(at(t, t === v ? strange(d, T, t) : Object.assign({ ghost: old(d, T, t) }, strange(d, T, t))));
+    if (odd) {      // the habit held all the way, one time was odd: the first call after that which left it
+      const x = after.find(t => t > v); for (let t = start; t < x; t++) steps.push(at(t, t === v ? strange(T, t) : { ghost: old(d, T, t) }));
       steps.push(at(x, { ghost: T.q[x], bad: true }, false)); return { end: 'breaks', say: `“${held}” still held. Only time ${v + 1} was odd.`, steps, work: back };
     }
-    for (let t = Math.max(from, needs(d.a)); t < v; t++) steps.push(at(t, { ghost: old(d, T, t) })); steps.push(at(v, { ghost: old(d, T, v), bad: true }, false));
-    return { end: 'breaks', say: `“${held}” worked ${num(good)} times. Then it didn’t.`, steps, work: back };
+    for (let t = start; t < v; t++) steps.push(at(t, { ghost: old(d, T, t) })); steps.push(at(v, { ghost: old(d, T, v), bad: true }, !missed(v)));
+    if (!missed(v)) steps.push(at(after[0], { ghost: T.q[after[0]], bad: true }, false));      // found there by other means: then the first call that went wrong after it
+    return { end: 'breaks', say: `“${held}” worked ${num(seq(v).filter(t => t >= needs(d.a)).length)} times. Then it didn’t.`, steps, work: back };
   }
-  function tell(it) {
-    const d = D(it), w = fill(it, it.answer), T = view(it, w), all = T.s.length, from = Math.max(0, all - ROWS), L = last.x0 === undefined ? geo(d, { w: 336, h: 252 }) : last, v = breaks(d, T), late = d.b && v >= 0 ? v : all;
-    return { say: d.why, steps: seq(all - from).map(i => { const t = from + i; return { at: 'r' + t, show: row(d, T, t, L, Object.assign({ first: !i, tone: t < late ? 'a' : 'b' }, strange(d, T, t))), ok: true, t: t < late ? 'a' + Math.floor(i / 3) : 'b' + t }; }), work: w };
+  /** The explanation goes over the player's own rows; without any, over the best game. */
+  function tell(it, own) {
+    const d = D(it), w = own && own.c && own.c.length && view(it, own).over ? own : fill(it, it.answer), T = view(it, w), all = T.s.length, from = Math.max(0, all - ROWS), L = last.x0 === undefined ? geo(d, { w: 336, h: 252 }) : last, v = breaks(d, T), late = v >= 0 && T.plan[v] === undefined ? v : all;
+    return { say: story(d, T), steps: seq(all - from).map(i => { const t = from + i; return { at: 'r' + t, show: row(d, T, t, L, Object.assign({ first: !i, tone: t < late ? 'a' : 'b' }, strange(T, t))), ok: true, t: t < late ? 'a' + Math.floor(i / 3) : 'b' + t }; }), work: w };
   }
 
   function words(it, w) {
@@ -201,6 +206,6 @@
     demo(it) { const d = D(it), T = table(d, []), L = last; return seq(T.s.length).map(t => ({ at: 'r' + t, show: '', ok: true, t: 0 })).concat(seq(T.s.length).map(t => ({ at: 'r' + t, show: row(d, T, t, L, { first: !t }), ok: true, t: t + 1 }))); },
     thumb(it, b) { const d = D(it), T = table(d, it.answer), from = Math.max(0, T.s.length - 9), v = d.b ? breaks(d, T) : -1, X = t => 12 + (t - from) * 17, Y = k => 16 + k * (40 / (d.n - 1)); return `<svg viewBox="0 0 160 72" width="${b.w}" height="${b.h}">${seq(d.n).map(k => `<path class="moving-lane" d="M4 ${f1(Y(k))}H156"/>`).join('')}${seq(T.s.length - from).map(i => { const t = from + i, c = v >= 0 && t >= v ? 'b' : 'a'; return (i ? `<path class="moving-way moving-${c}" d="M${X(t - 1)} ${f1(Y(T.s[t - 1]))}L${X(t)} ${f1(Y(T.s[t]))}"/>` : '') + `<ellipse class="moving-stone moving-${c}" cx="${X(t)}" cy="${f1(Y(T.s[t]))}" rx="6" ry="4.800"/>`; }).join('')}</svg>`; },
     /* for the ideas and the tests */
-    M: { next, needs, say, table, breaks, kind, old, num, cap, mod, ROWS, geo }
+    M: { next, needs, say, story, table, breaks, kind, old, num, cap, mod, ROWS, geo }
   });
 })();

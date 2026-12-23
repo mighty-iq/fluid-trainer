@@ -23,31 +23,37 @@
   const door = (d, look) => { const v = d.four.map(x => LOOK[look](d, x)), m = Math.max(...v), i = v.indexOf(m); return v.lastIndexOf(m) === i ? i : -1; };
 
   /* ---------- four hands ---------- */
+  /** How many things there are on a card, whatever the clue is. */
+  const things = x => x.n && x.n.length ? sum(x.n) + (x.pick ? sum(x.pick) : 0) : x.t ? x.t.length : x.s ? sum(x.s.map(q => q[1])) : x.v.length;
+  /** The right card has the most things, the fewest, or neither, as often as chance would have it: so its size says nothing. */
+  const SIZE = ['most', 'least', 'rides', 'short', 'small'], sized = r => coin(r, 'size', 0.26) ? 1 : coin(r, 'size', 0.52) ? -1 : 0;
   const gapAt = l => l < 5 ? 0.12 : l < 9 ? 0.1 : 0.09;
   /** What is left to chance about a puzzle is drawn once and kept until one is found: else those that are easy to find would come more often, and with them the ones a hurried player gets right. */
-  let luck = {}, ease = 1; const coin = (r, name, p) => (name in luck ? luck[name] : luck[name] = r()) < p;      // ease: after some tries in vain one look after the other is let go
+  let luck = {}, ease = 1, lead = 1; const coin = (r, name, p) => (name in luck ? luck[name] : luck[name] = r()) < p;      // ease: after some tries in vain one look after the other is let go
   /** o: { looks: what may mislead, off: how often each of them has to, hard: those that have to nearly always, trap: [looks] the wrong door of the idea, lo, hi: how sure the best one is, best(x), ok(four) }
       Every x in the list has x.p. Gives d.four in a mixed order and the trap, or null. */
   function deal(r, l, d, list, o) {
     const gap = o.gap || gapAt(l), lo = o.lo === undefined ? 0.6 : o.lo, hi = o.hi || 1.1, val = (x, n) => { const f = x.f || (x.f = {}); return f[n] === undefined ? f[n] = LOOK[n](d, x) : f[n]; }, bests = list.filter(x => x.p >= lo && x.p <= hi && (!o.best || o.best(x))); if (!bests.length) return null;
-    const usual = o.off === undefined ? l < 4 ? 0.45 : 0.74 : o.off, off = o.looks.filter(n => coin(r, n, (o.hard && o.hard.includes(n) ? 0.9 : usual) * ease));
-    const pool = bests.slice();
+    const usual = o.off === undefined ? l < 4 ? 0.45 : 0.74 : o.off, off = o.looks.filter(n => !SIZE.includes(n) && coin(r, n, (o.hard && o.hard.includes(n) ? 0.9 : usual) * ease));
+    const pool = bests.slice(), size = ease > 0.4 ? sized(r) : 0, tight = ease > 0.3, near = o.near === undefined ? 0.2 : o.near, big = x => x.z === undefined ? x.z = things(x) : x.z;
     for (let k = 0; k < 60 && pool.length; k++) {
-      const at = r.int(pool.length), b = pool[at], rest = list.filter(x => x.p <= b.p - gap && !(o.not && o.not(x))), over = []; let fine = rest.length > 2;
+      const at = r.int(pool.length), b = pool[at], tb = big(b), rest = list.filter(x => x.p <= b.p - gap && !(o.not && o.not(x)) && (size > 0 ? big(x) <= tb : size < 0 ? big(x) >= tb : true)), close = rest.filter(x => x.p > near && (!tight || x.p >= b.p - lead)), over = []; let fine = rest.length > 2 && close.length > 0;
+      if (fine && !size && ease > 0.4) { over.push(rest.filter(x => big(x) > tb), rest.filter(x => big(x) < tb)); fine = over[0].length > 0 && over[1].length > 0; }
       /* whoever goes by this look must be able to go wrong; the look that failed last is asked first */
       for (let q = 0; q < off.length && fine; q++) { const n = off[q], h = val(b, n); if (!rest.some(x => val(x, n) > h)) { fine = false; if (q) off.unshift(off.splice(q, 1)[0]); } }
       if (!fine) { pool.splice(at, 1); continue; }
       for (const n of off) { const h = val(b, n); over.push(rest.filter(x => val(x, n) > h)); }
-      for (let j = 0; j < 16; j++) {
-        const lead = r.sample(over, 3), four = [b, ...[0, 1, 2].map(q => r.pick(lead[q] || rest))]; if (four[1] === four[2] || four[1] === four[3] || four[2] === four[3] || new Set(four.map(x => x.id)).size < 4 || over.some(l => !l.includes(four[1]) && !l.includes(four[2]) && !l.includes(four[3])) || (o.ok && !o.ok(four, d))) continue;
-        if (!four.some((x, q) => q && x.p > (o.near === undefined ? 0.2 : o.near))) continue;      // somebody has to run with it
+      for (let j = 0; j < 24; j++) {
+        /* one runs close behind; the other two are taken from those that mislead by a look nobody serves yet */
+        const four = [b, r.pick(close)]; for (let q = 0; q < 2; q++) { const open = over.filter(l => !four.some(x => l.includes(x))); four.push(r.pick(open.length ? r.pick(open) : rest)); }
+        if (four[1] === four[2] || four[1] === four[3] || four[2] === four[3] || new Set(four.map(x => x.id)).size < 4 || over.some(l => !l.includes(four[1]) && !l.includes(four[2]) && !l.includes(four[3])) || (o.ok && !o.ok(four, d))) continue;
         return finish(r, d, four, o);
       }
     }
     return null;
   }
   function finish(r, d, four, o) {
-    d.four = r.shuffle(four).map(x => { const y = Object.assign({}, x); delete y.p; delete y.id; delete y.f; return y; }); const b = E.best(d); let trap = null;
+    d.four = r.shuffle(four).map(x => { const y = Object.assign({}, x); delete y.p; delete y.id; delete y.f; delete y.z; return y; }); const b = E.best(d); let trap = null;
     for (const n of o.trap || []) { const i = door(d, n); if (i >= 0 && i !== b) { trap = i; break; } }
     return { b, trap };
   }
@@ -70,6 +76,12 @@
     const p = d.four.map(x => { const w = d.src.map(n => x.t.reduce((w, v, i) => w * (x.t.indexOf(v) < i ? 1 : Math.max(0, n - new Set(x.t.slice(0, i)).size)) / (i ? n - 1 : n), 1)); return w[0] / sum(w); }); return p.indexOf(Math.max(...p)) === E.best(d);
   }
 
+  /** Somebody may think of a crate with so many apples, out of which the seller took the good ones first. Then the same crate has to be the best, too. */
+  function stock(d, all) {
+    const p = d.four.map(x => { const w = d.src.map(m => { let left = m.map(c => c * all / 10), v = 1, n = all; const take = (t, luck) => { if (luck) v *= Math.max(0, left[t]) / n; n--; left[t]--; }; x.pick.forEach((c, t) => { for (let i = 0; i < c; i++) take(t, x.blind); }); x.n.forEach((c, t) => { for (let i = 0; i < c; i++) take(t, true); }); return v; }), s = sum(w); return s ? w[0] / s : 0; });
+    return p.indexOf(Math.max(...p)) === E.best(d);
+  }
+
   /* ---------- the stories ---------- */
   const SKIN = { radio: ['guitar', 'horn', 'drum'], nest: ['white', 'stripe', 'dark'], plate: ['star', 'heart', 'ring', 'moon'], bus: ['case', 'ball', 'shade', 'pack'] };
   /** A story for pieces out of `src`: who they may come from, and which pieces stand for the types. */
@@ -81,15 +93,16 @@
   const short = (d, k) => who(d, k).replace(/^people from /, ''), by = (d, k) => ({ radio: 'on ', bus: 'from ' }[d.skin] || 'with ') + short(d, k);
   /** `Radio Moon plays guitars`, `An owl loses white feathers`, `People from the beach carry balls`. */
   const does = (d, k, t, how) => `${cap(W(d, k))} ${how ? how + ' ' : ''}${V(d)} ${T(d, t)}`, who = (d, k) => { const w = W(d, k); return /^(Radio|Ada|Bo|Cem)/.test(w) ? w : w[0].toLowerCase() + w.slice(1); };
-  const say = (id, lv, saying, draw, o) => P.ideas.push(Object.assign({ id, lv, say: saying, draw(r, l) { luck = {}; for (let k = 0; k < 40; k++) { ease = 1 - k / 40; const x = draw(r, l); if (x) return x; } return null; } }, o));
+  const say = (id, lv, saying, draw, o) => P.ideas.push(Object.assign({ id, lv, say: saying, draw(r, l) { luck = {}; lead = 0.42 - 0.24 * (l - lv[0]) / (lv[1] - lv[0]); for (let k = 0; k < 40; k++) { ease = 1 - k / 40; const x = draw(r, l); if (x) return x; } return null; } }, o));
   const item = (d, x, why, o, mark) => { d.why = why; if (mark) d.mark = mark; delete d.at0; return Object.assign({ ask: S[d.skin].ask(d.skin === 'look' ? d : d.who ? E.name(d, 0) : ''), data: d, answer: x.b, retry: false, trap: x.trap === null ? null : { move: 'else', answer: x.trap } }, o); };
   const PLAIN = ['most', 'least', 'typical', 'share', 'good', 'purest', 'clean', 'strongest', 'alike'];
 
   say('only', [1, 3], 'A piece that only one of them has settles it, for or against.', (r, l) => {
     const yes = coin(r, 'yes', 0.5), d = story(r, r.pick(yes ? [[[5, 3, 2], [4, 6, 0]], [[4, 4, 2], [5, 5, 0]], [[6, 2, 2], [4, 6, 0]], [[3, 5, 2], [5, 5, 0]]] : [[[7, 3, 0], [4, 4, 2]], [[6, 4, 0], [3, 5, 2]], [[5, 5, 0], [3, 4, 3]], [[8, 2, 0], [4, 3, 3]]])), key = d.at0.indexOf(2), all = hands(d, 1, 3 + l, 4);
     const x = deal(r, l, d, all, yes ? { looks: ['typical', 'share', 'most'], off: 0.3 + l * 0.12, lo: 1, best: h => h.n[key] === 1, trap: ['typical', 'share', 'most'] } : { looks: ['typical', 'share', 'most'], off: 0.3 + l * 0.12, lo: 0.6, trap: ['typical', 'good', 'most'], ok: f => f.some(h => h.n[key] && sum(h.n) > 2) && f.filter(h => h.n[key]).length < 3 }); if (!x || !steady(d)) return null;
-    const out = d.four.findIndex(h => h.n[key] && LOOK.good(d, h) === Math.max(...d.four.filter(q => q.n[key]).map(q => LOOK.good(d, q))));
-    return item(d, x, yes ? `Only ${who(d, 0)} ${V(d)} ${T(d, key)}, and ${pl(x.b)} has one. One is enough.` : `${does(d, 0, key, 'never')}. That rules out ${pl(out)}, however well the rest fits.`, { d: 0.3 }, d.types.map((_, t) => t === key ? 'key' : 'dim'));
+    const out = d.four.findIndex(h => h.n[key] && LOOK.good(d, h) === Math.max(...d.four.filter(q => q.n[key]).map(q => LOOK.good(d, q)))), top = pl(x.b), K = T(d, key), none = `${does(d, 0, key, 'never')}`;
+    d.whys = d.four.map((h, i) => i === x.b ? null : yes ? `Only ${who(d, 0)} ${V(d)} ${K}. ${cap(top)} has one, ${pl(i)} has none. One is enough.` : h.n[key] ? `${none}, and ${pl(i)} has ${num(h.n[key])}. That rules it out, however well the rest fits.` : `${none}. ${cap(pl(i))} has none, but ${top} fits better still.`);
+    return item(d, x, yes ? `Only ${who(d, 0)} ${V(d)} ${K}, and ${top} has one. One is enough.` : `${none}. That rules out ${pl(out)}, however well the rest fits.`, { d: 0.3 }, d.types.map((_, t) => t === key ? 'key' : 'dim'));
   });
 
   say('plus', [1, 5], 'What speaks for it and what speaks against it cancel out; what is left over counts.', (r, l) => {
@@ -129,8 +142,8 @@
     const miss = l > 6 && r.chance(0.4) ? 3 : 2, what = r.pick(['key', 'cat', 'phone']), ids = r.sample(what === 'cat' ? ['sofa', 'bed', 'yard', 'hall', 'desk', 'car'] : ['coat', 'sofa', 'car', 'bag', 'desk', 'bed', 'hall'], 4), d = { c: 'look', skin: 'look', what, miss };
     for (let k = 0; k < 400; k++) {
       d.four = ids.map(id => ({ id, n: r.range(1, 8), l: r.pick([0, 0, 1, 1, 2, l > 5 ? 3 : 1]) })); const all = sum(d.four.map(x => x.n)); if (all < 9 || all > 18 || !d.four.some(x => x.l)) continue;
-      const p = E.chance(d), b = E.best(d), next = Math.max(...p.filter((_, i) => i !== b)), start = door(d, 'before'), fresh = door(d, 'fresh'); if (p[b] - next < gapAt(l) || start < 0 || new Set(d.four.map(x => x.n + '.' + x.l)).size < 4) continue;
-      if (r.chance(0.8) && start === b || r.chance(0.6) && fresh === b || r.chance(0.7) && door(d, 'looked') === b || !d.four[b].l && !d.four[start].l) continue;
+      const p = E.chance(d), b = E.best(d), next = Math.max(...p.filter((_, i) => i !== b)), start = door(d, 'before'), fresh = door(d, 'fresh'); if (p[b] - next < gapAt(l) || k < 240 && p[b] - next > lead || start < 0 || new Set(d.four.map(x => x.n + '.' + x.l)).size < 4) continue;
+      if (r.chance(0.8) && start === b || r.chance(0.7) && fresh === b || r.chance(0.7) && door(d, 'looked') === b || !d.four[b].l && !d.four[start].l) continue;
       const v = i => d.four[i].n / Math.pow(miss, d.four[i].l), nice = i => miss === 2 ? v(i) * 4 % 1 === 0 : v(i) % 1 === 0, trap = start !== b ? start : fresh >= 0 && fresh !== b ? fresh : null, show = start !== b ? start : b; if (!nice(show) || !nice(b)) continue;
       const began = i => `${cap(PLACE[d.four[i].id])} began with ${num(d.four[i].n)}`;
       return item(d, { b, trap }, `Each look leaves only ${miss === 2 ? 'half' : 'a third'} of a place. ${start !== b ? `${began(start)} and is down to ${amount(v(start))}, ${PLACE[d.four[b].id]} still has ${amount(v(b))}.` : `${began(b)} and still has ${amount(v(b))}, more than any other.`}`);
@@ -141,7 +154,7 @@
   say('rare', [6, 12], 'Where it comes from counts as much as what is found.', (r, l) => {
     /* from the usual place or from the rare one: neither is the thing to go by */
     const rare = coin(r, 'rare', 0.45), [skin, at] = r.pick([['bus', ['morning', 'evening']], ['nest', ['wood', 'pond']], ['bus', ['evening', 'morning']], ['nest', ['pond', 'wood']]]), d = Object.assign(story(r, r.pick([[[6, 3, 1], [3, 6, 1]], [[8, 2], [4, 6]], [[6, 4], [3, 7]], [[6, 2, 2], [2, 6, 2]]]), [skin]), { at, starts: r.pick([[[5, 5], [2, 8]], [[8, 2], [2, 8]], [[6, 4], [2, 8]], [[5, 5], [1, 9]], [[7, 3], [1, 9]]]) });
-    const x = deal(r, l, d, [0, 1].flatMap(i => hands(d, 1, i ? 6 : l < 9 ? 4 : 6, 5, { at: i })), { looks: rare ? ['begin', 'strongest', 'purest', 'most', 'typical', 'clean', 'least', 'alike'] : ['clues', 'strongest', 'good', 'purest', 'more', 'most', 'typical', 'clean', 'least', 'alike'], off: 0.62, hard: rare ? ['begin'] : ['clues'], best: h => h.at === (rare ? 1 : 0), trap: rare ? ['purest', 'most', 'typical', 'good'] : ['clues', 'more', 'purest', 'good'], ok: f => f.filter(h => h.at === 0).length === 2 }); if (!x || !steady(d)) return null;
+    const x = deal(r, l, d, [0, 1].flatMap(i => hands(d, 1, (i ? 5 : 4) + (l > 7) + (l > 9 && !i), 5, { at: i })), { looks: rare ? ['begin', 'strongest', 'purest', 'most', 'typical', 'clean', 'least', 'alike'] : ['clues', 'strongest', 'good', 'purest', 'more', 'most', 'typical', 'clean', 'least', 'alike'], off: 0.62, hard: rare ? ['begin'] : ['clues'], best: h => h.at === (rare ? 1 : 0), trap: rare ? ['purest', 'most', 'typical', 'good'] : ['clues', 'more', 'purest', 'good'], ok: f => f.filter(h => h.at === 0).length === 2 }); if (!x || !steady(d)) return null;
     const few = d.starts[1][0], when = E.START[at[1]][1], one = skin === 'bus' ? few === 1 ? 'bus' : 'buses' : few === 1 ? 'nest' : 'nests', does = (few === 1 ? ['comes from ', 'belongs to '] : ['come from ', 'belong to '])[skin === 'bus' ? 0 : 1] + E.name(d, 0), rate = i => LOOK.clues(d, d.four[i]);
     return item(d, x, rare ? `${cap(when)} only ${num(few)} ${one} in ten ${does}. But the clues of ${pl(x.b)} make up for it.` : x.trap !== null && d.four[x.trap].at === 1 && rate(x.trap) > rate(x.b) * 1.01 ? `${cap(pl(x.trap))} has better clues, but ${when} only ${num(few)} ${one} in ten ${does}. That counts as well.` : `Two things count: where it comes from, and what is found. ${cap(pl(x.b))} is the best of both.`);
   });
@@ -158,32 +171,42 @@
     const d = { c: 'mix', skin: 'crate', who: ['good', 'bad'], types: ['good', 'bad'], src: r.pick([[[8, 2], [4, 6]], [[8, 2], [2, 8]], [[9, 1], [3, 7]], [[6, 4], [3, 7]]]) }, key = 'sell' + d.src, put = x => { const w = E.weights(d, x); x.p = w[0] / sum(w); return x; };
     if (!kept.has(key)) { const all = []; for (let g = 1; g <= 5; g++) for (let a = 0; a <= 5; a++) for (let b = 0; b <= 4; b++) if (g + a + b > 1 && a + b < 7) all.push(put({ pick: [g, 0], n: [a, b], id: g + '/' + a + ',' + b })); kept.set(key, all); }
     const list = kept.get(key).slice(); if (l > 8) for (let k = 0; k < 40; k++) { const q = [r.range(1, 3), r.int(2)], n = [r.range(0, 4), r.range(0, 3)]; if (sum(n) < 6) list.push(put({ pick: q, luck: q, blind: true, n, id: 'b' + q + '/' + n })); }      // now and then he doesn't look either
-    const x = deal(r, l, d, list, { looks: ['apples', 'nice', 'shown', 'ownshare', 'good', 'clean', 'alike'], off: l < 9 ? 0.55 : 0.7, hard: ['good'], trap: ['apples', 'nice', 'shown'], ok: f => f.filter(h => !h.blind).length > 1 }); if (!x) return null;
+    const x = deal(r, l, d, list, { looks: ['apples', 'nice', 'shown', 'ownshare', 'good', 'clean', 'alike'], off: l < 9 ? 0.55 : 0.7, hard: ['good'], trap: ['apples', 'nice', 'shown'], ok: f => f.filter(h => !h.blind).length > 1 }); if (!x || !stock(d, 40)) return null;
     const q = d.four[x.b], good = q.n[0] + (q.blind ? q.pick[0] : 0), bad = q.n[1] + (q.blind ? q.pick[1] : 0);
-    return item(d, x, `The seller looks first, and he finds good apples in any crate. Without looking, ${pl(x.b)} gave ${num(good)} good and ${num(bad)} bad ${bad === 1 ? 'one' : 'ones'}.`);
+    return item(d, x, `Good apples that the seller picked say nothing. Without looking, ${pl(x.b)} gave ${num(good)} good and ${num(bad)} bad ${bad === 1 ? 'one' : 'ones'}.`);
   });
 
   say('again', [7, 12], 'Where the same ones come round again, there are only a few.', (r, l) => {
-    const d = { c: 'again', skin: 'trip', who: ['town', 'city'], src: r.pick([[4, 12], [3, 9], [4, 10]]) }, list = [];
-    for (let k = 0; k < 120; k++) { const n = r.range(2, 8), few = r.range(1, 6), signs = r.sample(seq(8), few), t = seq(n).map(() => r.pick(signs)), x = { t, id: t.join() }, w = E.weights(d, x); x.p = w[0] / sum(w); list.push(x); }
-    const x = deal(r, l, d, list, { looks: ['again', 'half', 'few', 'rides', 'short', 'one'], off: 0.7, trap: ['again', 'one', 'few', 'short'] }); if (!x || !other(d)) return null;
+    const d = { c: 'again', skin: 'trip', who: ['town', 'city'], src: r.pick([[4, 12], [3, 9], [4, 10]]) }, key = 'again' + d.src, signs = seq(8);
+    /* every way in which two to eight rides fall on different taxis; which taxi has which sign and who comes when is drawn at the end */
+    if (!kept.has(key)) { const all = [], go = (left, most, l) => { if (!left) { const t = l.flatMap((c, i) => Array(c).fill(i)), x = { t, id: l.join() }; const w = E.weights(d, x); x.p = w[0] / sum(w); all.push(x); return; } for (let c = Math.min(left, most); c > 0; c--) if (l.length < 6) go(left - c, c, l.concat(c)); }; for (let n = 2; n <= 8; n++) go(n, 6, []); kept.set(key, all); }
+    const list = kept.get(key).filter(x => x.t.length < (l < 10 ? 8 : 9));
+    const x = deal(r, l, d, list, { looks: ['again', 'half', 'few', 'rides', 'short', 'one'], off: 0.6, hard: ['half'], trap: ['again', 'one', 'few', 'short'] }); if (!x) return null; for (const h of d.four) { const q = r.shuffle(signs); h.t = r.shuffle(h.t.map(v => q[v])); } if (!other(d)) return null;
     const diff = i => new Set(d.four[i].t).size, more = i => d.four[i].t.length - diff(i), over = x.trap !== null && diff(x.trap) > d.src[0] ? x.trap : -1;
     return item(d, x, over >= 0 ? `${cap(pl(over))} met ${num(diff(over))} different taxis, and the small town has only ${num(d.src[0])}. ${cap(pl(x.b))} met ${num(more(x.b))} again.` : `Meeting a taxi again speaks for few taxis, each new one for many. ${cap(pl(x.b))} met ${num(more(x.b))} again and ${num(diff(x.b))} different ${diff(x.b) === 1 ? 'one' : 'ones'}.`);
   });
 
   say('three', [9, 12], 'It has to beat both of the others, not just one.', (r, l) => {
-    const d = story(r, r.pick([[[4, 4, 2], [4, 1, 5], [1, 4, 5]], [[5, 4, 1], [5, 1, 4], [1, 5, 4]], [[4, 5, 1], [5, 1, 4], [1, 5, 4]], [[4, 4, 2], [4, 2, 4], [2, 4, 4]]])), a = d.at0.indexOf(0), c = d.at0.indexOf(1), both = h => Math.min(h.n[a], h.n[c]);
+    const d = story(r, r.pick([[[4, 4, 2], [4, 1, 5], [1, 4, 5]], [[4, 4, 2], [4, 2, 4], [2, 4, 4]], [[3, 6, 1], [3, 2, 5], [1, 6, 3]], [[5, 4, 1], [5, 1, 4], [2, 4, 4]]])), a = d.at0.indexOf(0), c = d.at0.indexOf(1), both = h => Math.min(h.n[a], h.n[c]);
     const x = deal(r, l, d, hands(d, 2, l < 11 ? 6 : 7, 5), { looks: ['most', 'typical', 'share', 'good', 'purest', 'clean', 'strongest', 'alike'], off: 0.66, hard: ['alike'], trap: ['typical', 'good', 'most', 'purest', 'alike'], best: h => both(h) > 0, ok: f => f.some((h, i) => i && Math.max(h.n[a], h.n[c]) > Math.max(f[0].n[a], f[0].n[c])) }); if (!x || !steady(d)) return null;
-    return item(d, x, `${cap(T(d, a))} speak only against ${short(d, 2)}, ${T(d, c)} only against ${short(d, 1)}. It takes both, as in ${pl(x.b)}.`, null, d.at0.map(t => t < 2 ? '' : 'off'));
+    /* the third kind speaks against the one who is asked for, whoever else it was */
+    const z = d.at0.indexOf(2), odds = d.four.map(h => E.weights(d, h)), rule = `${cap(T(d, a))} speak only against ${short(d, 2)}, ${T(d, c)} only against ${short(d, 1)}, ${T(d, z)} against ${short(d, 0)}.`;
+    d.whys = d.four.map((h, i) => { if (i === x.b) return null; const w = odds[i], left = [1, 2].filter(k => w[k] >= w[0] * (1 - 1e-9)); return left.length === 1 ? `In ${pl(i)} it is as likely ${short(d, left[0])} as ${short(d, 0)}, or more so. ${cap(pl(x.b))} beats both.` : left.length ? `In ${pl(i)} both of the others are as likely as ${short(d, 0)}, or more so. ${cap(pl(x.b))} beats both.` : `It has to beat both of the others. ${cap(pl(i))} does, but ${pl(x.b)} does it more clearly.`; });
+    return item(d, x, rule);
   });
 
   /* ---------- the law: a few can fool you ---------- */
+  /** How often a plain wheel wins as often as that, or more often. */
+  const chances = ([a, b]) => { let c = 1, all = 0, N = a + b; for (let i = 0; i < N; i++) c /= 2; for (let i = 0; i <= N; i++) { if (i >= a) all += c; c = c * (N - i) / (i + 1); } return all; };
   say('wheel', [3, 9], 'Three out of three says less than sixty-five out of a hundred.', (r, l) => {
-    const turned = coin(r, 'turned', 0.4), src = r.pick([[[7, 3], [5, 5]], [[7, 3], [5, 5]], [[8, 2], [5, 5]]]), d = { c: 'mix', skin: 'wheel', big: true, who: ['luck', 'plain'], types: ['win', 'miss'], src }, lucky = src[0][0] === 8, small = (a, b) => ({ n: [a, b], id: a + ':' + b }), P0 = x => { const w = E.weights(d, x); x.p = w[0] / sum(w); return x; };
-    const k = turned ? r.range(lucky ? 6 : 7, 9) : r.range(3, lucky ? 4 : 5), N = r.pick(l < 5 ? [100] : [100, 100, 60, 80]), good = N === 100 ? turned ? r.range(54, lucky ? 64 : 58) : r.range(lucky ? 69 : 64, lucky ? 78 : 72) : Math.round(N * (turned ? 0.55 : lucky ? 0.76 : 0.7)), dull = r.range(Math.round(N * 0.44), Math.round(N * 0.53)), m = r.range(3, 6);
-    const four = [small(k, 0), small(good, N - good), small(m, r.range(1, 2)), r.chance(0.7) ? small(dull, N - dull) : small(r.range(1, 3), r.range(1, 3))].map(P0); if (new Set(four.map(x => x.id)).size < 4) return null; const right = turned ? 0 : 1, lead = four[right].p - Math.max(...four.filter((_, i) => i !== right).map(x => x.p)); if (lead < 0.12 || four[right].p < 0.8) return null;
-    if (Math.max(...four.slice(2).map(x => x.n[0] / sum(x.n))) >= 1) return null; const lure = four[turned ? 1 : 0], x = finish(r, d, four.slice(), {}), without = d.four.findIndex(q => q.n.join() === lure.n.join());
-    return item(d, { b: x.b, trap: without }, turned ? `${good} wins in ${N} are closer to a plain wheel. ${cap(num(k))} of ${num(k)} happen to a plain wheel only once in ${2 ** k} times.` : `${cap(num(k))} wins in ${num(k)} happen to one plain wheel in ${2 ** k}. ${good} wins in ${N} happen to almost none.`, { law: { without, turned } });
+    /* a few that were all wins, and hundreds: one good, one dull that may have more wins than the good one because it was turned more often; the fourth is small or dull */
+    const turned = coin(r, 'turned', 0.4), src = r.pick([[[7, 3], [5, 5]], [[7, 3], [5, 5]], [[8, 2], [5, 5]]]), d = { c: 'mix', skin: 'wheel', big: true, who: ['luck', 'plain'], types: ['win', 'miss'], src }, lucky = src[0][0] === 8, P0 = (a, b) => { const x = { n: [a, b], id: a + ':' + b }, w = E.weights(d, x); x.p = w[0] / sum(w); return x; };
+    const dull = (N, lo) => { const a = Math.round(N * r.range(lo || 44, lucky ? 60 : 57) / 100); return P0(a, N - a); }, few = r.range(turned ? 5 : 3, turned ? 9 : lucky ? 5 : 6), N = r.pick([30, 40, 50, 60, 80, 100]), good = Math.round(N * r.range(lucky ? 72 : 65, lucky ? 82 : 76) / 100), M = coin(r, 'more', 0.55) ? 100 : r.pick([20, 30, 40, 50]);
+    const four = [P0(few, 0), turned ? dull(Math.max(80, N), 54) : P0(good, N - good), dull(M), coin(r, 'small', 0.6) ? P0(r.range(2, 6), r.range(1, 3)) : dull(r.pick([20, 30, 40, 60, 80]))], right = turned ? 0 : 1; if (new Set(four.map(x => x.id)).size < 4) return null;
+    const gap = four[right].p - Math.max(...four.filter((_, i) => i !== right).map(x => x.p)); if (gap < gapAt(l) || ease > 0.5 && gap > lead || four[right].p < 0.75) return null; if (four.slice(2).some(x => x.n[1] === 0) || !turned && chances(four[1].n) > 0.01) return null;
+    /* the one that misleads: the few, or, where they are enough, the hundred with the most wins */
+    const lure = turned ? four.slice(1).reduce((a, x) => x.n[0] > a.n[0] ? x : a) : four[0], x = finish(r, d, four.slice(), {}), without = d.four.findIndex(q => q.n.join() === lure.n.join()), [A, B] = turned ? lure.n : four[1].n;
+    return item(d, { b: x.b, trap: without }, turned ? `${A} wins in ${A + B} are closer to a plain wheel. ${cap(num(few))} of ${num(few)} happen to a plain wheel only once in ${2 ** few} times.` : `${cap(num(few))} wins in ${num(few)} happen to one plain wheel in ${2 ** few}. ${A} wins in ${A + B} happen to almost none.`, { law: { without, turned } });
   }, { law: { id: 'few' } });
 
   /* ---------- held back for the measurement: three kinds of clue that no idea above uses ---------- */
@@ -197,10 +220,12 @@
 
   say('eaten', [3, 9], 'What is used up can’t come again.', (r, l) => {
     /* either one has more of a thing than the other box ever held, or the one with the most of it has too much of the other thing */
-    const plenty = coin(r, 'plenty', 0.42), d = { c: 'gone', skin: 'box', who: r.sample(['Ada', 'Bo', 'Cem'], 2), types: r.shuffle(['nut', 'grape']), src: r.pick([[[6, 4], [3, 7]], [[7, 3], [4, 6]], [[6, 4], [2, 8]], [[5, 5], [2, 8]], [[7, 3], [3, 7]]]) }, [A, B] = d.src, sure = h => h.n[0] > B[0], never = h => h.n[1] > A[1];
+    const plenty = coin(r, 'plenty', 0.68), d = { c: 'gone', skin: 'box', who: r.sample(['Ada', 'Bo', 'Cem'], 2), types: r.shuffle(['nut', 'grape']), src: r.pick([[[6, 4], [3, 7]], [[7, 3], [4, 6]], [[6, 4], [2, 8]], [[5, 5], [2, 8]], [[7, 3], [3, 7]]]) }, [A, B] = d.src, sure = h => h.n[0] > B[0], never = h => h.n[1] > A[1];
     const all = hands(d, 2, 8, 6).filter(h => [A, B].some(m => h.n.every((c, t) => c <= m[t])));
-    const x = deal(r, l, d, all, plenty ? { looks: ['share', 'clean', 'least', 'alike', 'most'], off: 0.7, best: sure, trap: ['share', 'most', 'alike', 'clean'] } : { looks: ['share', 'more', 'alike', 'most'], off: 0.5, hard: ['most', 'share'], best: h => !sure(h), trap: ['typical', 'more', 'most', 'share'], ok: f => f.some((h, i) => i && never(h) && h.n[0] > f[0].n[0]) }); if (!x) return null;
+    const x = deal(r, l, d, all, plenty ? { looks: ['more', 'share', 'clean', 'least', 'alike'], off: 0.6, hard: ['more'], best: sure, trap: ['share', 'most', 'alike', 'clean'] } : { looks: ['share', 'more', 'alike', 'most'], off: 0.5, hard: ['more', 'share'], best: h => !sure(h), trap: ['typical', 'more', 'most', 'share'], ok: f => f.some((h, i) => i && never(h) && h.n[0] > f[0].n[0]) }); if (!x) return null;
     const b = d.four[x.b], out = d.four.findIndex(h => never(h) && h.n[0] > b.n[0]); d.extra = plenty ? [0, B[0]] : [1, A[1]];
+    const gone = i => { const n = d.four[i].n; return num(n[0]) + ' ' + T(d, 0, n[0]); };
+    d.whys = d.four.map((h, i) => i === x.b ? null : never(h) ? `${cap(W(d, 0))}’s box had only ${num(A[1])} ${T(d, 1, A[1])}. ${cap(num(h.n[1]))} are gone from ${pl(i)}, so it can’t be that one.` : plenty ? `There were only ${num(B[0])} ${T(d, 0, B[0])} in ${W(d, 1)}’s box. ${cap(gone(x.b))} are gone from ${pl(x.b)}, ${h.n[0] ? 'only ' + num(h.n[0]) : 'none'} from ${pl(i)}.` : `${cap(pl(i))} can be ${W(d, 0)}’s. But what is gone from ${pl(x.b)} fits that box better.`);
     return item(d, x, plenty ? `There were only ${num(B[0])} ${T(d, 0, B[0])} in ${W(d, 1)}’s box, and ${num(b.n[0])} are gone from ${pl(x.b)}.` : `${cap(W(d, 0))}’s box had only ${num(A[1])} ${T(d, 1, A[1])}. ${cap(num(d.four[out].n[1]))} are gone from ${pl(out)}, so it can’t be that one.`);
   }, { held: true });
 

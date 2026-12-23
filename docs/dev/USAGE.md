@@ -76,6 +76,11 @@ The counts of "found" are the numbered points in each report, not single puzzles
 | 55 cases, Objection with cards: 13 fixes, five new ideas | builder | Opus | max | 243,220 (last number) | bet, objection, settle, box | | |
 | Item review of Swap your way and Moving day, A | reviewer | Fable | max | 582,691 | barter, crates | 14 | 10 of 14 (missed by Opus) |
 | Item review of Swap your way and Moving day, B | reviewer | Opus | max | 559,510 | barter, crates | 18 | 13 of 18 (missed by Fable) |
+| How sure?, Three cups: 14 fixes | builder | Opus | max | – | evidence, moving | | |
+| Item review of One is wrong and Every jar its rule, A | reviewer | Fable | max | – | flaw.figures, kinds | 14 | 9 of 14 (missed by Opus) |
+| Item review of One is wrong and Every jar its rule, B | reviewer | Opus | max | – | flaw.figures, kinds | 14 | 9 of 14 (missed by Fable) |
+| Item review of Keep it going and Same rule new things, B | reviewer | Opus | max | – | sequence.numbers, carry.figures | 19 | waits for the other list |
+| Second round: The queue, Who has what, What lights it?, Crack the lock | reviewer | Fable | max | 557,284 (last number) | lineup, who, spark, code | 15 (4 of them old and not gone) | no second reader |
 | Sentences for nine laws | ideas | Fable | high | 348,219 (last number) | all with a law | | |
 
 "Last run": a restart of the machine at about 18:04 UTC stopped these six builders after two to three hours. They went on from their saved state, and only the part after the restart has a number.

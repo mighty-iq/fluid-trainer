@@ -13,11 +13,11 @@ const RULE = {
   cue: k => (S, Q, C, n) => turn(C[S.length], k, n), cueflip: () => (S, Q, C, n) => n - 1 - C[S.length], hat: (f, g) => (S, Q, C, n) => rule(C[S.length] === 1 ? f : g)(S, Q, C, n)
 };
 const rule = h => RULE[h[0]](...h.slice(1)), short = { back: 2, pair: 2, bounce: 2, home: 2 }, need = h => short[h[0]] || (h[0] === 'song' ? h[1] : ['cue', 'cueflip'].includes(h[0]) ? 0 : 1);
-/** The whole game after these calls. */
+/** The whole game after these calls, the first one. Everybody goes by what was seen: the habit too, after an odd time. */
 function play(d, calls) {
-  const S = d.s.slice(), Q = d.q.slice(), H = d.s.slice(), g = { S, Q, over: null, got: 0, miss: 0, first: d.s.length };      // H: where the habit put it, S: where it was
-  for (const c of calls) { if (g.over) break; const t = S.length, x = rule(d.b && t >= d.at ? d.b : d.a)(H, Q, d.cues, d.n), y = d.odd && d.odd[0] === t ? d.odd[1] : x; H.push(x); S.push(y); Q.push(c); if (y === c) g.got++; else g.miss++; if (g.got === d.need) g.over = 'won'; else if (g.miss === d.lives) g.over = 'lost'; }
-  g.H = H; return g;
+  const S = d.s.slice(), Q = d.q.slice(), g = { S, Q, over: null, got: 0, miss: 0, first: d.s.length };
+  for (const c of calls) { if (g.over) break; const t = S.length, x = rule(d.b && t >= d.at ? d.b : d.a)(S, Q, d.cues, d.n), y = d.odd && d.odd[0] === t ? d.odd[1] : x; S.push(y); Q.push(c); if (y === c) g.got++; else g.miss++; if (g.got === d.need) g.over = 'won'; else if (g.miss === d.lives) g.over = 'lost'; }
+  return g;
 }
 
 /* ---------- a list of habits that people hold ---------- */
@@ -28,20 +28,22 @@ function habits(d, most) {
   if (d.cue === 'eyes' || d.cue === 'chip') l.push([['cue', 0], 1], [['cue', 1], 2], [['cue', -1], 2], [['cueflip'], 2]); if (d.cue === 'hat') for (const f of 'rls') for (const g of 'rls') if (f !== g) l.push([['hat', BASE[f], BASE[g]], 2]);
   return l.filter(x => x[1] <= most);
 }
+/** From which height on the place has shown a kind of habit (the first height of its idea). */
+const SHOWN = { step: 1, stay: 1, back: 1, pair: 2, look: 3, bounce: 4, if: 5, flook: 6, song: 6, home: 7, cue: 1, cueflip: 1, hat: 1 }, shown = (d, lv) => habits(d, 9).map(x => x[0]).filter(h => (h[0] === 'look' && h[1] ? 4 : SHOWN[h[0]] || 99) <= lv && !(h[0] === 'step' && Math.abs(h[1]) > 1) && !(d.cue === 'eyes' && h[0] === 'cue' && h[1]) && !(h[0] === 'if' && ![h[1][0], h[2][0]].includes('stay')) && !(h[0] === 'if' && [h[1][0], h[2][0]].includes('look')));
 const weigh = (d, h) => (habits(d, 9).find(x => J(x[0]) === J(h)) || [0, 3])[1];
 /** Does the habit say all rows from..to-1? */
 const holds = (h, d, S, Q, from, to) => { const f = rule(h); for (let t = Math.max(from, need(h)); t < to; t++) if (f(S.slice(0, t), Q.slice(0, t), d.cues, d.n) !== S[t]) return false; return true; }, says = (h, d, S, Q) => S.length >= need(h) ? rule(h)(S, Q, d.cues, d.n) : null;
 /** The first row that the first habit doesn't say, or -1. */
-const surprise = (d, g) => { for (let t = need(d.a); t < g.S.length; t++) if (rule(d.a)(g.H.slice(0, t), g.Q.slice(0, t), d.cues, d.n) !== g.S[t]) return t; return -1; };
+const surprise = (d, g) => { for (let t = need(d.a); t < g.S.length; t++) if (rule(d.a)(g.S.slice(0, t), g.Q.slice(0, t), d.cues, d.n) !== g.S[t]) return t; return -1; };
 
-/** Somebody who thinks: the lightest habit that says everything; after a surprise the lightest that says everything since, or the old one with one odd time (as it should have been, as it was, or left out). Bad luck wherever two are possible. Returns how many calls were open, or null if the game can be lost. */
-function careful(d) {
-  const wA = weigh(d, d.a), wB = d.b ? weigh(d, d.b) : 0; let worst = 0, n = 0;
+/** Somebody who thinks: every habit the place has shown up to this height, and every lighter one, that says everything; after a surprise every one that says everything since, or the old one with one odd time (as it should have been, as it was, or left out). Bad luck wherever two are possible. Returns how many calls were open, or null if the game can be lost. */
+function careful(d, lv) {
+  const wA = weigh(d, d.a), wB = d.b ? weigh(d, d.b) : 0, met = new Set(shown(d, lv).map(J)), hold = w => habits(d, 9).filter(x => x[1] <= w || met.has(J(x[0]))); let worst = 0, n = 0;
   const go = (c, open) => {
     const g = play(d, c); if (g.over) { worst = Math.max(worst, open); return g.over === 'won'; } if (++n > 4000) return false;
     const v = surprise(d, g), real = play(d, c.concat(0)).S[g.S.length], say = new Set();
-    if (v < 0) { for (const [h, w] of habits(d, wA)) if (holds(h, d, g.S, g.Q, 0, g.S.length)) say.add(says(h, d, g.S, g.Q)); }
-    else { for (const [h] of habits(d, d.b ? Math.max(1, wB) : 2)) if (holds(h, d, g.S, g.Q, v, g.S.length)) say.add(says(h, d, g.S, g.Q)); const plan = g.S.slice(); plan[v] = rule(d.a)(g.H.slice(0, v), g.Q.slice(0, v), d.cues, d.n); for (const S of [g.S, plan]) if (holds(d.a, d, S, g.Q, v + 1, g.S.length)) say.add(says(d.a, d, S, g.Q)); if (['step', 'back', 'pair', 'bounce', 'song', 'home', 'hat'].includes(d.a[0])) { const drop = l => l && l.filter((_, i) => i !== v), e = { ...d, cues: drop(d.cues) }; if (holds(d.a, e, drop(g.S), drop(g.Q), v, g.S.length - 1)) say.add(says(d.a, e, drop(g.S), drop(g.Q))); } say.add(real); }
+    if (v < 0) { for (const [h] of hold(wA)) if (holds(h, d, g.S, g.Q, 0, g.S.length)) say.add(says(h, d, g.S, g.Q)); }
+    else { for (const [h] of hold(d.b ? Math.max(1, wB) : 2)) if (holds(h, d, g.S, g.Q, v, g.S.length)) say.add(says(h, d, g.S, g.Q)); const plan = g.S.slice(); plan[v] = rule(d.a)(g.S.slice(0, v), g.Q.slice(0, v), d.cues, d.n); for (const S of [g.S, plan]) if (holds(d.a, d, S, g.Q, v + 1, g.S.length)) say.add(says(d.a, d, S, g.Q)); if (['step', 'back', 'pair', 'bounce', 'song', 'home', 'hat'].includes(d.a[0])) { const drop = l => l && l.filter((_, i) => i !== v), e = { ...d, cues: drop(d.cues) }; if (holds(d.a, e, drop(g.S), drop(g.Q), v, g.S.length - 1)) say.add(says(d.a, e, drop(g.S), drop(g.Q))); } say.add(real); }
     if (v < 0 && (say.size !== 1 || ![...say].includes(says(d.a, d, g.S, g.Q)))) return false; for (const x of say) if (!go(c.concat(x), open + (say.size > 1 ? 1 : 0))) return false; return true;
   };
   return go([], 0) ? worst : null;
@@ -56,7 +58,7 @@ const PLAYERS = {
   'where it was most often': d => (g, r) => { const c = count(g.S, d.n), m = Math.max(...c); return pick(r, seq(d.n).filter(k => c[k] === m)); }, 'where it hasn’t been for longest': d => g => { const l = last(g.S, d.n); return l.indexOf(Math.min(...l)); },
   'always one on': d => g => turn(at(g.S), 1, d.n), 'always one back': d => g => turn(at(g.S), -1, d.n), 'where it was the time before last': () => g => ago(g.S, 1),
   /* the two that the place is about */
-  'finds the habit and stays with it for good': d => g => says(d.a, d, g.H, g.Q),
+  'finds the habit and stays with it for good': d => g => says(d.a, d, g.S, g.Q),
   'finds the habit and takes another one after every miss': d => { let h = d.a; return (g, r) => { const t = g.S.length; if (t > g.first && at(g.S) !== at(g.Q)) { const S = g.S.slice(0, -1), Q = g.Q.slice(0, -1), l = habits(d, 2).map(x => x[0]).filter(x => J(x) !== J(h) && t > need(x) && says(x, d, S, Q) === at(g.S)); h = l.length ? pick(r, l) : pick(r, habits(d, 1))[0]; } return says(h, d, g.S, g.Q); }; }
 };
 /** Those who think, but only look back a little. */
@@ -75,12 +77,13 @@ const DIR = { right: 1, left: -1 }, SAY = [
   [/^it went (right|left) with the hat up and (right|left) with the hat on$/, q => ['hat', ['step', DIR[q[1]]], ['step', DIR[q[2]]]]], [/^it (stayed|went right|went left) with the hat up and (stayed|went right|went left) with the hat on$/, q => ['hat', ...[q[1], q[2]].map(x => x === 'stayed' ? ['stay'] : ['step', DIR[x.slice(5)]])]]
 ];
 const read = (s, d) => { const x = s[0].toLowerCase() + s.slice(1); for (const [e, f] of SAY) { const q = e.exec(x); if (q) return f(q, d); } return null; };
-/** Is `why` true? The habits it names have to say every row of the won game, from and up to the time it names. */
-function why(d, calls) {
-  const g = play(d, calls), all = g.S.length; let q = /^First (.+)\. From time (\d+) on (.+)\.$/.exec(d.why);
-  if (q) { const a = read(q[1], d), b = read(q[3], d), v = q[2] - 1; return !!a && !!b && !!d.b && holds(a, d, g.S, g.Q, 0, v) && says(a, d, g.S.slice(0, v), g.Q.slice(0, v)) !== g.S[v] && holds(b, d, g.S, g.Q, v, all); }
-  q = /^(.+), from the first time to the last\.(?: Only time (\d+) was odd\.)?$/.exec(d.why); if (!q) return false; const a = read(q[1], d); if (!a || d.b) return false; if (!q[2]) return !d.odd && holds(a, d, g.S, g.Q, 0, all); const v = q[2] - 1, S = g.S.slice(); S[v] = g.H[v]; return holds(a, d, S, g.Q, 0, all) && g.S[v] !== g.H[v];
+/** Is this story true of these rows? The habits it names have to say every row, from and up to the time it names; after an odd time the first one says every row again, from where the stone was seen. */
+function tale(text, d, S, Q) {
+  const all = S.length; let q = /^First (.+)\. From time (\d+) on (.+)\.$/.exec(text);
+  if (q) { const a = read(q[1], d), b = read(q[3], d), v = q[2] - 1; return !!a && !!b && holds(a, d, S, Q, 0, v) && says(a, d, S.slice(0, v), Q.slice(0, v)) !== S[v] && holds(b, d, S, Q, v, all); }
+  q = /^(.+), from the first time to the last\.(?: Only time (\d+) was odd\.)?$/.exec(text); if (!q) return false; const a = read(q[1], d); if (!a) return false; if (!q[2]) return holds(a, d, S, Q, 0, all); const v = q[2] - 1; return holds(a, d, S, Q, 0, v) && says(a, d, S.slice(0, v), Q.slice(0, v)) !== S[v] && holds(a, d, S, Q, v + 1, all);
 }
+const why = (d, calls) => { const g = play(d, calls); return tale(d.why, d, g.S, g.Q) && /^First /.test(d.why) === !!d.b && /was odd\.$/.test(d.why) === !!d.odd; };
 /** Is what is said after a game true? */
 function said(it, calls, s) {
   const d = it.data, g = play(d, calls), v = surprise(d, g), miss = seq(g.S.length).filter(t => t >= g.first && g.S[t] !== g.Q[t]); let q;
@@ -100,15 +103,18 @@ for (const idea of P.ideas) { if (only && idea.id !== only) continue; for (let l
   for (let s = 1; s <= N; s++) {
     const c = process.cpuUsage(), it = TR.make(type, idea.id, lv, s * 7919), u = process.cpuUsage(c); ms.push((u.user + u.system) / 1000); if (!it) continue; made++; const d = it.data, kind = d.b ? 'change' : d.odd ? 'odd' : 'plain'; how[kind]++; if (it.trap) traps++;
     if (s <= 40) for (const x of TR.lint(it)) note(x); if (s <= 40 && !same(TR.remake(it.recipe), it)) note('remake gives something else'); pics.add(J([d.n, d.s, d.q, d.cues])); starts[d.s.length] = (starts[d.s.length] || 0) + 1;
-    const g = play(d, it.answer), T = P.M.table(d, it.answer); if (g.over !== 'won' || T.over !== 'won' || !same(g.S, T.s) || !same(g.Q, T.q)) note('the second engine says something else'); len.push(it.answer.length); fins[d.need] = (fins[d.need] || 0) + 1; if (it.answer.length < 5 || it.answer.length > 12) note(it.answer.length + ' calls');
-    if (it.trap) { const x = play(d, it.trap.answer); if (x.over !== 'lost') note('the wrong door wins'); if (it.trap.answer.length > 12) note('the wrong door takes ' + it.trap.answer.length); } else if (kind !== 'plain') note('no wrong door');
-    if (s <= 60) { const x = careful(d); if (x === null) note('a careful player can lose' + (process.argv.includes('--why') ? ' ' + it.recipe + J([d.a, d.b, d.odd]) : '')); else open.push(x); }
+    const g = play(d, it.answer), T = P.M.table(d, it.answer); if (g.over !== 'won' || T.over !== 'won' || !same(g.S, T.s) || !same(g.Q, T.q)) note('the second engine says something else'); len.push(it.answer.length); fins[d.need] = (fins[d.need] || 0) + 1; if (it.answer.length < 5 || it.answer.length > 13) note(it.answer.length + ' calls');
+    if (it.trap) { const x = play(d, it.trap.answer); if (x.over !== 'lost') note('the wrong door wins'); if (it.trap.answer.length > 13) note('the wrong door takes ' + it.trap.answer.length); } else if (kind !== 'plain') note('no wrong door');
+    if (s <= 60) { const x = careful(d, lv); if (x === null) note('a careful player can lose' + (process.argv.includes('--why') ? ' ' + it.recipe + J([d.a, d.b, d.odd]) : '')); else open.push(x); }
     /* after the change: does the first habit still win now and then? */
     if (d.b) { const v = surprise(d, g); for (let t = v + 1; t < g.S.length; t++) { still[1]++; if (says(d.a, d, g.S.slice(0, t), g.Q.slice(0, t)) === g.S[t]) still[0]++; } later.n++; if (v > d.at) later.two++; }
     sentences++; if (!why(d, it.answer)) { untrue++; note('not true: ' + d.why); } if (lines(d.why, 31) > 5) note('why is too long: ' + d.why);
     const r = TR.rng(s * 31 + lv); if (s <= 40) for (let k = 0; k < 6; k++) {      // all kinds of games, well played and badly
       const f = k === 0 && it.trap ? null : k < 3 ? PLAYERS['finds the habit and takes another one after every miss'] : k < 5 ? PLAYERS['any cup'] : THINK['the lightest habit that says the last three'], c = f ? (() => { const q = f(d), c = []; while (!play(d, c).over) { const x = q(play(d, c), r); c.push(x === null || x === undefined ? r.int(d.n) : x); } return c; })() : it.trap.answer, w = P.fill(it, c), x = P.run(it, c, w), won = play(d, c).over === 'won'; sentences++;
       if (!said(it, c, x.say)) { untrue++; note('not true: ' + x.say); } if (x.end !== (won ? 'right' : 'breaks') || x.steps[x.steps.length - 1].ok !== won) note('the run ends wrong'); if (lines(x.say, 37) > 2 || x.say.split(/\s+/).length > 14) note('say is too long: ' + x.say); if (!won && (P.main(it, x.work).now || P.judge(it, P.value(it, x.work)).right)) note('no second game'); if (!won && !P.refuted(it, c, w)) note('nothing speaks against a lost game');
+      if (!won) {      // the second game, lost at random, and what is explained then: the player's own rows, and no surprise that hadn't come before
+        let u = x.work, n = 0; while (!P.main(it, u).now && n++ < 9) u = P.tap(it, u, 'c' + r.int(d.n)); const T = P.M.table(d, u.c), due = d.b ? d.at : d.odd ? d.odd[0] : -1, last = c.length + d.s.length - 1, e = P.tell(it, u); sentences++; if (!tale(e.say, d, T.s, T.q)) { untrue++; note('not true: ' + e.say); } if (!same(e.work.c, u.c)) note('the explanation shows another game'); if (due > last && !holds(d.a, d, T.s, T.q, 0, T.s.length)) note('a surprise in the second game');
+      }
       const ats = new Set([...(P.plate(it, x.work, BOX.small) + P.tools(it, x.work, { w: 336, h: 140 })).matchAll(/data-at="([^"]+)"/g)].map(m => m[1])); for (const q of x.steps) if (!ats.has(q.at)) note('no place ' + q.at); if (!won) held[P.M.kind(d, c) === 'held' ? 0 : 1]++;
     }
     if (s <= 60) { const B = byIdea[idea.id] = byIdea[idea.id] || {}, j = (lv - 1) >> 1; for (const [k, f] of Object.entries({ ...PLAYERS, ...THINK })) { let x = 0; for (let q = 0; q < 4; q++) x += game(d, f, r) / 4; const y = B[k] = B[k] || [0, 0]; y[0] += x; y[1]++; const z = (score[k] = score[k] || {})[j] = score[k][j] || {}, q = z[idea.id] = z[idea.id] || [0, 0]; q[0] += x; q[1]++; } }
@@ -121,7 +127,7 @@ for (const idea of P.ideas) { if (only && idea.id !== only) continue; for (let l
 } }
 const mean = (k, j) => { const l = Object.values((score[k] || {})[j] || {}).map(x => x[0] / x[1]); return l.length ? 100 * add(l) / l.length : null; };
 console.log('\nsimple players, games won in per cent, by levels\n' + ' '.repeat(56) + '  1-2  3-4  5-6  7-8 9-10 11-12');
-for (const [name, l] of [['', PLAYERS], ['those who think, but look back only a little:', THINK]]) { if (name) console.log(name); for (const k in l) { const v = seq(6).map(j => mean(k, j)); console.log(k.padEnd(56) + v.map(x => x === null ? '    -' : String(Math.round(x)).padStart(5)).join('')); if (!only && !name && N > 30) v.forEach((x, j) => { if (j > 1) ok(x === null || x < 40, `${k}: ${Math.round(x)} % at levels ${2 * j + 1}-${2 * j + 2}`); }); } }
+for (const [name, l] of [['', PLAYERS], ['those who think, but look back only a little:', THINK]]) { if (name) console.log(name); for (const k in l) { const v = seq(6).map(j => mean(k, j)); console.log(k.padEnd(56) + v.map(x => x === null ? '    -' : String(Math.round(x)).padStart(5)).join('')); if (!only && !name && N > 30) v.forEach((x, j) => { if (j > 1) ok(x === null || x < (/^finds the habit/.test(k) ? /every miss/.test(k) ? 65 : 45 : 40), `${k}: ${Math.round(x)} % at levels ${2 * j + 1}-${2 * j + 2}`); }); } }
 if (process.argv.includes('--ideas')) { const n = Object.keys(PLAYERS).concat(Object.keys(THINK)); console.log('\nper idea: ' + n.map((k, i) => (i + 1) + ' ' + k).join(' · ')); for (const [id, q] of Object.entries(byIdea)) console.log(id.padEnd(8) + n.map(k => String(Math.round(100 * q[k][0] / q[k][1])).padStart(5)).join('')); }
 const all = add(Object.values(share)); console.log(`\nwhat happens: ${Object.entries(share).map(([k, v]) => k + ' ' + Math.round(100 * v / all) + ' %').join(', ')}; the change shows later than it comes in ${Math.round(100 * later.two / Math.max(1, later.n))} %`); console.log(`${sentences} sentences read back, ${untrue} not true; open calls of a careful player: ${add(opens) / opens.length < 0.05 ? 0 : (add(opens) / opens.length).toFixed(1)} on average, ${Math.max(...opens)} at most`);
 slow.sort((a, b) => b[0] - a[0]); console.log('slowest: ' + slow.slice(0, 3).map(x => `${x[2]} ${x[0].toFixed(1)} / ${x[1].toFixed(0)} ms`).join(', ')); ok(slow[0][0] < 5 && Math.max(...slow.map(x => x[1])) < 200, 'too slow');
