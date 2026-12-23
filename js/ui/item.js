@@ -129,7 +129,7 @@
       }
       let w = p.tap(item, st.work, id);
       if (w === st.work) { if (g) step(); return; }
-      if (w.fixed) { held = performance.now() + 400; undo = []; w = Object.assign({}, w); delete w.fixed; } else { undo.push(st.work); if (undo.length > 50) undo.shift(); }      // a test was made: no way back before it
+      if (w.fixed) { held = performance.now() + 400; undo = []; w = Object.assign({}, w); delete w.fixed; } else { undo.push([st.work, st.guide]); if (undo.length > 50) undo.shift(); }      // a test was made: no way back before it
       st.work = w; TR.sound.play('tap'); draw(); if (g) step(); else talk(); save();
       if (p.main(item, w).now && !busy) set();
     }
@@ -147,7 +147,7 @@
       if (ui) {
         const a = ui.dataset.ui;
         if (a === 'main') return act('main');
-        if (a === 'undo') { if (undo.length) { st.work = undo.pop(); draw(); talk(); save(); } return; }
+        if (a === 'undo') { if (undo.length) { [st.work, st.guide] = undo.pop(); draw(); talk(); save(); } return; }      // a guided puzzle goes back one step too
         if (a === 'skip') { if (st.first === null) st.end = 'skip'; return done(true); }
         if (a === 'pause') { save(); return o.onPause && o.onPause(); }
         if (a === 'help') return U.sheet(`<h2>${TR.esc(p.name)}</h2><p>${TR.esc(p.how)}</p><button class="btn go" data-act="close">Got it</button>`, { label: 'How this screen works' });
