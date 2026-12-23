@@ -34,8 +34,15 @@
     return s / L.length;
   }
 
-  /** o: { lock, n, h, code, ks: keys on the rack, fact, liar: [row, what it says], note, heap: true = the tags fell off, keys: [least, most] the player may need (1 on levels 1 to 4), luck: how often a player who only tries possible keys may be right,
-           hold: true = no possible key is a safe first question, many: how many keys may be possible at the start (14), free: true = a row may be superfluous, trap, without, turned, why(d), win(d), d } */
+  /** The same player: how often was it known when it opened? One key was left, or the keys that were left would have done whatever the lock had said (the rule of the item screen). */
+  function knows(b, L, code, m) {
+    if (!L.length) return 0; let s = 0;
+    for (const k of L) if (k === code) s += L.length === 1 || (m > 1 && split(b, L, k).every(l => sure(b, l, m - 1) >= 0)) ? 1 : 0; else if (m > 1) { const v = b.m[k * b.N + code]; s += knows(b, L.filter(c => c !== k && b.m[k * b.N + c] === v), code, m - 1); }
+    return s / L.length;
+  }
+
+  /** o: { lock, n, h, code, ks: keys on the rack, fact, liar: [row, what it says], note, heap: true = the tags fell off, keys: [least, most] the player may need (1 on levels 1 to 4), luck, known: how often a player who only tries possible keys may open it, and may be sure of it (0.4),
+           hold: true = no possible key is a safe first question, few, many: how many keys may be possible at the start (at most 14), free: true = a row may be superfluous, trap, without, turned, why(d), win(d), d } */
   function build(r, level, o) {
     const d = { look: [r.int(4), r.range(1, 4), r.int(3)], lock: o.lock || 'fit', n: o.n, h: o.h, code: o.code, rows: [], keys: 1, fact: o.fact || null, liar: null, note: !!o.note, heap: null, good: [], why: '', win: '' };
     d.rows = (o.ks || []).map(k => ({ k, a: o.note || o.heap ? null : says(d, k) })); if (o.heap) d.heap = C.pile(d, o.code); if (o.liar) { d.liar = o.liar[0]; if (d.rows[d.liar].a === o.liar[1]) return null; d.rows[d.liar].a = o.liar[1]; }
@@ -47,10 +54,10 @@
       if (L.length !== 1) return null;
       if (!o.free && !o.note && !o.heap && d.liar === null) for (let i = 0; i < d.rows.length; i++) { const e = Object.assign({}, d, { rows: d.rows.filter((_, j) => j !== i) }); if (left(e, []).length < 2) return null; }
     } else {
-      if (L.length < lo + 1 || L.length > (o.many || 14)) return null;
+      if (L.length < Math.max(lo + 1, o.few || 0) || L.length > (o.many || 14)) return null;
       const b = book(d), I = L.map(k => at(d, k)), c = at(d, o.code); let m = 0; for (let q = lo; q <= hi && !m; q++) if (sure(b, I, q) >= 0) m = q; if (!m) return null;
       if (o.hold && I.some(k => split(b, I, k).every(l => sure(b, l, m - 1) >= 0))) return null;
-      if (lucky(b, I, c, m) > (o.luck || 0.6)) return null;
+      if (lucky(b, I, c, m) > (o.luck || 0.6) || knows(b, I, c, m) > (o.known || 0.4)) return null;
       d.keys = m; const been = new Set(d.rows.map(x => at(d, x.k)));
       for (let l = I, q = m; q > 1; q--) {                                                // the way of a good player who has no luck
         let k = sure(b, l, q); if (k === c || been.has(k)) { const g = seq(b.N).filter(k => k !== c && !been.has(k) && split(b, l, k).every(x => sure(b, x, q - 1) >= 0)); if (!g.length) return null; k = r.pick(g); }
@@ -124,8 +131,8 @@
     { id: 'steps', lv: [5, 9], say: 'At the end of the scale the number of steps is a sum; in the middle it mixes up and down.', draw(r, level) {
       const [n, h] = level < 7 ? [3, r.range(4, 5)] : r.pick([[3, 5], [4, 4]]), flat = level < 8;
       return tries(200, () => {
-        const code = any(r, n, h), end = r.chance(0.5) ? 1 : h, ks = [flat ? seq(n).map(() => end) : any(r, n, h)].concat(flat && r.chance(0.5) ? [seq(n).map(() => r.pick([1, h]))] : []);
-        const o = build(r, level, { lock: 'steps', n, h, code, ks: r.shuffle(ks), keys: [2, 3], luck: 0.88, many: 24, trap: first, need: true, why: d => { const x = d.rows.find(x => x.k.every(v => v === end)); return flat && x ? `All ${end === 1 ? 'low' : 'high'} and ${x.a} off: so the heights make ${TR.sum(code)} together. Change one tooth to the other end, and the difference tells that tooth.` : `Keys made of 1s and ${h}s tell more than keys in the middle: there a step can only go one way.`; }, win: () => 'The ends of the scale tell more than the middle.' }); if (!o) return null;
+        const code = any(r, n, h), end = r.chance(0.5) ? 1 : h, ks = [flat ? r.chance(0.6) ? seq(n).map(() => end) : seq(n).map(() => r.pick([1, h])) : any(r, n, h)].concat(flat && r.chance(0.5) ? [seq(n).map(() => r.pick([1, h]))] : []);
+        const o = build(r, level, { lock: 'steps', n, h, code, ks: r.shuffle(ks), keys: [2, 3], luck: 0.88, many: 16, trap: first, need: true, why: d => { const x = d.rows.find(x => x.k.every(v => v === end)); return flat && x ? `All ${end === 1 ? 'low' : 'high'} and ${x.a} off: so the heights make ${TR.sum(code)} together. Change one tooth to the other end, and the difference tells that tooth.` : `Keys made of 1s and ${h}s tell more than keys in the middle: there a step can only go one way.`; }, win: () => 'The ends of the scale tell more than the middle.' }); if (!o) return null;
         const b = book(o.data), L = left(o.data, []).map(k => at(o.data, k)), best = f => Math.min(...b.l.map((k, i) => f(k) ? split(b, L, i).reduce((s, l) => s + l.length * l.length, L.includes(i) ? 1 : 0) : 1e9)); return best(k => k.every(v => v === 1 || v === h)) < best(k => k.every(v => v > 1 && v < h)) ? o : null;      // and that is true here
       });
     } },
@@ -139,15 +146,15 @@
     { id: 'uses', lv: [5, 8], say: 'If every height has to be there, one of them comes twice, and an answer tells more.', draw(r, level) {
       const n = 4, h = 3;
       return tries(200, () => {
-        const code = any(r, n, h), ks = seq(level < 7 ? 2 : 1).map(() => any(r, n, h));
-        return build(r, level, { n, h, code, ks, fact: 'all', keys: [2, 3], luck: 0.85, trap: first, need: true, why: () => { const v = [1, 2, 3].find(v => code.filter(q => q === v).length > 1); return `Four teeth, three heights, and all of them are there: so exactly one comes twice. Here it is the ${v}.`; }, win: () => `Only one height comes twice: the ${[1, 2, 3].find(v => code.filter(q => q === v).length > 1)}.` });
+        const code = any(r, n, h), ks = seq(level < 7 ? 2 : r.range(2, 3)).map(() => any(r, n, h));
+        return build(r, level, { n, h, code, ks, fact: 'all', keys: level < 7 ? [2, 2] : [3, 3], many: level < 8 ? 7 : 9, luck: 0.85, trap: first, need: true, why: () => { const v = [1, 2, 3].find(v => code.filter(q => q === v).length > 1); return `Four teeth, three heights, and all of them are there: so exactly one comes twice. Here it is the ${v}.`; }, win: () => `Only one height comes twice: the ${[1, 2, 3].find(v => code.filter(q => q === v).length > 1)}.` });
       });
     } },
     { id: 'nowin', lv: [7, 12], say: 'A key that surely is wrong can tell more than one that may be right.', draw(r, level) {
-      const n = level < 9 ? 3 : 4, h = level < 9 ? 4 : r.range(3, 4);
+      const [n, h, keys, rack, few, many] = [[3, 4, 2, 2, 3, 3], [4, 3, 2, 3, 3, 3], [4, 4, 2, 3, 3, 3], [5, 3, 2, 3, 3, 5], [4, 4, 3, 2, 5, 9], [5, 3, 3, 2, 5, 10]][level - 7];      // more teeth or heights, then three keys of one's own and more keys that fit. Other mixtures do not exist (counted)
       return tries(400, () => {
-        const code = any(r, n, h), ks = seq(level < 9 ? 2 : r.range(2, 3)).map(() => any(r, n, h));
-        return build(r, level, { n, h, code, ks, keys: level < 11 ? [2, 2] : [2, 3], hold: true, luck: 0.67, trap: first, need: true, why: d => `${big(num(left(d, []).length))} keys were still possible, and none of them was a safe question. ${text(d.good[0])} can’t be it, but ${d.keys < 3 ? 'it tells them all apart' : 'after it two are enough'}.`, win: () => 'The best question was a key that couldn’t be it.' });
+        const code = any(r, n, h), ks = seq(rack).map(() => any(r, n, h));
+        return build(r, level, { n, h, code, ks, keys: [keys, keys], few, many, hold: true, luck: 0.67, trap: first, need: true, why: d => `${big(num(left(d, []).length))} keys were still possible, and none of them was a safe question. ${text(d.good[0])} can’t be it, but ${d.keys < 3 ? 'it tells them all apart' : 'after it two are enough'}.`, win: () => 'The best question was a key that couldn’t be it.' });
       });
     } },
     /* ---------- torn notes and a lie ---------- */

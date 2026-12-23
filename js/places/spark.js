@@ -76,12 +76,13 @@
     late: n => seq(n).flatMap(a => pairs(n).filter(p => !p.includes(a)).flatMap(p => seq(n).filter(c => c !== a && !p.includes(c)).map(c => [{ or: [{ all: [a] }, { all: p, not: [c] }] }, 4.3]))),
     latenot: n => seq(n).flatMap(a => seq(n).filter(b => b !== a).flatMap(b => seq(n).filter(c => c !== a && c !== b).map(c => [{ or: [{ all: [a] }, { all: [b], not: [c] }] }, 3.4]))),
     duo: n => seq(n).flatMap(a => seq(n).filter(c => c !== a).flatMap(c => pairs(n).filter(p => !p.includes(a) && !p.includes(c)).map(p => [{ all: [a], not: [c], duo: p }, 4.2]))),
+    selfrescue: n => seq(n).flatMap(c => seq(n).filter(b => b !== c).map(b => [{ all: [], not: [c], but: [b] }, 3.1])),
     rescue: n => seq(n).flatMap(a => seq(n).filter(c => c !== a).flatMap(c => seq(n).filter(b => b !== a && b !== c).map(b => [{ all: [a], not: [c], but: [b] }, 3.4]))),
     gang: n => seq(n).flatMap(a => pairs(n).filter(p => !p.includes(a)).map(p => [{ all: [a], both: p }, 3.2])),
     many: n => seq(n - 1).map(k => [{ many: k + 2 }, 1.8]),
     few: n => seq(n - 1).map(k => [{ few: k + 1 }, 2.4]).concat(seq(n - 1).map(k => [{ most: k + 1 }, 2.4]), [[{ even: false }, 2.6], [{ even: true }, 2.6]]),
     alone: n => seq(n).map(i => [{ only: i }, 2.4]).concat(pairs(n).map(p => [{ apart: p }, 2.6])),
-    odd: n => { const o = []; for (let m = 1; m < 1 << n; m++) if (count(m) > 1) o.push([{ odd: bits(m) }, 2.8]); return o; },
+    odd: n => { const o = []; for (let m = 1; m < 1 << n; m++) if (count(m) > 1) o.push([{ odd: bits(m) }, 2.2 + 0.3 * count(m)]); return o; },
     sum: (n, t) => seq(TR.sum(t.map(x => x.w))).filter(k => k > 1).map(k => [{ sum: k }, 1.6]).concat(seq(Math.max(...t.map(x => x.w)) + 1).filter(k => k > 1).map(k => [{ big: k }, 1.7])),
     just: (n, t) => seq(TR.sum(t.map(x => x.w))).filter(k => k > 0).map(k => [{ just: k }, 2.2]),
     like: () => [[{ like: 'c' }, 1.7], [{ like: 'k' }, 1.7]],
@@ -269,7 +270,7 @@
   function main(it, w) {
     const d = D(it);
     if (w.mode === 'test') return { label: 'Answer', ready: tapeOf(it, w).length > 0, final: false, why: 'Try something first.' };
-    return { label: 'Check', ready: w.a !== null && (!d.stop || w.b > 0), final: true, why: w.a === null ? d.stuck ? 'Say what lights it, or “Nothing more needed”.' : 'Say what lights it, or “Nothing needed”.' : 'Say what must stay away, too.' };
+    return { label: 'Check', ready: w.a !== null && (!d.stop || w.b > 0), final: true, why: w.a !== null && (!d.stop || w.b > 0) ? undefined : w.a === null ? d.stuck ? 'Say what lights it, or “Nothing more needed”.' : 'Say what lights it, or “Nothing needed”.' : 'Say what must stay away, too.' };
   }
   function keys(it, w) {
     const d = D(it), m = {}; d.things.forEach((_, i) => { m[i + 1] = 'x' + i; });

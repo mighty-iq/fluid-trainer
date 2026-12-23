@@ -82,13 +82,13 @@
   const big = s => s[0].toUpperCase() + s.slice(1);
   const and = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1];
   const MISS = { once: 'a height comes twice', all: 'a height is missing', mirror: 'its halves don’t match' }, NTH = ['', 'first', 'first two', 'first three', 'first four', 'first five', 'first six'];
-  /** The last key of the player, if what stood there before it already said that it can't be the one: { i: the row that says so, if it is one row, say }. Said without blame: it may have been the best question. Torn notes and lost tags leave no room for it, there the run has said it. */
+  /** The last key of the player, if what stood there before it already said that it can't be the one: { i: the row that says so, if it is one row, say }. Said without blame: it may have been the best question. Where there is one key only it was an answer and not a question, and the run has said why. */
   function vain(d, w) {
-    const n = w.own.length; if (!n || w.won || d.note || d.heap || d.liar !== null) return null; const i = against(d, w.own[n - 1], w.own.slice(0, n - 1)); if (i === -1) return null;
+    const n = w.own.length; if (!n || w.won || d.keys < 2 || d.note || d.heap || d.liar !== null) return null; const i = against(d, w.own[n - 1], w.own.slice(0, n - 1)); if (i === -1) return null;
     return { i: i === 'fact' ? null : i, say: `Key ${d.rows.length + n} could ask, not open: ${i === 'fact' ? MISS[d.fact] : 'see key\u00a0' + (i + 1)}.` };
   }
   const speech = (d, w) => { const v = vain(d, w), small = v ? v.say : d.note || d.heap ? RULE[d.lock] : ''; return (d.heap ? `<p>My tags fell off: <b>${and(d.heap)}</b>. Which belongs where?</p>` : d.note ? `<p>My answers are torn off. Each new key was still possible after them.</p>` : `<p>${RULE[d.lock]}</p>`) + (d.fact ? `<p><b>${PRINT[d.fact](d)}</b></p>` : '') + (d.liar !== null ? `<p><b>One of my ${NTH[d.rows.length]} answers is a lie.</b></p>` : '') + (small ? `<p class="code-small">${small}</p>` : ''); };
-  const UNIT = { fit: 'right', high: 'too high', steps: 'steps off' };
+  const UNIT = { fit: 'right', high: 'too high', steps: 'steps off' }, ONE = { steps: 'step off' };
   const TICK = '<svg viewBox="0 0 24 24" class="code-tick" aria-hidden="true"><path d="m5 13 5 5L19 7"/></svg>';
   /** The tag beside a key. o: { mark: 'ok' | 'no', was: what it would say, if that is something else, lie: true } */
   const tag = (d, a, o) => `<span class="code-tag${a === null ? ' code-torn' : ''}${o && o.lie ? ' code-lie' : ''}">${a === null ? '?' : a === 'open' ? 'open' : a}</span>` + (o && o.was !== undefined ? `<em>${o.was}</em>` : o && o.mark === 'ok' ? TICK : '');
@@ -146,7 +146,7 @@
 
   /* ---------- the run: the key is held against every answer ---------- */
   const hits = (d, a, k) => k.map((v, i) => (d.lock === 'high' ? v > a[i] : v === a[i]) ? 1 : 0), apart = (d, a, k) => d.lock === 'steps' ? k.map((v, i) => v === a[i] ? '0' : v > a[i] ? '−' + (v - a[i]) : '+' + (a[i] - v)) : null;      // what is counted, or how far every tooth would have to go
-  const unit = (d, n) => `${n} ${UNIT[d.lock]}`;
+  const unit = (d, n) => `${n} ${n === 1 && ONE[d.lock] || UNIT[d.lock]}`;
   /** One row held against the key a. */
   function held(d, w, a, i, o) {
     const r = rowOf(d, w, i), would = says(d, r.k, a), given = i < d.rows.length;
@@ -164,7 +164,7 @@
     if (i === 'heap') { const l = pile(d, a), n = v => l.filter(x => x === v).length, m = v => d.heap.filter(x => x === v).length, v = d.heap.find(v => m(v) > n(v)); return { i, say: n(v) ? `Then only ${num(n(v))} of the tags would say ${v}, not ${num(m(v))}.` : `Then no tag would say ${v}. But ${m(v) > 1 ? num(m(v)) + ' do' : 'one does'}.` }; }
     if (i === 'fact') return { i: 'fact', say: { once: 'It fits the answers. But a height comes twice.', all: 'It fits the answers. But a height is missing.', mirror: 'It fits the answers. But it isn’t the same from both ends.' }[d.fact] };
     const r = rowOf(d, w, i), would = says(d, r.k, a);
-    if ((d.note || d.heap) && i < d.rows.length && same(r.k, a)) return { i, say: `Key ${i + 1} has been tried. It didn’t open.` };
+    if (i < d.rows.length && same(r.k, a)) return { i, say: `Key ${i + 1} has been tried. It didn’t open.` };
     if (d.note && i < d.rows.length) {
       const j = d.rows.findIndex((q, j) => j > i && says(d, r.k, q.k) !== would); return { i, j, say: `Key ${i + 1} would get ${would}. But key ${j + 1} shows that it got ${says(d, r.k, d.rows[j].k)}.` };
     }
