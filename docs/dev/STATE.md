@@ -1,6 +1,6 @@
 # STATE (rewrite at every milestone; under 100 lines)
 
-Phase 2, build. PLAN v4 is approved. M1 is with the owner, M2 (second build) has begun. 23 December 2026, UTC.
+Phase 2, build. PLAN v4 is approved. **The second build (M2) is out and the work pauses here** until the owner has played (his wish, 22 December 2026). 23 December 2026, 11:45 UTC.
 
 ## What stands
 - The go came on 22 December 2026, 11:23 UTC, with the repository name. The board had no answers, so its recommendations stand: name Isoline, Field map look, World maker later, the draw for everyone. The name lives in `data/brand.js` only.
@@ -9,21 +9,20 @@ Phase 2, build. PLAN v4 is approved. M1 is with the owner, M2 (second build) has
 - **All seven places, the cases and the Daily Machine** play from the welcome to round 5 and beyond without errors on phone, small phone and desktop.
 - `js/core/place.js` is the contract of a place now; CONTRACTS §3 describes it, the code wins.
 
-## In progress
-- **M1 is out,** second round of the test page since 22 December 2026, 14:58 UTC (link in the project's status note; reports in its database, collection `reports`, empty so far). All fixes of the second checks and of two new-player tests are in.
-- **M2, all 20 new types are built** except the last reports of sequence + carry and barter + crates. They stand under "next" in `tools/manifest.json`; only bench and tests load them. Notes of the builders: `scratch/build/<id>-notes.md`. The 55 cases in `data/cases2.js` and `box` are in the engine list, so no test page goes out before their review.
-- **Item reviews** (brief `scratch/build/REVIEW2.md`; one Fable and one Opus agent per pair at maximum effort, notes `scratch/build/review-<id>-<model>.md`): done for transform + twoways, lineup + who, sort + guess; their builders are fixing. Running: spark + code (frozen copy b), fault + routes (copy c). Then box + cases, knows + enough, evidence + moving, flaw + kinds (copy c), sequence + carry, barter + crates. The two lists of a pair overlap by about half, so every pair gets a short second round after its fixes.
-- **Lines:** all twelve laws have sentences (`data/laws.js`, `data/lawlines.js`, `TR.lines.law`); a wrong sentence that is true in all three isn't offered. `two`, `many` and `round` have too few places for a line yet.
-- **Map:** grows downwards with the lit places (`TR.map.fit`), hills for all 28 places stand.
-- **Install on the phone** is built and tested in the browser; it needs a web address to be tried.
+## The second build
+- **28 kinds of puzzles are open** (27 types and claims about cards) and 75 everyday cases (`data/live.json`). The test page has them, with "Try any place" on the start page while playtest mode is on. A friend of the owner has the single file.
+- Every new place: two item reviewers (Fable and Opus, neither saw the other's list), fixes, a second round by one reviewer, more fixes, one new player (Haiku). Findings: 135 by Fable, 183 by Opus, about 73 in common. Not looked at again after the very last fixes: boss, variety, swap in `kinds`; five kites in `who`; the new starts in `guess`; the guided first game of Three cups and the reworded guide of Moving day have not met a new player.
+- New types open one by one (`TR.composer.open`, `rest`, `newType`): one after 8 puzzles until every kind is met, then after 14; at most 12 in play.
+- All twelve laws have sentences (`data/laws.js`, `data/lawlines.js`); `two`, `many`, `round` have too few places for a line.
+- The map grows downwards with the lit places. Working files of the reviews and builders are in `scratch/` (git-ignored, only in this container).
+
+## Not built yet from M2
+Moves 2 and 3, sealed puzzles, visitors, weekly goal, Climb: they wait for the playtest, because it may change the loop. The draw is not switched on in test builds.
 
 ## Next steps
-1. Collect the reviews; the builder of a place (resume by id) fixes what the reviewers prove; short second round; one new player (Haiku) per place.
-2. Then the type moves from "next" to "engine" and into `data/live.json`; digest, season tests, fit test, new test page, note to the owner.
-3. `box` needs its row in the catalogue (`objection.box` there).
-4. New screens of M2 (moves 2 and 3, sealed puzzles, visitors, weekly goal, Climb) wait for the owner's playtest.
-
-**Then pause.** When M2 is finished (types live, new test page, everything pushed, status note saved), stop and wait for the owner; don't start M3.
+1. Read the owner's and his friend's reports (test page, collection `reports`, or pasted text). Save them to BRIEF.md word for word. Decide the loop with him.
+2. Build those screens; then M3 (25 more types, 12 dated ones, 240 cases).
+3. Install on a real phone needs a web address (GitHub Pages, with his yes).
 
 ## Open questions for the owner
 - Name, look, language models in the app, the draw: on the board, recommendations taken until the owner says otherwise.
@@ -31,14 +30,10 @@ Phase 2, build. PLAN v4 is approved. M1 is with the owner, M2 (second build) has
 - After M2: is a beta wanted? Before M4: a yes to the host kit and the monthly questions. (The words of the Chimera welcome are taken over from the earlier tools of the project.)
 - The picture that belongs to the community text discussed in R20 hasn't been seen; the note works from the words alone.
 
-## Last verified (22 December 2026, UTC)
-- All Node tests, play-through on three sizes, save test, install test, stricter fit test (0 complaints for all seven places); season test with the real puzzles, 60 players: 20 of 20.
-- Season check, 100 players per cell: all 60 lines hold. Stuck rule with 400 players: false notes for 1 and 3 % at 12 and 24 rounds a week, a slump noticed in 45 % of cases.
-- Measurement check: as PLAN §9 says.
-- Catalogue: whichever three kinds a player gets late, every law has at least three places in two regions.
-- Opening puzzles, T5 and T9: exactly one lightest reading each; every other simple reading of the two tables says the same or leaves nothing to build.
-- Board v5: see the status note.
-- Privacy: self-test ok, binary files now included; six-word comparison with the owner's messages clean apart from paper titles.
+## Last verified (23 December 2026, 11:40 UTC, commit "Second build")
+- All 33 Node tests; every place opened, guided and played right and wrong on four screen sizes; play-through of six rounds on three sizes; save, item and install tests; same puzzle in Node and Chromium (10,540, fresh and warm); fit test with 0 complaints for every type at its last change; season with the real puzzles and 24 players: 22 of 22.
+- Making a puzzle: median under 8 ms, worst 354 ms (one in about a thousand).
+- Season check, measurement check, opening puzzles: as before (22 December); the draw and the visitors haven't changed.
 
 ## Dead ends
 - Rows of a grid with hidden overflow shrink and hide buttons: `grid-auto-rows:max-content`.
