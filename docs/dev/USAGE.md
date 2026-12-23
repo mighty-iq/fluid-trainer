@@ -90,6 +90,9 @@ The counts of "found" are the numbered points in each report, not single puzzles
 | What lights it?, Crack the lock: second-round fixes | builder | Opus | max | 685,705 (last number) | spark, code | | |
 | What broke?, The cheapest way: second-round fixes | builder | Opus | max | 580,569 (last number) | fault, routes | | |
 | 55 cases, Objection with cards: second-round fixes | builder | Opus | max | 517,851 (last number) | bet, objection, settle, box | | |
+| New player: The queue, Who has what, What lights it?, Crack the lock | tester | Haiku | default | 146,206 | lineup, who, spark, code | 5 | |
+| New player: What broke?, The cheapest way, Who knows?, Enough? | tester | Haiku | default | 140,167 | fault, routes, knows, enough | 4 | |
+| New player: Swap your way, Moving day, How sure?, Three cups | tester | Haiku | default | 105,985 | barter, crates, evidence, moving | 4 (two places not understood) | |
 | Sentences for nine laws | ideas | Fable | high | 348,219 (last number) | all with a law | | |
 
 "Last run": a restart of the machine at about 18:04 UTC stopped these six builders after two to three hours. They went on from their saved state, and only the part after the restart has a number.
