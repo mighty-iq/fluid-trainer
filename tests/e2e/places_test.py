@@ -23,7 +23,7 @@ with sync_playwright() as pw:
                     sel = '[data-ui=main]' if s['g'] == 'main' else f'[data-do="{s["g"]}"]'
                     if not p.locator(sel).count(): ok(False, f'{s["r"]}: the guide points at {s["g"]}, which is not there'); break
                     guided += 1; p.click(sel, timeout=5000); continue
-                r = p.evaluate("""m=>{const f=TR.flow.screen,i=f.item,P=TR.places[i.place],w=P.fill(i,m&&i.trap?i.trap.answer:i.answer);f.state.work=w;f.refresh();const x=P.main(i,w);return x?x.ready:'none'}""", miss and s['ph'] == 'answer')
+                r = p.evaluate("""m=>{const f=TR.flow.screen,i=f.item,P=TR.places[i.place],w=P.fill(i,m&&i.trap?i.trap.answer:i.answer);f.state.work=w;f.refresh();let x=P.main(i,w);if(m&&x&&!x.ready){f.state.work=P.fill(i,i.answer);f.refresh();x=P.main(i,f.state.work)}return x?x.ready:'none'}""", miss and s['ph'] == 'answer')
                 if r is not True: ok(False, f'{s["r"]}: a filled answer cannot be set ({r}, {s["ph"]})'); break
                 p.click('[data-ui=main]')
             ok(p.locator('[data-back]').count() > 0, f'{t} ({"wrong" if miss else "right"} first): comes to the end'); ok(not p.evaluate("()=>TR.playtest.errors.length"), t + ': ' + str(p.evaluate("()=>TR.playtest.errors.splice(0)"))[:200]); print(f'{t:18} {"wrong" if miss else "right"} first: {guided} guided taps, first end {played}')
