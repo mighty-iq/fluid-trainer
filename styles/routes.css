@@ -15,7 +15,9 @@
 .routes-tag.blue{border-color:var(--c1);color:var(--c1)}.routes-tag.mud{border-color:var(--c2)}
 .routes-lines .rim.tram1{stroke:var(--c1);stroke-width:10}.routes-lines .road.tram1{stroke:var(--panel);stroke-width:5;stroke-dasharray:3 6;stroke-linecap:butt}.routes-lines .rim.tram2{stroke:var(--c3);stroke-width:10}.routes-lines .road.tram2{stroke:var(--c3)}
 .routes-tag.tram1{border-color:var(--c1);color:var(--c1)}.routes-tag.tram2{border-color:var(--c3);color:var(--c3)}
-.routes-dir{width:14px;height:14px;flex:none;transform:rotate(var(--a))}.routes-dir path{fill:var(--ink)}.routes-sum s{opacity:.6;text-decoration-thickness:2px}
+.routes-dir{width:14px;height:14px;flex:none;transform:rotate(var(--a))}.routes-dir path{fill:var(--ink)}.routes-sum s{text-decoration-thickness:2.500px;text-decoration-color:var(--c3)}.routes-sum i{font-style:normal;font-size:.76em;font-weight:750;margin:0 3px 0 4px;padding:1px 5px;border-radius:6px;background:var(--c3);color:var(--bg)}
+/* before the first step the rule of this puzzle stands out: it may be another one than last time */
+.routes-rule.now p,.routes-rule.now p::before{border-color:var(--ink);background:var(--panel);background:color-mix(in srgb,var(--lamp) 20%,var(--panel))}.routes-rule.now p{border-width:2.200px;padding:5px 9px;font-weight:600}.routes-rule.now p::before{border-width:0 0 2.200px 2.200px}
 .routes-lock{width:15px;height:18px;margin-left:-2px}.routes-tag.lit{border-color:var(--mark);box-shadow:0 0 0 1.500px var(--mark)}
 .routes-map .ink{fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.routes-map .ink.fat{stroke-width:3.400;stroke:var(--c4)}.routes-map .ink.fat.two{stroke:var(--c3)}
 .routes-map .in{fill:var(--panel);stroke:var(--ink);stroke-width:2;stroke-linejoin:round}.routes-map .in.one{fill:var(--c4)}.routes-map .in.two{fill:var(--c3)}.routes-map .in.blue{fill:var(--c1)}.routes-map .pale{fill:none;stroke:var(--panel);stroke-width:2;stroke-linecap:round}

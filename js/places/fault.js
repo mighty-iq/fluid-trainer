@@ -74,13 +74,15 @@
   }
 
   /* ---------- words ---------- */
+  /** The player's own answer in a sentence: “only 6 and 7 asleep”. */
+  const only = (l, how) => l.length > 2 ? `just these ${how}` : `only ${list(l)} ${how}`;
   const SET = {
-    house: { w: 'Window', one: 'window', off: 'dark', on: 'lit', lose: x => `Window ${x} would go dark too. It is lit.`, keep: x => `Window ${x} is dark. With that it keeps its light.`, had: ['had light', 'was still dark', 'went dark'], here: ['stays dark', 'goes dark', 'gets light', 'keeps its light'], right: 'Every window fits.', ask: 'Some windows are dark. What broke? Tap as few parts as you can.', rule: 'Light comes from the roof. Behind a broken part it is dark.' },
-    garden: { w: 'Flower', one: 'flower', off: 'dry', on: 'fresh', lose: x => `Flower ${x} would dry out too. It is fresh.`, keep: x => `Flower ${x} is dry. With that it still gets water.`, had: ['was fresh', 'was still dry', 'dried out'], here: ['stays dry', 'dries out', 'gets water', 'stays fresh'], right: 'Every flower fits.', ask: 'Some flowers are dry. What is blocked? Tap as few parts as you can.', rule: 'Water comes from the tank. Behind a blocked part it is dry.' },
-    news: { w: '', one: 'person', off: 'without the news', on: 'with it', lose: x => `Then ${x} would never hear it. But ${x} knows.`, keep: x => `${x} never heard it. With that, ${x} would know.`, had: ['knew', 'still didn’t know', 'didn’t know'], here: ['never hears it', 'never hears it', 'knows', 'knows'], right: 'Everyone fits.', ask: 'Some never heard the news. Who fell asleep? Tap as few as you can.', rule: 'The news comes from the top. Whoever sleeps passes nothing on.' },
-    village: { w: 'House', one: 'house', off: 'dark', on: 'lit', lose: x => `House ${x} would go dark too. It is lit.`, keep: x => `House ${x} is dark. With that it still gets light.`, had: ['had light', 'was still dark', 'went dark'], here: ['stays dark', 'goes dark', 'gets light', 'keeps its light'], right: 'Every house fits.', ask: 'Some houses are dark. What broke? Tap as few parts as you can.', rule: 'Light can come from either side. One whole way is enough.' },
-    kitchen: { w: 'Dish', one: 'dish', off: 'missing', on: 'served', lose: x => `Dish ${x} would be missing too. It was served.`, keep: x => `Dish ${x} is missing. With that it would be served.`, had: ['', '', ''], here: [], right: 'Every dish fits.', ask: 'Some dishes never came. What failed? Tap as few parts as you can.', rule: 'A part or a dish needs every line that comes down into it.' },
-    street: { w: '', one: 'place', off: 'cut off', on: 'fine', lose: x => `Then ${x} would be cut off too. It is fine.`, keep: x => `${x} is cut off. With that it is still fine.`, had: ['', '', ''], here: [], right: 'Everything fits.', ask: 'Somebody dug here. Where? Tap as few places as you can.', rule: 'A hole cuts every line through that place. Each line leads to one end.' },
+    house: { w: 'Window', one: 'window', off: 'dark', on: 'lit', lose: x => `Window ${x} would go dark too. It is lit.`, keep: (x, l) => `Window ${x} is dark. With ${only(l, 'broken')} it keeps its light.`, had: ['had light', 'was still dark', 'went dark'], here: ['stays dark', 'goes dark', 'gets light', 'keeps its light'], right: 'Every window fits.', ask: 'Some windows are dark. What broke? Tap as few parts as you can.', rule: 'Light comes from the roof. Behind a broken part it is dark.' },
+    garden: { w: 'Flower', one: 'flower', off: 'dry', on: 'fresh', lose: x => `Flower ${x} would dry out too. It is fresh.`, keep: (x, l) => `Flower ${x} is dry. With ${only(l, 'blocked')} it still gets water.`, had: ['was fresh', 'was still dry', 'dried out'], here: ['stays dry', 'dries out', 'gets water', 'stays fresh'], right: 'Every flower fits.', ask: 'Some flowers are dry. What is blocked? Tap as few parts as you can.', rule: 'Water comes from the tank. Behind a blocked part it is dry.' },
+    news: { w: '', one: 'person', off: 'without the news', on: 'with it', lose: (x, l) => `With ${l.length > 2 ? 'these' : list(l)} asleep, ${x} would never hear it. But ${x} knows.`, keep: (x, l) => `With ${only(l, 'asleep')}, ${x} would still hear it. But ${x} didn’t.`, had: ['knew', 'still didn’t know', 'didn’t know'], here: ['never hears it', 'never hears it', 'knows', 'knows'], right: 'Everyone fits.', ask: 'Some never heard the news. Who fell asleep? Tap as few as you can.', rule: 'The news comes from the top. Whoever sleeps passes nothing on.' },
+    village: { w: 'House', one: 'house', off: 'dark', on: 'lit', lose: x => `House ${x} would go dark too. It is lit.`, keep: (x, l) => `House ${x} is dark. With ${only(l, 'broken')} it still gets light.`, had: ['had light', 'was still dark', 'went dark'], here: ['stays dark', 'goes dark', 'gets light', 'keeps its light'], right: 'Every house fits.', ask: 'Some houses are dark. What broke? Tap as few parts as you can.', rule: 'Light can come from either side. One whole way is enough.' },
+    kitchen: { w: 'Dish', one: 'dish', off: 'missing', on: 'served', lose: x => `Dish ${x} would be missing too. It was served.`, keep: (x, l) => `Dish ${x} is missing. With ${only(l, 'broken')} it would be served.`, had: ['', '', ''], here: [], right: 'Every dish fits.', ask: 'Some dishes never came. What failed? Tap as few parts as you can.', rule: 'A part or a dish needs every line that comes down into it.' },
+    street: { w: '', one: 'place', off: 'cut off', on: 'fine', lose: x => `Then ${x} would be cut off too. It is fine.`, keep: (x, l) => `${x} is cut off. With ${l.length > 2 ? 'these holes' : `${l.length > 1 ? 'holes' : 'a hole'} at ${list(l)}`} it is fine.`, had: ['', '', ''], here: [], right: 'Everything fits.', ask: 'Somebody dug here. Where? Tap as few places as you can.', rule: 'A hole cuts every line through that place. Each line leads to one end.' },
     town: { w: '', one: 'person', off: 'without the news', on: 'with it', lose: x => `Number ${x} would know by then. But ${x} doesn’t.`, keep: x => `Number ${x} knows. From there it takes longer.`, had: ['', '', ''], here: [], right: 'Everyone fits.', ask: '', rule: 'Every day, whoever knows tells everyone one line away.' }
   };
   /* Who did it. Shown on the part after a right answer; the second sentence is what the fixer says. */
@@ -95,7 +97,7 @@
   };
   /* What the Voice says when it was wrong, and when it was right. */
   const VOICE = [[x => `“I never said ${x}.”`, x => `“${x} looked guilty. You saw it too.”`, () => '“Somebody told me it was new.”'], [() => '“What did I say?”', x => `“${x}. I should do this for a living.”`, () => '“You could have asked me at once.”']];
-  const CALL = { lose: x => `Then ${x} would sit in the dark and call. It didn’t.`, keep: x => `A call came from ${x}. With that it keeps its light.` };
+  const CALL = { lose: x => `Then ${x} would sit in the dark and call. It didn’t.`, keep: (x, l) => `A call came from ${x}. With ${only(l, 'broken')} it has light.` };
   const S = d => d.phone ? Object.assign({}, SET[d.set], CALL) : SET[d.set], beast = (d, k) => { const l = BEAST[d.set]; return l[(d.beast + (k || 0)) % l.length]; };
   const nameP = i => String(i + 1), pair = m => list(bits(m).map(nameP));
   const nameW = (d, i) => d.net === 'days' ? nameP(i) : LET(i);
@@ -194,7 +196,9 @@
       + `<div class="fault-map">${back(d)}<div class="fault-l" data-at="wires">${wires(d)}</div>${sources(d)}<div class="fault-l" data-at="parts">${parts(d, { pick: w.set })}</div>${d.net === 'days' ? '' : wins(d, w)}</div>${tape(d)}</div>`;
   }
   const fixer = (d, words, mood) => `<span class="fault-face">${d.voice ? TR.cases.voice(!mood ? 'sure' : d.right ? 'proud' : 'sunk') : TR.truth.person({ hair: 'crop', col: 1, has: ['hat'] }, mood || null, true)}</span><p>${words}</p>`;
-  const tools = item => `<div class="fault-tools" data-at="fixer">${fixer(item.data, item.data.voice || item.data.rule)}</div>`;
+  /** After a miss the old choice stays. As long as something of it is still chosen, the fixer says so and how to take it back: two marked parts would look like one new answer. */
+  const still = w => { const l = (w.old || []).filter(x => w.set.includes(x)).map(x => +x.slice(1) + 1).sort(); return !l.length ? '' : l.length > 1 ? `${list(l)} are still chosen. Tap one again to take it back.` : `${l[0]} is still chosen. Tap it again to take it back.`; };
+  const tools = (item, w) => `<div class="fault-tools" data-at="fixer">${fixer(item.data, w && still(w) || item.data.voice || item.data.rule)}</div>`;
 
   /* ---------- the run: the dark (or the news) spreads from the player's cause and is held against every window ---------- */
   /** Frames for cause m. The last one has ok: false if something that can be seen says no. bad: { at, say } then. */
@@ -206,9 +210,9 @@
       const hit = N.W.map((w, i) => i).filter(i => G.far[N.W[i]] === k), no = hit.find(i => c[i] === 1), end = no === undefined ? k : 99;      // where it stops, the whole consequence is shown
       step('wires', wires(d, all.edge.map((x, e) => x && !(G.edge[e] > 0 && G.edge[e] <= end)), all.edge.map((x, e) => x && k > 0 && G.edge[e] >= k && G.edge[e] <= end)), true, 'k' + k);
       if (!k) step('parts', parts(d, { broke: m, pick }), true, 'k0');
-      for (const i of hit) if (!look(i, 0, 'k' + k)) return { steps: o, bad: { at: 'w' + i, say: S(d).lose(nameW(d, i)), w: i } };
+      for (const i of hit) if (!look(i, 0, 'k' + k)) return { steps: o, bad: { at: 'w' + i, say: S(d).lose(nameW(d, i), bits(m).map(nameP)), w: i } };
     }
-    for (let i = 0; i < N.W.length; i++) if (!done.has(i) && !look(i, N.dark(m) >> i & 1 ? 0 : 1, 'rest')) return { steps: o, bad: { at: 'w' + i, say: S(d).keep(nameW(d, i)), w: i } };
+    for (let i = 0; i < N.W.length; i++) if (!done.has(i) && !look(i, N.dark(m) >> i & 1 ? 0 : 1, 'rest')) return { steps: o, bad: { at: 'w' + i, say: S(d).keep(nameW(d, i), bits(m).map(nameP)), w: i } };
     /* The tries: the map changes to what was seen then, the same signs stand in the map and in the row. */
     for (let k = 0; k < d.tries.length; k++) {
       const t = d.tries[k], left = after(t, m), F = N.flow(left), dark = N.dark(left), id = 'try' + k, V = S(d), x = N.W.map((_, i) => dark >> i & 1 ? 0 : 1), no = x.findIndex((v, i) => v !== t.seen[i]);
@@ -264,8 +268,8 @@
       return { end: 'right', say, steps };
     }
     const m = asMask(a), T = trace(d, m);
-    if (T.bad) return { end: 'breaks', say: T.bad.say, steps: T.steps };
-    if (!right) { const k = bits(m).find(i => !item.answer.includes('p' + i)); T.steps.push({ at: 'p' + k, ok: false, t: 'more' }); return { end: 'breaks', say: `Everything fits. But ${NUM[item.answer.length]} ${item.answer.length === 1 ? 'alone is' : 'are'} enough.`, steps: T.steps }; }
+    const work = d.ask === 'broke' ? { set: a.slice(), old: a.slice() } : undefined; if (T.bad) return { end: 'breaks', say: T.bad.say, steps: T.steps, work };
+    if (!right) { const k = bits(m).find(i => !item.answer.includes('p' + i)); T.steps.push({ at: 'p' + k, ok: false, t: 'more' }); return { end: 'breaks', say: `Everything fits. But ${NUM[item.answer.length]} ${item.answer.length === 1 ? 'alone is' : 'are'} enough.`, steps: T.steps, work }; }
     return { end: 'right', say: d.net === 'days' ? `Number ${a[0].slice(1) * 1 + 1} began. ${S(d).right}` : found(d, m), steps: T.steps.concat(reveal(d, m, 'end')) };
   }
   function tell(item) { const r = run(item, item.answer); return { say: item.data.why, steps: r.steps, work: { set: item.answer.slice() } }; }
@@ -299,8 +303,8 @@
     toolsHeight(item, v) { const n = (item.data.voice || item.data.rule).length, low = v.wide || v.h < 600; return Math.max(low ? 58 : 62, Math.ceil(n / (low ? 31 : 22)) * (low ? 18.6 : 24.2) + 16) + (item.guide ? 6 : 0); },
     tap(item, w, id) {
       if (!/^[pw]\d$/.test(id)) return w; const one = item.data.ask !== 'broke';
-      if (w.set.includes(id)) return { set: w.set.filter(x => x !== id) };
-      return { set: one ? [id] : w.set.concat(id).sort() };
+      const more = w.old ? { old: w.old } : {}; if (w.set.includes(id)) return Object.assign({ set: w.set.filter(x => x !== id) }, more);
+      return Object.assign({ set: one ? [id] : w.set.concat(id).sort() }, more);
     },
     main: (item, w) => ({ label: 'Check', ready: w.set.length > 0, final: true, why: item.data.ask === 'look' ? item.data.set === 'news' ? 'Tap somebody you want to ask.' : 'Tap a curtain first.' : item.data.ask === 'start' || NEWS(item.data) ? 'Tap somebody first.' : 'Tap a part first.' }),
     value: (item, w) => w.set.slice(), fill: (item, a) => ({ set: a.slice() }),

@@ -156,17 +156,18 @@
   };
   const quip = (item, right) => { const d = item.data, l = d.weak ? right ? QUIP.strong : QUIP.crack : !right ? QUIP.dear : d.heavy ? QUIP.piano : d.goal < 0 ? QUIP.letters : QUIP.right; return l[TR.hash(item.idea + item.seed) % l.length]; };
   const talk = (words, mood) => `<span class="routes-face">${TR.truth.person({ hair: 'bob', col: 3, has: ['hat'] }, mood || null, true)}</span><p>${words}</p>`;
-  const tools = (item, w) => { const d = item.data; return `<div class="routes-tools"><div class="routes-rule" data-at="talk">${talk(d.rule)}</div><div class="routes-row"><div class="routes-sum" data-at="sum">${purse(d, d.weak ? 'Tons: ?' : 'You pay: ?')}</div><button class="key routes-anew" data-do="anew"${w.way.length > 1 ? '' : ' disabled'}>Start again</button></div></div>`; };
+  const tools = (item, w) => { const d = item.data; return `<div class="routes-tools"><div class="routes-rule${w.way.length < 2 ? ' now' : ''}" data-at="talk">${talk(d.rule)}</div><div class="routes-row"><div class="routes-sum" data-at="sum">${purse(d, d.weak ? 'Tons: ?' : 'You pay: ?')}</div><button class="key routes-anew" data-do="anew"${w.way.length > 1 ? '' : ' disabled'}>Start again</button></div></div>`; };
 
   /* ---------- the run: the walker goes the player's way and pays ---------- */
   function go(d, way, right) {
-    const W = walk(d, way), o = [], paid = []; let total = d.weak ? 99 : 0; const gift = () => { const i = paid.indexOf(Math.max(...paid)); return purse(d, `${paid.map((p, j) => j === i ? `<s>${p}</s>` : p).join('+')} = ${total}`, paid.join('+').length + 4); };      // the dearest line so far is struck out
+    const W = walk(d, way), o = [], paid = []; let total = d.weak ? 99 : 0; const gift = () => { const i = paid.indexOf(Math.max(...paid)); return purse(d, `${paid.map((p, j) => j === i ? `<s>${p}</s><i>free</i>` : p).join('+')} = ${total}`, paid.join('+').length + 9); };      // the dearest line so far is struck out
     W.legs.forEach((g, i) => {
       const s = W.states[i + 1], t = 'l' + i, before = W.states[i]; paid.push(g.pay); total = d.weak ? Math.min(total, g.pay) : total + g.add;
       o.push({ at: 'trail', show: trail(d, way.slice(0, i + 2)), ok: true, t }, { at: 'me', show: me(d, s), ok: true, t }, { at: 'sum', show: d.gift ? gift() : purse(d, d.weak ? `Tons: ${total}` : !i ? String(total) : `${paid.length > 8 ? '…+' + paid.slice(-3).join('+') : paid.join('+')} = ${total}`), ok: true, t });
       o.push(g.pay !== d.e[g.k][2] ? { at: 't' + g.k, show: tag(d, g.k, g.pay), ok: true, t } : { at: 't' + g.k, ok: true, t });      // the price that is paid now lights up
       if (s.got !== before.got) o.push({ at: 's' + g.to, show: stop(d, g.to, s), ok: true, t });
     });
+    if (d.gift) { const k = W.legs.reduce((m, g) => g.pay > m.pay ? g : m).k; o.push({ at: 't' + k, show: tag(d, k, 0), ok: true, t: 'end' }); }      // the free line costs 0 on the map, too
     const z = way[way.length - 1]; if (right) o.push({ at: 's' + z, show: stop(d, z, W.s, 'ok'), ok: true, t: 'end' });
     return { W, steps: o };
   }

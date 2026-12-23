@@ -96,6 +96,7 @@ The counts of "found" are the numbered points in each report, not single puzzles
 | Second round: How sure?, Three cups | reviewer | Fable | max | 620,736 (last number) | evidence, moving | 17 (3 of them old and not gone) | no second reader |
 | Second round: Who knows?, Enough?, Swap your way, Moving day | reviewer | Fable | max | 786,257 (last number) | knows, enough, barter, crates | 16 (4 of them old and not gone) | no second reader |
 | The queue, Who has what: what the new player met | builder | Opus | max | 630,474 (last number) | lineup, who | | |
+| What broke?, The cheapest way: what the new player met | builder | Opus | max | 621,313 (last number) | fault, routes | | |
 | Sentences for nine laws | ideas | Fable | high | 348,219 (last number) | all with a law | | |
 
 "Last run": a restart of the machine at about 18:04 UTC stopped these six builders after two to three hours. They went on from their saved state, and only the part after the restart has a number.

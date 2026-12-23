@@ -25,7 +25,7 @@
     if (lines.length < m - 1 || deg.some(x => x < 2)) return null; const seen = new Set([0]); for (let k = 0; k < n; k++) for (const [a, b] of lines) { if (seen.has(a)) seen.add(b); if (seen.has(b)) seen.add(a); } if (seen.size < n) return null;
     return { n: P2, e: lines.sort((a, b) => a[0] - b[0] || a[1] - b[1]), goal: n - 1, deg };
   }
-  const PAY = 'You pay the price on every line you walk.';
+  const PAY = 'No special rule here. You pay the price of every line you walk.';
   const data = (g, price, more) => Object.assign({ n: g.n, e: g.e.map(([a, b], k) => [a, b, price(k)]), goal: g.goal, things: [], need: 0, rule: PAY }, more);
 
   /* ---------- habits: ways that somebody goes who doesn't look ahead ---------- */
