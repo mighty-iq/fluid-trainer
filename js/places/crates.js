@@ -68,14 +68,17 @@
     const M = model(d), o = [Object.assign({ i: -1 }, first(d))]; for (const [i, dir, n] of list) { const s = o[o.length - 1], p = pushes(M, s.box, s.me).find(q => q[0] === i && q[1] === dir && q[2] === n); if (!p) return null; const back = next(M, s.box, s.box[i], dir + 2 & 3), path = []; flood(M, s.box, s.me); for (let c = back; c >= 0; c = M.from[c]) path.unshift(c); o.push({ box: p[3], me: p[4], i, dir, from: s.box[i], to: p[3][i], path }); } return o;
   }
 
-  /* ---------- why it can't be done any more. Every sentence is worked out on an easier board, so it is true on this one too ---------- */
+  /* ---------- why it can't be done any more. On a dry floor a box alone gets further than with others, so what is worked out for it alone is true on the whole board.
+     On a wet floor another box can stop it, so there the whole board is walked through ---------- */
   /** All fields this box can still get to if nobody else is in the way and the mover can stand anywhere. */
   function reach(d, c) { const M = model(d), one = [c], seen = new Set([c]), q = [c]; const free = Object.assign({}, M, { gate: null }); for (const x of q) for (let dir = 0; dir < 4; dir++) { one[0] = x; const back = free.nb[dir + 2 & 3][x]; if (back < 0) continue; const t = rest(free, one, 0, dir); if (t >= 0 && !seen.has(t)) { seen.add(t); q.push(t); } } return seen; }
   /** The same board with only these boxes and the places they are wanted for. */
   const only = (d, box, keep, places) => ({ d: Object.assign({}, d, { c: keep.map(i => d.c[i]), p: places }), box: keep.map(i => box[i]) });
+  /** Everything that can still come up from here: for each box the fields it comes to rest on. */
+  function ahead(d, box, me) { const M = model(d), at = box.map(c => new Set([c])), seen = new Set(), list = [[box, me]], id = (b, m) => { flood(M, b, m); return b.join() + '|' + M.low; }; seen.add(id(box, me)); for (const [b, m] of list) for (const p of pushes(M, b, m)) { p[3].forEach((c, i) => at[i].add(c)); const k = id(p[3], p[4]); if (!seen.has(k)) { seen.add(k); list.push([p[3], p[4]]); } } return at; }
   /** { kind, box: [numbers], fields }: stuck · slides · few · shut · door · brake · bar · pair · end */
   function reason(d, box, me, last) {
-    const M = model(d), n = box.length, need = k => d.p.filter(p => p[1] === k).length, spare = k => M.what.filter(x => x === k).length - need(k), order = [last].concat(range(n).filter(i => i !== last)), can = box.map((c, i) => { const s = reach(d, c); return { s, places: d.p.filter(p => p[1] === M.what[i] && s.has(p[0])).map(p => p[0]) }; });
+    const M = model(d), n = box.length, need = k => d.p.filter(p => p[1] === k).length, spare = k => M.what.filter(x => x === k).length - need(k), order = [last].concat(range(n).filter(i => i !== last)), real = d.wet && n > 1 ? ahead(d, box, me) : null, can = box.map((c, i) => { const s = real ? real[i] : reach(d, c); return { s, places: d.p.filter(p => p[1] === M.what[i] && s.has(p[0])).map(p => p[0]) }; });
     /* one box alone: for the last pushed one first. A box too many may stay where it is */
     for (const i of order) if (!can[i].places.length && !spare(M.what[i])) return { kind: can[i].s.size === 1 ? 'stuck' : 'slides', box: [i], fields: [...can[i].s] };
     for (const k of new Set(M.what)) if (!spare(k)) { const l = range(n).filter(i => M.what[i] === k); for (const i of l) for (const j of l) if (i < j && can[i].places.length === 1 && can[j].places.length === 1 && can[i].places[0] === can[j].places[0]) return { kind: 'few', box: [i, j], fields: can[i].places }; }
@@ -85,8 +88,8 @@
     /* with the door open for good it could still be done; or it couldn't, and then what follows is worked out with the door open */
     const D = d.door ? Object.assign({}, d, { door: undefined, mat: undefined }) : d; if (d.door && (M.home < 0 ? alive(D, box, me) : solve(D, box, me) !== null)) return { kind: 'door', box: [last], fields: [d.mat] };
     if (n > 1) {
-      /* the box that was pushed stands in the way: with it as a wall no other box of the two or three gets home */
-      for (const j of range(n)) if (j !== last && !spare(M.what[j]) && !d.p.some(p => p[0] === box[j] && p[1] === M.what[j])) { const q = Object.assign({}, D, { x: (d.x || []).concat([[box[last], 0, 1, 1]]), home: undefined }), r = reach(q, box[j]); if (!d.p.some(p => p[1] === M.what[j] && p[0] !== box[last] && r.has(p[0]))) return { kind: 'bar', box: [last], fields: [...r].filter(c => c !== box[j]) }; }
+      /* the box that was pushed stands in the way for good, nobody can move it again: with it as a wall no other box of the two or three gets home */
+      const stays = (real || ahead(d, box, me))[last].size === 1; if (stays) for (const j of range(n)) if (j !== last && !spare(M.what[j]) && !d.p.some(p => p[0] === box[j] && p[1] === M.what[j])) { const q = Object.assign({}, D, { x: (d.x || []).concat([[box[last], 0, 1, 1]]), home: undefined }), r = reach(q, box[j]); if (!d.p.some(p => p[1] === M.what[j] && p[0] !== box[last] && r.has(p[0]))) return { kind: 'bar', box: [last], fields: [...r].filter(c => c !== box[j]) }; }
       for (const i of order) for (const j of range(n)) if (i !== j && !spare(M.what[i]) && !spare(M.what[j])) { const rests = M.what[i] === M.what[j] ? d.p.filter(p => p[1] === M.what[i]) : null, sub = pairs(rests, d, M, i, j); if (sub.every(pl => { const o = only(D, box, [i, j], pl); return parts(M, o.box).every(c => solve(Object.assign(o.d, { home: undefined }), o.box, c) === null); })) return { kind: 'pair', box: [i, j], fields: [] }; }
     }
     return { kind: 'end', box: [last], fields: [] };
@@ -96,8 +99,8 @@
   /** Which places two boxes could be meant for: for boxes of one kind every two of their places. */
   const pairs = (l, d, M, i, j) => l ? l.flatMap((p, a) => l.slice(a + 1).map(q => [p, q])) : d.p.filter(p => p[1] === M.what[i]).flatMap(p => d.p.filter(q => q[1] === M.what[j]).map(q => [p, q]));
   const SAY = {
-    stuck: () => 'This box is stuck. Nobody can push it any more.', bar: () => 'With this box here, the other one can’t get to its place.', brake: () => 'Now neither box can stop the other one on its place any more.', slides: () => 'From here this box only reaches the marked fields, not its place.', few: () => 'Both boxes can only reach the same place now.',
-    shut: () => 'You are on the wrong side now, and there is no way round.', door: () => 'Now the door can’t be held open long enough.', pair: () => 'These two boxes block each other for good.', end: () => 'After this push no way leads on.'
+    stuck: () => 'This box is stuck. Nobody can push it any more.', bar: () => 'This box stays here now, and it bars another one’s way.', brake: () => 'Now neither box can stop the other one on its place any more.', slides: () => 'From here this box only reaches the marked fields, not its place.', few: () => 'Both boxes can only reach the same place now.',
+    shut: () => 'You are on the wrong side now, and there is no way round.', door: () => 'Now the door can’t be held open long enough.', pair: () => 'From here these two can’t both get home any more.', end: () => 'After this push no way leads on.'
   };
 
   /* ---------- pictures: a field is 40 units wide ---------- */
@@ -176,7 +179,7 @@
   const tools = item => `<div class="crates-tools"><div class="crates-rule" data-at="talk">${talk(item.data.rule)}</div></div>`;
   const QUIP = {
     right: ['“Lovely. Now the piano.”', '“Nothing broken. I am surprised.”', '“And who carries me upstairs?”', '“Coffee break.”', '“I would have carried it.”', '“You should do this for a living.”'], cat: ['“So that is where the cat was.”', '“The lid said something else.”'],
-    stuck: ['“Then we live around it.”', '“That is a very heavy corner now.”', '“It looks good there. No?”'], slides: ['“It goes up and down very nicely.”', '“A bit like a tram.”'], shut: ['“I will bring you soup through the window.”', '“Hello? Can you hear me?”'], few: ['“They both want the same bed.”'], pair: ['“They really like each other.”', '“Neither wants to go first.”'], door: ['“Who is standing on the button?”', '“Knock, knock.”'], brake: ['“And off it goes.”'], end: ['“Hm. That was the last way out.”', '“We could move the wall.”']
+    stuck: ['“Then we live around it.”', '“That is a very heavy corner now.”', '“It looks good there. No?”'], slides: ['“It goes up and down very nicely.”', '“A bit like a tram.”'], shut: ['“I will bring you soup through the window.”', '“Hello? Can you hear me?”'], few: ['“They both want the same bed.”'], pair: ['“One of them can sleep in the hall.”', '“Neither wants to go first.”'], door: ['“Who is standing on the button?”', '“Knock, knock.”'], brake: ['“And off it goes.”'], end: ['“Hm. That was the last way out.”', '“We could move the wall.”']
   };
   const quip = (item, kind) => { const l = QUIP[kind] || QUIP.end; return l[TR.hash(item.idea + item.seed + kind) % l.length]; };
 
@@ -187,7 +190,7 @@
   const judge = (item, a) => { const P = Array.isArray(a) ? play(item.data, a) : null, s = P && P[P.length - 1]; return { right: !!s && solved(model(item.data), s.box, s.me) }; };
   function run(item, a) {
     const d = item.data, P = play(d, a) || play(d, []), s = P[P.length - 1], M = model(d), n = P.length - 1, T = n ? legs(d, s).all : 0;
-    if (solved(M, s.box, s.me)) { const cat = hash(d, 'cat') % 4 === 0 && d.p.some(p => p[0] === s.box[0] && p[1] === d.c[0][1]); return { end: 'right', say: `${cap(num(n))} ${n === 1 ? 'push' : 'pushes'}, and everything is in its place.`, steps: [{ at: 'flat', show: scene(item, s, { move: true }), ok: true, t: 'a' }, ...wait(T, 'a'), { at: 'flat', show: scene(item, s, { end: true }), ok: true, t: 'z' }, { at: 'talk', show: talk(quip(item, cat ? 'cat' : 'right'), 'T'), ok: true, t: 'z' }], work: { way: a.slice(), sel: null } }; }
+    if (solved(M, s.box, s.me)) { const cat = hash(d, 'cat') % 4 === 0 && d.p.some(p => p[0] === s.box[0] && p[1] === d.c[0][1]); const runs = a.filter((p, i) => !i || p[0] !== a[i - 1][0] || p[1] !== a[i - 1][1]).length; return { end: 'right', say: `${cap(num(runs))} ${runs === 1 ? 'push' : 'pushes'}, and everything is in its place.`, steps: [{ at: 'flat', show: scene(item, s, { move: true }), ok: true, t: 'a' }, ...wait(T, 'a'), { at: 'flat', show: scene(item, s, { end: true }), ok: true, t: 'z' }, { at: 'talk', show: talk(quip(item, cat ? 'cat' : 'right'), 'T'), ok: true, t: 'z' }], work: { way: a.slice(), sel: null } }; }
     if (alive(d, s.box, s.me)) { const i = d.p.findIndex(([c, k]) => !s.box.some((x, j) => x === c && M.what[j] === k)); return { end: 'breaks', say: i < 0 ? 'Everything stands right, but you still have to get to the mat.' : 'Not every box is in its place yet.', steps: [{ at: i < 0 ? 'home' : 'p' + i, ok: false }], work: { way: a.slice(), sel: null } }; }
     const R = reason(d, s.box, s.me, s.i); return { end: 'breaks', say: SAY[R.kind](), steps: [{ at: 'flat', show: scene(item, s, { move: true }), ok: true, t: 'a' }, ...wait(T, 'a'), { at: 'flat', show: scene(item, s, { why: R }), ok: true, t: 'x' }, { at: 'talk', show: talk(quip(item, R.kind), '?'), ok: true, t: 'x' }, { at: 'b' + R.box[0], ok: false, t: 'x' }], work: { way: a.slice(0, -1), sel: null } };
   }
@@ -205,7 +208,7 @@
 
   TR.place({
     id: 'crates', name: 'Moving day', version: 1,
-    how: 'Tap a box: the dots show where you can push it now. Tap a dot, and you walk round and push. The arrow keys work too. You can push, never pull, and nothing is taken back. If a box can’t get to its place any more, the try is over. So look first, tap a box as often as you like, and then push.',
+    how: 'Tap a box: the dots show where you can push it now. Tap a dot, and you walk round and push. The arrow keys work too. You can push, never pull, one box at a time, and nothing is taken back. If a box can’t get to its place any more, the try is over. So look first, tap a box as often as you like, and then push.',
     levels: ['Walk round it', 'Mind the walls', 'Who goes first?', 'First away from it', 'Wet floor and doors', 'One holds, one stops'],
     ideas: [], script: {}, controls: () => null, model, next, flood, rest, pushes, covered, solved, key, solve, alive, first, play, reach, reason, DX, DY, WAY, SAY, THING, num, cap, field,
     start: () => ({ way: [], sel: null }), plate, tools,

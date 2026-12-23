@@ -46,9 +46,12 @@
 .barter-row{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px;align-items:center}
 .barter-way{display:flex;align-items:center;gap:4px;height:48px;margin:-2px;padding:2px;overflow:hidden}.barter-tap{color:var(--mute);font-size:calc(14.500px*var(--fs));padding-left:4px}
 .barter-chip{position:relative;flex:0 1 42px;min-width:24px;height:44px;padding:0;border:1.500px solid var(--edge);border-radius:9px;background:var(--panel);color:var(--ink);display:grid;grid-template-rows:16px 22px;justify-items:center;align-content:center}
-.barter-chip b{font-size:13px;line-height:16px;font-weight:800}.barter-chip svg{width:22px;height:22px}.barter-chip small{position:absolute;right:2px;bottom:0;font-size:12px;font-weight:800;background:var(--panel);line-height:13px;border-radius:4px;padding:0 1px}
-.barter-last{flex:none;width:46px;border-color:var(--mark);background:var(--mark2)}.barter-last small{background:var(--mark2)}.barter-last em{position:absolute;right:1px;top:-2px;font-style:normal;font-size:15px;line-height:16px;color:var(--mark);font-weight:750}
+.barter-chip b{font-size:13px;line-height:16px;font-weight:800}.barter-chip svg{width:22px;height:22px}.barter-chip small{font-size:12px;font-weight:800;color:var(--mute)}
+.barter-last{flex:none;width:46px;border-color:var(--mark);background:var(--mark2)}.barter-last em{position:absolute;right:1px;top:-2px;font-style:normal;font-size:15px;line-height:16px;color:var(--mark);font-weight:750}
 .barter-now{border-color:var(--ink);box-shadow:0 0 0 1.500px var(--ink)}.barter-done{opacity:.55}.barter-no{opacity:1;border-color:var(--bad);box-shadow:0 0 0 2px var(--bad)}
 .barter-slot{flex:0 1 26px;height:30px;border:1.500px dashed var(--edge);border-radius:8px}
 .barter-anew svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.200;stroke-linecap:round;stroke-linejoin:round}
 .barter-low .barter-name{top:0}
+
+/* eight and more different visits: all stay in sight, the letters matter */
+.barter-tight{display:grid;grid-template-columns:repeat(calc(var(--q) - 1),minmax(0,1fr)) 44px;gap:2px;width:100%}.barter-tight .barter-chip{min-width:0;width:auto;border-radius:6px;overflow:hidden}.barter-tight .barter-chip b{font-size:12px;white-space:nowrap}.barter-tight .barter-chip small{font-size:10px}.barter-tight .barter-chip svg{width:15px;height:15px}.barter-tight .barter-last em{display:none}

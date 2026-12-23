@@ -44,7 +44,7 @@
     'barter.parts': { holds: [1, 0, 0, 0], breaks: { 1: 'The swap that looks good first leaves you short.', 2: NO_CLOCK, 3: 'Nothing blocks the way. The goods run out.' } },
     'routes.gate': { holds: [1, 0, 0, 0], breaks: { 1: 'The cheapest next line leads to a dear way.', 2: NO_CLOCK, 3: 'Every line is open. It only costs.' } },
     'routes.gate turned': { holds: [0, 0, 0, 0], breaks: { 0: 'Here the cheap line at the flag comes after dear ones.', 1: 'The cheapest next line leads to a dear way.', 2: NO_CLOCK, 3: 'Every line is open. It only costs.' } },
-    'crates.last': { holds: [1, 0, 0, 1], breaks: { 1: 'The push that looks good bars the way for a box.', 2: NO_CLOCK } },
+    'crates.last': { holds: [1, 0, 0, 1], breaks: { 1: 'The push that looks good is the end here.', 2: NO_CLOCK } },
     'bet.van': { holds: [1, 0, 0, 1], breaks: { 1: 'First street first looks right, and it is wrong.', 2: 'The parcels for the first street go in last.' } },
     'bet.lastboat': { holds: [1, 0, 1, 0], breaks: { 1: 'Leaving late looks fine, but that bus is too late.', 3: 'Nothing blocks the way. The clock decides.' } },
     'bet.lastboat turned': { holds: [1, 1, 0, 0], breaks: { 2: 'Here the later bus is early enough.', 3: 'Nothing blocks the way. The clock decides.' } },
@@ -93,7 +93,7 @@
     'settle.groupchat': { holds: [1, 0, 0, 0], breaks: { 1: 'Maybe nobody got the message. A call shows it.', 2: 'Waiting brings nothing. One call tells more.', 3: 'Nothing is dark. It is about a message.' } },
 
     /* ---------- narrow: 1 What there is least of runs out first. · 2 Whatever you add, it helps a bit. · 3 Something has to get through. ---------- */
-    'barter.short': { holds: [1, 0, 0, 0], breaks: { 1: 'What there is least of lasts. Another kind runs out.', 2: 'More of the wrong kind brings nothing more.', 3: 'Things are swapped here. Nothing has to pass.' } },
+    'barter.short': { holds: [1, 0, 0, 0], breaks: { 1: 'Of the three, the scarcest lasts. Another runs out.', 2: 'More of the wrong kind brings nothing more.', 3: 'Things are swapped here. Nothing has to pass.' } },
     'barter.short turned': { holds: [1, 1, 0, 0], breaks: { 2: 'More of the wrong kind brings nothing more.', 3: 'Things are swapped here. Nothing has to pass.' } },
     'routes.bridge': { holds: [1, 0, 0, 1], breaks: { 1: 'Nothing runs out here. A bridge is too weak.', 2: 'Nothing is added here. You choose a way.' } },
     'bet.oven': { holds: [1, 0, 0, 0], breaks: { 1: 'Nothing runs out here. One step is slow.', 2: 'More hands don’t help. The oven sets the time.', 3: 'Nothing moves through here. Pizzas bake.' } },

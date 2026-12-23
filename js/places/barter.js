@@ -119,6 +119,8 @@
   }
   /** What a way is worth, and where a better one goes elsewhere. kind: right · stop (can't be paid) · short (it goes on from there) · lost (after swap number v the best was out of reach). */
   function verdict(d, way) {
+    /* a circle may be tapped from the one who has or from the one who wants: it is walked in the direction that goes further */
+    if (d.goal === 'ring' && Array.isArray(way) && way.length > 1) { const far = w => { const L = ledger(d, w); return L.stop ? L.stop.v : 99; }, back = way.slice().reverse(); if (far(back) > far(way)) return Object.assign(verdict(d, back), { way: back }); }
     if (!Array.isArray(way) || !way.length) return { kind: 'short', v: 0, value: 0, left: { best: d.best, n: 1 } };
     const L = ledger(d, way), s = L.all[L.all.length - 1].s; if (L.stop) return { kind: 'stop', stop: L.stop, L, value: 0 };
     if (d.goal === 'ring') return { kind: way.length === d.best ? 'right' : 'lost', value: way.length, v: way.length, L };
@@ -167,8 +169,10 @@
     const S = plan(d), x = L.all[v], k = now && now.miss ? now.miss - 1 : x.k, row = k < 0 ? S.rows - 0.35 : S.at[k].row + 0.5;
     return `<div class="barter-street"><i class="barter-road"></i>${d.stalls.map((_, i) => stall(d, way, i, S.at[i], S.rows, L, v, now)).join('')}<div class="barter-me" data-k="me" style="top:${(row / S.rows * 100).toFixed(2)}%">${walker(cheer ? 'T' : now && now.miss ? '?' : null)}</div></div>${bags(d, cheer ? d.bags && d.bags.findIndex(b => b.every((q, i) => q === x.s.c[i])) : -1)}<div class="barter-cart" data-at="cart">${cart(d, x.cart, now, cheer)}${wishes(d)}</div>`;
   }
+  /** How far a growing price can grow with what is there: one more than can be paid. */
+  const grow = (d, a) => { let left = d.have[a.i.findIndex(Boolean)], t = 0; while (left >= sum(a.i) + t && t < 6) left -= sum(a.i) + t++; return t; };
   /** The largest heap of this street: [columns, rows]. */
-  const largest = (d, flat) => d.stalls.flatMap(a => a.half ? [1] : [a.all || sum(a.i), sum(a.o)]).reduce(([c, r], n) => n ? [Math.max(c, wide(n, flat)), Math.max(r, Math.ceil(n / wide(n, flat)))] : [c, r], [1, 1]);
+  const largest = (d, flat) => d.stalls.flatMap(a => a.half ? [1] : [a.all || sum(a.i) + (a.more ? grow(d, a) : 0), sum(a.o)]).reduce(([c, r], n) => n ? [Math.max(c, wide(n, flat)), Math.max(r, Math.ceil(n / wide(n, flat)))] : [c, r], [1, 1]);
   /* In a low window the rows of a heap overlap, or everything stands in one row: whatever makes the things larger. */
   function plate(item, w, box) {
     const d = item.data, S = plan(d), side = box.w < 300, ring = d.goal === 'ring', W = Math.round(Math.min(box.w, 480)), low = box.h < 360, cartH = ring ? low ? 46 : 60 : low ? 58 : 86, bagH = d.bags ? low ? 50 : 68 : 0, gap = low ? 5 : 10, st = side ? 24 : W < 350 ? 32 : Math.round(W * 0.12), H = TR.clamp((box.h - cartH - bagH - 5) / S.rows, S.rows > 4 ? 43 : 48, 112), roof = low ? 8 : 12, cw = (W - st) / 2, fw = low && S.rows > 3 ? 21 : side ? 23 : TR.clamp(cw * 0.2, 26, 42), tall = H - gap - roof - 9;
@@ -180,18 +184,18 @@
   /** upto: how many swaps have been made in the run; bad: the one that stopped it (from 1). */
   function strip(d, way, upto, bad) {
     const g = []; way.forEach((k, i) => { const l = g[g.length - 1]; if (l && l.k === k) l.n++; else g.push({ k, n: 1, from: i }); });
-    const chips = g.map((x, i) => { const a = d.stalls[x.k], end = i === g.length - 1, run = upto !== undefined, now = run && upto > x.from && upto <= x.from + x.n, done = run && upto > x.from + x.n, no = bad && bad > x.from && bad <= x.from + x.n, body = `<b>${LET(x.k)}</b>${a.half ? svg(TROLL) : svg(THING[d.kinds[a.o.findIndex(Boolean)]][3])}${x.n > 1 ? `<small>×${x.n}</small>` : ''}`; return end && !run ? `<button class="barter-chip barter-last" data-do="back" aria-label="Take back the last visit, stall ${LET(x.k)}">${body}<em>×</em></button>` : `<span class="barter-chip${now ? ' barter-now' : ''}${done ? ' barter-done' : ''}${no ? ' barter-no' : ''}">${body}</span>`; }).join('');
+    const chips = g.map((x, i) => { const a = d.stalls[x.k], end = i === g.length - 1, run = upto !== undefined, now = run && upto > x.from && upto <= x.from + x.n, done = run && upto > x.from + x.n, no = bad && bad > x.from && bad <= x.from + x.n, body = `<b>${LET(x.k)}${x.n > 1 ? `<small>×${x.n}</small>` : ''}</b>${a.half ? svg(TROLL) : svg(THING[d.kinds[a.o.findIndex(Boolean)]][3])}`; return end && !run ? `<button class="barter-chip barter-last" data-do="back" aria-label="Take back the last visit, stall ${LET(x.k)}">${body}<em>×</em></button>` : `<span class="barter-chip${now ? ' barter-now' : ''}${done ? ' barter-done' : ''}${no ? ' barter-no' : ''}">${body}</span>`; }).join('');
     const free = d.close ? range(d.close - way.length).map(() => '<i class="barter-slot"></i>').join('') : '';
-    return chips + free || '<span class="barter-tap">Tap a stall.</span>';
+    return (g.length > 7 ? `<span class="barter-tight" style="--q:${g.length}">${chips}</span>` : chips) + free || '<span class="barter-tap">Tap a stall.</span>';
   }
   const talk = (words, mood) => `<span class="barter-head">${face(ME, mood)}</span><p>${words}</p>`;
   const tools = (item, w) => `<div class="barter-tools"><div class="barter-rule" data-at="talk">${talk(item.data.rule)}</div><div class="barter-row"><div class="barter-way" data-at="way">${strip(item.data, w.way)}</div><button class="key barter-anew" data-do="anew" aria-label="Start again"${w.way.length ? '' : ' disabled'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7.500 7.500 0 1 0 2.500-5.600M7.500 2v4.600h4.600"/></svg></button></div></div>`;
   /* What the walker says at the end: about the way, never about the player. */
   const QUIP = {
     right: ['“My cart is happy.”', '“Everybody got what they wanted.”', '“I should open a stall.”', '“Home, before somebody wants it back.”', '“That was a good walk.”', '“I only came for a look.”'],
-    stop: ['“She only shook her head.”', '“I looked in both pockets.”', '“I thought I had more.”', '“Can I pay with a smile? No.”'],
+    over: ['“The water is far too cold.”', '“And how do I get there?”'], other: ['“Nice, but no.”', '“Maybe the next one likes it.”'], stop: ['“Only a shake of the head.”', '“I looked in both pockets.”', '“I thought I had more.”', '“Can I pay with a smile? No.”'],
     lost: ['“That one looked so friendly.”', '“I was sure it was a good swap.”', '“Something went the wrong way.”', '“My cart was fuller before.”'], short: ['“And now?”', '“I’m not done yet.”', '“Shall I go home like this?”'],
-    ice: ['“My cart drips.”', '“I left a small lake.”'], goat: ['“Burp,” says the goat.', '“She even ate the paper.”', '“Meeeh.”'], ring: ['“And nobody had to give anything away.”', '“One, two, three, and all at once.”'], junk: ['“He never even looked.”', '“He counts very well.”'], troll: ['“He wanted to saw one in half.”', '“He counts to two. That is all.”']
+    ice: ['“My cart drips.”', '“I left a small lake.”'], goat: ['“Burp,” says the goat.', '“She even ate the paper.”', '“Meeeh.”'], ring: ['“And nobody went home empty-handed.”', '“One, two, three, and all at once.”'], junk: ['“He never even looked.”', '“He counts very well.”'], troll: ['“He wanted to saw one in half.”', '“He counts to two. That is all.”']
   };
   const quip = (item, kind) => { const d = item.data, l = kind !== 'right' ? QUIP[kind] || QUIP.lost : d.goal === 'ring' ? QUIP.ring : d.after ? d.after.goat !== undefined ? QUIP.goat : QUIP.ice : d.stalls.some(a => a.all) ? QUIP.junk : d.stalls.some(a => a.half) ? QUIP.troll : QUIP.right; return l[TR.hash(item.idea + item.seed) % l.length]; };
 
@@ -200,9 +204,10 @@
   /** The number v swap of this way, as somebody would say it: “the swap at D”, “the second swap at D”. */
   const which = (d, way, v) => { const k = way[v - 1], n = way.slice(0, v).filter(x => x === k).length, all = way.filter(x => x === k).length; return d.stalls[k].half ? 'the bridge' : `the ${all > 1 ? (NTH[n] || n + 'th') + ' ' : ''}swap at ${LET(k)}`; };
   function sayStop(d, x, L) {
+    if (x.why === 'shut') return 'The market is closed.';
     const s = L.all[L.all.length - 1].s, a = d.stalls[x.k], who = 'Stall ' + LET(x.k);
     if (x.why === 'other') return `${who} wants ${a.w.map(q => an(d.kinds[q])).join(' or ')}, not ${an(d.kinds[x.kind])}.`;
-    if (x.why === 'over') return a.half ? 'There is no way back over the bridge.' : a.far ? `${who} is behind the water. First comes the bridge.` : `${who} is on the other side of the water now.`;
+    if (x.why === 'over') return a.half ? 'You cross only once. There is no way back.' : a.far ? `${who} is behind the water. First comes the bridge.` : `${who} is on the other side of the water now.`;
     if (x.why === 'few') return `${who} wants at least ${num(x.want)} things. You have ${num(x.have)}.`;
     return `${a.more && s.u[x.k] ? `Now stall ${LET(x.k)}` : who} wants ${amounts(d, price(d, s, x.k))}. You have ${some(x.have, d.kinds[x.kind])}.`;
   }
@@ -212,12 +217,13 @@
     if (V.kind === 'right') return d.goal === 'most' ? `${got} More is not possible.` : d.goal === 'get' ? d.need > 1 ? `${cap(num(d.need))} ${more(k)}. Done.` : `There is the ${one(k)}.` : `Exactly what is in bag ${d.bags.findIndex(b => b.every((q, i) => q === V.L.all[V.L.all.length - 1].s.c[i])) + 1}.`;
     if (d.goal === 'bag') {
       /* the bag that looks most like it: can it be filled at all? */
-      const c = V.L.all[V.L.all.length - 1].s.c, off = d.bags.map(b => b.reduce((s, x, i) => s + Math.abs(x - c[i]), 0)), j = off.indexOf(Math.min(...off)), x = reach(Object.assign({}, d, { bags: [d.bags[j]] }), V.L.all[V.L.all.length - 1].s), i = d.bags[j].findIndex((y, q) => y !== c[q]);
+      const c = V.L.all[V.L.all.length - 1].s.c, off = d.bags.map(b => b.reduce((s, x, i) => s + Math.abs(x - c[i]), 0)), j = off.indexOf(Math.min(...off)), x = reach(Object.assign({}, d, { bags: [d.bags[j]] }), V.L.all[V.L.all.length - 1].s), i = d.bags[j].findIndex((y, q) => y !== c[q]), can = V.kind === 'lost' && reach(Object.assign({}, d, { bags: [d.bags[j]] }), first(d));
+      if (x && !x.best && can && can.best) return `Bag ${j + 1} was in reach, but not after ${which(d, way, V.v)}.`;
       if (x && !x.best) return off[j] === 1 ? `One ${one(d.kinds[i])} too ${d.bags[j][i] > c[i] ? 'few' : 'many'} for bag ${j + 1}, and no swap can mend that.` : `That comes close to bag ${j + 1}, but bag ${j + 1} can’t be filled.`;
       return x ? `Bag ${j + 1} is ${x.n === 1 ? 'only one swap' : `still ${num(x.n)} swaps`} away.` : 'Not one of the bags yet.';
     }
-    if (V.kind === 'short') { const n = V.left.n; return d.goal === 'most' ? `${got} With what is left you can still get ${num(d.best - V.value)}${V.value ? ' more' : ''}.` : `No ${one(k)} yet. It is ${n === 1 ? 'only one swap' : `still ${num(n)} swaps`} away.`; }
-    const at = which(d, way, V.v); return d.goal === 'most' ? `${got} ${cap(num(d.best))} can be had, but not after ${at}.` : `No ${one(k)}. After ${at} it was out of reach.`;
+    if (V.kind === 'short') { const n = V.left.n; return d.goal === 'most' ? `${got} With what is left you can still get ${num(d.best - V.value)}${V.value ? ' more' : ''}.` : n + way.length > LONG ? `No ${one(k)} yet, and from here the way is longer than your list.` : V.L.all[V.L.all.length - 1].s.c[d.wish] ? `One ${one(k)} so far. The other is ${n === 1 ? 'only one swap' : `still ${num(n)} swaps`} away.` : `No ${one(k)} yet. It is ${n === 1 ? 'only one swap' : `still ${num(n)} swaps`} away.`; }
+    const at = which(d, way, V.v); return d.goal === 'most' ? `${got} ${cap(num(d.best))} can be had, but not after ${at}.` : V.L.all[V.L.all.length - 1].s.c[d.wish] ? `One ${one(k)}. After ${at} two were out of reach.` : `No ${one(k)}. After ${at} it was out of reach.`;
   }
   function go(item, way, V) {
     const d = item.data, L = V.L, o = [], n = L.all.length;
@@ -229,14 +235,14 @@
     return o;
   }
   function run(item, a) {
-    const d = item.data, V = verdict(d, a); if (!V.L) return { end: 'breaks', say: 'Nobody went anywhere.', steps: [{ at: 'cart', ok: false }] }; const steps = go(item, a, V), n = V.L.all.length - 1, mood = V.kind === 'right' ? 'T' : '?';
-    if (V.kind === 'stop') { const x = V.stop; steps.push({ at: 'town', show: town(d, a, V.L, n, { paid: [], miss: x.k + 1 }), ok: true, t: 'x' }, { at: 'way', show: strip(d, a, undefined === x.v ? n : Math.min(x.v, a.length), Math.min(x.v + 1, a.length)), ok: true, t: 'x' }, { at: 'talk', show: talk(quip(item, 'stop'), '?'), ok: true, t: 'x' }, { at: 's' + x.k, ok: false, t: 'x' }); return { end: 'breaks', say: sayStop(d, x, V.L), steps }; }
+    const d = item.data, V = verdict(d, a); if (V.way) a = V.way; if (!V.L) return { end: 'breaks', say: 'Nobody went anywhere.', steps: [{ at: 'cart', ok: false }] }; const steps = go(item, a, V), n = V.L.all.length - 1, mood = V.kind === 'right' ? 'T' : '?';
+    if (V.kind === 'stop') { const x = V.stop; steps.push({ at: 'town', show: town(d, a, V.L, n, { paid: [], miss: x.k + 1 }), ok: true, t: 'x' }, { at: 'way', show: strip(d, a, undefined === x.v ? n : Math.min(x.v, a.length), Math.min(x.v + 1, a.length)), ok: true, t: 'x' }, { at: 'talk', show: talk(quip(item, x.why === 'over' || x.why === 'other' ? x.why : 'stop'), '?'), ok: true, t: 'x' }, { at: 's' + x.k, ok: false, t: 'x' }); return { end: 'breaks', say: sayStop(d, x, V.L), steps }; }
     steps.push({ at: 'town', show: town(d, a, V.L, n, V.kind === 'right' ? null : { paid: [] }, V.kind === 'right'), ok: true, t: 'end' }, { at: 'talk', show: talk(quip(item, V.kind), mood), ok: true, t: 'end' });
     if (V.kind === 'right') return { end: 'right', say: sayEnd(d, a, V), steps };
     if (V.kind === 'lost') steps.push({ at: 'way', show: strip(d, a, a.length + 1, V.v), ok: true, t: 'end' });
     steps.push({ at: at(d, a, V), ok: false, t: 'end' }); return { end: 'breaks', say: sayEnd(d, a, V), steps };
   }
-  const at = (d, a, V) => V.kind === 'stop' ? 's' + V.stop.k : V.kind === 'short' || d.goal === 'ring' ? 'cart' : 's' + a[V.v - 1];
+  const at = (d, a, V) => V.way && V.way !== a ? at(d, V.way, V) : V.kind === 'stop' ? 's' + V.stop.k : V.kind === 'short' || d.goal === 'ring' ? 'cart' : 's' + a[V.v - 1];
   const tell = item => { const V = verdict(item.data, item.answer); return { say: item.data.why, steps: go(item, item.answer, V).concat([{ at: 'town', show: town(item.data, item.answer, V.L, V.L.all.length - 1, null, true), ok: true, t: 'end' }]), work: { way: item.answer.slice() } }; };
   function words(item, w) {
     const d = item.data; return `${d.rule} ${d.stalls.map((_, k) => label(d, k) + '.').join(' ')}${d.goal === 'ring' ? '' : ` In your cart: ${amounts(d, d.have)}.`}${d.bags ? ' ' + d.bags.map((b, i) => `Bag ${i + 1}: ${amounts(d, b)}.`).join(' ') : ''} Your way: ${w.way.length ? w.way.map(LET).join(', ') : 'no stall yet'}.`;
