@@ -7,7 +7,7 @@
   R.intro = function (S) {
     const e = P().first_session.before_the_map[S.intro]; if (!e) return null;
     const shown = e[1] === 'shown', item = TR.scripted(e[0], shown ? 'shown' : e[0] === 'order.grids' ? 'lamp' : 'alone');
-    if (!S.open.includes(e[0])) S.open.push(e[0]);
+    if (!S.open.includes(e[0])) TR.composer.open(S, e[0]);
     return { what: 'puzzle', type: e[0], recipe: item.recipe, role: shown ? 'lesson' : 'practice', slot: 'intro', p: null, law: item.law ? item.law.id : null, expected: null, shown };
   };
 

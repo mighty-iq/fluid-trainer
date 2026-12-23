@@ -21,7 +21,7 @@
       <div><h3>${esc(TR.brand.name)} as an app</h3><div class="set"><button class="act" data-in="page">On the home screen<small>${TR.install.line()}</small></button></div></div>
       <div><h3>Playtest</h3><div class="set">
         <div class="opt"><span>Test tools<small>Notes, ratings, any puzzle at any level</small></span>${seg('playtest', s.playtest, [[true, 'On'], [false, 'Off']])}</div>
-        ${s.playtest ? `<button class="act" data-you="report"><b>Send the playtest report</b><small>Your ratings and notes, how you played, this device. Saved to this page if it can, otherwise copied.</small></button><button class="act" data-you="copyreport">Copy the playtest report</button><button class="act" data-you="open">Open any puzzle</button><button class="act" data-you="day">Jump to tomorrow<small>Now ${S.dayShift || 0} days ahead</small></button>` : ''}</div></div>
+        ${s.playtest ? `<button class="act" data-you="report"><b>Send the playtest report</b><small>Your ratings and notes, how you played, this device. Saved to this page if it can, otherwise copied.</small></button><button class="act" data-you="copyreport">Copy the playtest report</button><button class="act" data-you="places">Try any place<small>All puzzle types, also the ones you haven’t met. It counts.</small></button><button class="act" data-you="open">Open any puzzle<small>Any idea at any height. It moves nothing.</small></button><button class="act" data-you="day">Jump to tomorrow<small>Now ${S.dayShift || 0} days ahead</small></button>` : ''}</div></div>
       <div><h3>About</h3><p>${esc(TR.brand.name)} was built by the Chimera community on Discord. Say hi, share results, suggest puzzles: <a href="${TR.brand.chimera}" target="_blank" rel="noopener">discord.gg/chmr</a></p><p>Free, no account. Nothing leaves this device unless you copy it.</p>
         <p class="sm mute">Most people get better at the puzzles they practise. Whether that helps with other thinking isn’t known; trainers like this have mostly not shown it. We’re trying to find out, and what we find will stand here, whatever it is.</p>
         <p class="sm mute">If you’ll soon take a test with a psychologist, tell them that you practise puzzles like these.</p>
@@ -37,7 +37,7 @@
     if (d.you === 'report') return TR.playtest.send(S);
     if (d.you === 'copyreport') return U.give(JSON.stringify(await TR.playtest.report(S)), 'Playtest report copied.');
     if (d.you === 'day') { S.dayShift = (S.dayShift || 0) + 1; S.visit.at = 0; app.save(); U.toast('It’s tomorrow now.'); return app.go('you', true); }
-    if (d.you === 'open') return Y.open(S);
+    if (d.you === 'places') return Y.places(S); if (d.you === 'open') return Y.open(S);
     if (d.you === 'wipe') return U.sheet('<h2>Delete everything?</h2><p>Your map, your lines and every answer on this device. This can’t be undone. Save a backup first if you may want it back.</p><div class="row"><button class="btn" data-act="close" data-first>Keep it</button><button class="btn" data-act="yes" style="border-color:var(--bad);color:var(--bad)">Delete</button></div>', { label: 'Delete everything', on: async (a, x, close) => { if (a === 'yes') { await TR.store.wipe(); close(); app.fresh(); } } });
   };
   Y.restore = function (S, app) {
@@ -49,6 +49,11 @@
     box.oninput = () => look(box.value); U.$('#bf').onchange = async e => { const f = e.target.files[0]; if (f) look(await f.text()); };
   };
   /** Test tool: any puzzle at any level. */
+  /** Test tool: every type that is open in this build, the ones not met first. */
+  Y.places = function (S) {
+    const list = TR.registry.filter(t => !t.case && t.status === 'live').map(t => ({ t, n: S.places[t.place] ? S.places[t.place].n : 0 })).sort((a, b) => (a.n > 0) - (b.n > 0));
+    U.sheet(`<h2>Try any place</h2><p class="sm mute">New ones first. A new place starts with one easy puzzle that shows how it works.</p><div class="cards">${list.map(x => `<button class="card-btn" data-act="p" data-id="${x.t.id}">${esc(TR.places[x.t.place].name)}<small class="mute"> · ${x.n ? 'height ' + S.places[x.t.place].gauge : 'new'}</small></button>`).join('')}</div><button class="btn" data-act="close">Close</button>`, { label: 'Try any place', on: (a, b, close) => { if (a === 'p') { close(); TR.flow.stay(b.dataset.id); } } });
+  };
   Y.open = function () {
     const live = TR.registry, name = t => TR.places[t.place].name;
     U.sheet(`<h2>Open any puzzle</h2><p class="sm mute">It moves nothing.</p><div class="cards">${live.map(t => `<button class="card-btn" data-act="t" data-id="${t.id}">${esc(name(t))}</button>`).join('')}</div><button class="btn" data-act="close">Close</button>`, {

@@ -11,11 +11,12 @@
 
    Rules:  { all: [i, …], not: [i, …], but: [i, …] }    all these are on, and none of `not`, unless one of `but` is on, too; all: [] = by itself
            { all, both: [i, j] }                        these two together stop it, each alone does not
+           { all, not, duo: [i, j] }                    it takes these two together to keep `not` from stopping it
            { any: [i, …], not, but }                    one of these is enough
            { or: [rule, …] }                            one of the rules is enough
            { odd: [i, …] }                              each of these turns the lamp over
            { sum: k } { just: k } { big: k }            the weights together make k or more · exactly k · one of them has k or more
-           { many: k } { few: k } { most: k } { even: true | false }    k things or more · exactly k · k or less · an even or odd number of them
+           { many: k, not? } { few: k } { most: k } { even: true | false }    k things or more · exactly k · k or less · an even or odd number of them
            { only: i } { apart: [i, j] }                this one and nothing else · one of the two, but not both
            { like: 'c' | 'k' } { hue: c } { sort: k }   two of one colour, two of one kind · one of this colour · one of this kind */
 (function () {
@@ -28,7 +29,7 @@
 
   /* ---------- what a machine does ---------- */
   const compile = (r, t) => {
-    const no = set(r.not), but = set(r.but), two = set(r.both), open = T => (!(T & no) || !!(T & but)) && !(two && (T & two) === two);
+    const no = set(r.not), but = set(r.but), two = set(r.both), duo = set(r.duo), open = T => (!(T & no) || !!(T & but) || !!(duo && (T & duo) === duo)) && !(two && (T & two) === two);
     if (r.all) { const a = set(r.all); return T => (T & a) === a && open(T); }
     if (r.any) { const a = set(r.any); return T => !!(T & a) && open(T); }
     if (r.or) { const f = r.or.map(x => compile(x, t)); return T => f.some(g => g(T)); }
@@ -36,7 +37,7 @@
     if (r.sum) return T => weigh(t, T) >= r.sum;
     if (r.just) return T => weigh(t, T) === r.just;
     if (r.big) { const a = set(t.map((x, i) => x.w >= r.big ? i : -1).filter(i => i >= 0)); return T => !!(T & a); }
-    if (r.many) return T => count(T) >= r.many;
+    if (r.many) return T => count(T) >= r.many && !(T & no);
     if (r.few) return T => count(T) === r.few;
     if (r.most) return T => count(T) <= r.most;
     if (r.even !== undefined) return T => count(T) % 2 === (r.even ? 0 : 1);
@@ -63,12 +64,18 @@
     self: () => [[{ all: [] }, 1.2]],
     not: n => seq(n).flatMap(a => seq(n).filter(c => c !== a).map(c => [{ all: [a], not: [c] }, 2.2])),
     twonot: n => pairs(n).flatMap(p => seq(n).filter(c => !p.includes(c)).map(c => [{ all: p, not: [c] }, 3.3])),
+    nottwo: n => seq(n).flatMap(a => pairs(n).filter(p => !p.includes(a)).map(p => [{ all: [a], not: p }, 3.2])),
+    without: n => seq(n).map(c => [{ many: 1, not: [c] }, 2.1]),
     selfnot: n => seq(n).map(c => [{ all: [], not: [c] }, 2]).concat(pairs(n).map(p => [{ all: [], not: p }, 3])),
     either: n => pairs(n).map(p => [{ any: p }, 2.2]).concat(more(n, 3).map(p => [{ any: p }, 2.8]), n > 4 ? more(n, 4).map(p => [{ any: p }, 3.2]) : []),
     eithernot: n => [2, 3, 4].flatMap(k => k < n ? more(n, k).flatMap(p => seq(n).filter(c => !p.includes(c)).map(c => [{ any: p, not: [c] }, 2.8 + 0.4 * (k - 1)])) : []),
     other: n => seq(n).flatMap(a => pairs(n).filter(p => !p.includes(a)).map(p => [{ or: [{ all: [a] }, { all: p }] }, 3.3])),
     with: n => seq(n).flatMap(a => pairs(n).filter(p => !p.includes(a)).map(p => [{ or: p.map(q => ({ all: [a, q] })) }, 3.3])),
     cover: n => { const o = []; for (const c of seq(n)) for (let m = 1; m < 1 << n; m++) if (!(m >> c & 1) && count(m) > 1 && count(m) < 6) for (let u = (m - 1) & m; u; u = (u - 1) & m) o.push([{ or: [{ any: bits(m & ~u), not: [c] }, { any: bits(u) }] }, 2.6 + 0.3 * count(m)]); return o; },
+    beat: n => { const o = []; for (const c of seq(n)) for (let m = 1; m < 1 << n; m++) if (!(m >> c & 1) && count(m) > 1 && count(m) < 6) for (const p of pairs(n)) if (p.every(i => m >> i & 1)) o.push([{ or: [{ any: bits(m), not: [c] }, { all: p }] }, 2.8 + 0.3 * count(m)]); return o; },
+    late: n => seq(n).flatMap(a => pairs(n).filter(p => !p.includes(a)).flatMap(p => seq(n).filter(c => c !== a && !p.includes(c)).map(c => [{ or: [{ all: [a] }, { all: p, not: [c] }] }, 4.3]))),
+    latenot: n => seq(n).flatMap(a => seq(n).filter(b => b !== a).flatMap(b => seq(n).filter(c => c !== a && c !== b).map(c => [{ or: [{ all: [a] }, { all: [b], not: [c] }] }, 3.4]))),
+    duo: n => seq(n).flatMap(a => seq(n).filter(c => c !== a).flatMap(c => pairs(n).filter(p => !p.includes(a) && !p.includes(c)).map(p => [{ all: [a], not: [c], duo: p }, 4.2]))),
     rescue: n => seq(n).flatMap(a => seq(n).filter(c => c !== a).flatMap(c => seq(n).filter(b => b !== a && b !== c).map(b => [{ all: [a], not: [c], but: [b] }, 3.4]))),
     gang: n => seq(n).flatMap(a => pairs(n).filter(p => !p.includes(a)).map(p => [{ all: [a], both: p }, 3.2])),
     many: n => seq(n - 1).map(k => [{ many: k + 2 }, 1.8]),
@@ -235,7 +242,7 @@
       return `<div class="spark-pad${two ? ' spark-two' : ''}${d.stop ? ' spark-high' : ''}" style="--n:${two ? 4 : n}">${keysFor(d, 'x', w.x, false, l < 1, true)}</div>`
         + `<div class="spark-foot">${key('clear', 'Clear', undefined, !w.x || l < 1, 'spark-quiet', 'take everything off')}<span class="spark-hint">${hint}</span><button class="key spark-try${w.x ? '' : ' spark-bare'}" data-do="try"${can ? '' : ' disabled'}>${w.x ? 'Try' : d.stuck ? 'Try as it is' : 'Try empty'}</button></div>`;
     }
-    const back = `<button class="key spark-quiet spark-back" data-do="back"${l > 0 ? '' : ' disabled'}>${l > 0 ? 'Test more' : 'No tests left'}</button>`, none = key('none', d.stuck ? 'Nothing more' : 'Nothing', w.a === 0, false, 'spark-none', d.stuck ? 'nothing more is needed' : 'nothing is needed');
+    const back = `<button class="key spark-quiet spark-back" data-do="back"${l > 0 ? '' : ' disabled'}>${l > 0 ? 'Test more' : 'No tests left'}</button>`, none = key('none', d.stuck ? 'Nothing more needed' : 'Nothing needed', w.a === 0, false, 'spark-none', d.stuck ? 'nothing more is needed' : 'nothing is needed');
     const rows = d.stop ? `<div class="spark-pad spark-rows" style="--n:${n}"><span class="spark-side">lights it</span>${keysFor(d, 'x', w.a || 0, false, false, false)}<span class="spark-side">stays away</span>${keysFor(d, 'o', w.b, true, false, false)}</div>` : `<div class="spark-pad${two ? ' spark-two' : ''}" style="--n:${two ? 4 : n}">${keysFor(d, 'x', w.a || 0, false, false, true)}</div>`;
     return rows + `<div class="spark-foot">${none}<span class="spark-hint"></span>${d.tests || w.more ? back : ''}</div>`;
   }
@@ -262,7 +269,7 @@
   function main(it, w) {
     const d = D(it);
     if (w.mode === 'test') return { label: 'Answer', ready: tapeOf(it, w).length > 0, final: false, why: 'Try something first.' };
-    return { label: 'Check', ready: w.a !== null && (!d.stop || w.b > 0), final: true, why: w.a === null ? d.stuck ? 'Say what lights it, or “Nothing more”.' : 'Say what lights it, or “Nothing”.' : 'Say what must stay away, too.' };
+    return { label: 'Check', ready: w.a !== null && (!d.stop || w.b > 0), final: true, why: w.a === null ? d.stuck ? 'Say what lights it, or “Nothing more needed”.' : 'Say what lights it, or “Nothing needed”.' : 'Say what must stay away, too.' };
   }
   function keys(it, w) {
     const d = D(it), m = {}; d.things.forEach((_, i) => { m[i + 1] = 'x' + i; });
@@ -281,18 +288,17 @@
     if (i >= 0 || !ok) s.push({ at: i >= 0 ? 't' + i : 'more', show: column(d, T, hit || 0, ok ? 'ok' : 'no'), ok, t });
     return s;
   }
-  /** What one more test shows about a wrong answer: the test, the words, or null if the answer is right. */
+  /** What is wrong with an answer: S the set that runs, T the test that shows it, few: it lights, but that is not all (no test is named), say. Null if it is right. */
   function wrong(d, a) {
     const S = a.on | d.stuck, o = m => lights(d, m);
     if (!o(S)) return { S, T: S, say: !a.on && d.stuck ? 'As it is, it stays dark.' : `${say(d, a.on)}: it stays dark.` };
     if (!d.wins.includes(a.on)) {
-      const inside = d.wins.filter(m => (m & a.on) === m), m = inside.length ? inside[0] : d.wins[0];
-      return { S, T: m | d.stuck, say: !m ? d.stuck ? 'It lights. But it does that as it is, too.' : 'It lights. But it does that with nothing on it, too.' : `It lights. But ${count(m) === 1 ? the(d, m) + ' alone does' : small(say(d, m)) + ' do'} it, too.` };
+return { S, few: true, say: 'It lights. But fewer things do it, too.' };                 // which ones it does not say: there is one more test
     }
     if (!d.stop) return null;
     const off = a.off || 0, idle = bits(off & ~d.away), miss = bits(d.away & ~off);
     if (idle.length) return { S, T: S | 1 << idle[0], say: `It lights. Add the ${nm(d, idle[0])}, and it still lights.` };
-    if (miss.length) return { S, T: S | 1 << miss[0], say: `It lights. Add the ${nm(d, miss[0])}, and it goes dark.` };
+    if (miss.length) return { S, few: true, say: 'It lights. But something else puts it out, too.' };
     return null;
   }
   /** The proof: this set lights it, without any one of its things it stays dark, and only what must stay away puts it out. */
@@ -307,8 +313,9 @@
   function run(it, a, w) {
     const d = D(it), bad = wrong(d, a);
     if (!bad) return { end: 'right', say: d.win, steps: proof(it, w, a.on, 'It lights.'), work: put(w, { won: true }) };
-    const tape = tapeOf(it, w), first = play(it, w, bad.S, a.on ? say(d, a.on) + '.' : d.stuck ? 'As it is.' : 'Nothing on it.', bad.S !== bad.T, 'a'), steps = bad.S === bad.T ? first : first.concat(play(it, w, bad.T, bad.T & ~d.stuck ? say(d, bad.T & ~d.stuck) + '.' : d.stuck ? 'As it is.' : 'Nothing on it.', false, 'b'));
-    const add = [bad.T].filter(T => !tape.includes(T)), fed = w.fed.concat(add);
+    const tape = tapeOf(it, w), text = T => T & ~d.stuck ? say(d, T & ~d.stuck) + '.' : d.stuck ? 'As it is.' : 'Nothing on it.', first = play(it, w, bad.S, text(bad.S), bad.few || bad.S !== bad.T, 'a');
+    const steps = bad.few ? first.concat([{ at: 'cap', show: cap(bad.say.replace('It lights. ', ''), 'spark-real'), ok: false, t: 'b' }]) : bad.S === bad.T ? first : first.concat(play(it, w, bad.T, text(bad.T), false, 'b'));
+    const add = [bad.few ? bad.S : bad.T].filter(T => !tape.includes(T)), fed = w.fed.concat(add);
     return { end: 'breaks', say: bad.say, steps, work: put(w, { mode: 'test', x: 0, fed, plus: (w.plus || []).concat(add.map((_, i) => w.fed.length + i)), more: (w.more || 0) + 1 }) };
   }
   function tell(it) {
@@ -332,7 +339,7 @@
   function words(it, w) {
     const d = D(it), one = T => (T ? the(d, T) : 'nothing on it') + ': ' + (lights(d, T) ? 'it lights' : 'it stays dark');
     return `A machine with a lamp. ${d.things.length} things: ${and(d.things.map((t, i) => nm(d, i) + (t.w ? ' with a ' + t.w : '')))}.${d.stuck ? ` Stuck on it: ${the(d, d.stuck)}.` : ''}${d.gone ? ` Lost: ${the(d, d.gone)}.` : ''} So far: ${tapeOf(it, w).map(one).join('; ') || 'nothing tried'}. `
-      + (w.mode === 'test' ? `${left(it, w)} tests left. On it now: ${w.x ? the(d, w.x) : 'nothing'}.` : `Your answer: ${w.a === null ? 'nothing said yet' : w.a ? the(d, w.a) : 'nothing is needed'}${w.b ? '; must stay away: ' + the(d, w.b) : ''}.`);
+      + (w.mode === 'test' ? `${left(it, w)} ${left(it, w) === 1 ? 'test' : 'tests'} left. On it now: ${w.x ? the(d, w.x) : 'nothing'}.` : `Your answer: ${w.a === null ? 'nothing said yet' : w.a ? the(d, w.a) : 'nothing is needed'}${w.b ? '; must stay away: ' + the(d, w.b) : ''}.`);
   }
   /** On the card at the end of a round: the given tests go over the machine once. */
   const demo = it => { const d = D(it); return d.shown.length ? [{ at: 'm', show: draw(d, { on: 0, mood: 'wait', past: true }), ok: true, t: 0 }].concat(d.shown.slice(0, 4).map((T, i) => ({ at: 'm', show: draw(d, { on: T, mood: lights(d, T) ? 'lit' : 'dark', go: true, past: true }), ok: true, t: i + 1 }))) : []; };
@@ -347,7 +354,7 @@
 
   TR.place({
     id: 'spark', name: 'What lights it?', version: 1,
-    how: 'Tap things to put them on the machine, then tap Try. The same things always give the same answer. When you know the least that lights it, tap Answer, tap those things, then Check.',
+    how: 'Tap things to put them on the machine, then tap Try. The same things always give the same answer. When you know the fewest things that light it, tap Answer, tap those things, then Check.',
     levels: ['One thing lights it', 'It takes two', 'Something stops it', 'Which, or how much?', 'The usual one is lost', 'Out, and on again'],
     ideas: [], script: {}, controls: () => null,
     start, plate, tools, tap, main, value, fill, judge, keys, run, tell, refuted, tests, looks, words, demo, thumb,

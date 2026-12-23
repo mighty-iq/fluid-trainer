@@ -38,6 +38,7 @@
       ${early ? '' : `<div class="row3"><button class="tile" data-go="daily">Daily Machine<small>${d && d.done ? 'Done. See your card' : d && (d.now || d.stage) ? 'Go on: ' + (d.stage + 1) + ' of 3' : 'New every day'}</small></button>
         <button class="tile" data-go="rematch" ${S.rematch.length ? '' : 'disabled'}>Rematch<small>${S.rematch.length ? (S.rematch.length === 1 ? 'One is' : S.rematch.length + ' are') + ' waiting' : 'Nothing waits'}</small></button>
         <button class="tile" data-go="wall" ${S.wall ? '' : 'disabled'}>The wall<small>${S.wall ? 'It beats almost everybody' : 'After the next round'}</small></button></div>`}
+      ${S.settings.playtest && !early ? '<button class="btn" data-go="places">Try any place</button>' : ''}
       ${B.address ? '' : '<button class="link sm" data-go="code">Open a code from a friend</button>'}`;
   }
   function map() {
@@ -58,7 +59,7 @@
     const l = e.target.closest('[data-line]'); if (l) { if (tab === 'map') { S.shownLine = l.dataset.line; A.save(); A.go('map'); } return TR.lineSheet(S, l.dataset.line); }
     if (tab === 'you') return TR.you.click(e, S, A);
     const g = e.target.closest('[data-go]'); if (!g) return; const a = g.dataset.go;
-    if (a === 'on') return F.on(); if (a === 'daily') return F.daily(); if (a === 'wall') return F.wall(); if (a === 'easier' || a === 'harder') return F.pace(a);
+    if (a === 'on') return F.on(); if (a === 'places') return TR.you.places(S); if (a === 'daily') return F.daily(); if (a === 'wall') return F.wall(); if (a === 'easier' || a === 'harder') return F.pace(a);
     if (a === 'rematch') return rematch(); if (a === 'code') return code();
   }
   function rematch() {

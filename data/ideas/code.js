@@ -1,6 +1,6 @@
 /* The ideas of Crack the lock. Every idea is one thing to understand; draw() makes a lock from it, and build() keeps it only if it holds.
    With one key: exactly one key fits everything, and every key on the rack is needed for that. With more keys: somebody who asks well opens it within them, whatever the lock says;
-   somebody who only ever tries keys that may be the right one is lucky about half of the time. All keys are listed and tried, nothing is estimated. */
+   somebody who only ever tries keys that may be the right one is lucky in 66 to 90 of 100 (`luck`), but that is not counted as known. All keys are listed and tried, nothing is estimated. */
 (function () {
   'use strict';
   const TR = globalThis.TR, P = TR.places.code, C = P.C, { says, every, could, left, num } = C, same = TR.same, seq = n => Array.from({ length: n }, (_, i) => i);
@@ -95,7 +95,7 @@
       const n = 4, h = 3, [x, y, z] = r.shuffle([1, 2, 3]);
       return tries(300, () => {
         const code = any(r, n, h); if (!code.includes(z)) return null; const ks = r.shuffle([seq(n).map(() => x), seq(n).map(() => y)]).concat(seq(level < 5 ? 2 : r.int(2)).map(() => any(r, n, h)));
-        return build(r, level, { n, h, code, ks, keys: level < 5 ? [1, 1] : [2, 3], luck: 0.85, trap: level < 5 ? overlooks(r) : first, need: true, why: d => { const c = [x, y].map(v => code.filter(q => q === v).length), left = n - c[0] - c[1]; return `${big(num(c[0]))} ${x === 1 ? '1' : x}${c[0] === 1 ? '' : 's'}, ${num(c[1])} ${y}${c[1] === 1 ? '' : 's'}: ${c[0] + c[1]} of 4. So ${num(left)} ${left === 1 ? 'tooth has' : 'teeth have'} to be ${z}, though nobody asked.`; }, win: () => `Nobody asked about ${z}, and still it was clear.` });
+        return build(r, level, { n, h, code, ks, keys: level < 5 ? [1, 1] : [2, 3], luck: 0.85, trap: level < 5 ? overlooks(r) : first, need: true, why: d => { const c = [x, y].map(v => code.filter(q => q === v).length), left = n - c[0] - c[1]; return `${big(num(c[0]))} ${x === 1 ? '1' : x}${c[0] === 1 ? '' : 's'}, ${num(c[1])} ${y}${c[1] === 1 ? '' : 's'}: ${c[0] + c[1]} of 4. So ${num(left)} ${left === 1 ? 'tooth has' : 'teeth have'} to be ${z}: that is what ${x} and ${y} leave open.`; }, win: () => `What the ${x}s and ${y}s leave open has to be ${z}.` });
       });
     } },
     { id: 'full', lv: [3, 6], say: 'If two answers together make all the teeth, every tooth is from one of these two keys.', draw(r, level) {
@@ -103,7 +103,7 @@
       return tries(300, () => {
         const code = any(r, n, h), a = r.range(1, 3), mine = r.sample(seq(n), a), A = code.map((v, i) => mine.includes(i) ? v : other(r, v, h)), B = code.map((v, i) => mine.includes(i) ? other(r, v, h) : v); if (A.some((v, i) => v === B[i])) return null;
         const ks = [A, B].concat(seq(level < 5 ? r.range(1, 2) : 0).map(() => any(r, n, h)));
-        return build(r, level, { n, h, code, ks: r.shuffle(ks), keys: level < 5 ? [1, 1] : [2, 3], luck: 0.85, trap: level < 5 ? overlooks(r) : first, need: true, why: d => { const p = d.rows.findIndex(x => same(x.k, A)), q = d.rows.findIndex(x => same(x.k, B)); return `Keys ${Math.min(p, q) + 1} and ${Math.max(p, q) + 1} share no tooth, and ${d.rows[Math.min(p, q)].a} and ${d.rows[Math.max(p, q)].a} right make all 4. So every tooth is from one of them.`; }, win: () => 'Every tooth came from one of those two keys.' });
+        return build(r, level, { n, h, code, ks: r.shuffle(ks), keys: level < 5 ? [1, 1] : [2, 3], luck: 0.85, trap: level < 5 ? overlooks(r) : first, need: true, why: d => { const p = d.rows.findIndex(x => same(x.k, A)), q = d.rows.findIndex(x => same(x.k, B)); return `Keys ${Math.min(p, q) + 1} and ${Math.max(p, q) + 1} share no tooth, and ${d.rows[Math.min(p, q)].a} and ${d.rows[Math.max(p, q)].a} right make all 4. So every tooth is from one of them.`; }, win: d => `Every tooth came from ${[A, B].map(k => d.rows.findIndex(x => same(x.k, k)) + 1).sort().map(i => 'key ' + i).join(' or ')}.` });
       });
     } },
     { id: 'swap', lv: [3, 6], say: 'If no height comes twice and two teeth are right, the other two change places.', draw(r, level) {
@@ -130,9 +130,9 @@
       });
     } },
     { id: 'mirror', lv: [5, 8], say: 'If both halves are the same, one key can ask about two heights at once.', draw(r, level) {
-      const n = level < 7 ? 4 : 5, h = level < 7 ? 4 : r.range(3, 4), bare = r.chance(0.2);      // now and then nobody has tried a key yet
+      const n = level < 7 ? 4 : 5, h = level < 7 ? 4 : r.range(3, 4);
       return tries(200, () => {
-        const half = any(r, Math.ceil(n / 2), h), code = seq(n).map(i => half[Math.min(i, n - 1 - i)]), ks = bare ? [] : [any(r, n, h)];
+        const half = any(r, Math.ceil(n / 2), h), code = seq(n).map(i => half[Math.min(i, n - 1 - i)]), ks = [any(r, n, h)];
         return build(r, level, { n, h, code, ks, fact: 'mirror', keys: [2, 4], luck: 0.85, many: 16, trap: first, need: true, why: () => 'Both ends have the same height. A key with two different ends asks about two heights at once, though it can’t be the right one.', win: () => 'Both halves the same: one key, two questions.' });
       });
     } },
@@ -156,20 +156,20 @@
       return tries(400, () => {
         const code = any(r, n, h), d0 = { lock: 'fit', n, h, fact: null }, ks = [any(r, n, h)]; if (same(ks[0], code)) return null;
         while (ks.length < m) { const l = every(n, h).filter(c => !same(c, code) && !ks.some(k => same(k, c)) && ks.every(k => says(d0, k, c) === says(d0, k, code))); if (!l.length) return null; ks.push(r.pick(l)); }
-        return build(r, level, { n, h, code, ks, note: true, keys: level < 9 || r.chance(0.6) ? [1, 1] : [2, 2], luck: 0.7, trap: d => every(n, h).find(c => !same(c, code) && C.against(d, c, []) > 0) || null, why: d => `Key 2 fitted all that key 1 had told. So the answer to key 1 was ${says(d, ks[0], ks[1])}: as many teeth as they share.`, win: () => 'The next key tells what the last answer was.' });
+        return build(r, level, { n, h, code, ks, note: true, keys: [1, 1], trap: d => every(n, h).find(c => !same(c, code) && C.against(d, c, []) > 0) || null, why: d => `Key 2 fitted all that key 1 had told. So the answer to key 1 was ${says(d, ks[0], ks[1])}: as many teeth as they share.`, win: () => 'The next key tells what the last answer was.' });
       });
     } },
     { id: 'lie', lv: [9, 12], say: 'One answer is false, and the others give it away: they can’t all stand with it.', draw(r, level) {
       const n = level < 11 ? 3 : 4, h = 3, m = level < 11 ? 4 : 5;
       return tries(500, () => {
         const code = any(r, n, h), ks = seq(m).map(() => any(r, n, h)), i = r.int(m), true_ = says({ lock: 'fit' }, ks[i], code), says_ = r.pick(seq(n).filter(v => v !== true_ && Math.abs(v - true_) < 3));
-        return build(r, level, { n, h, code, ks, liar: [i, says_], keys: [1, 1], trap: d => left(Object.assign({}, d, { liar: null, rows: d.rows.slice(0, 2) }), []).find(c => !same(c, code) && C.against(d, c, []) !== -1) || null, need: true, why: d => `Key ${i + 1} said ${says_}; with the right key it is ${true_}. Call any other answer the lie, and no key fits.`, win: () => `Key ${i + 1} was the lie. The others agree.` });
+        return build(r, level, { n, h, code, ks, liar: [i, says_], keys: [1, 1], trap: d => left(Object.assign({}, d, { liar: null, rows: d.rows.slice(0, 2) }), []).find(c => !same(c, code) && C.against(d, c, []) !== -1) || null, need: true, why: d => `Key ${i + 1} said ${says_}; with the right key it is ${true_}. Call any other answer the lie, and no new key fits.`, win: () => `Key ${i + 1} was the lie. The others agree.` });
       });
     } },
     { id: 'heap', lv: [9, 12], say: 'The answers alone, without their keys, can be enough: only one way of hanging them back makes sense.', draw(r, level) {
       const [n, h, m, fact] = level < 10 ? [4, 2, 3] : level < 11 ? [r.range(4, 5), 2, 4] : level < 12 ? [4, 3, 4, 'all'] : r.pick([[4, 3, 5], [4, 4, 4, 'once']]), pool = could({ n, h, fact });
       return tries(900, () => {
-        const code = r.pick(pool), ks = seq(m).map(() => any(r, n, h)), t = ks.map(k => says({ lock: 'fit' }, k, code)), once = v => t.filter(x => x === v).length === 1; if (new Set(t).size < 3 || !once(Math.min(...t)) || !once(Math.max(...t)) || t.every((v, i) => !i || v >= t[i - 1])) return null;      // the tags do not simply hang in the order in which they lie there
+        const code = r.pick(pool), ks = seq(m).map(() => any(r, n, h)), t = ks.map(k => says({ lock: 'fit' }, k, code)), once = v => t.filter(x => x === v).length === 1; if (new Set(t).size < 3 || !once(Math.min(...t)) || !once(Math.max(...t)) || t.every((v, i) => !i || v >= t[i - 1]) || t.every((v, i) => !i || v <= t[i - 1])) return null;      // the tags do not simply hang in the order in which they lie there, nor the other way round
         const total = TR.sum(t), i = t.indexOf(Math.min(...t)), j = t.indexOf(Math.max(...t));
         return build(r, level, { n, h, code, ks, fact, heap: true, trap: d => { const l = every(n, h).filter(c => !same(c, code) && !ks.some(k => same(k, c)) && TR.sum(C.pile(d, c)) === total && !same(C.pile(d, c), d.heap)); return l.length ? r.pick(l) : null; }, need: true, d: 0.1,
           why: d => `The ${t[j]} belongs to key ${j + 1} and the ${t[i]} to key ${i + 1}. Hang them any other way, and no key fits.`, win: () => 'Only one way of hanging the tags makes sense.' });

@@ -1,9 +1,12 @@
 /* The ideas of What lights it?. Every idea is one thing to understand; draw() makes a machine from it, and build() keeps it only if it holds:
    after good tests the lightest machine that fits everything gives the right answer, nothing as light says something else, the wrong reading is refuted by a test,
-   and the tests on the screen are enough for everybody who always makes one of the best tests (the worst of several such players counts). */
+   and the tests on the screen are enough for everybody who always makes one of the best tests (the worst of several such players counts), and one more where the best tests are hard to find.
+   The given tests are drawn anew every time: an idea is a condition on them, never a fixed list. */
 (function () {
   'use strict';
   const TR = globalThis.TR, P = TR.places.spark, S = P.S, { bits, count, set, least, spoil, track, rate, against, the, nm, big } = S;
+  /* Ideas from level 5 on that get one test more than the best tester needs: where somebody whose tests are all useful, but not the best, would run out of them. Measured in the test. */
+  const SPARE = { stop: true, self: true, amount: false, exact: false, match: false, cover: false, rescue: false, gang: true, duo: true, late: true };
   const seq = n => Array.from({ length: n }, (_, i) => i), MARGIN = 0.25, RUNS = 10;
   const COLOUR = { duck: 2, sock: 4, cactus: 3, egg: 4, bell: 2, cup: 1, fish: 1, boot: 4, banana: 2, hat: 4, ball: 1, star: 2, apple: 3, leaf: 3 }, KINDS = Object.keys(COLOUR);
   /** n different things. Their colours are mixed: at most two of one colour, as far as that goes. */
@@ -13,7 +16,8 @@
     one: () => 'One thing lights it. Which one?', two: () => 'It takes two things to light it. Which two?', open: () => 'What lights it? As few things as possible.',
     stop: () => 'What lights it? What must stay away? As few as possible.', stuck: d => `${tied(d, d.stuck)} stuck${count(d.stuck) < 2 ? ' on it' : ''} now. What lights it? As few as possible.`,
     both: d => `${tied(d, d.stuck)} stuck on it now. What lights it? What must stay away?`,
-    gone: d => `${tied(d, d.gone)} lost. What lights it? As few as possible.`
+    gone: d => `${tied(d, d.gone)} lost. What lights it? As few as possible.`,
+    late: d => `${tied(d, d.gone)} lost. What lights it? What must stay away?`
   };
   const tied = (d, m) => count(m) < 2 ? `${big(the(d, m))} is` : count(m) > 2 ? 'These three are' : `${big(S.and(bits(m).map(i => nm(d, i))))} are`;
 
@@ -41,7 +45,7 @@
 
     /* the tests a good player needs: several players who always take one of the best tests, the slowest of them counts */
     let most = null, top = (o.need || [0, 5])[1];
-    for (let k = 0; k < RUNS; k++) {
+    for (let k = 0; k < (o.runs || RUNS); k++) {
       let tape = d.shown.slice(), l = alive; const mine = [];
       while (!(settled(l) && dead(tape))) {
         if (mine.length >= top) return null;
@@ -53,16 +57,33 @@
       if (!most.length) break;
     }
     if (most.length < (o.need || [0])[0]) return null;
-    d.good = most; d.tests = o.look ? 0 : Math.max(1, most.length + (level < 5 ? 1 : 0)); if (o.look && most.length) return null;
+    const worst = d.fact ? deep(d, alive) : 0; if (worst > top) return null;               // where the question says how many it takes: the true worst case
+    d.good = most; d.tests = o.look ? 0 : Math.max(1, Math.max(most.length, worst) + (level < 5 || o.spare ? 1 : 0)); if (o.look && most.length) return null;
     d.why = o.why(d); d.win = o.win(d);
-    const ask = o.ask ? o.ask(d) : ASK[d.fact || (d.stop ? d.stuck ? 'both' : 'stop' : d.stuck ? 'stuck' : d.gone ? 'gone' : 'open')](d); if (ask.length > 80 || lines(ask, 33) > 2) return null;
+    const ask = o.ask ? o.ask(d) : ASK[d.fact || (d.stop ? d.stuck ? 'both' : d.gone ? 'late' : 'stop' : d.stuck ? 'stuck' : d.gone ? 'gone' : 'open')](d); if (ask.length > 80 || lines(ask, 33) > 2) return null;
     return { ask, data: d, answer: { on: d.wins[0], off: d.away }, trap: trap ? { move: 'settle', answer: trap } : null, law: o.without === undefined ? null : { without, turned: !!o.turned }, d: TR.clamp(0.15 + 0.14 * most.length + 0.03 * d.things.length + (o.d || 0), 0, 0.95) };
+  }
+  const depths = new Map();
+  /** Fewest tests that surely tell which of the machines that are left it is, if every one of them needs exactly one set. */
+  function deep(d, alive) {
+    const sets = alive.map(h => set(h.r.all)); if (d.fact === 'one') return Math.ceil(Math.log2(Math.max(1, sets.length)));
+    const all = S.subsets(sets.reduce((m, x) => m | x, 0)), go = l => {
+      if (l.length < 2) return 0; const id = l.join(); let v = depths.get(id); if (v !== undefined) return v; const lo = Math.ceil(Math.log2(l.length)), seen = new Set(); v = 99;
+      for (const T of all) { const a = l.filter(m => (m & T) === m); if (!a.length || a.length === l.length || seen.has(a.join())) continue; seen.add(a.join()); const b = l.filter(m => (m & T) !== m); if (1 + Math.ceil(Math.log2(Math.max(a.length, b.length))) >= v) continue; v = Math.min(v, 1 + Math.max(go(a), go(b))); if (v === lo) break; }
+      if (depths.size > 20000) depths.clear(); depths.set(id, v); return v;
+    };
+    return go(sets.sort((a, b) => a - b));
   }
   /** How many lines a text takes at n letters a line. */
   const lines = (t, n) => { let l = 1, x = 0; for (const w of t.split(' ')) { if (x && x + 1 + w.length > n) { l++; x = 0; } x += (x ? 1 : 0) + w.length; } return l; };
   const tries = (n, f) => { for (let i = 0; i < n; i++) { const x = f(i); if (x) return x; } return null; };
   /** A random set of k of these. */
   const some = (r, m, k) => set(r.sample(bits(m), k));
+  const upto = (r, m, lo, hi) => { const n = count(m); return some(r, m, r.range(Math.min(lo, n), Math.min(hi, n))); };
+  /** Nothing twice, and a dark test with as many things on it as some lit one: how many there are explains nothing. */
+  const fair = (shown, f) => { if (new Set(shown).size < shown.length) return false; const l = shown.filter(f).map(count), k = shown.filter(T => !f(T)).map(count); return l.length > 0 && k.length > 0 && Math.max(...k) >= Math.min(...l); };
+  /** How often somebody finds the pair p who takes the two that were on it least often when it stayed dark. */
+  const rarest = (full, p, darks) => { const c = bits(full).map(i => [darks.filter(T => T >> i & 1).length, i]).sort((x, y) => x[0] - y[0]), cut = c[1][0], sure = c.filter(x => x[0] < cut), tie = c.filter(x => x[0] === cut), k = 2 - sure.length, mine = tie.filter(x => p >> x[1] & 1).length; return sure.every(x => p >> x[1] & 1) && mine === k ? k === 1 ? 1 / tie.length : 2 / (tie.length * (tie.length - 1)) : 0; };
   const one = (d, m) => nm(d, bits(m)[0]);
   /** The one smallest set made of these for which f holds, or 0 if there are several or none. */
   const fewest = (m, f) => { let out = 0, c = 0; for (const T of S.subsets(m)) { if (c && count(T) > c) break; if (T && f(T)) { if (c) return 0; out = T; c = count(T); } } return out; };
@@ -81,9 +102,10 @@
       });
     } },
     { id: 'half', lv: [1, 4], say: 'One test can ask about many things at once, and dark tells as much as lit.', draw(r, level) {
-      const n = level < 2 ? 4 : level < 3 ? r.range(5, 6) : level < 4 ? 7 : 8, a = 1 << r.int(n), full = (1 << n) - 1, out = level === 3 && r.chance(0.5) ? some(r, full & ~a, 1) : 0;
-      return build(r, level, { things: kit(r, n), rule: { all: bits(a) }, fact: 'one', lib: ['one'], shown: out ? [out] : [],
-        why: () => 'Put about half of them on at once. Lit or dark, half of them are out every time. One by one takes far longer.', win: d => `${big(the(d, a))}. Half of them at a time is fastest.` });
+      const open = level < 2 ? 4 : level < 3 ? r.range(5, 6) : level < 4 ? r.range(6, 7) : r.range(7, 8), n = open + r.int(Math.min(level < 2 ? 2 : 4, 9 - open)), full = (1 << n) - 1, O = some(r, full, n - open), a = some(r, full & ~O, 1);      // so many can still be it; the others are out from the start
+      const cut = count(O) > 1 && r.chance(0.5) ? some(r, O, r.range(1, count(O) - 1)) : 0, shown = !O ? [] : r.chance(0.35) ? [full & ~O] : cut ? [cut, O & ~cut] : [O];
+      return build(r, level, { things: kit(r, n), rule: { all: bits(a) }, fact: 'one', lib: ['one'], shown: r.shuffle(shown), seen: true,
+        why: () => 'Put about half of them on at once. Lit or dark, half are out. One by one, a dark test takes out only one.', win: d => `${big(the(d, a))}. Half of them at a time is fastest.` });
     } },
     { id: 'twins', lv: [2, 4], say: 'Things that always come together can only be told apart by a test that splits them.', draw(r, level) {
       const g = level < 4 ? 2 : r.range(3, 4), n = level < 3 ? 5 : level < 4 ? 6 : 7, full = (1 << n) - 1, G = some(r, full, g), a = some(r, G, 1), rest = full & ~G;
@@ -91,44 +113,46 @@
         const shown = r.shuffle([G | some(r, rest, r.range(1, 2)), G | some(r, rest, r.range(0, 1)), some(r, rest, r.range(1, count(rest)))].concat(level > 2 && r.chance(0.5) ? [some(r, rest, r.range(1, count(rest)))] : []));
         const open = seq(n).filter(i => shown.every(T => (T >> i & 1) === (T & a ? 1 : 0))); if (set(open) !== G) return null;
         return build(r, level, { things: kit(r, n), rule: { all: bits(a) }, fact: 'one', lib: ['one'], shown, trap: some(r, G & ~a, 1), need: [1, 3],
-          why: d => `${g < 3 ? big(the(d, G)) + ' were' : big(S.and(bits(G).map(i => nm(d, i)))) + ' were'} always on it together. Only a test that splits them tells them apart.`, win: d => `${big(the(d, a))}. ${g < 3 ? `The ${one(d, G & ~a)} only came along.` : 'The others only came along.'}` });
+          why: d => `At first ${g < 3 ? the(d, G) : S.and(bits(G).map(i => nm(d, i)))} always came together. Only a test that splits them tells them apart.`, win: d => `${big(the(d, a))}. ${g < 3 ? `The ${one(d, G & ~a)} only came along.` : 'The others only came along.'}` });
       });
     } },
     /* ---------- it takes two ---------- */
     { id: 'leave', lv: [3, 6], say: 'If it takes two, take things away one at a time instead of trying them alone.', draw(r, level) {
-      const n = level < 4 ? 4 : level < 6 ? 5 : 6, full = (1 << n) - 1, p = some(r, full, 2);
-      return tries(20, () => {
-        const no = level > 5 || (level === 5 && r.chance(0.5)) ? [some(r, full, 3)].filter(T => (T & p) !== p) : [];
-        return build(r, level, { things: kit(r, n), rule: { all: bits(p) }, fact: 'two', lib: ['two'], shown: [full].concat(no), need: [2, 5],
+      const n = level < 4 ? r.range(4, 5) : level < 5 ? 5 : level < 6 ? r.range(5, 6) : 6, full = (1 << n) - 1, p = some(r, full, 2), rest = full & ~p, goal = level < 4 ? [3, 7] : level < 6 ? [6, 10] : [9, 15];
+      return tries(60, () => {
+        const lit = full & ~(n > 4 && r.chance(0.4) ? some(r, rest, 1) : 0), darks = seq(r.int(3)).map(() => upto(r, full, 2, n - 1)), shown = [lit].concat(darks); if (darks.some(T => (T & p) === p) || new Set(shown).size < shown.length) return null;
+        const left = S.subsets(lit).filter(m => count(m) === 2 && !darks.some(T => (T & m) === m)).length; if (left < goal[0] || left > goal[1]) return null;      // so many pairs can still be it
+        return build(r, level, { things: kit(r, n), rule: { all: bits(p) }, fact: 'two', lib: ['two'], shown: r.shuffle(shown), need: [2, 5], spare: true,
           why: () => 'One alone never lights it, so that tells you little. Start with many and take one away: if it goes dark, that one is needed.', win: d => `${big(the(d, p))}. Neither does it alone.` });
       });
     } },
     { id: 'always', lv: [4, 7], say: 'What was there every time is easily forgotten; take it away once.', draw(r, level) {
-      const n = level < 6 ? 5 : 6, two = level > 5, idx = r.shuffle(seq(n)), a = 1 << idx[0], b = 1 << idx[1], z = 1 << idx[2], rest = ((1 << n) - 1) & ~(a | z | b), was = a | (two ? z : 0);
-      const turned = r.chance(two ? 0.25 : 1 / 3), on = turned ? b : two && r.chance(1 / 3) ? a | b | z : a | b;
-      return tries(60, () => {                                                       // a is always there; up to level 5 z comes along with b, from 6 on it is always there, too
-        const x = some(r, rest, 1), shown = r.shuffle([a | b | z, (1 << n) - 1, was | x, was | (rest & ~x)].concat(two ? [] : [was | rest])), other = on & ~b;
-        return build(r, level, { things: kit(r, n), rule: { all: bits(on) }, shown, seen: true, trap: turned ? a | b : b, need: [1, 3],
-          why: d => turned ? `${big(the(d, was))} ${two ? 'were' : 'was'} on it in every test, so ${two ? 'they' : 'it'} might count. But ${the(d, b)} lights it all alone.` : `${big(the(d, was))} ${two ? 'were' : 'was'} on it in every test, so nobody asked. Without ${the(d, other)}, ${the(d, b)} does nothing.`,
+      const n = level < 5 ? 5 : r.range(5, 6), full = (1 << n) - 1, idx = r.shuffle(seq(n)), k = level < 6 ? 1 : level < 7 ? 2 : r.range(2, 3), was = set(idx.slice(0, k)), b = 1 << idx[k], rest = full & ~(was | b);
+      const turned = r.chance(0.3), on = turned ? b : b | upto(r, was, 1, level < 6 ? 1 : 2), other = on & ~b;
+      return tries(80, () => {                                                       // some things are on it in every single test; the eye sees only what changes
+        const lits = seq(r.range(1, 2)).map(() => was | b | upto(r, rest, 0, 9)), darks = seq(r.range(2, 3)).map(() => was | upto(r, rest, 0, 9)), shown = r.shuffle(lits.concat(darks)); if (!fair(shown, T => T & b)) return null;
+        if (bits(rest).some(i => shown.every(T => (T >> i & 1) === (T & b ? 1 : 0)))) return null;
+        return build(r, level, { things: kit(r, n), rule: { all: bits(on) }, shown, seen: true, trap: turned ? b | some(r, was, 1) : b, need: [1, 4], spare: true,
+          why: d => turned ? `At first ${the(d, was)} ${k > 1 ? 'were' : 'was'} on it every time, so ${k > 1 ? 'they' : 'it'} might count. But ${the(d, b)} lights it all alone.` : `At first ${the(d, was)} ${k > 1 ? 'were' : 'was'} on it every time, so nobody asked. Without ${the(d, other)}, ${the(d, b)} does nothing.`,
           win: d => turned ? `${big(the(d, b))} alone. The rest was just there.` : `${big(the(d, other))} ${count(other) > 1 ? 'count' : 'counts'}, too!` });
       });
     } },
     /* ---------- something stops it ---------- */
     { id: 'stop', lv: [5, 8], say: 'With everything on it, it stays dark: something is in the way.', draw(r, level) {
-      const n = level < 7 ? 5 : 6, full = (1 << n) - 1, idx = r.shuffle(seq(n)), c = 1 << idx[0], pair = level > 6 && r.chance(0.5), on = set(pair ? [idx[1], idx[2]] : [idx[1]]), rest = full & ~on & ~c;
-      return tries(60, () => {
-        const x = some(r, rest, 1), y = some(r, rest & ~x, 1), dark = pair ? some(r, on, 1) | x | y : r.pick([x, x | y, rest]) | (r.chance(0.3) ? c : 0), shown = r.shuffle([full, on | x].concat(n > 5 ? [on | y] : [], level < 8 || pair ? [dark] : []));
-        return build(r, level, { things: kit(r, n), rule: { all: bits(on), not: bits(c) }, shown, stop: true, trap: 'auto', need: [2, 4],
+      const n = level < 7 ? r.range(4, 5) : r.range(5, 6), full = (1 << n) - 1, idx = r.shuffle(seq(n)), c = 1 << idx[0], pair = level > 6 && r.chance(0.5), on = set(pair ? [idx[1], idx[2]] : [idx[1]]), rest = full & ~on & ~c;
+      return tries(80, () => {
+        const lits = seq(level < 7 ? 1 : r.range(1, 2)).map(() => on | upto(r, rest, 1, 9)), darks = seq(r.int(3)).map(() => (pair && r.chance(0.6) ? some(r, on, 1) : 0) | upto(r, rest, 1, 9) | (r.chance(0.4) ? c : 0)), shown = r.shuffle([full].concat(lits, darks)); if (new Set(shown).size < shown.length) return null;
+        return build(r, level, { things: kit(r, n), rule: { all: bits(on), not: bits(c) }, lib: level > 6 ? OPEN.concat('nottwo') : OPEN, shown, stop: true, trap: 'auto', need: [2, 5], spare: SPARE.stop,
           why: d => `With everything on it, it stays dark, so something is in the way: ${the(d, c)}. ${big(the(d, on))} ${pair ? 'light' : 'lights'} it.`, win: d => pair ? `Those two light it. ${big(the(d, c))} puts it out.` : `${big(the(d, on))} lights it. ${big(the(d, c))} puts it out.` });
       });
     } },
     { id: 'self', lv: [5, 8], say: 'It may be on all the time: also test it with nothing on it.', draw(r, level) {
-      const n = level < 7 ? 4 : 5, idx = r.shuffle(seq(n)), [a, b, c, x, y] = idx.map(i => 1 << i), turned = r.chance(0.5);
-      return tries(60, () => {
-        const pairs = level < 7 ? [[a, a | c], [b | x, r.pick([b | x | c, x | c, b | c])]] : [[a | x, r.pick([a | b | c, a | x | c])], [b | y, r.pick([x | y | c, b | y | c])]], shown = level < 6 ? r.shuffle(pairs).flat() : r.shuffle(pairs.flat());
-        return build(r, level, { things: kit(r, n), rule: turned ? { any: bits(a | b), not: bits(c) } : { all: [], not: bits(c) }, shown, wins: turned ? 2 : 1, seen: true, trap: turned ? 0 : level < 7 ? a : r.pick([a, b, x, y]), need: [1, level < 7 ? 2 : 3],
-          why: d => turned ? `With nothing on it, it stays dark. So ${the(d, a | b)} do count: either one is enough while ${the(d, c)} is away.` : `It is on all the time, even with nothing on it. ${big(the(d, c))} turns it off, and that is all there is.`,
-          win: () => turned ? 'Either one lights it. Empty, it stays dark.' : 'Nothing at all! It was on the whole time.' });
+      const n = level < 7 ? 5 : r.range(5, 6), full = (1 << n) - 1, idx = r.shuffle(seq(n)), [c, a, b] = idx.map(i => 1 << i), any = a | b, turned = r.chance(0.7);
+      return tries(80, () => {                                                       // what is always lit without the stopper looks as if one of two things did it, and the other way round; one of the two is lost
+        const lits = seq(r.range(2, 3)).map(() => upto(r, full & ~c, 1, 2)), darks = seq(r.range(1, 2)).map(() => c | upto(r, full & ~c, 1, n - 2)), shown = r.shuffle(lits.concat(darks)); if (new Set(shown).size < shown.length || lits.some(T => !(T & any)) || lits.reduce((x, y) => x & y) || !darks.some(T => T & any) || !lits.some(T => T & a) || !lits.some(T => T & b)) return null;
+        return build(r, level, { things: kit(r, n), rule: turned ? { any: bits(any), not: bits(c) } : { all: [], not: bits(c) }, shown, gone: b, seen: true, trap: turned ? 0 : a, need: [1, 4], spare: SPARE.self,
+          why: d => turned ? `With nothing on it, it stays dark. So ${the(d, any)} do count: either one will do without ${the(d, c)}.` : `It is on all the time, even with nothing on it. ${big(the(d, c))} turns it off, and that is all there is.`,
+          win: d => turned ? `${big(the(d, a))} lights it. Empty, it stays dark.` : 'Nothing at all! It was on the whole time.' });
       });
     } },
     /* ---------- which one, or how much? ---------- */
@@ -137,8 +161,8 @@
       return tries(400, () => {
         const w = seq(n).map(() => r.range(1, 6)), kg = T => TR.sum(bits(T).map(i => w[i])), k = r.range(5, 9), gone = some(r, full, level < 8 ? 1 : 2), rest = full & ~gone, x = plain ? r.pick(bits(rest).filter(i => w[i] < 4)) : 0; if (x === undefined) return null;
         const f = plain ? T => T >> x & 1 : T => kg(T) >= k, win = fewest(rest, f); if (!win || (!plain && (count(win) < 2 || count(win) > 3))) return null;
-        const shown = seq(4).map(() => some(r, full, r.range(1, 3))), lit = shown.filter(f).length; if (lit < 2 || lit > 3 || shown.includes(win) || !shown.some(T => T & gone)) return null;
-        const o = build(r, level, { things: kinds.map((t, i) => Object.assign({ w: w[i] }, t)), rule: plain ? { all: [x] } : { sum: k }, lib: ['one', 'two', 'three', 'not', 'either', 'many', 'few', 'alone', 'hue', 'twins', 'sum', 'just'], shown, gone, trap: 'auto', hard: 0.7, need: [1, 2],
+        const shown = seq(4).map(() => some(r, full, r.range(1, 3))), lit = shown.filter(f).length; if (lit < 2 || lit > 3 || shown.includes(win) || !shown.some(T => T & gone) || (level > 7 && new Set(shown.filter(f).map(kg)).size < 2)) return null;      // from 8 on two lit tests weigh differently: "exactly so much" is out
+        const o = build(r, level, { things: kinds.map((t, i) => Object.assign({ w: w[i] }, t)), rule: plain ? { all: [x] } : { sum: k }, lib: ['one', 'two', 'three', 'not', 'either', 'many', 'few', 'alone', 'hue', 'twins', 'sum', 'just', 'self', 'selfnot', 'without'], shown, gone, trap: 'auto', hard: 0.7, need: [1, 3], spare: SPARE.amount,
           why: d => plain ? `The numbers don’t matter: ${the(d, 1 << x)} lights it alone, with a ${d.things[x].w}. It was on it every time it lit.` : `The weights count: ${k} or more light it, ${k - 1} or less don’t. Fewest things for that: ${sum(d, d.wins[0])}.`,
           win: d => plain ? `${big(the(d, 1 << x))} alone. The numbers don’t matter.` : `${sum(d, d.wins[0])}. ${k} or more light it.` });
         return o && o.trap ? o : null;
@@ -149,7 +173,7 @@
       return tries(400, () => {
         const w = seq(n).map(() => r.range(1, 6)), kg = T => TR.sum(bits(T).map(i => w[i])), k = r.range(5, 9), gone = some(r, full, level < 9 ? 1 : 2), win = fewest(full & ~gone, T => kg(T) === k); if (!win || count(win) < 2 || count(win) > 3) return null;
         const shown = seq(4).map(() => some(r, full, r.range(1, 3))), lit = shown.filter(T => kg(T) === k).length, over = shown.filter(T => kg(T) > k).length; if (lit < 1 || lit > 2 || !over || over + lit > 3 || shown.includes(win) || !shown.some(T => T & gone)) return null;
-        const o = build(r, level, { things: kinds.map((t, i) => Object.assign({ w: w[i] }, t)), rule: { just: k }, lib: ['one', 'two', 'three', 'not', 'twonot', 'either', 'many', 'few', 'alone', 'hue', 'twins', 'sum', 'just'], shown, gone, trap: 'auto', hard: 0.7, need: [1, 2],
+        const o = build(r, level, { things: kinds.map((t, i) => Object.assign({ w: w[i] }, t)), rule: { just: k }, lib: ['one', 'two', 'three', 'not', 'twonot', 'either', 'many', 'few', 'alone', 'hue', 'twins', 'sum', 'just', 'self', 'selfnot', 'without'], shown, gone, trap: 'auto', hard: 0.7, need: [1, 3], spare: SPARE.exact,
           why: d => `Only exactly ${k} lights it. Less stays dark, and more stays dark, too. ${sum(d, d.wins[0])} makes ${k}.`, win: d => `${sum(d, d.wins[0])}: exactly ${k}. More is as dark as less.` });
         return o && o.trap ? o : null;
       });
@@ -162,71 +186,93 @@
         const gone = some(r, full, 1), left = yes.filter(T => !(T & gone)), door = no.filter(T => !(T & gone)); if (left.length !== 1 || door.length !== 1 || left[0] === door[0]) return null;
         const has = (l, T) => l.some(p => (T & p) === p), both = S.subsets(full).filter(T => count(T) === 3 && T & gone && has(yes, T) && has(no, T)), none = S.subsets(full).filter(T => count(T) > 1 && !has(yes, T) && !has(no, T)); if (!both.length || none.length < 2) return null;
         const shown = r.shuffle([r.pick(both)].concat(r.sample(none.filter(T => count(T) < 4), level < 9 ? 3 : 2), level < 7 && r.chance(0.35) ? r.sample(yes.filter(T => T & gone), 1) : []));      // three things light it: two of them have the same colour, two are of one kind
-        return build(r, level, { things, hue: true, rule: { like: by }, lib: ['one', 'two', 'three', 'not', 'either', 'with', 'many', 'few', 'alone', 'hue', 'sort', 'like'], shown, gone, trap: door[0], need: [1, level < 9 ? 2 : 3], d: 0.1,
+        return build(r, level, { things, hue: true, rule: { like: by }, lib: ['one', 'two', 'three', 'not', 'either', 'with', 'many', 'few', 'alone', 'hue', 'sort', 'like', 'self', 'selfnot', 'without'], shown, gone, trap: door[0], need: [1, 3], d: 0.1, spare: SPARE.match,
           why: d => { const l = bits(d.wins[0]).map(i => d.things[i]); return by === 'c' ? `It lights when two of the same colour are on it, whatever they are. The ${l[0].k} and the ${l[1].k} are both ${['', 'blue', 'orange', 'green', 'purple'][l[0].c]}.` : `It lights when two of the same kind are on it, in any colour. Here that is ${the(d, d.wins[0])}.`; },
           win: () => by === 'c' ? 'Two of one colour. What they are doesn’t matter.' : 'Two of a kind. Their colours don’t matter.' });
       });
     } },
     /* ---------- something is stuck, something is lost ---------- */
-    { id: 'cover', lv: [7, 10], say: 'What stops one thing need not stop another.', draw(r, level) {
-      const n = level < 9 ? 6 : 7, idx = r.shuffle(seq(n)), c = 1 << idx[0], k = level < 9 ? 4 : 5, all = idx.slice(1, k + 1), a = 1 << all[0], free = 1 << all[k - 1], dud = 1 << idx[n - 1];
-      return tries(20, () => {
-        const shown = r.shuffle((level < 9 ? all.map(i => 1 << i) : r.shuffle([a, 1 << all[1], 1 << all[2] | 1 << all[3] | dud, free])).concat([a | c, level < 9 ? dud : dud | c]));
-        return build(r, level, { things: kit(r, n), rule: { or: [{ any: all.slice(0, k - 1), not: bits(c) }, { all: bits(free) }] }, lib: ['one', 'two', 'self', 'not', 'selfnot', 'either', 'eithernot', 'many', 'few', 'alone', 'hue', 'cover'], shown, stuck: c, trap: a, need: [2, 3],
-          why: d => `${big(the(d, c))} puts out ${S.and(all.slice(0, k - 1).map(i => 'the ' + nm(d, i)))}, but not ${the(d, free)}. What stops one need not stop another.`, win: d => `${big(the(d, free))}! ${big(the(d, c))} can’t put it out.` });
+    { id: 'cover', lv: [7, 10], say: 'What stops each of them may not stop another one, or two of them together.', draw(r, level) {
+      const k = level < 9 ? 3 : 4, n = 1 + k + r.range(1, level < 9 ? 2 : 1) + (level > 9 ? r.int(2) : 0), idx = r.shuffle(seq(n)), c = 1 << idx[0], L = set(idx.slice(1, k + 1)), duds = ((1 << n) - 1) & ~L & ~c, two = r.chance(0.55), p = some(r, L, two ? 2 : 1);
+      return tries(60, () => {
+        const lits = [], l = r.shuffle(bits(L)); while (l.length) { const g = l.splice(0, l.length > 1 && r.chance(level < 9 ? 0.15 : 0.35) ? 2 : 1); lits.push(set(g) | (r.chance(0.25) ? some(r, duds, 1) : 0)); }      // every one of them has lit it, alone or with others
+        const x = some(r, two ? L : L & ~p, 1), darks = [x | c | (r.chance(0.3) ? some(r, duds, 1) : 0)].concat(r.chance(0.8) ? [some(r, duds, 1) | (r.chance(0.4) ? c : 0)] : []), shown = r.shuffle(lits.concat(darks)); if (new Set(shown).size < shown.length) return null;
+        return build(r, level, { things: kit(r, n), rule: { or: [{ any: bits(two ? L : L & ~p), not: bits(c) }, { all: bits(p) }] }, lib: ['one', 'two', 'self', 'not', 'selfnot', 'either', 'eithernot', 'many', 'few', 'alone', 'hue', 'cover', 'beat'], shown, stuck: c, trap: x, need: [2, 5], spare: SPARE.cover,
+          why: d => two ? `${big(the(d, c))} puts out each of them alone. But ${the(d, p)} together are too much for it.` : `${big(the(d, c))} puts out ${S.and(bits(L & ~p).map(i => 'the ' + nm(d, i)))}, but not ${the(d, p)}. What stops one need not stop another.`, win: d => two ? `Together! ${big(the(d, c))} stops only one at a time.` : `${big(the(d, p))}! ${big(the(d, c))} can’t put it out.` });
       });
     } },
     { id: 'second', lv: [8, 12], say: 'The usual cause hides another way: look at what happens without it.', draw(r, level) {
-      const n = level < 10 ? 5 : 6, full = (1 << n) - 1, idx = r.shuffle(seq(n)), s = 1 << idx[0], p = 1 << idx[1] | 1 << idx[2], rest = full & ~s, goal = level < 10 ? [3, 5] : level < 12 ? [4, 6] : [5, 6];
+      const n = level < 10 ? 5 : 6, full = (1 << n) - 1, idx = r.shuffle(seq(n)), s = 1 << idx[0], p = 1 << idx[1] | 1 << idx[2], rest = full & ~s, goal = level < 10 ? [3, 5] : [4, 6];
       return tries(80, () => {
-        const darks = seq(level < 10 ? r.range(1, 2) : 2).map(() => some(r, rest, r.range(level < 10 ? 1 : 2, count(rest) - 1))), dark = darks.reduce((x, y) => x | y, 0), pairs = S.subsets(rest).filter(m => count(m) === 2 && !darks.some(T => (T & m) === m)).length;
+        const darks = seq(level < 10 ? r.range(1, 2) : r.range(2, 3)).map(() => some(r, rest, r.range(level < 10 ? 1 : 2, count(rest) - 1))), dark = darks.reduce((x, y) => x | y, 0), pairs = S.subsets(rest).filter(m => count(m) === 2 && !darks.some(T => (T & m) === m)).length;
         if (darks.some(T => (T & p) === p) || pairs < goal[0] || pairs > goal[1] || (level > 9 && dark !== rest)) return null;      // so many pairs are still possible
-        return build(r, level, { things: kit(r, n), rule: { or: [{ all: bits(s) }, { all: bits(p) }] }, lib: OPEN.concat('rescue'), shown: r.shuffle([s, s | some(r, rest, r.range(1, 3))].concat(darks)), gone: s, trap: 'auto', need: [2, 4],
+        return build(r, level, { things: kit(r, n), rule: { or: [{ all: bits(s) }, { all: bits(p) }] }, lib: OPEN.concat('rescue', 'cover'), spare: true, shown: r.shuffle([s, s | some(r, rest, r.range(1, 4))].concat(darks)), gone: s, trap: 'auto', need: [2, 5],
           why: d => `${big(the(d, s))} lit it every time, so nobody saw the other way: ${the(d, p)} together. Each of them alone stays dark.`, win: d => `Those two, together. ${big(the(d, s))} only hid them.` });
       });
     } },
     { id: 'rescue', lv: [9, 12], say: 'What stops it can be stopped, too.', draw(r, level) {
-      const n = level < 11 ? 5 : 6, full = (1 << n) - 1, idx = r.shuffle(seq(n)), [a, c, b] = idx.map(i => 1 << i), rest = full & ~(a | c);
-      const shown = r.shuffle([a, a | c, full].concat(level < 11 || r.chance(0.5) ? [rest] : []));
-      return build(r, level, { things: kit(r, n), rule: { all: bits(a), not: bits(c), but: bits(b) }, lib: OPEN.concat('rescue', 'cover'), shown, stuck: c, trap: r.pick([a, 'auto']), need: [2, 4],
-        why: d => `${big(the(d, c))} puts out ${the(d, a)}. But with ${the(d, b)} on it as well, ${the(d, c)} can’t: what stops it can be stopped, too.`, win: d => `${big(the(d, b))} keeps ${the(d, c)} quiet. So it lights.` });
+      const n = level < 11 ? 5 : 6, full = (1 << n) - 1, idx = r.shuffle(seq(n)), [a, c, b] = idx.map(i => 1 << i), rest = full & ~(a | c), duds = rest & ~b;
+      return tries(80, () => {
+        const lits = [a | (r.chance(0.4) ? some(r, rest, 1) : 0), a | c | b | upto(r, duds, n - 4, 9)], darks = [a | c | (r.chance(0.4) ? some(r, duds, 1) : 0)].concat(r.chance(0.6) ? [upto(r, rest, 1, 9) | (r.chance(0.4) ? c : 0)] : []), shown = r.shuffle(lits.concat(darks)); if (new Set(shown).size < shown.length) return null;
+        return build(r, level, { things: kit(r, n), rule: { all: bits(a), not: bits(c), but: bits(b) }, lib: OPEN.concat('rescue', 'cover'), shown, stuck: c, trap: r.pick([a, 'auto']), need: [2, 5], spare: SPARE.rescue,
+          why: d => `${big(the(d, c))} puts out ${the(d, a)}. But with ${the(d, b)} on it as well, ${the(d, c)} can’t: what stops it can be stopped, too.`, win: d => `${big(the(d, b))} keeps ${the(d, c)} quiet. So it lights.` });
+      });
     } },
     { id: 'gang', lv: [9, 12], say: 'Two things that are harmless alone can stop it together.', draw(r, level) {
-      const n = 5, full = (1 << n) - 1, idx = r.shuffle(seq(n)), [a, c, e] = idx.map(i => 1 << i), rest = full & ~(a | c | e);
+      const n = level < 11 ? 5 : 6, full = (1 << n) - 1, idx = r.shuffle(seq(n)), [a, c, e] = idx.map(i => 1 << i), rest = full & ~(a | c | e);
       return tries(60, () => {                                                       // each of the two has been on it when it lit
-        const x = some(r, rest, 1), shown = r.shuffle([a | c | (r.chance(level < 11 ? 0.7 : 0.3) ? x : 0), a | e | (r.chance(0.5) ? some(r, rest & ~x, 1) : 0), full, r.pick([rest, rest & ~x]) | r.pick([c, e])]);
-        return build(r, level, { things: kit(r, n), rule: { all: bits(a), both: bits(c | e) }, lib: OPEN.concat('gang'), shown, seen: true, stuck: c, stop: true, trap: 'auto', need: [2, 4],
+        const lits = [a | c | upto(r, rest, 0, 2), a | e | upto(r, rest, 0, 2)], darks = [full & ~(r.chance(0.4) ? some(r, rest, 1) : 0)].concat(r.chance(level < 11 ? 0.9 : 0.6) ? [upto(r, rest, 1, 9) | r.pick([c, e, 0])] : []), shown = r.shuffle(lits.concat(darks)); if (new Set(shown).size < shown.length) return null;
+        return build(r, level, { things: kit(r, n), rule: { all: bits(a), both: bits(c | e) }, lib: OPEN.concat('gang'), shown, seen: true, stuck: c, stop: true, trap: 'auto', need: [2, 5], spare: SPARE.gang,
           why: d => `${big(the(d, c))} and ${the(d, e)} are harmless alone, but together they put it out. ${big(the(d, c))} is stuck, so ${the(d, e)} must stay away.`, win: () => 'Each is harmless. Together they put it out.' });
       });
     } },
+    { id: 'duo', lv: [11, 12], say: 'What stops it can be stopped, but it may take two for that.', draw(r, level) {
+      const n = 6, full = (1 << n) - 1, idx = r.shuffle(seq(n)), [a, c, b, e] = idx.map(i => 1 << i), rest = full & ~(a | c), duds = rest & ~b & ~e;
+      return tries(80, () => {
+        const lits = [a | (r.chance(0.5) ? some(r, rest, 1) : 0), full & ~(level < 12 && r.chance(0.5) ? some(r, duds, 1) : 0)], darks = [a | c | (r.chance(0.5) ? some(r, rest, 1) : 0)].concat(r.chance(0.5) ? [upto(r, rest, 2, 9)] : []), shown = r.shuffle(lits.concat(darks)); if (new Set(shown).size < shown.length) return null;
+        return build(r, level, { things: kit(r, n), rule: { all: bits(a), not: bits(c), duo: bits(b | e) }, lib: OPEN.concat('rescue', 'duo', 'cover'), shown, stuck: c, trap: 'auto', need: [3, 5], spare: SPARE.duo, runs: 5, d: 0.15,
+          why: d => `${big(the(d, c))} puts out ${the(d, a)}. It takes both ${the(d, b)} and ${the(d, e)} to stop that. One of them isn’t enough.`, win: d => `Only both together keep ${the(d, c)} quiet.` });
+      });
+    } },
+    { id: 'late', lv: [11, 12], say: 'Behind the usual cause there is another way, and something in its way.', draw(r, level) {
+      const n = level < 12 ? 5 : 6, full = (1 << n) - 1, idx = r.shuffle(seq(n)), s = 1 << idx[0], p = 1 << idx[1] | 1 << idx[2], c = 1 << idx[3], rest = full & ~s;
+      return tries(80, () => {                                                       // all the others together stay dark: as if there were no other way
+        const lits = [s | upto(r, rest, 0, 1), s | upto(r, rest, 1, 3)], darks = [rest].concat([upto(r, rest, 2, n - 3)], level > 11 ? [upto(r, rest, 2, 3), upto(r, rest, 2, 3)] : []), shown = r.shuffle(lits.concat(darks)); if (new Set(shown).size < shown.length || darks.some(T => (T & p) === p && !(T & c))) return null;
+        return build(r, level, { things: kit(r, n), rule: { or: [{ all: bits(s) }, { all: bits(p), not: bits(c) }] }, lib: ['one', 'two', 'not', 'twonot', 'either', 'other', 'many', 'hue', 'late', 'latenot'], shown, gone: s, stop: true, trap: 'auto', need: [3, 6], spare: SPARE.late, d: 0.2,
+          why: d => `${big(the(d, s))} lit it every time, so nobody saw the other way: ${the(d, p)}, as long as ${the(d, c)} stays away.`, win: d => `Those two light it, too. ${big(the(d, c))} was in the way.` });
+      });
+    } },
     { id: 'odd', lv: [10, 12], say: 'Each of them turns the lamp over: what put it out can light it again.', draw(r, level) {
-      const n = 7, idx = r.shuffle(seq(n)), three = r.chance(1 / 3), live = idx.slice(0, 4), [a, b, h, z] = live.map(i => 1 << i), [x, y, q] = idx.slice(4).map(i => 1 << i);
-      return tries(12, () => {
-        const shown = r.shuffle([a, b, a | b, a | h, x, a | b | q].concat(level < 11 ? [a | b | z] : level < 12 && r.chance(0.5) ? [z] : [], [r.pick([a, b]) | y]).slice(0, 9)), stuck = three ? a | b | h : a | b;
-        return build(r, level, { things: kit(r, n), rule: { odd: live }, lib: OPEN.concat('rescue', 'odd'), shown, stuck, gone: z, look: true, trap: three ? null : q, need: [0, 0], d: 0.4,
-          why: d => three ? 'Each of them turns the lamp over: one lights it, two put it out, three light it again. It is lit as it is.' : `Each of them turns the lamp over: one lights it, two put it out. The third, ${the(d, h)}, lights it again.`, win: d => three ? 'Nothing more! One on, two off, three on again.' : `${big(the(d, h))}! It put it out before, now it lights it.` });
+      const n = r.range(6, 7), idx = r.shuffle(seq(n)), [a, b, h, x, y] = idx.map(i => 1 << i), z = n > 6 ? 1 << idx[5] : 0, more = n > 6 ? idx[6] : idx[5], q = 1 << more, live = a | b | h | z, u = r();
+      const [stuck, need] = u < 0.44 ? [a | b, h] : u < 0.51 ? [a | x, 0] : u < 0.62 ? [a | b | h, 0] : [a | b | x, h];      // two or three things are stuck, and one of them may do nothing at all: how many are stuck says nothing
+      return tries(60, () => {
+        const pool = S.subsets((1 << n) - 1).filter(T => T && count(T) < 4 && T !== (stuck | need)), duds = x | y | q, base = [a, b, h].filter(() => r.chance(0.7)).concat([a | b, a | h, b | h].filter(() => r.chance(0.5)), z ? [r.pick([a, b]) | z] : []);
+        const shown = [...new Set(r.shuffle([...new Set(base.concat(some(r, duds, 1), r.sample(pool, 5)))]))].slice(0, r.range(7, level < 12 ? 9 : 8)); if (shown.includes(stuck)) return null;
+        return build(r, level, { things: kit(r, n), rule: { odd: bits(live) }, lib: OPEN.concat('rescue', 'odd'), shown, stuck, gone: z, look: true, trap: need ? r.pick([y, 0]) : null, need: [0, 0], d: 0.4,
+          why: d => { const m = stuck & live, i = stuck & ~live; return `Some turn the lamp over: one lights it, two put it out, three light it again. ${i ? `${big(the(d, i))} does nothing. ` : ''}${need ? `So add ${the(d, h)}.` : 'It is lit now.'}`; },
+          win: d => need ? `${big(the(d, h))}! One more turns it over once more.` : count(stuck & live) > 1 ? 'Nothing more! One on, two off, three on again.' : `Nothing more! ${big(the(d, x))} does nothing at all.` });
       });
     } },
     /* ---------- with a law ---------- */
     { id: 'suspect', lv: [3, 8], law: { id: 'other' }, say: 'It was there every time, but look at what happens without it.', draw(r, level) {
-      const n = level < 5 ? 4 : 5, two = level > 4, full = (1 << n) - 1, idx = r.shuffle(seq(n)), a = 1 << idx[0], b = 1 << idx[1], z = two ? 1 << idx[2] : 0, rest = full & ~(a | b | z), turned = r.chance(1 / 3);
-      return tries(60, () => {                                                       // a is on it whenever it lights, but it is on it in a dark test as well; from level 5 on there are two others who might have done it
-        const x = some(r, rest, 1), shown = r.shuffle([a | b | z, full, a | x, a | (rest & ~x)].concat(two && level < 7 ? [a | rest] : []));
-        return build(r, level, { things: kit(r, n), rule: { all: turned ? bits(a | b) : bits(b) }, shown, seen: true, without: a, turned, trap: turned ? b : null, need: [turned || two ? 1 : 0, two ? 3 : 2],
+      const two = level > 4, n = two ? r.range(5, 6) : r.range(4, 5), full = (1 << n) - 1, idx = r.shuffle(seq(n)), a = 1 << idx[0], b = 1 << idx[1], z = two ? 1 << idx[2] : 0, rest = full & ~(a | b | z), turned = r.chance(1 / 3);
+      return tries(80, () => {                                                       // a is on it whenever it lights, but in a dark test as well; from level 5 on there are two others who might have done it
+        const lits = seq(2).map(() => a | b | z | upto(r, rest, 0, 9)), darks = [a | upto(r, rest, 1, 9), upto(r, rest, 1, 9)].concat(r.chance(0.5) ? [(r.chance(0.5) ? a : 0) | upto(r, rest, 1, 9)] : []), shown = r.shuffle(lits.concat(darks)); if (!fair(shown, T => T & b)) return null;
+        return build(r, level, { things: kit(r, n), rule: { all: turned ? bits(a | b) : bits(b) }, shown, seen: true, without: a, turned, trap: turned ? b : null, need: [turned || two ? 1 : 0, 4], spare: true,
           ask: d => `“It’s ${the(d, a)}! Every time!” What really lights it?`,
           why: d => turned ? `${big(the(d, a))} was there every time, but with others alone it stayed dark. It does count: it needs ${the(d, b)}.` : `${big(the(d, a))} was there when it stayed dark, too. Take it away, and ${the(d, b)} still lights it.`,
           win: d => turned ? `Together! This time ${the(d, a)} does count.` : `${big(the(d, b))}. ${big(the(d, a))} was only there.` });
       });
     } },
     { id: 'quiet', lv: [4, 9], law: { id: 'silence' }, say: 'Every time it stays dark, whatever would have lit it is out.', draw(r, level) {
-      const two = level > 5, n = two ? (level < 8 ? 5 : 6) : level < 5 ? 6 : 7, full = (1 << n) - 1, p = some(r, full, two ? 2 : 1), look = level > 4;
+      const two = level > 5, n = two ? (level < 8 ? r.range(5, 6) : 6) : level < 5 ? r.range(5, 6) : r.range(6, 7), full = (1 << n) - 1, p = some(r, full, two ? 2 : 1), look = level > 4;
       return tries(80, () => {
-        const half = some(r, full & ~p, n < 7 ? r.range(2, 3) : 3), lit = two ? full : p | some(r, full & ~p, r.range(3, 4)), darks = two ? seq(level < 8 ? 3 : 4).map(() => some(r, full, r.range(2, n - 1))).filter(T => (T & p) !== p) : [half, full & ~p & ~half];      // where one thing does it, every other thing has been on it when it stayed dark
-        if (darks.length < 2 || new Set(darks).size < darks.length) return null;
+        const lit = two ? full : p | upto(r, full & ~p, n - 3, 9), darks = two ? seq(level < 8 ? r.range(3, 4) : r.range(4, 5)).map(() => r.chance(0.5) ? some(r, p, 1) | upto(r, full & ~p, 1, n - 3) : some(r, full, r.range(2, n - 1))).filter(T => (T & p) !== p) : seq(r.range(2, 3)).map(() => upto(r, full & ~p, 2, n - 2));      // where one thing does it, every other thing has been on it when it stayed dark
+        if (darks.length < 2 || new Set(darks).size < darks.length || (!two && darks.reduce((x, y) => x | y) !== (full & ~p)) || (two && rarest(full, p, darks) > (n < 6 ? 0.34 : 0.2))) return null;      // the two are not simply the ones that were on it least often when it stayed dark
         const list = l => S.subsets(full).filter(m => count(m) === (two ? 2 : 1) && l.every(T => ((T & m) === m) === ((T & p) === p))), tape = [lit].concat(darks); if (list(tape).length !== 1) return null;
         const doors = darks.map((T, i) => [list(tape.filter((_, j) => j !== i + 1)).filter(m => m !== p), T]).filter(x => x[0].length); if (doors.length < darks.length) return null;      // every dark one is needed
         return build(r, level, { things: kit(r, n), rule: { all: bits(p) }, fact: two ? 'two' : 'one', lib: [two ? 'two' : 'one'], shown: r.shuffle(tape), look, without: r.pick(r.pick(doors)[0]), need: [0, 0], d: 0.2,
-          why: d => two ? `Every dark test takes out all the pairs that were on it. After ${['', '', 'both', 'all three', 'all four'][darks.length]}, only ${the(d, p)} are left.` : `If one of the others did it, it would have lit in a test that stayed dark. Only ${the(d, p)} never was in one.`,
+          why: d => two ? `Every dark test takes out all the pairs that were on it. After ${['', '', 'both', 'all three', 'all four', 'all five'][darks.length]}, only ${the(d, p)} are left.` : `If one of the others did it, it would have lit in a test that stayed dark. Only ${the(d, p)} never was in one.`,
           win: d => two ? `Those two. The dark tests give it away.` : `${big(the(d, p))}. The dark tests give it away.` });
       });
     } }
@@ -240,12 +286,12 @@
     data: { look: [0, 1, 2, 1], things: T4, hue: false, rule: { all: [2] }, fact: 'one', lib: ['one'], shown: [3, 12], tests: 2, good: [4], stuck: 0, gone: 0, stop: false, wins: [4], away: 0, why: 'The cactus and the cup lit it together. The cactus does it alone, so the cup only stood there.', win: 'The cactus. The cup only stood there.' },
     guide: [{ say: 'Duck and sock: dark. Cactus and cup: lit. Tap the cactus to put it on.', at: 'x2' }, { say: 'Now tap Try and watch the lamp.', at: 'try' }, { say: 'It lights alone! Now tap Answer.', at: 'main' }, { say: 'Tap what lights it: the cactus.', at: 'x2' }, { say: 'Check runs your answer.', at: 'main' }]
   });
-  P.script = {
-    first_stop: () => ({
-      ask: 'What lights it? What must stay away? As few as possible.', answer: { on: 1, off: 4 }, level: 5, sister: 'stop',
+  const row2 = (level, sister) => ({
+      ask: 'What lights it? What must stay away? As few as possible.', answer: { on: 1, off: 4 }, level, sister,
       data: { look: [2, 0, 1, 3], things: [{ k: 'bell', c: 2 }, { k: 'fish', c: 1 }, { k: 'boot', c: 4 }], hue: false, rule: { all: [0], not: [2] }, fact: null, lib: OPEN, shown: [1, 2, 3], tests: 1, good: [7], stuck: 0, gone: 0, stop: true, wins: [1], away: 4, why: 'The bell lights it. The boot puts it out again, so it must stay away.', win: 'The bell lights it. The boot puts it out.' },
       guide: [{ say: 'The bell lights it. But something can put it out. Tap the bell …', at: 'x0' }, { say: '… and the boot.', at: 'x2' }, { say: 'Try them together.', at: 'try' }, { say: 'Dark! The boot puts it out. Tap Answer.', at: 'main' }, { say: 'Upper row: what lights it. Tap the bell.', at: 'x0' }, { say: 'Lower row: what must stay away. Tap the boot.', at: 'o2' }, { say: 'Now Check runs both.', at: 'main' }]
-    })
-  };
+    });
+  P.script = {};
+  for (const [id, level] of [['stop', 5], ['gang', 9], ['late', 11]]) P.script['first_' + id] = Object.assign(() => row2(level, id), { once: 'away' });      // the second row, shown once, whichever of them comes first
   P.build = build; P.kit = kit;
 })();

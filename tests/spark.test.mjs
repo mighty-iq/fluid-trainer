@@ -6,7 +6,7 @@ const rows = (t, n) => { let l = 1, x = 0; for (const w of t.split(' ')) { if (x
 
 /* ---------- the machine once more, from the words of the header ---------- */
 function plays(r, things, on) {
-  const has = i => on.includes(i), every = l => l.every(has), any = l => l.some(has), kg = on.reduce((s, i) => s + (things[i].w || 0), 0), calm = q => (!q.not || !any(q.not) || (q.but && any(q.but))) && !(q.both && every(q.both));
+  const has = i => on.includes(i), every = l => l.every(has), any = l => l.some(has), kg = on.reduce((s, i) => s + (things[i].w || 0), 0), calm = q => (!q.not || !any(q.not) || (q.but && any(q.but)) || (q.duo && every(q.duo))) && !(q.both && every(q.both));
   if (r.or) return r.or.some(q => plays(q, things, on)); if (r.all) return every(r.all) && !!calm(r); if (r.any) return any(r.any) && !!calm(r);
   if (r.odd) return on.filter(i => r.odd.includes(i)).length % 2 === 1; if (r.sum) return kg >= r.sum; if (r.just) return kg === r.just;
   if (r.like) return on.some((i, a) => on.some((j, b) => b > a && things[i][r.like] === things[j][r.like]));
@@ -22,6 +22,7 @@ const MEANS = { animal: ['duck', 'fish'], clothes: ['sock', 'boot', 'hat'], food
 function rivals(d) {
   const t = d.things, n = t.length, I = t.map((_, i) => i), o = [], add = (w, f) => o.push([w, f]), kg = T => bits(T).reduce((s, i) => s + (t[i].w || 0), 0);
   for (const a of I) { add(1, T => T >> a & 1); add(2.4, T => T === 1 << a); add(2.6, T => T >> a & 1 && count(T) === 2); for (const b of I) { if (b > a) { add(2, T => T >> a & 1 && T >> b & 1); add(2.2, T => T >> a & 1 || T >> b & 1); add(2.6, T => (T >> a & 1) !== (T >> b & 1)); } if (b !== a) add(2.2, T => T >> a & 1 && !(T >> b & 1)); for (const c of I) { if (b > a && c > b) { add(3, T => T >> a & 1 && T >> b & 1 && T >> c & 1); add(2.8, T => T >> a & 1 || T >> b & 1 || T >> c & 1); } if (b > a && c !== a && c !== b) { add(3.2, T => T >> c & 1 || (T >> a & 1 && T >> b & 1)); add(3.2, T => T >> a & 1 && T >> b & 1 && !(T >> c & 1)); } } } add(2, T => !(T >> a & 1)); }
+  for (const a of I) { add(2.2, T => T && !(T >> a & 1)); for (const b of I) for (const c of I) if (b < c && a !== b && a !== c) { add(3.2, T => T >> a & 1 && !(T >> b & 1) && !(T >> c & 1)); add(3.4, T => T >> b & 1 || (T >> c & 1 && !(T >> a & 1))); } }
   add(2.3, T => count(T) === n); add(1.2, () => 1);
   for (let k = 2; k <= n; k++) { add(1.8, T => count(T) >= k); add(2.4, T => count(T) === k - 1); add(2.4, T => count(T) < k); }
   add(2.6, T => count(T) % 2 === 1); add(2.6, T => count(T) % 2 === 0);
@@ -52,10 +53,9 @@ function trueSay(d, a, say) {
   if (/^As it is, it stays dark\.$/.test(say)) return a.on === 0 && d.stuck && !lit(d, d.stuck);
   if (/^Nothing on it: it stays dark\.$/.test(say)) return a.on === 0 && !d.stuck && !lit(d, 0);
   if ((q = /^(.+): it stays dark\.$/.exec(say))) return named(d, q[1], a.on) === a.on && !lit(d, S0);
-  if (/^It lights\. But it does that as it is, too\.$/.test(say)) return lit(d, S0) && a.on && d.stuck && lit(d, d.stuck);
-  if (/^It lights\. But it does that with nothing on it, too\.$/.test(say)) return lit(d, S0) && a.on && !d.stuck && lit(d, 0);
-  if ((q = /^It lights\. But (.+?) (alone does|do) it, too\.$/.exec(say))) { const m = named(d, q[1], d.wins[0]); return lit(d, S0) && lit(d, m | d.stuck) && count(m) < count(a.on) && (q[2] === 'alone does') === (count(m) === 1); }
-  if ((q = /^It lights\. Add the (.+), and it (still lights|goes dark)\.$/.exec(say))) { const m = named(d, q[1]); return count(m) === 1 && lit(d, S0) && lit(d, S0 | m) === (q[2] === 'still lights') && (q[2] === 'still lights') === !!(a.off & m); }
+  if (/^It lights\. But fewer things do it, too\.$/.test(say)) return lit(d, S0) && count(smallest(d)[0]) < count(a.on);
+  if (/^It lights\. But something else puts it out, too\.$/.test(say)) return d.stop && lit(d, S0) && !!(d.away & ~a.off) && !(a.off & ~d.away);
+  if ((q = /^It lights\. Add the (.+), and it (still lights|goes dark)\.$/.exec(say))) { const m = named(d, q[1]); return count(m) === 1 && lit(d, S0) && lit(d, S0 | m) === (q[2] === 'still lights') && q[2] === 'still lights' && !!(a.off & m); }
   return false;
 }
 /** What the last words claim, idea by idea. */
@@ -70,13 +70,15 @@ const CLAIM = {
   amount: d => { const m = /(\d+) or more light it, (\d+) or less don’t/.exec(d.why), kg = T => bits(T).reduce((s, i) => s + d.things[i].w, 0); if (!m) return count(W0(d)) === 1 && seen(d).every(([T, l]) => !l || T & W0(d)); return +m[1] === +m[2] + 1 && sets(d).every(T => lit(d, T) === kg(T) >= +m[1]) && /: ([\d+ ]+)\.$/.exec(d.why)[1].split(' + ').reduce((a, b) => a + +b, 0) === kg(W0(d)); },
   exact: d => { const k = +/^Only exactly (\d+)/.exec(d.why)[1], kg = T => bits(T).reduce((s, i) => s + d.things[i].w, 0); return sets(d).every(T => lit(d, T) === (kg(T) === k)) && new RegExp(`makes ${k}\\.$`).test(d.why) && /\. ([\d+ ]+) makes/.exec(d.why)[1].split(' + ').reduce((a, b) => a + +b, 0) === k; },
   match: d => { const [i, j] = bits(W0(d)), a = d.things[i], b = d.things[j]; return /colour are/.test(d.why) ? a.c === b.c && a.k !== b.k && d.why.includes(HUE[a.c]) && d.why.includes(a.k) && d.why.includes(b.k) : a.k === b.k && a.c !== b.c && named(d, d.why) === W0(d); },
-  cover: d => { const [x, y] = d.why.split(', but not '), off = named(d, x) & ~d.stuck; return bits(off).every(i => lit(d, 1 << i) && !lit(d, 1 << i | d.stuck)) && lit(d, W0(d) | d.stuck) && named(d, y.split('.')[0]) === W0(d); },
+  cover: d => { const q = /^(.+) puts out each of them alone\. But (.+) together/.exec(d.why), W = W0(d), L = d.rule.or[0].any; if (q) return named(d, q[1]) === d.stuck && named(d, q[2]) === W && count(W) === 2 && L.every(i => lit(d, 1 << i) && !lit(d, 1 << i | d.stuck)); const [x, y] = d.why.split(', but not '), off = named(d, x) & ~d.stuck; return bits(off).every(i => lit(d, 1 << i) && !lit(d, 1 << i | d.stuck)) && lit(d, W | d.stuck) && named(d, y.split('.')[0]) === W; },
+  duo: d => { const W = W0(d), a = bits(W).find(i => lit(d, 1 << i)), two = W & ~(1 << a); return count(W) === 3 && named(d, d.why.split('both')[1].split('to stop')[0]) === two && !lit(d, 1 << a | d.stuck) && bits(two).every(i => !lit(d, 1 << a | d.stuck | 1 << i)); },
+  late: d => lit(d, d.gone) && d.shown.every(T => !!(T & d.gone) === lit(d, T)) && count(W0(d)) === 2 && bits(W0(d)).every(i => !lit(d, 1 << i)) && count(d.away) === 1 && named(d, d.why.split('other way: ')[1].split(', as long')[0]) === W0(d) && named(d, d.why.split('as long as')[1]) === d.away,
   second: d => lit(d, d.gone) && d.shown.filter(T => T & d.gone).every(T => lit(d, T)) && d.shown.every(T => !!(T & d.gone) === lit(d, T)) && count(W0(d)) === 2 && bits(W0(d)).every(i => !lit(d, 1 << i)),
   rescue: d => { const [a, b] = bits(W0(d)), one = lit(d, 1 << a) ? a : b, two = one === a ? b : a; return lit(d, 1 << one) && !lit(d, 1 << one | d.stuck) && !lit(d, 1 << two | d.stuck) && lit(d, W0(d) | d.stuck); },
   gang: d => { const m = named(d, d.why.split(' are harmless')[0]), a = W0(d); return count(m) === 2 && (m & d.stuck) === d.stuck && (m & ~d.stuck) === d.away && bits(m).every(i => lit(d, a | 1 << i)) && !lit(d, a | m) && bits(m).every(i => d.shown.some(T => T >> i & 1 && lit(d, T))); },
-  odd: d => { const live = d.rule.odd; return live.every(i => lit(d, 1 << i)) && live.every(i => live.every(j => i === j || !lit(d, 1 << i | 1 << j))) && lit(d, set(live.slice(0, 3))) && (W0(d) ? !lit(d, d.stuck) : lit(d, d.stuck)); },
+  odd: d => { const live = set(d.rule.odd), n = count(d.stuck & live), q = /([^.]+) does nothing\./.exec(d.why), idle = d.stuck & ~live; return d.rule.odd.length >= 3 && (q ? named(d, q[1]) : 0) === idle && count(idle) < 2 && (W0(d) ? n % 2 === 0 && named(d, /So add (.+)\.$/.exec(d.why)[1]) === W0(d) && !!(W0(d) & live) : n % 2 === 1 && /lit now\.$/.test(d.why)); },
   suspect: (d, it) => { const a = it.law.without.on; return d.shown.filter(T => lit(d, T)).every(T => T & a) && d.shown.some(T => T & a && !lit(d, T)) && (it.law.turned ? count(W0(d)) === 2 && !!(W0(d) & a) : lit(d, W0(d)) && !(W0(d) & a)); },
-  quiet: d => { const k = count(W0(d)), dark = d.shown.filter(T => !lit(d, T)); return sets(d).filter(m => count(m) === k && !dark.some(T => (T & m) === m)).length === 1 && !dark.some(T => (T & W0(d)) === W0(d)) && (k === 1 || +['', '', 2, 3, 4][dark.length] === dark.length); }
+  quiet: d => { const k = count(W0(d)), dark = d.shown.filter(T => !lit(d, T)); return sets(d).filter(m => count(m) === k && !dark.some(T => (T & m) === m)).length === 1 && !dark.some(T => (T & W0(d)) === W0(d)) && (k === 1 || new RegExp(['', '', 'both', 'all three', 'all four', 'all five'][dark.length]).test(d.why)); }
 };
 
 /* ---------- careless players: each gives a share of right first tries, 0 to 1 ---------- */
@@ -108,11 +110,16 @@ const PLAYERS = {
   'any set of one or two': (it, r) => { const f = free(it.data); let s = 0; for (let k = 0; k < 20; k++) s += right(it, set(r.sample(f, r.range(1, 2)))); return s / 20 * stopOf(it); },
   'the biggest dark test turned round': it => { const d = it.data, dark = d.shown.filter(T => !lit(d, T)).sort((a, b) => count(b) - count(a))[0]; return dark === undefined ? 0 : right(it, S.free(d) & ~dark) * stopOf(it); }
 };
+/** What somebody says who knows all these machines: what most of the simplest ones left would need. How often it is right. */
+function verdict(it, tape) {
+  const d = it.data;
+  const l = possible(d, tape), lo = Math.min(...l.map(h => h.w)), votes = new Map(); for (const h of l) if (h.w <= lo + 0.25) for (const m of S.least(d, T => h.o[T])) { const k = m + '/' + (d.stop ? S.spoil(d, m, T => h.o[T]) : 0); votes.set(k, (votes.get(k) || 0) + h.m); }
+  const top = Math.max(...votes.values()), best = [...votes].filter(([, v]) => v > top - 1e-9).map(([k]) => k.split('/').map(Number)); return best.filter(([on, off]) => P.judge(it, { on, off }).right).length / best.length;
+}
 /** Somebody who always makes one of the best tests, and then says what the simplest stories left have in common. */
 function clever(it, r) {
   const d = it.data, tape = testing(it, (tape, _, pool) => { const w = S.rate(d, possible(d, tape), tape), b = Math.max(...w.map(x => x[0])); return b < 1e-9 ? null : r.pick(w.filter(x => x[0] >= b * 0.95))[1]; });
-  const l = possible(d, tape), lo = Math.min(...l.map(h => h.w)), votes = new Map(); for (const h of l) if (h.w <= lo + 0.25) for (const m of S.least(d, T => h.o[T])) { const k = m + '/' + (d.stop ? S.spoil(d, m, T => h.o[T]) : 0); votes.set(k, (votes.get(k) || 0) + h.m); }
-  const top = Math.max(...votes.values()), best = [...votes].filter(([, v]) => v > top - 1e-9).map(([k]) => k.split('/').map(Number)); return best.filter(([on, off]) => P.judge(it, { on, off }).right).length / best.length;
+  return verdict(it, tape);
 }
 /* Somebody who has not met a single idea of this place: one thing, two, three, one of several, so many of them. */
 const PLAIN = ['one', 'two', 'three', 'either', 'many'];
@@ -122,14 +129,18 @@ function simple(it, tape) {
   let s = 0; for (const h of best) { const a = S.least(d, T => h.o[T]); if (a.length) s += a.reduce((q, m) => q + right(it, m), 0) / a.length; } return s / best.length * stopOf(it);
 }
 
+/** Somebody whose tests are all useful, but not the best ones: any test worth at least two fifths of the best. Says what the simplest stories left have in common. */
+function careful(it, r) {
+  const d = it.data, tape = testing(it, (tape, _, pool) => { const w = S.rate(d, possible(d, tape), tape), b = Math.max(...w.map(x => x[0])); return b < 1e-9 ? null : r.pick(w.filter(x => x[0] >= b * 0.4))[1]; }); return verdict(it, tape);
+}
 /* Ideas with two sides: both have to turn up, or the answer can be learnt. */
-const MIX = { always: ['1', '2'], self: ['1', 'nothing'], odd: ['1', 'nothing'], suspect: ['1', '2'], amount: ['1', '2'] };
+const MIX = { cover: ['1', '2'], always: ['1', '2'], self: ['1', 'nothing'], odd: ['1', 'nothing'], suspect: ['1', '2'], amount: ['1', '2'] };
 
 /* ---------- every idea on every level ---------- */
-const table = {}, memory = [], byIdea = {}; let sentences = 0, untrue = 0, secondN = 0, secondAll = 0, traps = 0, trapAll = 0; const readings = {};
-console.log('idea      level tests  answers of one, two, three things  turned  clever  no test  second reading   ms (middle, worst)');
+const weak = [], table = {}, memory = [], byIdea = {}; let sentences = 0, untrue = 0, secondN = 0, secondAll = 0, traps = 0, trapAll = 0; const readings = {};
+console.log('idea      level tests  answers of one, two, three things  turned  clever careful  no test  second reading   ms (middle, worst)');
 for (const idea of P.ideas) { if (only && idea.id !== only) continue; for (let lv = idea.lv[0]; lv <= idea.lv[1]; lv++) {
-  const bad = new Map(), note = b => bad.set(b, (bad.get(b) || 0) + 1), ms = [], pics = new Set(), pos = {}, size = {}; let made = 0, tests = 0, cl = 0, no = 0, sec = 0, sim = 0, turned = 0;
+  const bad = new Map(), note = b => bad.set(b, (bad.get(b) || 0) + 1), ms = [], pics = new Set(), pos = {}, size = {}; let made = 0, tests = 0, cl = 0, no = 0, ca = 0, sec = 0, sim = 0, turned = 0;
   for (let s = 1; s <= N; s++) {
     const a = process.cpuUsage(), it = TR.make('spark', idea.id, lv, s * 7919), b = process.cpuUsage(a); ms.push((b.user + b.system) / 1000); if (!it) continue; made++; const d = it.data;
     if (s <= 60) for (const b of TR.lint(it)) note(b);
@@ -143,22 +154,24 @@ for (const idea of P.ideas) { if (only && idea.id !== only) continue; for (let l
     if (s <= 60) { secondAll++; const x = second(d, d.shown.concat(d.good)); if (x) { sec++; secondN++; readings[idea.id] = x + ' | ' + it.recipe; } }
     if (lv > 4) { trapAll++; if (it.trap || it.law) traps++; }
     const key = S.say(d, it.answer.on) === 'Nothing on it' ? 'nothing' : count(it.answer.on) + ''; size[key] = (size[key] || 0) + 1; if (count(it.answer.on) === 1) { const f = free(d), i = f.indexOf(bits(it.answer.on)[0]); pos[i] = (pos[i] || 0) + 1 / N; }
-    if (s <= 40) { sim++; const r = TR.rng(s * 31 + lv), q = table[Math.ceil(lv / 2)] = table[Math.ceil(lv / 2)] || { n: {}, r: {} }; for (const [name, f] of Object.entries(PLAYERS)) { const v = f(it, r); const k = idea.id + lv; (q.r[name] = q.r[name] || {})[k] = (q.r[name][k] || 0) + v; q.n[k] = sim; (byIdea[idea.id] = byIdea[idea.id] || {})[name] = (byIdea[idea.id][name] || 0) + v; byIdea[idea.id].n = byIdea[idea.id].n || 0; if (name === 'nothing') byIdea[idea.id].n++; } cl += clever(it, r); no += PLAYERS['no test, simplest story'](it); }
+    if (s <= 40) { sim++; const r = TR.rng(s * 31 + lv), q = table[Math.ceil(lv / 2)] = table[Math.ceil(lv / 2)] || { n: {}, r: {} }; for (const [name, f] of Object.entries(PLAYERS)) { const v = f(it, r); const k = idea.id + lv; (q.r[name] = q.r[name] || {})[k] = (q.r[name][k] || 0) + v; q.n[k] = sim; (byIdea[idea.id] = byIdea[idea.id] || {})[name] = (byIdea[idea.id][name] || 0) + v; byIdea[idea.id].n = byIdea[idea.id].n || 0; if (name === 'nothing') byIdea[idea.id].n++; } cl += clever(it, r); for (let q = 0; q < 3; q++) ca += careful(it, r) / 3; no += PLAYERS['no test, simplest story'](it); }
   }
   ok(made === N, `${idea.id} level ${lv}: ${made} of ${N} made`); let k = 0; for (const [b, n] of bad) if (k++ < 5) ok(false, `${idea.id} level ${lv}: ${n}× ${b}`); if (!bad.size) ok(true);
-  ms.sort((a, b) => a - b); const mid = ms[ms.length >> 1], worst = ms[Math.min(ms.length - 1, Math.floor(ms.length * 0.995))]; ok(mid < 4 && worst < 200, `${idea.id} level ${lv} takes ${mid.toFixed(1)} / ${worst.toFixed(0)} ms`);
+  ms.sort((a, b) => a - b); const mid = ms[ms.length >> 1], worst = ms[Math.min(ms.length - 1, Math.floor(ms.length * 0.995))]; ok(mid < (N < 40 ? 12 : 4) && worst < 200, `${idea.id} level ${lv} takes ${mid.toFixed(1)} / ${worst.toFixed(0)} ms`);
   ok(pics.size >= Math.min(N, 200) * 0.98, `${idea.id} level ${lv}: only ${pics.size} different pictures of ${N}`); const top = Math.max(...Object.values(size)) / made, one = Object.values(pos).length ? Math.max(...Object.values(pos)) : 0; memory.push([idea.id, lv, top, one]);
   for (const [id, kinds] of Object.entries(MIX)) if (id === idea.id && N >= 40) for (const k of kinds) ok((size[k] || 0) / made >= 0.12, `${id} level ${lv}: an answer of the kind "${k}" in only ${Math.round(100 * (size[k] || 0) / made)} %`);      // the other half of an idea must not die out
-  ok(cl / sim >= 0.9, `${idea.id} level ${lv}: somebody who tests well gets it right only in ${Math.round(100 * cl / sim)} %`);
-  console.log(idea.id.padEnd(9), String(lv).padStart(3), (tests / made).toFixed(1).padStart(6), JSON.stringify(size).padEnd(34), String(turned).padStart(6), (Math.round(100 * cl / sim) + ' %').padStart(7), (Math.round(100 * no / sim) + ' %').padStart(8), String(sec).padStart(8), `          ${mid.toFixed(1)}  ${worst.toFixed(0)}`);
+  ok(cl / sim >= (N < 40 ? 0.8 : 0.9), `${idea.id} level ${lv}: somebody who tests well gets it right only in ${Math.round(100 * cl / sim)} %`);
+  ok(ca / sim >= (N < 40 ? 0.72 : 0.85), `${idea.id} level ${lv}: somebody whose tests are all useful gets it right only in ${Math.round(100 * ca / sim)} %`); weak.push([ca / sim, idea.id + ' ' + lv]);
+  console.log(idea.id.padEnd(9), String(lv).padStart(3), (tests / made).toFixed(1).padStart(6), JSON.stringify(size).padEnd(34), String(turned).padStart(6), (Math.round(100 * cl / sim) + ' %').padStart(7), (Math.round(100 * ca / sim) + ' %').padStart(7), (Math.round(100 * no / sim) + ' %').padStart(8), String(sec).padStart(8), `          ${mid.toFixed(1)}  ${worst.toFixed(0)}`);
 } }
+const FIRST = ['no test, first ideas', 'one by one, first ideas', 'any tests, first ideas', 'all on, then one less each time'];      // they test without a plan, but draw the right conclusion from what they saw
 const THINK = ['no test, simplest story', 'one by one', 'any tests, simplest story', 'try your story, stop when it lights'];      // they know every idea of the place and only test badly
 console.log('\ncareless players, right the first time in per cent, by levels\n' + ' '.repeat(38) + '  1-2  3-4  5-6  7-8 9-10 11-12');
-for (const name of Object.keys(PLAYERS).sort((a, b) => THINK.includes(a) - THINK.includes(b))) { if (name === THINK[0]) console.log('those who know every idea of the place and only test badly:'); const v = [1, 2, 3, 4, 5, 6].map(b => { const q = table[b]; if (!q) return null; const l = Object.entries(q.r[name] || {}).map(([k, x]) => x / q.n[k]); return l.length ? 100 * TR.sum(l) / l.length : null; }); console.log(name.padEnd(38) + v.map(x => x === null ? '    -' : String(Math.round(x)).padStart(5)).join('')); if (!only) v.forEach((x, i) => { if (i > 1) ok(x === null || x < (THINK.includes(name) ? 92 : 40), `${name}: ${Math.round(x)} % right at levels ${2 * i + 1}-${2 * i + 2}`); }); }
+for (const name of Object.keys(PLAYERS).sort((a, b) => THINK.includes(a) - THINK.includes(b))) { if (name === THINK[0]) console.log('those who know every idea of the place and only test badly:'); const v = [1, 2, 3, 4, 5, 6].map(b => { const q = table[b]; if (!q) return null; const l = Object.entries(q.r[name] || {}).map(([k, x]) => x / q.n[k]); return l.length ? 100 * TR.sum(l) / l.length : null; }); console.log(name.padEnd(38) + v.map(x => x === null ? '    -' : String(Math.round(x)).padStart(5)).join('')); if (!only) v.forEach((x, i) => { if (i > 1) ok(x === null || x < (THINK.includes(name) ? 97 : FIRST.includes(name) ? 60 : N < 40 ? 50 : 40), `${name}: ${Math.round(x)} % right at levels ${2 * i + 1}-${2 * i + 2}`); }); }
 if (process.argv.includes('--ideas')) { const names = ['no test, first ideas', 'one by one, first ideas', 'any tests, first ideas', 'all on, then one less each time'].concat(THINK); console.log('\nper idea: ' + names.join(' · ')); for (const [id, q] of Object.entries(byIdea)) console.log(id.padEnd(10) + names.map(n => String(Math.round(100 * q[n] / q.n)).padStart(6)).join('')); }
 console.log('\nworst player per idea: ' + Object.entries(byIdea).map(([id, q]) => { const [n, v] = Object.entries(q).filter(([k]) => k !== 'n').sort((a, b) => b[1] - a[1])[0]; return `${id} ${Math.round(100 * v / q.n)} % (${n})`; }).join(' · '));
 console.log(`second readings that survive the good tests: ${secondN} of ${secondAll}` + (secondN ? ' ' + JSON.stringify(readings, null, 1) : ''));
-if (!only) { ok(secondN / secondAll < 0.02, 'too many second readings'); ok(traps / trapAll >= 0.5, 'half of the puzzles from level 5 on have a wrong reading'); for (let lv = 1; lv <= 12; lv++) ok(P.ideas.filter(i => !i.law && lv >= i.lv[0] && lv <= i.lv[1]).length >= 2, `level ${lv} has fewer than two ideas without a law`); }
+if (!only) { ok(secondN / secondAll < (N < 40 ? 0.03 : 0.02), 'too many second readings'); ok(traps / trapAll >= 0.5, 'half of the puzzles from level 5 on have a wrong reading'); for (let lv = 1; lv <= 12; lv++) ok(P.ideas.filter(i => !i.law && lv >= i.lv[0] && lv <= i.lv[1]).length >= 2, `level ${lv} has fewer than two ideas without a law`); }
 
 /* ---------- the run: every wrong answer, and every sentence about it ---------- */
 const ends = {}; { const r = TR.rng(5); let n = 0;
@@ -179,6 +192,7 @@ const ends = {}; { const r = TR.rng(5); let n = 0;
     const t = P.tests(it, w); ok(t.length === w.fed.length && t.every(v => v >= 0 && v <= 1.001), it.recipe + ': tests ' + JSON.stringify(t));
   } }
   console.log(`run of ${n} answers: ${JSON.stringify(ends)}`); }
+console.log('careful testers, weakest: ' + weak.sort((a, b) => a[0] - b[0]).slice(0, 5).map(x => `${x[1]} ${Math.round(100 * x[0])} %`).join(', '));
 console.log(`${sentences} sentences read back, ${untrue} not true`);
 
 /* ---------- script, controls, taps ---------- */

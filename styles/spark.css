@@ -73,3 +73,4 @@
 .spark-foot .key{height:44px;flex:none;padding:0 11px;font-size:calc(14.5px*min(1.2,var(--fs)));white-space:nowrap}
 .key.spark-try{min-width:calc(96px*min(1.2,var(--fs)));font-size:calc(16px*min(1.15,var(--fs)));font-weight:750;border-color:var(--ink);background:var(--ink);color:var(--bg)}.key.spark-try.spark-bare{background:none;color:var(--ink);font-weight:650}
 .key.spark-quiet{color:var(--mute)}.key.spark-back{margin-left:auto}
+.spark-foot .spark-none,.spark-foot .spark-back{font-size:calc(14px*min(1.04,var(--fs)));padding:0 9px}

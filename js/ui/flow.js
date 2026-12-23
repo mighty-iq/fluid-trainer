@@ -95,6 +95,12 @@
     const it = TR.scripted(s.type, name || 'controls'); if (!it) return then(s);
     puzzle({ what: 'puzzle', type: s.type, recipe: it.recipe, role: 'lesson', slot: 'controls' }, { mode: 'controls', keep: s, name, seen, state, title: 'New: ' + TR.places[it.place].name, then: () => { S.seen[seen || 'c:' + s.type] = 1; save(); then(s); } });
   }
+  /** The guided puzzles this player has to see before this step: [script name, key in S.seen]. */
+  function guides(s) {
+    const [type, , idea] = s.recipe.split('~'), id = type.split('.')[0], out = []; if (!S.seen['c:' + type] && !(S.places[id] && S.places[id].n)) out.push(['controls', 'c:' + type]);
+    const f = TR.places[id].script['first_' + idea], seen = 'f:' + id + (f && f.once || idea); if (f && !S.seen[seen] && (!f.when || f.when(TR.remake(s.recipe)))) out.push(['first_' + idea, seen]);
+    return out;
+  }
   /** The step the plan is at. */
   function step(now) {
     const p = S.plan, s = now ? now.step : p.step; if (!s) return next();
@@ -176,7 +182,9 @@
 
   /* ---------- one place for as long as you like ---------- */
   F.stay = function (type) {
-    F.touch(); const p = TR.type(type).place, go = () => { const s = C.puzzle(S, type, 'stay', TR.params.round.targets.second); save(); run(s); };
+    F.touch(); const p = TR.type(type).place, go = () => { if (!S.open.includes(type)) C.open(S, type); const s = C.puzzle(S, type, 'stay', TR.params.round.targets.second); if (!s) return TR.app.go('map'); save(); show1(s, guides(s)); };
+    /* the guided puzzles this one needs, beside the round: they never touch its open puzzle */
+    const show1 = (s, list) => { if (!list.length) return run(s); const [name, seen] = list[0], it = TR.scripted(type, name); if (!it) return show1(s, list.slice(1)); puzzle({ what: 'puzzle', type, recipe: it.recipe, role: 'lesson', slot: 'controls' }, { mode: 'stay', title: 'New: ' + TR.places[p].name, then: r => { if (!r) return TR.app.go('map'); S.seen[seen] = 1; save(); show1(s, list.slice(1)); } }); };
     const run = (s, n) => puzzle(s, { mode: 'stay', title: TR.places[p].name, state: n && n.state, before: n && n.before, then: r => { S.tally = null; U.full(root, `<h1>${r && r.solved ? 'Another one?' : 'One more?'}</h1><p>${esc(TR.places[p].name)}, height ${S.places[p].gauge}: ${esc(TR.places[p].levels[(Math.max(1, S.places[p].gauge) - 1) >> 1])}.</p>${s.dry ? '<p class="mute">You know every idea in here by now. They come back with new pictures. Other places have fresh ones.</p>' : ''}<button class="btn" data-back>Back to the map</button>`, 'One more', go); const old = root.onclick; root.onclick = e => { if (e.target.closest('[data-back]')) { root.onclick = null; return TR.app.go('map'); } old(e); }; } });
     const now = S.side && S.side.stay; if (now && now.step.type === type) return run(now.step, now); if (!S.plan) C.start(S, F.day()); go();
   };

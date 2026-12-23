@@ -93,9 +93,10 @@
       const answer = value(), right = p.judge(item, answer).right, run = p.run(item, answer, st.work), free = run.end === 'heavier' && st.tries === 0 && !st.heavier, first = st.tries === 0;      // a heavier rule that fits everything: the first time it costs nothing
       if (free) st.heavier = true; else st.tries++; st.lastAnswer = answer; TR.sound.play('set'); if (run.work) undo = [];
       if (first && !free) {
-        st.first = right; st.firstAnswer = answer; st.end = run.end;
+        const known = right && (!run.luck || run.luck.sure); if (run.luck) st.luck = run.luck;      // opened while several answers could still have been the right one: solved, but not known
+        st.first = known; st.firstAnswer = answer; st.end = run.end;
         if (!right) { const f = p.refuted(item, answer, st.work); st.refuted = !!f; }
-        if (o.onFirst && st.guide === null) st.count = o.onFirst(right, answer, st);
+        if (o.onFirst && st.guide === null) st.count = o.onFirst(known, answer, st);
       }
       st.verdict = run.say; const work = st.work;
       if (run.end === 'none') { E.plate.classList.add('shake'); TR.sound.play('shake'); setTimeout(() => E.plate.classList.remove('shake'), 420); }
@@ -133,7 +134,7 @@
     function step() { st.guide++; if (st.guide >= item.guide.length) st.guide = null; talk(); bar(); }
     function done(skipped) {
       clock(); dead = true;
-      const r = { recipe: item.recipe, first: st.first, end: st.end, second: st.tries > 1 ? st.phase === 'right' : null, solved: st.phase === 'right', skipped, ms: Math.round(st.ms), tapMs: st.tapMs, firstAnswer: st.firstAnswer, refuted: st.refuted, fits: st.fits, count: st.count, tries: st.tries, work: st.work, tests: p.tests ? p.tests(item, st.work) : undefined,
+      const r = { recipe: item.recipe, first: st.first, end: st.end, second: st.tries > 1 ? st.phase === 'right' : null, solved: st.phase === 'right', skipped, ms: Math.round(st.ms), tapMs: st.tapMs, firstAnswer: st.firstAnswer, refuted: st.refuted, fits: st.fits, count: st.count, tries: st.tries, luck: st.luck, work: st.work, tests: p.tests ? p.tests(item, st.work) : undefined,
         trap: item.trap && st.firstAnswer !== null ? { move: item.trap.move, fell: alike(item.trap.answer, st.firstAnswer) } : null,
         without: item.law && item.law.without !== undefined && item.law.without !== null && st.firstAnswer !== null ? alike(item.law.without, st.firstAnswer) : null };
       destroy(); o.onDone(r);
