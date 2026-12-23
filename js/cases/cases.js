@@ -10,7 +10,9 @@
                world.view 'field' shows the model `share`; the views of the model `sure` are drawings of TR.caseViews (worlds.js)
                miss: what is said after the other choice ({x} of a hundred). `say` and `why` begin with “… was the better bet.” by themselves.
    objection:  claim, sink, help, idle: [four or more], stands: how often the claim stands (help takes the place of sink), whyStands
-   settle:     sides: [two explanations], split: [{ q, r: [what the one says, what the other says] }], same: [{ q, r }], n: how many checks
+               near: [[fact, what is said when it is chosen], …]: about the same thing as the claim, but nothing against it, whether it stands or falls. One of them and two idle ones are dealt
+               (without `near`, as in the first twenty: three idle ones). So the only fact that belongs to the matter is no longer the right one by itself
+   settle:     sides: [two explanations], split: [{ q, r: [what the one says, what the other says], say?, why? }], same: [{ q, r }], n: how many checks
 
    The item also carries `setting` and `caseId`. */
 (function () {
@@ -42,8 +44,9 @@
       return { part: { data: d, answer: pos(v.better), retry: false, trap: wrong === null ? null : { move: 'else', answer: wrong } }, without: pos(1 - v.better) };
     },
     objection(r, c, v) {
-      const stands = r.chance(c.stands || 0), facts = [[stands ? c.help : c.sink, 1]].concat(r.sample(c.idle, 3).map(x => [x, 0])).sort((a, b) => b[1] - a[1]);
+      const stands = r.chance(c.stands || 0), near = c.near ? [r.pick(c.near)] : [], facts = [[stands ? c.help : c.sink, 1]].concat(near.map(x => [x[0], 0, x[1]]), r.sample(c.idle, 3 - near.length).map(x => [x, 0])).sort((a, b) => b[1] - a[1]);
       const order = r.shuffle(facts), key = order.findIndex(f => f[1]), d = { text: put(c.text, v), claim: put(c.claim, v), facts: order.map(f => put(f[0], v)), say: put(stands ? 'The Voice may be right. Nothing speaks against it.' : c.say, v), why: put(stands ? c.whyStands : c.why, v) };
+      if (c.near) d.replies = order.map(f => f[2] ? put(f[2], v) : null);
       return { part: { data: d, answer: stands ? 'stand' : key, trap: { move: 'fits', answer: stands ? key : 'stand' } }, without: stands ? key : 'stand', turned: stands };
     },
     settle(r, c, v) {
@@ -112,7 +115,11 @@
     trousers: '<path d="M26 8h38l6 64H52L45 30l-7 42H20Z" class="f1"/><path d="M25 16h40M45 16v14"/><path d="M80 18l22 34M104 18 82 52" stroke-width="3"/><circle cx="106" cy="59" r="6.500" class="f0"/><circle cx="78" cy="59" r="6.500" class="f0"/>',
     boat: '<path d="M18 50h84l-14 18H32Z" class="f1"/><path d="M40 50V34h38v16M50 34V22h14v12"/><path d="M46 39h6v5h-6ZM58 39h6v5h-6ZM69 39h5v5h-5Z" class="f2"/><path d="M8 72c8-5 12 5 20 0s12 5 20 0 12 5 20 0 12 5 20 0 12 5 20 0"/>',
     chat: '<path d="M16 10h52a6 6 0 0 1 6 6v18a6 6 0 0 1-6 6H34L22 50V40h-6a6 6 0 0 1-6-6V16a6 6 0 0 1 6-6Z" class="f1"/><path d="M20 20h42M20 29h26"/><path d="M58 48h44a6 6 0 0 1 6 6v10a6 6 0 0 1-6 6H58a6 6 0 0 1-6-6V54a6 6 0 0 1 6-6Z" class="f0"/><g class="f2"><circle cx="70" cy="59" r="2"/><circle cx="80" cy="59" r="2"/><circle cx="90" cy="59" r="2"/></g>',
-    clocks: '<circle cx="74" cy="34" r="26" class="f0"/><path d="M74 34V16M74 34h12M74 60v14M62 74h24"/><path d="M12 48h28v20H12Z" class="f1"/><path d="M18 48l2-14h12l2 14M18 68l2 8h12l2-8"/><path d="M26 58v-6M26 58l5 2"/><circle cx="74" cy="34" r="2" class="f2"/>',
+    clocks: '<circle cx="74" cy="34" r="26" class="f0"/><path d="M74 34V16M74 34l-11 6.400M74 60v14M62 74h24M74 11v2M97 34h-2M74 57v-2M51 34h2"/><path d="M12 48h28v20H12Z" class="f1"/><path d="M18 48l2-14h12l2 14M18 68l2 8h12l2-8"/><path d="M26 58l3.400-6M26 58l-4.400 2.300"/><circle cx="74" cy="34" r="2" class="f2"/>',
+    coffee: '<path d="M32 30h44v18c0 18-44 18-44 0Z" class="f1"/><path d="M76 34c15-3 15 17-2 16"/><path d="M46 23c-6-7 6-9 0-17M61 23c-6-7 6-9 0-17"/><path d="M18 66h72c-3 6-10 7-18 7H36c-8 0-15-1-18-7Z" class="f0"/><path d="M94 62l12-9" /><ellipse cx="109" cy="50" rx="4.500" ry="3" transform="rotate(-37 109 50)" class="f2"/>',
+    umbrella: '<path d="M18 44c4-38 80-38 84 0-8-7-20-7-28 0-8-7-20-7-28 0-8-7-20-7-28 0Z" class="f1"/><path d="M60 8v7M60 40v27c0 8 13 8 13 0"/><path d="M60 15c-10 8-14 18-14 29M60 15c10 8 14 18 14 29" class="thin"/>',
+    tablet: '<path d="M22 18h64a4 4 0 0 1 4 4v36a4 4 0 0 1-4 4H22a4 4 0 0 1-4-4V22a4 4 0 0 1 4-4Z" class="f0"/><path d="M46 29l19 11-19 11Z" class="f2"/><path d="M38 62l-7 10h46l-7-10M8 72h104"/><path d="M95 14c5-4 11-4 16 0M98.500 19c3-2.300 6-2.300 9 0"/><circle cx="103" cy="24" r="1.800" class="f2"/>',
+    room: '<path d="M16 72 36 44h48l20 28Z" class="f1"/><path d="M36 44V12h48v32M36 12 16 4M84 12l20-8"/><path d="M50 44V20h18v24" class="f0"/><circle cx="64" cy="33" r="1.800" class="f2"/><path d="M40 60h17v6H40Z" class="f2"/><path d="M57 63h16"/>',
     track: '<path d="M36 12h48a28 28 0 0 1 0 56H36a28 28 0 0 1 0-56Z" class="f1"/><path d="M38 28h44a12 12 0 0 1 0 24H38a12 12 0 0 1 0-24Z" class="f0"/><path d="M38 20h44a20 20 0 0 1 0 40H38a20 20 0 0 1 0-40Z" class="thin"/><path d="M60 52v16" stroke-width="4"/>',
     bike: '<circle cx="28" cy="54" r="17" class="f0"/><circle cx="92" cy="54" r="17" class="f0"/><path d="M28 54 44 30h34L62 54ZM44 30l18 24M92 54 78 24h10M38 25h14"/><circle cx="62" cy="54" r="4" class="f2"/>',
     grey: '<path d="M34 50c-16 0-16-20-2-21 2-18 28-18 31-3 18-4 24 24 4 24Z" class="f1"/><path d="M76 34c12-10 28 2 20 12-2 3-5 4-9 4H72" class="f0"/><path d="M12 72h96M30 60v0M48 60v0M66 60v0"/>'
@@ -178,7 +185,8 @@
         const groups = [0, 1].map(g => {
           const m = mine.map((x, j) => ({ x, j })).filter(q => q.x.k === g), top = y0 + 16, out = m.map((q, n) => q.j < from ? mark('dot', (n % 10 + 0.5) * pitch, top + (Math.floor(n / 10) + 0.5) * pitch, pitch * 0.4, (q.x.ok ? 'cw-on' : 'cw-off') + (s ? ' cw-b' : ' cw-a'), Math.floor((from - 1 - q.j) / 5), 0, -50) : '').join('');
           y0 = top + Math.ceil(m.length / 10) * pitch + 3;
-          return `<g class="cw-g${last && g !== D.p.mine ? ' cw-pale' : ''}"><text x="1" y="${n1(top - 4)}">${D.kinds[g]}${last ? `: ${m.filter(q => q.x.ok).length} of ${m.length}` : ''}</text>${out}</g>`;
+          const label = D.kinds[g] + (last ? `: ${m.filter(q => q.x.ok).length} of ${m.length}` : ''), wide = pitch * 10 - 2;      // on a phone on its side a long label is wider than its column: it gets squeezed
+          return `<g class="cw-g${last && g !== D.p.mine ? ' cw-pale' : ''}"><text x="1" y="${n1(top - 4)}"${label.length * 6.2 > wide ? ` textLength="${n1(wide)}" lengthAdjust="spacingAndGlyphs"` : ''}>${label}</text>${out}</g>`;
         }).join('');
         return `<div class="cw-col${cls(i)}"><svg viewBox="0 0 ${n1(pitch * 10)} ${n1(y0)}" style="width:${n1(pitch * 10)}px;height:${n1(y0)}px" preserveAspectRatio="xMidYMin meet">${groups}</svg>${head(d, i, last ? w.tally[s] + '<small> of 100</small>' : '', end)}</div>`;
       }).join('') + '</div>';
@@ -257,10 +265,11 @@
     keys: () => ({ 1: 'f0', 2: 'f1', 3: 'f2', 4: 'f3', 5: 'fs' }),
     run(item, a, w) {
       const d = item.data, sinks = item.answer === 'stand' ? -1 : item.answer, right = a === item.answer, out = [], lit = i => out.push({ at: 'f' + i, show: null, ok: true }), hit = (i, st, ok) => out.push({ at: 'claim', show: claim(d, st, i), ok });
-      if (a === 'stand') { const order = [0, 1, 2, 3].filter(i => i !== sinks).concat(sinks < 0 ? [] : [sinks]); for (const i of order) hit(i, i === sinks ? 'sinks' : 'bounce', i !== sinks); if (right) out.push({ at: 'claim', show: claim(d, 'stands'), ok: true }); }
+      if (a === 'stand' && right) { for (const i of [0, 1, 2, 3]) hit(i, 'bounce', true); out.push({ at: 'claim', show: claim(d, 'stands'), ok: true }); }
+      else if (a === 'stand') { for (const i of [0, 1, 2, 3]) lit(i); out.push({ at: 'claim', show: claim(d, 'sinks'), ok: false }); }      // one of the four sinks it, but which one is still to be found
       else { lit(a); hit(a, 'comes', true); hit(a, a === sinks ? 'sinks' : 'bounce', a === sinks); if (right) out.push({ at: 'claim', show: null, ok: true }); }
       const again = { pick: a, tried: (w && w.tried || []).concat(right ? [] : [a]) };
-      return { end: right ? 'right' : 'breaks', say: right ? d.say : a === 'stand' ? 'One of these facts does show it.' : 'True. But the Voice can still be right.', steps: out, work: again };
+      return { end: right ? 'right' : 'breaks', say: right ? d.say : a === 'stand' ? 'One of these facts does show it.' : sinks < 0 && item.trap && a === item.trap.answer ? 'True. But that speaks for the Voice, not against it.' : d.replies && d.replies[a] || 'True. But that doesn’t show it.', steps: out, work: again };
     },
     tell(item) {
       const d = item.data, a = item.answer, steps = a === 'stand' ? [0, 1, 2, 3].map(i => ({ at: 'claim', show: claim(d, 'bounce', i), ok: true })).concat({ at: 'claim', show: claim(d, 'stands'), ok: true }) : [{ at: 'claim', show: claim(d, 'comes', a), ok: true }, { at: 'claim', show: claim(d, 'sinks', a), ok: true }];

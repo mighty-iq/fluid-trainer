@@ -16,4 +16,6 @@
 .box-f{display:grid;gap:6px;margin:auto}.box-f>div{display:grid}
 .box-b{padding:0;display:grid;place-items:center;min-height:0;height:100%;width:100%;overflow:hidden}.box-b:disabled{opacity:.34}
 .box-f .lit .box-b{border-color:var(--ink)}
+/* a paler figure would look like another filling: guided puzzles only fade the frames, and leave room for the pink ring at both sides */
+.guided .box-b[data-do]:not(.point){opacity:1}.guided .box-b:not(.point):not([aria-pressed=true]){border-color:var(--line)}.guided .box-f,.guided .box-s{padding-inline:6px}
 .box-s{margin:6px auto 0;height:44px}.box-none{width:100%;height:100%;min-height:0;padding:2px 8px;text-align:center;font-weight:750;border-style:dashed;font-size:calc(15px*var(--fs))}.box-none:not([aria-pressed=true]){border-color:var(--ink)}.box-none:disabled{opacity:.42;text-decoration:line-through}

@@ -1,6 +1,8 @@
 /* The fifty-five cases of the second build: node tests/cases2.test.mjs [seeds] [show]
    Checks: the twenty old cases still build the same puzzles · every bet worked out a second time from the numbers in its text · every number in a sentence · one answer ·
-   the better side clearly better · tricks that read only the options · pictures of the counted-out worlds have no holes. */
+   the better side clearly better · tricks that read only the options · pictures of the counted-out worlds have no holes.
+   After the two reviews of December 2026 also: a claim that stands has a row of its own for the line question · one near miss beside the fact that matters, with an answer of its own ·
+   a wrong “None of these” doesn't show which fact it was · rules of thumb in the bets · colours that agree with the words. */
 import { load, ok, end } from './load.mjs';
 const TR = load(), FORMS = ['bet', 'objection', 'settle'], SEEDS = +process.argv[2] || 150, SHOW = process.argv[3], words = s => s.trim().split(/\s+/).length, f2 = x => x.toFixed(2);
 const OLD = { bet: 8, objection: 8, settle: 4 }, NEW = { bet: 21, objection: 22, settle: 12 }, WAS = { bet: '4272503538', objection: '4024893604', settle: '928870310' };      // the digests of the twenty old cases (22 December 2026)
@@ -17,7 +19,7 @@ const choose = (n, k) => { let x = 1; for (let i = 1; i <= k; i++) x = x * (n - 
 const nums = s => (String(s).match(/\d+(?:[.,:]\d+)*/g) || []).map(x => /^\d+,\d{3}$/.test(x) ? +x.replace(',', '') : x.includes(':') ? x : +x), WORD = { two: 2, three: 3, four: 4, five: 5, six: 6 }, said = (s, re) => WORD[re.exec(s)[1].toLowerCase()];
 const min = x => { const [h, m] = x.split(':'); return +h * 60 + +m; };
 const AGAIN = {
-  twobuses: ([g, G]) => [G > g ? 0 : 1, [Math.max(g, G)]],
+  twobuses: ([g, G]) => [g > G ? 0 : 1, [Math.max(g, G)]],      // the wait before the blue bus, the wait before the red one
   shortgame: ([k]) => { const a = first(k / 10, 5), b = first(k / 10, 21); return [a > b ? (k < 5 ? 0 : 1) : 1, [Math.round(a * 100), Math.round(b * 100)]]; },
   pizza: ([D, d]) => [D * D > 2 * d * d ? 0 : 1, [D, d]],
   queues([a, x, b, y, t, pay]) { const l = a * (x * t + pay), r = b * (y * t + pay); return [l < r ? 0 : 1, [l, r, a, b, x, pay]]; },
@@ -39,7 +41,7 @@ const AGAIN = {
   repairshops: ([k, n, K, N]) => [(k + 2) / (n + 3) > K / N ? 0 : 1, [K, N, n]],
   trousers: ([x, y]) => [1, [y, Math.round(y * 0.9)]]
 };
-const LABEL = { twobuses: /red/, shortgame: /short/, pizza: /big/, queues: /left/, birthday: /again/, oven: /^Yes/, updown: /shop one/, trainapp: /On time/, stairs: /^Two/, taxi: /^A taxi/, league: /^Yes/, giftbags: /toys/, bikes: /school/, nights: /^Yes/, grey: /^Rain/, repairshops: /new/, trousers: /^Cut/, lastboat: /16:50/, light: null, van: null, driving: null };
+const LABEL = { twobuses: /blue/, shortgame: /short/, pizza: /big/, queues: /left/, birthday: /again/, oven: /^Yes/, updown: /shop one/, trainapp: /On time/, stairs: /^Two/, taxi: /^A taxi/, league: /^Yes/, giftbags: /toys/, bikes: /school/, nights: /^Yes/, grey: /^Rain/, repairshops: /new/, trousers: /^Cut/, lastboat: /16:50/, light: null, van: null, driving: null };
 let checked = 0;
 function again(id, d, answer) {
   const [better, may] = AGAIN[id](nums(d.text), d.text, d), l = LABEL[id], zero = l ? d.opts.findIndex(o => l.test(o)) : d.sides.indexOf(0); ok(zero >= 0 && d.sides[zero] === 0, id + ': the options are where they should be'); ok(answer === d.sides.indexOf(better), `${id}: worked out again, the better side is ${better}: ${d.text}`);
@@ -56,6 +58,7 @@ const sides = {}; for (const { id, it } of rows.values()) {
 console.log('always the same side is right: ' + (Object.keys(sides).filter(k => sides[k].size < 2).join(', ') || 'none'));
 
 /* ---------- every case ---------- */
+const SRC = { bet: {}, objection: {}, settle: {} }; { const src = (await import('node:fs')).readFileSync(new URL('../data/cases2.js', import.meta.url), 'utf8'), keep = TR.cases.add; TR.cases.add = (form, list) => { for (const c of list) SRC[form][c.id] = c; }; new Function(src)(); TR.cases.add = keep; }
 const most = {}, times = [], banned = /doctor|disease|cancer|pill|medicine|church|god|pray|vote|election|party president|war\b|attribute|relation|invariant|hypothesis/i, settings = {};
 const overlap = o => { const w = o.map(x => new Set(x.toLowerCase().match(/\p{L}+/gu))); return w.map((a, i) => w.reduce((t, b, j) => i === j ? t : t + [...a].filter(y => b.has(y)).length / a.size, 0)); };
 const tricks = {
@@ -65,7 +68,7 @@ const tricks = {
 };
 let sentences = 0;
 for (const form of FORMS) {
-  const P = TR.places[form], T = {}, S = { n: 0, stands: 0 };
+  const P = TR.places[form], T = {}, S = { n: 0, stands: 0, topic: 0, like: 0 };
   for (const i of fresh(form)) {
     const seen = new Set(); settings[i.setting] = (settings[i.setting] || 0) + 1; ok(TR.cases.settings.includes(i.setting), 'setting ' + i.setting);
     for (let s = 1; s <= SEEDS; s++) {
@@ -76,7 +79,15 @@ for (const form of FORMS) {
       if (it.law && TR.laws[it.law.id]) for (const x of TR.laws[it.law.id].names.concat(TR.laws[it.law.id].say)) ok(!(d.text + it.ask).toLowerCase().includes(x.toLowerCase().replace(/\.$/, '')), i.id + ': names its law');
       seen.add(JSON.stringify(d)); const o = d.opts || d.facts || d.checks.map(x => x.q); S.n++; ok(new Set(o).size === o.length, i.id + ': two options are the same');
       if (form === 'bet') { ok(it.retry === false, 'one try'); ok(/ was the better bet\. /.test(d.say) && d.why.split(' was the better bet')[0] === d.say.split(' was the better bet')[0], i.id + ': the verdict: ' + d.say); again(i.id, Object.assign({ ask: it.ask }, d), it.answer); }
-      if (form === 'objection') { ok(d.facts.length === 4 && d.facts.every(x => x.length <= 63), i.id + ': a long fact'); if (it.answer === 'stand') S.stands++; }
+      if (form === 'objection') {
+        ok(d.facts.length === 4 && d.facts.every(x => x.length <= 63), i.id + ': a long fact: ' + d.facts.find(x => x.length > 63)); if (it.answer === 'stand') S.stands++; ok(!d.facts.some(x => /^(And|But|So|Only this)\b/.test(x)), i.id + ': a fact that sounds like an answer: ' + d.facts);
+        const near = d.replies.findIndex(Boolean), key = it.answer === 'stand' ? it.trap.answer : it.answer; ok(d.replies.filter(Boolean).length === 1 && near !== key, i.id + ': one near miss beside the fact that matters'); ok(words(d.replies[near]) <= 14, i.id + ': the answer to the near miss: ' + d.replies[near]);
+        const hear = a => P.run(it, a, P.fill(it, a)).say; ok(hear(near) === d.replies[near] && (it.answer !== 'stand' || /speaks for the Voice/.test(hear(key))) && [0, 1, 2, 3].filter(a => a !== near && a !== key).every(a => hear(a) === 'True. But that doesn’t show it.'), i.id + ': what is said after a wrong fact');
+        if (it.answer !== 'stand') { const r = P.run(it, 'stand', P.fill(it, 'stand')), key2 = TR.esc(d.facts[it.answer]); ok(!r.steps.some(x => (x.show || '').includes(key2)) && r.steps.filter(x => /^f\d$/.test(x.at)).length === 4, i.id + ': after a wrong “None of these” all four are lit, and none is named'); }
+        S.topic += it.answer === 'stand' ? 0 : 0.5;      // whoever taps what belongs to the matter, for or against
+        const W = new Set((d.claim + ' ' + d.text).toLowerCase().match(/\p{L}{4,}/gu)), like = d.facts.map(x => (x.toLowerCase().match(/\p{L}{4,}/gu) || []).filter(y => W.has(y)).length); S.like += like.indexOf(Math.max(...like)) === it.answer ? 1 : 0;
+        ok(it.law ? !!TR.lines.law(it) : !i.law, i.id + ': the law of the puzzle'); if (it.law && it.answer === 'stand') ok(TR.lawlines['objection.' + i.id + ' turned'] === TR.lines.law(it), i.id + ': a claim that stands reads its own row');
+      }
       if (form === 'settle') { ok(d.checks.filter(x => x.r[0] !== x.r[1]).length === 1 && d.checks[it.answer].r[0] !== d.checks[it.answer].r[1], it.recipe + ': exactly one check tells them apart'); ok(d.checks.length === (['groupchat', 'shoes'].includes(i.id) ? 4 : 3), 'number of checks'); ok(d.checks.every(x => x.r.every(y => words(y) <= 5)), i.id + ': a long result'); }
       for (const k in tricks) T[k] = (T[k] || 0) + (tricks[k](o, d) === it.answer ? 1 : 0);
       if (s <= 20) for (const a of form === 'objection' ? [0, 1, 2, 3, 'stand'] : o.map((_, j) => j)) { const r = P.run(it, a, P.fill(it, a)), right = a === it.answer; ok(r.end === (right ? 'right' : 'breaks') && r.steps.every((x, j) => x.ok === (right || j < r.steps.length - 1)), i.id + ': the run'); ok(words(r.say) <= 14, i.id + ': say: ' + r.say); ok(!r.steps.some(x => /NaN|undefined/.test(x.show || '')), i.id + ': a hole in the run'); }
@@ -86,16 +97,41 @@ for (const form of FORMS) {
   }
   const chance = form === 'bet' ? 0.5 : form === 'settle' ? 0.32 : 0.2; for (const k in T) ok(T[k] / S.n <= chance + 0.12, `${form}: "${k}" alone is right in ${f2(T[k] / S.n)}`);
   console.log(`${form}: options only, chance ${f2(chance)}: ` + Object.entries(T).map(([k, v]) => `${k} ${f2(v / S.n)}`).join(' · ') + (form === 'objection' ? ' · always none ' + f2(S.stands / S.n) : '')); if (form === 'objection') ok(Math.abs(S.stands / S.n - 1 / 3) < 0.07, 'claims that stand: ' + f2(S.stands / S.n));
+  if (form === 'objection') { console.log(`objection: taps a fact that belongs to the matter ${f2(S.topic / S.n)} · the fact most like the claim ${f2(S.like / S.n)}`); ok(S.topic / S.n < 0.4 && S.like / S.n < 0.4, 'belonging to the matter is not enough'); }
 }
 console.log('most words before the question: ' + Object.entries(most).sort((a, b) => b[1] - a[1]).slice(0, 14).map(([k, v]) => k + ' ' + v).join(' · ')); console.log(`numbers in sentences checked: ${checked}; sentences looked at: ${sentences}; settings: ` + JSON.stringify(settings));
 
-/* ---------- the first impulse, from the data; the sentences of a law ---------- */
-{ const src = await import('node:fs').then(m => m.readFileSync(new URL('../data/cases2.js', import.meta.url), 'utf8')), keep = TR.cases.add; let sum = 0, n = 0; TR.cases.add = (form, list) => { if (form === 'bet') for (const c of list) { const w = c.rows.reduce((t, r) => t + (r.w || 1), 0); sum += c.rows.reduce((t, r) => t + (r.better === r.impulse ? (r.w || 1) : 0), 0) / w; n++; } }; new Function(src)(); TR.cases.add = keep; console.log(`first impulse right in ${f2(sum / n)} of the bets`); ok(Math.abs(sum / n - 1 / 3) < 0.07, 'first impulse right in ' + f2(sum / n)); }
-for (const f of FORMS) for (const i of fresh(f)) if (i.law) { const L = i.law.holds ? i.law : TR.lawlines[f + '.' + i.id], named = !!(TR.laws[i.law.id] && TR.laws[i.law.id].say.length === 4); ok(!!(L && L.holds) === named, i.id + ': holds'); if (L && L.holds) L.holds.forEach((h, j) => ok(h ? !(L.breaks || {})[j] : !!(L.breaks || {})[j], `${i.id}: sentence ${j + 1} holds or has a reason`)); }
+/* ---------- the first impulse and the rules of thumb, from the data ---------- */
+{ let sum = 0, n = 0; for (const c of Object.values(SRC.bet)) { const w = c.rows.reduce((t, r) => t + (r.w || 1), 0); sum += c.rows.reduce((t, r) => t + (r.better === r.impulse ? (r.w || 1) : 0), 0) / w; n++; } console.log(`first impulse right in ${f2(sum / n)} of the bets`); ok(Math.abs(sum / n - 1 / 3) < 0.07, 'first impulse right in ' + f2(sum / n)); }
+const THUMB = {      // what somebody taps who follows one rule and doesn't work it out: [case, rule, side]
+  'queues: fewer people': ['queues', n => n[0] < n[2] ? 0 : 1], 'queues: fewer things in all': ['queues', n => n[0] * n[1] < n[2] * n[3] ? 0 : 1], 'queues: fewer things each': ['queues', n => n[1] < n[3] ? 0 : 1],
+  'repairshops: the higher share': ['repairshops', n => n[0] / n[1] > n[2] / n[3] ? 0 : 1], 'repairshops: more people': ['repairshops', n => n[1] > n[3] ? 0 : 1], 'bikes: fewer stolen': ['bikes', n => n[0] < n[1] ? 0 : 1], 'bikes: more bikes there': ['bikes', n => n[2] > n[3] ? 0 : 1],
+  'light: who forgets most': ['light', () => 0], 'taxi: all taxis are yellow': ['taxi', () => 0], 'grey: rain starts grey': ['grey', () => 0], 'driving: more of all': ['driving', () => 0], 'giftbags: what there is least of': ['giftbags', () => 0], 'pizza: two are more': ['pizza', () => 1], 'twobuses: the one named first': ['twobuses', () => 1], 'trainapp: no message, no trouble': ['trainapp', () => 0], 'stairs: twice as high': ['stairs', () => 0], 'shortgame: more time to catch up': ['shortgame', () => 1], 'lastboat: as late as it goes': ['lastboat', () => 1]
+};
+{ const worst = []; for (const [name, [id, f]] of Object.entries(THUMB)) { let hit = 0; const N = 400; for (let s = 1; s <= N; s++) { const it = TR.make('bet', id, 1, 5000 + s); if (it.data.sides[it.answer] === f(nums(it.data.text))) hit++; } worst.push([hit / N, name]); ok(hit / N < 0.6, `rule of thumb “${name}” is right in ${f2(hit / N)}`); } console.log('rules of thumb: ' + worst.sort((a, b) => b[0] - a[0]).slice(0, 6).map(([v, k]) => k + ' ' + f2(v)).join(' · ')); }
+
+/* ---------- single findings that must not come back ---------- */
+{ const at = (f, id, n = 60) => Array.from({ length: n }, (_, s) => TR.make(f, id, 1, s + 1)), shown = (it, a) => TR.places.bet.run(it, a, TR.places.bet.fill(it, a)).steps.at(-1).show;
+  for (const it of at('bet', 'twobuses', 12)) { TR.places.bet.plate(it, { pick: null }, { w: 366, h: 500 }); const cols = shown(it, 0).split('<div class="cw-col').slice(1); ok(cols.length === 2 && cols.every(c => c.includes('blue bus') ? /cw-a/.test(c) && !/cw-b"/.test(c) : /cw-b/.test(c) && !/cw-a"/.test(c)), 'twobuses: the people of the blue bus are drawn in the blue'); }
+  for (const it of at('objection', 'speed', 40)) { const km = +/(\d+) km long/.exec(it.data.facts.join(' '))[1], [v] = nums(it.data.text), [w] = nums(it.data.claim), saves = 60 * km / v - 60 * km / w; ok(saves === (it.answer === 'stand' ? 10 : 3), 'speed: exactly ten or three minutes, not ' + saves); }
+  for (const it of at('objection', 'payday', 40)) ok(it.answer === 'stand' ? 52 / 4 - 1 === 12 && /one of the pay days is left out/.test(it.data.facts.join(' ')) : 52 / 4 === 13, 'payday: thirteen, or one of them left out');
+  for (const it of at('settle', 'catfed', 20)) ok(/its bowl is empty/.test(it.data.text) && (/food box/.test(it.data.checks[it.answer].q) ? /in the box/ : /Only \w+ knows/).test(it.data.why), 'catfed: the bowl is known, and the reason speaks of what was looked at');
+  for (const it of at('bet', 'trousers', 20)) ok(!/ 90 cm/.test(it.data.opts.join(' ')) || it.data.opts.filter(o => / 90 cm/.test(o)).length === 1 && (it.data.text.includes('100 cm') ? !/then cut/.test(it.data.why) : /wash first, then cut/.test(it.data.why)), 'trousers: at 100 cm nothing is left to cut'); ok(at('bet', 'trousers', 4).every(it => it.data.opts.includes('Cut them to 90 cm')), 'trousers: how much is cut');
+  for (const it of at('bet', 'taxi', 10)) ok(/^On the road now: /.test(it.data.text), 'taxi: all cars are on the road'); for (const it of at('bet', 'nights', 10)) ok(/ nights after tonight\./.test(it.data.text), 'nights: counted from tonight'); for (const it of at('bet', 'updown', 10)) ok(!/by \d+,/.test(it.data.text), 'updown: a number has its unit');
+  for (const id of ['stars', 'eight', 'oldchairs']) for (const it of at('objection', id, 80)) ok(!/for free|small pieces|flat box/.test(it.data.facts.join(' ')), id + ': a second good answer');
+  ok(!TR.places.objection.ideas.find(i => i.id === 'track').law && !TR.places.bet.ideas.find(i => i.id === 'trousers').law, 'track and trousers carry no law'); }
+
+/* ---------- the sentences of a law ---------- */
+const rowsOf = (f, i) => { const at = TR.lawlines, own = f === 'bet' ? [1, 2, 3, 4, 5, 6].map(s => TR.make(f, i.id, 1, s).law).filter(l => l.holds) : []; return [i.law.holds ? i.law : at[f + '.' + i.id], at[f + '.' + i.id + ' turned'], ...own].filter(Boolean); };
+for (const f of FORMS) for (const i of fresh(f)) if (i.law) { const R = rowsOf(f, i); ok(R.length > 0, i.id + ': holds'); for (const L of R) L.holds.forEach((h, j) => ok(h ? !(L.breaks || {})[j] : !!(L.breaks || {})[j], `${i.id}: sentence ${j + 1} holds or has a reason`)); }
+/* When a claim stands, its thought may fail: then the first sentence must not hold, and the puzzle gets no place on a line. */
+const FAILS = ['groups', 'payday', 'playground', 'ceiling', 'boot', 'cat', 'meter', 'eight', 'bikebus'];
+for (const i of fresh('objection')) if (i.law) { const t = TR.lawlines['objection.' + i.id + ' turned']; if (!SRC.objection[i.id].stands) continue; ok(!!t, i.id + ': a claim that can stand needs a row “turned”'); if (t) ok(!!t.holds[0] === !FAILS.includes(i.id), `${i.id}: does the thought hold when the claim stands?`);
+  for (let s = 1; s <= 40; s++) { const it = TR.make('objection', i.id, 1, s); if (it.answer === 'stand' && FAILS.includes(i.id)) ok(TR.lines.met({ lines: {} }, it, 'life:' + i.setting, 1, true, true) === null, i.id + ': no place on a line when the thought fails'); } }
 /* A line is three puzzles; only the first sentence may hold in all of them, whichever two places come before the case. */
 for (const law of ['key', 'order', 'never']) {
   const rest = TR.registry.filter(t => !t.case).flatMap(t => TR.places[t.place].ideas.filter(i => i.law && i.law.id === law && i.law.holds && i.law.holds[0]).map(i => ({ at: t.place, h: i.law.holds })));
-  for (const f of FORMS) for (const i of fresh(f)) if (i.law && i.law.id === law) for (const h of [i.law.holds].concat(f === 'bet' ? [1, 2, 3, 4, 5, 6].map(s => TR.make(f, i.id, 1, s).law.holds).filter(Boolean) : [])) if (h[0]) ok(!rest.some((a, x) => rest.some((b, y) => y > x && a.at !== b.at && [1, 2, 3].filter(k => h[k] && a.h[k] && b.h[k]).length > 1)), `${i.id}: another sentence could hold in all three puzzles of a line`);
+  for (const f of FORMS) for (const i of fresh(f)) if (i.law && i.law.id === law) for (const { holds: h } of rowsOf(f, i)) if (h[0]) ok(!rest.some((a, x) => rest.some((b, y) => y > x && a.at !== b.at && [1, 2, 3].filter(k => h[k] && a.h[k] && b.h[k]).length > 1)), `${i.id}: another sentence could hold in all three puzzles of a line`);
 }
 times.sort((a, b) => a - b); console.log(`TR.make ${f2(times[times.length >> 1])} ms, slowest ${times.at(-1).toFixed(0)} ms`); ok(times[times.length >> 1] < 3 && times.at(-1) < 200, 'speed');
 end('cases2');

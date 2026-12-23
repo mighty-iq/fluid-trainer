@@ -71,8 +71,11 @@ The counts of "found" are the numbered points in each report, not single puzzles
 | The queue, Who has what: 13 fixes | builder | Opus | max | 554,846 (last number) | lineup, who | | |
 | What lights it?, Crack the lock: 13 fixes | builder | Opus | max | 626,585 (last number) | spark, code | | |
 | What broke?, The cheapest way: 14 fixes | builder | Opus | max | 518,175 (last number) | fault, routes | | |
-| Item review of How sure? and Three cups, B | reviewer | Opus | max | 585,967 | evidence, moving | 17 | waits for the other list |
-| Item review of Swap your way and Moving day, B | reviewer | Opus | max | 559,510 | barter, crates | 18 | waits for the other list |
+| Item review of How sure? and Three cups, A | reviewer | Fable | max | 658,981 | evidence, moving | 11 | 6 of 11 (missed by Opus) |
+| Item review of How sure? and Three cups, B | reviewer | Opus | max | 585,967 | evidence, moving | 17 | 11 of 17 (missed by Fable) |
+| 55 cases, Objection with cards: 13 fixes, five new ideas | builder | Opus | max | 243,220 (last number) | bet, objection, settle, box | | |
+| Item review of Swap your way and Moving day, A | reviewer | Fable | max | 582,691 | barter, crates | 14 | 10 of 14 (missed by Opus) |
+| Item review of Swap your way and Moving day, B | reviewer | Opus | max | 559,510 | barter, crates | 18 | 13 of 18 (missed by Fable) |
 | Sentences for nine laws | ideas | Fable | high | 348,219 (last number) | all with a law | | |
 
 "Last run": a restart of the machine at about 18:04 UTC stopped these six builders after two to three hours. They went on from their saved state, and only the part after the restart has a number.
