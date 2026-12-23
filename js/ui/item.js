@@ -114,7 +114,9 @@
       talk(); bar(); save();
     }
 
+    let held = 0;      // a test that can't be taken back was just made: a second tap right behind it is a slip
     function act(id) {
+      if (performance.now() < held && st.guide === null && !(p.main(item, st.work) && id === 'main')) return;
       if (busy) { if (stopRun) stopRun(); return; }
       if (st.phase === 'right' || st.phase === 'told') return done(false);
       if (st.phase === 'broke') { st.free = false; st.phase = 'second'; st.work = st.next || st.work; E.item.classList.remove('won'); last = performance.now(); draw(); talk(); return save(); }
@@ -127,7 +129,7 @@
       }
       let w = p.tap(item, st.work, id);
       if (w === st.work) { if (g) step(); return; }
-      if (w.fixed) { undo = []; w = Object.assign({}, w); delete w.fixed; } else { undo.push(st.work); if (undo.length > 50) undo.shift(); }      // a test was made: no way back before it
+      if (w.fixed) { held = performance.now() + 400; undo = []; w = Object.assign({}, w); delete w.fixed; } else { undo.push(st.work); if (undo.length > 50) undo.shift(); }      // a test was made: no way back before it
       st.work = w; TR.sound.play('tap'); draw(); if (g) step(); else talk(); save();
       if (p.main(item, w).now && !busy) set();
     }

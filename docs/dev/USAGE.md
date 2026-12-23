@@ -79,7 +79,10 @@ The counts of "found" are the numbered points in each report, not single puzzles
 | How sure?, Three cups: 14 fixes | builder | Opus | max | – | evidence, moving | | |
 | Item review of One is wrong and Every jar its rule, A | reviewer | Fable | max | – | flaw.figures, kinds | 14 | 9 of 14 (missed by Opus) |
 | Item review of One is wrong and Every jar its rule, B | reviewer | Opus | max | – | flaw.figures, kinds | 14 | 9 of 14 (missed by Fable) |
-| Item review of Keep it going and Same rule new things, B | reviewer | Opus | max | – | sequence.numbers, carry.figures | 19 | waits for the other list |
+| Item review of Keep it going and Same rule new things, A | reviewer | Fable | max | 578,825 (last number) | sequence.numbers, carry.figures | 14 | 5 of 14 (missed by Opus) |
+| Item review of Keep it going and Same rule new things, B | reviewer | Opus | max | – | sequence.numbers, carry.figures | 19 | 11 of 19 (missed by Fable) |
+| Second round: Draw the after, Two ways, In or out, Guess my rule | reviewer | Fable | max | 493,443 (last number) | transform.grids, twoways.grids, sort.figures, guess.figures | 14 (4 of them old and not gone) | no second reader |
+| Second round: What broke?, The cheapest way, cases, Objection with cards | reviewer | Fable | max | 668,644 (last number) | fault, routes, bet, objection, settle, box | 16 (4 of them old and not gone) | no second reader |
 | Second round: The queue, Who has what, What lights it?, Crack the lock | reviewer | Fable | max | 557,284 (last number) | lineup, who, spark, code | 15 (4 of them old and not gone) | no second reader |
 | Sentences for nine laws | ideas | Fable | high | 348,219 (last number) | all with a law | | |
 
