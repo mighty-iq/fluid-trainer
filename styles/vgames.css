@@ -7,7 +7,7 @@
 .vgames-lamp circle{fill:none;stroke:var(--edge);stroke-width:2.2}.vgames-lamp.on circle{fill:var(--lamp);stroke:var(--lamp)}
 .vgames-ray{fill:none;stroke:var(--lamp);stroke-width:2.4;stroke-linecap:round}
 .vgames-lamp.new{animation:vgames-new .5s cubic-bezier(.2,1.6,.4,1)}@keyframes vgames-new{from{transform:scale(.4)}}
-.vgames-moves{display:flex;gap:calc(var(--top)*.15);justify-content:flex-end}.vgames-moves i{width:calc(var(--top)*.42);height:calc(var(--top)*.42);flex:none;border-radius:3px;background:var(--ink);border:1.7px solid var(--ink)}.vgames-moves .gone{background:none;border-color:var(--edge)}
+.vgames-moves{display:flex;flex-wrap:wrap;gap:calc(var(--top)*.13);width:calc(var(--top)*(.55*var(--k) - .1));flex:none}.vgames-moves i{width:calc(var(--top)*.42);height:calc(var(--top)*.42);flex:none;border-radius:3px;background:var(--ink);border:1.7px solid var(--ink)}.vgames-moves .gone{background:none;border-color:var(--edge)}
 .vgames-board{position:relative;display:grid;grid-template-columns:repeat(var(--n),var(--s));gap:calc(var(--s)/12);padding:4.5px;border:2.5px solid var(--ink);border-radius:12px;background:var(--bg)}
 .vgames-over{position:absolute;inset:4.5px;pointer-events:none}.vgames-over svg{display:block;width:100%;height:100%;overflow:visible}.vgames-over.lit,.vgames-lamps.lit,.vgames-moves.lit{filter:none}
 .vgames-sq{height:var(--s);padding:0;border:1.5px solid var(--line);border-radius:calc(var(--s)/6);background:var(--panel)}
@@ -18,11 +18,14 @@
 .vgames-t.of-a{stroke:var(--c1)}.vgames-t.of-b{stroke:var(--c3)}.vgames-t.of-a.fill{fill:var(--c1);stroke-width:1.5}.vgames-t.of-b.fill{fill:var(--c3);stroke-width:1.5}
 .vgames-link{stroke:var(--c1);stroke-width:11;stroke-linecap:round;fill:none}.vgames-white,.vgames-ink{fill:var(--vgames-white)}.vgames-pupil{fill:var(--vgames-dark)}.vgames-smile{fill:none;stroke:var(--vgames-white);stroke-width:2.2;stroke-linecap:round}
 .vgames-paint{fill:none;stroke:var(--c2);stroke-width:7;stroke-linecap:round;opacity:.62}.vgames-roll{fill:var(--ink)}.vgames-arm{fill:none;stroke:var(--ink);stroke-width:3;stroke-linejoin:round}
+.vgames-legs{fill:none;stroke:var(--c1);stroke-width:3;stroke-linecap:round}.vgames-petal{fill:var(--c4);stroke:var(--panel);stroke-width:1.6;stroke-linejoin:round}.vgames-vein{fill:none;stroke:var(--panel);stroke-width:1.6;stroke-linecap:round}.vgames-heart{fill:var(--lamp);stroke:var(--panel);stroke-width:1.6}.vgames-stem{fill:none;stroke:var(--c3);stroke-width:3;stroke-linecap:round}.vgames-leaf{fill:var(--c3)}
 .vgames-bead{fill:none;stroke:var(--c1);stroke-width:8}
 .vgames-lan{fill:var(--panel);stroke:var(--ink);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}.vgames-lan .open{fill:none}.vgames-lan .full{fill:var(--ink)}.vgames-lan.on .glass{fill:var(--lamp)}.vgames-lan .flame{fill:var(--vgames-white);stroke:none}
 .vgames-way{fill:none;stroke:var(--c1);stroke-width:5;stroke-linejoin:round;stroke-linecap:round;opacity:.32}.vgames-way.of-b{stroke:var(--c3)}.vgames-ring{fill:none;stroke:var(--mark);stroke-width:3}.vgames-num rect{fill:var(--ink)}.vgames-num text{fill:var(--bg);font-size:11.5px;font-weight:750}
 .vgames-edge{fill:var(--bg);stroke:var(--ink);stroke-width:2.6}.vgames-cell rect{fill:var(--panel);stroke:var(--line);stroke-width:1.5}.vgames-cell.rock rect{fill:var(--line);stroke:var(--edge)}.vgames-cell path{fill:none;stroke:var(--edge);stroke-width:3;stroke-linecap:round}
 /* "Give up" is a way out, not the way on: it stays quiet while the game runs */
 .item:not(.off):has(.vgames) .bar .go{background:none;border-color:var(--edge);color:var(--mute);font-weight:650}
-/* on the first page the animal and the twin blink now and then */
+/* every tap is a move: there is nothing to undo */
+.item:has(.vgames) [data-ui=undo]{visibility:hidden}
+/* on the first page the crab and the twin blink now and then */
 .visitor-art .vgames-white,.visitor-art .vgames-pupil{transform-box:fill-box;transform-origin:center;animation:vgames-blink 4.6s linear infinite}@keyframes vgames-blink{0%,94%,100%{transform:none}97%{transform:scaleY(.1)}}

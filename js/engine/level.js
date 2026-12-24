@@ -1,32 +1,40 @@
 /* How hard the next puzzle should be. One general level, one offset per kind, one per world.
-   The start: the first tries are kept in `tries` and always read together. The general level is the average of all levels that could have given them (E.read).
-   After params.start.puzzles tries the list is closed. From there the level goes on from where it stands, and every first try moves all three numbers a little.
-   The state L lives in the save: { G, uG, K, uK, W, uW, tries, miss, last5, off, day }
-     tries: [[difficulty, right 1|0, 1 if it hides a law, 1 if help was used], …], the difficulty less the offsets of that moment · null when the start is over */
+   The start: the first tries are kept in `tries` and always read together (E.read). That gives the level, the careful level below it from which the puzzles are aimed, and how often this player misses a puzzle all the same.
+   After params.start.puzzles tries the list is closed. From there the level goes on from where it stands, every first try moves all three numbers a little, and the care goes away over the next tries.
+   The state L lives in the save: { G, uG, K, uK, W, uW, tries, low, slip, care, miss, last5, off, day, n, log }
+     tries: [[difficulty, right 1|0, 1 if it hides a law, 1 help was used · 2 skipped, 1 if played beside the round], …], the difficulty less the offsets of that moment, zeros at the end left out · null when the start is over
+     low: the careful level, as long as the start lasts · care: [how far below the level the puzzles are aimed from, tries left] after it
+     n: how many tries there were · log: the last twenty of them, [type, difficulty, right, hides a law, how, beside, expectation handed in | null], so that E.undo can take one out */
 (function () {
   'use strict';
   const TR = globalThis.TR, P = () => TR.params, sig = TR.sig, logit = TR.logit;
   const E = TR.level = {};
 
-  E.start = () => ({ G: P().level.start, uG: 1, K: {}, uK: {}, W: {}, uW: {}, tries: [], miss: 0, last5: [], off: [], day: null });
+  E.start = () => { const r = E.read([]); return { G: P().level.start, uG: 1, K: {}, uK: {}, W: {}, uW: {}, tries: [], low: +r.low.toFixed(3), slip: +r.slip.toFixed(3), miss: 0, last5: [], off: [], day: null, n: 0, log: [] }; };
   const keys = type => { const t = TR.type(type); return { k: 'k' + t.kind, w: t.world || t.place }; };
   const at = (o, k, d) => o[k] === undefined ? d : o[k];
   const own = (L, type) => { const { k, w } = keys(type); return at(L.K, k, 0) + at(L.W, w, 0); };
 
   /** What this player can do in this type, on the scale of the difficulties. */
   E.ability = (L, type) => L.G + own(L, type);
-  E.expected = (L, type, difficulty) => sig(E.ability(L, type) - difficulty);
-  /** The level whose puzzles this player gets right with chance p. During the start nobody is taken to be better than what makes the hardest puzzle solved so far a sure one; `free` lifts that. */
+  /** The chance that this player knows the answer, slips and luck aside. */
+  E.chance = (L, type, difficulty) => sig(E.ability(L, type) - difficulty);
+  /** The chance of being right first time: what is known can still go wrong by a slip, what isn't can be right by luck. */
+  E.expected = (L, type, difficulty) => { const S = P().start, slip = L.slip === undefined ? S.slip : L.slip; return S.luck + (1 - slip - S.luck) * E.chance(L, type, difficulty); };
+  /** The level the puzzles are aimed from: below the general one as long as that isn't sure. */
+  E.careful = L => L.tries ? L.low === undefined ? E.read(L.tries).low : L.low : L.care ? L.G - L.care[0] * L.care[1] / P().start.careful_after : L.G;
+  /** The level whose puzzles this player knows with chance p. During the start nobody is taken to be better than what makes the hardest puzzle solved so far a sure one, and no puzzle is more than two levels above it. `free` lifts the care and both limits. */
   E.levelFor = (L, type, p, free) => {
-    const V = P().level; let g = L.G;
-    if (L.tries && !free) g = Math.min(g, Math.max(V.zero, ...L.tries.filter(t => t[1]).map(t => t[0])) + logit(P().start.hardest_solved_counts_as));
-    return TR.clamp(Math.floor((g + own(L, type) - logit(p) - V.zero) / V.logits_per_level) + 1, 1, V.levels);
+    const V = P().level; let b = (free ? L.G : E.careful(L)) - logit(p);
+    if (L.tries && !free) { const S = P().start, solved = Math.max(V.zero, ...L.tries.filter(t => t[1] && !t[4]).map(t => t[0])); b = Math.min(b, solved + logit(S.hardest_solved_counts_as) - logit(p), solved + S.above_hardest_solved * V.logits_per_level); }
+    return height(b + own(L, type));
   };
+  const height = b => { const V = P().level; return TR.clamp(Math.floor((b - V.zero) / V.logits_per_level) + 1, 1, V.levels); };
   E.difficulty = item => { const V = P().level; return V.zero + (item.level - 1 + TR.clamp(item.d === undefined ? 0.5 : item.d, 0, 0.99)) * V.logits_per_level; };
   /** Gauge: the depth solved three times out of four in this type, 1 to 12. */
-  E.gauge = (L, type) => E.levelFor(L, type, P().level.gauge_at);
+  E.gauge = (L, type) => height(E.ability(L, type) - logit(P().level.gauge_at));
 
-  /** Time away makes the estimate less sure again. `day` counts whole days. */
+  /** Time away makes the estimate less sure again: the steps after the start get larger. `day` counts whole days. */
   E.rest = (L, day) => {
     const V = P().level;
     if (L.day !== null && day > L.day) {
@@ -37,67 +45,92 @@
     L.day = day;
   };
 
-  /** The general level behind a list of first tries: the average of all levels, each weighed by how well it explains the list.
-      Before the first try it is level.start, give or take `spread`. An easy puzzle can go wrong by a slip and a hard one right by luck, so one odd answer says little.
-      A puzzle that hides a law goes wrong for most people at any level, so a miss there says next to nothing. */
+  /* ---------- the start: a list of first tries, read together ---------- */
+  const GRID = Array.from({ length: 81 }, (_, i) => -6.5 + 0.15 * i);
+  const part = how => how === 2 ? P().recovery.skip_counts : how ? P().recovery.help_counts : 1;
+  const weight = t => part(t[3]) * (t[4] ? P().start.beside_counts : 1);
+  /** How far right answers have taken the care away: each one counts one, a miss takes `miss_takes_back` of them back. A miss on a puzzle that hides a law says nothing here, and neither does a puzzle played beside the round. */
+  E.score = tries => { const S = P().start, most = (S.careful_at_most - S.careful) / S.bolder_per_right; let n = 0; for (const [, ok, law, how, beside] of tries) if (!beside) n = ok ? Math.min(most, n + 1) : law && !how ? n : Math.max(0, n - S.miss_takes_back); return n; };
+  /** Reads the list: { G, low, slip }. All levels are weighed by how well they explain it.
+      Before the first try that is level.start, give or take `spread`. A known puzzle can go wrong by a slip and an unknown one be right by luck, so one odd answer says little; and some players slip often, whatever their level (`slippery`), which shows in misses far below what they solve. A puzzle that hides a law goes wrong for most people, so a miss there says next to nothing. Older tries count less and less.
+      G: the middle of them, half lie below it. low: the careful level, with only a share of `careful` below it; right answers move it up to the level itself and a little above it (E.score), and who reads as weak is spared a little more. slip: how often this player gets a known puzzle wrong. */
   E.read = tries => {
-    const S = P().start, hidden = P().lines.right_first_time_expected.before_the_name; let sum = 0, all = 0;
-    for (let g = -6.5; g < 5.6; g += 0.15) {
-      let w = Math.exp(-0.5 * ((g - P().level.start) / S.spread) ** 2);
-      for (const [b, ok, law, help] of tries) { const p = S.luck + ((law ? hidden : 1 - S.slip) - S.luck) * sig(g - b); w *= ok ? p : help ? Math.pow(1 - p, P().recovery.help_counts) : 1 - p; }
-      sum += w * g; all += w;
-    }
-    return sum / all;
+    const S = P().start, hidden = P().lines.right_first_time_expected.before_the_name, w = tries.map(weight), post = GRID.map(() => 0); let later = 0, all = 0, slip = 0;
+    for (let i = tries.length - 1; i >= 0; i--) { const x = w[i]; w[i] = x * Math.pow(S.fades, later); later += x; }
+    for (const [share, s] of [[1 - S.slippery.share, S.slip], [S.slippery.share, S.slippery.slip]]) GRID.forEach((g, j) => {
+      let l = Math.log(share) - 0.5 * ((g - P().level.start) / S.spread) ** 2; tries.forEach(([b, ok, law], i) => { const p = S.luck + ((law ? hidden : 1 - s) - S.luck) * sig(g - b); l += w[i] * Math.log(ok ? p : 1 - p); });
+      const v = Math.exp(l); post[j] += v; all += v; slip += v * s;
+    });
+    const below = share => { let sum = 0, j = 0; while (j < GRID.length - 1 && sum + post[j] < share * all) sum += post[j++]; return GRID[j] + 0.15 * ((share * all - sum) / post[j] - 0.5); };      // the level with this share of the weight below it
+    const low = below(S.careful + S.bolder_per_right * E.score(tries)), W = S.weak; return { G: below(0.5), low: low - W.spared * TR.clamp((W.below - low) / W.over, 0, 1), slip: slip / all };
   };
+  const reread = L => { const r = E.read(L.tries); L.G = r.G; L.low = +r.low.toFixed(3); L.slip = +r.slip.toFixed(3); };
+  /** The start is over after so many counted tries. Skipped puzzles and those played beside the round don't use it up. */
+  const over = tries => tries.filter(t => !t[4] && t[3] !== 2).length >= P().start.puzzles;
+  const close = L => { L.care = [+Math.max(0, L.G - L.low).toFixed(3), P().start.careful_after]; L.tries = null; delete L.low; };
+  const KEPT = 60;
 
-  /** Moves the general level, the offset of the kind and that of the world. help: solved with help before a first try, which weighs only a part of a miss. */
-  function move(L, type, b, exp, ok, door, help) {
-    const V = P().level, { k, w } = keys(type), part = help ? P().recovery.help_counts : 1, off = ((ok ? 1 : 0) - exp) * part; let boost = 1;      // a puzzle that hides a law says more about the law than about the level
-    if (L.tries) { L.tries.push([+(b - own(L, type)).toFixed(2), ok ? 1 : 0].concat(help ? [door ? 1 : 0, 1] : door ? 1 : [])); L.G = E.read(L.tries); }
+  /* ---------- one first try ---------- */
+  /** A try: [type, difficulty, right 1|0, hides a law 1|0, how: 1 solved with help before a first try · 2 skipped without a try, beside 1|0, the expectation handed in | null]. */
+  const LOG = 20, hides = item => !!(item.law && !item.law.open), a_try = (type, item, ok, how, beside, given) => [type, +E.difficulty(item).toFixed(3), ok ? 1 : 0, hides(item) ? 1 : 0, how, beside ? 1 : 0, given === undefined ? null : given];
+  const expect = (L, [type, b, , door, how, , given]) => given !== null ? given : how && door ? Math.min(E.expected(L, type, b), P().lines.right_first_time_expected.before_the_name) : E.expected(L, type, b);
+  /** Moves the general level, the offset of the kind and that of the world. */
+  function move(L, t) {
+    const [type, b, ok, door, how, beside] = t, V = P().level, U = V.catch_up, { k, w } = keys(type), exp = expect(L, t), x = part(how), off = (ok - exp) * x, open = !!L.tries; let boost = 1;
+    if (!door) L.off = L.off.concat([[+off.toFixed(2), +(exp * (1 - exp) * x).toFixed(3)]]).slice(-U.of_last);
+    if (open) { const e = [+(b - own(L, type)).toFixed(2), ok, door, how, beside]; while (e.length > 2 && !e[e.length - 1]) e.pop(); L.tries.push(e); while (L.tries.length > KEPT) { const i = L.tries.findIndex(t => t[4] || t[3] === 2); L.tries.splice(Math.max(0, i), 1); } reread(L); }
     else {      // catching up: when the last answers keep saying the same (better, or worse, than expected), the steps grow until they agree again
-      const U = V.catch_up; if (!door) L.off = L.off.concat([[+off.toFixed(2), +(exp * (1 - exp) * part).toFixed(3)]]).slice(-U.of_last);
-      const z = TR.sum(L.off.map(x => x[0])) / Math.sqrt(Math.max(0.3, TR.sum(L.off.map(x => x[1])))); if (L.off.length >= 5 && z * off > 0 && Math.abs(z) > U.from) boost = Math.min(U.most, 1 + (Math.abs(z) - U.from) * 2.5);
+      const z = TR.sum(L.off.map(o => o[0])) / Math.sqrt(Math.max(0.3, TR.sum(L.off.map(o => o[1])))); if (L.off.length >= 5 && z * off > 0 && Math.abs(z) > U.from) boost = Math.min(U.most, 1 + (Math.abs(z) - U.from) * 2.5);
     }
-    const step = (u, share) => V.k0 * (V.sure + V.unsure * u) * share * off * (door ? V.law_counts : boost);
-    if (!L.tries) { L.G += step(L.uG, V.shares.overall); L.uG = Math.max(0, L.uG - V.overall.fall_per_answer); }
-    L.K[k] = (at(L.K, k, 0) + step(at(L.uK, k, 1), V.shares.kind)) * 0.995;
-    L.W[w] = (at(L.W, w, 0) + step(at(L.uW, w, 1), V.shares.world)) * 0.995;
+    const step = (u, share) => V.k0 * (V.sure + V.unsure * u) * share * off * (door ? V.law_counts : boost), more = open && beside ? V.shares.overall * (1 - P().start.beside_counts) / 2 : 0;      // a puzzle that hides a law says more about the law than about the level; one beside the round says about its kind and world what it doesn't say about the general level
+    if (!open) L.G += step(L.uG, V.shares.overall); L.uG = Math.max(0, L.uG - V.overall.fall_per_answer);
+    L.K[k] = (at(L.K, k, 0) + step(at(L.uK, k, 1), V.shares.kind + more)) * 0.995;
+    L.W[w] = (at(L.W, w, 0) + step(at(L.uW, w, 1), V.shares.world + more)) * 0.995;
     L.uK[k] = Math.max(0, at(L.uK, k, 1) - V.offset.fall_per_answer);
     L.uW[w] = Math.max(0, at(L.uW, w, 1) - V.offset.fall_per_answer);
-    if (L.tries && L.tries.length >= P().start.puzzles) { L.tries = null; L.off = []; }
-    L.miss = ok ? 0 : L.miss + 1;
-    L.last5 = L.last5.concat(ok ? 1 : 0).slice(-P().recovery.hard_run[1]);
+    if (open) { if (over(L.tries)) close(L); } else if (L.care && !beside && how !== 2 && !--L.care[1]) delete L.care;
+    L.n = (L.n || 0) + 1; L.log = (L.log || []).concat([t]).slice(-LOG); L.miss = ok ? 0 : L.miss + 1;
+    if (how !== 2) L.last5 = L.last5.concat(ok).slice(-P().recovery.hard_run[1]);
   }
-  const hides = item => !!(item.law && !item.law.open);
-  /** One first try. Returns { expected, before } — `before` puts everything back ("My rule fits too"). */
-  E.answer = (L, type, item, ok, expected) => {
-    const before = TR.clone(L), b = E.difficulty(item), exp = expected === undefined || expected === null ? E.expected(L, type, b) : expected;
-    move(L, type, b, exp, ok, hides(item), false); return { expected: exp, before };
-  };
+  /** One first try. Returns { expected, before }: the state before it, for E.undo. beside: played outside the round (Play here, a Rematch from the shelf). */
+  E.answer = (L, type, item, ok, expected, beside) => { const before = TR.clone(L), t = a_try(type, item, ok, 0, beside, expected), exp = expect(L, t); move(L, t); return { expected: exp, before }; };
   /** Solved with help before a first try: `help_counts` of a miss. For kindness it is a whole one: it joins the last five and the misses in a row. */
-  E.helped = (L, type, item) => { const b = E.difficulty(item), exp = E.expected(L, type, b), door = hides(item); move(L, type, b, door ? Math.min(exp, P().lines.right_first_time_expected.before_the_name) : exp, false, door, true); };
+  E.helped = (L, type, item, beside) => move(L, a_try(type, item, false, 1, beside));
+  /** Skipped before a first try: `skip_counts` of a miss. It joins the misses in a row, but not the last five. */
+  E.skipped = (L, type, item, beside) => move(L, a_try(type, item, false, 2, beside));
+  /** Takes one try out again ("My rule fits too"): back to the state before it, and everything played since once more. After more than twenty others it stays counted. */
+  E.undo = (L, before) => {
+    const since = (L.n || 0) - (before.n || 0) - 1, later = since > 0 ? L.log.slice(-since) : [], day = L.day; if (since > LOG) return L;
+    for (const k in L) delete L[k]; Object.assign(L, TR.clone(before)); if (since > 0) { E.rest(L, day); for (const t of later) move(L, t); } return L;
+  };
 
+  /* ---------- what is aimed at ---------- */
   E.hard = L => { const [n, of] = P().recovery.hard_run; return L.last5.length === of && L.last5.filter(x => !x).length >= n; };
-  /** Right answers in a row, as long as the start lasts. A miss on a puzzle that hides a law doesn't end them. */
-  const row = L => { let n = 0; for (const [, ok, law, help] of L.tries.slice().reverse()) if (ok) n++; else if (!law || help) break; return n; };
-  /** The least chance of success aimed at during the start: high at level.start and below. It falls the further the level has climbed and with every right answer in a row, so that nobody who gets everything right is left with easy puzzles. 0 when the start is over. */
-  E.kind = L => { const S = P().start; return L.tries ? sig(logit(S.kind_target) - S.kind_falls_per_logit * Math.max(0, L.G - P().level.start) - S.kind_falls_per_right_in_a_row * row(L)) : 0; };
-  /** True while the start still holds the second place of a round above its usual target. "Harder" ends it at once. */
-  E.protectedNow = (L, pace) => pace !== 'harder' && E.kind(L) > P().round.targets.second;
-  /** The chance of success aimed at, after all the rules that soften it. T: the targets in use, pace: normal, harder or easier. */
+  /** True as long as no wrong doors come: in the start until the careful level has climbed `doors_above_start` over the start value. After it none for half of the time in which the care goes away, then in every second place. "Harder" ends it at once. */
+  E.protectedNow = (L, pace) => {
+    const S = P().start; if (pace === 'harder' || !(L.tries || L.care) || E.careful(L) >= P().level.start + S.doors_above_start) return false;
+    return !!L.tries || L.care[1] > S.careful_after / 2 || L.care[1] % 2 === 1;
+  };
+  /** The chance of success aimed at, after the rules that soften it. T: the targets in use, pace: normal, harder or easier. */
   E.target = (L, p, T, pace) => {
-    const R = P().recovery; if (pace !== 'harder') p = Math.max(p, E.kind(L));
-    if (L.miss >= R.after_misses_in_a_row) return Math.max(p, pace === 'harder' ? T.first : R.next_target);
+    const R = P().recovery; if (L.miss >= R.after_misses_in_a_row) return Math.max(p, pace === 'harder' ? T.first : R.next_target);
     return E.hard(L) ? Math.max(p, T.last) : p;
   };
 
-  /** A save from before the start was read this way (it has no `tries`): whoever is still in the opening script gets a level worked out afresh from what the places remember. Everybody else goes on from where they stand. */
+  /* ---------- older saves ---------- */
+  /** A save from before the start was read this way has no `tries`: the level is worked out afresh from what the places remember, at most the last 60 tries. */
   E.renew = S => {
-    const L = S.level; if (!L || L.tries !== undefined) return;
-    for (const x of ['steps', 'climbing', 'settle']) delete L[x]; L.off = L.off || []; L.tries = null;
-    if (S.round > Math.max(...Object.keys(P().first_session.rounds))) return;
+    const L = S.level; if (!L) return;
+    if (L.tries !== undefined) { if (L.tries && L.low === undefined) reread(L); return; }
+    for (const x of ['steps', 'climbing', 'settle']) delete L[x];
     const allHide = id => TR.places[id].ideas.every(i => i.law && !i.law.open);      // whether a puzzle hid a law isn't remembered, only that all of a place do
-    const tries = Object.keys(S.places).filter(id => TR.places[id]).flatMap(id => (S.places[id].hist || []).map(([level, ok]) => [E.difficulty({ level }), ok].concat(allHide(id) ? 1 : [])));
-    Object.assign(L, { G: E.read(tries), uG: 1, K: {}, uK: {}, W: {}, uW: {}, off: [], tries: tries.length < P().start.puzzles ? tries : null });
+    const tries = inTime(Object.keys(S.places).filter(id => TR.places[id]).flatMap(id => (S.places[id].hist || []).map(([level, ok, day]) => [[+E.difficulty({ level }).toFixed(2), ok ? 1 : 0].concat(allHide(id) ? 1 : []), day || 0])), L.last5 || []).slice(-KEPT);
+    Object.assign(L, { uG: Math.min(L.uG === undefined ? 1 : L.uG, Math.max(0, 1 - tries.length * P().level.overall.fall_per_answer)), K: {}, uK: {}, W: {}, uW: {}, off: [], n: 0, log: [], tries }); reread(L); if (over(tries)) close(L);
+  };
+  /** The places remember the day of a try, not its turn. Within a day the misses are spread evenly; the end is put in the order of the last five. */
+  const inTime = (list, last5) => {
+    const days = [...new Set(list.map(x => x[1]))].sort((a, b) => a - b), out = days.flatMap(d => { const x = list.filter(y => y[1] === d).map(y => y[0]); return [0, 1].flatMap(ok => { const z = x.filter(t => t[1] === ok); return z.map((t, i) => [(i + 0.5) / z.length, t]); }).sort((a, b) => a[0] - b[0]).map(y => y[1]); }), end = [];
+    for (const ok of last5.slice().reverse()) { const i = out.map(t => t[1]).lastIndexOf(ok ? 1 : 0); if (i >= 0) end.unshift(out.splice(i, 1)[0]); }
+    return out.concat(end);
   };
 })();

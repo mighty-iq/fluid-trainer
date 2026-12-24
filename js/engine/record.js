@@ -11,36 +11,46 @@
     return { what: 'puzzle', type: e[0], recipe: item.recipe, role: shown ? 'lesson' : 'practice', slot: 'intro', p: null, law: item.law ? item.law.id : null, expected: null, shown };
   };
 
+  /** Played beside the round: *Play here*, a Rematch from the shelf. */
+  const beside = step => step.slot === 'stay' || step.slot === 'rematch';
   /** The first try. Only here do level and depth move. Returns { expected, before, marks } */
   R.first = function (S, step, item, ok, day) {
     if (step.role !== 'practice') return { expected: null, before: null, marks: [] };
     L.renew(S); const p = C.place(S, item.place), before = { level: TR.clone(S.level), place: TR.clone(p), opened: p.held };
-    const a = L.answer(S.level, step.type, item, ok, step.expected), D = P().depth, marks = [];
+    const a = L.answer(S.level, step.type, item, ok, step.expected, beside(step)), D = P().depth, marks = [];
     p.n++; S.puzzles++; S.sinceNew++; p.hist = p.hist.concat([[item.level, ok ? 1 : 0, day]]).slice(-40);
-    const g = L.gauge(S.level, step.type), last = p.hist.slice(-D.down_after_misses[1]).filter(h => !h[1]).length;
-    if (ok && g > p.gauge) p.gauge = g; else if (!ok && last >= D.down_after_misses[0] && p.gauge > 1 && g < p.gauge) p.gauge--;
+    const solved = Math.max(0, ...p.hist.filter(h => h[1]).map(h => h[0])), g = S.level.tries ? Math.min(L.gauge(S.level, step.type), solved + P().start.above_hardest_solved) : L.gauge(S.level, step.type), last = p.hist.slice(-D.down_after_misses[1]).filter(h => !h[1]).length;
+    if (ok && g > p.gauge) p.gauge = g; else if (!ok && last >= D.down_after_misses[0] && p.gauge > 1 && g < p.gauge) { p.gauge--; before.fell = 1; }
     for (let lv = p.held + 1; lv <= item.level; lv++) {
       const w = p.hist.filter(h => h[0] >= lv).slice(-D.held[1]);
       if (w.length === D.held[1] && TR.sum(w.map(h => h[1])) >= D.held[0] && new Set(w.map(h => h[2])).size >= D.days) { p.held = lv; marks.push(lv); }
     }
     return { expected: a.expected, before, marks, rose: p.gauge > before.place.gauge };
   };
-  /** "My rule fits too": as if the puzzle had not been there. */
-  R.undo = function (S, item, before) { if (before) { S.level = before.level; S.places[item.place] = before.place; } };
+  /** "My rule fits too": as if this one try had not been there. What was played since stays. */
+  R.undo = function (S, item, before) {
+    if (!before) return; const p = S.places[item.place], since = p ? p.n - before.place.n - 1 : 0; L.undo(S.level, before.level);
+    if (since <= 0) { S.places[item.place] = before.place; return; }
+    if (p.hist.length > since) p.hist.splice(p.hist.length - 1 - since, 1); p.n--; p.gauge += before.fell || 0;
+  };
 
   /** The puzzle is left. Returns { lit } */
   R.left = function (S, step, item, r, day) {
     if (!['practice', 'wall', 'sent', 'stay'].includes(step.role)) return { lit: false };      // cases, lessons, sealed puzzles, visitors and Climb leave no trace on the map or the shelf
-    if (r.helped && r.first === null && step.role === 'practice') { L.renew(S); L.helped(S.level, step.type, item); }      // help used: half a miss for the level, nothing for the hill
+    if (r.first === null && step.role === 'practice' && !r.fits) { L.renew(S); if (r.helped) L.helped(S.level, step.type, item, beside(step)); else if (r.skipped) L.skipped(S.level, step.type, item, beside(step)); }      // help and skipping weigh a part of a miss for the level, nothing for the hill; a puzzle the player objects to weighs nothing
     const p = C.place(S, item.place), out = { lit: false }, idea = item.idea[0] === '_' ? item.sister : item.idea;
     if (r.solved && !r.helped && !p.lit) { p.lit = day; out.lit = true; }
     if (idea && !r.fits) {
       const m = p.met[idea] = p.met[idea] || { n: 0, won: 0, at: 0 }; m.n++; m.at = S.puzzles; if (r.first) m.won++;
       if ((!r.solved || r.helped) && !S.rematch.some(x => x.type === step.type && x.idea === idea)) S.rematch = S.rematch.concat({ type: step.type, idea, level: Math.max(1, item.level), round: S.round, day, recipe: item.recipe }).slice(-12);
     }
+    if (step.role === 'practice' && r.first !== null && !r.fits) S.quick = (S.quick || []).concat(!r.first ? 0 : r.ms < P().recovery.offer_harder.quick_below * TR.type(step.type).secs[1] * 1000 ? 2 : 1).slice(-P().recovery.offer_harder.of_last);
     if (r.skipped && r.first === null) { const k = TR.type(step.type).kind; S.skips[k] = (S.skips[k] || 0) + 1; out.askFewer = S.skips[k] === P().recovery.skips_of_a_kind_before_asking; }
     return out;
   };
+
+  /** For "That was quick. Harder?" on the card: most of the last first tries were right, and most of these took a fraction of the time the type usually takes. A miss now and then doesn't count against it: who is quick and slips often gets puzzles that are too easy, and the answers alone don't show it (docs/dev/PLAN.md §8). */
+  R.tooEasy = S => { const Q = P().recovery.offer_harder, x = S.quick || []; return S.settings.pace !== 'harder' && !L.hard(S.level) && x.length >= Q.of_last && x.filter(v => v).length >= Q.right && x.filter(v => v === 2).length >= Q.quick; };
 
   /** Personal speed: how long this player takes against the catalogue's middle, moved gently. */
   R.pace = function (S, step, ms) {

@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   const TR = globalThis.TR, ASK = 'Which handles must be pulled so that the puppet stands like its shadow?';
-  const PARTS = ['head', 'armL', 'armR', 'legL', 'legR'], NAME = { head: 'head', armL: 'left arm', armR: 'right arm', legL: 'left leg', legR: 'right leg' };
+  const PARTS = ['head', 'armL', 'armR', 'legL', 'legR'], NAME = { head: 'head', armL: 'arm on the left', armR: 'arm on the right', legL: 'leg on the left', legR: 'leg on the right' };      // left and right as seen on the screen: the puppet looks at us
   const STEPS = { h: ['bowed', 'straight', 'thrown back'], a: ['down', 'level', 'up'], l: ['down', 'half lifted', 'lifted high'] }, no = p => PARTS.indexOf(p), side = p => p.endsWith('L') ? -1 : 1;
   const list = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
 
@@ -22,14 +22,14 @@
   const SHORT = { h: 'head', a: 'armL', b: 'armR', l: 'legL', m: 'legR' };      // a b the arms, l m the legs, each left and right as seen on the screen
   const task = (start, target, handles, answer, why) => () => ({ ask: ASK, retry: false, data: { start: [...start].map(Number), target: [...target].map(Number), handles: handles.split(' ').map(h => h.match(/[hablm][+-]/g).map(x => [SHORT[x[0]], x[1] === '+' ? 1 : -1])), why }, answer });
   const TASKS = {
-    v1: task('00000', '11000', 'a+ h+ m+', [0, 1], 'A pull moves everything on its strings one step. The shadow lifts its head and its left arm: handles 1 and 2.'),
-    v2: task('00000', '11010', 'a+m+ h+ l+m+ a+l+', [1, 3], 'The right leg stays down, so handles 1 and 3 are out. Handle 4 lifts the left arm and leg, handle 2 the head.'),
-    v3: task('00000', '11201', 'h+b+ a+b+ a+ m+', [0, 1, 3], 'The right arm goes up two steps, so both its handles are pulled. That lifts the left arm too, so handle 3 stays.'),
-    v4: task('00100', '11100', 'b+ h+l+ a+ h+a+b-', [0, 3], 'Handle 4 lifts the head and the left arm, but lets the right arm down. Handle 1 brings that arm back up.'),
-    v5: task('00001', '01111', 'h+ h+b+ a+l+ b+l+ l-', [2, 3, 4], 'Handles 3 and 4 lift one arm each, and both lift the left leg: one step too many. Handle 5 takes it back.'),
-    v6: task('01100', '02201', 'a+b- b+m+ a+m- h-l+ b+', [0, 1, 4], 'Handle 1 lifts the left arm but lets the right one down. Handles 2 and 5 lift it twice, and 2 the right leg.'),
-    v7: task('01100', '12120', 'h+b-l+ h+ l+ h-b+l+ a+', [0, 1, 3, 4], 'Handles 1 and 4 undo each other at head and right arm, but lift the left leg twice. Handles 2 and 5 do the rest.'),
-    v8: task('00000', '10101', 'b+ h+m+ a+l+ a+', [0, 1], 'The left arm stays down, so handles 3 and 4 are out. Handles 1 and 2 lift the head, the right arm and leg.')
+    v1: task('00000', '11000', 'a+ h+ m+', [0, 1], 'A pull moves everything on its strings one step. The shadow lifts its head and the arm on the left: handles 1 and 2.'),
+    v2: task('00000', '11010', 'a+m+ h+ l+m+ a+l+', [1, 3], 'The leg on the right stays down: not 1, not 3. Handle 4 lifts the arm and leg on the left, 2 the head.'),
+    v3: task('00000', '11201', 'h+b+ a+b+ a+ m+', [0, 1, 3], 'Two steps for the arm on the right: 1 and 2. They lift the other arm too, so not 3. Handle 4 lifts the leg.'),
+    v4: task('00100', '11100', 'b+ h+l+ a+l+ h+a+b-', [0, 3], 'Handle 4 lifts the head and the arm on the left, but lets the other arm down. Handle 1 brings that arm back up.'),
+    v5: task('00001', '02111', 'b+ h+a+ a+l+ a+b+l+ l-', [2, 3, 4], 'The arm on the left needs 3 and 4. Together they lift the leg below it one step too far, and 5 takes it back.'),
+    v6: task('01101', '02202', 'a+b- b+m+ a+m- h-l+ b+', [0, 1, 4], 'Handle 1 lifts the arm on the left but lets the other one down. So that one needs two pulls up: 2 and 5.'),
+    v7: task('11100', '22120', 'h+b-l+ h+ a+m+ h-b+l+ a+', [0, 1, 3, 4], 'Handles 1 and 4 undo each other at the head and one arm, but lift the leg twice. Then 2 and 5 do the rest.'),
+    v8: task('00000', '10101', 'b+ h+m+ a+l+ a+', [0, 1], 'The arm on the left stays down: not 3, not 4. Handles 1 and 2 lift the head, the other arm and a leg.')
   };
 
   /* ---------- the figure, in units around the middle of its shoulders ---------- */
@@ -40,7 +40,7 @@
   function tie(part, step, slot) {
     const s = side(part), a = deg(part, step);
     if (part === 'head') { const [x, y] = spin(...TIE.h[slot], a); return [x, y + NECK]; }
-    if (part[0] === 'a') { const [x, y] = spin(0, TIE.a[slot], a); return [s * SHO[0] + x, SHO[1] + y]; }
+    if (part[0] === 'a') { const [x, y] = spin(step ? 0 : s * 12, TIE.a[slot], a); return [s * SHO[0] + x, SHO[1] + y]; }      // on an arm that hangs the arrows sit on its outer side: the arm can be seen, and they are nowhere near the leg
     const q = TIE.l[slot], [x, y] = spin(0, Math.min(q, THIGH), a); return [s * HIP[0] + x, HIP[1] + y + Math.max(0, q - THIGH)];
   }
   const turn = (a, b, inner) => `<g class="vpuppet-turn" style="--a:${a}deg;--b:${b}deg">${inner}</g>`;
@@ -86,7 +86,7 @@
   const say = a => PARTS.map((p, i) => NAME[p] + ' ' + STEPS[p[0]][a[i]]).join(', ');
   TR.place({
     id: 'vpuppet', name: 'Puppet', version: 1, visitor: true, ideas: [], script: TASKS,
-    how: 'Tap a handle to choose it, tap it again to let go. Nothing moves until you tap Pull, and a part that is pulled too far jams the strings.',
+    how: 'Tap a handle to choose it, tap it again to let go. The arrow on a string shows which way it moves a part: one step, from dot to dot. Nothing moves until you tap Pull. If a part would go past its last dot, the strings get stuck and nothing moves at all.',
     levels: ['one', 'two', 'three', 'four', 'five', 'six'],
     start: () => ({ pulled: [], done: false }), plate, tools: () => '', toolsHeight: () => 44,
     /* Pull moves the puppet and ends the try */
@@ -100,7 +100,7 @@
     keys: item => Object.fromEntries(item.data.handles.map((_, h) => [h + 1, 'h' + h])),
     /* the chosen handles are pulled one after another; then the parts are held against the shadow, from the head down */
     run(item, a) {
-      const d = item.data, s = sum(d, a), bad = jam(s), right = fits(d, a), steps = pulls(d, a); if (bad.length) return { end: 'breaks', say: `The strings jam at the ${NAME[bad[0]]}.`, steps: [{ at: 'rig', show: rig(d, a, d.start, null, bad), ok: false }], work: { pulled: a, done: false } };
+      const d = item.data, s = sum(d, a), bad = jam(s), right = fits(d, a), steps = pulls(d, a); if (bad.length) return { end: 'breaks', say: `The strings get stuck at the ${NAME[bad[0]]}.`, steps: [{ at: 'rig', show: rig(d, a, d.start, null, bad), ok: false }], work: { pulled: a, done: false } };
       const off = PARTS.find((p, i) => s[i] !== d.target[i]), i = no(off), by = off ? s[i] - d.target[i] : 0;
       steps.push(right ? { at: 'shadow', show: shadow(d, PX, true), ok: true } : { at: 'shadow', ok: false });
       return right ? { end: 'right', say: 'It stands like its shadow.', steps, work: { pulled: a, done: true } } : { end: 'breaks', say: `The ${NAME[off]} is ${Math.abs(by) === 1 ? 'one step' : 'two steps'} too ${by > 0 ? 'high' : 'low'}.`, steps, work: { pulled: a, done: false } };
@@ -108,7 +108,7 @@
     tell(item) { const d = item.data; return { say: d.why, steps: pulls(d, item.answer).concat({ at: 'shadow', show: shadow(d, PX, true), ok: true }), work: { pulled: [], done: false } }; },
     refuted: (item, a) => fits(item.data, a) ? null : { at: 'shadow' },
     why: item => item.data.why,
-    words(item, w) { const d = item.data, s = sum(d, w.pulled), bad = w.done ? jam(s) : []; return `The puppet: ${say(w.done ? pose(d, w.pulled) : d.start)}. Its shadow: ${say(d.target)}. ${d.handles.length} handles with strings.` + (w.pulled.length ? ` Chosen: ${list(w.pulled.map(h => h + 1))}.` : '') + (bad.length ? ` The strings jam at the ${NAME[bad[0]]}.` : ''); },
+    words(item, w) { const d = item.data, s = sum(d, w.pulled), bad = w.done ? jam(s) : []; return `The puppet: ${say(w.done ? pose(d, w.pulled) : d.start)}. Its shadow: ${say(d.target)}. ${d.handles.length} handles with strings.` + (w.pulled.length ? ` Chosen: ${list(w.pulled.map(h => h + 1))}.` : '') + (bad.length ? ` The strings are stuck at the ${NAME[bad[0]]}.` : ''); },
     looks: item => [{ pulled: item.data.handles.map((_, h) => h), done: false }, { pulled: item.data.handles.map((_, h) => h), done: true }, { pulled: item.answer, done: true }],
     thumb(item, box) { return `<svg viewBox="-92 -64 184 220" width="${box.w}" height="${box.h}" aria-hidden="true">${figure(item.data.target)}</svg>`; },
     /* the picture on the first page: another pose, on two strings that hang from a cross of wood */

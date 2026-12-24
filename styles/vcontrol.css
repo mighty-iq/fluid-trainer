@@ -16,9 +16,11 @@
 .vcontrol-push{fill:var(--mark)}.vcontrol-speed{font-size:12px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:5px;stroke-linejoin:round}.vcontrol-path.fat{stroke-width:9}.vcontrol .lit,.vcontrol.lit{filter:none}
 .vcontrol-slot{stroke:var(--line);stroke-width:9;stroke-linecap:round;fill:none}.vcontrol-knob{fill:var(--ink)}.vcontrol-knob.down{fill:var(--mark)}
 .vcontrol-levers{display:grid;grid-template-columns:repeat(3,minmax(0,124px));justify-content:center;gap:10px;height:100%;padding-top:2px}
-.vcontrol-lever{background:var(--panel);border:1.5px solid var(--edge);border-radius:14px;padding:4px;display:grid;place-items:center;overflow:hidden}.vcontrol-lever svg{height:100%;max-height:92px;width:auto;overflow:visible}
+.vcontrol-lever{background:var(--panel);border:1.5px solid var(--edge);border-radius:14px;padding:4px;display:grid;grid-template-rows:minmax(0,1fr);place-items:center;overflow:hidden}.vcontrol-lever svg{height:100%;max-height:92px;width:auto;overflow:visible}
 .vcontrol-arm path{stroke:var(--ink);stroke-width:6;stroke-linecap:round;fill:none}.vcontrol-arm circle{fill:var(--ink)}
 .vcontrol-lever.last{border-color:var(--mark)}.vcontrol-lever.last .vcontrol-arm circle{stroke:var(--mark);stroke-width:4}.vcontrol-lever.last .vcontrol-arm{animation:vcontrol-pull .42s ease-in-out}@keyframes vcontrol-pull{35%,55%{transform:scaleY(-1)}}
 .vcontrol-lever:active .vcontrol-arm{transform:scaleY(.4)}
+/* every lever is a move: there is nothing to undo */
+.item:has(.vcontrol) [data-ui=undo]{visibility:hidden}
 /* "Give up" is a way out, not the way on: it stays quiet while the try runs */
 .item:not(.off):has(.vcontrol) .bar .go{background:none;border-color:var(--edge);color:var(--mute);font-weight:650}

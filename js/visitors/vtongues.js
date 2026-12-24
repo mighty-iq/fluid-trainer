@@ -1,4 +1,4 @@
-/* Visitor: Tongues. Four small pictures, each with what the speakers of an invented language say for it, and a fifth without words. The player builds the fifth sentence from word tiles.
+/* Visitor: Strange languages. Four small pictures, each with what the speakers of an invented language say for it, and a fifth without words. The player builds the fifth sentence from word tiles.
    Every puzzle is another language with another habit. A picture is data: one or two groups { thing, n, size }, with two groups the first lies on the second.
    The cards are html in sizes that CSS counts from --ph (height of a picture) and --f (size of the words), so that `tell`, which gets no box, can hand out cards that fit. */
 (function () {
@@ -10,16 +10,16 @@
   const TONGUES = {
     v1: { shown: [[[g('fish', 2)], 'mako ne'], [[g('fish', 3)], 'mako do'], [[g('bird')], 'tili su'], [[g('bird', 3)], 'tili do']], ask: [g('bird', 2)], answer: 'tili ne', tiles: 'mako tili su ne do',
       mean: { mako: ['fish', 'fish'], tili: ['bird', 'birds'], su: ['one', 'one'], ne: ['two', 'two'], do: ['three', 'three'] }, why: 'The thing comes first, then how many: “tili” is bird and “ne” is two.' },
-    v2: { shown: [[[g('cup'), g('stone')], 'noka ruko wa'], [[g('stone'), g('cup')], 'ruko noka wa'], [[g('snake'), g('stone')], 'noka sisa wa'], [[g('cup'), g('snake')], 'sisa ruko wa']], ask: [g('snake'), g('cup')], answer: 'ruko sisa wa', tiles: 'noka ruko sisa wa',
-      mean: { noka: ['stone', 'the stone'], ruko: ['cup', 'the cup'], sisa: ['snake', 'the snake'], wa: ['on', 'one thing on another'] }, why: 'They begin at the bottom. What lies below is named first and “wa” closes the sentence: cup, snake, on.' },
-    v3: { shown: [[[g('fish')], 'pemu'], [[g('fish', 3)], 'pemu -k ga'], [[g('leaf', 3)], 'hali -k ga'], [[g('leaf', 2)], 'hali -k ti']], ask: [g('fish', 2)], answer: 'pemu -k ti', tiles: 'pemu hali -k ti ga',
+    v2: { shown: [[[g('fish')], 'pemu'], [[g('fish', 3)], 'pemu -k ga'], [[g('leaf', 3)], 'hali -k ga'], [[g('leaf', 2)], 'hali -k ti']], ask: [g('fish', 2)], answer: 'pemu -k ti', tiles: 'pemu hali -k ti ga',
       mean: { pemu: ['fish', 'fish'], hali: ['leaf', 'leaves'], '-k': ['more', 'more than one'], ti: ['two', 'two'], ga: ['three', 'three'] }, why: 'They say it twice: “-k” for more than one, then the number. So two fish is “pemu-k ti”.' },
-    v4: { shown: [[[g('bird', 1, 'big')], 'tili lu- -li'], [[g('fish', 1, 'small')], 'mako pi- -ko'], [[g('stone', 1, 'big')], 'noka lu- -ka'], [[g('stone', 1, 'small')], 'noka pi- -ka']], ask: [g('bird', 1, 'small')], answer: 'tili pi- -li', tiles: 'tili mako noka lu- pi- -li -ko -ka',
-      mean: { tili: ['bird', 'birds'], mako: ['fish', 'fish'], noka: ['stone', 'stones'], 'lu-': ['big', 'big'], 'pi-': ['small', 'small'], '-li': ['', 'birds'], '-ko': ['', 'fish'], '-ka': ['', 'stones'] }, why: 'They rhyme! The size word ends like the thing: tili luli, mako piko, noka pika. So a small bird is “tili pili”.' },
-    v5: { shown: [[[g('star', 3)], 'ne su'], [[g('star', 4)], 'ne ne'], [[g('star', 6)], 'ne ne ne'], [[g('star', 7)], 'ne ne ne su']], ask: [g('star', 5)], answer: 'ne ne su', tiles: 'ne su',
+    v3: { shown: [[[g('star', 3)], 'ne su'], [[g('star', 4)], 'ne ne'], [[g('star', 6)], 'ne ne ne'], [[g('star', 7)], 'ne ne ne su']], ask: [g('star', 5)], answer: 'ne ne su', tiles: 'ne su',
       mean: { ne: ['2', 'two'], su: ['1', 'one'] }, why: 'They count in twos: “ne” is two, “su” is the one left over. Five is two and two and one.' },
-    v6: { shown: [[[g('fish', 1, 'big')], 'lu mako'], [[g('fish', 2, 'big')], 'lu -t mako -t'], [[g('bird', 1, 'small')], 'pi tili'], [[g('fish', 2, 'small')], 'pi -t mako -t']], ask: [g('bird', 2, 'big')], answer: 'lu -t tili -t', tiles: 'lu pi mako tili -t',
+    v4: { shown: [[[g('fish', 1, 'big')], 'lu mako'], [[g('fish', 2, 'big')], 'lu -t mako -t'], [[g('bird', 1, 'small')], 'pi tili'], [[g('fish', 2, 'small')], 'pi -t mako -t']], ask: [g('bird', 2, 'big')], answer: 'lu -t tili -t', tiles: 'lu pi mako tili -t',
       mean: { lu: ['big', 'big'], pi: ['small', 'small'], mako: ['fish', 'fish'], tili: ['bird', 'birds'], '-t': ['two', 'two'] }, why: 'With two of a thing, “-t” hangs on both words, on the size and on the thing: “lu-t tili-t”.' },
+    v5: { shown: [[[g('cup'), g('stone')], 'noka ruko wa'], [[g('stone'), g('cup')], 'ruko noka wa'], [[g('snake'), g('stone')], 'noka sisa wa'], [[g('cup'), g('snake')], 'sisa ruko wa']], ask: [g('snake'), g('cup')], answer: 'ruko sisa wa', tiles: 'noka ruko sisa wa',
+      mean: { noka: ['stone', 'the stone'], ruko: ['cup', 'the cup'], sisa: ['snake', 'the snake'], wa: ['on', 'one thing on another'] }, why: 'They begin at the bottom. What lies below is named first and “wa” closes the sentence: cup, snake, on.' },
+    v6: { shown: [[[g('bird', 1, 'big')], 'tili lu- -li'], [[g('fish', 1, 'small')], 'mako pi- -ko'], [[g('stone', 1, 'big')], 'noka lu- -ka'], [[g('stone', 1, 'small')], 'noka pi- -ka']], ask: [g('bird', 1, 'small')], answer: 'tili pi- -li', tiles: 'tili mako noka lu- pi- -li -ko -ka',
+      mean: { tili: ['bird', 'birds'], mako: ['fish', 'fish'], noka: ['stone', 'stones'], 'lu-': ['big', 'big'], 'pi-': ['small', 'small'], '-li': ['', 'birds'], '-ko': ['', 'fish'], '-ka': ['', 'stones'] }, why: 'They rhyme! The size word ends like the thing: tili luli, mako piko, noka pika. So a small bird is “tili pili”.' },
     v7: { shown: [[[g('bird'), g('stone')], 'tili noka ka'], [[g('bird', 2), g('stone')], 'tili -ne noka ka'], [[g('fish'), g('stone', 2)], 'mako noka -ne ka'], [[g('stone'), g('fish')], 'noka mako ka']], ask: [g('stone', 2), g('fish')], answer: 'noka -ne mako ka', tiles: 'tili noka mako -ne ka',
       mean: { tili: ['bird', 'birds'], noka: ['stone', 'stones'], mako: ['fish', 'fish'], '-ne': ['two', 'two'], ka: ['on', 'one thing on another'] }, why: 'What lies on top comes first, and “-ne” hangs on the thing there are two of: “noka-ne mako ka”.' },
     v8: { shown: [[[g('leaf', 1, 'big')], 'ru wena'], [[g('leaf', 1, 'small')], 'mi wena'], [[g('hat', 1, 'small')], 'mi tupa'], [[g('star', 1, 'big')], 'ru dova']], ask: [g('hat', 1, 'big')], answer: 'ru tupa', tiles: 'ru mi wena tupa dova',
@@ -55,7 +55,7 @@
     hat: [8, 34, '<path class="vtongues-c4" d="M11 29V9.500q9-3 18 0V29z"/><path class="vtongues-f" d="M11 23h18v6H11z"/><path class="vtongues-c4" d="M2 29h36v5H2z"/>']
   };
   const put = (thing, x, base, s, wide) => `<g transform="translate(${r1(x)},${r1(base - DRAW[thing][1] * s)}) scale(${r1(s * (wide || 1) * 100) / 100},${s})">${DRAW[thing][2]}</g>`;
-  const SIZE = { big: 1.05, small: 0.5 }, W = 116, H = 60;
+  const SIZE = { big: 1.05, small: 0.56 }, W = 116, H = 60;
   /** One picture in a box of 116 × 60. Groups side by side stand on one line, the second group carries the first. */
   function scene(pic) {
     if (pic.length === 1) {
@@ -67,10 +67,16 @@
     const [a, b] = pic, s = 0.78, bw = b.n > 1 ? 40 * s + 2 : 40 * s * (a.n > 1 ? 1.75 : 1.25), aw = 40 * s + 1, top = 57 - (DRAW[b.thing][1] - DRAW[b.thing][0]) * s;
     return `<path class="vtongues-g" d="M8 57.500H108"/>` + Array.from({ length: b.n }, (_, i) => put(b.thing, W / 2 - b.n * bw / 2 + i * bw, 57, s, b.n > 1 ? 1 : a.n > 1 ? 1.75 : 1.25)).join('') + Array.from({ length: a.n }, (_, i) => put(a.thing, W / 2 - a.n * aw / 2 + i * aw, top + (b.thing === 'stone' || b.thing === 'fish' ? 2.5 : b.thing === 'snake' ? 3 : 0), s)).join('');
   }
-  const picture = pic => `<svg class="vtongues-pic" viewBox="0 0 ${W} ${H}" aria-hidden="true">${scene(pic)}</svg>`;
+  const rows = pic => pic[0].thing === 'star' && pic[0].n > 3;
+  /** The frame that all pictures of a language share: as wide and as high as the largest of them needs. */
+  function frame(d) {
+    const pics = d.shown.map(s => s.pic).concat([d.ask]), high = pic => rows(pic) ? H : pic.length > 1 ? H : 61 - (57 - (DRAW[pic[0].thing][1] - DRAW[pic[0].thing][0]) * (SIZE[pic[0].size] || 0.82)) + 1;
+    return { w: Math.min(W, Math.max(...pics.map(span))), h: Math.min(H, Math.ceil(Math.max(...pics.map(high)))) };
+  }
+  const picture = (d, pic) => { const z = frame(d); return `<svg class="vtongues-pic" viewBox="${(W - z.w) / 2} ${H - z.h} ${z.w} ${z.h}" aria-hidden="true">${scene(pic)}</svg>`; };
   /** How wide a picture really is. The last one is cut to that, so that it has the same scale as the others and leaves room for the sentence. */
   const span = pic => Math.min(W, 10 + Math.max(...pic.map((p, i) => p.thing === 'star' && p.n > 2 ? Math.ceil(p.n / 2) * 27 : p.n * (pic.length > 1 ? 34 : 40 * (SIZE[p.size] || 0.82) + 3)), pic.length > 1 ? 56 : 40));
-  const slim = pic => { const w = Math.round(span(pic)); return `<svg class="vtongues-pic" viewBox="${(W - w) / 2} 0 ${w} ${H}" aria-hidden="true">${scene(pic)}</svg>`; };
+  const slim = (d, pic) => { const w = Math.round(span(pic)), h = frame(d).h; return `<svg class="vtongues-pic" viewBox="${(W - w) / 2} ${H - h} ${w} ${h}" aria-hidden="true">${scene(pic)}</svg>`; };
 
   /* ---------- who speaks: one little creature per language ---------- */
   const eye = (x, y) => `<circle class="vtongues-w" cx="${x}" cy="${y}" r="3.600"/><circle class="vtongues-d" cx="${x - 1}" cy="${y}" r="1.600"/>`, mouth = (x, y) => `<ellipse class="vtongues-m" cx="${x}" cy="${y}" rx="4" ry="3"/>`;
@@ -95,8 +101,8 @@
   }
   /** How wide a sentence is, in letters; with the meanings under it a short word can need the room of its meaning. */
   const wide = (d, row, known) => { if (!known) return line(row).length; const w = spoken(row); return w.reduce((t, x) => t + Math.max(x.text.length, x.tiles.map(p => d.mean[p][0]).filter(Boolean).join(' · ').length * 0.72), 0) + (w.length - 1) * 0.8; };
-  const card = (d, i, known) => picture(d.shown[i].pic) + said(d, d.shown[i].say, known);
-  const asked = (d, row, known) => `${slim(d.ask)}<span class="vtongues-bubble">${row.length ? `<span class="vtongues-fit" style="--c:${Math.max(6, wide(d, row, known)).toFixed(1)}">${said(d, row, known)}</span>` : '<span class="vtongues-q">?</span>'}</span>${speaker(d.who)}`;
+  const card = (d, i, known) => picture(d, d.shown[i].pic) + said(d, d.shown[i].say, known);
+  const asked = (d, row, known) => `${slim(d, d.ask)}<span class="vtongues-bubble">${row.length ? `<span class="vtongues-fit" style="--c:${Math.max(6, wide(d, row, known)).toFixed(1)}">${said(d, row, known)}</span>` : '<span class="vtongues-q">?</span>'}</span>${speaker(d.who)}`;
   const all = item => Object.assign({}, item.data, { answer: item.answer });
 
   /* ---------- what is wrong with a row: the first shown sentence that it contradicts, and one true sentence ---------- */
@@ -112,7 +118,7 @@
   }
 
   const place = TR.place({
-    id: 'vtongues', name: 'Tongues', version: 1, visitor: true,
+    id: 'vtongues', name: 'Strange languages', version: 1, visitor: true,
     how: 'Tap words to put them in a row; tap a word in the row to take it out. A word can be used more than once, and a piece with a dash joins its neighbour.',
     levels: ['Language 1', 'Language 2', 'Language 3', 'Language 4', 'Language 5', 'Language 6'],
     script: Object.fromEntries(Object.keys(TONGUES).map((k, i) => [k, () => part(k, i)])),
@@ -120,7 +126,7 @@
     plate(item, work, box) {
       const F = fs(), d = all(item), w = Math.min(box.w, box.h < 420 ? 480 : 620), known = work.told ? d.tiles : null, cw = (w - 6) / 2, longest = Math.max(...d.shown.map(s => wide(d, s.say, known)));
       const f = Math.min(18 * F * (box.h > 400 && w > 330 ? 1.12 : 1), (cw - 14) / (longest * (known ? 0.585 : 0.565))), gl = known ? Math.max(10.5, f * 0.68) * 1.2 : 0, words = f * 1.25 + gl + 8;
-      const ph = Math.max(34, Math.min((box.h - 12 - 2 * (words + 8) - 10) / 3.02, (cw - 12) * H / W, 112)), pw = ph * span(d.ask) / H, who = Math.min(ph * 0.92, 58, w * 0.15), bw = w - pw - who - 40;
+      const z = frame(d), ph = Math.max(34, Math.min((box.h - 12 - 2 * (words + 8) - 10) / 3.02, (cw - 12) * z.h / z.w, z.h * 1.95, w * 0.36 * z.h / span(d.ask))), pw = ph * span(d.ask) / z.h, who = Math.min(ph * 0.92, 58, w * 0.15), bw = w - pw - who - 40;
       return `<div class="vtongues-p" style="width:${r1(w)}px;--ph:${r1(ph)}px;--who:${r1(who)}px;--f:${r1(f)}px;--bw:${r1(bw)}px">${d.shown.map((s, i) => `<div class="vtongues-card" data-at="c${i}">${card(d, i, known)}</div>`).join('')}<div class="vtongues-card vtongues-ask" data-at="ask">${asked(d, work.row, known)}</div></div>`;
     },
     tools(item, work) {

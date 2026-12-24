@@ -2,7 +2,7 @@
    node tests/vbang.test.mjs      Every check is also run on a spoiled copy and has to notice it. */
 import { createHash } from 'node:crypto'; import { load, ok, end } from './load.mjs';
 const T = load(), P = T.places.vbang, KEYS = Array.from({ length: 8 }, (_, i) => 'v' + (i + 1)), items = () => KEYS.map(k => T.scripted('vbang', k)), words = s => s.trim().split(/\s+/).length, name = t => 'ABCDEFG'[t[1]] + (t[0] + 1);
-const DIGEST = 'f6ae6376fcb19266876b7786', all2 = d => d.map.flatMap((row, r) => [...row].map((ch, c) => [r, c, ch])), rooms = d => all2(d).filter(t => t[2] !== '#').map(t => t.slice(0, 2)), empty = d => all2(d).filter(t => t[2] === '.').map(t => t.slice(0, 2)), posts = d => all2(d).filter(t => t[2] === 'P').map(t => t.slice(0, 2));
+const DIGEST = 'dba8514a27afd0171ee540ba', all2 = d => d.map.flatMap((row, r) => [...row].map((ch, c) => [r, c, ch])), rooms = d => all2(d).filter(t => t[2] !== '#').map(t => t.slice(0, 2)), empty = d => all2(d).filter(t => t[2] === '.').map(t => t.slice(0, 2)), posts = d => all2(d).filter(t => t[2] === 'P').map(t => t.slice(0, 2));
 
 /* ---------- the second program: all ways between all rooms at once, shortened until nothing gets shorter. near(a, b): are the two rooms joined? ---------- */
 const side = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) === 1, corner = (a, b) => Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1])) === 1;
@@ -29,8 +29,8 @@ const CHECK = {
   },
   'every sentence is true'(all) {
     return all.flatMap((it, i) => { const d = it.data, C = claims(KEYS[i], d, it.answer), bad = Object.entries(C).filter(([, v]) => v !== true).map(([k]) => `${KEYS[i]}: not true: ${k}`), w = ways(rooms(d)); if (Object.keys(C).join(' ') !== d.why) bad.push(`${KEYS[i]}: sentences without a check: ${d.why}`);
-      const key = P.tools(it, P.start(it), { w: 336, h: 44 }), n = Math.max(...d.shows); if (!key.includes(`>+${n}<`) || !key.includes(`heard it ${n} seconds after the first post`)) bad.push(KEYS[i] + ': the key');
-      for (const t of empty(d)) { const say = P.run(it, t).say, got = show(d, t), m = /^From there one post would show \+(\d+), not \+(\d+)\.$/.exec(say), sound = posts(d).map(p => w(p, t)); if (T.same(got, d.shows) ? say !== 'From there every post shows just these numbers.' : !m || !got.some((x, k) => x === +m[1] && d.shows[k] === +m[2] && m[1] !== m[2])) bad.push(`${KEYS[i]} ${name(t)}: ${say}`);
+      const key = P.tools(it, P.start(it), { w: 336, h: 44 }), n = Math.max(...d.shows); if (!key.includes(`>+${n}<`) || !key.includes(`heard it ${n} seconds after the first ear`)) bad.push(KEYS[i] + ': the key');
+      for (const t of empty(d)) { const say = P.run(it, t).say, got = show(d, t), m = /^From there one ear would show \+(\d+), not \+(\d+)\.$/.exec(say), sound = posts(d).map(p => w(p, t)); if (T.same(got, d.shows) ? say !== 'From there every ear shows just these numbers.' : !m || !got.some((x, k) => x === +m[1] && d.shows[k] === +m[2] && m[1] !== m[2])) bad.push(`${KEYS[i]} ${name(t)}: ${say}`);
         const said = /the sound reaches (.*) seconds\./.exec(P.words(it, { at: t, done: true })); if (!said || !T.same([...said[1].matchAll(/([A-G]\d) after (\d+)/g)].map(x => [x[1], +x[2]]), posts(d).map((p, k) => [name(p), sound[k]]))) bad.push(`${KEYS[i]} ${name(t)}: words`); }
       return bad; });
   },
@@ -40,20 +40,21 @@ const CHECK = {
     return Object.entries(LAZY).map(([k, f]) => [k, all.reduce((s, it) => { const a = f(it.data, ways(rooms(it.data))); return s + (a.some(t => T.same(t, it.answer)) ? 1 / a.length : 0); }, 0)]).filter(([, s]) => s > 4).map(([k, s]) => `${k}: ${s.toFixed(1)} of 8`);
   },
   'the picture on the first page is none of the eight'(all) { const c = P.cover(), of = s => [...s.matchAll(/translate\(([^)]*)\)/g)].map(m => m[1]).join(); return (/^<svg[^>]*viewBox/.test(c) && !/data-do|\+\d/.test(c) ? [] : ['no picture']).concat(all.flatMap((it, i) => [P.start(it), P.fill(it, it.answer)].some(w => of(P.plate(it, w, { w: 336, h: 300 })) === of(c)) ? [KEYS[i]] : [])); },
+  'a second Enter on the chosen room is Here, and only there'(all) { return all.flatMap((it, i) => { const a = 'c' + it.answer.join('_'), w = P.tap(it, P.start(it), a), at = (work, id) => P.keys(it, work, id).Enter; return at(w, a) === 'main' && !at(w, 'c9_9') && !at(w, null) && !at(P.start(it), a) && !at({ ...w, no: true }, a) ? [] : [KEYS[i]]; }); },
   'the eight puzzles are the ones that were given out'(all) { const h = createHash('sha256').update(JSON.stringify(all)).digest('hex').slice(0, 24); return h === DIGEST ? [] : [`the digest is ${h}`]; }
 };
 /** What the sentences say, one by one. */
 function claims(k, d, a) {
   const w = ways(rooms(d)), p = posts(d), s = d.shows, later = (t, i, j) => w(p[i], t) - w(p[j], t), zeros = p.filter((_, i) => s[i] === 0), equal = empty(d).filter(t => w(zeros[0], t) === w(zeros[1] || zeros[0], t)), column = c => empty(d).filter(t => t[1] === c), only = (l, f) => T.same(l.filter(f), [a]), cut = row => { const R = rooms(d).filter(t => t[0] !== row || p.some(q => T.same(q, t))); return ways(R); };
   return {
-    v1: () => ({ 'From the middle both posts would hear it together.': later([0, 3], 0, 1) === 0 && w([0, 3], p[0]) === 3 && d.map[0].length === 7, 'One room nearer to the left post, and that one is two seconds ahead.': T.same(a, [0, 2]) && later(a, 1, 0) === 2 }),
-    v2: () => ({ 'Two posts heard it together, so it was in the column between them.': zeros.length === 2 && T.same(equal, column(2)) && zeros[0][1] === 1 && zeros[1][1] === 3 && column(2).length === 3, 'Only from its top room the third post is two seconds later.': a[0] === 0 && only(equal, t => later(t, 2, 0) === 2) }),
-    v3: () => ({ 'Six rooms are equally far from the two posts with +0.': zeros.length === 2 && equal.length === 6, 'Only from the bottom left corner the third post is two seconds later.': T.same(a, [d.map.length - 1, 0]) && only(equal, t => later(t, 1, 0) === 2) }),
-    v4: () => ({ 'Two posts four rooms apart heard it four seconds apart, so it was in the right column.': w(p[1], p[2]) === 4 && s[1] - s[2] === 4 && T.same(pair(d, 1, 2), column(4)), 'Only its top room gives the +1.': a[0] === 0 && only(column(4), t => T.same(show(d, t), s)) }),
-    v5: () => ({ 'The upper posts are four rooms and four seconds apart, so it was below the right one, halfway to the lowest post.': p[0][0] === 0 && p[1][0] === 0 && p[2][0] === 4 && w(p[0], p[1]) === 4 && s[0] - s[1] === 4 && T.same(pair(d, 0, 1), column(p[1][1])) && a[1] === p[1][1] && w(a, p[1]) === w(a, p[2]) && w(a, p[1]) + w(a, p[2]) === w(p[1], p[2]) }),
-    v6: () => ({ 'Straight up the top post is only three rooms away, but the sound has to go round the rock: five.': p[0][1] === a[1] && a[0] - p[0][0] === 3 && w(p[0], a) === 5 && Array.from({ length: 2 }, (_, i) => d.map[p[0][0] + 1 + i][a[1]]).includes('#'), 'So it hears it last.': p.slice(1).every(q => w(q, a) < w(p[0], a)) }),
-    v7: () => ({ 'The sound goes round the rock both ways: over the top seven rooms to one post, through the bottom six to the other.': w(p[0], a) === 7 && w(p[1], a) === 6 && cut(4)(p[0], a) === 7 && cut(0)(p[0], a) > 7 && cut(0)(p[1], a) === 6 && cut(4)(p[1], a) > 6 }),
-    v8: () => ({ 'Two rooms lie next to both of the first posts.': zeros.length === 2 && empty(d).filter(t => zeros.every(q => side(q, t))).length === 2, 'From one the third post is two seconds later, from the other four.': T.same(empty(d).filter(t => zeros.every(q => side(q, t))).map(t => later(t, 0, 1)).sort(), [2, 4]) && zeros.every(q => side(q, a)) })
+    v1: () => ({ 'From the middle both ears would hear it together.': later([0, 3], 0, 1) === 0 && w([0, 3], p[0]) === 3 && d.map[0].length === 7, 'One room nearer to the left ear, and that one is two seconds ahead.': T.same(a, [0, 2]) && later(a, 1, 0) === 2 }),
+    v2: () => ({ 'Two ears heard it together, so it was in the column between them.': zeros.length === 2 && T.same(equal, column(2)) && zeros[0][1] === 1 && zeros[1][1] === 3 && column(2).length === 3, 'Only from its top room is the third ear two seconds later.': a[0] === 0 && only(equal, t => later(t, 2, 0) === 2) }),
+    v3: () => ({ 'Six rooms are equally far from the two ears with +0.': zeros.length === 2 && equal.length === 6, 'Only from the bottom left corner is the third ear two seconds later.': T.same(a, [d.map.length - 1, 0]) && only(equal, t => later(t, 1, 0) === 2) }),
+    v4: () => ({ 'Two ears four rooms apart heard it four seconds apart, so it was in the right column.': w(p[1], p[2]) === 4 && s[1] - s[2] === 4 && T.same(pair(d, 1, 2), column(4)), 'Only its top room gives the +1.': a[0] === 0 && only(column(4), t => T.same(show(d, t), s)) }),
+    v5: () => ({ 'The upper ears are four rooms and four seconds apart, so it was below the right one, halfway to the lowest ear.': p[0][0] === 0 && p[1][0] === 0 && p[2][0] === 4 && w(p[0], p[1]) === 4 && s[0] - s[1] === 4 && T.same(pair(d, 0, 1), column(p[1][1])) && a[1] === p[1][1] && w(a, p[1]) === w(a, p[2]) && w(a, p[1]) + w(a, p[2]) === w(p[1], p[2]) }),
+    v6: () => ({ 'Straight up the top ear is only three rooms away, but the sound has to go round the rock: five.': p[0][1] === a[1] && a[0] - p[0][0] === 3 && w(p[0], a) === 5 && Array.from({ length: 2 }, (_, i) => d.map[p[0][0] + 1 + i][a[1]]).includes('#'), 'So it hears it last.': p.slice(1).every(q => w(q, a) < w(p[0], a)) }),
+    v7: () => ({ 'The sound goes round the rock both ways: over the top seven rooms to one ear, through the bottom six to the other.': w(p[0], a) === 7 && w(p[1], a) === 6 && cut(4)(p[0], a) === 7 && cut(0)(p[0], a) > 7 && cut(0)(p[1], a) === 6 && cut(4)(p[1], a) > 6 }),
+    v8: () => ({ 'Two rooms lie next to both of the first ears.': zeros.length === 2 && empty(d).filter(t => zeros.every(q => side(q, t))).length === 2, 'From one the third ear is two seconds later, from the other four.': T.same(empty(d).filter(t => zeros.every(q => side(q, t))).map(t => later(t, 0, 1)).sort(), [2, 4]) && zeros.every(q => side(q, a)) })
   }[k]();
 }
 
@@ -70,6 +71,7 @@ const spoil = (k, f) => { const c = items(); f(c[k - 1]); return c; }, swap = (o
   'every sentence is true': () => spoil(3, it => { it.data.why = it.data.why.replace('Six', 'Five'); }),
   'who does not measure gets at most half of them': () => items().map(() => T.scripted('vbang', 'v2')),
   'the picture on the first page is none of the eight': () => swap(P, 'cover', () => () => P.plate(items()[0], { at: null, done: false }, { w: 336, h: 300 }).replace(/^[\s\S]*?(<svg[\s\S]*<\/svg>)[\s\S]*$/, '$1')),
+  'a second Enter on the chosen room is Here, and only there': () => swap(P, 'keys', f => (it, w, now) => ({ ...f(it, w, now), Enter: now ? 'main' : undefined })),
   'the eight puzzles are the ones that were given out': () => spoil(7, it => { it.data.shows[0] = 5; })
 };
 for (const k of Object.keys(CHECK)) { const s = SPOILED[k](), undo = typeof s[1] === 'function' ? s[1] : null; let n; try { n = CHECK[k](undo ? s[0] : s).length; } catch (e) { n = 1; } if (undo) undo(); ok(n > 0, 'spoiled on purpose, and this check did not notice: ' + k); }

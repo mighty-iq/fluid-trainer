@@ -103,7 +103,7 @@ def ways(b, id_):
 def keyboard(b, id_):
     """Everything by keyboard: the pages, a solved puzzle, the solutions."""
     s = Player(b, 'desk', id_); p = s.p; s.open(); p.keyboard.press('Enter'); s.until('puzzle', 1)
-    KEYS = {'vcontrol': ['3', '2', '2', '1'], 'vpuppet': ['1', '2', 'Enter'], 'vgames': ['ArrowDown', 'ArrowDown', 'ArrowDown', 'Enter', 'ArrowUp', 'Enter', 'ArrowUp', 'Enter', 'ArrowRight', 'Enter', 'ArrowRight', 'Enter'], 'vcopy': ['a', 'Enter'], 'vgrain': ['ArrowRight', 'ArrowDown', 'ArrowRight', 'ArrowRight', 'Enter', 'Tab', 'Tab', 'Tab', 'Enter'], 'vbang': ['ArrowRight', 'ArrowRight', 'ArrowRight', 'Enter', 'Tab', 'Tab', 'Tab', 'Enter']}      # the first arrow puts the focus on A1
+    KEYS = {'vcontrol': ['3', '2', '2', '1'], 'vpuppet': ['1', '2', 'Enter'], 'vgames': ['ArrowDown', 'ArrowDown', 'ArrowDown', 'Enter', 'ArrowUp', 'Enter', 'ArrowUp', 'Enter', 'ArrowRight', 'Enter', 'ArrowRight', 'Enter'], 'vcopy': ['a', 'Enter'], 'vcases': ['2', '4', 'Enter'], 'vkin': ['m', 'Enter'], 'vtongues': ['2', '4', 'Enter'], 'vgrain': ['ArrowRight', 'ArrowDown', 'ArrowRight', 'ArrowRight', 'Enter', 'Enter'], 'vbang': ['ArrowRight', 'ArrowRight', 'ArrowRight', 'Enter', 'Enter']}      # the first arrow puts the focus on A1
     if id_ in KEYS:
         for k in KEYS[id_]: p.keyboard.press(k); p.wait_for_timeout(20)
     else: p.evaluate('()=>H.right()'); p.keyboard.press('Enter')

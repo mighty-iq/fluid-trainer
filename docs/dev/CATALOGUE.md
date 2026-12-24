@@ -199,13 +199,15 @@ Nine kinds, eight short puzzles each. Three per checkpoint, in an order drawn on
 
 | Visitor | What you do | Nearest trained place | Distance | Scored |
 |---|---|---|---|---|
-| **Unknown games** | Eight tiny games without instructions and with a move budget. Find out what the goal is and reach it. | Probe the box, Crates | far | level solved or not |
-| **Cases you can't prepare for** | Everyday problems on ideas the trainer never teaches: money already spent, what else the time could buy, chances times stakes, growth that piles up. Choose the conclusion, then the reason. | Real life | far in content, same format | conclusion and reason both right |
-| **Control room** | Three sliders drive a small system in ways you have to find. Then hit eight targets. | Probe the box, Sparkers | middle to far | target hit or missed |
-| **Tongues** | Four sentences of an invented language with their pictures. Build the fifth. | Carry over, Strings | middle to far | sentence right or not |
-| **Kin** | A family tree and invented words for relatives. Who is whose 'toma'? | Networks, Lineup | middle | right or wrong |
-| **House rules** | Watch three rounds of an invented card game. Which move is not allowed? | Guess my rule, Sort | middle | right or wrong |
-| **Visitors 7, 8, 9** | Written in the second build from the novelty brief: nothing from puzzle books, ideas started from three random fields, nearest known puzzle named. | to be named | to be rated | right or wrong |
+| **Unknown games** | Eight tiny games without instructions and with a move budget. Find out what lights the lamps and light them all. | Moving day, Probe the box | far | all lamps lit or not |
+| **Small decisions** | Small stories on four ideas the trainer never teaches: money already spent, what else the time could buy, amounts that add up, growth. Choose, then tap the reason that settles it. | Real life | middle | choice and reason both right |
+| **Control room** | Three levers change the speed of an arrow that keeps moving. Make it stop in the box in time. | Moving day, Last move | far | stopped in the box or not |
+| **Strange languages** | Four sentences of an invented language with their pictures. Build the fifth. | Same rule, new things (Strings) | middle | sentence right or not |
+| **Family words** | A family and an invented word for a relative. Who is whose 'toma'? | In or out (Networks), The queue | middle | right or wrong |
+| **Copycats** | Rows of signs with mistakes in them. Who copied whose row, who worked alone, whose row do two go back to? | One is wrong, The queue | far | right or wrong |
+| **One grain** | Heaps on a slope and one grain. Where must it fall so that the slide brings the flag down? | Switchboard, Draw the after | far | right or wrong |
+| **The bang** | Listening posts show how much later each heard it. Where was the bang? | Crack the lock, Who has what | middle | right or wrong |
+| **Puppet** | Handles on strings that each move several parts. Which ones make the puppet stand like its shadow? | Switchboard, Constraint grids | middle | right or wrong |
 
 ## 6. Held-out register (first entries; fixed in M0, then only added to)
 

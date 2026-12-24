@@ -10,28 +10,28 @@
   const step = (a, t) => eq(a, t) || (a[0] !== t[0] && a[1] !== t[1]) ? null : [Math.sign(t[0] - a[0]), Math.sign(t[1] - a[1])];
   const add = (a, d) => [a[0] + d[0], a[1] + d[1]], squares = g => g.board.flatMap((row, r) => [...row].map((_, c) => [r, c]));
 
-  /* ---------- the eight rules: start(g) → state · tap(g, state, square) → new state, or null if nothing happens · lamps(g, state) → one true or false per lamp · pieces(g, state) → [kind, square, key, more] ---------- */
-  const walk = (g, s, t) => beside(s.at, t) && free(g, t);
+  /* ---------- the eight rules: start(g) → state · tap(g, state, square) → new state, or null if nothing happens · lamps(g, state) → one true or false per lamp · pieces(g, state) → [kind, square, key, more: what its picture needs to know] ---------- */
+  const walk = (g, s, t) => beside(s.at, t) && free(g, t), STAGE = ['shut', 'opening', 'open', 'closing', 'stalk'];
   const RULES = {
     walk: { start: g => ({ at: g.dot }), tap: (g, s, t) => walk(g, s, t) ? { at: t } : null, lamps: (g, s) => [eq(s.at, g.star)], pieces: (g, s) => [['star', g.star], ['dot', s.at, 'p']] },
-    slide: {
-      start: g => ({ at: g.puck }), lamps: (g, s) => [eq(s.at, g.star)], pieces: (g, s) => [['star', g.star], ['puck', s.at, 'p']],
-      tap(g, s, t) { const d = free(g, t) && step(s.at, t); if (!d) return null; let at = s.at; while (free(g, add(at, d))) at = add(at, d); return eq(at, s.at) ? null : { at }; }
-    },
-    shy: {
-      start: g => ({ at: g.animal }), lamps: (g, s) => [eq(s.at, g.pen)], pieces: (g, s, last) => [['pen', g.pen], ['animal', s.at, 'p', last && step(s.at, last)]],
-      tap(g, s, t) { const d = free(g, t) && step(s.at, t), to = d && [s.at[0] - d[0], s.at[1] - d[1]]; return to && free(g, to) ? { at: to } : null; }
-    },
     worm: {
       start: g => ({ body: g.worm }), lamps: (g, s) => g.marks.map(m => has(s.body, m)), tap: (g, s, t) => beside(s.body[0], t) && free(g, t) && !has(s.body, t) ? { body: [t].concat(s.body.slice(0, -1)) } : null,
       pieces: (g, s) => g.marks.map(m => ['mark', m]).concat(s.body.map((b, i) => [i ? 'part' : 'head', b, 'w' + i, i ? [s.body[i - 1][0] - b[0], s.body[i - 1][1] - b[1]] : [b[0] - s.body[1][0], b[1] - s.body[1][1]]]).reverse())
+    },
+    crab: {       // it walks to its left and right only; a tap on it turns it a quarter. side 0: that is left and right on the board, 1: up and down
+      start: g => ({ at: g.crab, side: 0 }), lamps: (g, s) => [eq(s.at, g.star)], pieces: (g, s) => [['star', g.star], ['crab', s.at, 'p', s.side]],
+      tap: (g, s, t) => eq(s.at, t) ? { at: t, side: 1 - s.side } : walk(g, s, t) && (s.at[0] === t[0]) === !s.side ? { at: t, side: s.side } : null
+    },
+    bloom: {      // every tap that does something lets all flowers go one stage on: 0 shut, 1 opening, 2 open, 3 closing, then shut again. An open one is picked by a tap (4), the others can't be tapped
+      start: g => ({ stage: g.flowers.map(f => f[1]) }), lamps: (g, s) => s.stage.map(x => x === 4), pieces: (g, s) => g.flowers.map((f, i) => [STAGE[s.stage[i]], f[0]]),
+      tap(g, s, t) { const i = g.flowers.findIndex(f => eq(f[0], t)), x = i < 0 ? 4 : s.stage[i]; return !free(g, t) || x !== 2 && x !== 4 ? null : { stage: s.stage.map((y, k) => y === 4 || k === i ? 4 : (y + 1) % 4) }; }
     },
     twins: {      // the square twin takes the same step with left and right swapped, if that square is free and the round twin isn't going there; else it stays, and if the round twin would step onto it, nothing moves
       start: g => ({ a: g.round, b: g.square }), lamps: (g, s) => [eq(s.a, g.ringstar), eq(s.b, g.boxstar)], pieces: (g, s) => [['ringstar', g.ringstar], ['boxstar', g.boxstar], ['round', s.a, 'a'], ['square', s.b, 'b']],
       tap(g, s, t) { if (!beside(s.a, t) || !free(g, t)) return null; const to = [s.b[0] + t[0] - s.a[0], s.b[1] - t[1] + s.a[1]], b = free(g, to) && !eq(to, t) ? to : s.b; return eq(b, t) ? null : { a: t, b }; }
     },
-    paint: {
-      start: g => ({ at: g.roller, done: [g.roller] }), tap: (g, s, t) => walk(g, s, t) && !has(s.done, t) ? { at: t, done: s.done.concat([t]) } : null,
+    paint: {      // no painted square is crossed. Back is allowed, and takes the paint off again: so nothing is ever lost for good
+      start: g => ({ at: g.roller, done: [g.roller] }), tap: (g, s, t) => !walk(g, s, t) ? null : !has(s.done, t) ? { at: t, done: s.done.concat([t]) } : eq(s.done[s.done.length - 2], t) ? { at: t, done: s.done.slice(0, -1) } : null,
       lamps: (g, s) => g.board.map((row, r) => [...row].every((x, c) => x === '#' || has(s.done, [r, c]))), pieces: (g, s) => s.done.map(d => ['paint', d]).concat([['roller', s.at, 'p']])
     },
     magnet: {     // the nearest bead moves first; equally near: the upper one, then the left one
@@ -50,7 +50,7 @@
   };
   const lamps = (g, s) => RULES[g.rule].lamps(g, s), won = (g, s) => lamps(g, s).every(Boolean), stuck = (g, s) => !squares(g).some(t => RULES[g.rule].tap(g, s, t));
   const begin = g => ({ state: RULES[g.rule].start(g), used: 0, taps: [], no: null, sure: false });
-  /** What has happened to this game: 'won', 'moves' (none left), 'stuck' (no tap does anything), or null: it goes on. */
+  /** What has happened to this game: 'won', 'moves' (none left), 'stuck' (no tap does anything; none of the eight can get there), or null: it goes on. */
   const over = (g, w) => won(g, w.state) ? 'won' : w.used >= g.budget ? 'moves' : stuck(g, w.state) ? 'stuck' : null;
   const move = (g, w, t) => { const state = RULES[g.rule].tap(g, w.state, t); return state && !over(g, w) ? { state, used: w.used + 1, taps: w.taps.concat([t]), no: null, sure: false } : null; };
   const play = (g, taps) => (taps || []).reduce((w, t) => move(g, w, t) || w, begin(g));
@@ -59,13 +59,13 @@
   const SQ = s => ['ABCDE'.indexOf(s[0]), +s[1] - 1].reverse(), list = s => s.split(' ').map(SQ);
   const game = (rule, board, budget, way, why, pieces) => () => ({ ask: ASK, retry: false, data: Object.assign({ rule, board: board.split('/'), budget, why }, pieces), answer: list(way) });
   const GAMES = {
-    v1: game('walk', '..../..../..../....', 9, 'A3 A2 A1 B1 C1', 'The dot steps onto the neighbouring square you tap. Five steps take it to the star.', { dot: SQ('A4'), star: SQ('C1') }),
-    v2: game('slide', '.#.../...../...##/...../..#..', 8, 'B2 C2 E1 A1', 'The puck slides until rock or the edge stops it. Four slides, each ending against a stop, leave it on the star.', { puck: SQ('B4'), star: SQ('C1') }),
-    v3: game('shy', '...../...../...../...../.##..', 9, 'D4 C4 A5 A4 A3', 'The animal moves one square away from your tap. Rock below it: move it sideways first, then drive it up and into the pen.', { animal: SQ('C4'), pen: SQ('A1') }),
-    v4: game('worm', '#.../..../...#/....', 10, 'B4 B3 B2 C2 C1 D1', 'The worm follows its head. All three lamps need its whole length on the marked squares at once.', { worm: list('A4 A3 A2'), marks: list('C2 C1 D1') }),
-    v5: game('twins', '...../....#/.....', 9, 'D1 E1 D1 D2 D3', 'The square twin copies every step, left and right swapped. A step it can’t take shifts the two against each other.', { round: SQ('D2'), square: SQ('A1'), ringstar: SQ('D3'), boxstar: SQ('B3') }),
-    v6: game('paint', '..../#.../....', 10, 'B1 C1 D1 D2 D3 C3 C2 B2 B3 A3', 'Every free square must be painted and none can be crossed twice. The corner behind the rock has to come last.', { roller: SQ('A1') }),
-    v7: game('magnet', '..../..../..#./.#..', 7, 'A1 D3 D1 B2', 'Beads in the row and column of your tap move one square towards it. Four taps bring all three together.', { beads: list('A4 D4 B1') }),
+    v1: game('walk', '..../..#./..../....', 10, 'A3 A2 A1 B1 C1', 'The dot steps onto the neighbouring square you tap. Five steps take it to the star.', { dot: SQ('A4'), star: SQ('C1') }),
+    v2: game('worm', '..../..../..../....', 11, 'B4 B3 B2 B1 C1 C2 D2', 'The worm follows its head. All three lamps need its whole length on the dotted squares at once.', { worm: list('A4 A3 A2'), marks: list('C1 C2 D2') }),
+    v3: game('crab', '..../..#./..../....', 13, 'B2 B2 B1 B1 C1 D1 D1 D2', 'The crab walks only sideways. A tap on the crab turns it, so three turns bring it round the rock.', { crab: SQ('A2'), star: SQ('D2') }),
+    v4: game('bloom', '..../..../....', 11, 'B2 A2 C1 B2 B2 D3', 'Every tap opens or closes all flowers a little. Each can be picked only when wide open, so some taps are just waiting.', { flowers: [[SQ('A2'), 1], [SQ('C1'), 0], [SQ('D3'), 1]] }),
+    v5: game('paint', '..../#.../....', 16, 'B1 C1 D1 D2 D3 C3 C2 B2 B3 A3', 'Every free square gets painted once, and only a step back takes paint off. The corner behind the rock has to come last.', { roller: SQ('A1') }),
+    v6: game('magnet', '..../..../..#./.#..', 9, 'A1 D3 D1 B2', 'Rings in the row and column of your tap move one square towards it. Four taps bring all three together.', { beads: list('A4 D4 B1') }),
+    v7: game('twins', '...../....#/.....', 11, 'D1 E1 D1 D2 D3', 'The square twin copies every step, left and right swapped. Where it is blocked it waits, and the round one gets ahead.', { round: SQ('D2'), square: SQ('A1'), ringstar: SQ('D3'), boxstar: SQ('B3') }),
     v8: game('lanterns', '..../..../....', 10, 'B1 C1 B1 B2 C2 D2', 'A lantern lights when the dot stands on it and stays lit. Six steps pass all three.', { dot: SQ('A1'), lanterns: list('C1 D2 B2') })
   };
 
@@ -74,12 +74,16 @@
   const eyes = (x, y, d, r) => [-1, 1].map(k => `<circle class="vgames-white" cx="${x * k}" cy="${y}" r="${r || 3.4}"/><circle class="vgames-pupil" cx="${x * k + (d ? d[1] * 1.5 : 0)}" cy="${y + (d ? d[0] * 1.5 : 0)}" r="1.9"/>`).join('');
   const rays = (n, a, b, turn) => Array.from({ length: n }, (_, i) => { const q = 2 * Math.PI * (i + (turn || 0)) / n; return `M${(a * Math.cos(q)).toFixed(1)} ${(a * Math.sin(q)).toFixed(1)}L${(b * Math.cos(q)).toFixed(1)} ${(b * Math.sin(q)).toFixed(1)}`; }).join('');
   const lantern = on => `<g class="vgames-lan${on ? ' on' : ''}"><path class="open" d="M-6.5-11.5a6.5 6.5 0 0 1 13 0"/><rect class="glass" x="-8" y="-7" width="16" height="16"/><path class="full" d="M-7.5-12.5h15l3.5 5.5h-22zM-11 9h22v4.5h-22z"/>${on ? '<path class="flame" d="M0-4q6 5.5 0 10.5q-6-5 0-10.5z"/>' : '<path d="M0 5.5v3"/>'}</g>`;
+  const plant = (inner, cut) => `<g transform="translate(0 -1) scale(1.18)"><path class="vgames-stem" d="M0 19V${cut ? 7 : 0}"/><path class="vgames-leaf" d="M0 16q9-1 11-9q-10 0-11 9z"/>${inner}</g>`;
   const ART = {
     dot: () => '<circle class="vgames-a" r="10.5"/>',
     star: () => `<path class="vgames-t" d="${star(18, 8.2)}"/>`,
-    puck: () => '<path class="vgames-a round" d="M0-14L14 0L0 14L-14 0Z"/>',
-    animal: d => `<path class="vgames-a round" d="M-15-15.5q7-1 9.5 3h11q2.5-4 9.5-3q1 6-1.5 9q2 4 1.5 7.5q-1.5 12-15 12t-15-12q-.5-3.5 1.5-7.5q-2.5-3-1.5-9z"/>${eyes(5.5, -1, d)}<path class="vgames-ink" d="M-2.2 6.2h4.4l-2.2 2.8z"/>`,
-    pen: () => '<path class="vgames-t" d="M-19-9v-10h10M9-19h10v10M19 9v10h-10M-9 19h-10v-10"/>',
+    crab: side => `<g transform="rotate(${side ? 90 : 0})"><path class="vgames-legs" d="M-11-1l-9-5M-12 3.500h-9M-10 7.500l-8 5M11-1l9-5M12 3.500h9M10 7.500l8 5M-9-6l-4-6M9-6l4-6"/><path class="vgames-a" d="M-13.500-10.500q-7-3-4-10q5 0 5.500 5l3-5q4 7-4.500 10zM13.500-10.500q7-3 4-10q-5 0-5.500 5l-3-5q-4 7 4.500 10z"/><path class="vgames-a" d="M-14 2q0-9 14-9t14 9q0 9-14 9t-14-9z"/>${eyes(4.5, -5.5, null, 3.2)}<path class="vgames-smile" d="M-5 4.500q5 3.500 10 0"/></g>`,
+    shut: () => plant('<path class="vgames-petal" d="M0-10q6.500 7 4.500 12.500q-4.500 3.500-9 0q-2-5.500 4.500-12.500z"/>'),
+    opening: () => plant('<path class="vgames-petal" d="M-9.500-13q5.500 1.500 9.500-4q4 5.500 9.500 4q3 12-3.500 16q-6 3.500-12 0q-6.500-4-3.500-16z"/><path class="vgames-vein" d="M-4-9q0 8 3 12M4-9q0 8-3 12"/>'),
+    open: () => plant(Array.from({ length: 8 }, (_, i) => `<ellipse class="vgames-petal" cx="0" cy="-8.800" rx="3.900" ry="6.600" transform="translate(0 -3.500) rotate(${i * 45})"/>`).join('') + '<circle class="vgames-heart" cy="-3.500" r="4.700"/>'),
+    closing: () => plant('<path class="vgames-petal" d="M0-11q-13 0-14 14.500q6 0 8-5q1.500 5.500 6 5.500t6-5.500q2 5 8 5q-1-14.500-14-14.500z"/><path class="vgames-vein" d="M-6-1.500q0-5 2.500-7M6-1.500q0-5-2.500-7"/>'),
+    stalk: () => plant('', true),
     head: d => `<circle class="vgames-a" r="13.5"/><g transform="rotate(${Math.round(Math.atan2(d[0], d[1]) * 180 / Math.PI) + 90})">${eyes(5.2, -4, [-1, 0], 3.6)}</g>`,
     part: d => `<path class="vgames-link" d="M0 0L${d[1] * 52} ${d[0] * 52}"/><circle class="vgames-a" r="10.5"/>`,
     mark: () => '<rect class="vgames-t dots" x="-19" y="-19" width="38" height="38" rx="7"/>',
@@ -93,8 +97,8 @@
     lantern: () => lantern(false),
     lit: () => `<path class="vgames-ray" d="M-16-13l-5-4M16-13l5-4M-15 1h-6.5M15 1h6.5M-15 15l-4 4M15 15l4 4"/>${lantern(true)}`
   };
-  const WORDS = { dot: 'a dot', star: 'a star', puck: 'a diamond', animal: 'an animal', pen: 'the corners of a pen', head: 'the head of a worm', part: 'a part of the worm', mark: 'a dotted square', round: 'a round face', square: 'a square face', ringstar: 'a star in a ring', boxstar: 'a star in a square', paint: 'paint', roller: 'a paint roller', bead: 'a ring', lantern: 'a dark lantern', lit: 'a lit lantern' };
-  const pieces = (g, w) => RULES[g.rule].pieces(g, w.state, w.taps[w.taps.length - 1]);
+  const WORDS = { dot: 'a dot', star: 'a star', crab: 'a crab', shut: 'a flower that is shut', opening: 'a flower that is opening', open: 'a flower that is wide open', closing: 'a flower that is closing', stalk: 'a cut stalk', head: 'the head of a worm', part: 'a part of the worm', mark: 'a dotted square', round: 'a round face', square: 'a square face', ringstar: 'a star in a ring', boxstar: 'a star in a square', paint: 'paint', roller: 'a paint roller', bead: 'a ring', lantern: 'a dark lantern', lit: 'a lit lantern' };
+  const pieces = (g, w) => RULES[g.rule].pieces(g, w.state);
 
   /* ---------- the plate: squares are buttons, the pieces one picture over them, drawn in units of 48 per square and 4 between two ---------- */
   const FRAME = 7, at = t => [t[1] * 52 + 24, t[0] * 52 + 24];
@@ -127,7 +131,7 @@
   function here(g, w, t) { const p = pieces(g, w).filter(x => eq(x[1], t)).map(x => WORDS[x[0]].replace(/^(a|an|the) /, '')); return g.board[t[0]][t[1]] === '#' ? 'rock' : p.length ? p.reverse().join(' on ') : 'empty'; }
   function plate(item, w, box) {
     const g = item.data, z = size(g, box);
-    return `<div class="vgames" style="--s:${z.s}px;--n:${z.cols};--top:${z.top}px"><div class="vgames-top" style="min-width:${Math.round(Math.min(box.w, Math.max(z.w + 2 * FRAME, 250)))}px"><span class="vgames-lamps" data-at="lamps">${lampRow(g, w)}</span><span class="vgames-moves" data-at="moves">${moveRow(g, w)}</span></div><div class="vgames-board">${squares(g).map(t => `<button class="vgames-sq${free(g, t) ? '' : ' rock'}${w.no && eq(w.no, t) ? ' no' : ''}" data-do="c${t[0]}_${t[1]}" aria-label="${name(t)}, ${here(g, w, t)}"></button>`).join('')}<div class="vgames-over" data-at="board">${layer(g, w)}</div></div></div>`;
+    return `<div class="vgames" style="--s:${z.s}px;--n:${z.cols};--top:${z.top}px"><div class="vgames-top" style="min-width:${Math.round(Math.min(box.w, Math.max(z.w + 2 * FRAME, 250)))}px"><span class="vgames-lamps" data-at="lamps">${lampRow(g, w)}</span><span class="vgames-moves" style="--k:${g.budget > 10 ? Math.ceil(g.budget / 2) : g.budget}" data-at="moves">${moveRow(g, w)}</span></div><div class="vgames-board">${squares(g).map(t => `<button class="vgames-sq${free(g, t) ? '' : ' rock'}${w.no && eq(w.no, t) ? ' no' : ''}" data-do="c${t[0]}_${t[1]}" aria-label="${name(t)}, ${here(g, w, t)}"></button>`).join('')}<div class="vgames-over" data-at="board">${layer(g, w)}</div></div></div>`;
   }
 
   const cell = (t, rock) => { const [x, y] = at(t); return `<g class="vgames-cell${rock ? ' rock' : ''}"><rect x="${x - 24}" y="${y - 24}" width="48" height="48" rx="8"/>${rock ? `<path d="M${x - 19} ${y - 3}l16-16M${x - 19} ${y + 19}l38-38M${x + 3} ${y + 19}l16-16"/>` : ''}</g>`; };
@@ -176,12 +180,12 @@
     },
     looks: item => [play(item.data, item.answer.slice(0, 2)), Object.assign(play(item.data, item.answer.slice(0, 1)), { no: [0, 1] }), Object.assign(begin(item.data), { sure: true })],
     thumb(item, box) {
-      const g = item.data, w = play(g, item.answer), W = g.board[0].length * 52 - 4, H = g.board.length * 52 - 4;
+      const g = item.data, w = g.rule === 'bloom' ? { state: { stage: g.flowers.map(() => 2) }, taps: [] } : play(g, item.answer), W = g.board[0].length * 52 - 4, H = g.board.length * 52 - 4;      // the flowers are shown wide open, not cut
       return `<svg viewBox="-9 -9 ${W + 18} ${H + 18}" width="${box.w}" height="${box.h}" aria-hidden="true"><rect class="vgames-edge" x="-6.5" y="-6.5" width="${W + 13}" height="${H + 13}" rx="11"/>${squares(g).map(t => cell(t, !free(g, t))).join('')}${layer(g, w).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg>`;
     },
     /* the picture on the first page: a board that is none of the eight games */
     cover() {
-      const on = [['animal', [1, 0], [0, 1]], ['pen', [0, 1]], ['puck', [0, 3]], ['lantern', [0, 4]], ['round', [1, 2]], ['bead', [2, 1]], ['star', [2, 3]], ['roller', [2, 4]]], rock = [[1, 3], [2, 0]];
+      const on = [['crab', [1, 0], 0], ['opening', [0, 1]], ['lantern', [0, 4]], ['round', [1, 2]], ['bead', [2, 1]], ['star', [2, 3]], ['roller', [2, 4]]], rock = [[1, 3], [2, 0]];
       return `<svg viewBox="-12 -42 280 208" aria-hidden="true">${[0, 1, 2].map(i => `<g class="vgames-lamp" transform="translate(${8 + i * 27} -24)"><circle r="6.3"/></g>`).join('')}<rect class="vgames-edge" x="-6.5" y="-6.5" width="269" height="165" rx="11"/>${squares({ board: ['.....', '.....', '.....'] }).map(t => cell(t, has(rock, t))).join('')}${on.map(([k, t, d]) => `<g transform="translate(${at(t).join(' ')})">${ART[k](d)}</g>`).join('')}</svg>`;
     },
     game: { RULES, begin, move, over, play, name }

@@ -157,6 +157,8 @@
   }
   /** A place in which every idea carries a law (Impossible?) is itself the law puzzle of a round. */
   const allLaw = t => TR.places[t.place].ideas.every(i => i.law && !i.law.open);
+  /** No wrong door here: as long as the start is protected, where a sure puzzle is meant (the first and the last of a round), and after a bad run. */
+  const noDoor = (S, slot) => slot === 'first' || slot === 'last' || S.level.miss >= P().recovery.after_misses_in_a_row || L.hard(S.level) || L.protectedNow(S.level, S.settings.pace);
   /** The types to choose from now. Without sight: every type of that list that was met; as long as there are fewer than five, the next one opens. */
   function inPlay(S) {
     if (!blind(S)) return active(S).map(TR.type).filter(t => may(S, t));
@@ -169,7 +171,7 @@
     const last = S.plan.types.length ? null : (windowOf(S, 1)[0] || { types: [] }).types.slice(-1)[0];
     const here = t => S.plan.kinds.includes(t.kind) || t.kind === S.plan.sealed, due = Q.owed(S, 0); let c = all.filter(t => (count[t.kind] || 0) < P().mix.same_kind_max_in_4_rounds && !here(t) && (t.id !== last || due.some(m => gives(S, t.id, m, p)))), want = null;
     if (!c.length) c = all.filter(t => !here(t)); if (!c.length) c = all;
-    if (S.plan.lawDone || L.protectedNow(S.level, S.settings.pace)) { const x = c.filter(t => !allLaw(t)); if (x.length) c = x; }
+    if (S.plan.lawDone || noDoor(S, slot)) { const x = c.filter(t => !allLaw(t)); if (x.length) c = x; }
     const turn = K.turn(S), own = turn === null ? [] : S.open.map(TR.type).filter(t => t && !t.case && t.kind === turn && may(S, t));      // a kind that is being helped comes every second round, in any place of it
     if (own.length && r.chance(slot === 'last' ? 1 : slot === 'first' ? 0.33 : 0.5)) return [own.sort((a, b) => place(S, a.place).n - place(S, b.place).n)[0], null];
     for (const m of Q.owed(S, slot === 'first' || slot === 'last' ? AHEAD[0] : AHEAD[1])) { const x = c.filter(t => gives(S, t.id, m, p)); if (x.length) { c = x; want = m; break; } }
@@ -180,7 +182,7 @@
   /** An ordinary puzzle for a slot. In the second place and the peak it may carry a law. */
   C.practice = function (S, slot, p, day, type, law) {
     const r = rnd(S, slot), [t, want] = type ? [TR.type(type), null] : C.pickType(S, slot, r, p);
-    if (law === undefined && !want && (slot === 'second' || slot === 'peak') && !S.plan.lawDone && !L.protectedNow(S.level, S.settings.pace) && S.level.miss < 2 && !L.hard(S.level)) {
+    if (law === undefined && !want && (slot === 'second' || slot === 'peak') && !S.plan.lawDone && !noDoor(S, slot)) {
       const has = t.laws.filter(x => TR.places[t.place].ideas.some(i => i.law && i.law.id === x && !i.law.open)); law = N.pick(S, has, t.place, day, r);
     }
     return C.puzzle(S, t.id, slot, p, law || null, null, want);
@@ -242,12 +244,13 @@
   /** Harder or Easier was tapped while the next puzzle waits on the card: the same place gives another one for the new pace. What has been begun, a rematch and a case stay as they are. Returns true if the puzzle is another one now. */
   C.again = function (S) {
     const plan = S.plan, s = plan && plan.step, T = targets(S); if (!s || S.now || s.what !== 'puzzle' || s.role !== 'practice' || s.rematch) return false;
-    const slot = plan.slots[plan.i], laws = plan.lawDone; plan.lawDone = plan.laws || 0; const step = slot.what === 'script' ? scripted(S, slot.e) : C.puzzle(S, s.type, s.slot, s.slot === 'new' ? T.last : T[s.slot], s.law, s.role, s.want);
+    const slot = plan.slots[plan.i], laws = plan.lawDone; plan.lawDone = plan.laws || 0; const p = s.slot === 'new' ? T.last : T[s.slot], shut = noDoor(S, s.slot), step = slot.what === 'script' ? scripted(S, slot.e) : shut && allLaw(TR.type(s.type)) ? C.practice(S, s.slot, p, plan.day) : C.puzzle(S, s.type, s.slot, p, shut ? null : s.law, s.role, s.want);
     if (!step) { plan.lawDone = laws; return false; } plan.step = step; return step.recipe !== s.recipe;
   };
+  const hides = x => TR.places[TR.type(x.type).place].ideas.some(i => i.id === x.idea && i.law && !i.law.open);      // a sister with a wrong door is no sure puzzle
   C.first = function (S, T, day) {
     if (taken(S, day)) { const step = firstLook(S, T, day); if (step) return step; }
-    const i = S.rematch.findIndex(x => S.round - x.round >= 2 && TR.type(x.type) && may(S, TR.type(x.type)) && TR.trained(TR.type(x.type).place).some(q => q.id === x.idea) && !S.plan.kinds.includes(TR.type(x.type).kind) && L.expected(S.level, x.type, L.difficulty({ level: x.level })) >= 0.8);
+    const i = S.rematch.findIndex(x => S.round - x.round >= 2 && TR.type(x.type) && may(S, TR.type(x.type)) && TR.trained(TR.type(x.type).place).some(q => q.id === x.idea) && !S.plan.kinds.includes(TR.type(x.type).kind) && !hides(x) && L.chance(S.level, x.type, L.difficulty({ level: x.level })) >= 0.8);
     if (i >= 0 && !(windowOf(S, 1)[0] || {}).rematch && !Q.owed(S, 0).length) {
       const x = S.rematch[i], item = make(S, x.type, x.idea, x.level, rnd(S, 'rematch'));
       if (item) { S.rematch.splice(i, 1); C.note(S, 'rematch ' + x.type + ' ' + x.idea); if (item.law && !item.law.open) S.plan.lawDone++; return { what: 'puzzle', type: x.type, recipe: item.recipe, role: 'practice', slot: 'first', p: 0.8, exp: +chanceOf(S, x.type, item).toFixed(3), law: item.law && !item.law.open ? item.law.id : null, expected: item.law && !item.law.open ? +chanceOf(S, x.type, item).toFixed(3) : null, rematch: true }; }

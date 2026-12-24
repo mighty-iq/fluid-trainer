@@ -1,6 +1,7 @@
-/* Cases you can't prepare for */
+/* Small decisions: a picture and a story; in the solution two lanes of discs */
 .vcases-p{display:grid;gap:10px}
-.vcases-story{margin:0;font-size:var(--f);line-height:1.34;text-wrap:pretty}
+.vcases-story{margin:0;font-size:var(--f);line-height:1.36;text-wrap:pretty}
+.vcases-art{height:var(--a)}.vcases-art svg{display:block;width:100%;height:100%}
 .vcases-lanes{display:grid;border:1.5px solid var(--line);border-radius:12px;background:var(--panel);padding:3px 8px 4px;font-size:var(--s)}
 .vcases-l{display:grid;column-gap:9px;align-items:center;min-height:var(--row)}
 .vcases-l+.vcases-l+.vcases-l{border-top:1.5px solid var(--line)}
@@ -20,17 +21,24 @@
 .vcases-bar .vcases-0{grid-row:1/3}
 .vcases-end{display:flex;gap:6px;align-items:center;justify-content:end;font-size:var(--nf);min-height:26px}
 .vcases-bar .vcases-end{justify-content:start}
-.vcases-tick{width:22px}.vcases-tick svg{display:block;width:22px;height:22px;fill:none;stroke:var(--ok);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}.vcases-tick.bad svg{stroke:var(--bad)}
-.vcases-why{margin:0;display:grid;grid-template-columns:22px auto;gap:8px;align-items:center;justify-content:start;font-size:calc(var(--nf)*1.07);line-height:1.2;font-weight:650;min-height:calc(var(--nf)*2.5)}
-.vcases-why svg{width:22px;height:22px;fill:none;stroke:var(--ok);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.vcases-tick{width:22px}.vcases-tick svg,.vcases-why svg{display:block;width:22px;height:22px;fill:none;stroke:var(--ok);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.vcases-why{margin:0;display:grid;grid-template-columns:22px auto;gap:8px;align-items:center;justify-content:start;font-size:calc(var(--nf)*1.05);line-height:1.2;font-weight:650;min-height:var(--why)}
+.vcases-last{display:grid;grid-template-columns:calc(var(--a)*2.5) minmax(0,1fr);gap:12px;align-items:center;min-height:max(var(--a),calc(var(--f)*2.6))}.vcases-last p{margin:0;font-size:calc(var(--f)*.96);line-height:1.3;font-weight:600;text-wrap:balance}
+.vcases-bare .vcases-last{grid-template-columns:1fr}.vcases-bare .vcases-art{display:none}
 .vcases-tools{height:100%;display:grid;grid-template-rows:44px minmax(0,1fr);gap:5px;padding-top:0}
 .vcases-roomy{grid-template-rows:50px minmax(0,1fr);gap:8px}
 .vcases-two,.vcases-four{display:grid;grid-template-columns:1fr 1fr;gap:5px}.vcases-four{grid-template-rows:1fr 1fr}.vcases-roomy .vcases-four,.vcases-roomy .vcases-two{gap:8px}
 .vcases-c{text-align:center;font-weight:700;font-size:calc(15.5px*var(--fs));padding:0 6px;line-height:1.1}
-.vcases-r{text-wrap:balance;padding:2px 6px;font-size:calc(13.4px*var(--fs));line-height:1.18}
-.vcases-roomy .vcases-r{padding:2px 8px;font-size:calc(14px*var(--fs))}
-.vcases-r.lit,.vcases-c.lit{outline:2.5px solid var(--ok);outline-offset:-2px}.vcases-r.bad{outline-color:var(--bad)}
-.vcases-thin{fill:var(--c3)}.vcases-thout{fill:none;stroke:var(--c2);stroke-width:5}.vcases-th0{fill:var(--edge)}.vcases-thok{fill:none;stroke:var(--ok);stroke-width:8;stroke-linecap:round;stroke-linejoin:round}
-.vcases-aout{fill:var(--panel);stroke:var(--c2);stroke-width:3}.vcases-asign{fill:none;stroke:var(--panel);stroke-width:2.6;stroke-linecap:round}.vcases-asign.out{stroke:var(--c2)}
+.vcases-r{text-wrap:balance;padding:2px 6px;font-size:calc(13.6px*var(--fs));line-height:1.18}
+.vcases-roomy .vcases-r{padding:2px 8px;font-size:calc(14.4px*var(--fs))}
+.vcases-r.lit,.vcases-c.lit{outline:2.5px solid var(--ok);outline-offset:-2px}.vcases-r.bad,.vcases-c.bad{outline-color:var(--bad)}
+/* the little stage: ink lines, paper, and the four colours mixed with paper */
+.vcases-qi{fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.vcases-qk{fill:var(--ink)}.vcases-qw,.vcases-qn,.vcases-qb,.vcases-qg,.vcases-qr,.vcases-qp,.vcases-qo,.vcases-qy1{stroke:var(--ink);stroke-width:2.6;stroke-linejoin:round}
+.vcases-qw{fill:var(--panel)}.vcases-qn{fill:var(--line)}.vcases-qb{fill:color-mix(in srgb,var(--c1) 42%,var(--panel))}.vcases-qg{fill:color-mix(in srgb,var(--c3) 45%,var(--panel))}.vcases-qr{fill:color-mix(in srgb,var(--mark) 45%,var(--panel))}.vcases-qp{fill:color-mix(in srgb,var(--c4) 42%,var(--panel))}.vcases-qo{fill:color-mix(in srgb,var(--c2) 40%,var(--panel))}.vcases-qy1{fill:color-mix(in srgb,var(--lamp) 55%,var(--panel))}
+.vcases-qy{fill:color-mix(in srgb,var(--lamp) 24%,transparent)}.vcases-ql{fill:var(--lamp);stroke:var(--lamp);stroke-width:2.6;stroke-linecap:round}.vcases-qm{fill:var(--mark)}
+.vcases-qgl{fill:none;stroke:var(--c3);stroke-width:6;stroke-linecap:round}.vcases-qt{fill:none;stroke:var(--c4);stroke-width:2.6;stroke-linecap:round}
+/* the first page */
+.vcases-thin{fill:var(--c3)}.vcases-aout{fill:var(--panel);stroke:var(--c2);stroke-width:3}.vcases-asign{fill:none;stroke:var(--panel);stroke-width:2.6;stroke-linecap:round}.vcases-asign.out{stroke:var(--c2)}
 .vcases-road{fill:none;stroke:var(--line);stroke-width:34;stroke-linecap:round}.vcases-mid{fill:none;stroke:var(--edge);stroke-width:2.5;stroke-dasharray:9 9}
 .vcases-post{fill:none;stroke:var(--ink);stroke-width:5;stroke-linecap:round}.vcases-arm{fill:var(--panel);stroke:var(--ink);stroke-width:3;stroke-linejoin:round}

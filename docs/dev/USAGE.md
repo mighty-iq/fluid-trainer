@@ -131,6 +131,10 @@ The counts of "found" are the numbered points in each report, not single puzzles
 | Review of the nine visitors, A | reviewer | Fable | max | 653,413 | nine visitors | 19 | 9 of 19 (missed by Opus) |
 | Review of the nine visitors, B | reviewer | Opus | max | 637,552 | nine visitors | 27 | 17 of 27 (missed by Fable) |
 | 288 sealed puzzles, pool file, what we will say | builder | Opus | max | 694,472 | sort, lineup, who, barter, evidence, fault | | |
+| The start of the level, second version | builder | Opus | max | 345,543 (last run after a restart) | all | | |
+| Review of engine, draw and sealed puzzles, A | reviewer | Fable | max | 615,746 (last run after a restart) | sort, lineup, who, barter, evidence, fault; engine | 22 | 11 of 22 (missed by Opus) |
+| Review of engine, draw and sealed puzzles, B | reviewer | Opus | max | 703,205 (last run after a restart) | the same | 20 | 10 of 20 (missed by Fable) |
+| Nine visitors: repairs after both reviews | builder | Opus | max | 477,205 (last run after a restart) | nine visitors | | |
 | Show me, What decided it?, item screen | builder | Opus | high | 712,630 | all 28 places and the cases | | |
 | 214 ideas for 19 kinds in new worlds (strings, networks, numbers) | ideas | Fable | high | 447,422 | sequence, missing, flaw, transform, order, carry, sort, guess, probe, teach, twoways, objection.claims | | |
 | 95 ideas for five new places | ideas | Fable | high | 333,636 | switch, mix, works, rival, unspoken | | |

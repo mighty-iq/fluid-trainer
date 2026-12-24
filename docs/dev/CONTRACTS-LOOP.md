@@ -109,8 +109,8 @@ Nine places with `visitor: true` and eight fixed puzzles, the same for everybody
 | `vcontrol` | Control room | V1 |
 | `vpuppet` | Puppet | V1 |
 | `vcases` | Small decisions (cases you can't prepare for) | V2 |
-| `vtongues` | Tongues | V2 |
-| `vkin` | Kin | V2 |
+| `vtongues` | Strange languages | V2 |
+| `vkin` | Family words | V2 |
 | `vcopy` | Copycats | V3 |
 | `vgrain` | One grain | V3 |
 | `vbang` | The bang | V3 |
@@ -134,7 +134,7 @@ Contract of a place, without ideas, law or trap; `TR.scripted('vkin', 'v1')` and
 ## 10. The card (owner F)
 
 At most one notice; one that lost its place waits for the next card. Order: a kind of the draw opens (a scene of its own for the first late one) · the solutions of a set open · a question became yours · goal reached · *stuck* · "Harder?". None but the first two on the card of a hard round.
-**"That was quick. Harder?"** after a round with everything right first time and quicker than half of this player's own pace, not while the level climbs, not in *Harder*, at most once in three rounds.
+**"That was quick. Harder?"** when five of the last eight first tries were right and four of them took less than a third of the usual time, also during the start, not in *Harder*, not after a hard run, at most once in three rounds.
 **Stuck** (`TR.stuck.look(S, day)`): as PLAN §7, with these limits. Two changes exist: one level lower for this kind, or the question's cue is back when at least half of the misses were the quick answer. "Crack the lock has been tough lately. For the next rounds it comes one step lower." While it runs the kind comes every second round. After eight more puzzles of the kind: both counts, no verdict. False notices for steady players at most 5 % in twelve weeks.
 **The wall's sisters** (PLAN §3.6): when three of the last four puzzles of a fallen or standing wall's idea were solved first time, both dates are shown once.
 **Chimera's invitation** also stands on the pool file's page, at a question that became yours, and with *stuck*.
@@ -149,3 +149,20 @@ Own tests pass, each made to fail once on purpose · screens looked at on 390 ×
 `tests/loop.test.mjs` (E, with the real places under `REAL=1`) proves: closed kinds never dealt · 36 sealed puzzles for a player of 24 rounds a week, and nobody meets one without its controls · at least 14 practice puzzles per early kind before round 85 · visitors five rounds apart, never first in a visit, 6 of 9 for players of one round a visit · chances per question and twelve rounds: 4, 4, 1.5 · lessons really shown · a player who keeps the habit is told "yours" in at most 15 % of cases · false *stuck* at most 5 % · a player who takes help on every miss stays within one level of the truth · no two of lesson, pair, visitor in two rounds in a row outside rounds 85 to 119.
 
 House rules of `scratch/build/COMMON2.md` hold (words, touch sizes, colours, both looks, no absolute paths, no names). Texts of at most two sentences. No sentence says what the player can't do. Every number a player reads is computed. Two CPUs are shared: one heavy process at a time, browser jobs through `flock -w 1500 /tmp/browser.lock`.
+
+## 13. Changed after the reviews of the finished engine (24 December 2026)
+
+Two reviewers (22 and 20 findings, about ten in common: `engine-review-*` in the working files). These points replace what stands above:
+
+1. **Every lesson is shown to everybody.** No opening puzzles, no "You already do this." About a third of all players passed them by luck, whether they check or not. A lesson is the scene with the Voice and one puzzle of the player's own (aimed at 60 %), under 90 seconds; then *cued*. A new kind never opens in the same round, and no lesson comes right after a hard round.
+2. **Yours** needs all three: at least 20 silent chances, the quick answer given in at most 10 % of the last 20, and at most two quick answers among the last ten misses. Looked at after every fifth silent chance, not after each. Limits, with the players of all three (builder, both reviewers): habit kept at most 15 % by round 144 on every pace, habit gone at least 75 %. After a bad look *You* shows counts only.
+3. **A quick answer (the trap's) weighs 0.4 of a miss for the level,** and the band is chosen from first tries without quick answers. Otherwise a hasty player sinks to puzzles of height 1, where the quick answer is just as wrong. One stage back at most once in 30 chances.
+4. **Sealed sets: no idea twice.** Every band holds four ideas, four puzzles each. The first six of a kind use two of the ideas (three each), the second six the other two; which two come first is drawn per kind and player. So in the window nobody has met an idea before, on either side. Numbers 13 to 16 of the order (one per idea) are spare.
+5. **The level of a held idea is more than a label:** its puzzles get longer or deeper from band to band (more people, places, steps, closer margins), and `sealed.test.mjs` fails when two bands of an idea have the same structure.
+6. **Guides again** before the first pair of *every* set, early and late.
+7. **Passes** ("I can't tell") are read both ways, as wrong and left out; a *yes* needs both. The player's sentence says how many were passed.
+8. **Restoring a backup** of the same player keeps the union of everything that is met once (sealed answers, band, order, visitors, seen solutions) and notes `restored`. A sealed recipe or visitor that stands twice in the log takes the file out of the comparison.
+9. **With the draw on** the test tools that show sealed puzzles, solutions, visitors and lessons are gone, *Open any puzzle* and sent codes refuse closed kinds.
+10. **Help and skips** count for new kinds, for resting and for the band's 20 puzzles.
+11. **Never a law puzzle in the first or last place**, also not as a rematch and not from Impossible?.
+12. **Fresh ideas first:** before an idea solved three times comes back, one level up, one down and two up are searched.

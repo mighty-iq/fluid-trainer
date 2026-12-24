@@ -1933,51 +1933,65 @@
  "visitors": [
   {
    "name": "Unknown games",
-   "does": "Eight tiny games without instructions and with a move budget. Find out what the goal is and reach it.",
-   "nearest": "Probe the box, Crates",
+   "does": "Eight tiny games without instructions and with a move budget. Find out what lights the lamps and light them all.",
+   "nearest": "Moving day, Probe the box",
    "distance": "far",
-   "scoring": "level solved or not"
+   "scoring": "all lamps lit or not"
   },
   {
-   "name": "Cases you can't prepare for",
-   "does": "Everyday problems on ideas the trainer never teaches: money already spent, what else the time could buy, chances times stakes, growth that piles up. Choose the conclusion, then the reason.",
+   "name": "Small decisions",
+   "does": "Small stories on four ideas the trainer never teaches: money already spent, what else the time could buy, amounts that add up, growth. Choose, then tap the reason that settles it.",
    "nearest": "Real life",
-   "distance": "far in content, same format",
-   "scoring": "conclusion and reason both right"
+   "distance": "middle",
+   "scoring": "choice and reason both right"
   },
   {
    "name": "Control room",
-   "does": "Three sliders drive a small system in ways you have to find. Then hit eight targets.",
-   "nearest": "Probe the box, Sparkers",
-   "distance": "middle to far",
-   "scoring": "target hit or missed"
+   "does": "Three levers change the speed of an arrow that keeps moving. Make it stop in the box in time.",
+   "nearest": "Moving day, Last move",
+   "distance": "far",
+   "scoring": "stopped in the box or not"
   },
   {
-   "name": "Tongues",
+   "name": "Strange languages",
    "does": "Four sentences of an invented language with their pictures. Build the fifth.",
-   "nearest": "Carry over, Strings",
-   "distance": "middle to far",
+   "nearest": "Same rule, new things (Strings)",
+   "distance": "middle",
    "scoring": "sentence right or not"
   },
   {
-   "name": "Kin",
-   "does": "A family tree and invented words for relatives. Who is whose 'toma'?",
-   "nearest": "Networks, Lineup",
+   "name": "Family words",
+   "does": "A family and an invented word for a relative. Who is whose 'toma'?",
+   "nearest": "In or out (Networks), The queue",
    "distance": "middle",
    "scoring": "right or wrong"
   },
   {
-   "name": "House rules",
-   "does": "Watch three rounds of an invented card game. Which move is not allowed?",
-   "nearest": "Guess my rule, Sort",
+   "name": "Copycats",
+   "does": "Rows of signs with mistakes in them. Who copied whose row, who worked alone, whose row do two go back to?",
+   "nearest": "One is wrong, The queue",
+   "distance": "far",
+   "scoring": "right or wrong"
+  },
+  {
+   "name": "One grain",
+   "does": "Heaps on a slope and one grain. Where must it fall so that the slide brings the flag down?",
+   "nearest": "Switchboard, Draw the after",
+   "distance": "far",
+   "scoring": "right or wrong"
+  },
+  {
+   "name": "The bang",
+   "does": "Listening posts show how much later each heard it. Where was the bang?",
+   "nearest": "Crack the lock, Who has what",
    "distance": "middle",
    "scoring": "right or wrong"
   },
   {
-   "name": "Visitors 7, 8, 9",
-   "does": "Written in the second build from the novelty brief: nothing from puzzle books, ideas started from three random fields, nearest known puzzle named.",
-   "nearest": "to be named",
-   "distance": "to be rated",
+   "name": "Puppet",
+   "does": "Handles on strings that each move several parts. Which ones make the puppet stand like its shadow?",
+   "nearest": "Switchboard, Constraint grids",
+   "distance": "middle",
    "scoring": "right or wrong"
   }
  ],

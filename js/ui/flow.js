@@ -210,18 +210,15 @@
     }, close);
   }
   function close() {
-    const plan = S.plan, t = tally(), hard = L.hard(S.level), day = F.day(), notice = C.notice(S, day) || (hard ? null : wallDates(day) || quick(plan, t)); if (notice) C.told(S, notice);
+    const plan = S.plan, t = tally(), hard = L.hard(S.level), day = F.day(), notice = C.notice(S, day) || (hard ? null : wallDates(day) || quick()); if (notice) C.told(S, notice);
     S.card = { sentence: R.sentence(S, t), round: S.round, types: [...new Set(plan.types)], marks: plan.items.filter(i => !i.skipped).map(i => i.one ? 2 : i.solved ? 1 : 0), wrong: t.wrong, n: t.n, hard, items: plan.items.map(i => i.recipe), notice };
     S.now = null; S.tally = null; C.start(S, day); save(); if (notice && notice.what === 'yours') TR.sound.play('place'); F.card();
   }
 
   /* ---------- the one notice of a card ---------- */
-  /** Does the level still climb by itself? During the start, and while the last answers keep saying "better than expected". */
-  const climbs = V => { if (V.tries) return true; const z = TR.sum(V.off.map(x => x[0])) / Math.sqrt(Math.max(0.3, TR.sum(V.off.map(x => x[1])))); return V.off.length >= 5 && z > P().level.catch_up.from; };
-  /** Everything right first time, or all but one, and in less than half of this player's own time. */
-  function quick(plan, t) {
-    const X = P().loop.quick_round, all = plan.items.filter(i => TR.type(i.type) && !TR.type(i.type).case);
-    if (S.settings.pace === 'harder' || climbs(S.level) || all.length < 2 || plan.items.some(i => i.skipped) || plan.items.filter(i => !i.one).length > 1 || !(t.ms < t.pace * X.share_of_own_pace) || S.round - (S.askedHarder === undefined ? -99 : S.askedHarder) < X.every_rounds) return null;
+  /** Most of the last first tries were right and took next to no time (TR.record.tooEasy), also during the start. */
+  function quick() {
+    if (!R.tooEasy(S) || S.round - (S.askedHarder === undefined ? -99 : S.askedHarder) < P().loop.quick_round.every_rounds) return null;
     S.askedHarder = S.round; return { what: 'harder' };
   }
   const WALL = [3, 4], walls = () => (S.walls || []).concat(S.wall || []);

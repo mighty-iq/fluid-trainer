@@ -1,5 +1,5 @@
-/* The bang, a visitor: met once, never trained. A map of rooms cut into rock; listening posts show how much later than the first one each of them heard a bang. Where was it?
-   item.data   { map: rows of '.' room, 'P' room with a post, '#' rock; shows: what the posts show, in reading order, by: the order in which the solution takes the posts, why }
+/* The bang, a visitor: met once, never trained. A map of rooms cut into rock; ears show how much later than the first one each of them heard a bang. Where was it?
+   item.data   { map: rows of '.' room, 'P' room with an ear (a post), '#' rock; shows: what the posts show, in reading order, by: the order in which the solution takes the posts, why }
    work        { at: null | [r, c], done, no }   done: the sound has walked out from there, and the try is over · no: a post was tapped */
 (function () {
   'use strict';
@@ -19,14 +19,14 @@
   /* ---------- the eight maps, the same for everybody ---------- */
   const task = (map, shows, answer, by, why) => () => ({ ask: ASK, retry: false, data: { map: map.split(' '), shows, by, why }, answer });
   const TASKS = {
-    v1: task('P.....P', [0, 2], [0, 2], [1], 'From the middle both posts would hear it together. One room nearer to the left post, and that one is two seconds ahead.'),
-    v2: task('.P.P .... ...P', [0, 0, 2], [0, 2], [1, 2], 'Two posts heard it together, so it was in the column between them. Only from its top room the third post is two seconds later.'),
-    v3: task('.... P... ...P ..P.', [0, 2, 0], [3, 0], [2, 1], 'Six rooms are equally far from the two posts with +0. Only from the bottom left corner the third post is two seconds later.'),
-    v4: task('.P... ..... P...P .....', [1, 4, 0], [0, 4], [1, 0], 'Two posts four rooms apart heard it four seconds apart, so it was in the right column. Only its top room gives the +1.'),
-    v5: task('P...P ..... ..... ..... ..P..', [4, 0, 0], [3, 4], [0, 2], 'The upper posts are four rooms and four seconds apart, so it was below the right one, halfway to the lowest post.'),
-    v6: task('...P. .###. P.... .P...', [3, 2, 0], [3, 3], [1, 0], 'Straight up the top post is only three rooms away, but the sound has to go round the rock: five. So it hears it last.'),
-    v7: task('....P .###. ..#.. ..#.P P....', [4, 3, 0], [2, 1], [0, 1], 'The sound goes round the rock both ways: over the top seven rooms to one post, through the bottom six to the other.'),
-    v8: task('...P P... .P..', [2, 0, 0], [1, 1], [2, 0], 'Two rooms lie next to both of the first posts. From one the third post is two seconds later, from the other four.')
+    v1: task('P.....P', [0, 2], [0, 2], [1], 'From the middle both ears would hear it together. One room nearer to the left ear, and that one is two seconds ahead.'),
+    v2: task('.P.P .... ...P', [0, 0, 2], [0, 2], [1, 2], 'Two ears heard it together, so it was in the column between them. Only from its top room is the third ear two seconds later.'),
+    v3: task('.... P... ...P ..P.', [0, 2, 0], [3, 0], [2, 1], 'Six rooms are equally far from the two ears with +0. Only from the bottom left corner is the third ear two seconds later.'),
+    v4: task('.P... ..... P...P .....', [1, 4, 0], [0, 4], [1, 0], 'Two ears four rooms apart heard it four seconds apart, so it was in the right column. Only its top room gives the +1.'),
+    v5: task('P...P ..... ..... ..... ..P..', [4, 0, 0], [3, 4], [0, 2], 'The upper ears are four rooms and four seconds apart, so it was below the right one, halfway to the lowest ear.'),
+    v6: task('...P. .###. P.... .P...', [3, 2, 0], [3, 3], [1, 0], 'Straight up the top ear is only three rooms away, but the sound has to go round the rock: five. So it hears it last.'),
+    v7: task('....P .###. ..#.. ..#.P P....', [4, 3, 0], [2, 1], [0, 1], 'The sound goes round the rock both ways: over the top seven rooms to one ear, through the bottom six to the other.'),
+    v8: task('...P P... .P..', [2, 0, 0], [1, 1], [2, 0], 'Two rooms lie next to both of the first ears. From one the third ear is two seconds later, from the other four.')
   };
 
   /* ---------- the picture, in units ---------- */
@@ -52,17 +52,17 @@
     const d = item.data, z = size(d), k = Math.min(box.w / z.W, Math.max(box.h, 200) / z.H, 1.75);
     return `<div class="vbang${w.done ? ' run n' + far(d, w.at) : ''}" style="width:${Math.floor(z.W * k)}px;height:${Math.floor(z.H * k)}px"><div data-at="map">${map(d, w.done ? { from: w.at } : { on: w.at })}</div>${tiles(d).map(t => `<button class="vbang-btn" data-do="c${t[0]}_${t[1]}" tabindex="${eq(w.at || [0, 0], t) ? 0 : -1}" aria-pressed="${eq(w.at, t)}" aria-label="${name(t)}, ${here(d, t)}" style="left:${(100 * (z.x(t[1]) - z.p / 2) / z.W).toFixed(2)}%;top:${(d.map.length > 1 ? 100 * (z.y(t[0]) - z.p / 2) / z.H : 0).toFixed(2)}%;width:${(100 * z.p / z.W).toFixed(2)}%;height:${(d.map.length > 1 ? 100 * z.p / z.H : 100).toFixed(2)}%"></button>`).join('')}</div>`;
   }
-  const here = (d, t) => { const i = posts(d).findIndex(p => eq(p, t)); return i >= 0 ? 'post, shows +' + d.shows[i] : can(d, t) ? 'room' : 'rock'; };
+  const here = (d, t) => { const i = posts(d).findIndex(p => eq(p, t)); return i >= 0 ? 'ear, shows +' + d.shows[i] : can(d, t) ? 'room' : 'rock'; };
 
   /** The rooms from which one post hears it as much later than the first post as it shows: a line across the map. */
   const zero = d => d.shows.indexOf(0), where = (d, i) => rooms(d).filter(t => can(d, t)).filter(t => { const x = ticks(d, t); return x[i] - x[zero(d)] === d.shows[i]; });
   TR.place({
     id: 'vbang', name: 'The bang', version: 1, visitor: true, ideas: [], script: TASKS,
-    how: 'The sound goes through the openings, never through the hatched rock, and +2 means: heard 2 seconds after the first post. Tap the room where the bang was, then tap Here.',
+    how: 'The sound goes through the openings, never through the striped rock, and +2 means: heard 2 seconds after the first ear. Tap the room where the bang was, then tap Here.',
     levels: ['one', 'two', 'three', 'four', 'five', 'six'],
     start: () => ({ at: null, done: false }), plate,
     toolsHeight: () => 44,
-    tools(item) { const n = Math.max(...item.data.shows); return `<p class="vbang-key"><svg viewBox="-24 -24 48 48" aria-hidden="true">${POST(24, 48, n, '')}</svg><span>heard it ${n} seconds after the first post</span></p>`; },
+    tools(item) { const n = Math.max(...item.data.shows); return `<p class="vbang-key"><svg viewBox="-24 -24 48 48" aria-hidden="true">${POST(24, 48, n, '')}</svg><span>heard it ${n} seconds after the first ear</span></p>`; },
     /* Here is the player's own bang: the sound walks out from there, and the try is over */
     tap(item, w, id) {
       const m = /^c(\d)_(\d)$/.exec(id), t = m && [+m[1], +m[2]], d = item.data; if (w.done) return w;
@@ -70,16 +70,17 @@
       if (at(d, t[0], t[1]) === 'P') return w.no ? w : { at: w.at, done: false, no: true }; return !can(d, t) || eq(w.at, t) && !w.no ? w : { at: t, done: false };
     },
     main: (item, w) => ({ label: 'Here', ready: !!w.at, final: w.done, now: w.done, wait: w.done ? 160 * far(item.data, w.at) + 300 : 0, why: 'Tap the room where you think it was.' }),
-    ask: (item, w) => w.no ? 'Not in a room with a post. Tap one of the empty rooms.' : ASK,
+    ask: (item, w) => w.no ? 'Not in a room with an ear. Tap one of the empty rooms.' : ASK,
     value: (item, w) => w.at, fill: (item, a) => ({ at: a, done: false }), judge: (item, a) => ({ right: fits(item.data, a) }),
     /* one room is in the order of the Tab key, the arrows walk from there: from every room it is one step to Here */
     keys(item, w, now) {
       const g = item.data.map, m = /^c(\d)_(\d)$/.exec(now || ''), out = {}; for (const [k, r, c] of [['ArrowUp', -1, 0], ['ArrowDown', 1, 0], ['ArrowLeft', 0, -1], ['ArrowRight', 0, 1]]) out[k] = m ? '>c' + TR.clamp(+m[1] + r, 0, g.length - 1) + '_' + TR.clamp(+m[2] + c, 0, g[0].length - 1) : '>c' + (w.at || [0, 0]).join('_');
+      if (w.at && !w.no && now === 'c' + w.at.join('_')) out.Enter = out[' '] = 'main';      // a second Enter on the chosen room is Here
       return out;
     },
     run(item, a) {
       const d = item.data, right = fits(d, a), got = shows(d, a), i = got.findIndex((x, k) => x !== d.shows[k]);
-      return { end: right ? 'right' : 'breaks', say: right ? 'From there every post shows just these numbers.' : `From there one post would show +${got[i]}, not +${d.shows[i]}.`, steps: [{ at: 'map', show: map(d, { from: a, ok: right }), ok: right }], work: { at: a, done: right } };
+      return { end: right ? 'right' : 'breaks', say: right ? 'From there every ear shows just these numbers.' : `From there one ear would show +${got[i]}, not +${d.shows[i]}.`, steps: [{ at: 'map', show: map(d, { from: a, ok: right }), ok: right }], work: { at: a, done: right } };
     },
     /* two posts leave a few rooms, two other posts a few others: one room is in both. Then the bang itself */
     tell(item) {
@@ -89,7 +90,7 @@
     refuted: (item, a) => fits(item.data, a) ? null : { at: 'map' }, why: item => item.data.why,
     words(item, w) {
       const d = item.data, P = posts(d), rock = tiles(d).filter(([r, c]) => at(d, r, c) === '#').map(name), t = w.done ? ticks(d, w.at) : null;
-      return `A map of ${d.map[0].length} columns and ${d.map.length === 1 ? 'one row' : d.map.length + ' rows'}, A1 is top left. ${P.map((p, i) => `The post on ${name(p)} shows +${d.shows[i]}.`).join(' ')} ${rock.length ? 'Rock on ' + list(rock) + '.' : 'No rock between the rooms.'} Rooms side by side are joined by an opening.` + (t ? ` Your bang was on ${name(w.at)}: the sound reaches ${list(P.map((p, i) => name(p) + ' after ' + t[i]))} seconds.` : w.at ? ` Chosen: ${name(w.at)}.` : '');
+      return `A map of ${d.map[0].length} columns and ${d.map.length === 1 ? 'one row' : d.map.length + ' rows'}, A1 is top left. ${P.map((p, i) => `The ear on ${name(p)} shows +${d.shows[i]}.`).join(' ')} ${rock.length ? 'Rock on ' + list(rock) + '.' : 'No rock between the rooms.'} Rooms side by side are joined by an opening.` + (t ? ` Your bang was on ${name(w.at)}: the sound reaches ${list(P.map((p, i) => name(p) + ' after ' + t[i]))} seconds.` : w.at ? ` Chosen: ${name(w.at)}.` : '');
     },
     looks: item => [{ at: item.answer, done: true }, { at: item.answer, done: false }, { at: null, done: false, no: true }],
     /* rooms, posts and the bang, nothing else */

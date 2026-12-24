@@ -1,9 +1,10 @@
-/* Control room, a visitor: met once, never trained. A needle has a speed and goes on by itself; three levers without a name do something to it. Every tap on a lever is one tick.
+/* Control room, a visitor: met once, never trained. An arrow has a speed and goes on by itself; three levers without a name do something to it. Every tap on a lever is one move.
+   Players read: arrow, box, move. In the code: needle, mark, tick.
    item.data   { p, v, mark, ticks, slope: { from, to, push } | null, why }   places 0 to 10 · speed in places per tick, minus is to the left
    work        { row: 'LMR…', sure }   the levers pulled so far, left, middle, right · sure: "Give up" was tapped once */
 (function () {
   'use strict';
-  const TR = globalThis.TR, ASK = 'Three levers. Bring the needle to rest on the mark before the ticks run out.', PUSH = { L: -1, M: 0, R: 1 }, LEVER = { L: 'left', M: 'middle', R: 'right' };
+  const TR = globalThis.TR, ASK = 'Three levers. Make the arrow stop in the box before the moves run out.', PUSH = { L: -1, M: 0, R: 1 }, LEVER = { L: 'left', M: 'middle', R: 'right' };
 
   /* ---------- the rule: the lever changes the speed, a slope under the needle too, then it moves; the springs at both ends throw it back as fast as it came ---------- */
   function tick(d, s, lever) {
@@ -20,16 +21,16 @@
   }
 
   /* ---------- the eight tasks, the same for everybody ---------- */
-  const LAW = 'A lever changes the speed, not the place. ', task = (p, v, mark, ticks, answer, why, slope) => () => ({ ask: ASK, retry: false, data: { p, v, mark, ticks, slope: slope || null, why: LAW + why }, answer });
+  const task = (p, v, mark, ticks, answer, why, slope) => () => ({ ask: ASK, retry: false, data: { p, v, mark, ticks, slope: slope || null, why }, answer });
   const TASKS = {
-    v1: task(2, 0, 5, 8, 'RMML', 'One push starts it; on the mark, at speed 1, the opposite push stops it.'),
-    v2: task(8, 0, 3, 8, 'LLRMR', 'Two pushes give speed 2. Take one off before the mark and one on it.'),
-    v3: task(2, 2, 4, 6, 'LML', 'It already runs at speed 2: push against it at once, and again on the mark.'),
-    v4: task(5, 3, 6, 7, 'MMRRR', 'Let it run: the spring turns it round, and three pushes bring it to rest on 6.'),
-    v5: task(3, -3, 6, 6, 'MMLLL', 'The spring sends it back at speed 3; three pushes stop it on 6.'),
-    v6: task(9, 0, 2, 7, 'LLLMMR', 'On the slope every tick takes one off the speed. Push through, then stop on 2.', { from: 4, to: 6, push: 1 }),
-    v7: task(8, 2, 1, 7, 'MRMRRR', 'Push towards the spring: it comes back faster, and three pushes stop it on 1.'),
-    v8: task(6, 0, 3, 7, 'LMMR', 'One push starts it; on the mark, at speed 1, the opposite push stops it.')
+    v1: task(2, 0, 5, 8, 'RMML', 'The outer levers change the speed, the middle one lets it run. One push starts it, the opposite push stops it in the box.'),
+    v2: task(2, 2, 4, 7, 'LML', 'It already runs at speed 2: push against it at once, and again in the box.'),
+    v3: task(10, 0, 2, 8, 'LLMMRR', 'The box is far and the moves are few, so push twice: speed 2. Slow down just before the box, then stop in it.'),
+    v4: task(5, 3, 6, 8, 'MMRRR', 'Let it run: the spring turns it round, and three pushes stop it in the box.'),
+    v5: task(3, -3, 6, 7, 'MMLLL', 'The spring sends it back at speed 3. Three pushes stop it in the box.'),
+    v6: task(8, 2, 1, 8, 'MRMRRR', 'Push towards the spring: it comes back faster, and three pushes stop it in the box.'),
+    v7: task(9, 0, 2, 8, 'LLLMMR', 'The small arrows add a push to the right on every move that starts on them. Get through at speed 2, then stop.', { from: 4, to: 6, push: 1 }),
+    v8: task(5, 2, 5, 8, 'LLLR', 'It starts in the box but runs away. Two pushes stop it, the third sends it back, and one more stops it at home.')
   };
 
   /* ---------- the plate, drawn in units: 336 wide, 28 for a place, 18 for a line of the paper strip ---------- */
@@ -74,7 +75,7 @@
   const over = (d, w) => play(d, w.row).end;
   TR.place({
     id: 'vcontrol', name: 'Control room', version: 1, visitor: true, ideas: [], script: TASKS,
-    how: 'Each tap on a lever is one tick, and between ticks nothing moves. The pale needle shows where it was a tick ago, the small squares how many ticks are left.',
+    how: 'Each tap on a lever is one move, and between two moves nothing happens. The pale arrow shows where it was one move ago, the small squares how many moves are left.',
     levels: ['one', 'two', 'three', 'four', 'five', 'six'],
     start: () => ({ row: '', sure: false }), plate,
     toolsHeight: (item, v) => v.wide ? 100 : v.h < 600 ? 94 : 108,
@@ -90,8 +91,8 @@
     keys: () => ({ 1: 'leverL', 2: 'leverM', 3: 'leverR' }),
     run(item, row, w) {
       const x = play(item.data, row);
-      return x.end === 'caught' ? { end: 'right', say: `It rests on ${item.data.mark} after ${x.row.length} ticks.`, steps: [{ at: 'scale', show: scale(item.data, x), ok: true }], work: { row: x.row, sure: false } }
-        : { end: 'breaks', say: x.end ? 'The ticks are used up.' : 'You stopped here.', steps: [{ at: x.end ? 'ticks' : 'scale', ok: false }], work: { row: '', sure: false } };
+      return x.end === 'caught' ? { end: 'right', say: `It stands still in the box after ${x.row.length} moves.`, steps: [{ at: 'scale', show: scale(item.data, x), ok: true }], work: { row: x.row, sure: false } }
+        : { end: 'breaks', say: x.end ? 'The moves are used up.' : 'You stopped here.', steps: [{ at: x.end ? 'ticks' : 'scale', ok: false }], work: { row: '', sure: false } };
     },
     /* the shortest row of levers, tick by tick: the lever that is pulled, the needle, and the strip with an arrow for every push */
     tell(item) {
@@ -102,7 +103,7 @@
     why: item => item.data.why,
     words(item, w) {
       const d = item.data, x = play(d, w.row), n = x.path.length;
-      return `A scale from 0 to 10 with a spring at each end. The needle stands on ${x.path[n - 1].p}, a tick ago it stood on ${x.path[n - 2].p}. The mark is on ${d.mark}.` + (d.slope ? ` Arrows under ${d.slope.from} to ${d.slope.to} point ${d.slope.push > 0 ? 'right' : 'left'}.` : '') + ` ${d.ticks - x.row.length} of ${d.ticks} ticks left.` + (x.row ? ` The strip: ${x.path.slice(1).map(s => s.p).join(', ')}. Last lever: ${LEVER[x.row.slice(-1)]}.` : '');
+      return `A scale from 0 to 10 with a spring at each end. The arrow stands on ${x.path[n - 1].p}, one move ago it stood on ${x.path[n - 2].p}. The box is on ${d.mark}.` + (d.slope ? ` Small arrows under ${d.slope.from} to ${d.slope.to} point ${d.slope.push > 0 ? 'right' : 'left'}.` : '') + ` ${d.ticks - x.row.length} of ${d.ticks} moves left.` + (x.row ? ` The strip: ${x.path.slice(1).map(s => s.p).join(', ')}. Last lever: ${LEVER[x.row.slice(-1)]}.` : '');
     },
     looks: item => [{ row: item.answer.slice(0, 2), sure: false }, { row: 'LMRLMRLM'.slice(0, item.data.ticks - 1), sure: false }, { row: '', sure: true }],
     thumb(item, box) {      // the way of the needle, bold, and the column of the mark

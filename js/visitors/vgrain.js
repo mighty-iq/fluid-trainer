@@ -3,7 +3,7 @@
    work        { at: null | [r, c], done, no }   done: the grain has fallen, the slope is at rest again, and the try is over · no: the flag's own shelf was tapped */
 (function () {
   'use strict';
-  const TR = globalThis.TR, ASK = 'Where must your grain fall so that the flag’s shelf tips over?', name = t => 'ABCDE'[t[1]] + (t[0] + 1), eq = (a, b) => !!a && !!b && a[0] === b[0] && a[1] === b[1];
+  const TR = globalThis.TR, ASK = 'Put your grain on one shelf so that the flag’s shelf tips over.', name = t => 'ABCDE'[t[1]] + (t[0] + 1), eq = (a, b) => !!a && !!b && a[0] === b[0] && a[1] === b[1];
   const list = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
 
   /* ---------- the rule: a shelf with three grains tips, and the three shelves below it get one each; what misses a shelf is gone. All full shelves tip together, wave after wave ---------- */
@@ -29,12 +29,12 @@
   const TASKS = {
     v1: task('20101 00210 10201', [2, 2], [1, 2], 'A third grain tips a shelf, and one grain rolls down each of its lines. So the shelf above gives the flag’s shelf its third.'),
     v2: task('10200 02020 10101', [2, 2], [0, 2], 'The flag’s shelf needs two more grains, so two shelves above it must tip. One grain at the top tips both.'),
-    v3: task('02020 20202 01001 00210', [3, 2], [0, 1], 'Either pair at the top tips two more shelves. But only on the left the two streams meet where one grain is waiting.'),
-    v4: task('02020 22022 20010 #0002', [3, 4], [0, 3], 'Back from the flag: the shelf that feeds it has one grain and needs two more. Only the right pair at the top sends both.'),
-    v5: task('02220 22220 00000 00021', [3, 3], [0, 2], 'The shelf that feeds the flag is empty: it needs three grains. Only the middle pair at the top tips all three above it.'),
-    v6: task('02220 20221 20202 01#00 00201', [4, 2], [0, 1], 'Nothing comes from straight above: there is the rock. But the left pair at the top starts two streams that meet again beside it.'),
-    v7: task('20220 01222 #200# 10101 00201', [4, 2], [0, 3], 'One shelf on the way is empty and needs three grains. Only the last pair in the top row tips all three above it.'),
-    v8: task('01000 00021 10202 00010', [3, 3], [1, 3], 'The flag needs two grains, and the two pairs above it give one each. The pair one row higher tips them both.')
+    v3: task('02000 22202 00022 10010', [3, 3], [1, 4], 'The flag needs two grains, but the longest slide sends only one. The short slide down the right edge sends two.'),
+    v4: task('01120 02222 2#200 01000', [3, 1], [1, 1], 'The rock shuts the way straight down. But the shelf above it tips one shelf on each side, and the flag needs just two grains.'),
+    v5: task('02020 22202 00010 02002', [3, 4], [0, 3], 'On the left more shelves tip, but they miss the flag. On the right two streams meet where one grain is waiting.'),
+    v6: task('20201 22201 12220 00010', [3, 1], [0, 0], 'The flag’s shelf is empty, so all three shelves above it must tip. The longer slide from the middle tips only two of them.'),
+    v7: task('02101 22220 10202 02#11 10101', [4, 2], [1, 3], 'The flag needs one grain from each side of the rock. The longest slide tips only the left side. This one splits and tips both.'),
+    v8: task('00102 02010 12200 00100', [3, 2], [1, 1], 'The flag needs two grains, so both shelves with two grains above it must tip. One shelf higher up does that.')
   };
 
   /* ---------- the picture, in units ---------- */
@@ -79,7 +79,7 @@
   function steps(d, at) { const sim = drop(d, at); return [-1].concat(sim.waves.map((_, i) => i)).map(i => ({ at: 'slope', show: slope(d, { at, sim, from: i, upto: i + 1 }), ok: true })); }
   TR.place({
     id: 'vgrain', name: 'One grain', version: 1, visitor: true, ideas: [], script: TASKS,
-    how: 'Tap a shelf to choose where your one grain falls, then tap Drop. It can’t fall on the flag’s own shelf, and the hatched blocks are rock.',
+    how: 'Tap any shelf to put your one grain there, then tap Drop. It can’t go on the flag’s own shelf, and the striped blocks are rock.',
     levels: ['one', 'two', 'three', 'four', 'five', 'six'],
     start: () => ({ at: null, done: false }), plate, tools: () => '', toolsHeight: () => 44,
     /* Drop is the player's own move: the slope answers, and the try is over */
@@ -88,12 +88,13 @@
       if (id === 'main') return w.at ? { at: w.at, done: true, fixed: 'move' } : w; if (!t || !d.grid[t[0]]) return w;
       if (eq(t, d.flag)) return w.no ? w : { at: w.at, done: false, no: true }; return !can(d, t) || eq(w.at, t) && !w.no ? w : { at: t, done: false };
     },
-    main: (item, w) => ({ label: 'Drop', ready: !!w.at, final: w.done, now: w.done, wait: w.done ? Math.round(1000 * (T0 + STEP * drop(item.data, w.at).waves.length)) : 0, why: 'Tap a shelf first: that is where the grain will fall.' }),
-    ask: (item, w) => w.no ? 'Not there: your grain can’t fall on the flag’s own shelf.' : ASK,
+    main: (item, w) => ({ label: 'Drop', ready: !!w.at, final: w.done, now: w.done, wait: w.done ? Math.round(1000 * (T0 + STEP * drop(item.data, w.at).waves.length)) : 0, why: 'Tap a shelf first. That is where your grain goes.' }),
+    ask: (item, w) => w.no ? 'Not there: your grain can’t go on the flag’s own shelf.' : ASK,
     value: (item, w) => w.at, fill: (item, a) => ({ at: a, done: false }), judge: (item, a) => ({ right: falls(item.data, a) }),
     /* one shelf is in the order of the Tab key, the arrows walk from there: from every shelf it is one step to Drop */
     keys(item, w, now) {
       const g = item.data.grid, m = /^c(\d)_(\d)$/.exec(now || ''), out = {}; for (const [k, r, c] of [['ArrowUp', -1, 0], ['ArrowDown', 1, 0], ['ArrowLeft', 0, -1], ['ArrowRight', 0, 1]]) out[k] = m ? '>c' + TR.clamp(+m[1] + r, 0, g.length - 1) + '_' + TR.clamp(+m[2] + c, 0, g[0].length - 1) : '>c' + (w.at || [0, 0]).join('_');
+      if (w.at && !w.no && now === 'c' + w.at.join('_')) out.Enter = out[' '] = 'main';      // a second Enter on the chosen shelf is Drop
       return out;
     },
     run(item, a) { const d = item.data, right = falls(d, a), s = steps(d, a); if (!right) s.push({ at: 'slope', ok: false }); return { end: right ? 'right' : 'breaks', say: right ? 'The flag comes down.' : s.length > 2 ? 'The flag still stands.' : 'Nothing tips. The flag still stands.', steps: s, work: { at: a, done: right } }; },
