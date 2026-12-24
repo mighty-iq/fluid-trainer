@@ -256,9 +256,10 @@
   const skyH = th => th > 40 ? 104 : th > 31 ? 84 : th > 27 ? 68 : 58;
   /** How large everything is in this box. need: the least height this board can have. */
   function sizes(d, box, scaled) {
-    const n = d.people.length, fs = scaled || TR.ui && TR.ui.fs || 1, Wd = Math.min(box.w, 620), words = d.kinds.flatMap((k, i) => k.things.map((_, x) => word(d, i, x))), glue = t => words.reduce((s, x) => x.includes(' ') ? s.split(x).join(x.replace(' ', '\u00a0')) : s, t), icons = d.people.map(x => x.name).concat(words.map(glue)), texts = d.clues.filter(c => !(c.rule && box.wide)).map(c => glue(W.plain(d, c))), lists = d.likes ? Math.ceil(n / 2) * 36 : 0;
+    const n = d.people.length, fs = scaled || TR.ui && TR.ui.fs || 1, Wd = Math.min(box.w, 620), words = d.kinds.flatMap((k, i) => k.things.map((_, x) => word(d, i, x))), glue = t => words.reduce((s, x) => x.includes(' ') ? s.split(x).join(x.replace(' ', '\u00a0')) : s, t), icons = d.people.map(x => x.name).concat(words.map(glue)), texts = d.clues.filter(c => !(c.rule && box.wide)).map(c => glue(W.plain(d, c))), gifts = KIND[d.kinds[0].id].owned ? t => t.replace(/\S+’s/g, 'mm$&') : t => t, lists = d.likes ? Math.ceil(n / 2) * 36 : 0;
     const close = dense(d), seen = d.kinds.some(k => KIND[k.id].wordless || k.things.length > n && !KIND[k.id].bare) || !!d.prices, stage = (fig, th, free) => (d.seats ? 2 * (Math.max(fig + 15 * fs, d.kinds.length * th * 0.8) + 3) + 14 : fig + 15 * fs + th + 3) + (flies(d) ? skyH(th) + 18 : free ? Math.ceil(all / Math.floor((Wd + space) / (th + space))) * th + (close ? 8 : 14) : 8);
-    const high = (f, lean) => texts.map(t => { const k = L.lines(t, (Wd - (close ? 20 : 24)) / (f * fs), lean ? icons.slice(n) : icons); return close ? Math.max(21, k * 1.24 * f * fs + 5) + 2 : Math.max(26, k * 1.3 * f * fs + 9) + 3; });
+    /* without the small faces a name has no picture, but somebody's present still has one: gifts makes room for it */
+    const high = (f, lean) => texts.map(t => { const k = L.lines(lean ? gifts(t) : t, (Wd - (close ? 20 : 24)) / (f * fs), lean ? icons.slice(n) : icons); return close ? Math.max(21, k * 1.24 * f * fs + 5) + 2 : Math.max(26, k * 1.3 * f * fs + 9) + 3; });
     const all = KIND[d.kinds[0].id].many ? n : TR.sum(d.kinds.map(k => k.things.length)), space = close ? d.prices ? 8 : 5 : TR.clamp(Wd * 0.03, 4, 14);      // what still lies there can need two rows
     const most = Math.min(112, (Wd / n - 8) * 1.217), big = d.kinds.length === 1 ? 54 : 44;
     const steps = [[17.5, most, big, false, true], [17, Math.min(most, 92), 38, false, true], [16, Math.min(most, 74), 34, false, true], [15.5, 56, 32, false, true], [14.5, 48, 28, false, true], [14, 40, 28, true, true], [13.5, 38, 26, true, true], [13, 36, 25, true, true], ...(!close ? [[13, 36, 25, true, seen]] : [[12.6, 33, 24, true, true], [12.6, 31, 22, true, true], [13, 36, 25, true, seen], [12.6, 34, 25, true, seen], [12.6, 31, 24, true, seen], ...(fs > 1.1 ? [[12, 34, 25, true, seen], [11.4, 34, 25, true, seen], [10.8, 32, 24, true, seen]] : [])])];      // on the tightest boards the things that are still free are only in the fields
@@ -268,7 +269,7 @@
   }
   W.sizes = sizes;
   /** Does the board fit on the three tightest screens? */
-  W.fits = d => { const t = d.kinds.length === 1 ? 74 : 16 + 46 * d.kinds.length; return sizes(d, { w: 256, h: 284, wide: true }, 1).need <= 283 && sizes(d, { w: 336, h: 392 - t }, 1).need <= 391 - t && sizes(d, { w: 336, h: 458 - t }, 1.3).need <= 457 - t; };
+  W.fits = d => { const t = d.kinds.length === 1 ? 74 : 16 + 46 * d.kinds.length, ask = d.kinds[0].id === 'present' ? 26 : 0; return sizes(d, { w: 256, h: 284, wide: true }, 1).need <= 283 && sizes(d, { w: 336, h: 392 - ask - t }, 1).need <= 391 - ask - t && sizes(d, { w: 336, h: 458 - ask * 1.3 - t }, 1.3).need <= 457 - ask * 1.3 - t; };      // the question about the presents takes two lines
   const rows = (d, f) => d.clues.map((c, i) => f(c) ? `<div class="who-row" data-at="c${i}">${clueHtml(d, i)}</div>` : '').join('');
   const plate = (d, w, box) => { const z = sizes(d, box); return `<div class="who-box${dense(d) ? ' who-dense' : ''}${z.lean ? ' who-lean' : ''}${z.free ? '' : ' who-tight'}" style="width:${z.W}px;min-height:${z.H}px;--n:${d.people.length};--f:${z.f}px;--fig:${z.fig}px;--th:${z.th}px${flies(d) ? `;--sky:${skyH(z.th)}px` : ''}"><div class="who-clues">${rows(d, c => !(c.rule && box.wide))}${likes(d, z.W < 360)}</div><div class="who-scene" data-at="scene">${scene(d, w.rows, { pick: z.free && (z.th > 35 || z.W >= 36 * (flies(d) ? d.kinds[0].things.length : TR.sum(d.kinds.map(k => KIND[k.id].many ? d.people.length : k.things.length)))), hand: w.hand })}</div></div>`; };
 
@@ -297,8 +298,8 @@
   /** The last free thing goes in by itself. */
   const rest = (r, m) => { const gap = r.indexOf(null), over = range(m).filter(x => !r.includes(x)); if (m === r.length && gap >= 0 && r.lastIndexOf(null) === gap && over.length === 1) r[gap] = over[0]; };
   /** This free thing goes to this person. */
-  /** The rule for everybody beside a wide picture. With two things that move there is room for two lines, without the small faces. */
-  const sideRule = d => `<div class="who-side${d.kinds.length > 1 && d.clues.some(c => c.t === 'move') ? ' who-brief' : ''}">${rows(d, c => c.rule)}</div>`;
+  /** The rule for everybody beside a wide picture. Where things move it is long: two lines, without the small faces. */
+  const sideRule = d => `<div class="who-side${d.clues.some(c => c.t === 'move') ? ' who-brief' : ''}">${rows(d, c => c.rule)}</div>`;
   const give = (d, w, k, p, x) => { const rows = w.rows.map(r => r.slice()); rows[k][p] = x; rest(rows[k], d.kinds[k].things.length); return { rows, last: null, base: null, step: 0, hand: null }; };
   const field = id => { const m = /^f(\d)\.(\d)$/.exec(id); return m && [+m[1], +m[2]]; };
 

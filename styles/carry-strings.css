@@ -6,7 +6,7 @@
 .carry-strings-to{fill:none;stroke:var(--mute);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .carry-strings-ok{fill:none;stroke:var(--ok);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
 .carry-strings-no{stroke:var(--bad);stroke-width:2.4;stroke-linecap:round;fill:none}
-.carry-strings-want .fig{color:var(--bad)}.carry-strings-want .strings-b{stroke:var(--bad)}
+.carry-strings-want .fig{color:var(--bad)}.carry-strings-want .strings-b{stroke:var(--bad)}.carry-strings-thin{stroke-width:2.6}
 .carry-strings-q{position:relative;width:100%}.carry-strings-q.lit{filter:none}
 .carry-strings-card{position:absolute;display:grid;place-items:center;margin:0;padding:0;border:1.5px solid var(--edge);border-radius:9px;background:var(--panel);color:var(--ink)}
 .carry-strings-mine{border:2px solid var(--mark);background:var(--mark2)}.carry-strings-old{border-style:dashed;background:none}

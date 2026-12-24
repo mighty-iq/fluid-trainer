@@ -160,7 +160,7 @@ Two reviewers (22 and 20 findings, about ten in common: `engine-review-*` in the
 4. **Sealed sets: no idea twice.** Every band holds four ideas, four puzzles each. The first six of a kind use two of the ideas (three each), the second six the other two; which two come first is drawn per kind and player. So in the window nobody has met an idea before, on either side. Numbers 13 to 16 of the order (one per idea) are spare.
 5. **The level of a held idea is more than a label:** its puzzles get longer or deeper from band to band (more people, places, steps, closer margins), and `sealed.test.mjs` fails when two bands of an idea have the same structure.
 6. **Guides again** before the first pair of *every* set, early and late.
-7. **Passes** ("I can't tell") are read both ways, as wrong and left out; a *yes* needs both. The player's sentence says how many were passed.
+7. **Passes** ("Pass") are read both ways, as wrong and left out; a *yes* needs both. The player's sentence says how many were passed.
 8. **Restoring a backup** of the same player keeps the union of everything that is met once (sealed answers, band, order, visitors, seen solutions) and notes `restored`. A sealed recipe or visitor that stands twice in the log takes the file out of the comparison.
 9. **With the draw on** the test tools that show sealed puzzles, solutions, visitors and lessons are gone, *Open any puzzle* and sent codes refuse closed kinds.
 10. **Help and skips** count for new kinds, for resting and for the band's 20 puzzles.

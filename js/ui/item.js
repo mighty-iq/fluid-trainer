@@ -10,7 +10,7 @@
           after: true = "What decided it?" may be asked once it is solved · quick: true = after a first try that was right, the quick answer can be watched
           onState(st), onFirst(ok, answer, st) → { expected }, onUndoFirst(), onWrong(), onFitsNote(text), onPause(), onDone(result) }
      result: { recipe, first, second, solved, skipped, end, … as below, help: 0..3, helped: solved with help, helpBefore: help was taken before the first try,
-               asked: null | { at, tap: what was tapped or null }, passed: "I can’t tell" } */
+               asked: null | { at, tap: what was tapped or null }, passed: "Pass" } */
   const HAND = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12.500V5a1.700 1.700 0 0 1 3.400 0v5.500l5 1.100a2.300 2.300 0 0 1 1.800 2.500l-.5 3.900a3.500 3.500 0 0 1-3.500 3h-3.700a3.500 3.500 0 0 1-2.900-1.500l-3.800-5.400a1.500 1.500 0 0 1 2.200-2z"/></svg>';
   const FIRST = `<h2>Show me</h2><p>Help comes in three steps. You decide how far you go.</p><ol class="help-steps"><li><b>The question</b>What this puzzle asks.</li><li><b>Where to look</b>One finger on one thing.</li><li><b>The whole rule</b>That counts as a miss.</li></ol><p>Solved with help, it lights nothing, and another one of its kind comes back later.</p><button class="btn go" data-act="go" data-first>Show me the question</button><button class="btn" data-act="close">Not now</button>`;
   /** The row in the middle of the header. */
@@ -63,7 +63,7 @@
       if (g && g.at !== 'main' && answering()) on = false;
       E.main.textContent = label; E.main.setAttribute('aria-disabled', busy ? false : !on);      // it can still be tapped: then it says what is missing
       E.undo.disabled = !undo.length || !answering() || busy; E.undo.style.visibility = answering() ? '' : 'hidden';
-      E.skip.hidden = !answering() || st.guide !== null || o.noSkip || (o.sealed && !!m.quit); E.skip.textContent = o.sealed ? 'I can’t tell' : 'Skip'; E.skip.classList.remove('small'); E.skip.removeAttribute('aria-label');
+      E.skip.hidden = !answering() || st.guide !== null || o.noSkip || (o.sealed && !!m.quit); E.skip.textContent = o.sealed ? 'Pass' : 'Skip'; E.skip.classList.remove('small'); E.skip.removeAttribute('aria-label');
       E.show.hidden = !canHelp(); if (!E.show.hidden) { const t = !st.hint ? 'Show me' : st.help === 1 ? 'Where?' : 'Show it'; E.show.lastElementChild.textContent = t; E.show.setAttribute('aria-label', t === 'Where?' ? 'Show me where to look' : t === 'Show it' ? 'Show the whole rule. Counts as a miss.' : t); E.show.classList.remove('tight'); E.bar.classList.remove('close'); const full = () => E.bar.scrollWidth > E.bar.clientWidth + 1; if (full() && !E.skip.hidden) { E.skip.innerHTML = U.icon('skip'); E.skip.classList.add('small'); E.skip.setAttribute('aria-label', 'Skip'); } if (full()) E.bar.classList.add('close'); if (full()) E.show.classList.add('tight'); }      // little room: Skip becomes a sign first, the words of Show me stay
       const canFit = !o.sealed && !o.single && o.count !== false && !st.fits && st.tries > 0 && (st.phase === 'broke' || st.phase === 'told') && st.guide === null;
       E.fits.hidden = !canFit; E.fits.textContent = p.ruleFits ? 'My rule fits too' : 'Something’s wrong';

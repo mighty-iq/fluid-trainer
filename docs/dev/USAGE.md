@@ -176,6 +176,10 @@ The counts of "found" are the numbered points in each report, not single puzzles
 | New player, 11 of 18 | tester | Haiku | default | 222,325 | rival, constraint | | |
 | Beads: Fable's second round (old way) | reviewer | Fable | max | 392,310 (last run) | sequence.strings, sort.strings | 12 (6 serious): 5 old ones not gone, 7 new | |
 | Mixtures: portion, night wire | builder | Opus | max | 146,677 (last run) | switch, mix | | |
+| Sealed puzzles, third version after the second look | builder | Opus | max | 407,742 (last run) | the six sealed kinds | | |
+| Table and hands: Fable's second round (old way) | reviewer | Fable | max | 368,707 (last run) | unspoken, hands | 18 (3 serious): 10 old ones not gone, 8 new | |
+| Works and setseen: round of fixes | builder | Opus | max | 250,750 (last run) | works, setseen | | |
+| Rival and constraint: the only first review (new way) | reviewer | Opus | max | 388,339 (last run) | rival, constraint | 21 (6 serious) | no second reviewer |
 
 "Last run": a restart of the machine at about 18:04 UTC stopped these six builders after two to three hours. They went on from their saved state, and only the part after the restart has a number.
 

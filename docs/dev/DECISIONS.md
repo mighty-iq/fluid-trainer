@@ -182,3 +182,7 @@ Reasons and what was not followed: R22 §9. Where these lines differ from the bl
 - 2026-12-24 **Mixtures shows after a miss only the two jugs that prove it,** not all four poured and sorted: the second try was copying.
 - 2026-12-24 **An idea that open ideas teach anyway is not held back:** mixed (Same roles), tray (The table), twist (Switchboard) are practised now.
 - 2026-12-24 **Six ideas of Mixtures were one thought in different clothes;** two of them go, the others are met once or twice.
+- 2026-12-24 **The way out of a sealed puzzle is called "Pass",** not "I can't tell": in some of them "can't be known" is the right answer.
+- 2026-12-24 **Set and seen holds nothing back:** its three held ideas were taught by Switchboard or solved by copying. It isn't one of the six kinds of the draw, so nothing is lost.
+- 2026-12-24 **The works never lets chance decide:** at least ten figures in every row that counts, and "helps" or "harms" only where chance hardly gives such a difference. The app's first everyday case teaches the same.
+- 2026-12-24 **Read the rival loses the habit "what he hasn't played for longest":** ties decided it, and nobody finds it by eye.
