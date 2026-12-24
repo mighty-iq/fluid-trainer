@@ -1,6 +1,6 @@
 # STATE (rewrite at every milestone; under 100 lines)
 
-Phase 2, build. PLAN v4 is approved; the owner said go on (23 December 2026, 23:05 UTC). The rest of the second build is being repaired after its reviews, the third build is being prepared. 24 December 2026, 13:15 UTC.
+Phase 2, build. PLAN v4 is approved; the owner said go on (23 December 2026, 23:05 UTC). The rest of the second build is being repaired after its reviews, the third build is being prepared. 24 December 2026, 14:30 UTC.
 
 ## What stands
 - Go and repository name: 22 December 2026. The board had no answers, so its recommendations stand: name Isoline, Field map look, World maker later, the draw for everyone. The name lives in `data/brand.js` only.
@@ -11,16 +11,16 @@ Phase 2, build. PLAN v4 is approved; the owner said go on (23 December 2026, 23:
 - Test page and the single file for the owner's friend: state of 24 December, 06:40 UTC (first complete loop, before the repairs below).
 
 ## In progress (agents; after a restart SendMessage to the id: they go on from their transcript)
-- Engine, screens and the sealed puzzles, second version (four held ideas a band): in the repository since 343d7ac.
-- `sealed-review` aa9b6c97203e93255 (Fable max) looks at all 288 sealed puzzles in a frozen copy: `sealed-review2-fable.md`.
-- `m3-ground` a4e3a2044f2569e02 (Opus max): one hill, several worlds; code is in, browser tests are running; `m3-ground-notes.md`.
-- Third build, common brief `scratch/build/BUILD3.md`: `b2-networks` ae4786e0f5eadb02f, `a1-switch-mix` a565019fb542f87c0, `a3-table-hands` a67bb71b0875e7522, `a2-works-setseen` a83e3c80bfa00c6ad, `a4-rival-constraint` (started 14:07 UTC) (all Opus max). World Strings with sequence.strings and sort.strings is built (6514b36) and with its reviewers: `rev-strings-fable` afd198d80de535473, `rev-strings-opus` a8797a1a70f36f921 (`review-strings-*.md`, brief `REVIEW4.md`). Still to start: B3 after the repairs of Strings, then C1, C2, C3.
+- `sealed-2` ae9a6e6782bd6cfec (Opus max) repairs the sealed puzzles after the second look (17 findings, `sealed-review2-fable.md`; two held ideas were one thought): `sealed-3-notes.md`.
+- Third build, brief `scratch/build/BUILD3.md`. Built and in the repository (7c67899), not open: Strings (sequence, sort), Networks (sequence, roles), switch, mix, unspoken, hands. In work: `a2-works-setseen` a83e3c80bfa00c6ad, `a4-rival-constraint` ae863d858c6a50754.
+- Reviewers, two for each pair (Fable, Opus), brief `REVIEW4.md`, notes `review-<strings|networks|table>-<fable|opus>.md`: strings afd198d80de535473 and a8797a1a70f36f921, networks a3b872d685222b9ee and a7d94758bc6cc27e9, table a0a8aa27439857a20 and a29fa1653a2e6924c. Still to start: the pair for switch and mix.
+- Frozen copies in the private folder beside the repository, `frozen/`: `strings` (6514b36), `m3b` (7c67899).
 All working files: `scratch/build/` (git-ignored, only in this container).
 
 ## Next steps
-1. When m3-ground has landed: run everything (`node tests/run.mjs --browser`), a second look at the engine by a reviewer who didn't build it (does "yours" hold), new test page.
+1. Run everything (`node tests/run.mjs --browser`; also flow small/desk, visitor, install, `fit` of all types), a second look at the engine by a reviewer who didn't build it (does "yours" hold), new test page.
    New players (Haiku, 24 December) got stuck at the second tap of a move card, at the lamp box and in the visitors Unknown games, Control room and One grain (none of eight). The words are clearer now; whether those three visitors are too hard for people needs a person.
-2. Third build, `docs/dev/CONTRACTS-M3.md` v2: builders A1 to A4, B1, B2, then B3, C1 to C3; per pair of types two reviewers (Fable, Opus), repairs, second round, one new player; then `tools/golive.py`.
+2. Third build, `docs/dev/CONTRACTS-M3.md` v2: builders A1 to A4, B1, B2, then B3, C1 to C3; per pair of types two reviewers (Fable, Opus), repairs, second round, one new player; then `tools/golive.py`, and `then_every` 14 to 9 with new season receipts. The law *many* needs one more idea in What lights it?.
 3. 165 more everyday cases. Held ideas for heights 10 to 12. Larger differences between kinds in the level (start reviews, O17/F9).
 4. Install on a real phone needs a web address (GitHub Pages, with the owner's yes).
 
