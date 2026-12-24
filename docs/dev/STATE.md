@@ -19,8 +19,9 @@ Phase 2, build. PLAN v4 is approved. **The pause is over:** the owner said go on
 ## In progress: the rest of the second build
 - Two playtests came in (fun 3 and 5; clear 3 to 5; difficulty 3 and 1 to 2). Two findings: Undo in a guided puzzle left the guide behind (fixed, `tests/e2e/guide_test.py`); slips on the easy script puzzles drop the level far too low, so strong players get easy puzzles for eight rounds.
 - The start of the level: first version committed (8cdf776), two reviews (`scratch/build/start-review-*.md`, 13 and 19 findings), agent `start-fixes` (Opus max) repairs it; notes `scratch/build/start-fixes-notes.md`. The test page gets it together with the Undo repair **after** that.
-- Done: H (*Show me*, item screen), committed. In or out has six more held ideas, guides of Swap your way rewritten (`held-ideas-notes.md`).
-- At work: E `loop-engine`, F `loop-flow`, V1 `visitors-1` (three visitors and their screen are in the tree), V2 `visitors-2`. Still to start: V3 (vcopy, vgrain, vbang), S (sealed puzzles, pool file), C (Climb, goal, tabs, playtest). After a restart: SendMessage to the ids, or a new agent with the notes.
+- Committed: E engine, F flow with the three lessons, H *Show me*, C Climb/goal/tabs/playtest, V1 to V3 (all nine visitors), more held-back ideas. Notes `scratch/build/loop-*-notes.md`, `visitors-*-notes.md`.
+- At work: `loop-sealed` (S: data/sealed.js, pool.js, WHAT-WE-WILL-SAY, measure_check), `start-fixes`, `visitors-fixes` (after `visitors-review-fable.md` / `-opus.md`), the two visitor reviewers on vcopy, vgrain, vbang.
+- Then: freeze; reviews of the engine and measurement (Fable and Opus, max), a play-through of the loop (Fable), new players (Haiku) for lessons, Show me, visitors; fixes; test page.
 - `docs/dev/CONTRACTS-LOOP.md` **v2** after two reviews: who builds which file. Step 0 (save fields, `record.js`, stubs, load order, `params.loop`) is committed. Specifications of nine visitors: `scratch/build/visitor-ideas.md`.
 - Builders run by part; their notes `scratch/build/loop-<part>-notes.md`, wishes `scratch/build/requests-loop.md`.
 - Ideas for the third build are written: `scratch/build/ideas-m3-places.md` (95), `ideas-m3-worlds.md` (214).

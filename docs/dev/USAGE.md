@@ -128,6 +128,9 @@ The counts of "found" are the numbered points in each report, not single puzzles
 | Flow of the loop, three lessons, card and notices | builder | Opus | high | 561,136 (last run after a restart) | all | | |
 | Climb, weekly goal, tabs, playtest tools | builder | Opus | high | 417,159 | all | | |
 | Copycats, One grain, The bang | builder | Opus | max | 626,435 | three visitors | | |
+| Review of the nine visitors, A | reviewer | Fable | max | 653,413 | nine visitors | 19 | 9 of 19 (missed by Opus) |
+| Review of the nine visitors, B | reviewer | Opus | max | 637,552 | nine visitors | 27 | 17 of 27 (missed by Fable) |
+| 288 sealed puzzles, pool file, what we will say | builder | Opus | max | 694,472 | sort, lineup, who, barter, evidence, fault | | |
 | Show me, What decided it?, item screen | builder | Opus | high | 712,630 | all 28 places and the cases | | |
 | 214 ideas for 19 kinds in new worlds (strings, networks, numbers) | ideas | Fable | high | 447,422 | sequence, missing, flaw, transform, order, carry, sort, guess, probe, teach, twoways, objection.claims | | |
 | 95 ideas for five new places | ideas | Fable | high | 333,636 | switch, mix, works, rival, unspoken | | |

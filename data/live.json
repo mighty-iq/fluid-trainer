@@ -108,7 +108,7 @@
   "crates": "2a233a2d1c",
   "code": "53c95266e6",
   "moving": "18a7de8040",
-  "box": "a12511a476"
+  "box": "47e9bd2b81"
  },
  "_trapsAbout": "Written by tools/traps.mjs: per type and question the share of puzzles, level 1 to 12, whose quick answer belongs to it. _traps: a mark of the files behind each row."
 }

@@ -365,7 +365,7 @@
   };
   function dailyCard(n, st) { U.full(root, TR.daily.card(n, st) + `<p class="sm">Compare cards with others: <a href="${TR.brand.chimera}" target="_blank" rel="noopener">Chimera on Discord</a></p>`, 'Done', () => TR.app.go('play')); also('[data-go=share-daily]', () => U.give(TR.daily.text(n, st), 'Card copied.')); }
   F.sent = function (recipe) {
-    const it = TR.remake(recipe); if (!it || TR.type(it.type).case) return U.toast('This puzzle needs another version of the app.'); if (!M.free(it)) return U.toast('This one is kept for later.');
+    const it = TR.remake(recipe), t = it && TR.type(it.type); if (!it || t && t.case) return U.toast('This puzzle needs another version of the app.'); if (!t || !M.free(it)) return U.toast('This one is kept for later.');
     const open = S.side && S.side.sent && S.side.sent.step.recipe === recipe ? S.side.sent : null, how = r => r.helped ? 'Solved, with a hint' : r.first ? 'Solved, first try' : 'Solved, second try';
     F.touch(); puzzle({ what: 'puzzle', type: it.type, recipe, role: 'sent', slot: 'sent' }, { mode: 'sent', title: 'Sent to you', state: open && open.state, then: r => {
       U.full(root, `<h1>${r.solved ? how(r) + '.' : 'That one kept its secret.'}</h1><button class="btn" data-back>Send it back with your result</button>`, S.intro ? 'Continue' : 'Start', () => { root.onclick = null; if (S.intro) home(); else F.on(); });

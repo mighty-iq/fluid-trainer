@@ -282,7 +282,7 @@ Each of the six has **sealed puzzles** that are never trained. Their difficulty 
 - Rounds 85 to 119, every second round: six more per early kind and the first six per late kind, whose controls are shown first. When a lesson, a line or two misses push a pair back, the last one comes by about round 130.
 - Late kinds: six more from round 204 on.
 
-Averaged over many players, the difference between opened and still-closed kinds on the same days shows what playing a kind adds to new puzzles of that kind. That includes knowing how the kind works. A gain in everything at once doesn't show here, because it lifts both sides.
+Averaged over many players, the difference between opened and still-closed kinds on the same days shows what playing a kind adds to new puzzles of that kind. That includes knowing how the kind works and having met some of its held-back ideas once before, because the opened kinds are in their second six then. A gain in everything at once doesn't show here, because it lifts both sides.
 
 The solutions of a kind open when its last six are done. A player may open a closed kind early; for the count it stays on the side it was drawn for, because people open what they are good at. *New land*, sent puzzles, made worlds and dated types don't open closed kinds. Their places in the fog say "opens later, drawn by lot". Round 120 is the biggest opening of the season and gets its own scene.
 
@@ -298,17 +298,17 @@ Adults can copy a **pool file**: counts per kind and type, no dates, no answers,
 
 | Question | Compared | How many files |
 |---|---|---|
-| Does practice carry to never-practised puzzles of the same kind? | Opened against still-closed kinds, same people, same days | 60 files see 0.3 SD in 70 % of cases, 100 files in 92 %; 30 files see 0.5 SD in 81 %; 0.2 SD takes about 200 files |
-| Is anything better with completely new kinds? | Visitors at the start, after 10 h, after 20 h | 60 files: ±0.21 SD, 100 files: ±0.15 SD (90 % interval). A ceiling, because getting used to the app is in it; tiredness could also pull it down |
+| Does practice carry to never-practised puzzles of the same kind? | Opened against still-closed kinds, same people, same days | 60 files see 0.3 SD in 71 % of cases, 100 files in 89 %; 30 files see 0.5 SD in 84 %; 0.2 SD takes about 200 files. "No difference" takes 200 to 300 |
+| Is anything better with completely new kinds? | Visitors at the start, after 10 h, after 20 h | 60 files: ±0.19 SD, 100 files: ±0.15 SD (90 % interval). A ceiling, because getting used to the app is in it; tiredness could also pull it down |
 | Explain before or after own tries? | The coin per place: two tries before any explanation in a second world | from the third build on, at about 100 files |
 
-A yes in the first row doesn't say that reasoning in general improved. A no doesn't say that nothing carried over. What will be said for each possible result is written down before the first file is read.
+A yes in the first row doesn't say that reasoning in general improved. A no doesn't say that nothing carried over. What will be said for each possible result is written down before the first file is read (`docs/dev/WHAT-WE-WILL-SAY.md`, a draft until the owner says yes).
 
 ### 9.5 A classic study with two groups: only behind a gate
 Not in this release. It needs all of these: visitors rise by at least 0.2 SD in the pool; about 1,000 adults on a list, enough for 250 to 500 finishers a group; a research partner who takes responsibility, with an ethics decision **before** the first volunteer; the analysis plan published first. The control group and its games are built only then. A study in this community without that would run for weeks and probably end without an answer (F03, F13, F18).
 
 ### 9.6 What can't be shown
-- **One person, puzzles never practised.** "Up" is said only at the two checkpoints, from +6 of 18 and from +8 of 36. False alarms: 7 %, up to 11 % if meeting a kind again helps more than we assume. In our model a gain that reaches one standard deviation by twenty hours, 70 % of it by ten, shows for about 1 player in 5 after ten hours and nearly half by twenty; if everything rises at once, for about a quarter by twenty. Smaller gains mostly don't show.
+- **One person, puzzles never practised.** "Up" is said only at the two checkpoints, from +6 of 18 and from +8 of 36. False alarms: 4 %, up to 5 % if meeting an idea again helps more than we assume. In our model a gain that reaches one standard deviation by twenty hours, 70 % of it by ten, shows for about 1 player in 7 after ten hours and 4 in 10 by twenty; if everything rises at once, for about a fifth by twenty. Smaller gains mostly don't show.
 - **Practised puzzles.** Gauges show what a player can do now, not how much was gained: in the season check, players who learn nothing hold as many marks after twelve weeks as the others. The wall (§3.6) is the one place that sets early against late on the same kind of puzzle. **The project rule that one person's gain should be visible within weeks is therefore only partly met,** and the app says "too early to say" instead of hiding it.
 - **Better reasoning in general** can't be shown for one person at all.
 

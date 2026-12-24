@@ -31,6 +31,7 @@ Players read: round, place, height, line, rematch, visitor, daily machine. Build
 - `python3 tools/sims/season_check.py 100 > docs/dev/receipts/season_check.txt` — after every change of `params.json` or the catalogue; must exit 0
 - `python3 tools/sims/measure_check.py > docs/dev/receipts/measure_check.txt` — after every change of the draw or the visitors
 - `node tools/sims/start_check.mjs > docs/dev/receipts/start_level.txt` — after every change of `start`, `recovery` or `level.js`; must exit 0
+- `node tools/traps.mjs` after a change of a place; `node tools/climb.mjs --check`; `node tools/workshop/sealed.mjs` looks at the sealed puzzles (`--write` only before the draw is switched on), `node checkers/<place>.mjs [--sealed]`
 - `python3 tools/workshop/opening_check.py` · `python3 tools/plan_check.py` (the plan's numbers against the data)
 - `python3 tests/e2e/install_test.py` (install, offline, update); `sw.js`, `manifest.webmanifest` are written by the build, icons by `tools/icons.py`
 - `python3 tools/privacy_check.py --self-test` and `--history`
