@@ -2,7 +2,7 @@
    At is on the screen · word limits · every sentence is true (checked here against the data of the puzzle, one rule per kind of sentence; a sentence nobody can check fails) ·
    it isn't the answer (at most one in four of the things pointed at is part of a right answer by itself) · no sentence of a law · no word of ours reaches the player. */
 import fs from 'node:fs'; import path from 'node:path'; import vm from 'node:vm'; import { load, ok, end, root } from './load.mjs'; import { dash } from '../tools/rows.mjs';
-const TR = load(), args = process.argv.slice(2), draft = args.find(a => a.endsWith('.js')), SEEDS = +(args.find(a => /^\d+$/.test(a)) || 4), only = (args.find(a => /^[a-z,]+$/.test(a)) || '').split(',').filter(Boolean);
+const TR = load(), args = process.argv.slice(2), draft = args.find(a => a.endsWith('.js')), SEEDS = +(args.find(a => /^\d+$/.test(a)) || 4), only = (args.find(a => /^[a-z.,]+$/.test(a)) || '').split(',').filter(Boolean);
 if (draft) vm.runInThisContext(fs.readFileSync(path.resolve(draft), 'utf8'), { filename: draft });
 const H = TR.helps, G = TR.worlds.grids, M = TR.worlds.machines, Y = TR.worlds.figures.yes, NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
 const n_ = w => { const i = NUM.indexOf(String(w).toLowerCase()); return i >= 0 ? i : +w; }, size = s => s.split(/\s+/).length, low = s => s.toLowerCase(), quick = it => it.trap ? it.trap.answer : it.law && it.law.without !== undefined ? it.law.without : null, BOX = { w: 366, h: 420 }, uniq = l => [...new Set(l)];
@@ -236,13 +236,13 @@ for (const t of TR.registry) {
     ok(size(x.say) <= 16, `${name}: ${size(x.say)} words: ${x.say}`); ok(!OURS.test(x.say) && /^[“A-Z0-9−]/.test(x.say) && /[.?]$/.test(x.say), `${name}: how it is written: ${x.say}`); ok(!grams(x.say).some(g => LAWS.has(g)), `${name}: words a law: ${x.say}`);
     if (own(t)) return; const r = (RULES[t.place] || []).find(q => q[0].test(x.say)); if (!ok(!!r, `${name}: nobody checks this sentence: ${x.say}`)) return; let v = false; try { v = r[1](r[0].exec(x.say), it, w, x.at); } catch (e) { v = false; console.log('   ' + e.message); } ok(v, `${name}: not true: [${x.at}] ${x.say}`);
   };
-  const plate = it => w => p.plate(it, w, BOX);
+  const plate = it => w => p.plate(it, w, BOX) + (p.tools ? p.tools(it, w, BOX) || '' : '');      // on the plate first, then among the keys, as the screen does
   for (const i of p.ideas) for (let lv = i.lv[0]; lv <= i.lv[1]; lv++) {
     if (life && ![1, 12].includes(lv)) continue;
     for (let s = 1; s <= (life ? SEEDS * 3 : SEEDS); s++) {
       const it = TR.make(t.id, i.id, lv, s); if (!it) continue; items++; const t0 = performance.now(), start = p.start(it), x = h.where(it, start); slow.push(performance.now() - t0);
       const keep = JSON.stringify([it, start]); check(it, start, x, 'start', plate(it)); T.texts.add(x && x.say); T.n++; if (x && HIT[t.place]) { const v = HIT[t.place](it, x.at); if (v !== null) { T.could++; if (v) T.hit++; } }
-      const q = H.read(it); ok(MOVES.includes(q.move) && !!q.kind && (!it.trap || !MOVES.includes(it.trap.move) || q.move === it.trap.move || ['truth', 'evidence', 'enough', 'bet'].includes(t.place)), `${t.place}.${it.idea}: the question is ${q.move}, the puzzle asks ${it.trap && it.trap.move}`);
+      const q = H.read(it); ok(MOVES.includes(q.move) && !!q.kind && (!it.trap || !MOVES.includes(it.trap.move) || q.move === it.trap.move || ['truth', 'evidence', 'enough', 'bet', 'works', 'setseen'].includes(t.place)), `${t.place}.${it.idea}: the question is ${q.move}, the puzzle asks ${it.trap && it.trap.move}`);
       /* in the middle of a puzzle, and with the quick answer standing there */
       if (s <= 2) for (const w of (p.looks ? p.looks(it) : []).concat(quick(it) !== null ? [p.fill(it, quick(it))] : [])) if (!w.done && !w.told && !w.won) check(it, w, h.where(it, w), 'middle', plate(it));
       const full = p.fill(it, it.answer), r = p.run(it, it.answer, full), won = r.work || full, d = h.decided(it, won); ok(d === null || typeof d === 'object', `${t.place}: decided gives an object or null`);

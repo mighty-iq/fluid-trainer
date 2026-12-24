@@ -77,7 +77,7 @@
     const over = () => st.phase === 'right' || st.phase === 'told' || st.phase === 'closed';
     const canHelp = () => !!o.help && !!helps && !o.sealed && !o.single && !o.unlimited && st.guide === null && answering() && !busy;
     /** The thing that is pointed at: on the plate first, then in the tools. */
-    const spot = at => U.$('[data-at="' + CSS.escape(at) + '"]', E.stage) || U.$('[data-do="' + CSS.escape(at) + '"]', E.stage) || U.$('[data-at="' + CSS.escape(at) + '"]', E.tools);
+    const spot = at => U.$('[data-at="' + CSS.escape(at) + '"]', E.stage) || U.$('[data-do="' + CSS.escape(at) + '"]', E.stage) || U.$('[data-at="' + CSS.escape(at) + '"]', E.tools) || U.$('[data-do="' + CSS.escape(at) + '"]', E.tools);
     /** A quiet ring with a finger on it. It lies over the picture, so that it is the same on every kind of plate. */
     function ring() {
       const at = answering() && st.hint === 2 && st.look ? st.look.at : st.phase === 'right' && !busy && st.asked && st.asked.tap ? st.asked.at : null, n = at && spot(at); E.look.hidden = !n; if (!n) return;
