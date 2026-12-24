@@ -14,7 +14,7 @@ Phase 2, build. PLAN v4 is approved; the owner said go on (23 December 2026, 23:
 - Engine, screens and the sealed puzzles, second version (four held ideas a band): in the repository since 343d7ac.
 - `sealed-review` aa9b6c97203e93255 (Fable max) looks at all 288 sealed puzzles in a frozen copy: `sealed-review2-fable.md`.
 - `m3-ground` a4e3a2044f2569e02 (Opus max): one hill, several worlds; code is in, browser tests are running; `m3-ground-notes.md`.
-- Third build, common brief `scratch/build/BUILD3.md`: `b1-strings` ad4c8470388de1872, `b2-networks` ae4786e0f5eadb02f, `a1-switch-mix` a565019fb542f87c0, `a3-table-hands` a67bb71b0875e7522, `a2-works-setseen` a83e3c80bfa00c6ad (all Opus max). Still to start: A4 (rival, constraint), then B3, C1, C2, C3.
+- Third build, common brief `scratch/build/BUILD3.md`: `b2-networks` ae4786e0f5eadb02f, `a1-switch-mix` a565019fb542f87c0, `a3-table-hands` a67bb71b0875e7522, `a2-works-setseen` a83e3c80bfa00c6ad, `a4-rival-constraint` (started 14:07 UTC) (all Opus max). World Strings with sequence.strings and sort.strings is built (6514b36) and with its reviewers: `rev-strings-fable` afd198d80de535473, `rev-strings-opus` a8797a1a70f36f921 (`review-strings-*.md`, brief `REVIEW4.md`). Still to start: B3 after the repairs of Strings, then C1, C2, C3.
 All working files: `scratch/build/` (git-ignored, only in this container).
 
 ## Next steps
