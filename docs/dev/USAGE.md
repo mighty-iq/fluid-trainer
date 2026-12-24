@@ -127,6 +127,7 @@ The counts of "found" are the numbered points in each report, not single puzzles
 | Cases (Small decisions), Tongues, Kin | builder | Opus | max | 500,821 (last run after a restart) | three visitors | | |
 | Flow of the loop, three lessons, card and notices | builder | Opus | high | 561,136 (last run after a restart) | all | | |
 | Climb, weekly goal, tabs, playtest tools | builder | Opus | high | 417,159 | all | | |
+| Copycats, One grain, The bang | builder | Opus | max | 626,435 | three visitors | | |
 | Show me, What decided it?, item screen | builder | Opus | high | 712,630 | all 28 places and the cases | | |
 | 214 ideas for 19 kinds in new worlds (strings, networks, numbers) | ideas | Fable | high | 447,422 | sequence, missing, flaw, transform, order, carry, sort, guess, probe, teach, twoways, objection.claims | | |
 | 95 ideas for five new places | ideas | Fable | high | 333,636 | switch, mix, works, rival, unspoken | | |

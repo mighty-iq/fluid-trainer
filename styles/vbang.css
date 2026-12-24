@@ -1,0 +1,28 @@
+/* The bang: rooms cut into hatched rock, openings between them, dark rooms with an ear for the posts, rings of sound. */
+.vbang{position:relative}.vbang svg{display:block;width:100%;height:100%;overflow:visible}.vbang>[data-at]{height:100%}.vbang .lit{filter:none}
+.vbang-btn{position:absolute;background:none;border:0;padding:0;border-radius:14px}
+.vbang-h0{fill:var(--line)}.vbang-h1{stroke:var(--edge);stroke-width:2.4;fill:none}
+.vbang-rock{fill:url(#vbang-h);stroke:var(--ink);stroke-width:2.6}
+.vbang-wall{fill:var(--panel);stroke:var(--ink);stroke-width:5}.vbang-door{fill:var(--panel)}
+.vbang-room{fill:var(--panel)}.vbang-room.on{fill:var(--mark2);stroke:var(--mark);stroke-width:4}
+.vbang-ring.even,.vbang-cell.even{fill:color-mix(in srgb,var(--mark) 36%,var(--panel))}.vbang-ring.odd,.vbang-cell.odd{fill:color-mix(in srgb,var(--mark) 13%,var(--panel))}
+.vbang-post{fill:var(--ink)}.vbang-post.p0{stroke:var(--c1);stroke-width:6}.vbang-post.p1{stroke:var(--c3);stroke-width:6}.vbang-post.ok{stroke:var(--ok);stroke-width:5}
+.vbang-ear{fill:none;stroke:var(--bg);stroke-width:5.6;stroke-linecap:round;stroke-linejoin:round}.vbang-tag{fill:var(--bg);font-size:21px;font-weight:800}
+.vbang-burst{fill:var(--panel);stroke:var(--mark);stroke-width:2.6;stroke-linejoin:round}.vbang-burst.boom{fill:var(--mark)}
+.vbang-tick{font-size:18px;font-weight:700;fill:var(--ink)}
+.vbang-heard circle{fill:var(--mark);stroke:var(--bg);stroke-width:2}.vbang-heard text{fill:var(--onmark);font-size:14px;font-weight:800}
+.vbang-one{fill:var(--c1);stroke:none}.vbang-two{fill:none;stroke:var(--c3);stroke-width:4.500;stroke-linejoin:round}
+.vbang-arc{fill:none;stroke:var(--mark);stroke-width:5;stroke-linecap:round}
+.vbang-key{margin:0;display:flex;align-items:center;gap:9px;height:100%;font-size:calc(14px*var(--fs));line-height:1.15;font-weight:550}.vbang-key svg{width:36px;height:36px;flex:none}
+/* the sound walks out, one ring after another */
+.vbang-ring{animation:vbang-ring .2s ease-out calc(var(--t)*.16s) backwards}@keyframes vbang-ring{from{opacity:0}}      /* never `fill`: browsers can't blend a plain colour into a mixed one */
+.vbang-tick{animation:vbang-tick .16s linear calc(var(--t)*.16s) backwards}@keyframes vbang-tick{from{opacity:0}}
+.vbang-heard{animation:vbang-heard .32s cubic-bezier(.2,1.7,.4,1) calc(var(--t)*.16s) backwards}@keyframes vbang-heard{from{transform:scale(0)}}
+.vbang-post.ok{animation:vbang-ok .1s linear calc(var(--t)*.16s) backwards}@keyframes vbang-ok{from{stroke:var(--ink)}}
+.vbang-burst.boom{animation:vbang-boom .3s cubic-bezier(.2,1.7,.4,1)}@keyframes vbang-boom{from{transform:scale(.3)}}
+/* the verdict comes when the sound has reached everything (goes when item.js waits for main().wait itself) */
+.item:has(.vbang.n3){--vbang-w:0.83s}.item:has(.vbang.n4){--vbang-w:0.99s}.item:has(.vbang.n5){--vbang-w:1.15s}.item:has(.vbang.n6){--vbang-w:1.31s}.item:has(.vbang.n7){--vbang-w:1.47s}.item:has(.vbang.n8){--vbang-w:1.63s}.item:has(.vbang.n9){--vbang-w:1.79s}.item:has(.vbang.n10){--vbang-w:1.95s}
+.item.off:has(.vbang.run) .say{animation:vbang-wait var(--vbang-w) linear backwards}@keyframes vbang-wait{0%,98%{opacity:0}}
+/* on the first page the bang goes off again and again, and the ear hears it */
+.visitor-art .vbang-burst.boom{animation:vbang-pulse 3.2s ease-out infinite}@keyframes vbang-pulse{0%{transform:scale(.55)}9%{transform:scale(1.12)}18%,100%{transform:none}}
+.visitor-art .vbang-arc{animation:vbang-arc 3.2s linear calc(var(--t)*.22s) infinite backwards}@keyframes vbang-arc{0%,8%{opacity:.12}12%,45%{opacity:1}80%,100%{opacity:.12}}

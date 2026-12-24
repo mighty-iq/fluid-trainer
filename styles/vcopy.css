@@ -1,0 +1,18 @@
+/* Copycats: strips of paper with a name and six signs. A wavy line under a sign means wrong. */
+.vcopy{position:relative}.vcopy svg{display:block;width:100%;height:100%;overflow:visible}.vcopy>[data-at]{height:100%}.vcopy .lit{filter:none}
+.vcopy-btn{position:absolute;left:0;width:100%;background:none;border:0;padding:0;border-radius:10px}
+.vcopy text{font-size:18px;font-weight:700;fill:var(--ink)}
+.vcopy-strip{fill:var(--panel);stroke:var(--edge);stroke-width:1.5}
+.vcopy-sign{fill:none;stroke:var(--ink);stroke-width:2.7;stroke-linejoin:round;stroke-linecap:round}.vcopy-wave{fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.vcopy-key rect{fill:var(--ink)}.vcopy-key text{fill:var(--bg)}.vcopy-key .vcopy-sign{stroke:var(--bg)}
+.vcopy-row.asked .vcopy-strip{stroke:none}.vcopy-bracket{fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round}
+.vcopy-row.on .vcopy-strip{fill:var(--mark2);stroke:var(--mark);stroke-width:3}.vcopy-row.bad .vcopy-strip{fill:var(--bad2);stroke:var(--bad);stroke-width:3}.vcopy-row.ok .vcopy-strip{stroke:var(--ok);stroke-width:3}
+.vcopy-row.pale,.vcopy-signs.pale{opacity:.3}
+.vcopy-band{fill:color-mix(in srgb,var(--c1) 28%,var(--panel))}.vcopy-born{fill:none;stroke:var(--c1);stroke-width:2.5}
+.vcopy-dot{fill:var(--edge)}.vcopy-dot.no{fill:var(--c1)}
+/* the two cats of the first page */
+.vcopy-cat{fill:var(--ink);stroke:var(--ink);stroke-width:3;stroke-linejoin:round}.vcopy-ginger .vcopy-cat{fill:color-mix(in srgb,var(--c2) 42%,var(--panel))}.vcopy-stripe{fill:none;stroke:var(--c2);stroke-width:4;stroke-linecap:round}
+.vcopy-white{fill:var(--bg);stroke:var(--ink);stroke-width:1.6}.vcopy-pupil{fill:var(--ink)}.vcopy-nose{fill:var(--mark);stroke:var(--mark);stroke-width:2;stroke-linejoin:round}.vcopy-hair{fill:none;stroke:var(--edge);stroke-width:1.8;stroke-linecap:round}
+.vcopy-paper{fill:var(--panel);stroke:var(--ink);stroke-width:2.4}.vcopy-desk{fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round}.vcopy-pencil{fill:none;stroke:var(--c2);stroke-width:6;stroke-linecap:round}
+.vcopy-down{transform:translate(1px,4px)}.vcopy-peek{transform:translate(-4px,3px)}
+.visitor-art .vcopy-peek{animation:vcopy-peek 4.4s ease-in-out infinite}@keyframes vcopy-peek{0%,12%,100%{transform:translate(1px,4px)}22%,48%{transform:translate(-4px,3px)}56%,66%{transform:translate(2px,-3px)}74%,90%{transform:translate(-4px,3px)}}

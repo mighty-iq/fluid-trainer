@@ -1,0 +1,25 @@
+/* One grain: shelves with three cups on a slope, thin lines down from every cup, a flag, rock. */
+.vgrain{position:relative}.vgrain svg{display:block;width:100%;height:100%;overflow:visible}.vgrain>[data-at]{height:100%}.vgrain .lit{filter:none}
+.vgrain-btn{position:absolute;background:none;border:0;padding:0;border-radius:12px}
+.vgrain-line{fill:none;stroke:var(--edge);stroke-width:1.5;stroke-linecap:round;opacity:.55}
+.vgrain-ground{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round}
+.vgrain-tray{fill:var(--panel);stroke:var(--ink);stroke-width:2.4;stroke-linejoin:round}.vgrain-tray.on{fill:var(--mark2);stroke:var(--mark);stroke-width:3.2}.vgrain-tray.slid{fill:var(--mark2);stroke:var(--mark)}
+.vgrain-rock{fill:var(--line);stroke:var(--edge);stroke-width:2.4;stroke-linejoin:round}.vgrain-hatch{fill:none;stroke:var(--edge);stroke-width:2.6;stroke-linecap:round}
+.vgrain-ball{fill:var(--ink)}.vgrain-ball.own{fill:var(--mark)}.vgrain-ball.came{fill:var(--panel);stroke:var(--mark);stroke-width:2.6}
+.vgrain-aim{fill:none;stroke:var(--mark);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.vgrain-pole{fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round}.vgrain-flag{fill:var(--c2);stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round}
+.vgrain-way{fill:none;stroke:var(--mark);stroke-width:4;stroke-linecap:round;opacity:.55}
+.vgrain-leg{transform:translate(var(--x),var(--y))}.vgrain-leg.gone{opacity:0}.vgrain-stand.down{transform:translate(-4px,38px) rotate(-90deg)}
+.vgrain-thin{fill:none;stroke:var(--edge);stroke-width:2.6;stroke-linecap:round}.vgrain-thin.slid{stroke:var(--mark);stroke-width:5}.vgrain-hill{fill:var(--line);opacity:.6}
+/* the drop, and wave after wave */
+.vgrain-hover{animation:vgrain-hover 1.1s ease-in-out infinite alternate}@keyframes vgrain-hover{from{transform:translateY(-2px)}to{transform:translateY(3px)}}
+.vgrain-fall{animation:vgrain-fall .4s cubic-bezier(.5,0,.9,.6)}@keyframes vgrain-fall{from{transform:translate(var(--h),-34px)}}
+.vgrain-leg.live{animation:vgrain-leg .4s cubic-bezier(.45,.05,.8,.75) var(--t) backwards}@keyframes vgrain-leg{from{transform:none;opacity:1}90%{opacity:1}}
+.vgrain-tray.live{animation:vgrain-tip .4s ease-out var(--t) backwards}@keyframes vgrain-tip{0%{fill:var(--panel);stroke:var(--ink)}35%{transform:translateY(5px) scaleY(.6)}}
+.vgrain-way.live{animation:vgrain-way .3s linear var(--t) backwards}@keyframes vgrain-way{from{opacity:0}}
+.vgrain-stand.live{animation:vgrain-down .55s cubic-bezier(.5,0,.8,.8) var(--t) backwards}@keyframes vgrain-down{from{transform:none}}
+/* the verdict comes when the slope is at rest again (goes when item.js waits for main().wait itself) */
+.item:has(.vgrain.n0){--vgrain-w:0.55s}.item:has(.vgrain.n1){--vgrain-w:1.01s}.item:has(.vgrain.n2){--vgrain-w:1.47s}.item:has(.vgrain.n3){--vgrain-w:1.93s}.item:has(.vgrain.n4){--vgrain-w:2.39s}.item:has(.vgrain.n5){--vgrain-w:2.85s}
+.item.off:has(.vgrain.run) .say{animation:vgrain-wait var(--vgrain-w) linear backwards}@keyframes vgrain-wait{0%,98%{opacity:0}}
+/* on the first page the grain is about to fall */
+.visitor-art .vgrain-hover{animation-duration:1.7s}
