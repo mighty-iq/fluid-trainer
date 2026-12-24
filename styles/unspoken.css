@@ -30,6 +30,6 @@
 .item.won .unspoken .lit .unspoken-face,.item.won .unspoken .lit .unspoken-rim{stroke:var(--ok)}
 
 .unspoken-tools{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;height:100%}
-.unspoken-how{margin:0;font-size:calc(13.500px*var(--fs));line-height:1.3;color:var(--mute);font-weight:500}.unspoken-how.lit{color:var(--ink);font-size:calc(17px*var(--fs));font-weight:750;font-variation-settings:"MONO" 1;filter:none}.unspoken-how.bad{color:var(--bad)}
+.unspoken-how{margin:0;font-size:calc(13.500px*var(--fs));line-height:1.3;color:var(--mute);font-weight:500}.unspoken-pins{font-size:calc(12px*var(--fs))}.unspoken-how.lit{color:var(--ink);font-size:calc(17px*var(--fs));font-weight:750;font-variation-settings:"MONO" 1;filter:none}.unspoken-how.bad{color:var(--bad)}
 .unspoken-anew{padding:0 12px;font-size:calc(14px*var(--fs))}
 .unspoken-thumb .unspoken-lift{transform:none}

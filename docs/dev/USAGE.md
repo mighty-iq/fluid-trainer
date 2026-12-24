@@ -196,6 +196,9 @@ The counts of "found" are the numbered points in each report, not single puzzles
 | Networks: last fixes | builder | Opus | max | 171,597 (last run) | sequence.networks, roles.networks | | |
 | New player, 16 puzzles | tester | Haiku | default | 199,912 | sequence.networks, roles.networks | | |
 | New player, 16 puzzles | tester | Haiku | default | 280,713 (last run) | teach.strings, missing.grids | | |
+| Rival and constraint: Fable's check (new way) | reviewer | Fable | max | 325,744 (last run) | rival, constraint | 9 (2 serious): 5 old ones not gone, 4 new | |
+| Teach with beads, missing piece with pictures: the only first review (new way) | reviewer | Opus | max | 470,903 (last run) | teach.strings, missing.grids | 21 (6 serious) | no second reviewer |
+| Short check of the last fixes, two pairs (new way) | reviewer | Opus | high | 351,925 (last run) | switch, mix, works, setseen | 9 (0 serious) | |
 
 "Last run": a restart of the machine at about 18:04 UTC stopped these six builders after two to three hours. They went on from their saved state, and only the part after the restart has a number.
 

@@ -25,3 +25,5 @@
 .probe-strings-line{display:flex;gap:8px;align-items:center;justify-content:center}
 .probe-strings-feed,.probe-strings-back{height:46px;padding:0 10px;font-size:15px;white-space:nowrap}
 .probe-strings-back{font-size:13px;padding:0 4px;width:60px;min-width:60px;line-height:1.1;white-space:normal}
+.probe-strings-dash{display:block;width:18px;height:3px;border-radius:2px;background:var(--ink)}.strings-field>.probe-strings-dash{position:absolute;left:14px;top:50%;margin-top:-3px}
+.strings-keys .probe-strings-nothing{color:var(--ink)}

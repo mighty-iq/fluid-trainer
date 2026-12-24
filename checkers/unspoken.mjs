@@ -75,7 +75,9 @@ export function truth(ask, p, was) {
   if ((m = /^The row must read (\d+)\.$/.exec(ask))) return flat.length === 1 && flat[0].s === m[1];
   if (/^Every arrow points at a tile right next to it\. No two at the same tile\.$/.test(ask)) { const l = arrows.map(a => a.on && a.up ? target(a) : null); return l.every(Boolean) && new Set(l).size === l.length; }
   if (/^No two frames hold the same number of tiles\. Every tile lies in a frame\.$/.test(ask)) { const n = F.map(f => all.filter(t => within(f, t)).length); return new Set(n).size === n.length && all.every(t => F.some(f => within(f, t))); }
-  if (/^The 4 goes into the frame, and the arrow points at it\.$/.test(ask)) { const a = arrows[0], four = all.find(t => t.face === '4'); return within(F[0], four) && a.on && four.up && (target(a) === four); }
+  if (/^Only the 4 and the arrow stay on the mat\. The arrow points at the 4\.$/.test(ask)) { const a = arrows[0], four = all.find(t => t.face === '4'); return four.on && four.up && a.on && a.up && target(a) === four && all.every(t => t === a || t === four || !t.on); }
+  if ((m = /^Only one number of (two|three) tiles stays on the mat, as near to (\d+) as it can be\.$/.exec(ask))) { const n = num(m[1]), v = new Set(), go = (s, left) => { if (s.length === n) { v.add(+s); return; } left.forEach((c, i) => go(s + c, left.filter((_, j) => j !== i))); }; go('', all.map(t => t.face)); const best = Math.min(...[...v].map(x => Math.abs(x - m[2]))); return up.length === n && all.filter(t => t.on).length === n && flat.length === 1 && figures(flat) && Math.abs(flat[0].s - m[2]) === best; }
+  if (/^Push both tiles into one number, as big as it can be\.$/.test(ask)) return seen && flat.length === 1 && flat[0].s === all.map(t => t.face).sort().reverse().join('');
   throw new Error('a sentence I don’t know: ' + ask);
 }
 

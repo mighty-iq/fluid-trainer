@@ -15,6 +15,8 @@
   const ONE = []; for (const k of [0, 1, 2]) ONE.push((y, r, t) => t < 2 ? -1 : up(y[t - 2], k), (y, r, t) => t < 2 ? -1 : up(r[t - 2], k), (y, r, t) => up(most(y, t, true), k), (y, r, t) => up(most(y, t, false), k), (y, r, t) => up(most(r, t, true), k), (y, r, t) => t < 2 ? -1 : up(2 * y[t - 1] - y[t - 2], k),
     (y, r, t) => { const j = t < 2 ? -1 : back(y, y[t - 1], t - 1); return j < 0 ? -1 : up(y[j + 1], k); }, (y, r, t) => { const j = t < 2 ? -1 : back(r, r[t - 1], t - 1); return j < 0 ? -1 : up(y[j + 1], k); }, (y, r, t) => { const a = away([y], t); return a < 0 ? -1 : up(a, k); }, (y, r, t) => lastWin(y, r, t, 1, k), (y, r, t) => lastWin(r, y, t, 1, k), (y, r, t) => { const j = t < 2 ? -1 : back(y, y[t - 1], t - 1); return j < 0 ? -1 : up(r[j + 1], k); });
   ONE.push((y, r, t) => away([y, r], t), (y, r, t) => away([y, r], t, true), (y, r, t) => away([r], t)); for (const k of [1, 2]) ONE.push((y, r, t) => t > 1 && won(y[t - 1], r[t - 1]) > 0 && won(y[t - 2], r[t - 2]) > 0 && r[t - 2] === r[t - 1] ? up(r[t - 1], k) : r[t - 1], (y, r, t) => t > 1 && won(y[t - 1], r[t - 1]) >= 0 && won(y[t - 2], r[t - 2]) >= 0 && r[t - 2] === r[t - 1] ? up(r[t - 1], k) : r[t - 1]);
+  /* he drops a sign once it has lost twice, in a row or not; the second one: a win of his in between wipes the first loss out */
+  const worn = (y, r, t, k, forgives) => { let n = 0; for (let i = t - 1; i >= 0 && r[i] === r[t - 1]; i--) { const w = won(y[i], r[i]); if (w > 0) n++; else if (w < 0 && forgives) break; } return n > 1 ? up(r[t - 1], k) : r[t - 1]; }; for (const k of [1, 2]) ONE.push((y, r, t) => worn(y, r, t, k, false), (y, r, t) => worn(y, r, t, k, true));
   const CASE = [[1, () => 0], [3, (y, r, t) => won(y[t - 1], r[t - 1]) + 1], [3, (y, r, t, l) => l[t] < 0 ? 0 : l[t] ? 2 : 1], [2, (y, r, t) => t < 2 ? -1 : +(y[t - 1] === y[t - 2])], [2, (y, r, t) => t < 2 ? -1 : +(r[t - 1] === r[t - 2])], [2, (y, r, t) => t % 2], [2, (y, r, t) => t < 2 ? -1 : +(won(y[t - 1], r[t - 1]) > 0 && won(y[t - 2], r[t - 2]) > 0)]];
   /* The cards of one round as bits: his last sign and 0, 1, 2 steps on · your last sign and so many on · a fixed sign · his word and so many on · only for every second round: his and your sign of the round before last. TURN[m][k]: the signs that three such bits stand for, if they count from sign k. */
   const TURN = seq(8).map(m => [0, 1, 2].map(k => [0, 1, 2].reduce((s, i) => m >> i & 1 ? s | 1 << (i + k) % 3 : s, 0))), step = (a, b) => 1 << (a - b + 3) % 3, HIS = 0x3f, FIXED = 0x1c0, WORD = 0xe00, TWICE = 0x3f000;
@@ -48,6 +50,9 @@
     return out;
   }
 
+  /** The same where the arrows say what his sign hangs on (your last sign, or his word): then only one question is open, what he makes of each of the three. null if the record hasn't shown it. */
+  function told(T, moves) { const y = T.y.slice(), r = T.r.slice(), key = t => T.s ? T.s[t] : t ? y[t - 1] : -1, M = [-1, -1, -1], out = []; for (let t = 0; t < r.length; t++) if (key(t) >= 0) M[key(t)] = r[t]; for (let q = 0; q < 2; q++) { const p = M[key(y.length)]; if (p < 0) return null; out.push(p); r.push(p); y.push(moves ? moves[q] : up(p, 1)); } return out; }
+
   /* ---------- what tempts ---------- */
   /** A light habit held against the record: how much of it it explains, where it breaks, and what somebody plays who believes it. */
   function tempt(h, T, d) {
@@ -68,11 +73,11 @@
     const n = r.range(...o.n), want = r.chance(0.3), apart = o.not && r.chance(0.6) ? BOOK[o.not].h : null, light = /^(res|rep|score|turns)$/.test(BOOK[o.c].h[0]) ? 2 : 1, halves = BOOK[o.c].h.slice(1).filter(Array.isArray);
     for (let i = 0; i < (o.tries || 60); i++) {
       const y = signs(r, n, o); if (!y) continue; const s = o.says ? seq(n + 14).map(() => r.int(3)) : undefined, T = against(r, o.c, y, s), l = -lead(T, n); if (l < o.lead[0] || l > o.lead[1] || (o.last && !o.last(T))) continue;
-      const p = agree(T, null, o.lib); if (!p) continue; const a = p.map(x => up(x, 1)); if (net(shell(T), [], a) !== 20) continue; if (a[0] === up(T.r[n - 1], 1) && !want && !o.free) continue;      // "beat his last sign" is right in one record of three at most
+      const p = o.arrows ? told(T) : agree(T, null, o.lib); if (!p) continue; const a = p.map(x => up(x, 1)); if (net(shell(T), [], a) !== 20) continue; if (a[0] === up(T.r[n - 1], 1) && !want && !o.free) continue;      // "beat his last sign" is right in one record of three at most
       if (!o.half && halves.some(h => J(believer(h, T, n)) === J(a))) continue;      // one half of his habit alone would do; `half`: this record may end like that, others of the idea don't
       if (apart && J(believer(apart, T, n)) === J(a)) continue;
       const L = tempts(T, o); if (L.some(x => J(x.pair) === J(a) && x.share > (o.half ? 0.85 : 0.6))) continue; if (!seen(T, a)) continue; const t = o.door ? L.find(x => J(x.h) === J(o.door) && J(x.pair) !== J(a)) : L.find(x => J(x.pair) !== J(a)); if (!t || t.share < o.scent[0] || t.share > o.scent[1]) continue;
-      if (!PAIRS.every(q => J(q) === J(a) || agree(turned(T, q), null, light))) continue;      // the rematch
+      if (!PAIRS.every(q => J(q) === J(a) || (o.arrows ? told(turned(T, q)) : agree(turned(T, q), null, light)))) continue;      // the rematch
       return { T, a, t };
     }
     return null;
@@ -99,27 +104,27 @@
 
   /* ---------- he looks at your last sign ---------- */
   /* the first height of each: arrows show what his sign hangs on, and there is only to see what he makes of it */
-  add('copies', [1, 4], 'He plays what you played last, so your first sign decides his second.', (r, l) => ({ c: 'parrot', arrows: l < 2, n: by(l, 1, [6, 6], [7, 7], [7, 8], [8, 8]), lead: [l < 2 ? 0 : 1, 2], scent: by(l, 1, [0, 0.62], [0, 0.7], [0.45, 0.8], [0.55, 0.9]), again: 0.1, tries: 400 }));
-  add('bows', [1, 2], 'He walks into the same punch again: play the same sign, and you win again.', (r, l) => ({ c: 'moth', arrows: l < 2, n: l < 2 ? [6, 6] : [7, 8], lead: [-1, 2], scent: l < 2 ? [0, 0.6] : [0.3, 0.75], again: 0.25, free: true, tries: 200, last: T => seq(T.y.length - 1).some(t => T.y[t] === T.y[t + 1]) }));
+  add('copies', [1, 4], 'He looks at your last sign, so your first one decides his second.', (r, l) => l < 2 ? { c: r.pick(['parrot', 'moth']), arrows: true, n: [6, 8], lead: [-2, 2], scent: [0, 0.8], again: 0.2, free: true, tries: 400 }
+    : { c: 'parrot', n: by(l, 2, [7, 8], [7, 8], [8, 8]), lead: [l < 3 ? -1 : 1, 2], scent: by(l, 2, [0, 0.8], [0.45, 0.8], [0.55, 0.9]), again: 0.15, tries: 500 });
   add('beats', [3, 5], 'He beats your last sign: he expects you to play it again.', (r, l) => ({ c: 'general', arrows: l < 4, n: by(l, 3, [8, 8], [8, 8], [8, 8]), lead: [1, 3], scent: by(l, 3, [0.3, 0.75], [0.45, 0.8], [0.5, 0.9]), again: 0.15, tries: 120 }));
 
   /* ---------- it hangs on something else as well ---------- */
-  add('sulks', [5, 8], 'He keeps his sign until it loses.', (r, l, beaten = r() < 0.44) => ({ c: 'mule', half: beaten, n: by(l, 5, [7, 8], [8, 8], [8, 9], [9, 9]), lead: [0, 2], scent: by(l, 5, [0.5, 0.75], [0.5, 0.8], [0.6, 0.85], [0.7, 0.9]), again: 0.1, free: true, last: T => beaten ? end(T) > 0 : end(T) < 1, tries: 400 }));
+  add('sulks', [5, 8], 'He keeps his sign until it loses.', (r, l, beaten = r() < (l < 7 ? 0.5 : 0.47)) => ({ c: 'mule', half: beaten, n: by(l, 5, [7, 8], [8, 8], [8, 9], [9, 9]), lead: [0, 2], scent: by(l, 5, [0.5, 0.75], [0.5, 0.8], [0.6, 0.85], [0.7, 0.9]), again: 0.1, free: true, last: T => beaten ? end(T) > 0 : end(T) < 1, tries: 400 }));
   add('draw', [6, 9], 'The rare case tells: after a draw he does something else.', (r, l, rare = r() < 0.52) => ({ c: 'gentleman', half: !rare, n: by(l, 6, [8, 9], [8, 9], [9, 9], [9, 10]), lead: [rare ? 1 : 0, 4], scent: by(l, 6, [0.4, 0.75], [0.5, 0.8], [0.55, 0.8], [0.6, 0.8]), again: 0.15, last: T => rare ? drawn(T) : end(T) > 0, tries: 800 }));
-  add('patient', [8, 11], 'He forgives his sign one loss. When it loses twice in a row, he drops it.', (r, l, how = r.pick([0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 2, 2])) => ({ c: 'bear', n: by(l, 8, [8, 9], [9, 9], [9, 10], [10, 10]), lead: [-6, 1], scent: by(l, 8, [0.5, 0.75], [0.55, 0.8], [0.6, 0.9], [0.7, 0.92]), again: 0.4, free: true, last: T => how === 1 ? down2(T) : how ? end(T) < 1 : end(T) > 0 && !down2(T), tries: 800 }));
-  add('twice', [8, 12], 'He watches whether you repeat yourself.', (r, l, how = r.pick([0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2])) => ({ c: 'cat', not: how === 2 ? 'fan' : undefined, half: how === 2, n: by(l, 8, [8, 9], [9, 9], [9, 9], [9, 10], [10, 10]), lead: [1, 2], scent: by(l, 8, [0.4, 0.75], [0.45, 0.8], [0.5, 0.85], [0.55, 0.9], [0.6, 0.9]), again: 0.4, last: T => { const [a, b, c] = T.y.slice(-3); return how === 2 ? b !== c : b === c && (a === b) === !how; }, tries: how ? 600 : 2500 }));
+  add('patient', [8, 11], 'He forgives his sign one loss. When it loses twice in a row, he drops it.', (r, l, x = r(), how = x < by(l, 8, 0.25, 0.32, 0.36, 0.38) ? 0 : x < 0.8 ? 1 : 2) => ({ c: 'bear', half: how > 1, n: by(l, 8, [8, 9], [9, 9], [9, 10], [10, 10]), lead: [-6, 1], scent: by(l, 8, [0.5, 0.75], [0.55, 0.8], [0.6, 0.9], [0.7, 0.92]), again: 0.4, free: true, last: T => how === 1 ? down2(T) : how ? end(T) < 1 : end(T) > 0 && !down2(T), tries: 800 }));
+  add('twice', [8, 12], 'He watches whether you repeat yourself.', (r, l, how = r.pick(l < 12 ? [0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2] : [0, 0, 0, 0, 0, 0, 1, 2, 2, 2])) => ({ c: 'cat', not: how === 2 ? 'fan' : undefined, half: how === 2, n: by(l, 8, [8, 9], [9, 9], [9, 9], [9, 10], [10, 10]), lead: [1, 2], scent: by(l, 8, [0.4, 0.75], [0.45, 0.8], [0.5, 0.85], [0.55, 0.9], [0.6, 0.9]), again: 0.4, last: T => { const [a, b, c] = T.y.slice(-3); return how === 2 ? b !== c : b === c && (a === b) === !how; }, tries: how ? 600 : 2500 }));
   add('step', [10, 12], 'He expects your next step to be like your last one.', (r, l) => ({ c: 'clockmaker', n: by(l, 10, [9, 9], [9, 10], [10, 10]), lead: [1, 3], scent: by(l, 10, [0.35, 0.75], [0.4, 0.8], [0.45, 0.9]), again: 0.25, tries: 120 }));
   /** Every sign of yours has come up before the last round, so that he always has something to remember. */
   add('mem', [10, 12], 'He remembers what you did last time after this sign.', (r, l) => ({ c: 'elephant', n: by(l, 10, [9, 10], [10, 10], [10, 10]), lead: [1, 4], scent: by(l, 10, [0.3, 0.75], [0.35, 0.8], [0.4, 0.9]), again: 0.1, tries: 160, last: T => new Set(T.y.slice(0, -1)).size === 3 }));
 
   /* ---------- he talks ---------- */
-  add('says', [2, 5], 'He never plays what he says: he beats whoever believes him.', (r, l) => ({ c: 'fox', n: by(l, 2, [6, 6], [6, 6], [6, 7], [7, 7]), lead: [1, 3], scent: [0, by(l, 2, 0.6, 0.6, 0.7, 0.8)], door: r.chance(l < 4 ? 0.7 : 0.4) ? ['said', 0] : undefined, again: 0.1, says: true, lib: 3, tries: 400 }));
+  add('says', [1, 5], 'He never plays what he says: he beats whoever believes him.', (r, l) => ({ c: 'fox', arrows: l < 2, n: by(l, 1, [5, 6], [6, 7], [6, 7], [6, 7], [7, 7]), lead: l < 2 ? [0, 3] : [1, 3], scent: [0, by(l, 1, 0.6, 0.6, 0.6, 0.7, 0.8)], door: r.chance(l < 4 ? 0.7 : 0.4) ? ['said', 0] : undefined, again: 0.1, says: true, lib: 3, tries: 400 }));
   add('lies', [6, 9], 'When does he lie? The round before tells.', (r, l) => ({ c: r.pick(['loser', 'winner']), n: by(l, 6, [7, 8], [8, 8], [8, 9], [9, 9]), lead: [1, 2], scent: by(l, 6, [0.4, 0.8], [0.45, 0.85], [0.5, 0.9], [0.5, 0.9]), again: 0.1, says: true, tries: 200 }));
 
   /* ---------- the law: one thing decides ---------- */
   const KEY = { holds: [1, 0, 0, 0], breaks: { 1: 'He has one habit, from the first round to the last.', 2: 'Signs are played. Nothing gets more or fewer.', 3: 'No lamp here. It is about signs.' } }, FAN = BOOK.fan.h, MULE = BOOK.mule.h, BANK = BOOK.banker.h;
   /** Turned: it looks as if it mattered who won, and one habit does for every round. */
-  add('keeps', [4, 7], 'The sign that won is played again, his or yours.', (r, l, turned = r.chance(0.33), his = r() < 0.6) => turned ? { c: 'general', near: [MULE], door: MULE, n: by(l, 4, [7, 8], [8, 8], [8, 9], [9, 9]), lead: [0, 3], scent: [0.5, 0.92], again: 0.15, free: true, last: T => his ? drawn(T) : end(T) !== 0, law: true, turned: true, tries: 3000 }
+  add('keeps', [4, 7], 'The sign that won is played again, his or yours.', (r, l, turned = r.chance(0.33), his = r() < by(l, 4, 0.42, 0.5, 0.48, 0.5)) => turned ? { c: 'general', near: [MULE], door: MULE, n: by(l, 4, [7, 8], [8, 8], [8, 9], [9, 9]), lead: [0, 3], scent: [0.5, 0.92], again: 0.15, free: true, last: T => his ? drawn(T) : end(T) !== 0, law: true, turned: true, tries: 3000 }
     : { c: 'fan', not: 'cat', half: !his, door: his ? ['you', 0] : undefined, n: by(l, 4, [7, 8], [8, 8], [8, 9], [9, 9]), lead: [1, 3], scent: by(l, 4, [0.4, 0.75], [0.4, 0.8], [0.5, 0.9], [0.5, 0.9]), again: 0.15, last: T => his ? end(T) < 0 : end(T) > 0, free: true, law: true, tries: 2000 }, { law: Object.assign({ id: 'key' }, KEY) });
   add('mood', [9, 12], 'The score decides: while he leads, he changes nothing.', (r, l, turned = r.chance(0.33), how = r.pick([0, 0, 0, 1, 1, 2, 2])) => turned ? { c: 'mule', half: how > 1, near: [BANK], door: BANK, n: by(l, 9, [9, 9], [9, 10], [10, 10]), lead: [-1, 2], scent: [0.5, 0.92], again: 0.15, free: true, last: T => how > 1 ? end(T) > 0 : end(T) < 1, law: true, turned: true, tries: 3000 }
     : { c: 'banker', half: how > 0, near: [MULE], door: how < 2 ? ['you', 1] : undefined, n: by(l, 9, [9, 9], [9, 10], [10, 10]), lead: how ? how > 1 ? [-3, 0] : [2, 4] : [1, 1], scent: by(l, 9, [0.4, 0.8], [0.45, 0.85], [0.5, 0.9]), again: 0.15, free: true, law: true, tries: 3000 }, { law: Object.assign({ id: 'key' }, KEY) });
@@ -127,11 +132,13 @@
   /* ---------- one sign is gone ---------- */
   /** The next round can't be won, because the sign that would win it is gone: only a draw or a loss is left, and one of the two makes him play something that can be beaten. */
   P.ideas.push({ id: 'gone', lv: [8, 12], say: 'A round you can’t win can still prepare the next one.', draw(r, l) {
-    const c = r.pick(by(l, 8, ['parrot', 'general'], ['parrot', 'general', 'banker'], ['clockmaker', 'banker', 'parrot'], ['clockmaker', 'elephant'], ['elephant', 'clockmaker'])), n = by(l, 8, 8, 8, 9, 9, 10), giving = c === 'parrot' || !['general', 'banker'].includes(c) && r.chance(0.7);      // against some of them only the draw helps
+    /* what helps follows from the character: against the parrot only giving the round away (then your last sign), against the general and the banker only the draw (then your last sign), against the clockmaker one of the two and against the elephant the draw (then the same sign again).
+       So no height may belong to one of them. The mule, the bear and the fan can't be beaten like this, and against the moth, the cat and the gentleman both ways help. */
+    const c = r.pick(by(l, 8, ['parrot', 'general'], ['parrot', 'parrot', 'general', 'banker', 'banker'], ['parrot', 'parrot', 'banker', 'banker', 'clockmaker', 'clockmaker'], ['parrot', 'parrot', 'parrot', 'banker', 'banker', 'banker', 'clockmaker', 'elephant', 'elephant'], ['parrot', 'parrot', 'banker', 'banker', 'clockmaker', 'elephant', 'elephant'])), n = by(l, 8, 8, 8, 9, 9, 10), giving = c === 'parrot' || !['general', 'banker'].includes(c) && r.chance(0.5);
     for (let i = 0; i < 700; i++) {
       const y = signs(r, n, { again: 0.2 }); if (!y) continue; const T = against(r, c, y), h = BOOK[c].h, p = next(h, T, n); if (p < 0) continue; const no = up(p, 1), then = z => next(h, turned(T, [z, z]), n + 1), ok = [p, up(p, 2)].filter(z => then(z) !== p && then(z) >= 0); if (ok.length !== 1 || (ok[0] !== p) !== giving) continue;
       const a = [ok[0], up(then(ok[0]), 1)], it = { data: { c, y, r: T.r, no } }, two = PAIRS.filter(q => can(it, q)), other = ok[0] === p ? up(p, 2) : p;
-      const after = q => { const X = { data: { c, y: y.concat(q), r: turned(T, q).r, no } }, v = two.map(z => net(X, [], z)); return Math.max(...v) > 8 && v.filter(z => z === Math.max(...v)).length === 1; }; if (!two.every(q => J(q) === J(a) || after(q)) || !seen(T, a) || !two.every(q => agree(T, q))) continue;      // whatever was lost, one more round can be won, in one way
+      const after = q => { const X = { data: { c, y: y.concat(q), r: turned(T, q).r, no } }, v = two.map(z => net(X, [], z)); return Math.max(...v) > 8; }; if (!two.every(q => J(q) === J(a) || after(q)) || !seen(T, a) || !two.every(q => agree(T, q))) continue;      // whatever was lost, one more round can be won, sometimes in more than one way
       if (!two.every(q => J(q) === J(a) || two.every(z => agree(turned(T, q), z, 2)))) continue;
       const loses = ok[0] !== p, last = turned(T, a).r[n + 1]; return { ask: `Your ${SIGN[no]} ${no === 2 ? 'are' : 'is'} gone. Win one of the two rounds.`, data: { c, y, r: T.r, no, why: `${FULL[c]} Your ${SIGN[a[0]]} ${verb(a[0], loses ? 'loses' : 'draws')} now, but then ${SIGN[last]} ${verb(last, 'comes')}, and ${SIGN[a[1]]} ${verb(a[1], 'wins')}.` }, answer: [a], trap: { move: 'plan', answer: [[other, other]] }, d: TR.clamp(0.35 + (loses ? 0.2 : 0) + 0.05 * (n - 8), 0, 0.9) };
     }
@@ -182,7 +189,7 @@
     where(it, w) {
       const d = it.data, T = records(it, w.g), X = T[0], n = X.y.length;
       if (d.odds) { const o = d.odds, i = [0, 1, 2].filter(x => x !== o.last).sort((a, b) => TR.sum(o.rows[b]) - TR.sum(o.rows[a]))[0], m = Math.max(...o.rows[i]); return fit('o' + i, `The most here: ${num(m)}. Out of how many? And in the other rows?`); }
-      if (d.t) { const k = d.loose, A = T[k]; return fit(id(k, A.y.length - 1), new Set(A.y).size === 1 ? 'Always the same sign against him. What would he do against another one?' : `Only ${num(A.y.length)} rounds here. How many habits could that be?`); }
+      if (d.t) { const k = d.loose, A = T[k]; return fit(id(k, A.y.length - 1), 'Always the same sign against him. What would he do against another one?'); }
       if (d.no !== undefined) return fit(id(0, n), 'His card for this round lies there already. Yours decides the one after it.');
       const m = quick(it, w); if (m) return fit(id(0, m.b), `“${claim(m.h)}”? Look at round ${m.b + 1}.`, `The first habit that comes to mind breaks in round ${m.b + 1}.`);
       return fit(id(0, 1), 'Look at his sign here, and at yours one round before.');

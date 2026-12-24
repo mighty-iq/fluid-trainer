@@ -209,6 +209,12 @@
     const d = table(w, h, t, { k: 'arrows', s }, { why: `The arrows point at ${list(q.map((x, i) => f[num1.indexOf(beside(at[i])[x])]))}, and that makes ${s}. No other way of turning them does.` }), to = l => does(d, l.map((x, i) => ['q', i, (x - start[i] + 4) % 4])), bad = all.filter(x => x[0] !== s && !x[1].every((z, i) => z === start[i])).sort((a, b) => Math.abs(a[0] - s) - Math.abs(b[0] - s))[0]; return item(`Only turn the arrows. The numbers they point at must make ${s}.`, d, to(q), bad ? to(bad[1]) : null);
   });
   const perms = l => l.length < 2 ? [l] : l.flatMap((x, i) => perms(l.filter((_, j) => j !== i)).map(p => [x].concat(p)));
+  I('near', [2, 3], 'Plain: one number as near as it can be; the rest goes beside the mat.', (r, lv) => {
+    const n = r.range(4, 5), len = lv < 3 ? 2 : r.range(2, 3), f = digits(r, n, [1, 2, 3, 4, 5, 7, 8]), goal = len === 2 ? 5 * r.range(5, 16) : 50 * r.range(5, 16), all = perms(range(n)).map(p => p.slice(0, len)).filter((p, i, l) => l.findIndex(q => q.join() === p.join()) === i).map(p => [+p.map(k => f[k]).join(''), p]).map(([v, p]) => [Math.abs(v - goal), v, p]).sort((a, b) => a[0] - b[0]);
+    /* the quick one begins with the digit of the goal, or else with the next smaller one; it mostly misses */
+    const head = Math.floor(goal / 10 ** (len - 1)), quick = [0, 1, 2, 3, 4, 5, 6, 7].map(x => all.find(([, v]) => Math.floor(v / 10 ** (len - 1)) === head - x)).find(Boolean); if (all[0][0] === all[1][0] || all[0][0] === 0 || !quick || (quick[1] === all[0][1] && !r.chance(0.4))) return null;
+    const w = n > 4 || len > 2 ? 4 : 3, at = spots(r, w, 2, n, true), d = table(w, 2, f.map((x, i) => tile(x, at[i])), { k: 'near', n: goal, len, best: all[0][0] }), lay = p => does(d, range(n).map(k => ['m', k]).concat([['p', p[0], w]], p.slice(1).map((k, i) => ['r', k, p[i]]))); d.why = `${all[0][1]} is ${all[0][0]} away from ${goal}. The next best number, ${all[1][1]}, is ${all[1][0]} away.`; return item(`Only one number of ${num(len)} tiles stays on the mat, as near to ${goal} as it can be.`, d, lay(all[0][2]), lay((all[0][1] === quick[1] ? all[1] : quick)[2]));
+  });
   I('frames', [3, 6], 'Plain: two frames side by side.', (r, lv) => {
     const n = lv < 5 ? 4 : lv === 5 ? 5 : 6, f = digits(r, n, lv < 4 ? [1, 2, 3, 4, 5, 6, 7] : [1, 2, 3, 4, 5, 6, 7, 8, 9]), v = f.map(Number), t = sum(v); if (t % 2 || t > 40) return null; const s = t / 2, l = range(1 << n).filter(m => m & 1 && sum(v.filter((_, i) => m >> i & 1)) === s && range(n).filter(i => m >> i & 1).length <= 4 && range(n).filter(i => !(m >> i & 1)).length <= 4); if (l.length !== 1) return null; const d = two(r, f, s), A = range(n).filter(i => l[0] >> i & 1), Z = range(n).filter(i => !(l[0] >> i & 1)), c = i => d.f[i][2], lay = (a, b) => does(d, a.map((k, i) => ['p', k, c(0) + [0, 1, 4, 5][i]]).concat(b.map((k, i) => ['p', k, c(1) + [0, 1, 4, 5][i]])));
     const srt = range(n).sort((a, b) => v[b] - v[a]), bad = [srt.filter((_, i) => i % 2 === 0), srt.filter((_, i) => i % 2)]; if (A.length + Z.length !== n) return null; d.why = `${A.map(i => f[i]).join(' + ')} and ${Z.map(i => f[i]).join(' + ')}: that is the only way to share them out evenly.`; return item(`Each frame adds up to ${s}. Every tile lies in a frame.`, d, lay(A, Z), lay(bad[0], bad[1]));
@@ -252,7 +258,11 @@
   }, { held: true, smile: true });
 
   /* ---------- fixed puzzles ---------- */
-  P.controls = () => { const d = table(3, 3, [tile(4, 0), tile('^', 4)], { k: 'fetch' }, { f: [[1, 1, 5, 0]], why: 'Tap a thing, then tap where it goes. Tap it twice to turn it.' }); return { ask: 'The 4 goes into the frame, and the arrow points at it.', data: d, answer: does(d, [['p', 0, 5], ['q', 1, 1]]), level: 1, guide: [{ say: 'Tap the 4.', at: 'i0' }, { say: 'Now tap where it goes: into the frame.', at: 'p5' }, { say: 'The arrow has to turn. Tap it …', at: 'i1' }, { say: '… and tap it again: it turns a quarter.', at: 'i1' }] }; };
+  P.controls = () => { const d = table(3, 2, [tile(4, 5), tile('^', 4), tile(7, 0)], { k: 'lone' }, { why: 'Tap a thing, then its new place. Tap it twice: a quarter turn.' }); return { ask: 'Only the 4 and the arrow stay on the mat. The arrow points at the 4.', data: d, answer: does(d, [['m', 2], ['q', 1, 1]]), level: 1, guide: [{ say: 'The 7 has to go. Tap it.', at: 'i2' }, { say: 'Now tap the strip below the mat. What lies there doesn’t count.', at: 'm' }, { say: 'The arrow points up. Tap it …', at: 'i1' }, { say: '… and tap it again: that is a quarter turn.', at: 'i1' }] }; };
+  /* Two more movements, each shown once, before the first puzzle of any of these ideas. Turning: with a 7, so that nobody hears what a 6 can become. Pushing together: mostly long before an idea lives on it. */
+  const turning = () => { const d = table(3, 2, [tile(7, 4, 2)], { k: 'sum', n: 7 }, { why: 'Two taps are a quarter turn. Two more, and the 7 can be read.' }); return { ask: 'The mat must show 7 in all.', data: d, answer: does(d, [['q', 0, 2]]), level: 1, guide: [{ say: 'This 7 stands on its head. Tap it …', at: 'i0' }, { say: '… and again: a quarter turn. Then it lies on its side.', at: 'i0' }, { say: 'On its side nobody can read it. Tap it …', at: 'i0' }, { say: '… and again: another quarter. That is half round.', at: 'i0' }] }; }; turning.once = 'turning';
+  const pushing = () => { const d = table(3, 2, [tile(4, 3), tile(2, 5)], { k: 'big', n: 42 }, { why: 'Tiles that touch are one number: 4 and 2 make 42.' }); return { ask: 'Push both tiles into one number, as big as it can be.', data: d, answer: does(d, [['r', 1, 0]]), level: 1, guide: [{ say: 'Now they are two numbers, 4 and 2. Tap the 2.', at: 'i1' }, { say: 'Tap the right edge of the 4. Tiles that touch are one number.', at: 'r0' }] }; }; pushing.once = 'pushing';
+  for (const id of ['turn', 'spare', 'pinturn', 'sign', 'greater', 'mix2', 'pins', 'tray']) P.script['first_' + id] = turning; for (const id of ['near', 'goal', 'cover', 'frames', 'join', 'join_b', 'turn_b', 'push', 'mix3']) P.script['first_' + id] = pushing;
   P.script.first_across = () => { const d = table(3, 2, [tile(7, 4)], { k: 'across', t: '7' }, { who: 1, why: 'What stands on its head for you is right for them.' }); return { ask: 'The one across the table must read 7.', data: d, answer: does(d, [['q', 0, 2]]), level: 1, guide: [{ say: 'Somebody sits across the table. For them your 7 stands on its head. Tap it …', at: 'i0' }, { say: '… and tap it again: a quarter.', at: 'i0' }, { say: 'And once more.', at: 'i0' }, { say: 'Now it is right for them.', at: 'i0' }] }; };
 
   /* ---------- Show me ----------
@@ -262,7 +272,7 @@
   const WHERE = {
     turn: d => d.g.k === 'same' ? ['i0', 'One shows a 6, the other a 9. What else can a hand do?'] : sums(d),
     turn_b: d => [far(d), `The digits are ${list(d.t.map(x => x[0]))}. Is ${d.t.map(x => x[0]).sort().reverse().join('')} really the end?`],
-    goal: d => [at(pinnedOne(d)), `${cap(num(d.t.length + 1))} things lie on the table. Only ${num(d.t.length)} of them have a pin.`],
+    goal: d => [at(pinnedOne(d)), 'The tiles have a pin and stay where they are. Which thing has none?'],
     goal_b: d => ['i0', `${cap(num(d.w * d.h))} places, ${num(d.t.length)} tiles. No place on the mat is free for a frame.`],
     cover: d => [at(d.t.findIndex(x => !d.g.l.includes(x[0]))), `${cap(num(d.t.length))} tiles, and only ${num(d.g.l.length)} may be seen. Where could the other${d.t.length - d.g.l.length > 1 ? 's' : ''} be?`],
     cover_b: d => [at(d.t.length), 'Side by side there is room for one tile in here. How else can tiles lie?'],
@@ -279,6 +289,7 @@
     unlike: d => [at(d.t.length), `The tiles make ${all(d)}. The frames ask for ${d.g.s[0]} and ${d.g.s[1]}.`],
     shape: () => ['i0', 'There is a line on every tile. And what shape is the tile?'],
     arrows: d => { const c = d.t[0][2], l = [c - d.w, c % d.w < d.w - 1 ? c + 1 : -9, c + d.w, c % d.w ? c - 1 : -9].map(x => d.t.find(t => t[2] === x && t[0] !== '^')).filter(Boolean).map(t => t[0]); return ['i0', `This arrow can point at ${list(l)}. What is left for the ${d.t.filter(x => x[0] === '^').length > 2 ? 'others' : 'other'}?`]; },
+    near: d => { const k = range(d.t.length).sort((a, b) => Math.abs(+d.t[a][0] - d.g.n / 10 ** (d.g.len - 1)) - Math.abs(+d.t[b][0] - d.g.n / 10 ** (d.g.len - 1)))[1]; return [at(k), `How near to ${d.g.n} can a number get that begins with this ${d.t[k][0]}?`]; },
     frames: d => [far(d), `All the tiles make ${all(d)}. What can go together with the ${d.t[top(d)][0]}?`],
     piles: d => [far(d), `Nothing is bigger than the ${d.t[top(d)][0]}. Can anything lie on it?`],
     across: d => { const k = Math.max(0, d.t.findIndex(x => half[x[0]] !== x[0])); return [at(k), `From across, ${from(d.t[k][0])}${d.t.length > 1 ? ', and the last tile comes first' : ''}.`]; },
@@ -290,7 +301,7 @@
   };
   TR.helps.unspoken = {
     ask: 'else', kind: 'What does the sentence really ask, and what have you only added yourself?',
-    where(it) { const d = it.data, f = WHERE[it.idea]; if (f) { const [k, say] = f(d); return { at: k, say }; } return d.g.k === 'sum' ? { at: far(d), say: sums(d)[1] } : { at: 'i0', say: 'Tap a thing, then tap where it goes. Tap it twice to turn it.' }; },
+    where(it) { const d = it.data, f = WHERE[it.idea]; if (f) { const [k, say] = f(d); return { at: k, say }; } return d.g.k === 'sum' ? { at: far(d), say: sums(d)[1] } : { at: 'i0', say: 'Tap a thing, then its new place. Tap it twice: a quarter turn.' }; },
     decided: () => null
   };
 })();

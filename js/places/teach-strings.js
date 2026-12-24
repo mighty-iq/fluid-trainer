@@ -1,5 +1,5 @@
 /* Teach the sorter, with beads. The player knows a rule about rows, the Sorter doesn't, and only a few rows may be shown to it.
-   data: { rule, cards: [row…] eight of them, budget: how many may be shown, habit: null | 'accident' | 'deaf', kinds: the kinds of beads on the tray, why, win, talk: true if it says what it believes while the player is still choosing }
+   data: { rule, cards: [row…] eight of them, budget: how many may be shown, habit: null | 'accident' | 'deaf', kinds: the kinds of beads on the tray, why, win, ask: true if it asks for a row that stays out, talk: true if it says what it believes while the player is still choosing }
    answer: the numbers of the shown cards, sorted. Right is every set after which the Sorter's belief sorts the whole tray like the rule.
 
    What the Sorter believes (`belief`): the lightest rule of its ladder that fits the rows it has seen; a rule as light as the true one comes first. Rules that send all eight rows the same way don't come up.
@@ -26,7 +26,7 @@
     face: [4, r => r.includes('>') && r.lastIndexOf('<') > r.indexOf('>'), () => 'two fish look at each other, near or far']
   };
   const fits = (r, row) => r[0] in OWN ? OWN[r[0]][1](row, ...r.slice(1)) : Y.fits(r, row), tell = r => (r[0] in OWN ? OWN[r[0]][2](...r.slice(1)) : Y.tell(r)).replace(/fish that looks? /g, 'fish facing '), HEAVY = { frame: 4.5, after: 4 }, weight = r => r[0] in OWN ? OWN[r[0]][0] : HEAVY[r[0]] || Y.weight(r);
-  const USED = ['has', 'begins', 'ends', 'all', 'none', 'len', 'long', 'short', 'alike', 'once', 'again', 'touch', 'least', 'exact', 'few', 'twin', 'bothends', 'nobegin', 'noend', 'unlike', 'at', 'atend', 'mid', 'both', 'twofirst', 'twolast', 'mirror', 'next', 'beside', 'frame', 'after', 'before', 'near', 'firstagain', 'lastbefore'], BARRED = ['sandwich', 'nosandwich', 'oddplace', 'evenplace', 'seconds', 'filled', 'face', 'left', 'even', 'odd'], LAD = {};
+  const USED = ['has', 'begins', 'ends', 'all', 'none', 'len', 'long', 'short', 'alike', 'once', 'again', 'touch', 'calm', 'least', 'exact', 'few', 'twin', 'bothends', 'nobegin', 'noend', 'unlike', 'at', 'atend', 'mid', 'both', 'twofirst', 'twolast', 'mirror', 'next', 'beside', 'frame', 'after', 'before', 'near', 'firstagain', 'lastbefore'], BARRED = ['sandwich', 'nosandwich', 'oddplace', 'evenplace', 'seconds', 'filled', 'face', 'left', 'even', 'odd'], LAD = {};
   /** Every rule the Sorter may think of, light ones first. */
   function ladder(kinds) {
     if (LAD[kinds]) return LAD[kinds]; const l = Y.library(kinds, [2, 3, 4, 5]).filter(q => !q.odd && USED.includes(q.r[0]) && !BARRED.includes(q.r[0]) && !Y.held(q.r) && !(q.r[0] === 'at' && q.r[1] > 2) && !(q.r[0] === 'atend' && q.r[1] > 1) && !(q.r[0] === 'exact' && q.r[2] > 2) && !(q.r[0] === 'least' && q.r[2] > 3) && Y.tell(q.r)).map(q => q.r);
@@ -71,21 +71,22 @@
   const sorter = (mood, says) => `${head(mood)}<p class="${ID}-says"><span>${says}</span></p>`, bold = r => `<b>${cap(tell(r))}.</b>`, side = (d, i) => goes(d, i) ? 'in' : 'out';
   const SEEN = n => n === 0 ? 'I know nothing yet. Show me!' : n === 1 ? 'I’ve seen one row.' : `I’ve seen ${W.num(n)} rows.`;
   function because(d, q) {
-    const w = weight(q.b), said = `“${cap(tell(q.b))}.”`; if (d.habit === 'accident' && q.shown.some(i => fits(q.b, d.cards[i]) !== goes(d, i))) return `${said} One row said no. An accident!`; if (d.habit === 'deaf') return `${said} It fits all that went in.`;
+    const w = weight(q.b), said = `“${cap(tell(q.b))}.”`; if (d.habit === 'accident' && q.shown.some(i => fits(q.b, d.cards[i]) !== goes(d, i))) return `${said} One row said no. An accident!`; if (d.habit === 'deaf') return q.shown.some(i => goes(d, i)) ? `${said} It fits all that went in.` : `${said} No row went in, so I guessed.`;
     return w < weight(d.rule) ? `${said} It was the simplest that fits.` : `${said} It fits too, and it is as simple as yours.`;
   }
   const enough = (d, n) => { const p = par(d), few = p ? p.par : n, rows = k => k === 1 ? 'One row' : cap(W.num(k)) + ' rows'; return n > few ? `It has your rule. ${rows(few)} would have done.` : `${rows(n)} ${n === 1 ? 'was' : 'were'} enough. It has your rule.`; };
 
   const P = TR.place({
     id: 'teach.strings', name: 'Teach the sorter', world: 'beads', version: 1, again: 'Your rows are still there. Tap one to take it back.', HABITS, OWN, ladder, rivals, belief, taught, par, fits, named: tell, weight, mask, bits, list,
-    how: 'You know the rule, the Sorter doesn’t. Tap a row to show it, tap it again to take it back. A tick means that it goes in, a bar that it stays out. The Sorter believes the simplest rule that fits all it has seen. If two are as simple, it picks the wrong one.',
+    top: 10,
+    how: 'Tap a row to show it, tap it again to take it back. A tick: it goes in. A bar: it stays out. The Sorter goes through its rules in a fixed order and believes the first that fits all rows it has seen: which bead is there, how the row begins, how it ends, how long it is, then how many, where, who stands beside whom. Two things at once and groups come last. As simple as yours? Then it takes the other one.',
     levels: ['Where, not only what', 'How long, how many', 'One too many', 'A Sorter with a habit', 'Two things at once', 'Groups that grow'],
     ideas: [], script: {}, controls: () => null,
 
     start: () => ({ given: [] }),
     plate(it, w, box) {
       last = box; const d = it.data, g = layout(d, box), n = w.given.length, all = w.done || w.told; let says, mood;
-      if (all) { says = `${bold(d.rule)} I knew it.`; mood = 'glad'; } else if (w.note === 'full') { says = `${cap(W.num(d.budget))} ${d.budget > 1 ? 'rows' : 'row'}. That was the deal.`; mood = 'think'; } else if (d.talk && n) { says = `${bold(belief(d, mask(w.given)))} I’m sure.`; mood = 'sure'; } else { says = w.said || SEEN(n); mood = 'wait'; }
+      if (all) { says = `${bold(d.rule)} I knew it.`; mood = 'glad'; } else if (w.note === 'full') { says = `${cap(W.num(d.budget))} ${d.budget > 1 ? 'rows' : 'row'}. That was the deal.`; mood = 'think'; } else if (d.talk && n) { says = `${bold(belief(d, mask(w.given)))} I’m sure.`; mood = 'sure'; } else { says = w.said || (d.ask && n === 2 && w.given.every(i => goes(d, i)) ? 'And what stays out?' : SEEN(n)); mood = 'wait'; }
       return `<div class="${ID}" style="width:${g.w}px;height:${g.H}px"><div class="${ID}-rule" style="height:${g.ruleH}px"><span><small>Teach it:</small> <b>${cap(tell(d.rule))}.</b></span></div><div class="${ID}-who" data-at="who" style="height:${g.headH}px">${sorter(mood, says)}</div><div class="${ID}-tray" style="height:${g.ch * 4 + g.gap * 3}px">${d.cards.map((_, i) => { const on = w.given.includes(i); return cardOf(d, g, i, { tap: !all, side: on || all ? side(d, i) : null, by: on ? 'you' : all ? 'it' : null }); }).join('')}</div></div>`;
     },
     tools(it, w) { const d = it.data, left = d.budget - w.given.length; return `<div class="${ID}-tools"><div class="${ID}-deal" aria-label="${left} more">${Array.from({ length: d.budget }, (_, i) => `<i${i < w.given.length ? ` class="${ID}-used"` : ''}></i>`).join('')}<span>${left === 0 ? 'No rows left' : `${left} ${left === 1 ? 'row' : 'rows'}${w.given.length ? ' left' : ' to show'}`}</span></div>${d.habit ? `<p class="${ID}-habit"><small>Its habit:</small> ${HABITS[d.habit].say}</p>` : ''}</div>`; },
@@ -124,14 +125,14 @@
   const rows = (kinds, lo) => { const id = kinds + lo; if (every[id]) return every[id]; let l = [''], a = []; for (let i = 1; i <= 5; i++) { l = l.flatMap(r => [...kinds].map(k => r + k)); if (i >= lo) a = a.concat(l); } return every[id] = a; };
   P.rows = rows;
   /** o: { level, rule, kinds, ins: how many go in, lo: the shortest row, tray: (r, yes, no) → rows (else drawn, every length as often), habit, par: [fewest, most], more: rows allowed beyond the fewest, luck, want: (rows shown, d) → true: what every smallest set has to hold,
-          quick: (d, r) → numbers of the rows that somebody shows who only wants a yes, belief: kinds of rules that this must lead to, why, bar: rules that may not sort as well } */
+          quick: (d, r) → numbers of the rows that somebody shows who only wants a yes, rules: [fewest, most] simpler rules that have to be ruled out (that is what makes a height), belief: kinds of rules that this must lead to, why, bar: rules that may not sort as well } */
   P.build = function (r, o) {
     const no = w => { P.lastWhy = w; return null; }, all = rows(o.kinds, o.lo || 2), yes = [], out = []; for (const x of all) (fits(o.rule, x) ? yes : out).push(x);
     const draw = (l, n) => { const g = {}; for (const x of l) (g[x.length] = g[x.length] || []).push(x); const ls = Object.keys(g), res = []; for (let t = 0; res.length < n && t < 60; t++) { const x = r.pick(g[r.pick(ls)]); if (!res.includes(x)) res.push(x); } return res.length < n ? null : res; };
     let cards; if (o.tray) cards = o.tray(r, yes, out, draw); else { const a = draw(yes, o.ins || 4), b = draw(out, 8 - (o.ins || 4)); cards = a && b && a.concat(b); } if (!cards || cards.length !== 8 || new Set(cards).size < 8) return no('tray'); cards = r.shuffle(cards);
-    const d = { rule: o.rule, cards, budget: 0, habit: o.habit || null, kinds: o.kinds, why: '' }, p = par(d); if (!p) return no('same'); if (p.par < o.par[0] || p.par > o.par[1]) return no('par ' + p.par); d.budget = p.par + (o.more || 0);
+    const d = { rule: o.rule, cards, budget: 0, habit: o.habit || null, kinds: o.kinds, why: '' }, p = par(d); if (o.ask) d.ask = true; if (!p) return no('same'); { const n = rivals(d).list.length * (o.habit === 'accident' ? 2 : 1); if (o.rules && (n < o.rules[0] || n > o.rules[1])) return no('rules ' + n); } if (p.par < o.par[0] || p.par > o.par[1]) return no('par ' + p.par); d.budget = p.par + (o.more || 0);
     const luck = p.sets(d.budget); if (luck > (o.luck || 0.25)) return no('luck'); const rowsOf = m => list(m).map(i => cards[i]); if (o.want && !p.wins.every(m => o.want(rowsOf(m), d))) return no('want');
     let trap = null; for (let t = 0; t < 8 && !trap; t++) { let q = o.quick(d, r); if (!q) break; q = clean([...new Set(q)]).slice(0, d.budget); if (!q.length || taught(d, mask(q))) continue; const b = belief(d, mask(q)); if (!b || o.belief && !o.belief.includes(b[0])) continue; if (cards.some((c, i) => !q.includes(i) && fits(b, c) !== fits(d.rule, c))) trap = q; } if (!trap) return no('trap');
-    d.why = typeof o.why === 'string' ? o.why : o.why(d); const answer = clean(list(r.pick(p.wins))); P.lastWhy = ''; return { ask: `Teach it your rule with ${d.budget > p.par ? 'up to ' : ''}${W.num(d.budget)} ${d.budget > 1 ? 'rows' : 'row'}.`, data: d, answer, trap: { move: 'settle', answer: trap }, d: TR.clamp(0.95 - luck * 2, 0.1, 0.95) };
+    d.why = (typeof o.why === 'string' ? o.why : o.why(d)) + ' Together the marked rows are enough.'; const answer = clean(list(r.pick(p.wins))); P.lastWhy = ''; return { ask: `Teach it your rule with ${d.budget > p.par ? 'up to ' : ''}${W.num(d.budget)} ${d.budget > 1 ? 'rows' : 'row'}.`, data: d, answer, trap: { move: 'settle', answer: trap }, d: TR.clamp(0.95 - luck * 2, 0.1, 0.95) };
   };
 })();

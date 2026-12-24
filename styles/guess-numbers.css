@@ -1,0 +1,38 @@
+/* Guess my rule, with numbers: the gate, a card with a number, the tape. Classes start with guess-numbers-. */
+.guess-numbers-board{display:grid;justify-items:center;color:var(--ink)}
+.guess-numbers-scene{position:relative}.guess-numbers-scene.lit{filter:none}
+.guess-numbers-ground{position:absolute;left:0;right:0;height:0;border-top:2px solid var(--ink)}
+.guess-numbers-stand{position:absolute;top:0}.guess-numbers-gate{display:block;overflow:visible;fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
+.guess-numbers-post,.guess-numbers-beam{fill:var(--panel)}.guess-numbers-door{fill:var(--panel)}.guess-numbers-plank{stroke-width:1.3;opacity:.5}.guess-numbers-lock{stroke-width:5}.guess-numbers-light{fill:var(--lamp);fill-opacity:.32;stroke:none}.guess-numbers-fence{stroke-width:2.6}
+.guess-numbers-eyes{stroke-width:2.4}.guess-numbers-white{fill:var(--bg)}.guess-numbers-pupil{fill:var(--ink);stroke:none}
+.guess-numbers-card{position:absolute;display:grid;place-items:center;background:var(--bg);border:2px solid var(--mark);border-radius:11px;z-index:2}
+.guess-numbers-inside{border-color:var(--ink);background:var(--bg)}.guess-numbers-back{border-color:var(--ink);animation:guess-numbers-back .35s}
+@keyframes guess-numbers-back{0%{transform:translateX(26px)}60%{transform:translateX(-7px) rotate(-3deg)}100%{transform:none}}
+.guess-numbers-cap{margin:0;min-height:30px;display:grid;place-items:center;text-align:center;font-size:min(calc(14.500px*var(--fs)),17px);line-height:1.15;font-weight:600;color:var(--mute);padding:3px 4px;text-wrap:balance}.guess-numbers-cap b{color:var(--ink);font-weight:800}
+.guess-numbers-cap.lit{filter:none}.guess-numbers-cap.guess-numbers-real,.guess-numbers-real{color:var(--ink);font-weight:700}.guess-numbers-mine{color:var(--mark);font-weight:700}
+.guess-numbers-again{min-height:36px;padding:0 16px;border:1.5px solid var(--mark);border-radius:18px;background:var(--mark2);color:var(--ink);font-weight:700;font-size:min(calc(14.500px*var(--fs)),17px)}
+.guess-numbers-tape{display:grid;border:1.5px solid var(--edge);border-radius:9px;background:var(--panel);overflow:hidden;gap:0}
+.guess-numbers-cell{position:relative;height:calc(var(--ch) + 35px);display:grid;grid-template-rows:calc(var(--ch) + 1px) 17px 15px;justify-items:center;align-content:start;border-right:1px solid var(--line);border-bottom:1px solid var(--line);margin:0 -1px -1px 0}
+.guess-numbers-cell.guess-numbers-own::before{content:"";position:absolute;inset:0;background:var(--line);opacity:.45}.guess-numbers-cell>*{position:relative}.guess-numbers-cell.guess-numbers-print{animation:guess-numbers-print .35s}
+@keyframes guess-numbers-print{from{transform:translateY(-14px);opacity:0}}
+.guess-numbers-cell.guess-numbers-plus::before{background:none;opacity:1;inset:2px;border:1.5px dashed var(--mute);border-radius:7px}.guess-numbers-cell.guess-numbers-wrong{box-shadow:inset 0 0 0 2.500px var(--bad)}.guess-numbers-cell.guess-numbers-wrong::before{inset:2.500px}
+.guess-numbers-pic{align-self:center;display:grid}.guess-numbers-tag{font-size:11.500px;line-height:14px;height:16px;padding:0 6px;border-radius:8px;border:1.5px solid var(--ink);font-weight:750;align-self:center}.guess-numbers-tag.guess-numbers-in{background:var(--ink);color:var(--bg)}.guess-numbers-tag.guess-numbers-out{border-color:var(--edge);color:var(--ink)}
+.guess-numbers-blank::before{content:"";position:absolute;left:18%;right:18%;top:7px;height:calc(var(--ch) - 7px);border:1.5px dashed var(--edge);border-radius:7px}.guess-numbers-blank.guess-numbers-dim::before{opacity:.25}
+.guess-numbers-says{font-style:normal;height:14px;display:grid;place-items:center;font-size:9.500px;line-height:1;white-space:nowrap}.guess-numbers-says em{font-style:normal;color:var(--bad);font-weight:800;font-size:11.500px;position:relative;padding:0 2px}.guess-numbers-says em::after{content:"";position:absolute;left:0;right:0;top:50%;border-top:1.800px solid var(--bad);transform:rotate(-14deg)}
+.guess-numbers-tick{width:14px;height:14px;fill:none;stroke:var(--ok);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.guess-numbers-cell.lit{filter:none}.guess-numbers-cell.bad::before{opacity:0!important}.guess-numbers-cell.bad{background:var(--bad2);box-shadow:inset 0 0 0 2.500px var(--bad);animation:none}.guess-numbers-scene.bad,.guess-numbers-cap.bad{animation:none}
+.guess-numbers-order .guess-numbers-cell:not(.guess-numbers-blank)+.guess-numbers-cell:not(.guess-numbers-blank)::after{content:"";position:absolute;left:-4px;top:calc(var(--ch)*.5 - 3px);width:6px;height:6px;border:solid var(--edge);border-width:1.500px 1.500px 0 0;transform:rotate(45deg);background:var(--panel)}
+/* the lower part */
+.guess-numbers-build{display:grid;gap:5px;justify-content:center;height:100%;align-content:end}
+.guess-numbers-build .nu-pad .key{height:46px}
+.guess-numbers-foot{display:flex;align-items:center;justify-content:space-between;gap:10px}.guess-numbers-hint{font-size:min(calc(13.500px*var(--fs)),16px);line-height:1.15;color:var(--mute);font-weight:550}
+.guess-numbers-send{height:46px;min-width:112px;font-size:calc(17px*min(var(--fs),1.15));font-weight:750;background:var(--ink);color:var(--bg);border-color:var(--ink)}.guess-numbers-send:disabled{opacity:.35}
+.item.wide .guess-numbers-build{gap:3px}.item.wide .guess-numbers-build .nu-pad{gap:4px}.item.wide .guess-numbers-build .nu-pad .key{height:44px}.item.wide .guess-numbers-send{height:44px}
+.guess-numbers-list{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(0,1fr);gap:6px;height:100%}
+.guess-numbers-rule{font-size:min(calc(15px*var(--fs)),16.500px);line-height:1.18;padding:4px 9px;text-wrap:balance}.guess-numbers-rule.guess-numbers-long{font-size:min(calc(13.500px*var(--fs)),14.500px);line-height:1.16}
+.guess-numbers-rule.guess-numbers-xl{font-size:min(calc(12.800px*var(--fs)),13.500px);line-height:1.13}
+.guess-numbers-rule.guess-numbers-was{text-decoration:line-through;text-decoration-color:var(--bad);text-decoration-thickness:1.500px}
+.guess-numbers-n{align-self:center;font-size:20px;line-height:1;font-weight:700}
+.guess-numbers-card b{font-weight:750;line-height:1}.guess-numbers-none b{color:var(--mute)}
+.guess-numbers-bag{fill:var(--panel);stroke-width:2.4}.guess-numbers-sweet{fill:var(--lamp);fill-opacity:.75;stroke-width:1.6}
+.guess-numbers-small{font-size:12.5px;line-height:1.1;display:block}

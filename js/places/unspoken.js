@@ -128,7 +128,7 @@
     /* n: all tiles in one number, and no bigger one can be built */
     big(d, s, g, V, look) {
       const w = words1(d, s, V).flat(), off = allThere(d, s), t = w.map(x => x.t || x.op || '?').join(', '); for (const x of w) look(x.ids, x.t || '?'); const b = w.find(x => x.n === undefined); if (b) return { say: b.bad || 'There is a line in it.' };
-      if (off >= 0) return { say: s.o.length > 1 ? `${cap(num(s.o.length))} tiles lie beside the mat.` : 'One tile lies beside the mat.' }; if (V.at.some(p => !p.up)) return { say: `One tile lies on another: ${t}.` }; if (w.length > 1) return { say: `${t}: that is more than one number.` };
+      if (off >= 0) return { say: s.o.length > 1 ? `${cap(num(s.o.length))} tiles lie beside the mat.` : 'One tile lies beside the mat.' }; if (V.at.some(p => !p.up)) return { say: `One tile lies on another: ${t}.` }; if (w.length > 1) return { say: `${t}: ${num(w.length)} numbers. Tiles that touch are one number.` };
       const right = w[0].n === g.n; if (!right) { const G = String(g.n), j = [...w[0].t].findIndex((c, i) => c !== G[i]); look([w[0].ids[j]], w[0].t); } return { right, say: right ? `${w[0].t}. No bigger one can be built.` : `${w[0].t}. A bigger number can be built.` };
     },
     /* odd, even, over or under: the number in the frame */
@@ -186,9 +186,15 @@
       const own = [0, 1].map(i => held(d, s, V, i)), N = row1(d).map(cap); for (const i of [0, 1]) { const o = total(d, s, V, k => own[i].includes(k)), x = o.parts.map(p => p.t).join('').replace(/, /g, ' + '); if (o.bad) { look(o.bad.ids, '?'); return { say: o.bad.bad }; } look([d.t.length + i].concat(own[i]), own[i].length ? `${x} = ${sg(o.sum)}` : 'nothing'); if (o.sum !== g.s[i]) return { say: own[i].length ? `${N[i]} makes ${sg(o.sum)}, not ${g.s[i]}.` : `Nothing lies in ${N[i].toLowerCase()}.` }; }
       const out = d.t.findIndex((_, k) => !own[0].includes(k) && !own[1].includes(k)); if (out >= 0) { look([out], 'in no frame'); return { say: V.at[out] ? `The ${sayOf(d, s, out) || d.t[out][0]} lies in no frame.` : 'A tile lies beside the mat, in no frame.' }; } const both = own[0].filter(k => own[1].includes(k)); return { right: true, say: `${g.s[0]} and ${g.s[1]}.${both.length === 1 ? ` The ${sayOf(d, s, both[0]) || d.t[both[0]][0]} counts in both.` : ''}` };
     },
-    /* the first puzzle of all: the first tile lies in the frame, and the arrow points at it */
-    fetch(d, s, g, V, look) {
-      const a = V.at[0], b = V.at[1], [dx, dy] = [[0, -1], [1, 0], [0, 1], [-1, 0]][s.r[1] & 3]; look([d.t.length], 'the frame'); if (!inside(V.fr[0], a)) return { say: 'The frame is empty.' }; look([0], d.t[0][0]); if (!b) { look([1], '?'); return { say: 'The arrow lies beside the mat.' }; } look([1], '…'); const right = Math.abs(a.x - b.x - dx) < 0.45 && Math.abs(a.y - b.y - dy) < 0.1; return { right, say: right ? `The ${d.t[0][0]} is in, and the arrow points at it.` : `The arrow doesn’t point at the ${d.t[0][0]}.` };
+    /* the first puzzle of all: only the first tile and the arrow lie on the mat, and the arrow points at the tile */
+    lone(d, s, g, V, look) {
+      const a = V.at[0], b = V.at[1], more = d.t.findIndex((_, k) => k > 1 && V.at[k]), [dx, dy] = [[0, -1], [1, 0], [0, 1], [-1, 0]][s.r[1] & 3]; if (more >= 0) { look([more], d.t[more][0]); return { say: `The ${d.t[more][0]} still lies on the mat.` }; } if (!a || !b) { look([a ? 1 : 0], 'beside the mat'); return { say: `The ${a ? 'arrow' : d.t[0][0]} lies beside the mat.` }; }
+      look([0], d.t[0][0]); look([1], '…'); const right = a.up && b.up && Math.abs(a.x - b.x - dx) < 0.45 && Math.abs(a.y - b.y - dy) < 0.1; return { right, say: right ? `The arrow points at the ${d.t[0][0]}, and nothing else is on the mat.` : `The arrow doesn’t point at the ${d.t[0][0]}.` };
+    },
+    /* n: one number of two (len) tiles on the mat, and the rest beside it; nothing nearer to n can be made (best: how far away that is) */
+    near(d, s, g, V, look) {
+      const w = words1(d, s, V).flat(), under = V.at.findIndex(p => p && !p.up), t = w.map(x => x.t || x.op || '?').join(', '); if (!w.length) return { say: 'Nothing lies on the mat.' }; if (under >= 0) { look([under], '?'); return { say: 'One tile is covered. The rest goes beside the mat.' }; } for (const x of w) look(x.ids, x.t || '?'); const b = w.find(x => x.n === undefined); if (b) return { say: b.bad || 'That is no number.' };
+      if (w.length > 1) return { say: `${t}: ${num(w.length)} numbers. Tiles that touch are one number.` }; if (w[0].ids.length !== g.len) return { say: `${t} is a number of ${num(w[0].ids.length)} tile${w[0].ids.length === 1 ? '' : 's'}, not of ${num(g.len)}.` }; const off = Math.abs(w[0].n - g.n), right = off === g.best; return { right, say: `${t} is ${off} away from ${g.n}. ${right ? 'Nothing gets nearer.' : 'Another number gets nearer.'}` };
     },
     /* s: what can be seen in every frame adds up to this, and every tile lies in a frame. left: the rest lies beside the mat */
     each(d, s, g, V, look) {
@@ -227,12 +233,12 @@
     across(d, s, g, V, look) {
       const O = see(d, s, true), they = words1(d, s, O, true).flat(), me = words1(d, s, V).flat(), off = allThere(d, s), ids = d.t.map((_, k) => k).filter(k => V.at[k] && V.at[k].up), t = l => l.map(x => x.t || '?').join(', '); if (off >= 0) { look([off], 'beside the mat'); return { say: 'A tile lies beside the mat.' }; } if (ids.length < d.t.length) { look(ids, '?'); return { say: 'One tile is covered.' }; }
       const b = they.find(x => x.n === undefined); if (g.t !== undefined) { for (const x of they) look(x.ids, t(they.slice(0, they.indexOf(x) + 1)), 'who'); if (b) return { say: b.bad ? 'For them: ' + b.bad[0].toLowerCase() + b.bad.slice(1) : 'They see a line and no number.' }; const flat = see(d, s, true).rows.filter(r => r.length).length === 1, right = flat && t(they) === g.t; return { right, say: !flat ? 'The tiles don’t lie in one row.' : `They read ${t(they)}${right ? '' : `, not ${g.t}`}.` }; }
-      const c = me.find(x => x.n === undefined); if (c) { look(c.ids, '?'); return { say: c.bad || 'There is a line in it.' }; } if (me.length > 1) { look(me[0].ids, t(me)); return { say: `${t(me)}: that is more than one number.` }; } look(me[0].ids, 'you: ' + me[0].t); look(me[0].ids, `you: ${me[0].t}, they: ${t(they)}`, 'who'); if (b) return { say: b.bad ? 'For them: ' + b.bad[0].toLowerCase() + b.bad.slice(1) : 'They see a line and no number.' };
+      const c = me.find(x => x.n === undefined); if (c) { look(c.ids, '?'); return { say: c.bad || 'There is a line in it.' }; } if (me.length > 1) { look(me[0].ids, t(me)); return { say: `${t(me)}: ${num(me.length)} numbers. Tiles that touch are one number.` }; } look(me[0].ids, 'you: ' + me[0].t); look(me[0].ids, `you: ${me[0].t}, they: ${t(they)}`, 'who'); if (b) return { say: b.bad ? 'For them: ' + b.bad[0].toLowerCase() + b.bad.slice(1) : 'They see a line and no number.' };
       const y = me[0].n, z = they[0].n, right = g.twin ? y === z : z - y === g.more; return { right, say: `You read ${y}, they read ${z}${right ? g.twin ? '. The same.' : `. That is ${g.more} more.` : g.twin ? '. Not the same.' : z > y ? `. That is ${z - y} more, not ${g.more}.` : z === y ? '. The same.' : '. That is less.'}` };
     },
     /* n: how many numbers all the tiles are pushed into; s: what they make together; by: how far two of them lie apart */
     push(d, s, g, V, look) {
-      const w = words1(d, s, V).flat(), off = allThere(d, s); let t = ''; if (off >= 0) { look([off], 'beside the mat'); return { say: 'A tile lies beside the mat.' }; } if (V.at.some(p => !p.up)) { look([V.at.findIndex(p => !p.up)], '?'); return { say: 'One tile is covered.' }; } for (const x of w) look(x.ids, t += (t ? ', ' : '') + (x.t || '?')); const b = w.find(x => x.n === undefined); if (b) return { say: b.bad || 'There is a line between them.' }; if (w.length !== g.n) return { say: `${t}: ${num(w.length)} number${w.length === 1 ? '' : 's'}, not ${num(g.n)}.` };
+      const w = words1(d, s, V).flat(), off = allThere(d, s); let t = ''; if (off >= 0) { look([off], 'beside the mat'); return { say: 'A tile lies beside the mat.' }; } if (V.at.some(p => !p.up)) { look([V.at.findIndex(p => !p.up)], '?'); return { say: 'One tile is covered.' }; } for (const x of w) look(x.ids, t += (t ? ', ' : '') + (x.t || '?')); const b = w.find(x => x.n === undefined); if (b) return { say: b.bad || 'There is a line between them.' }; if (w.length !== g.n) return { say: `${t}: ${num(w.length)} number${w.length === 1 ? '' : 's'}, not ${num(g.n)}.${w.length > g.n ? ' Tiles that touch are one.' : ''}` };
       const v = w.map(x => x.n), z = g.s !== undefined ? TR.sum(v) : Math.abs(v[0] - v[1]), right = z === (g.s !== undefined ? g.s : g.by); look(w.flatMap(x => x.ids), g.s !== undefined ? `${v.join(' + ')} = ${z}` : `${Math.max(...v)} − ${Math.min(...v)} = ${z}`); return { right, say: g.s !== undefined ? `${v.join(' and ')} make ${z}${right ? '' : `, not ${g.s}`}.` : `${v.join(' and ')}: ${z} apart${right ? '' : `, not ${g.by}`}.` };
     },
     /* n: so many tiles can be seen, they add up to s, and a tile lies only on a smaller one */
@@ -256,7 +262,7 @@
   }
   const subsets = (l, n) => n === 0 ? [[]] : l.flatMap((x, i) => subsets(l.slice(i + 1), n - 1).map(q => [x].concat(q)));
   /** A tile across the edge of a frame: nobody can say whether it is in. */
-  const FRAMES = ['framed', 'bare', 'hold', 'count', 'each', 'two', 'times', 'differ', 'fetch'];
+  const FRAMES = ['framed', 'bare', 'hold', 'count', 'each', 'two', 'times', 'differ'];
   const across = (d, V) => { for (const i of range(d.f.length)) { const k = V.at.findIndex(p => cut(V.fr[i], p)); if (k >= 0) return [i, k]; } return null; };
   /** The whole look over the table: { right, say, steps, at: the thing where it stopped } */
   function look(d, s) {
@@ -315,7 +321,7 @@
     const board = (k, more) => { const [x, y] = mid(L, s.y % d.w, Math.floor(s.y / d.w)), n = reach(d) * P, flat = !(s.r[k] & 1); spots['i' + k] = flat ? [x - n + 18, y] : [x, y - n + 18]; const [a, b] = flat ? [n, T * 0.62] : [T * 0.62, n]; o.push(`<g data-do="i${k}" aria-label="the tray" class="unspoken-h${more || ''}"><rect class="unspoken-hit" x="${f1(x - a)}" y="${f1(y - b)}" width="${f1(2 * a)}" height="${f1(2 * b)}" rx="8"/></g>`); };
     const tops = d.t.map((_, k) => k).filter(k => !V.at[k] || V.at[k].up); let mine = null;
     if (free) { if (d.on) board(things(d) - 1); tops.filter(k => k !== c).forEach(k => block(k)); range(d.f.length).sort((p, q) => d.f[q][0] * d.f[q][1] - d.f[p][0] * d.f[p][1] || p - q).forEach(i => band(d.t.length + i)); if (c !== null && c !== undefined && isTile(d, c)) block(c); last = { spots, L }; return `<g class="unspoken-hits">${o.join('')}</g>`; }
-    add('m', 1, L.up + 1, L.W - 2, L.H - L.up - 2, 'beside the mat'); add('n', L.x, L.y, d.w * P, d.h * P, 'the mat');
+    add('m', 1, L.y + d.h * P, L.W - 2, L.H - L.y - d.h * P - 1, 'beside the mat'); add('n', L.x, L.y, d.w * P, d.h * P, 'the mat');
     const under = o.length, wider = {};
     if (isTile(d, c)) {
       const t = tops.filter(k => k !== c && V.at[k] && !carried(d, k)); for (const k of t) { const [x, y] = mid(L, V.at[k].x, V.at[k].y); add('i' + k, x - T / 2, y - P / 2, T, P, `on top of ${name(k)}, ${whereIs(k)}`); }
@@ -353,7 +359,7 @@
   const hand = (d, s, k) => { if (!isTile(d, k)) return k; const t = groupOf(s, k), p = t && t[2].find(q => q.includes(k)); return p ? p[p.length - 1] : k; };
   const judge = (it, a) => ({ right: look(D(it), a).right });
   function run(it, a) { const o = look(D(it), a); return { end: o.right ? 'right' : 'breaks', say: o.say, steps: o.steps }; }
-  const tell = it => ({ say: D(it).why, steps: look(D(it), it.answer).steps, work: { s: it.answer, c: null } });
+  const tell = it => ({ say: 'It can go like this. ' + D(it).why, steps: look(D(it), it.answer).steps, work: { s: it.answer, c: null } });
   const keyOf = s => JSON.stringify([s.r, s.p, s.o.slice().sort((a, b) => a - b), s.f, s.y]);
   /** Everything as it lies, without a word about what it is good for. */
   function words(it, w) {
@@ -361,8 +367,8 @@
     const rows = range(d.h).map(y => `Row ${y + 1}: ${range(d.w).map(x => at(y * d.w + x) || 'free').join(', ')}.`).join(' '), fr = d.f.map((_, i) => { const b = V.fr[i], n = row1(d) ? cap(row1(d)[i]) : d.f.length > 1 ? `Frame ${i + 1}` : 'The frame', p = d.f[i][3] ? ', pinned,' : ''; return b ? `${n}${p} lies round row ${Math.floor(s.f[i] / d.w) + 1}${sizeOf(d, s, i)[1] > 1 ? ` to ${Math.floor(s.f[i] / d.w) + sizeOf(d, s, i)[1]}` : ''}, place ${s.f[i] % d.w + 1}${sizeOf(d, s, i)[0] > 1 ? ` to ${s.f[i] % d.w + sizeOf(d, s, i)[0]}` : ''}.` : `${n} lies beside the mat.`; }).join(' ');
     return `A table with a mat of ${d.w} by ${d.h} places.${d.who ? ' Somebody sits across the table.' : ''} ${rows}${fr ? ' ' + fr : ''}${d.on ? ` A tray lies in row ${Math.floor(s.y / d.w) + 1} with ${d.on.t.map(k => faceName(d, s, k)).join(' and ')}, pinned to it.` : ''} Beside the mat: ${s.o.filter(k => isTile(d, k)).map(k => faceName(d, s, k)).join(', ') || 'nothing'}.${none(w.c) ? '' : ` In your hand: ${isTile(d, w.c) ? faceName(d, s, w.c) : isTray(d, w.c) ? 'the tray' : 'a frame'}.`}`;
   }
-  const HOW = 'Tap a thing, then tap where it goes. Tap it twice to turn it.';
-  const tools = (it, w) => `<div class="unspoken-tools"><p class="unspoken-how" data-at="read">${HOW}</p><button class="key unspoken-anew" data-do="anew"${none(w.c) && TR.same(w.s, begin(D(it))) ? ' disabled' : ''}>Start again</button></div>`;
+  const HOW = 'Tap a thing, then its new place. Tap it twice: a quarter turn.', pins = d => !d.on && (d.t.some(x => x[3]) || d.f.some(x => x[3]));      // what a pin does stands there wherever one is on the plate; that a pinned tile turns nevertheless is left to find out
+  const tools = (it, w) => `<div class="unspoken-tools"><p class="unspoken-how${pins(D(it)) ? ' unspoken-pins' : ''}" data-at="read">${HOW}${pins(D(it)) ? ' Pins hold things in place.' : ''}</p><button class="key unspoken-anew" data-do="anew"${none(w.c) && TR.same(w.s, begin(D(it))) ? ' disabled' : ''}>Start again</button></div>`;
   const plate = (it, w, box) => scene(D(it), w, geo(D(it), box), { live: true, key: it.recipe || it.idea || 'x' });
   /** Arrow keys walk over everything that can be tapped now; r turns what is chosen or in the focus. */
   function keys(it, w, at) {
@@ -373,10 +379,10 @@
 
   const P = TR.place({
     id: 'unspoken', name: 'The table', version: 1,
-    how: 'Tap a thing, then tap where it goes: a free place, the edge of a tile, the top of a thing, or the table beside the mat. Tap a thing twice and it turns. A pin holds a thing in its place. The sentence says what must be so in the end. Check reads what lies on the mat, as anybody would who comes to the table.',
+    how: 'Tap a thing, then tap where it goes: a free place, the edge of a tile, the top of a thing, or the table beside the mat. Tap it twice and it turns a quarter. A pin holds a thing in its place. What lies beside the mat doesn’t count, and tiles that touch are one number. The sentence says what must be so in the end. Check reads what lies on the mat, as anybody would who comes to the table.',
     levels: ['Two or three things', 'Pins and frames', 'Rows and signs', 'Several frames', 'The whole table', 'Everything you know'],
     ideas: [], script: {}, things, begin, clone, put, turn, see, says, look, total, words1, fits, middleOf, pinned, isTile, keyOf, scene, geo, SIDE, num, cap, list, range, an,
-    start: it => ({ s: begin(D(it)), c: null }), plate, tools, plateAgain: true, toolsHeight: (it, v) => (v.wide || v.h < 600 ? 46 : 70) + (it.guide ? 6 : 0), tap,
+    start: it => ({ s: begin(D(it)), c: null }), plate, tools, plateAgain: true, toolsHeight: (it, v) => (v.wide || v.h < 600 ? pins(D(it)) ? 62 : 46 : pins(D(it)) ? 92 : 70) + (it.guide ? 6 : 0), tap,
     main: (it, w) => ({ label: 'Check', ready: keyOf(w.s) !== keyOf(begin(D(it))), final: true, why: 'Nothing on the table has changed yet.' }),
     value: (it, w) => w.s, fill: (it, a) => ({ s: a, c: null }), judge, run, tell, words, keys, why: it => D(it).why,
     same: (it, a, b) => { if (keyOf(a) === keyOf(b)) return true; const x = look(D(it), a), y = look(D(it), b); return x.right && y.right || (!x.right && !y.right && x.say === y.say); },
