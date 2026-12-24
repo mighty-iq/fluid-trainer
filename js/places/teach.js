@@ -104,7 +104,7 @@
   const add = t => `<span>${t}</span>`, talk = r => `<b>${Y.tell(r)}</b> ${add('I’m sure.')}`;
 
   const P = TR.place({
-    id: 'teach', name: 'Teach the sorter', version: 1,
+    id: 'teach', name: 'Teach the sorter', version: 1, again: 'Your cards are still there. Tap one to take it back.',
     how: 'Tap a card to show it, tap it again to take it back. The Sorter tries simple rules first, in the order you meet them here: one look, “anything but”, two looks together, and so on. If two are as simple, it picks the wrong one.',
     levels: ['One look decides', 'Look-alikes', 'Anything but', 'A Sorter with a habit', 'Two looks together', 'One look against another'],
     ideas: [], script: {}, controls: () => null, S, HABITS,

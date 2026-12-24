@@ -77,7 +77,7 @@
   const enough = (d, n) => { const p = par(d), few = p ? p.par : n, rows = k => k === 1 ? 'One row' : cap(W.num(k)) + ' rows'; return n > few ? `It has your rule. ${rows(few)} would have done.` : `${rows(n)} ${n === 1 ? 'was' : 'were'} enough. It has your rule.`; };
 
   const P = TR.place({
-    id: 'teach.strings', name: 'Teach the sorter', world: 'beads', version: 1, HABITS, OWN, ladder, rivals, belief, taught, par, fits, named: tell, weight, mask, bits, list,
+    id: 'teach.strings', name: 'Teach the sorter', world: 'beads', version: 1, again: 'Your rows are still there. Tap one to take it back.', HABITS, OWN, ladder, rivals, belief, taught, par, fits, named: tell, weight, mask, bits, list,
     how: 'You know the rule, the Sorter doesn’t. Tap a row to show it, tap it again to take it back. A tick means that it goes in, a bar that it stays out. The Sorter believes the simplest rule that fits all it has seen. If two are as simple, it picks the wrong one.',
     levels: ['Where, not only what', 'How long, how many', 'One too many', 'A Sorter with a habit', 'Two things at once', 'Groups that grow'],
     ideas: [], script: {}, controls: () => null,

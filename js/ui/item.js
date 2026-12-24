@@ -91,7 +91,7 @@
       const g = st.guide !== null ? item.guide[st.guide] : null; let kind = '', text = p.ask ? p.ask(item, st.work) : item.ask;
       if (answering() && g) text = g.say;
       else if (st.phase === 'answer' && o.cue) text += ' ' + o.cue;
-      else if (stuck()) text = 'Your answer is still there. Change something.';
+      else if (stuck()) text = p.again || 'Your answer is still there. Change something.';      // again: what a second try can do here
       else if (!answering()) { kind = st.phase === 'right' || st.phase === 'closed' && st.won ? 'ok' : st.phase === 'broke' ? st.free ? 'eq' : 'no' : st.phase === 'closed' || st.phase === 'told' && !item.retry && !st.shown ? 'no' : ''; text = st.verdict; }
       let html = `<span>${TR.esc(text)}</span>`, sign = kind;
       if (answering() && !g && st.hint) { sign = 'hand'; html = st.hint === 1 ? `<span><b>${TR.esc(TR.moves.name[st.ask.move])}</b> ${TR.esc(st.ask.kind)}</span>` : `<span>${TR.esc(st.look.say)}</span>`; }

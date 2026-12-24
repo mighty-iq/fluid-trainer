@@ -35,6 +35,7 @@
      judge(item, answer) → { right }         right if it looks right
      same?(item, a, b) → true                two answers mean the same (needed if they are not simply equal as JSON)
      keys?(item, work) → { key: data-do }    extra keys of the keyboard
+     again?     what the line says on the second try while the answer is still the old one
      ruleFits?  true if a player can hold a rule of their own that fits (Missing piece, Do the same, Probe the box)
      run(item, answer, work) → { end, say, steps, work }     end: right · breaks: something on the screen says no, the last step has ok: false · none: no rule gives this answer; it shakes,
                                              say how many parts don't fit, never which · heavier: fits everything shown, a simpler rule gives something else; costs nothing the first time. An answer that is allowed but not the best (a dearer way) ends as breaks, the last step where the better one goes another way. run and tell get no box
