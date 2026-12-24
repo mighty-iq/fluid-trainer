@@ -108,7 +108,7 @@ Nine places with `visitor: true` and eight fixed puzzles, the same for everybody
 | `vgames` | Unknown games | V1 |
 | `vcontrol` | Control room | V1 |
 | `vpuppet` | Puppet | V1 |
-| `vcases` | Cases you can't prepare for | V2 |
+| `vcases` | Small decisions (cases you can't prepare for) | V2 |
 | `vtongues` | Tongues | V2 |
 | `vkin` | Kin | V2 |
 | `vcopy` | Copycats | V3 |

@@ -1,0 +1,27 @@
+/* Kin */
+.vkin-p{display:grid;gap:12px}
+.vkin-tree{position:relative}
+.vkin-in{position:absolute;inset:calc(var(--t)/2) 0}
+.vkin-in>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.vkin-line,.vkin-way{fill:none;vector-effect:non-scaling-stroke}
+.vkin-line{stroke:var(--edge);stroke-width:1.8}
+.vkin-way{stroke:var(--c1);stroke-width:6;stroke-linecap:round;stroke-linejoin:round}.vkin-way.vkin-nope{stroke:var(--edge);stroke-dasharray:3 11}.vkin-way.vkin-end{stroke:var(--mark)}
+.vkin-who{position:absolute;width:var(--t);height:var(--t);transform:translate(-50%,-50%);display:grid;place-items:center;padding:0;border:2px solid var(--ink);background:color-mix(in srgb,var(--c1) 13%,var(--panel));color:var(--ink);font-weight:700;font-size:var(--n);line-height:1}
+.vkin-q{border-radius:7px}.vkin-o{border-radius:50%}
+.vkin-who.vkin-o{background:color-mix(in srgb,var(--c2) 15%,var(--panel))}
+.vkin-who[aria-pressed=true]{border-color:var(--mark);background:var(--mark2);box-shadow:0 0 0 2.5px var(--mark)}
+.vkin-who.vkin-ego{background:var(--ink);color:var(--bg)}
+.vkin-who.bad{border-color:var(--bad);box-shadow:0 0 0 2.5px var(--bad)}
+.vkin-p .bad{animation:none}
+.vkin-tags{position:absolute;inset:0;pointer-events:none}
+.vkin-ring{position:absolute;width:calc(var(--t) + 9px);height:calc(var(--t) + 9px);transform:translate(-50%,-50%);border:3px solid var(--c1)}.vkin-ring.vkin-q{border-radius:11px}
+.vkin-ring.vkin-from{border-style:dashed}.vkin-ring.vkin-nope{border-color:var(--edge)}.vkin-ring.vkin-end{border-color:var(--mark)}
+.vkin-tag{position:absolute;transform:translate(-50%,calc(var(--t)/2 - 7px));background:var(--c1);color:var(--panel);border-radius:7px;padding:1px 6px;font-size:var(--l);line-height:1.25;font-weight:750;white-space:nowrap}
+.vkin-tag.vkin-nope{background:var(--panel);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--edge)}.vkin-tag.vkin-end{background:var(--mark);color:var(--onmark)}
+.vkin-foot{margin:0;text-align:center;color:var(--mute);font-size:var(--l);line-height:calc(var(--c)*1.4);min-height:calc(var(--c)*1.4);white-space:nowrap}.vkin-foot.vkin-told{font-size:var(--c);color:var(--ink);font-weight:700}
+.vkin-says{height:100%;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(44px,1fr);gap:6px}
+.vkin-say{padding:3px 6px;text-align:center;font-weight:500;font-size:calc(15px*var(--fs));line-height:1.25}.vkin-say b{font-weight:750}.vkin-say u{font-weight:750;text-decoration-color:var(--bad);text-decoration-thickness:2px;text-underline-offset:3px}
+.vkin-say[aria-pressed=true]{border-color:var(--c1);background:color-mix(in srgb,var(--c1) 12%,var(--panel));box-shadow:inset 0 0 0 1.5px var(--c1)}
+.vkin-thway{fill:none;stroke:var(--mark);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}.vkin-thdot{fill:var(--edge)}.vkin-thego{fill:var(--ink)}.vkin-thend{fill:var(--mark)}
+.vkin-art{fill:none;stroke:var(--edge);stroke-width:3;stroke-linecap:round}.vkin-aq,.vkin-ao{stroke:var(--ink);stroke-width:3.5;fill:color-mix(in srgb,var(--c1) 22%,var(--panel))}.vkin-ao{fill:color-mix(in srgb,var(--c2) 24%,var(--panel))}
+.vkin-aw rect{fill:var(--mark)}.vkin-aw path{fill:none;stroke:var(--onmark);stroke-width:4.5;stroke-linecap:round}

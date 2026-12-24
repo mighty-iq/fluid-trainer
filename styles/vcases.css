@@ -1,0 +1,36 @@
+/* Cases you can't prepare for */
+.vcases-p{display:grid;gap:10px}
+.vcases-story{margin:0;font-size:var(--f);line-height:1.34;text-wrap:pretty}
+.vcases-lanes{display:grid;border:1.5px solid var(--line);border-radius:12px;background:var(--panel);padding:3px 8px 4px;font-size:var(--s)}
+.vcases-l{display:grid;column-gap:9px;align-items:center;min-height:var(--row)}
+.vcases-l+.vcases-l+.vcases-l{border-top:1.5px solid var(--line)}
+.vcases-h{min-height:calc(var(--s)*1.5);color:var(--mute);line-height:1.2;white-space:nowrap}
+.vcases-n{font-size:var(--nf);line-height:1.12;font-weight:650}
+.vcases-s{display:grid;gap:1px;line-height:1.15;color:var(--mute)}.vcases-s small{font-size:var(--s);font-weight:600}
+.vcases-s.vcases-faded{opacity:.28}
+.vcases-g{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,var(--d));grid-auto-columns:var(--d);justify-content:start}
+.vcases-t{position:relative;display:block;width:calc(var(--d) - 2px);height:calc(var(--d) - 2px);margin:1px;border-radius:50%;border:1.5px solid var(--c2)}
+.vcases-t::before,.vcases-t::after{content:"";position:absolute;left:50%;top:50%;width:54%;height:max(1.3px,calc(var(--d)*.11));margin:calc(max(1.3px,var(--d)*.11)/-2) 0 0 -27%;background:var(--c2);border-radius:1px}
+.vcases-t.vcases-out::after{display:none}
+.vcases-t.vcases-in{background:var(--c3);border-color:var(--c3)}.vcases-t.vcases-in::before,.vcases-t.vcases-in::after{background:var(--panel)}.vcases-t.vcases-in::after{transform:rotate(90deg)}
+.vcases-t.vcases-gone{border-color:var(--edge)}.vcases-t.vcases-gone::before{width:120%;margin-left:-60%;background:var(--edge);transform:rotate(-45deg)}.vcases-t.vcases-gone::after{display:none}
+.vcases-g>.vcases-t:only-child{grid-row:2}.vcases-bar .vcases-g>.vcases-t:only-child{grid-row:1/3;align-self:center}
+.vcases-t.vcases-dead{opacity:.25;transform:scale(.7)}
+.vcases-0{display:block;grid-row:2;align-self:center;width:5px;height:5px;margin-left:3px;border-radius:50%;background:var(--edge)}
+.vcases-bar .vcases-0{grid-row:1/3}
+.vcases-end{display:flex;gap:6px;align-items:center;justify-content:end;font-size:var(--nf);min-height:26px}
+.vcases-bar .vcases-end{justify-content:start}
+.vcases-tick{width:22px}.vcases-tick svg{display:block;width:22px;height:22px;fill:none;stroke:var(--ok);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}.vcases-tick.bad svg{stroke:var(--bad)}
+.vcases-why{margin:0;display:grid;grid-template-columns:22px auto;gap:8px;align-items:center;justify-content:start;font-size:calc(var(--nf)*1.07);line-height:1.2;font-weight:650;min-height:calc(var(--nf)*2.5)}
+.vcases-why svg{width:22px;height:22px;fill:none;stroke:var(--ok);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.vcases-tools{height:100%;display:grid;grid-template-rows:44px minmax(0,1fr);gap:5px;padding-top:0}
+.vcases-roomy{grid-template-rows:50px minmax(0,1fr);gap:8px}
+.vcases-two,.vcases-four{display:grid;grid-template-columns:1fr 1fr;gap:5px}.vcases-four{grid-template-rows:1fr 1fr}.vcases-roomy .vcases-four,.vcases-roomy .vcases-two{gap:8px}
+.vcases-c{text-align:center;font-weight:700;font-size:calc(15.5px*var(--fs));padding:0 6px;line-height:1.1}
+.vcases-r{text-wrap:balance;padding:2px 6px;font-size:calc(13.4px*var(--fs));line-height:1.18}
+.vcases-roomy .vcases-r{padding:2px 8px;font-size:calc(14px*var(--fs))}
+.vcases-r.lit,.vcases-c.lit{outline:2.5px solid var(--ok);outline-offset:-2px}.vcases-r.bad{outline-color:var(--bad)}
+.vcases-thin{fill:var(--c3)}.vcases-thout{fill:none;stroke:var(--c2);stroke-width:5}.vcases-th0{fill:var(--edge)}.vcases-thok{fill:none;stroke:var(--ok);stroke-width:8;stroke-linecap:round;stroke-linejoin:round}
+.vcases-aout{fill:var(--panel);stroke:var(--c2);stroke-width:3}.vcases-asign{fill:none;stroke:var(--panel);stroke-width:2.6;stroke-linecap:round}.vcases-asign.out{stroke:var(--c2)}
+.vcases-road{fill:none;stroke:var(--line);stroke-width:34;stroke-linecap:round}.vcases-mid{fill:none;stroke:var(--edge);stroke-width:2.5;stroke-dasharray:9 9}
+.vcases-post{fill:none;stroke:var(--ink);stroke-width:5;stroke-linecap:round}.vcases-arm{fill:var(--panel);stroke:var(--ink);stroke-width:3;stroke-linejoin:round}
