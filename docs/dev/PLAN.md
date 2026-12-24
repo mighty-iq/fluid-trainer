@@ -304,7 +304,7 @@ Adults can copy a **pool file**: counts per kind and type, no dates, no answers,
 
 | Question | Compared | How many files |
 |---|---|---|
-| Does practice carry to never-practised puzzles of the same kind? | Kinds drawn to open early against kinds drawn to open later, same people, same days, no idea met before | 60 files see 0.3 SD in 66 % of cases, 100 files in 89 %; 30 files see 0.5 SD in 77 %; 0.2 SD takes about 200 files. "No difference" takes 200 to 300 |
+| Does practice carry to never-practised puzzles of the same kind? | Kinds drawn to open early against kinds drawn to open later, same people, same days, no idea met before | 60 files see 0.3 SD in 67 % of cases, 100 files in 90 %; 30 files see 0.5 SD in 76 %; 0.2 SD takes about 200 files. "No difference" takes 200 to 300 |
 | Is anything better with completely new kinds? | Visitors at the start, after 10 h, after 20 h | 60 files: ±0.20 SD, 100 files: ±0.16 SD (90 % interval). Few people get there: the last set comes in week 12, 20 or 41 at 24, 12 or 6 rounds a week. Getting used to the app is in it, and tiredness could pull it down |
 | Explain before or after own tries? | The coin per place: two tries before any explanation in a second world | from the third build on, at about 100 files |
 
