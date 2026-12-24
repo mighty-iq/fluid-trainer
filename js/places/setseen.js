@@ -188,7 +188,7 @@
   const KEYS = [['up', 1, 'Up'], ['down', 0, 'Down'], ['unk', '?', 'Can’t be known']], sign = v => `<svg viewBox="-9 -8 18 16" aria-hidden="true"><path d="${SIGN[v]}"/></svg>`;
   function tools(it, w) {
     const d = D(it), l = left(d, w); if (w.mode === 'test') {
-      const x = w.x, old = x !== null && there(d, w.fed, x); return `<div class="setseen-foot"><span class="setseen-hint">${l < 1 ? '' : x === null ? 'A test: your hand holds one, and you see who goes with it.' : old ? 'That stands on the tape already.' : `${cap(nm(d, x))} is ${pose(d.now[x])} now.`}</span><button class="key setseen-try" data-do="hold"${l < 1 || x === null || old ? ' disabled' : ''}>${l < 1 ? 'No tests left' : x === null ? 'First tap an animal' : `Hold it ${pose(1 - d.now[x])}`}</button></div>`;
+      const x = w.x, old = x !== null && there(d, w.fed, x); return `<div class="setseen-foot"><span class="setseen-hint">${l < 1 ? '' : x === null ? 'Hold one: who goes with it?' : old ? 'That stands on the tape already.' : `${cap(nm(d, x))} is ${pose(d.now[x])} now.`}</span><button class="key setseen-try" data-do="hold"${l < 1 || x === null || old ? ' disabled' : ''}>${l < 1 ? 'No tests left' : x === null ? 'First tap an animal' : `Hold it ${pose(1 - d.now[x])}`}</button></div>`;
     }
     return `<div class="setseen-keys${d.tests ? ' setseen-four' : ''}">${KEYS.map(([id, v, t]) => `<button class="key${w.m[w.s] === v ? ' on' : ''}" data-do="${id}" aria-pressed="${w.m[w.s] === v}">${sign(v)}<span>${t}</span></button>`).join('')}${d.tests ? `<button class="key setseen-back" data-do="back"${l < 1 ? ' disabled' : ''}>${l < 1 ? 'No tests left' : 'Test more'}</button>` : ''}</div>`;
   }

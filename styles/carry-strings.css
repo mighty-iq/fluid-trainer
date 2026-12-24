@@ -1,0 +1,17 @@
+/* Same rule, new things, with beads. Everything here starts with carry-strings; the beads come from the world Strings, the figures from the world Figures. */
+.carry-strings{position:relative;display:grid;justify-items:center;align-content:space-between;color:var(--ink)}
+.carry-strings-rows{display:grid}
+.carry-strings-row{border-bottom:1px solid var(--line)}.carry-strings-row:last-child{border-bottom:0}.carry-strings-row.lit{filter:none}
+.carry-strings-row.bad{border-radius:8px;box-shadow:0 0 0 2px var(--bad);background:var(--bad2);border-color:transparent}
+.carry-strings-to{fill:none;stroke:var(--mute);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.carry-strings-ok{fill:none;stroke:var(--ok);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.carry-strings-no{stroke:var(--bad);stroke-width:2.4;stroke-linecap:round;fill:none}
+.carry-strings-want .fig{color:var(--bad)}.carry-strings-want .strings-b{stroke:var(--bad)}
+.carry-strings-q{position:relative;width:100%}.carry-strings-q.lit{filter:none}
+.carry-strings-card{position:absolute;display:grid;place-items:center;margin:0;padding:0;border:1.5px solid var(--edge);border-radius:9px;background:var(--panel);color:var(--ink)}
+.carry-strings-mine{border:2px solid var(--mark);background:var(--mark2)}.carry-strings-old{border-style:dashed;background:none}
+.carry-strings-right{border-color:var(--ok);background:var(--ok2)}
+.carry-strings-slot{border:2px dashed var(--edge);background:none}.carry-strings-now{border-color:var(--mark);background:var(--mark2)}
+.carry-strings-at{box-shadow:0 0 0 3px color-mix(in srgb,var(--mark) 45%,transparent)}
+.carry-strings-down{position:absolute;width:20px;height:20px;fill:none;stroke:var(--mute);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.carry-strings-del svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}

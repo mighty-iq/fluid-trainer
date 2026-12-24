@@ -273,7 +273,7 @@
     [{ say: 'Ada’s kite flies in light wind. Tap By wind, and every kite goes to its own kind.', at: 'vby' }, { say: 'Two rows are about light wind. Tap the first …', at: 'a0k1' }, { say: '… and the second.', at: 'a1k1' }, { say: 'More of them flew with the tail: tap Helps.', at: 'helps' }, { say: 'Now Check.', at: 'main' }], 'kinds');
   /* three rows and more: nobody has to guess which two are meant */
   const rowsOnce = first({ s: 'runners', x: 'shoes', arms: [['shoes', 'train'], ['train'], []], views: ['all', 'end'], cells: [[0, 0, 0, [16, 4]], [1, 0, 0, [16, 4]], [2, 0, 0, [4, 16]]], order: { all: ['a0', 'a1', 'a2'] } }, { p: ALL, say: 'same' }, 'Did the new shoes help?', 'With the shoes and without them 16 of 20 got faster. The extra training did it.',
-    [{ say: 'Two rows can tell. They have to differ in the shoes, and in nothing else. Tap the first …', at: 'a0' }, { say: '… and this one: the same training, but no new shoes. Now both are marked.', at: 'a1' }, { say: 'As many got faster in both. Tap No difference.', at: 'same' }, { say: 'Now Check.', at: 'main' }], 'rows');
+    [{ say: 'Two rows can tell: alike in all but the shoes. Tap the first …', at: 'a0' }, { say: '… and this one: the same training, no new shoes. Both are marked.', at: 'a1' }, { say: 'As many got faster in both. Tap No difference.', at: 'same' }, { say: 'Now Check.', at: 'main' }], 'rows');
   for (const id of ['bundle', 'already']) P.script['first_' + id] = rowsOnce; P.script.first_risk = P.script.first_cut;
   for (const id of ['before', 'split', 'even', 'apart', 'which', 'forwhom', 'rest', 'mixed', 'after']) P.script['first_' + id] = cutBy(id, 5, true);
 

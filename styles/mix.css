@@ -39,3 +39,5 @@
 .mix.grid .mix-plus{align-self:center;margin-bottom:0}
 /* two jugs of one pot: a line between their numbers, so that “7 in 12” and “1 in 10” never read as one */
 .mix-n.pot span+span{border-left:1.6px solid var(--ink);padding-left:5px;margin-left:-1px}.mix.snug .mix-n.pot span+span{padding-left:4px}
+/* four pots in a narrow row: the two numbers under each other, and the plus says that they are poured together */
+.mix.stack .mix-n.pot{display:grid;justify-items:center;gap:0;line-height:1.15}.mix.stack .mix-n.pot span+span{border:0;padding:0;margin:0}.mix.stack .mix-n.pot span+span::before{content:"+";font-weight:750}.mix.stack .pour{display:none}

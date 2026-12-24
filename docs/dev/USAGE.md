@@ -173,6 +173,9 @@ The counts of "found" are the numbered points in each report, not single puzzles
 | Table and hands: round of fixes from both lists | builder | Opus | max | 558,296 (last run) | unspoken, hands | | |
 | Switch and mix: round of fixes | builder | Opus | max | 775,908 (last run) | switch, mix | | |
 | Networks: round of fixes from both lists | builder | Opus | max | 696,878 (last run) | sequence.networks, roles.networks | | |
+| New player, 11 of 18 | tester | Haiku | default | 222,325 | rival, constraint | | |
+| Beads: Fable's second round (old way) | reviewer | Fable | max | 392,310 (last run) | sequence.strings, sort.strings | 12 (6 serious): 5 old ones not gone, 7 new | |
+| Mixtures: portion, night wire | builder | Opus | max | 146,677 (last run) | switch, mix | | |
 
 "Last run": a restart of the machine at about 18:04 UTC stopped these six builders after two to three hours. They went on from their saved state, and only the part after the restart has a number.
 
