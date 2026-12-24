@@ -59,3 +59,5 @@
 .works-says svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 
 .works-thumb .works-thumb-o{fill:var(--panel);stroke:var(--ink);stroke-width:1.5}.works-thumb .works-thumb-i{fill:var(--ink)}
+/* after a miss: the half that was wrong */
+.works-row.works-off{border-color:var(--bad);border-style:dashed;background:var(--bad2)}.works .key.works-off,.works-says .key.works-off{border-color:var(--bad);border-style:dashed;background:var(--bad2);color:var(--ink)}

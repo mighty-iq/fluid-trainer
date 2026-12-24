@@ -36,4 +36,6 @@
 .setseen-keys .key{height:50px;align-content:center;gap:2px;font-size:calc(14px*min(var(--fs),1.080));line-height:1.02;text-align:center;padding:0 3px}.setseen-four .key{font-size:calc(13px*min(var(--fs),1.060))}
 .setseen-keys svg{width:19px;height:16px;fill:none;stroke:currentColor;stroke-width:2.600;stroke-linecap:round;stroke-linejoin:round}.setseen-back{color:var(--mute)}
 .setseen-foot{display:flex;align-items:center;gap:8px;height:50px}.setseen-hint{flex:1;font-size:calc(14px*min(var(--fs),1.200));line-height:1.15;color:var(--mute);font-weight:600}
-.key.setseen-try{height:50px;padding:0 16px;min-width:calc(128px*min(var(--fs),1.150));font-size:calc(16px*min(var(--fs),1.120));font-weight:750;background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.key.setseen-try{height:50px;padding:0 12px;white-space:normal;line-height:1.05;min-width:calc(128px*min(var(--fs),1.150));font-size:calc(16px*min(var(--fs),1.120));font-weight:750;background:var(--ink);border-color:var(--ink);color:var(--bg)}
+/* after a miss: what was wrong */
+.setseen-wrong{stroke:var(--bad);stroke-width:3;stroke-dasharray:5 3;fill:var(--bad2)}

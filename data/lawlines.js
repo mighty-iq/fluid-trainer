@@ -22,6 +22,10 @@
     'objection.stars turned': { holds: [1, 1, 1, 0], breaks: { 3: FOUR } },
 
     /* ---------- other: 1 Nothing does it. It comes and goes by itself. · 2 What is new did it. · 3 A lamp goes on. ---------- */
+    'setseen.wouldanyway': { holds: [1, 0, 0, 0], breaks: { 1: 'Somebody moves the others. It isn’t by itself.', 2: 'The hand was new, and all stood as they would anyway.', 3: 'Animals come up here, no lamp.' } },
+    'works.bundle': { holds: [1, 0, 0, 0], breaks: { 1: 'It doesn’t come by itself. One of the two does it.', 2: 'Both things are new here. That doesn’t say which.', 3: 'There is no lamp, only rows.' } },
+    'works.before': { holds: [1, 0, 0, 0], breaks: { 1: 'It doesn’t come and go. One kind does better all along.', 2: 'Not all of it. Some do well without it, too.', 3: 'There is no lamp, only rows.' } },
+    'works.split': { holds: [1, 0, 0, 0], breaks: { 1: 'It doesn’t come and go. One kind does better all along.', 2: 'Not all of it. Some do well without it, too.', 3: 'There is no lamp, only rows.' } },
     'probe.beat': { holds: [1, 1, 0, 1], breaks: { 2: 'Nothing is new. The lamp kept its beat all along.' } },
     'probe.pressed': { holds: [1, 0, 0, 1], breaks: { 1: 'The press does it. Without one the lamp stays dark.', 2: 'Nothing is new. The press was there from the start.' } },
     'probe.turns': { holds: [1, 0, 0, 0], breaks: { 1: 'The box does it: one rule, then the other.', 2: 'Nothing is new. The box took turns from the start.', 3: 'Numbers come out. There is no lamp.' } },
@@ -115,6 +119,8 @@
     'settle.bill': { holds: [1, 0, 0, 1], breaks: { 1: 'A bill is the price times the water used.', 2: 'Price and water can both change.' } },
 
     /* ---------- many: 1 The bigger count shows where the trouble is. · 2 Something this rare can’t be chance. · 3 It is about danger. ---------- */
+    'works.many': { holds: [1, 0, 0, 0], breaks: { 1: 'The count is of those that ended well. No trouble.', 2: 'Nothing is rare here. Each row has ten or more.', 3: 'Nobody is in danger here.' } },
+    'works.ill': { holds: [1, 0, 0, 0], breaks: { 1: 'Not by itself. It takes the length of the rows, too.', 2: 'Nothing is rare here. Each row has ten or more.', 3: 'Nobody is in danger here.' } },
     'bet.light': { holds: [1, 0, 0, 0], breaks: { 1: 'Who forgets most often is still the worse bet.', 2: 'A light left on is nothing rare.', 3: 'It is about a light in a kitchen.' } },
     'bet.light turned': { holds: [1, 1, 0, 0], breaks: { 2: 'A light left on is nothing rare.', 3: 'It is about a light in a kitchen.' } },
     'bet.bikes': { holds: [1, 0, 0, 1], breaks: { 1: 'Most bikes go at the school, and it is safer there.', 2: 'Stolen bikes are nothing rare here.' } },
