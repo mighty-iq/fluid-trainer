@@ -1,6 +1,6 @@
 # STATE (rewrite at every milestone; under 100 lines)
 
-Phase 2, build. PLAN v4 is approved; the owner said go on (23 December 2026, 23:05 UTC). The rest of the second build is being repaired after its reviews, the third build is being prepared. 24 December 2026, 15:52 UTC.
+Phase 2, build. PLAN v4 is approved; the owner said go on (23 December 2026, 23:05 UTC). The rest of the second build is being repaired after its reviews, the third build is being prepared. 24 December 2026, 16:15 UTC.
 
 ## What stands
 - Go and repository name: 22 December 2026. The board had no answers, so its recommendations stand: name Isoline, Field map look, World maker later, the draw for everyone. The name lives in `data/brand.js` only.
@@ -13,8 +13,9 @@ Phase 2, build. PLAN v4 is approved; the owner said go on (23 December 2026, 23:
 ## In progress (agents; after a restart SendMessage to the id: they go on from their transcript)
 - `sealed-2` ae9a6e6782bd6cfec (Opus max) repairs the sealed puzzles after the second look (17 findings, `sealed-review2-fable.md`; two held ideas were one thought): `sealed-3-notes.md`.
 - Third build, brief `scratch/build/BUILD3.md`. Built and in the repository (7c67899), not open: Strings (sequence, sort), Networks (sequence, roles), switch, mix, unspoken, hands. In work: `a2-works-setseen` a83e3c80bfa00c6ad, `a4-rival-constraint` ae863d858c6a50754.
-- Reviewers, two for each pair (Fable, Opus), brief `REVIEW4.md`, notes `review-<strings|networks|table>-<fable|opus>.md`: strings afd198d80de535473 and a8797a1a70f36f921, networks a3b872d685222b9ee and a7d94758bc6cc27e9, table a0a8aa27439857a20 and a29fa1653a2e6924c.
-- Frozen copies in the private folder beside the repository, `frozen/`: `strings` (6514b36), `m3b` (7c67899).
+- Old way: Strings and Networks have both reviews; their builders `b1-strings` ad4c8470388de1872 and `b2-networks` ae4786e0f5eadb02f do the round of fixes (lists `review-strings-*.md`, `review-networks-*.md`). Then Fable's second round. The table and Two hands are still with a0a8aa27439857a20 and a29fa1653a2e6924c.
+- New way, first pair: switch and mix with `rev-switch-opus` and a new player (`review-switch-opus.md`, `newplayer5-sw.md`), started 16:15 UTC.
+- Frozen copies in the private folder beside the repository, `frozen/`: `strings` (6514b36), `m3b` (7c67899), `np3` (the same with the eight new types open, for players; `dist/np.html`).
 All working files: `scratch/build/` (git-ignored, only in this container).
 
 ## How types are reviewed (switched on 24 December 2026, 15:52 UTC; the rules changed because of USAGE.md)
