@@ -2,19 +2,29 @@
 (function () {
   'use strict';
   const TR = globalThis.TR, U = TR.ui, W = 360, M = TR.map = { W, H: 456 }; let H = 456;
-  /* Where the places stand. Each question owns one piece of land; the paper grows downwards as places are lit, and the road (real life) always runs below the lowest hill. */
+  /* Where the hills stand. Each question owns one piece of land; the paper grows downwards as places are lit, and the road (real life) always runs below the lowest hill. A hill never moves: new ones find room between the others or further down. */
   const AT = {
     missing: [84, 92, 0.5], sequence: [46, 188, -0.3], flaw: [138, 184, 0.9], order: [262, 84, -0.4], transform: [226, 188, 0.4], carry: [314, 184, 1.1],
     teach: [64, 292, 0.9], probe: [180, 286, 0.2], sort: [298, 294, -0.5], guess: [66, 388, 0.3], moving: [180, 386, 1.2], kinds: [300, 390, 0.6],
     truth: [58, 500, -0.7], lineup: [70, 598, 0.4], who: [52, 698, 1.0], knows: [68, 798, -0.2], enough: [56, 896, 0.7],
     last: [180, 512, 0.4], routes: [172, 610, -0.6], code: [188, 710, 0.2], crates: [176, 808, 1.1], barter: [184, 922, -0.3], evidence: [170, 1018, 0.6],
-    impossible: [300, 498, 1.2], twoways: [290, 598, 0.1], box: [304, 696, -0.6], spark: [292, 816, 0.5], fault: [302, 914, -0.4]
+    impossible: [300, 498, 1.2], twoways: [290, 598, 0.1], box: [304, 696, -0.6], spark: [292, 816, 0.5], fault: [302, 914, -0.4],
+    roles: [174, 98, -0.8], constraint: [62, 996, -0.5], setseen: [300, 1012, 0.9], switch: [56, 1098, 0.3], mix: [180, 1118, 1.0], works: [300, 1112, -0.2], hands: [60, 1230, 0.6], rival: [180, 1236, -0.4], unspoken: [302, 1228, 0.2]
   };
-  const ASK = { next: [84, 34], done: [262, 28], rule: [180, 240], true: [62, 446], move: [180, 462], assume: [298, 442], cause: [294, 762], much: [180, 872] };
+  const ASK = { next: [84, 34], done: [262, 28], rule: [180, 240], true: [62, 446], move: [180, 462], assume: [298, 442], cause: [294, 762], much: [180, 872], move2: [120, 1180], assume2: [300, 1176] };
+  /* Two questions go on in a second piece of land, further down: the hills there have a name of the question of their own. */
+  const SECOND = { move2: ['hands', 'rival'], assume2: ['unspoken'] }, further = Object.values(SECOND).flat();
   const wave = x => 11 * Math.sin(x / 41 + 0.5) + 5 * Math.sin(x / 17); let base = 452;      // base: the height of the road, set by M.fit
   const roadY = x => base + wave(x), road = () => 'M' + Array.from({ length: 48 }, (_, i) => { const x = -8 + i * 8; return x + ' ' + roadY(x).toFixed(1); }).join('L');
   /** The paper of this player: as long as the lit land needs. Everybody who asks for points or crops calls this first. */
-  M.fit = S => { base = Math.max(388, ...Object.keys(AT).filter(id => S.places[id] && S.places[id].lit).map(id => AT[id][1] + 100)); M.H = H = Math.round(base + 68); return M; };
+  M.fit = S => { base = Math.max(388, ...Object.keys(AT).filter(id => M.hill(S, id)).map(id => AT[id][1] + 100)); M.H = H = Math.round(base + 68); return M; };
+  /** A hill as the map shows it, the best of its worlds, or null while none of them is lit: { place: the world played highest (its names say what the heights mean), gauge, held: the highest mark in any of them, worlds: the lit ones } */
+  M.hill = (S, id) => {
+    const lit = [...new Set([id].concat(TR.worldsOf(id).map(t => t.place)))].filter(p => S.places[p] && S.places[p].lit); if (!lit.length) return null; const top = lit.reduce((a, b) => S.places[b].gauge > S.places[a].gauge ? b : a);
+    return { place: top, gauge: S.places[top].gauge, held: Math.max(...lit.map(p => S.places[p].held || 0)), worlds: lit };
+  };
+  /** The lit hills: what "places" counts. Two worlds of a hill are one. */
+  M.hills = S => [...new Set(Object.keys(S.places).filter(p => S.places[p].lit).map(TR.hillOf))];
   const SETTINGS = ['money', 'work', 'health', 'home', 'travel', 'food', 'sport', 'school', 'news', 'repairs', 'friends', 'shopping'];
   M.at = AT;
 
@@ -46,7 +56,7 @@
   }
   let last = null;
   function land(S) {
-    const hills = Object.keys(AT).filter(id => S.places[id] && S.places[id].lit).map(id => ({ x: AT[id][0], y: AT[id][1], t: AT[id][2], g: Math.max(1, S.places[id].gauge) })), sig = H + JSON.stringify(hills), far = last && last.H === H ? last.far : null;
+    const hills = Object.keys(AT).filter(id => M.hill(S, id)).map(id => ({ x: AT[id][0], y: AT[id][1], t: AT[id][2], g: Math.max(1, M.hill(S, id).gauge) })), sig = H + JSON.stringify(hills), far = last && last.H === H ? last.far : null;
     if (last && last.sig === sig) return last;
     const f = (x, y) => { let z = 0; for (const h of hills) { const dx = x - h.x, dy = y - h.y; if (dy > 130 || dy < -130 || dx > 150 || dx < -150) continue; const u = dx * Math.cos(h.t) + dy * Math.sin(h.t), v = -dx * Math.sin(h.t) + dy * Math.cos(h.t), s = 17 + h.g * 1.35; z += (1.35 + h.g * 0.62) * Math.exp(-(u * u / (2.3 * s * s) + v * v / (1.3 * s * s))); } return z + noise(x, y) * 0.55 * Math.min(1, z + 0.1); };
     const top = Math.max(0, ...hills.map(h => 1.35 + h.g * 0.62));
@@ -55,7 +65,8 @@
     return last;
   }
   const settingAt = k => { const x = (SETTINGS.indexOf(k) + 0.5) / 12 * W; return [x, roadY(x)]; };
-  M.point = key => key.startsWith('life:') ? settingAt(key.slice(5)) : AT[key] && AT[key].slice(0, 2);
+  /** Where a hill, one of its worlds or a setting of real life stands. */
+  M.point = key => { if (key.startsWith('life:')) return settingAt(key.slice(5)); const at = AT[key] || AT[TR.hillOf(key)]; return at && at.slice(0, 2); };
 
   /** Long names stand on two lines, broken where the halves are most alike. */
   const twoLines = n => { const w = n.split(' '); if (n.length < 13 || w.length < 2) return [n]; let best = null; for (let i = 1; i < w.length; i++) { const p = [w.slice(0, i).join(' '), w.slice(i).join(' ')], d = Math.max(p[0].length, p[1].length); if (!best || d < best[0]) best = [d, p]; } return best[1]; };
@@ -67,7 +78,7 @@
   M.sample = () => ({ places: { missing: { lit: 1, gauge: 7 }, order: { lit: 1, gauge: 4 }, flaw: { lit: 1, gauge: 3 }, carry: { lit: 1, gauge: 8 } }, lines: { key: { found: { missing: 1, order: 1, carry: 1 }, named: { name: '' }, stops: {} } } });
 
   /* ---------- the fog: land nobody has been to. It says that there is more, not how much ---------- */
-  const litAt = S => Object.keys(AT).filter(id => S.places[id] && S.places[id].lit).map(id => AT[id]);
+  const litAt = S => Object.keys(AT).filter(id => M.hill(S, id)).map(id => AT[id]);
   /** Short level strokes, as a map draws mist, wherever no lit hill is near. */
   function mist(S) {
     const lit = litAt(S), r = TR.rng('mist'), later = M.later(S).map(x => x.at); let d = '';
@@ -87,7 +98,7 @@
     return s;
   }
   /** The kinds the draw keeps for later that lie on this player's paper: [{ kind, place, at }]. */
-  M.later = S => TR.params.draw.list.filter(k => TR.measure.closed(S, k)).map(kind => { const place = TR.type(TR.measure.typeOf(kind)).place; return { kind, place, at: AT[place] }; }).filter(x => x.at && x.at[1] < base - 30);
+  M.later = S => TR.params.draw.list.filter(k => TR.measure.closed(S, k)).map(kind => { const place = TR.type(TR.measure.typeOf(kind)).place; return { kind, place, at: AT[TR.hillOf(place)] }; }).filter(x => x.at && x.at[1] < base - 30);
 
   /** The name of a line, on the line itself, where it covers no hill. */
   function tag(pts, name, lit, crop, esc) {
@@ -106,7 +117,7 @@
     if (o.fog) s += `<g class="fog" data-fog><rect x="0" y="0" width="${W}" height="${Math.round(base - 24)}"/><path d="${mist(S)}"/>${banks(S)}</g>`;
     s += `<path class="road" d="${ROAD}"/><path class="road in" d="${ROAD}"/>`;
     for (const k of SETTINGS) { const [x, y] = settingAt(k), met = S.seenSettings && S.seenSettings[k]; s += `<circle class="mile${met ? ' met' : ''}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${met ? 3.6 : 2}"/>`; }
-    const lit = id => S.places[id] && S.places[id].lit, regions = new Set(TR.registry.filter(t => !t.case && lit(t.place)).map(t => t.region)); if (S.seenSettings) regions.add('life');
+    const lit = id => M.hill(S, id), regions = new Set(TR.registry.filter(t => !t.case && !further.includes(TR.hillOf(t.id)) && lit(TR.hillOf(t.id))).map(t => t.region)); if (S.seenSettings) regions.add('life');
     const law = o.line, l = law && S.lines[law], bare = o.bare;
     if (l && (l.dotted || l.named)) {
       const keys = M.lineOf(S, law), pts = keys.map(M.point).filter(Boolean);
@@ -114,15 +125,15 @@
       if (!l.named && pts.length === 2) { const a = pts[1], x = TR.clamp(a[0] + (180 - a[0]) * 0.55, 40, 320), y = TR.clamp(a[1] + 78, 60, H - 40); s += `<path class="line dotted open" d="M${a[0]} ${a[1]}Q${(a[0] + x) / 2 + 14} ${(a[1] + y) / 2} ${x} ${y}"/><g class="quest"><circle cx="${x}" cy="${y}" r="12"/><text x="${x}" y="${y + 6}" text-anchor="middle">?</text></g>`; }
       for (let i = 0; i < pts.length; i++) { const st = l.stops[keys[i]]; s += `<circle class="stop${st && !st.first ? ' ring' : ''}" cx="${pts[i][0]}" cy="${pts[i][1]}" r="6.5"/>`; }
     }
-    for (const r of TR.regions) { const q = r.id === 'life' ? [180, H - 22] : ASK[r.id]; if (!bare && regions.has(r.id) && q) s += `<text class="ask" x="${q[0]}" y="${q[1]}" text-anchor="middle">${esc(r.name)}</text>`; }
+    for (const r of TR.regions) { const q = r.id === 'life' ? [180, H - 22] : ASK[r.id], more = SECOND[r.id + '2'], ask = q => `<text class="ask" x="${q[0]}" y="${q[1]}" text-anchor="middle">${esc(r.name)}</text>`; if (!bare && regions.has(r.id) && q) s += ask(q); if (!bare && more && more.some(lit)) s += ask(ASK[r.id + '2']); }
     if (o.tap) for (const x of M.later(S)) s += `<g class="later" data-later tabindex="0" role="button" aria-label="${esc(TR.places[x.place].name)}: opens later, drawn by lot"><rect x="${x.at[0] - 42}" y="${x.at[1] - 22}" width="84" height="50" fill="transparent"/><circle cx="${x.at[0]}" cy="${x.at[1]}" r="11"/><text x="${x.at[0]}" y="${x.at[1] + 25}" text-anchor="middle">opens later</text></g>`;
     for (const id in AT) {
-      const [x, y] = AT[id], p = S.places[id], name = TR.places[id] ? TR.places[id].name : ''; if (!lit(id) || (!TR.places[id] && !bare)) continue;
+      const [x, y] = AT[id], p = lit(id), name = TR.nameOf(id, true); if (!p || (!name && !bare)) continue;
       if (bare) { s += `<path class="peak" d="M${x} ${y - 6}l6 10h-12z"/>`; continue; }
-      const steps = TR.places[id].levels, held = p.held;
+      const steps = TR.places[p.place].levels, held = p.held;
       s += `<g class="hill" ${o.tap ? `data-place="${id}" tabindex="0" role="button" aria-label="${esc(name)}, height ${p.gauge}: ${esc(steps[(Math.max(1, p.gauge) - 1) >> 1])}"` : ''}><rect x="${x - 44}" y="${y - 30}" width="88" height="66" fill="transparent"/><path class="peak" d="M${x} ${y - 6}l6 10h-12z"/><text class="name" text-anchor="middle">${twoLines(name).map((n, i) => `<tspan x="${x}" y="${y + 18 + i * 13}">${esc(n)}</tspan>`).join('')}</text><text class="deep" x="${x + 9}" y="${y + 3}">${p.gauge}${held ? '•' : ''}</text></g>`;
     }
-    if (o.glow && AT[o.glow]) s += `<circle class="glow" cx="${AT[o.glow][0]}" cy="${AT[o.glow][1] + 4}" r="44"/>`;
+    const glow = o.glow && M.point(o.glow); if (glow) s += `<circle class="glow" cx="${glow[0]}" cy="${glow[1] + 4}" r="44"/>`;
     if (o.label && l && l.named) s += tag(M.lineOf(S, law).map(M.point).filter(Boolean), l.named.name, litAt(S), crop, esc);
     return `<svg class="map${o.grow ? ' grow' : ''}" viewBox="${crop.join(' ')}" role="img" aria-label="Your map">${s}${bare ? '' : '<g class="reg"><path d="M10 4v12M4 10h12M350 4v12M344 10h12M10 ' + (H - 16) + 'v12M4 ' + (H - 10) + 'h12M350 ' + (H - 16) + 'v12M344 ' + (H - 10) + 'h12"/></g>'}</svg>`;
   };

@@ -36,7 +36,7 @@
   };
 
   /* ---------- a line, looked at again ---------- */
-  TR.shareLine = (S, law) => { const l = S.lines[law]; return `“${l.named.name}”: a thought that runs through ${Object.values(l.found).slice(0, 3).map(f => TR.places[f.recipe.split('~')[0].split('.')[0]].name).join(', ')} in ${TR.brand.name}.\n${TR.brand.chimera}`; };
+  TR.shareLine = (S, law) => { const l = S.lines[law]; return `“${l.named.name}”: a thought that runs through ${Object.values(l.found).slice(0, 3).map(f => TR.placeOf(f.recipe.split('~')[0]).name).join(', ')} in ${TR.brand.name}.\n${TR.brand.chimera}`; };
   TR.lineSheet = function (S, law) {
     const l = S.lines[law], items = Object.values(l.found).slice(0, 3).map(f => itemOf(f.recipe)).filter(Boolean), stops = Object.keys(l.stops).length;
     U.sheet(l.named ? `<h2 style="color:var(--mark)">${esc(l.named.name)}</h2><p><b>${esc(TR.laws[law].say[0])}</b></p><div class="thumbs">${items.map(i => thumb(i)).join('')}</div><p class="sm mute">${stops ? `You found it again in ${stops === 1 ? 'one more place' : stops + ' more places'}.` : 'It may run through other places. When it did, you are asked where.'}</p><div class="row"><button class="btn" data-act="tell">Copy it to share</button><button class="btn go" data-act="close" data-first>Close</button></div>`
@@ -73,7 +73,7 @@
   };
   /** The first kinds that were kept back: a moment of their own. */
   TR.latePage = function (root, S, kinds, done) {
-    const types = kinds.map(k => TR.registry.find(t => t.kind === k && !t.case)).filter(Boolean), n = types.length, NUM = ['', 'One kind', 'Two kinds', 'Three kinds'], pic = t => { const p = TR.places[t.place], i = p.controls && TR.scripted(t.id, 'controls'); return i ? `<div class="thumb">${p.thumb(i, { w: 160, h: 72 })}<span>${esc(p.name)}</span></div>` : ''; };
+    const types = kinds.map(k => TR.type(TR.measure.typeOf(k)) || TR.registry.find(t => t.kind === k && !t.case)).filter(Boolean), n = types.length, NUM = ['', 'One kind', 'Two kinds', 'Three kinds'], pic = t => { const p = TR.places[t.place], i = p.controls && TR.scripted(t.id, 'controls'); return i ? `<div class="thumb">${p.thumb(i, { w: 160, h: 72 })}<span>${esc(p.name)}</span></div>` : ''; };
     TR.sound.play('place'); full(root, `<h1 class="come">New ground.</h1><p class="come" style="animation-delay:.15s">${NUM[n] || n + ' kinds'} ${n > 1 ? 'were' : 'was'} kept back for you, drawn by lot. From now on ${n > 1 ? 'they come' : 'it comes'} up in your rounds.</p><div class="thumbs come" style="animation-delay:.3s;grid-template-columns:repeat(${Math.max(2, n)},minmax(0,1fr))">${types.map(pic).join('')}</div>`, 'Go on', done);
   };
   function full(root, html, label, then) { root.innerHTML = `<div class="full"><div class="in">${html}</div><div class="foot"><button class="btn go" data-ok>${label}</button></div></div>`; const b = U.$('[data-ok]', root); b.focus({ preventScroll: true }); root.onclick = e => { if (e.target.closest('[data-ok]')) { root.onclick = null; then(); } }; }

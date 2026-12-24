@@ -1,0 +1,20 @@
+/* Same roles, Networks: two drawings of one network. The star is ink in the first one and the loud colour in the second. */
+.roles-networks{position:relative}
+.roles-networks-side{position:absolute}
+.roles-networks-to{position:absolute;display:grid;place-items:center;color:var(--edge)}.roles-networks-to svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.200;stroke-linecap:round;stroke-linejoin:round}.roles-networks-to.down svg{transform:rotate(90deg)}
+.roles-networks-star{fill:currentColor}
+.net-d.roles-networks-me{background:var(--ink);color:var(--bg)}
+.net-d.roles-networks-me svg,.net-d.mine svg,.net-d.old svg,.net-d.ok svg{width:86%;height:86%}
+.net-d.roles-networks-hot{background:var(--mark2);border-color:var(--mark)}.net-d.roles-networks-hot.mine,.net-d.roles-networks-hot.roles-networks-me{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+/* Lit and dark points keep their look whatever happens to them: the star is then ink on it, not a hole in it, and what is chosen gets a heavy ring. */
+.net-d.roles-networks-lit{background:var(--lamp);background:color-mix(in srgb,var(--lamp) 62%,var(--panel));color:#17191c;box-shadow:0 0 0 3px color-mix(in srgb,var(--lamp) 34%,transparent)}
+.net-d.roles-networks-dark:not(.ok):not(.bad){background:var(--panel);color:var(--ink)}
+.net-d.roles-networks-lit.ok,.net-d.roles-networks-lit.bad{color:var(--bg)}.net-d.roles-networks-lit.ok{background:var(--ok)}.net-d.roles-networks-lit.bad{background:var(--bad)}
+.roles-networks .net-d.roles-networks-lit.roles-networks-on,.roles-networks .net-d.roles-networks-dark.roles-networks-on,.net-d.roles-networks-lit.roles-networks-hot,.net-d.roles-networks-dark.roles-networks-hot{border-width:3.600px}
+.net-d.roles-networks-dark.mine:not(.ok):not(.bad),.net-d.roles-networks-dark.old:not(.ok):not(.bad){color:var(--mark)}
+.net-e.roles-networks-off{stroke:var(--edge);stroke-dasharray:2 7}
+.net-d.roles-networks-p0{background:color-mix(in srgb,var(--c1) 26%,var(--panel));border-color:var(--c1)}.net-d.roles-networks-p1{background:color-mix(in srgb,var(--c2) 26%,var(--panel));border-color:var(--c2)}.net-d.roles-networks-p2{background:color-mix(in srgb,var(--c3) 26%,var(--panel));border-color:var(--c3)}
+.roles-networks-n0{fill:var(--c1)}.roles-networks-n1{fill:var(--c2)}.roles-networks-n2{fill:var(--c3)}.roles-networks-n3{fill:var(--c4)}
+.roles-networks-note{margin:0;color:var(--mute);font-weight:600;font-size:calc(14px*var(--fs));line-height:1.2}
+p.roles-networks-note{text-align:center;padding-top:8px}
+.roles-networks-tray{display:grid;grid-template-columns:auto repeat(4,minmax(44px,64px));gap:8px;align-items:center;justify-content:center;padding-top:2px}.roles-networks-tray .key{height:46px}.roles-networks-tray svg{width:24px;height:24px}

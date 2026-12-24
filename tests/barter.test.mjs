@@ -17,7 +17,7 @@ function market(it) {
     if ((m = /^([A-J]), the bridge: the troll keeps half of every pile\.$/.exec(s))) M.stalls[L(m[1])] = { bridge: true };
     else if ((m = /^Stall ([A-J]): has an? (.+?), wants (.+)\.$/.exec(s))) M.stalls[L(m[1])] = { has: kind(m[2]), likes: m[3].split(' or ').map(x => kind(x.replace(/^an? /, ''))) };
     else if ((m = /^Stall ([A-J])(, behind the water)?: wants everything, one for every (\w+) things, gives (.+)\.$/.exec(s))) M.stalls[L(m[1])] = { every: n(m[3]), out: heap(m[4]), far: !!m[2] };
-    else if ((m = /^Stall ([A-J])(, behind the water)?: wants (.+?)(, one more each time)?, gives (.+)\.$/.exec(s))) M.stalls[L(m[1])] = { in: heap(m[3]), out: heap(m[5]), dear: !!m[4], far: !!m[2] };
+    else if ((m = /^Stall ([A-J])(, behind the water)?: wants (.+?)(, one more each time)?, gives (.+?)(?:, one more to whoever comes straight from stall ([A-J]))?\.$/.exec(s))) M.stalls[L(m[1])] = { in: heap(m[3]), out: heap(m[5]), dear: !!m[4], far: !!m[2], warm: m[6] ? L(m[6]) : undefined };
     else throw new Error('cannot read the stall: ' + s);
   }
   m = /In your cart: ([^.]+)\./.exec(t); M.cart = heap(m && m[1]); for (const b of t.match(/Bag \d: [^.]+\./g) || []) M.bags.push(heap(/: (.+)\./.exec(b)[1]));
@@ -27,17 +27,18 @@ function market(it) {
   if ((m = /^The (.+?) costs (.+?)\. You have (\w+)\./.exec(a))) ok(M.stalls.some(s => s.out[kind(m[1])] && alike(s.in, heap(m[2]))) && M.cart[Object.keys(heap(m[2]))[0]] === n(m[3]), 'what the question says about the price: ' + a);
   return M;
 }
-const begin = M => ({ c: Object.assign({}, M.cart), n: 0, u: {}, far: false });
+const begin = M => ({ c: Object.assign({}, M.cart), n: 0, u: {}, far: false, last: -1, extra: 0 });
 /** The swap at stall k, or a word that says why not. opt: another way to read the rules. */
 function swap(M, s, k, opt = {}) {
   const a = M.stalls[k]; if (M.most && s.n >= M.most) return 'closed'; if (a.bridge) { if (s.far) return 'over'; const c = {}; for (const x in s.c) c[x] = opt.up || (opt.odd && s.c[x] > 1) ? Math.floor(s.c[x] / 2) : Math.ceil(s.c[x] / 2); return { c, n: s.n + 1, u: s.u, far: true }; } if (!!a.far !== s.far) return 'over'; if (opt.once && s.u[k]) return 'once';
   const c = Object.assign({}, s.c), u = Object.assign({}, s.u, { [k]: (s.u[k] || 0) + 1 }); if (M.melt && opt.early && c[M.melt]) c[M.melt]--; 
   if (a.every) { const m = opt.sorts ? TR.sum(Object.values(c).map(x => Math.floor(x / a.every))) : Math.floor(total(c) / a.every); if (!m) return 'few'; for (const x in c) c[x] = 0; for (const x in a.out) c[x] = (c[x] || 0) + a.out[x] * m; }
   else { for (const x in a.in) { const w = a.in[x] + (a.dear ? s.u[k] || 0 : 0); if ((c[x] || 0) < w) return 'short'; c[x] -= w; } for (const x in a.out) c[x] = (c[x] || 0) + a.out[x]; }
-  if (M.melt && !opt.early && c[M.melt]) c[M.melt]--; if (M.food && c.goat && c[M.food]) c[M.food]--; return { c, n: s.n + 1, u, far: s.far };
+  const more = a.warm !== undefined && (opt.ever ? !!s.u[a.warm] : s.last === a.warm) && !(opt.first && s.extra); if (more) for (const x in a.out) c[x]++;
+  if (M.melt && !opt.early && c[M.melt]) c[M.melt]--; if (M.food && c.goat && c[M.food]) c[M.food]--; return { c, n: s.n + 1, u, far: s.far, last: k, extra: s.extra || more ? 1 : 0 };
 }
 const worth = (M, c) => M.bag ? (M.bags.some(b => alike(b, c)) ? 1 : 0) : M.enough ? ((c[M.want] || 0) >= M.enough ? 1 : 0) : c[M.want] || 0;
-const key = (M, s) => id(s.c) + (s.far ? '|far' : '') + (M.most ? '|' + s.n : '') + (M.stalls.some(a => a.dear) ? '|' + M.stalls.map((a, k) => a.dear ? s.u[k] || 0 : '').join() : '');
+const key = (M, s) => id(s.c) + (s.far ? '|far' : '') + (M.most ? '|' + s.n : '') + (M.stalls.some(a => a.dear) ? '|' + M.stalls.map((a, k) => a.dear ? s.u[k] || 0 : '').join() : '') + M.stalls.filter(a => a.warm !== undefined).map(a => '|' + (s.last === a.warm) + !!s.u[a.warm] + s.extra).join('');
 /** The best that can be reached from here and in how many swaps. */
 function best(M, from, opt) {
   const seen = new Map([[key(M, from) + (opt && opt.once ? JSON.stringify(from.u) : ''), 0]]); let row = [from], top = worth(M, from.c), at = 0; const goal = M.bag || M.enough ? 1 : Infinity;
@@ -125,6 +126,9 @@ function trueWhy(it, M, B) {
   if ((m = /^The pot comes back every time and is used (\w+) times\. Without it (.+) would be the most, with it (\w+)\.$/.exec(say))) { const buy = M.stalls.filter(a => a.out.pot && !a.in.pot); return buy.length === 1 && !M.cart.pot && A.filter(k => pot(M.stalls[k])).length === n(m[1]) && got(m[2]) === without(M, a => a === buy[0]).top && got(m[2]) < B && n(m[3]) === B && walk(M, A).value === B && T.every(k => M.stalls[k] !== buy[0]) && trapValue() === got(m[2]); }
   if ((m = /^The pot costs (.+), and there is too little left to use it often\. Without it (.+), with it (\w+)\.$/.exec(say))) { const k = M.stalls.findIndex(a => a.out.pot && !a.in.pot); return alike(heap(m[1]), M.stalls[k].in) && got(m[2]) === B && start(M, (a, q) => q === k) === n(m[3]) && n(m[3]) < B && !A.some(q => pot(M.stalls[q])); }
   if ((m = /^([A-J]) is cheap only at first: the (\w+) time it wants (\w+)\. Shared out among (.+) it makes (.+)\.$/.exec(say))) { const a = M.stalls[L(m[1])], s = only1[0]; return a.dear && a.in[s] + NTH[m[2]] - 1 === n(m[3]) && T.filter(k => k === L(m[1])).length === NTH[m[2]] && TR.same(m[4].split(/, | and /).map(L), [...new Set(A)].filter(k => M.stalls[k].in[s]).sort((x, y) => x - y)) && got(m[5]) === B && trapValue() < B; }
+  const back = way => way.filter((k, i) => i && M.stalls[k].warm === way[i - 1]).length;
+  if ((m = /^Go by ([A-J]) before every visit to ([A-J]): (twice|\w+ times) that brings one more, (.+) in all\. Ignoring the mark brings (\w+)\.$/.exec(say))) return M.stalls[L(m[2])].warm === L(m[1]) && back(A) === (m[3] === 'twice' ? 2 : n(m[3].split(' ')[0])) && got(m[4]) === B && n(m[5]) === trapValue() && trapValue() < B && best(Object.assign({}, M, { stalls: M.stalls.map(a => Object.assign({}, a, { warm: undefined })) }), begin(M)).top < B;
+  if ((m = /^Going by ([A-J]) brings one more at ([A-J]), but it costs (.+) each time\. That way it is (\w+), without ([A-J]) (.+)\.$/.exec(say))) return M.stalls[L(m[2])].warm === L(m[1]) && m[1] === m[5] && alike(heap(m[3]), M.stalls[L(m[1])].in) && back(T) > 1 && n(m[4]) === trapValue() && trapValue() < B && got(m[6]) === B && !A.includes(L(m[1]));
   if (M.ring) { const l = say.replace(/ (No circle is bigger|All three have what they want)\.$/, '').replace(/\.$/, '').split(', ').map(x => /^([A-J])’s (.+) to ([A-J])$/.exec(x)); return l.every((x, i) => x && L(x[1]) === A[i] && M.stalls[L(x[1])].has === kind(x[2]) && L(x[3]) === A[(i + 1) % A.length] && M.stalls[L(x[3])].likes.includes(kind(x[2]))) && l.length === A.length && Math.max(...circles(M).map(w => w.length)) === A.length; }
   /* the guided puzzles: short sentences about small numbers */
   const S = M.stalls, pay = (c, i, o) => S[L(c)] && alike(S[L(c)].in || {}, heap(i)) && alike(S[L(c)].out || {}, heap(o)), done = v => W.value === v;
@@ -134,6 +138,7 @@ function trueWhy(it, M, B) {
   if (say === 'Two eggs and the cup come over the bridge: two kites at A and two at B.') return alike(W.all[1].c, heap('two eggs and one cup')) && pay('A', 'one egg', 'one kite') && pay('B', 'one cup', 'two kites') && done(4);
   if (say === 'Two nuts become two eggs at A. For these B gives two kites, and the pot comes back.') return alike(M.cart, heap('two nuts and one pot')) && pay('A', 'one nut', 'one egg') && pay('B', 'two eggs and one pot', 'two kites and one pot') && W.all.at(-1).c.pot === 1 && done(2);
   if (say === 'Two nuts become two eggs at A. B takes two for a kite; the next time it would want three.') return alike(M.cart, heap('two nuts')) && pay('A', 'one nut', 'one egg') && pay('B', 'two eggs', 'one kite') && S[1].dear && !S[0].dear && done(1);
+  if (say === 'Two cups become two nuts and then an egg. B gives a kite for it, and one more straight from A.') return alike(M.cart, heap('two cups')) && pay('C', 'one cup', 'one nut') && pay('A', 'two nuts', 'one egg') && pay('B', 'one egg', 'one kite') && S[1].warm === 0 && done(2);
   throw new Error('cannot read: ' + say);
 }
 
@@ -151,10 +156,10 @@ const DUMB = {
   'away with what there is most of': M => M.ring ? undefined : go(M, (l, s) => by(l, k => Math.max(0, ...Object.keys(M.stalls[k].in || {}).map(x => s.c[x] || 0)))), 'only the stall with the wish, as often as it goes': M => M.ring || M.bag ? undefined : go(M, l => l.find(k => wish(M, k))),
   'the two who want each other’s thing': M => M.ring ? circles(M).find(w => w.length === 2) : undefined, 'the bag that looks nearest': M => { if (!M.bag) return undefined; let s = begin(M); const off = c => Math.min(...M.bags.map(b => TR.sum([...new Set([...Object.keys(b), ...Object.keys(c)])].map(x => Math.abs((b[x] || 0) - (c[x] || 0)))))); return go(M, (l, s) => { const k = by(l, k => -off(swap(M, s, k).c)); return off(swap(M, s, k).c) < off(s.c) ? k : -1; }); }
 };
-const READ = { 'every stall only once': [M => !M.ring, { once: 1 }], 'an ice cube melts before each swap, not after it': [M => !!M.melt, { early: 1 }], 'one for every so many things of the same kind': [M => M.stalls.some(a => a.every), { sorts: 1 }], 'the troll takes a single thing too': [M => M.stalls.some(a => a.bridge), { up: 1 }], 'of three things the troll takes two': [M => M.stalls.some(a => a.bridge), { odd: 1 }] };
+const READ = { 'every stall only once': [M => !M.ring, { once: 1 }], 'an ice cube melts before each swap, not after it': [M => !!M.melt, { early: 1 }], 'one for every so many things of the same kind': [M => M.stalls.some(a => a.every), { sorts: 1 }], 'the troll takes a single thing too': [M => M.stalls.some(a => a.bridge), { up: 1 }], 'of three things the troll takes two': [M => M.stalls.some(a => a.bridge), { odd: 1 }], 'one more only the first time': [M => M.stalls.some(a => a.warm !== undefined), { first: 1 }], 'one more once one has been there': [M => M.stalls.some(a => a.warm !== undefined), { ever: 1 }] };
 
 /* ---------- all ideas, all levels ---------- */
-const score = {}, ideaScore = {}, luck = {}, luckIdea = {}, times = [], rivals = {}, memory = {}, looks = [], said = { n: 0 }, taps = {}, turned = {}; let dice = TR.rng('luck');
+const score = {}, ideaScore = {}, luck = {}, luckIdea = {}, times = [], held = [], rivals = {}, memory = {}, looks = [], said = { n: 0 }, taps = {}, turned = {}; let dice = TR.rng('luck');
 const add = (o, a, b, r) => { const q = (o[a] = o[a] || {}), x = q[b] = q[b] || [0, 0]; x[0]++; if (r) x[1]++; };
 function check(it, tag, full) {
   const d = it.data, M = market(it), bad = TR.lint(it); ok(!bad.length, tag + ': ' + bad[0]); ok(TR.same(TR.remake(it.recipe), it), tag + ' comes back from its recipe');
@@ -178,7 +183,7 @@ const r3 = M => TR.rng(dice()).shuffle(range(M.stalls.length)).slice(0, 2 + dice
 for (const idea of P.ideas) { if (only && !only.includes(idea.id)) continue; for (let level = idea.lv[0]; level <= idea.lv[1]; level++) {
   const at = idea.id + ' ' + level, pics = new Set(), firsts = {}, lu = luck[level] = luck[level] || [0, 0];
   for (let seed = 1; seed <= N; seed++) {
-    const t = clock(), it = TR.make('barter', idea.id, level, seed); times.push(clock() - t); if (!ok(it, at + ' has no puzzle for seed ' + seed)) continue; const tag = at + ' seed ' + seed, { M, B, right } = check(it, tag, seed <= 12);
+    const t = clock(), it = TR.make('barter', idea.id, level, seed); (idea.held ? held : times).push(clock() - t); if (!ok(it, at + ' has no puzzle for seed ' + seed)) continue; const tag = at + ' seed ' + seed, { M, B, right } = check(it, tag, seed <= 12);
     ok(it.data.stalls.length >= 3 && it.data.stalls.length <= 8, tag + ': three to eight stalls'); ok(new Set(it.data.kinds).size === it.data.kinds.length, tag + ': no thing twice'); if (it.law) { const x = turned[idea.id] = turned[idea.id] || [0, 0]; x[0]++; if (it.law.turned) x[1]++; }
     const q = taps[idea.id] = taps[idea.id] || []; q.push(it.answer.length); pics.add(JSON.stringify([it.data.have, it.data.stalls.map(a => [a.i, a.o, a.w]), it.data.kinds])); const f = it.answer.join(); firsts[f] = (firsts[f] || 0) + 1;
     for (const [k, fn] of Object.entries(DUMB)) { const w = fn(M); if (w === undefined) continue; const r = !!w && right(w); if (!idea.held) add(score, k, level, r); add(ideaScore, k, idea.id, r); if (level >= 3 && k === 'always the best price' && !M.bag) ok(!r, `${tag}: ${k} is right`); }
@@ -189,16 +194,18 @@ for (const idea of P.ideas) { if (only && !only.includes(idea.id)) continue; for
 } }
 if (!only) {
   for (let l = 1; l <= 12; l++) ok(TR.ideasFor('barter', l).filter(i => !i.law && !i.held).length >= 2, 'level ' + l + ' has two ideas without a law');
-  ok(P.ideas.filter(i => !i.law && !i.held).length >= 10 && ['never', 'back', 'narrow'].every(x => P.ideas.some(i => i.law && i.law.id === x)) && P.ideas.filter(i => i.held).length === 3, 'ten ideas, three laws, three held back');
-  /* the three trades that are held back appear nowhere else: a thing that is given back, a price that rises, a circle */
-  for (const i of P.ideas) for (const lv of i.lv) for (let s = 1; s < 12; s++) { const d = TR.make('barter', i.id, lv, s).data, x = [d.stalls.some(a => a.i && a.o && a.i.some((q, k) => q && a.o[k])), d.stalls.some(a => a.more), d.goal === 'ring']; ok(i.held ? x[['pot', 'dear', 'ring'].indexOf(i.id)] && x.filter(Boolean).length === 1 : !x.some(Boolean), `${i.id}: trades that are held back stay there`); }
+  ok(P.ideas.filter(i => !i.law && !i.held).length >= 10 && ['never', 'back', 'narrow'].every(x => P.ideas.some(i => i.law && i.law.id === x)) && P.ideas.filter(i => i.held).length === 4, 'ten ideas, three laws, four held back');
+  /* the four trades that are held back appear nowhere else: a thing that is given back, a price that rises, a circle, a stall that looks where one comes from */
+  for (const i of P.ideas) for (const lv of i.lv) for (let s = 1; s < 12; s++) { const d = TR.make('barter', i.id, lv, s).data, x = [d.stalls.some(a => a.i && a.o && a.i.some((q, k) => q && a.o[k])), d.stalls.some(a => a.more), d.goal === 'ring', d.stalls.some(a => a.hot !== undefined)]; ok(i.held ? x[['pot', 'dear', 'ring', 'warm'].indexOf(i.id)] && x.filter(Boolean).length === 1 : !x.some(Boolean), `${i.id}: trades that are held back stay there`); }
 }
-/* the sealed puzzles lie on the levels 3 to 9: three thoughts on each of them. What is shown before them explains the screen and not the thought: the pot is used once, nobody comes back to a +1, and the two who swap want each other's thing */
+/* the sealed puzzles lie on the levels 3 to 9: four thoughts on each of them. What is shown before them explains the screen and not the thought: the pot is used once, nobody comes back to a +1, and the two who swap want each other's thing */
 if (!only) {
-  for (let l = 3; l <= 9; l++) ok(TR.ideasFor('barter', l).filter(i => i.held).length >= 3, `level ${l} has fewer than three held ideas`);
-  const G = n => { const it = TR.scripted('barter', n); return { it, d: it.data, A: it.answer, at: f => it.answer.filter(k => f(it.data.stalls[k])).length }; }, p = G('first_pot'), q = G('first_dear'), c = G('first_ring'), uses = a => a.i.some((x, k) => x && a.o[k]);
-  ok(p.at(uses) === 1 && p.d.stalls.filter(uses).length === 1 && new Set(p.A).size < p.A.length, 'first_pot: the pot is used once, and another stall is visited twice'); ok(q.at(a => a.more) === 1 && q.d.stalls.filter(a => a.more).length === 1 && new Set(q.A).size < q.A.length, 'first_dear: one visit to the +1, two to another stall'); ok(c.A.length === 2 && c.d.stalls.length > 2 && c.d.stalls.some(a => a.w.length > 1), 'first_ring: two swap, a third one stands beside them');
-  for (const g of [p, q, c]) ok(!/again and again|still have|share|circle is closed|every time/.test(g.it.guide.map(s => s.say).join(' ')), 'a guide that shows the thought: ' + g.it.idea);
+  for (let l = 3; l <= 9; l++) ok(TR.ideasFor('barter', l).filter(i => i.held).length === 4, `level ${l} doesn’t have four held ideas`);
+  /* from stage to stage more stalls and a longer best way */
+  for (const id of ['pot', 'dear', 'ring', 'warm']) { const steps = [[3, 4], [5, 6, 7], [8, 9]].map((ls, j) => { let q = 0, z = 0; for (const l of ls) for (let s = 1; s <= 8; s++) { const it = TR.make('barter', id, l, s * 31), d = it.data; ok(d.stalls.length === (id === 'ring' ? [5, 6, 7] : [5, 6, 8])[j], `${it.recipe}: ${d.stalls.length} stalls`); if (id === 'ring') ok(it.answer.length === j + 3, `${it.recipe}: a circle of ${it.answer.length}`); q += it.answer.length; z++; } return q / z; }); ok(steps[1] >= steps[0] * 1.15 && steps[2] >= steps[1] * 1.15, `${id}: the best way grows by too little: ${steps.map(x => x.toFixed(1))}`); }
+  const G = n => { const it = TR.scripted('barter', n); return { it, d: it.data, A: it.answer, at: f => it.answer.filter(k => f(it.data.stalls[k])).length }; }, p = G('first_pot'), q = G('first_dear'), c = G('first_ring'), h = G('first_warm'), uses = a => a.i.some((x, k) => x && a.o[k]);
+  ok(p.at(uses) === 1 && p.d.stalls.filter(uses).length === 1 && new Set(p.A).size < p.A.length, 'first_pot: the pot is used once, and another stall is visited twice'); ok(q.at(a => a.more) === 1 && q.d.stalls.filter(a => a.more).length === 1 && new Set(q.A).size < q.A.length, 'first_dear: one visit to the +1, two to another stall'); ok(c.A.length === 2 && c.d.stalls.length > 2 && c.d.stalls.some(a => a.w.length > 1), 'first_ring: two swap, a third one stands beside them'); { const k = h.d.stalls.findIndex(a => a.hot !== undefined), i = h.A.indexOf(k); ok(h.A.filter(x => x === k).length === 1 && h.A[i - 1] === h.d.stalls[k].hot && new Set(h.A).size === h.A.length - 1, 'first_warm: one visit to the marked stall, straight from the other one, and two visits to a third'); }
+  for (const g of [p, q, c, h]) ok(!/again and again|still have|share|circle is closed|every time/.test(g.it.guide.map(s => s.say).join(' ')), 'a guide that shows the thought: ' + g.it.idea);
 }
 /* ---------- the fixed puzzles, tapped through ---------- */
 for (const name of ['controls', ...Object.keys(P.script)]) {
@@ -208,9 +215,9 @@ for (const name of ['controls', ...Object.keys(P.script)]) {
 { const it = TR.make('barter', 'keep', 4, 1), w = P.start(it), a = P.tap(it, P.tap(it, w, 'a0'), 'a1'); ok(TR.same(a.way, [0, 1]) && TR.same(P.tap(it, a, 'back').way, [0]) && TR.same(P.tap(it, a, 'anew').way, []) && P.tap(it, w, 'back') === w && P.tap(it, w, 'anew') === w && P.tap(it, w, 'a9') === w && !P.main(it, w).ready, 'tap on, take back, start again'); let x = w; for (let i = 0; i < 30; i++) x = P.tap(it, x, 'a0'); ok(x.way.length === 14, 'the row of visits has an end'); const c = TR.make('barter', 'close', 6, 1); x = P.start(c); for (let i = 0; i < 30; i++) x = P.tap(c, x, 'a0'); ok(x.way.length === c.data.close, 'no more visits than the market has time for'); ok(P.keys(it, w).a === 'a0' && P.keys(it, w)[1] === 'a0' && P.keys(it, w)[0] === 'anew', 'letters and numbers of the keyboard'); }
 
 /* ---------- what a hand-in needs ---------- */
-times.sort((a, b) => a - b); const med = times[times.length >> 1], worst = times.at(-1); ok(med < 3 && worst < 200, `speed: ${med.toFixed(2)} ms, worst ${worst.toFixed(0)} ms`);
+times.sort((a, b) => a - b); const med = times[times.length >> 1], worst = times.at(-1); if (times.length) ok(med < 3 && worst < 200, `speed: ${med.toFixed(2)} ms, worst ${worst.toFixed(0)} ms`); if (held.length) ok(Math.max(...held) < 4000, `held back: worst ${Math.max(...held).toFixed(0)} ms`);
 const two = x => range(6).map(i => { const y = [2 * i + 1, 2 * i + 2].map(l => x[l]).filter(Boolean); return y.length ? `${2 * i + 1}-${2 * i + 2} ${Math.round(100 * TR.sum(y.map(z => z[1])) / TR.sum(y.map(z => z[0])))}%` : ''; }).filter(Boolean).join('  ');
-console.log(`make: median ${med.toFixed(2)} ms, 95 % under ${times[Math.floor(times.length * 0.95)].toFixed(1)} ms, worst ${worst.toFixed(0)} ms · sentences read: ${said.n}`);
+if (times.length) console.log(`make: median ${med.toFixed(2)} ms, 95 % under ${times[Math.floor(times.length * 0.95)].toFixed(1)} ms, worst ${worst.toFixed(0)} ms · sentences read: ${said.n}`);
 console.log('luck (going anywhere): ' + two(luck) + ' · worst ' + Object.entries(luckIdea).map(([k, x]) => [k, x[1] / x[0]]).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, v]) => `${k} ${Math.round(100 * v)}%`).join(', ')); for (const [k, x] of Object.entries(luckIdea)) ok(x[1] / x[0] <= 0.25, `by luck at most one in four: ${k} ${Math.round(100 * x[1] / x[0])}%`);
 console.log('fewest different pictures: ' + looks.sort((a, b) => a[1] - b[1]).slice(0, 4).map(x => x.join(': ')).join(' · ') + ` of ${N}`);
 console.log('most frequent answer: ' + Object.entries(memory).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v]) => `${k} ${Math.round(100 * v)}%`).join(' · ') + ' · taps: ' + Object.entries(taps).map(([k, l]) => `${k} ${TR.med(l)} (${Math.max(...l)})`).join(', '));

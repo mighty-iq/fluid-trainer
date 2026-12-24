@@ -13,7 +13,7 @@
   const mark = (got, b) => { got[+b.dataset.i][b.dataset.q] = +b.dataset.n; for (const x of b.parentNode.children) x.setAttribute('aria-pressed', x === b); };
   /** Comes by itself once after every round; one tap closes it. `then` runs when it is gone. Who found it easy is offered Harder. */
   T.rate = function (S, round, types, save, then) {
-    const rows = types.map(t => TR.places[t.split('.')[0]].name), ids = ['round'].concat(types), got = ids.map(() => ({}));
+    const rows = types.map(t => TR.nameOf(TR.placeOf(t).id)), ids = ['round'].concat(types), got = ids.map(() => ({}));
     const keep = close => { const r = Object.fromEntries(ids.map((id, i) => [id, got[i]]).filter(([, g]) => Object.keys(g).length)); if (Object.keys(r).length) { T.state(S).rated.push({ round, r }); save(); T.send(S, true); } close(); };
     U.sheet(`<h2>How was round ${round}?</h2>${SAY}${block('', 0)}<button class="btn" data-act="harder" hidden>Too easy? Make it Harder</button><details class="each"><summary>Puzzle by puzzle</summary>${rows.map((n, i) => block(n, i + 1)).join('')}</details>${FOOT}`, {
       label: 'Rate the round', onClose: then, on: (act, b, close, el) => {

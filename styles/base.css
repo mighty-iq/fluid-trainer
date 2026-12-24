@@ -21,7 +21,7 @@ input[type=text],textarea{font:inherit;font-size:max(16px,calc(16px*var(--fs)));
 .ihead{display:grid;grid-template-columns:48px 1fr 48px;align-items:center}
 .icon{width:48px;height:44px;background:none;border:0;padding:0;display:grid;place-items:center;font-weight:750;font-size:calc(18px*var(--fs));color:var(--ink)}
 .icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.icon:disabled{opacity:.28}
-.dots{display:flex;gap:9px;justify-content:center;align-items:center}.dots i{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--edge)}.dots i.on{background:var(--ink);border-color:var(--ink)}.dots i.now{border-color:var(--mark);background:var(--mark);transform:scale(1.25)}
+.dots{display:flex;gap:9px;justify-content:center;align-items:center}.dots .long{font-size:calc(14.5px*var(--fs));line-height:1.1;text-align:center;text-wrap:balance}.dots i{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--edge)}.dots i.on{background:var(--ink);border-color:var(--ink)}.dots i.now{border-color:var(--mark);background:var(--mark);transform:scale(1.25)}
 .plate{display:grid;grid-template-rows:minmax(0,1fr) auto minmax(0,.4fr);justify-items:center;padding:0 12px 6px;overflow:hidden}.plate>.stage{grid-row:2}
 .stage{max-width:100%;display:grid;justify-items:center}
 .item>.slot{border-top:1px solid var(--line);padding:0 12px;display:grid;grid-template-rows:var(--line-h) var(--tools-h);justify-items:center;background:var(--panel)}

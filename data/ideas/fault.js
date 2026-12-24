@@ -86,7 +86,7 @@
       True if that reading has an answer of its own that isn't ours: then the puzzle isn't dealt. */
   function other(d, answer, how) {
     const N = net(d), c = P.known(P.clue(d)), n = N.P.length; let l = [];
-    if (typeof how === 'number') { if (d.days + how < 1) return false; l = range(n).filter(i => N.knows(i, d.days + how) === mask(range(n).filter(q => d.seen[q]))).map(i => 1 << i); return l.length === 1 && l[0] !== answer; }
+    if (typeof how === 'number') { if (d.days + how < 1) return false; l = P.sets(n, d.two || 1).filter(m => N.know(m, d.days + how) === mask(range(n).filter(q => d.seen[q]))); return l.length === 1 && l[0] !== answer; }
     const down = m => { const got = new Set(N.S), todo = N.S.slice(); while (todo.length) { const a = todo.pop(); for (const [b] of N.near[a]) { if (got.has(b) || d.n[b][1] < d.n[a][1]) continue; const i = N.P.indexOf(b); if (i >= 0 && m >> i & 1) continue; got.add(b); if (d.n[b][2] !== 'w') todo.push(b); } } return N.W.reduce((o, w, i) => o | (got.has(w) ? 0 : 1 << i), 0); };
     const some = m => { const on = d.n.map(() => false); d.n.map((q, i) => i).sort((a, b) => d.n[a][1] - d.n[b][1]).forEach(i => { const q = N.P.indexOf(i), up = d.e.filter(e => e[1] === i); on[i] = !(q >= 0 && m >> q & 1) && (!up.length || up.some(e => on[e[0]])); }); return N.W.reduce((o, w, i) => o | (on[w] ? 0 : 1 << i), 0); };
     const fit = how === 'down' ? m => !((down(m) ^ c.dark) & c.all) : how === 'some' ? m => !((some(m) ^ c.dark) & c.all) : m => { if ((N.dark(m) ^ c.dark) & c.all) return false; let x = m; return d.tries.every(t => { x = P.after(t, x); const k = P.known(t.seen); return !((N.dark(x) ^ k.dark) & k.all); }); };
@@ -228,47 +228,86 @@
     return done(d, m, door, why, 0.25 + 0.07 * n, { ask: 'Whoever sits in the dark calls you. What broke? As few parts as you can.', law: { without: door, turned } });
   }
 
-  /* ---------- held back for the draw: three nets that no other idea uses ---------- */
+  /* ---------- held back for the draw: four nets that no other idea uses. They grow in three stages, one for each band of the sealed puzzles: levels 3 and 4 · 5 to 7 · 8 and 9 ---------- */
+  const stage = lv => lv < 5 ? 1 : lv < 8 ? 2 : 3;
   /** What somebody taps who counts only what is missing: the part that explains most of it, then the next. */
   const count = (N, x) => { let m = 0, left = x; while (left && size(m) < 4) { const i = N.P.map((_, q) => q).sort((a, b) => size(N.dark(1 << b) & left) - size(N.dark(1 << a) & left))[0]; if (!(N.dark(1 << i) & left)) break; m |= 1 << i; left &= ~N.dark(1 << i); } return m; };
-  /** A kitchen: everything needs all that comes down into it. */
-  function kitchen(r, lv, k) {
-    const top = r.range(2, 3), mid = 3, rows = lv < 6 ? 2 : 3, low = rows > 2 ? r.range(2, 3) : 0, w = r.range(4, 5), cols = w, p = [], e = [], line = []; const lay = (k, n, y) => { const l = range(n).map(i => { p.push([(i + 0.5) * cols / n - 0.5, y, k]); return p.length - 1; }); line.push(l); return l; };
-    lay('p', top, 1); lay('p', mid, 2); if (low) lay('p', low, 3); lay('w', w, line.length + 1);
+  /** Every picture this net can show that has one smallest cause of lo to hi parts, in a random order: [picture, cause]. left: how many parts at least are still possible when those are crossed out that would have done something nobody sees. */
+  function pictures(r, N, lo, hi, left) {
+    const n = N.P.length, first = new Map(); for (let k = 1; k <= hi; k++) for (const m of P.sets(n, k)) { const x = N.dark(m), q = first.get(x); if (!q) first.set(x, [k, m, 1]); else if (q[0] === k) q[2]++; }
+    const free = x => N.P.filter((_, i) => N.dark(1 << i) && !(N.dark(1 << i) & ~x)).length; return r.shuffle([...first].filter(([x, [k, , c]]) => x && x !== all(N) && c === 1 && k >= lo && free(x) >= left)).map(([x, [, m]]) => [x, m, free(x)]);
+  }
+  /** A kitchen: everything needs all that comes down into it. Two rows of parts and four dishes, one fault · three rows and five dishes, one fault · three or four rows and six dishes, two or three faults. */
+  const KITCHEN = [null, { rows: [[2, 3], [3, 3], [2, 4]], w: 4, k: [1, 1], left: 2 }, { rows: [[2, 3, 3], [3, 3, 3], [2, 3, 4], [1, 3, 4]], w: 5, k: [1, 1], left: 3 }, { rows: [[2, 2, 5], [1, 3, 5], [2, 3, 4], [1, 2, 2, 4], [3, 2, 4]], w: 6, k: [2, 3], left: 4 }];
+  function kitchen(r, lv) {
+    const K = KITCHEN[stage(lv)], rows = r.pick(K.rows), cols = K.w, p = [], e = [], line = rows.concat(K.w).map((n, y) => range(n).map(i => { p.push([(i + 0.5) * cols / n - 0.5, y + 1, y < rows.length ? 'p' : 'w']); return p.length - 1; }));
     for (let k = 1; k < line.length; k++) {      // lines that never cross: walk both rows from left to right
-      const A = line[k - 1], B = line[k]; let i = 0, j = 0; e.push([A[0], B[0]]); while (i < A.length - 1 || j < B.length - 1) { const a = i < A.length - 1, b = j < B.length - 1, q = r(); if (a && b && q < 0.3) { i++; j++; } else if (a && (!b || q < 0.6)) i++; else j++; e.push([A[i], B[j]]); }
+      const A = line[k - 1], B = line[k]; let i = 0, j = 0; e.push([A[0], B[0]]); while (i < A.length - 1 || j < B.length - 1) { const a = i < A.length - 1, b = j < B.length - 1, q = r(); if (a && b && q < 0.3) { i++; j++; } else if (a && (!b || q < 0.65)) i++; else j++; e.push([A[i], B[j]]); }
     }
-    const d = put(r, 'kitchen', { p, e, cols, rows: line.length, top: 0.2, shape: 'layers', byRow: false }, { net: 'all' }), N = net(d), n = N.P.length, above = (x, i) => bits(x).filter(q => N.near[N.W[q]].some(([z]) => z === N.P[i])).length;
-    /* On one map several faults are tried: first what is quick to see, the search for other causes last. */
-    const fine = m => {
-      const x = N.dark(m), touch = q => N.near[N.W[q]].some(([z]) => m >> N.P.indexOf(z) & 1); if (size(x) < 2 || x === all(N)) return false; if (bits(x).every(touch) && r.chance(0.8)) return false;      // mostly not right above every missing dish
-      if (k < 2 && above(x, bits(m)[0]) === Math.max(...range(n).map(i => above(x, i))) && r.chance(0.85)) return false;      // nor the one right above most of them
-      if (count(N, x) === m && r.chance(0.8)) return false; d.seen = seen(N, m); return only(d, m) && !other(d, m, 'some');
+    const d = put(r, 'kitchen', { p, e, cols, rows: line.length, top: 0.2, shape: 'layers', byRow: false }, { net: 'all' }), N = net(d), n = N.P.length;
+    for (const [x, m, free] of pictures(r, N, K.k[0], K.k[1], K.left).slice(0, 8)) {
+      const touch = q => N.near[N.W[q]].some(([z]) => m >> N.P.indexOf(z) & 1); if (size(x) < 2 || bits(x).every(touch) && r.chance(0.7) || count(N, x) === m && r.chance(0.85)) continue;      // mostly not right above every missing dish, and mostly whoever counts only those goes wrong
+      d.seen = seen(N, m); if (!only(d, m) || other(d, m, 'some')) continue; const k = size(m), cover = range(n).filter(i => N.dark(1 << i) & x && !(m >> i & 1)).sort((a, b) => size(N.dark(1 << b) & x) - size(N.dark(1 << a) & x)), door = cover.find(i => P.trace(d, 1 << i).bad); if (door === undefined) continue;
+      return done(d, m, ['p' + door], k > 1 ? `No single part is needed for every missing dish and for no served one. It takes ${nums(m)}.` : `Every missing dish needs ${nums(m)}, and no served one does.`, 0.5 + (d.e.length + free - [0, 13, 18.5, 21.5][stage(lv)]) * 0.07 + 0.1 * (k - K.k[0]));
+    }
+    return null;
+  }
+  /** Streets: water pipes from the top, cables from the left, phone lines either way. A hole cuts everything at that place. Two lines of one kind never share a place: one couldn't see which goes on where.
+      Four or five lines and one hole · five lines and two holes · six lines of three kinds, up to three of them through one place, and two or three holes. Each line: [from the top 1 | from the left 0, 0 water · 1 light · 2 phone]. */
+  const PATHS = range(27).map(i => [i % 3, Math.floor(i / 3) % 3, Math.floor(i / 9)]).filter(([a, b, c]) => Math.abs(a - b) < 2 && Math.abs(b - c) < 2), DOWN = t => [1, t], ACROSS = t => [0, t];
+  const STREET = [null, { lines: [[DOWN(0), DOWN(0), ACROSS(1), ACROSS(1)], [DOWN(0), DOWN(0), DOWN(0), ACROSS(1), ACROSS(1)], [DOWN(0), DOWN(0), ACROSS(1), ACROSS(1), ACROSS(1)]], k: [1, 1], left: 2 }, { lines: [[DOWN(0), DOWN(0), DOWN(0), ACROSS(1), ACROSS(1)], [DOWN(0), DOWN(0), ACROSS(1), ACROSS(1), ACROSS(1)]], k: [2, 2], left: 2 },
+    { lines: [[DOWN(0), DOWN(0), DOWN(2), ACROSS(1), ACROSS(1), ACROSS(2)], [DOWN(0), DOWN(0), DOWN(2), ACROSS(1), ACROSS(1), ACROSS(1)], [DOWN(0), DOWN(0), DOWN(0), ACROSS(1), ACROSS(1), ACROSS(2)]], k: [2, 3], left: 4 }];
+  function streets(r, lv) {
+    const K = STREET[stage(lv)], plan = r.shuffle(r.pick(K.lines)), cells = ([down], l) => l.map((v, k) => down ? [v + 1, k + 1] : [k + 1, v + 1]), key = (a, b) => [a.join('.'), b.join('.')].sort().join('-'), way = ([down], l) => { const c = cells([down], l); return [down ? [l[0] + 1, 0] : [0, l[0] + 1], ...c, down ? [l[2] + 1, 4] : [4, l[2] + 1]]; };
+    /* one line after the other; where none fits any more, the last one is laid anew */
+    const used = new Set(), mine = new Set(), laid = []; let left = 400;
+    const cross = (a, b) => a[0] !== b[0] && a[1] !== b[1] && used.has(key([a[0], b[1]], [b[0], a[1]])), lay = q => {
+      if (q === plan.length) return true; const [down, t] = plan[q];
+      for (const l of r.shuffle(PATHS)) {
+        if (left-- < 0) return false; const w = way(plan[q], l), marks = ['s' + w[0], 'z' + w[4], ...w.slice(1, 4).map(c => t + ':' + c)], steps = w.slice(1).map((b, i) => [w[i], b]); if (marks.some(x => mine.has(x)) || steps.some(([a, b]) => used.has(key(a, b)) || cross(a, b))) continue;      // two lines may only meet at a place
+        marks.forEach(x => mine.add(x)); steps.forEach(x => used.add(key(...x))); laid.push([w, t]); if (lay(q + 1)) return true; laid.pop(); marks.forEach(x => mine.delete(x)); steps.forEach(x => used.delete(key(...x)));
+      }
+      return false;
     };
-    const m = r.shuffle(P.sets(n, k)).slice(0, 24).find(fine); if (m === undefined) return null; const x = N.dark(m); d.seen = seen(N, m);
-    const cover = range(n).filter(i => N.dark(1 << i) & x && !(m >> i & 1)).sort((a, b) => size(N.dark(1 << b) & x) - size(N.dark(1 << a) & x)), door = cover.find(i => P.trace(d, 1 << i).bad); if (door === undefined) return null;
-    return done(d, m, ['p' + door], k > 1 ? `No single part is needed for every missing dish and for no served one. It takes ${nums(m)}.` : `Every missing dish needs ${nums(m)}, and no served one does.`, 0.2 + 0.07 * n + 0.15 * (k - 1));
+    if (!lay(0)) return null; const p = [], e = [], node = {}, side = laid.map(x => x[1]), place = c => { const k = c.join('.'); if (node[k] === undefined) { p.push([c[0], c[1], 'p']); node[k] = p.length - 1; } return node[k]; };
+    laid.forEach(([w], t) => { p.push([w[0][0], w[0][1], 's', t]); const A = p.length - 1; p.push([w[4][0], w[4][1], 'w', t]); const Z = p.length - 1, l = [A, ...w.slice(1, 4).map(place), Z]; for (let k = 1; k < 5; k++) e.push([l[k - 1], l[k], t]); });
+    const d = put(r, 'street', { p, e, cols: 5, rows: 4, top: 1, shape: 'streets' }, { net: 'two', side }), N = net(d), n = N.P.length; if (n < 7) return null;
+    for (const [x, m, free] of pictures(r, N, K.k[0], K.k[1], K.left).slice(0, 8)) {
+      const k = size(m); if (size(x) < 2 || count(N, x) === m && r.chance(0.8)) continue; d.seen = seen(N, m); if (!only(d, m)) continue;      // mostly another place lies on as many of the cut lines
+      const door = range(n).filter(i => !(m >> i & 1) && N.dark(1 << i) & x && N.dark(1 << i) & ~x).sort((a, b) => size(N.dark(1 << b) & x) - size(N.dark(1 << a) & x))[0]; if (door === undefined) continue;
+      return done(d, m, ['p' + door], k > 1 ? `No single place lies on every line that is cut and on no other. It takes ${nums(m)}.` : `Every line that is cut runs through ${nums(m)}, and no other line does.`, 0.5 + (d.e.length + TR.sum(range(n).map(i => N.dark(1 << i) & ~x ? 0 : size(N.dark(1 << i)))) - [0, 21.5, 23.5, 32.5][stage(lv)]) * 0.07);
+    }
+    return null;
   }
-  /** Streets: water pipes from the top, cables from the left. A hole cuts everything at that place. Two pipes, or two cables, never share a place: one couldn't see which goes on where. */
-  function streets(r, lv, k) {
-    const p = [], e = [], node = {}, used = {}, shared = {}, side = [], ways = [], place = (x, y) => { const k = x + '.' + y; if (node[k] === undefined) { p.push([x, y, 'p']); node[k] = p.length - 1; } return node[k]; };
-    const pipes = r.range(2, 3), cables = r.range(2, 3); const run = (down, start) => { const l = [start]; for (let k = 1; k < 3; k++) l.push(TR.clamp(l[k - 1] + r.pick([-1, 0, 0, 1]), 0, 2)); return l.map((v, k) => down ? [v + 1, k + 1] : [k + 1, v + 1]); };
-    const draw = (down, starts) => { for (const s of starts) { const l = run(down, s), t = side.length, a = down ? [l[0][0], 0] : [0, l[0][1]], z = down ? [l[2][0], 4] : [4, l[2][1]]; if (l.some(q => shared[(down ? 'w' : 'l') + q.join('.')])) return false; for (const q of l) shared[(down ? 'w' : 'l') + q.join('.')] = 1; const steps = [a, ...l, z]; for (let k = 1; k < steps.length; k++) { const key = [steps[k - 1].join('.'), steps[k].join('.')].sort().join('-'); if (used[key]) return false; used[key] = 1; } if (ways.some(q => q.end === z.join('.'))) return false; side.push(down ? 0 : 1); ways.push({ end: z.join('.') }); p.push([a[0], a[1], 's', t]); const A = p.length - 1; p.push([z[0], z[1], 'w', t]); const Z = p.length - 1, all = [A, ...l.map(q => place(...q)), Z]; for (let k = 1; k < all.length; k++) e.push([all[k - 1], all[k], t]); } return true; };
-    if (!draw(true, r.sample([0, 1, 2], pipes)) || !draw(false, r.sample([0, 1, 2], cables))) return null;
-    for (const a of Object.keys(used)) for (const b of Object.keys(used)) if (a < b) { const [p1, p2] = a.split('-').map(q => q.split('.').map(Number)), [q1, q2] = b.split('-').map(q => q.split('.').map(Number)); if (p1[0] !== p2[0] && p1[1] !== p2[1] && q1[0] !== q2[0] && q1[1] !== q2[1] && p1[0] + p2[0] === q1[0] + q2[0] && p1[1] + p2[1] === q1[1] + q2[1]) return null; }      // two lines may only meet at a place
-    const d = put(r, 'street', { p, e, cols: 5, rows: 4, top: 1, shape: 'streets' }, { net: 'two', side }), N = net(d), n = N.P.length, m = mask(r.sample(range(n), k)), x = N.dark(m); if (n < 7) return null; d.seen = seen(N, m); if (size(x) < 2 || size(all(N) & ~x) < 1 || !only(d, m)) return null;
-    const door = range(n).filter(i => !(m >> i & 1) && N.dark(1 << i) & x && N.dark(1 << i) & ~x).sort((a, b) => size(N.dark(1 << b) & x) - size(N.dark(1 << a) & x))[0]; if (door === undefined) return null; if (count(N, x) === m && r.chance(0.85)) return null;      // mostly another place lies on as many of the cut lines
-    return done(d, m, ['p' + door], k > 1 ? `No single place lies on every line that is cut and on no other. It takes ${nums(m)}.` : `Every line that is cut runs through ${nums(m)}, and no other line does.`, 0.2 + 0.06 * n + 0.15 * (k - 1));
-  }
-  /** Friends: the news walks one line further each day. Who had it first? */
+  /** Friends: the news walks one line further each day. Who had it first? One day, one who began · two days, one who began · two days, two who began. */
+  const FRIENDS = [null, { n: [7, 8], rows: 3, days: 1, left: 2, out: 2 }, { n: [8, 9], rows: 4, days: 2, left: 3, out: 1 }, { n: [9, 9], rows: 4, days: 2, two: 2, left: 3, out: 1 }];
   function friends(r, lv) {
-    const cols = 3, rows = lv < 4 ? 3 : r.range(3, 4), cells = r.shuffle(range(cols * rows)).slice(0, r.range(7, 9)).sort((a, b) => a - b), at = new Map(cells.map((c, i) => [c, i])), p = cells.map(c => [c % cols + (r() - 0.5) * 0.3, Math.floor(c / cols) + 1 + (r() - 0.5) * 0.22, 'p']), e = [], days = lv < 4 ? 1 : 2, has = (x, y) => x >= 0 && x < cols && y < rows && at.has(y * cols + x) ? at.get(y * cols + x) : -1;
+    const g = stage(lv), K = FRIENDS[g], cols = 3, rows = K.rows, cells = r.shuffle(range(cols * rows)).slice(0, r.range(...K.n)).sort((a, b) => a - b), at = new Map(cells.map((c, i) => [c, i])), p = cells.map(c => [c % cols + (r() - 0.5) * 0.3, Math.floor(c / cols) + 1 + (r() - 0.5) * 0.22, 'p']), e = [], has = (x, y) => x >= 0 && x < cols && y < rows && at.has(y * cols + x) ? at.get(y * cols + x) : -1;
     const add = (a, b, q) => { if (a >= 0 && b >= 0 && r.chance(q)) e.push([a, b]); };
-    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) { const a = has(x, y); add(a, has(x + 1, y), 0.62); add(a, has(x, y + 1), 0.62); if (r.chance(0.5)) add(a, has(x + 1, y + 1), 0.4); else add(has(x + 1, y), has(x, y + 1), 0.4); }
-    const d = put(r, 'town', { p, e, cols, rows, top: 0, shape: 'friends' }, { net: 'days', days, ask: 'start' }), N = net(d), n = N.P.length, deg = N.P.map(q => N.near[q].length); if (deg.some(q => !q) || d.e.length < n || size(N.knows(0, n)) < n) return null;
-    const i = r.int(n), k = N.knows(i, days); if (size(k) < 3 || size(k) > n - 1) return null; d.seen = range(n).map(q => k >> q & 1); if (stories(d).length !== 1 || other(d, 1 << i, 1) || other(d, 1 << i, -1)) return null;
-    const inside = range(n).filter(q => q !== i && k >> q & 1).sort((a, b) => deg[b] - deg[a]); if (deg[i] >= deg[inside[0]] && r.chance(0.7)) return null;
-    return done(d, 1 << i, ['p' + inside[0]], `From ${i + 1} everyone who knows is at most ${days === 1 ? 'one line' : 'two lines'} away, and everyone else is further.`, 0.2 + 0.06 * n + 0.15 * (days - 1), { ask: days === 1 ? 'After one day these people know the news. Who had it first?' : 'After two days these people know the news. Who had it first?' });
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) { const a = has(x, y); add(a, has(x + 1, y), 0.7); add(a, has(x, y + 1), 0.7); if (r.chance(0.5)) add(a, has(x + 1, y + 1), 0.35); else add(has(x + 1, y), has(x, y + 1), 0.35); }
+    const d = put(r, 'town', { p, e, cols, rows, top: 0, shape: 'friends' }, Object.assign({ net: 'days', days: K.days, ask: 'start' }, K.two ? { two: K.two } : {})), N = net(d), n = N.P.length, deg = N.P.map(q => N.near[q].length); if (deg.some(q => !q) || size(N.knows(0, n)) < n) return null;
+    /* every picture that only one person (only two) can have brought about, and in which some others look possible, too */
+    const by = new Map(); for (const m of P.sets(n, K.two || 1)) { const x = N.know(m, K.days); by.set(x, by.has(x) ? 0 : m); } const free = x => range(n).filter(i => !(N.knows(i, K.days) & ~x)).length;
+    for (const [x, m] of r.shuffle([...by])) {
+      if (!m || size(x) < 4 || size(x) > n - K.out || free(x) < K.left) continue; d.seen = range(n).map(q => x >> q & 1); if (other(d, m, 1) || other(d, m, -1)) continue;
+      const inside = range(n).filter(q => !(m >> q & 1) && x >> q & 1).sort((a, b) => deg[b] - deg[a]), top = Math.min(...bits(m).map(i => deg[i])); if (inside.length < 2 || top >= deg[inside[0]] && r.chance(0.7)) continue;      // mostly somebody else has more friends
+      const door = K.two ? [inside[0], inside.find(i => i !== inside[0] && N.know(1 << i | 1 << inside[0], K.days) !== x)] : [inside[0]]; if (door[1] === undefined && K.two) continue; const far = K.days === 1 ? 'one line' : 'two lines';
+      return done(d, m, door.map(i => 'p' + i).sort(), K.two ? `Everyone who knows is at most ${far} away from ${nums(m).replace(' and ', ' or ')}, and everyone else is further from both.` : `From ${nums(m)} everyone who knows is at most ${far} away, and everyone else is further.`, 0.5 + (e.length + free(x) - [0, 11.5, 13, 12.5][g]) * 0.07,
+        { ask: K.two ? 'Two people had the news first. After two days these know it. Which two began?' : K.days === 1 ? 'After one day these people know the news. Who had it first?' : 'After two days these people know the news. Who had it first?' });
+    }
+    return null;
+  }
+  /** The radio says sun, and everybody hands on what they heard; whoever mishears hands on the opposite. So a second one further down turns it back. Two of them among five or six people · three among seven or eight · four among eight or nine. */
+  const RADIO = [null, { w: [4, 6], p: [5, 6], deep: 3, own: 0.5, top: 0.55, k: [2, 2] }, { w: [5, 6], p: [7, 8], deep: 4, own: 0.6, top: 0.6, k: [3, 3] }, { w: [5, 6], p: [8, 9], deep: 4, own: 0.75, top: 0.7, k: [4, 4] }];
+  function turned(r, lv) {
+    const g = stage(lv), K = RADIO[g], t = tree(r, K); if (!t) return null; const d = put(r, 'radio', t, { net: 'flip' }), N = net(d), n = N.P.length, up = N.P.map(q => { const e = d.e.find(x => x[1] === q); return N.P.indexOf(e[0]); }), above = i => { const l = []; for (let a = up[i]; a >= 0; a = up[a]) l.push(a); return l; };
+    for (const [x, m] of pictures(r, N, K.k[0], K.k[1], 0).slice(0, 10)) {
+      /* one of them turns back what another one turned: u is the first on this way, v the next */
+      const back = bits(m).map(v => [above(v).filter(a => m >> a & 1), v]).filter(q => q[0].length === 1); if (!back.length) continue; const [[u], v] = r.pick(back), door = ['p' + u]; d.seen = seen(N, m); if (!P.trace(d, 1 << u).bad) continue;
+      const own = mask(bits(x).map(w => N.P.indexOf(N.near[N.W[w]][0][0]))); if (own === m) continue;      // not simply everybody right above somebody who heard rain
+      return done(d, m, door, `${u + 1} turned sun into rain, and further down ${v + 1} turned it back into sun. It takes ${nums(m)}.`, 0.5 + (d.e.length - [0, 10.5, 13, 14][g]) * 0.1 + 0.05 * (back.length - 1.5));
+    }
+    return null;
   }
 
   const I = (id, lv, say, draw, more) => P.ideas.push(Object.assign({ id, lv, say, draw }, more));
@@ -286,9 +325,10 @@
   I('circle', [11, 12], 'With light from both sides the telling curtain can be far from the dark ones.', look('ring'));
   I('suspect', [3, 6], 'What is new is blamed first. Look at the dark window it can’t have reached.', (r, lv) => { const turned = r.chance(0.28), more = r.chance(lv < 5 ? 0.75 : 0.92); return many(r, 80, () => suspect(r, lv, turned, more)); }, { law: { id: 'other' } });
   I('calls', [3, 8], 'Who has a phone and does not call has light.', both(0.33, calls), { law: { id: 'silence' } });
-  I('kitchen', [3, 9], 'Whatever came out clears everything it needed.', (r, lv) => { const k = lv > 5 && r.chance(0.6) ? 2 : 1; return many(r, 200, () => kitchen(r, lv, k)); }, { held: true });
-  I('hole', [3, 9], 'Look for the place where the cut lines meet.', (r, lv) => { const k = lv > 4 && r.chance(lv < 7 ? 0.4 : 0.65) ? 2 : 1; return many(r, 200, () => streets(r, lv, k)); }, { held: true });
-  I('gossip', [2, 9], 'The first one is not the one with most friends, but the one from whom all are near enough.', plain(friends), { held: true });
+  I('kitchen', [3, 9], 'Whatever came out clears everything it needed.', (r, lv) => many(r, 60, () => kitchen(r, lv)), { held: true });
+  I('hole', [3, 9], 'Look for the place where the cut lines meet.', (r, lv) => many(r, 60, () => streets(r, lv)), { held: true });
+  I('gossip', [3, 9], 'The first one is not the one with most friends, but the one from whom all are near enough.', (r, lv) => many(r, 60, () => friends(r, lv)), { held: true });
+  I('turned', [3, 9], 'Two who turn it round cancel out: right at the end doesn’t mean that all went right.', (r, lv) => many(r, 60, () => turned(r, lv)), { held: true });
 
   /* ---------- fixed puzzles: how the screen works, and one before every idea that shows something new ---------- */
   const small = (set, g, m, more, o) => { const d = put(null, set, Object.assign({ top: 0.62, shape: 'tree', route: 'bus', byRow: false }, g), Object.assign({ rule: P.SET[set].rule }, more)), N = net(d); if (!d.seen.length) d.seen = seen(N, m); d.tries.forEach(t => { t.seen = seen(N, P.after(t, m)); }); return Object.assign({ ask: P.SET[set].ask, answer: ids(m), level: 1, d: 0.1, data: d }, o); };

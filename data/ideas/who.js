@@ -24,18 +24,23 @@
   const extra = (r, b) => { const k = r.int(b.d.kinds.length), p = r.int(b.n); return { t: 'not', k, p, x: r.pick(range(b.d.kinds[k].things.length).filter(x => x !== b.T[k][p])) }; };
 
   /** How many tables are left for somebody who skips every sentence with a “not” in it? (9 if there is none, or nothing else) */
-  const nay = d => { const says = range(d.clues.length).filter(i => !d.clues[i].rule), nots = says.filter(i => ['not', 'nor', 'untie', 'notat', 'uncross'].includes(d.clues[i].t) || d.clues[i].t === 'line' && d.clues[i].c.t === 'apart' || d.clues[i].t === 'crosses' && !d.clues[i].n); return nots.length && nots.length < says.length ? nots : null; };
+  const nay = d => { const says = range(d.clues.length).filter(i => !d.clues[i].rule), nots = says.filter(i => ['not', 'nor', 'untie', 'notat', 'uncross', 'wasnot', 'nownot'].includes(d.clues[i].t) || d.clues[i].t === 'line' && d.clues[i].c.t === 'apart' || d.clues[i].t === 'crosses' && !d.clues[i].n); return nots.length && nots.length < says.length ? nots : null; };
   const bare = d => { const l = nay(d); return l ? W.count(d, l) : 9; };
 
-  /** Adds true sentences until one table is left, then takes out what isn't needed. At most `most` stay; open: one of them is dropped again. */
-  function grow(r, d, base, make, most, open) {
+  /** Adds true sentences until one table is left, then takes out what isn't needed. At most `most` stay; open: one of them is dropped again. best: of so many sentences the one that says most is taken. */
+  function grow(r, d, base, make, most, open, tries = 16, best = 1) {
     const e = Object.assign({}, d, { clues: base.slice() }), without = c => Object.assign({}, e, { clues: e.clues.filter(x => x !== c) }); let left = W.count(e);
-    for (let i = 0; i < 16 && left > 1; i++) { const c = make(i); if (!c || e.clues.some(x => TR.same(x, c))) continue; e.clues.push(c); const k = W.count(e); if (k === left) e.clues.pop(); left = k; }
+    for (let i = 0; i < tries && left > 1; i++) { let c = make(i, e.clues); for (let j = 1, k = 0; j < best; j++) { const o = make(i, e.clues), q = W.count(Object.assign({}, e, { clues: e.clues.concat(o) })); if (!k) k = W.count(Object.assign({}, e, { clues: e.clues.concat(c) })); if (q < k) { c = o; k = q; } } if (!c || e.clues.some(x => TR.same(x, c))) continue; e.clues.push(c); const k = W.count(e); if (k === left) e.clues.pop(); left = k; }
     if (left !== 1) return null; for (const c of r.shuffle(e.clues.filter(x => !base.includes(x)))) if (W.count(without(c)) === 1) e.clues = without(c).clues;
     if (open) e.clues = without(r.pick(e.clues.filter(x => !x.rule))).clues; return e.clues.filter(x => !x.rule).length <= most ? e.clues : null;
   }
 
-  /* o: { n, kinds(r, level) → [{ id, things }], many, make(r, b) → { clues (first the rules), r: roles, … goes into the data } , trap(d, answer, roles, r) → table | null, why(d, answer, roles), key, ask, open: how often a field can’t be known (0 … 1, or level → that), least: so many tables are left at least when one sentence is left out, spare: false = never one more sentence than needed, skip: how likely the right table is at most, when one sentence is left out and the rest is guessed, extra(r, b) → such a sentence, check } */
+  /** The three stages of a held-back idea: levels 3 and 4, 5 to 7, 8 and 9. From one to the next there is more on the table and more to put together. */
+  const stage = l => l < 5 ? 1 : l < 8 ? 2 : 3, at = (l, ...x) => x[stage(l) - 1];
+  /** How hard a held-back puzzle is among those of its stage: 0.5 is the middle, [tables left after the two sentences that say most, how many sentences there are]. */
+  const middle = (two, many, open, [left, some]) => 0.5 + 0.07 * Math.log2(Math.max(1, two) / left) + 0.08 * (many - some) + (open ? 0.12 : 0);
+
+  /* o: { n, kinds(r, level) → [{ id, things }], many, make(r, b) → { clues (first the rules), r: roles, … goes into the data } , trap(d, answer, roles, r) → table | null, why(d, answer, roles), key, ask, open: how often a field can’t be known (0 … 1, or level → that), least: so many tables are left at least when one sentence is left out, spare: false = never one more sentence than needed, skip: how likely the right table is at most, when one sentence is left out and the rest is guessed, extra(r, b) → such a sentence, check, mid: held back: the middle of each stage, see above } */
   function deal(o) {
     return function (r, level) {
       const n = typeof o.n === 'function' ? o.n(level) : o.n, open = level >= 5 && r.chance(o.open === undefined ? 0.19 : typeof o.open === 'function' ? o.open(level) : o.open), spare = level >= 5 && o.spare !== false && r.chance(1 / 3), folk = L.people(r, n);
@@ -59,7 +64,7 @@
         const why = open ? unknown(d, answer) : o.why(d, answer, roles); if (!why) continue;
         const ps = range(d.clues.length).filter(i => !d.clues[i].rule), rules = range(d.clues.length).filter(i => d.clues[i].rule), two = ps.length < 2 ? sols.length : Math.min(...ps.flatMap((i, x) => ps.slice(x + 1).map(j => W.count(d, ps.filter(k => k !== i && k !== j)))));
         d.key = o.key ? o.key(d, roles) : rules; d.why = why;
-        return { ask: typeof o.ask === 'function' ? o.ask(d) : o.ask || 'Who has what?', data: d, answer, trap: wrong ? { move: 'fits', answer: trap } : null, d: TR.clamp(0.12 + 0.13 * Math.log2(Math.max(1, two)) + (open ? 0.2 : 0) + ps.length * 0.04, 0.05, 0.95) };
+        return { ask: typeof o.ask === 'function' ? o.ask(d) : o.ask || 'Who has what?', data: d, answer, trap: wrong ? { move: 'fits', answer: trap } : null, d: TR.clamp(o.mid ? middle(two, ps.length, open, o.mid[stage(level) - 1]) : 0.12 + 0.13 * Math.log2(Math.max(1, two)) + (open ? 0.2 : 0) + ps.length * 0.04, 0.05, 0.95) };
       }
       return null;
     };
@@ -155,7 +160,8 @@
     guide: [{ say: 'Ada has the dog. Tap the field below Ada.', at: 'f0.0' }, { say: 'Bo can have the cat. Tap the field below Bo.', at: 'f0.1' }, { say: 'But the fish works just as well. Tap again.', at: 'f0.1' }, { say: 'Nobody can know which. Once more, for “?”: can’t be known.', at: 'f0.1' }, { say: 'Then Cem is “?” too. Check it.', at: 'main' }]
   });
   maybe.once = 'maybe'; maybe.when = it => it.answer.some(r => r.includes('?'));
-  for (const id of ['breakfast', 'row', 'pair', 'strings', 'shells', 'half', 'ifs', 'twocolours', 'across', 'paid']) P.script['first_' + id] = maybe;
+  for (const id of ['breakfast', 'row', 'pair', 'strings', 'shells', 'half', 'ifs']) P.script['first_' + id] = maybe;
+  const always = () => maybe(); always.once = 'maybe'; for (const id of ['twocolours', 'across', 'paid', 'passed']) P.script['first_' + id] = always;      // held back: “?” is explained whether or not one is needed, or the guide would give it away
 
   /* ---------- people and things ---------- */
   const VERBS = ['is waiting for', 'phones', 'is older than', 'waves at', 'is talking to', 'is looking for'], SMALL = ['pet', 'luggage', 'toy', 'fruit', 'wear'];
@@ -296,37 +302,75 @@
     why: (d, a, m) => `${name(d, m.q)} can’t have ${the(d, 0, m.y)}, so that “if” can’t end well. Then it can’t begin either: ${name(d, m.p)} doesn’t have ${the(d, 0, m.x)}.`
   });
 
-  /* ---------- held back for the measurement: three kinds of clue that no idea above uses ---------- */
-  const size = l => l < 7 ? 3 : 4;
-  add('twocolours', [1, 12], 'Nobody has two things of the same colour: each hat rules out a cup.', {
-    n: size, held: true, rule: true, kinds: (r, l) => { const c = r.sample([0, 1, 2, 3], size(l)); return [{ id: 'hat', things: r.shuffle(c).map(x => 'hat:' + x) }, { id: 'cup2', things: r.shuffle(c).map(x => 'cup2:' + x) }]; }, ask: 'Who has which hat and which cup?',
+  /* ---------- held back for the measurement: four kinds of clue that no idea above uses. Three people with two things each, then four, then five; at the table four with one thing, six with one, four with two ---------- */
+  const many = l => at(l, 3, 4, 5), wrong = (r, n, ...x) => r.pick(range(n).filter(y => !x.includes(y))), own = (T, k, p) => ({ k, x: T[k][p] }), count = (d, ...t) => d.clues.filter(c => t.includes(c.t)).length, close = l => ({ dense: at(l, 1, 2, 2) });      // short sentences, and from the second stage on close together
+  add('twocolours', [3, 9], 'Nobody has two things of the same colour: each hat rules out a cup.', {
+    n: many, held: true, rule: true, mid: [[2, 3], [16, 5], [220, 5.7]], kinds: (r, l) => { const c = r.sample(range(many(l) < 5 ? 4 : 5), many(l)); return [{ id: 'hat', things: r.shuffle(c).map(x => 'hat:' + x) }, { id: 'cup2', things: r.shuffle(c).map(x => 'cup2:' + x) }]; }, ask: 'Who has which hat and which cup?',
     make(r, b) {
-      const { d, T, n } = b, col = (k, x) => d.kinds[k].things[x].split(':')[1]; for (let i = 0; i < 40 && T[0].some((x, p) => col(0, x) === col(1, T[1][p])); i++) T[1] = r.shuffle(range(n)); if (T[0].some((x, p) => col(0, x) === col(1, T[1][p]))) return null;
-      const clues = grow(r, d, [{ t: 'twocolours', rule: true }], () => { const k = r.int(2), p = r.int(n), x = r.int(n); return r.pick([() => ({ t: 'has', k, p, x: T[k][p] }), () => ({ t: 'not', k, p, x: r.pick(range(n).filter(y => y !== T[k][p])) }), () => ({ t: 'not', k, p, x: r.pick(range(n).filter(y => y !== T[k][p])) }), () => ({ t: 'tie', k: 0, x, k2: 1, x2: T[1][inv(T, 0, x)] })])(); }, 4, b.open);
-      return clues && { clues, r: {} };
+      const { d, T, n, level } = b, col = (k, x) => d.kinds[k].things[x].split(':')[1], same = (x, y) => col(0, x) === col(1, y); for (let i = 0; i < 60 && T[0].some((x, p) => same(x, T[1][p])); i++) T[1] = r.shuffle(range(n)); if (T[0].some((x, p) => same(x, T[1][p]))) return null;
+      const clues = grow(r, d, [{ t: 'twocolours', rule: true }], (i, l) => {
+        const k = r.int(2), p = r.int(n), x = T[k][p], t = r.pick(at(level, ['has', 'not', 'not', 'tie'], ['has', 'not', 'not', 'tie', 'untie'], l.filter(c => c.t === 'has').length > 1 ? ['or', 'nor', 'tie', 'tie'] : ['has', 'or', 'tie', 'tie']));
+        return t === 'has' ? { t, k, p, x } : t === 'not' ? { t, k, p, x: wrong(r, n, x) } : t === 'nor' ? { t, k, p, xs: r.sample(range(n).filter(y => y !== x), 2) } : t === 'or' ? { t, k, p, xs: r.shuffle([x, wrong(r, n, x)]) } : t === 'tie' ? { t, k: 0, x: T[0][p], k2: 1, x2: T[1][p] } : { t, k: 0, x: T[0][p], k2: 1, x2: r.pick(range(n).filter(y => y !== T[1][p] && !same(T[0][p], y))) };
+      }, at(level, 3, 5, 6), b.open, 40, at(level, 1, 1, 3));
+      return clues && Object.assign({ clues, r: {} }, close(level));
     },
-    check: d => d.clues.filter(c => c.t === 'has').length < 3,
+    check: (d, a, m, level) => count(d, 'has') <= at(level, 1, 2, 2),
     trap(d, a, m, r) { const l = W.solve(d, 0).filter(T => !W.val(d, d.clues[0], T)); return l.length ? r.pick(l) : null; },
     why(d, a) { const c = d.clues.find(x => x.t === 'has'), x = c && a[c.k][c.p]; if (!c) { const h = W.word(d, 0, 0); return `The ${h} hat and the ${h} cup must be with two different people. Every colour works like that.`; } return `${name(d, c.p)} has the ${W.word(d, c.k, x)} ${c.k ? 'cup' : 'hat'}. So ${name(d, c.p)}’s ${c.k ? 'hat' : 'cup'} can’t be ${W.word(d, c.k, x)}. Every colour works like that, from both sides.`; }
   });
-  add('across', [1, 12], 'Four at a table: everybody has exactly one person opposite them.', {
-    n: 4, held: true, seats: true, kinds: r => [pick(r, r.pick(['drink', 'food', 'fruit', 'toy']), 4)], ask: 'They sit as in the picture. Who has what?',
+  add('across', [3, 9], 'At a table everybody has exactly one person opposite them.', {
+    n: l => at(l, 4, 6, 4), held: true, seats: true, mid: [[2, 3.5], [26, 5.3], [36, 5.5]], kinds: (r, l) => at(l, 1, 1, 2) > 1 ? [pick(r, 'drink', 4), pick(r, 'food', 4)] : [at(l, 1, 2, 2) > 1 ? pick(r, 'stuff', 6) : pick(r, r.pick(['drink', 'food', 'fruit', 'toy']), 4)], ask: 'They sit as in the picture. Who has what?',
     make(r, b) {
-      const { d, T, n, level } = b, X = p => ({ k: 0, x: T[0][p] });
-      const clues = grow(r, d, [], i => { const p = r.int(n), q = (p + 2) % 4, s = r.int(n); return !i || r.chance(0.45) ? { t: 'across', a: X(p), b: r.chance(level < 7 ? 0.5 : level < 10 ? 0.3 : 0) ? { p: q } : X(q) } : level < 7 && r.chance(0.3) ? { t: 'has', k: 0, p: s, x: T[0][s] } : level > 6 && r.chance(0.55) ? { t: 'nor', k: 0, p: s, xs: r.sample(range(n).filter(y => y !== T[0][s]), 2) } : { t: 'not', k: 0, p: s, x: r.pick(range(n).filter(y => y !== T[0][s])) }; }, 5, b.open);
-      return clues && { clues, seats: true, r: {} };
+      const { d, T, n, level } = b, K = d.kinds.length, weak = r.chance(0.5);      // weak, on the first stage: sentences that say less, so one more is needed
+      const clues = grow(r, d, [], (i, l) => {
+        const full = level > 4 && l.filter(c => c.t === 'across' || c.t === 'tie').length > 2, k = r.int(K), p = r.int(n), q = W.across(d, p), x = T[k][p], u = r(), nor = () => ({ t: 'nor', k, p, xs: r.sample(range(n).filter(y => y !== x), 2) }), or = () => ({ t: 'or', k, p, xs: r.shuffle([x, wrong(r, n, x)]) }), not = () => ({ t: 'not', k, p, x: wrong(r, n, x) });
+        if (!i || !full && r.chance(at(level, 0.45, 0.4, 0.45))) return { t: 'across', a: own(T, k, p), b: r.chance(at(level, weak ? 0 : 0.5, 0.15, 0.1)) ? { p: q } : own(T, r.int(K), q) };
+        if (stage(level) === 1) return u < (weak ? 0 : 0.3) ? { t: 'has', k, p, x } : not();
+        if (stage(level) === 2) return u < 0.55 ? nor() : u < 0.8 ? or() : not();
+        return u < 0.12 && !full ? { t: 'tie', k: 0, x: T[0][p], k2: 1, x2: T[1][p] } : u < 0.3 ? { t: 'untie', k: 0, x: T[0][p], k2: 1, x2: wrong(r, n, T[1][p]) } : u < 0.6 ? nor() : u < 0.85 ? or() : not();
+      }, at(level, 5, 6, 7), b.open, 60);
+      return clues && Object.assign({ clues, seats: true, r: {} }, close(level));
     },
-    check: d => d.clues.some(c => c.t === 'across') && d.clues.filter(c => c.t === 'has').length < 2,
-    trap(d, a, m, r) { const near = p => p ^ 1, l = W.space(d).filter(T => d.clues.every(c => { if (c.t !== 'across') return W.val(d, c, T); const o = z => z.p === undefined ? T[z.k].indexOf(z.x) : z.p; return o(c.b) === near(o(c.a)); })); return l.length ? r.pick(l) : null; },
-    why(d, a) { const c = d.clues.find(x => x.t === 'across'), o = a[c.a.k].indexOf(c.a.x), q = (o + 2) % 4; return c.b.p !== undefined ? `Look at the picture: only ${name(d, o)} sits opposite ${name(d, q)}. So ${name(d, o)} has ${the(d, c.a.k, c.a.x)}.` : `Two of them face each other: ${names(d, [0, 2])}, or ${names(d, [1, 3])}. The other sentences say which two have ${the(d, c.a.k, c.a.x)} and ${the(d, c.b.k, c.b.x)}.`; }
+    check: (d, a, m, level) => count(d, 'across') >= at(level, 1, 2, 2) && count(d, 'has') < 2,
+    trap(d, a, m, r) { const h = d.people.length / 2, side = p => p < h, l = W.space(d).filter(T => d.clues.every(c => { if (c.t !== 'across') return W.val(d, c, T); const o = z => z.p === undefined ? T[z.k].indexOf(z.x) : z.p; return h < 3 ? o(c.b) === (o(c.a) ^ 1) : side(o(c.a)) !== side(o(c.b)); })); return l.length ? r.pick(l) : null; },      // next to each other, or anywhere on the other side
+    why(d, a) { const c = d.clues.find(x => x.t === 'across' && x.b.p !== undefined) || d.clues.find(x => x.t === 'across'), o = a[c.a.k].indexOf(c.a.x), q = W.across(d, o); return c.b.p !== undefined ? `Look at the picture: only ${name(d, o)} sits opposite ${name(d, q)}. So ${name(d, o)} has ${the(d, c.a.k, c.a.x)}.` : d.people.length > 4 ? `Three pairs face each other. The other sentences say which of them has ${the(d, c.a.k, c.a.x)} and ${the(d, c.b.k, c.b.x)}.` : `Two of them face each other: ${names(d, [0, 2])}, or ${names(d, [1, 3])}. The other sentences say which two have ${the(d, c.a.k, c.a.x)} and ${the(d, c.b.k, c.b.x)}.`; }
   });
-  add('paid', [1, 12], 'A total names two things at once.', {
-    n: size, held: true, kinds: (r, l) => [pick(r, 'drink', size(l)), pick(r, 'food', size(l))], ask: 'Everybody bought one drink and one thing to eat. Who has what?',
+  /** In how many ways can everybody have bought something for these totals (null: not said)? Stops at two. */
+  function totals([a, b], pay) {
+    const n = pay.length, x = Array(n).fill(false), y = Array(n).fill(false); let k = 0; const said = range(n).sort((p, q) => (pay[p] === null) - (pay[q] === null));
+    const go = i => { if (k > 1) return; if (i === n) return void k++; const m = pay[said[i]]; for (let u = 0; u < n; u++) if (!x[u]) for (let v = 0; v < n; v++) if (!y[v] && (m === null || a[u] + b[v] === m)) { x[u] = y[v] = true; go(i + 1); x[u] = y[v] = false; } }; go(0); return k;
+  }
+  const ways = (d, c) => range(d.people.length).flatMap(x => range(d.people.length).filter(y => d.prices[0][x] + d.prices[1][y] === c.n).map(y => [x, y]));
+  add('paid', [3, 9], 'A total names two things at once.', {
+    n: many, held: true, mid: [[1.4, 2.4], [5, 3.2], [56, 4.2]], kinds: (r, l) => [pick(r, 'drink', many(l)), pick(r, 'snack', many(l))], ask: 'Everybody bought one drink and one thing to eat. Who has what?',
     make(r, b) {
-      const { T, n } = b, prices = [r.sample([1, 2, 3, 4, 5], n), r.sample([2, 3, 4, 5, 6, 7], n)], paid = p => prices[0][T[0][p]] + prices[1][T[1][p]], who = r.sample(range(n), n - r.int(2)), clues = who.map(p => ({ t: 'paid', p, n: paid(p) }));
-      if (r.chance(0.5)) { const k = r.int(2), p = r.int(n); clues.push({ t: 'not', k, p, x: r.pick(range(n).filter(y => y !== T[k][p])) }); } return { clues, prices, r: {} };
+      const { T, n, level } = b, says = r.sample(range(n), n - r.int(2)), k = r.int(2), p = r.int(n), more = r.chance(0.5); let prices, pay;
+      for (let i = 0; i < 60; i++) { prices = [r.sample([1, 2, 3, 4, 5, 6].slice(0, Math.max(5, n + 1)), n), r.sample([2, 3, 4, 5, 6, 7], n)]; pay = range(n).map(q => says.includes(q) ? prices[0][T[0][q]] + prices[1][T[1][q]] : null); if (n < 5 || b.open || more || totals(prices, pay) === 1) break; }
+      const clues = says.map(q => ({ t: 'paid', p: q, n: pay[q] })); if (more) clues.push({ t: 'not', k, p, x: wrong(r, n, T[k][p]) }); return Object.assign({ clues, prices, r: {} }, close(level));
     },
+    check: (d, a, m, level) => d.clues.filter(c => c.t === 'paid' && ways(d, c).length < 2).length <= at(level, 2, 1, 0),
     trap(d) { const n = d.people.length, pay = p => { const c = d.clues.find(x => x.t === 'paid' && x.p === p); return c ? c.n : 0; }, rank = range(n).sort((p, q) => pay(q) - pay(p) || p - q); return d.kinds.map((_, k) => { const x = range(n).sort((i, j) => d.prices[k][j] - d.prices[k][i]), q = []; rank.forEach((p, i) => { q[p] = x[i]; }); return q; }); },
-    why(d, a) { const n = d.people.length, ways = c => range(n).flatMap(x => range(n).filter(y => d.prices[0][x] + d.prices[1][y] === c.n).map(y => [x, y])), c = d.clues.filter(x => x.t === 'paid').sort((x, y) => ways(x).length - ways(y).length)[0], [x, y] = [a[0][c.p], a[1][c.p]]; return ways(c).length === 1 ? `${name(d, c.p)} paid ${c.n}. Only one pair costs that much: ${the(d, 0, x)} for ${d.prices[0][x]} and ${the(d, 1, y)} for ${d.prices[1][y]}.` : `${name(d, c.p)} paid ${c.n}, and there are ${NUM[ways(c).length]} ways to do that. What the others paid leaves one of them.`; }
+    why(d, a) { const c = d.clues.filter(x => x.t === 'paid').sort((x, y) => ways(d, x).length - ways(d, y).length)[0], [x, y] = [a[0][c.p], a[1][c.p]], w = ways(d, c).length; return w === 1 ? `${name(d, c.p)} paid ${c.n}. Only one pair costs that much: ${the(d, 0, x)} for ${d.prices[0][x]} and ${the(d, 1, y)} for ${d.prices[1][y]}.` : `${name(d, c.p)} paid ${c.n}, and there are ${NUM[w]} ways to do that. What the others paid leaves one of them.`; }
+  });
+  /* What was said about now, taken as if it had been so at first: the habit of the idea below. */
+  const early = c => { const t = { now: 'was', nownot: 'wasnot', nowtie: 'wastie' }[c.t]; return t ? Object.assign({}, c, { t }) : c; };
+  add('passed', [3, 9], 'What somebody has now, their neighbour had at first.', {
+    n: 4, held: true, open: 0, need: 1, mid: [[2.5, 3.2], [32, 5], [32, 5.2]], kinds: (r, l) => at(l, 1, 2, 2) > 1 ? [pick(r, 'drink', 4), pick(r, 'snack', 4)] : [pick(r, r.pick(['drink', 'fruit']), 4)], ask: 'Who had what at first?',
+    make(r, b) {
+      const { d, T, n, level } = b, K = d.kinds.length, now = (k, p) => T[k][W.before(d, k, p)]; d.go = at(level, [1], [1, 0], [1, -1]);
+      const clues = grow(r, d, [{ t: 'move', rule: true }], () => {
+        const k = r.int(K), p = r.int(n), t = r.pick(at(level, ['was', 'now', 'wasnot', 'wasnot', 'nownot', 'nownot'], ['was', 'now', 'wasnot', 'nownot', 'wastie', 'nowtie', 'nowtie'], ['was', 'now', 'wasnot', 'nownot', 'wastie', 'wastie', 'nowtie', 'nowtie']));
+        return t === 'was' ? { t, k, p, x: T[k][p] } : t === 'now' ? { t, k, p, x: now(k, p) } : t === 'wasnot' ? { t, k, p, x: wrong(r, n, T[k][p]) } : t === 'nownot' ? { t, k, p, x: wrong(r, n, now(k, p)) } : t === 'wastie' ? { t, k: 0, x: T[0][p], k2: 1, x2: T[1][p] } : { t, k: 0, x: now(0, p), k2: 1, x2: now(1, p) };
+      }, at(level, 4, 6, 6), false, 40);
+      return clues && Object.assign({ clues, r: {} }, close(level));
+    },
+    check: (d, a, m, level) => count(d, 'was', 'now') <= at(level, 2, 2, 1) && d.clues.some(c => !c.k && /^now/.test(c.t)) && d.clues.some(c => !c.k && /^was/.test(c.t)) && (stage(level) < 3 || count(d, 'nowtie') > 0),
+    extra: (r, b) => { const k = r.int(b.d.kinds.length), p = r.int(b.n); return { t: 'wasnot', k, p, x: wrong(r, b.n, b.T[k][p]) }; },
+    trap(d, a, m, r) { const e = d.clues.map(early), l = W.space(d).filter(T => e.every(c => W.val(d, c, T))); return l.length ? r.pick(l) : null; },
+    why(d, a) {
+      const c = d.clues.find(x => x.t === 'nowtie') || d.clues.find(x => x.t === 'now' && !x.k) || d.clues.find(x => x.t === 'nownot' && !x.k), g = (k, p) => name(d, W.before(d, k, p)), t = the(d, 0, c.x), f = c.t === 'nowtie' && the(d, 1, c.x2);
+      if (f) { const p = range(d.people.length).find(q => a[1][W.before(d, 1, q)] === c.x2); return d.go[1] ? `Now ${name(d, p)} has ${t} and ${f}. They came from two sides: at first ${g(0, p)} had ${t} and ${g(1, p)} had ${f}.` : `${name(d, p)} has ${f}, now and at first. Now ${t} is there too, so at first ${g(0, p)} had it.`; }
+      return c.t === 'now' ? `Now ${name(d, c.p)} has ${t}. It came from ${c.p ? 'the left' : 'the other end'}, so at first ${g(0, c.p)} had it.` : `Now ${name(d, c.p)} doesn’t have ${t}. It would have come from ${g(0, c.p)}, so ${g(0, c.p)} didn’t have it at first.`;
+    }
   });
 })();

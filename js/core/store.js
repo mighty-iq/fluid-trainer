@@ -23,7 +23,7 @@
       settings: { look: 'auto', text: 100, sound: true, pace: 'normal', playtest: true, left: false, unseen: false },
       draws: { kinds: r.shuffle([0, 1, 2, 3, 4, 5]), seed: r.int(2 ** 31), visitors: r.shuffle(VISITORS) },      // kinds: places in params.draw.list, the first three are the early ones
       intro: 0, round: 0, rounds: 0, puzzles: 0, more: 0, restored: 0, level: TR.level ? TR.level.start() : null,
-      open: [], places: {}, sinceNew: 0, lines: {}, rematch: [], wall: null, met: {}, skips: {}, log: [], moves: { fits: move(), settle: move(), else: move() }, lessons: [], helped: {},
+      open: [], places: {}, sinceNew: 0, born: {}, lines: {}, rematch: [], wall: null, met: {}, skips: {}, log: [], moves: { fits: move(), settle: move(), else: move() }, lessons: [], helped: {},
       goal: null, week: { id: null, rounds: 0 }, sealed: { on: !!(TR.brand && TR.brand.draw), band: null, level: null, order: {}, done: {}, last: 0, seenPage: false, opened: {}, shown: {} },
       visitors: { done: {}, now: null, last: 0, notToday: null }, climb: null, climbs: [], stuck: { on: null, past: [], quiet: {}, tries: {} }, poolCode: id(),
       plan: null, now: null, next: null, seen: {}, told: {}, daily: {}, visit: { at: 0, rounds: 0, n: 0, past: [], lesson: false, visitor: false, stay: {} }, caseDay: { day: null, n: 0 }, casesMet: {}, lit: {}

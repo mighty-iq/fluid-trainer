@@ -1,6 +1,6 @@
 /* Second check of The queue (lineup). Shares no code with the app: it reads the page as a player sees it (question, board, speech bubbles, photos, heads, hats, tiles, the lamp), gives every English sentence a meaning of its own and tries every order.
 
-   THE WORDS. "Right before", "right behind": neighbours. "Somewhere": any distance. "Next to": either side. "As far from A as from B": the same number of places. The front is on the left; on a staircase the lower steps are the front, and everybody sees all who stand lower.
+   THE WORDS. "Right before", "right behind": neighbours. "Somewhere": any distance. "Next to": either side. "As far from A as from B": the same number of places. "As many people stand before me as behind Bo": counted, however many there are. The front is on the left; on a staircase the lower steps are the front, and everybody sees all who stand lower.
    On a bench they look at us, so their left hand points to our right. Tall ones hide smaller ones. A photo shows neighbours; under a thumb stands somebody. First come, first served: who is still there are the last ones that came. Everybody tells the truth, unless the question says how many sentences are wrong.
    Right is the one order that fits everything.
 
@@ -49,6 +49,9 @@ export function readSentence(page, who, text) {
   if (only('I moved (\\w+) places?\\.')) return k = NUM[m[1]], o => Math.abs(me(o) - page.before.indexOf(who)) === k; if (text === 'I didn’t move.') return o => me(o) === page.before.indexOf(who);
   if (only('@ and I stand on the same colour\\.')) return a = m[1], o => page.tiles[at(o, a)] === page.tiles[me(o)]; if (only('@ and I stand on different colours\\.')) return a = m[1], o => page.tiles[at(o, a)] !== page.tiles[me(o)]; if (only('I stand on a (dark|light) tile\\.')) return a = m[1], o => page.tiles[me(o)] === a;
   if (only('I’m as far from @ as from @\\.')) return [, a, b] = m, o => far(o, a) === far(o, b); if (only('I’m closer to @ than to @\\.')) return [, a, b] = m, o => far(o, a) < far(o, b);
+  if ((m = /^As many people stand before (.+) as behind (.+)\.$/.exec(text)) || (m = /^More people stand before (.+) than behind (.+)\.$/.exec(text)) || (m = /^More people stand behind (.+) than before (.+)\.$/.exec(text))) {      // two heaps of people, one before somebody, one behind somebody
+    const more = /^More/.test(text), turn = /stand behind/.test(text), one = w => { const x = w === 'me' ? who : w; if (!page.people.includes(x)) throw new Error('who is ' + w); return x; }, f = one(turn ? m[2] : m[1]), g = one(turn ? m[1] : m[2]); return o => { const before = o.slice(0, at(o, f)).length, behind = o.slice(at(o, g) + 1).length; return !more ? before === behind : turn ? behind > before : before > behind; };
+  }
   const people = '(nobody|one person|two people|three people|four people|five people)', count = () => NUM[m[1].split(' ')[0]];
   if (page.kind === 'stairs') { if (only('I see (no|one|two|three|four|five) hats?\\.')) return k = NUM[m[1]], o => o.slice(0, me(o)).filter(x => page.hat[x]).length === k; if (only(`I see ${people}\\.`)) return k = count(), o => me(o) === k; if (only('I see @\\.')) return a = m[1], o => at(o, a) < me(o); }
   if (page.heights) {

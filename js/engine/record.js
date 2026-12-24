@@ -15,12 +15,14 @@
   const beside = step => step.slot === 'stay' || step.slot === 'rematch';
   /** Is this answer the quick one, the one the puzzle suggests? */
   R.quick = (item, answer) => { const t = item.trap, p = TR.places[item.place]; return !!t && (p.same ? p.same(item, t.answer, answer) : TR.same(t.answer, answer)); };
+  /** So many first tries a place remembers: enough for a mark (four of the last five at that height) and for *stuck* (the last thirteen). There are up to sixty places in a save. */
+  const KEPT = 24;
   /** The first try. Only here do level and depth move. quick: it went wrong with the quick answer (R.quick). Returns { expected, before, marks } */
   R.first = function (S, step, item, ok, day, quick) {
     if (step.role !== 'practice') return { expected: null, before: null, marks: [] };
     L.renew(S); const p = C.place(S, item.place), before = { level: TR.clone(S.level), place: TR.clone(p), opened: p.held };
     const a = L.answer(S.level, step.type, item, ok, step.expected, beside(step), quick), D = P().depth, marks = [];
-    p.n++; S.puzzles++; S.sinceNew++; p.hist = p.hist.concat([[item.level, ok ? 1 : 0, day]]).slice(-40);
+    p.n++; S.puzzles++; S.sinceNew++; p.hist = p.hist.concat([[item.level, ok ? 1 : 0, day]]).slice(-KEPT);
     const solved = Math.max(0, ...p.hist.filter(h => h[1]).map(h => h[0])), g = S.level.tries ? Math.min(L.gauge(S.level, step.type), solved + P().start.above_hardest_solved) : L.gauge(S.level, step.type), last = p.hist.slice(-D.down_after_misses[1]).filter(h => !h[1]).length;
     if (ok && g > p.gauge) p.gauge = g; else if (!ok && last >= D.down_after_misses[0] && p.gauge > 1 && g < p.gauge) { p.gauge--; before.fell = 1; }
     for (let lv = p.held + 1; lv <= item.level; lv++) {
@@ -59,14 +61,15 @@
     const t = TR.type(step.type), x = TR.clamp(ms / 1000 / t.secs[1], 0.3, 3); S.speed = TR.clamp((S.speed || 1) * 0.85 + x * 0.15, 0.5, 2.2);
   };
 
-  /** The one sentence on the card: the first that is true. */
+  const stop = x => /[?]$/.test(x) ? x : x + '.';
+  /** The one sentence on the card: the first that is true. A world that is solved for the first time on a hill that is lit already says its world, too. */
   R.sentence = function (S, round) {
     const n = round;
     if (n.joined.length) return { kind: 'dotted', law: n.joined[0], text: 'Something links these two. A third place will turn up soon.' };
     if (n.named) return { kind: 'named', law: n.named, text: '“' + S.lines[n.named].named.name + '” is on your map now. It may run through other places.' };
-    if (n.lit.length) return { kind: 'lit', place: n.lit[0], text: n.lit.length > 1 ? 'New lights on your map.' : 'New on your map: ' + TR.places[n.lit[0]].name + (/[?]$/.test(TR.places[n.lit[0]].name) ? '' : '.') };
-    if (n.marks.length) return { kind: 'mark', place: n.marks[0].place, text: TR.places[n.marks[0].place].name + ': a new highest mark.' };
-    if (n.rose.length) return { kind: 'gauge', place: n.rose[0], text: 'You got higher in ' + TR.places[n.rose[0]].name + (/[?]$/.test(TR.places[n.rose[0]].name) ? '' : '.') };
+    if (n.lit.length) return { kind: 'lit', place: n.lit[0], text: n.lit.length > 1 ? 'New lights on your map.' : 'New on your map: ' + stop(TR.nameOf(n.lit[0])) };
+    if (n.marks.length) return { kind: 'mark', place: n.marks[0].place, text: TR.nameOf(n.marks[0].place) + ': a new highest mark.' };
+    if (n.rose.length) return { kind: 'gauge', place: n.rose[0], text: 'You got higher in ' + stop(TR.nameOf(n.rose[0])) };
     if (n.rematch) return { kind: 'rematch', text: 'One that beat you before didn’t this time.' };
     if (n.second) return { kind: 'second', text: n.second > 1 ? 'You won ' + ['', '', 'two', 'three', 'four'][Math.min(4, n.second)] + ' back on the second try.' : 'You won one back on the second try.' };
     return { kind: 'plain', text: 'The map keeps what you had. Every hill waits where you left it.' };

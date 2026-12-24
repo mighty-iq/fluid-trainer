@@ -1,0 +1,12 @@
+/* Keep it going, with beads. Everything here starts with sequence-strings; the beads come from the world Strings. */
+.sequence-strings{position:relative;color:var(--ink)}
+.sequence-strings-row{position:absolute}
+.sequence-strings-lay{position:absolute;inset:0;pointer-events:none}.sequence-strings-lay>svg{position:absolute;left:0;top:0}
+.sequence-strings-go{filter:drop-shadow(0 1.500px 0 color-mix(in srgb,var(--ink) 30%,transparent))}
+.sequence-strings small{position:absolute;color:var(--mute);font-weight:650;font-size:min(calc(12.500px*var(--fs)),15px);line-height:1;white-space:nowrap;display:flex;align-items:center}
+.sequence-strings-no{position:absolute;height:22px;display:grid;place-items:center end;color:var(--mute);font-size:min(calc(14px*var(--fs)),16px);font-weight:650;line-height:1}
+.sequence-strings-far{color:var(--mark);font-weight:800}
+.sequence-strings-dots{position:absolute;height:20px;display:grid;place-items:center;color:var(--mute);font-weight:800;font-size:18px;line-height:1}
+.sequence-strings-ok .strings-thread{stroke:var(--ok);stroke-width:3}
+.sequence-strings-row.lit,.sequence-strings-lay.lit{filter:none}
+.sequence-strings-row.bad{border-radius:9px;box-shadow:inset 0 0 0 2px var(--bad);background:var(--bad2)}

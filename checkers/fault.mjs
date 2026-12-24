@@ -1,8 +1,9 @@
 /* Second check of What broke? (fault). Shares no code with the app: it reads the question and the map as it is drawn (points, lines, what every window shows, the rows of tries, the phones), and has a network of its own. Answers go in by tapping.
 
    THE NETWORK. Light, water or news run along the lines from the source, never through a broken part. In a kitchen a part or a dish needs every line that comes down into it. In a street every line has a source and an end of its own, and a hole cuts all lines through that place. In a town the news walks one line a day.
+   With the radio everybody hands on what they were told, and whoever mishears hands on the opposite of it: an even number of them on the way up to the radio, and it is sun again.
    In a row of tries new parts work, and of two that changed places each takes its fault along; every row starts from the first picture. A ringing phone means dark, a drawn curtain says nothing.
-   Right is the smallest set of parts that explains everything shown (if several are as small, all of them are) · the one curtain behind which the two stories differ · the one person from whom exactly those who know are near enough.
+   Right is the smallest set of parts that explains everything shown (if several are as small, all of them are) · the one curtain behind which the two stories differ · the one person (or the two) from whom exactly those who know are near enough.
 
    node checkers/fault.mjs [--n 60] [--ideas a,b] [--sealed] [--spoil]     --spoil falsifies one window */
 import { run, started } from './cli.mjs';
@@ -10,6 +11,7 @@ const flood = (edges, from, dead) => { const nb = new Map(), put = (a, b) => (nb
 /** Which windows have light when these points are dead. */
 function lights(w, dead) {
   const d = w.d; if (d.net === 'all') { const into = d.n.map(() => []), memo = new Map(); for (const [a, b] of d.e) into[b].push(a); const works = i => { if (!memo.has(i)) { memo.set(i, false); memo.set(i, !dead.has(i) && into[i].every(works)); } return memo.get(i); }; return w.wins.map(i => works(i) ? 1 : 0); }
+  if (d.net === 'flip') { const told = i => { const e = d.e.filter(q => q[1] === i); if (!e.length) return true; if (e.length > 1) throw new Error('told by two'); return told(e[0][0]) !== dead.has(e[0][0]); }; return w.wins.map(i => told(i) ? 1 : 0); }      // what the one above hands on: what came there, or the opposite
   if (d.net === 'two') return w.wins.map(i => { const line = d.n[i][3]; return flood(d.e.filter(e => e[2] === line), w.src.filter(x => d.n[x][3] === line), dead).has(i) ? 1 : 0; });
   const got = flood(d.e, w.src, dead); return w.wins.map(i => got.has(i) ? 1 : 0);
 }
@@ -25,8 +27,8 @@ function* subsets(n, k, from = 0) { if (!k) { yield []; return; } for (let i = f
 export function solve(item) {
   const d = item.data, w = world(d), n = w.parts.length;
   if (d.ask === 'start') {
-    const nb = d.n.map(() => []), days = { one: 1, two: 2, three: 3 }[(/^After (\w+) days?\b/.exec(item.ask) || [])[1]], right = []; if (!days) throw new Error('how many days? ' + item.ask); for (const [a, b] of d.e) { nb[a].push(b); nb[b].push(a); }
-    for (let s = 0; s < d.n.length; s++) { let know = new Set([s]); for (let k = 0; k < days; k++) know = new Set([...know].flatMap(x => [x, ...nb[x]])); if (d.seen.every((v, i) => (v === 1) === know.has(i))) right.push(['p' + s]); } return { right, all: d.n.map((_, i) => ['p' + i]) };
+    const nb = d.n.map(() => []), days = { one: 1, two: 2, three: 3 }[(/\bAfter (\w+) days?\b/.exec(item.ask) || [])[1]], some = /^Two people had the news first/.test(item.ask) ? 2 : 1, right = []; if (!days) throw new Error('how many days? ' + item.ask); for (const [a, b] of d.e) { nb[a].push(b); nb[b].push(a); }
+    for (const s of subsets(d.n.length, some)) { let know = new Set(s); for (let k = 0; k < days; k++) know = new Set([...know].flatMap(x => [x, ...nb[x]])); if (d.seen.every((v, i) => (v === 1) === know.has(i))) right.push(s.map(i => 'p' + i)); } return { right, all: [...subsets(d.n.length, some)].map(s => s.map(i => 'p' + i)) };
   }
   if (d.ask === 'look') {
     const k = /^Two/.test(item.ask) ? 2 : 1, st = [...subsets(n, k)].filter(s => explains(w, s)), hidden = w.wins.map((_, i) => i).filter(i => shows(d)[i] === 2), sees = st.map(s => lights(w, new Set(s.map(p => w.parts[p]))));

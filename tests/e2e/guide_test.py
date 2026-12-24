@@ -9,7 +9,7 @@ with sync_playwright() as pw:
     b = pw.chromium.launch(); p = b.new_context(viewport={'width': 390, 'height': 844}, has_touch=True, reduced_motion='reduce').new_page(); errs = []; p.on('pageerror', lambda e: errs.append(str(e))); p.goto(f'file://{ROOT}/{o.file}'); p.wait_for_selector('[data-ok]')
     p.evaluate("()=>{TR.ui.wait=()=>Promise.resolve()}")
     todo = p.evaluate("""()=>TR.registry.filter(t=>t.status==='live').flatMap(t=>['controls',...Object.keys(TR.places[t.place].script)].map(n=>[t.id,n])).filter(([t,n])=>{try{const i=TR.scripted(t,n);return i&&i.guide}catch(e){return false}})""")
-    todo = [x for x in todo if not o.only or x[0].split('.')[0] in o.only.split(',')]; backs = 0
+    todo = [x for x in todo if not o.only or {x[0], x[0].split('.')[0], x[0].replace('.', '-')} & set(o.only.split(','))]; backs = 0
     look = "()=>{const s=window.__s,g=s.state.guide;return{busy:s.busy||s.state.phase==='run',ph:s.state.phase,step:g,at:g===null?null:s.item.guide[g].at,undo:!document.querySelector('[data-ui=undo]').disabled,work:JSON.stringify(s.state.work)}}"
     for t, n in todo:
         p.evaluate("([t,n])=>{if(window.__s)window.__s.destroy();window.__done=null;window.__s=TR.itemScreen(document.getElementById('app'),TR.scripted(t,n),{title:'t',onDone:r=>{window.__done=r}})}", [t, n]); tried = set()

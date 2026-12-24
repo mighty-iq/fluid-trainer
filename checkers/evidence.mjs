@@ -3,6 +3,7 @@
    THE CHANCES. Things in a legend of ten: each piece is drawn anew, or, where a box is partly eaten, taken out and not put back. As many of each source, unless the screen says otherwise. What the seller picked himself says nothing.
    One thing in one of four places: as often as it was there before, less one part in two (or three) for every look in vain. Rumours: one in two is true, only those who saw it count. Taxis: every ride is one of all taxis of the town.
    Beads: every step to the next bead. Coaches: you are one of the people, so a full coach counts for as many as sit in it.
+   Roads: open all the way means that every bridge is open; each is open on so many days in ten, whatever the others do.
    Right is the one card that is most likely what is asked for.
 
    node checkers/evidence.mjs [--n 60] [--ideas a,b] [--sealed] [--spoil]     --spoil exchanges the best card and the next one in the picture */
@@ -27,6 +28,7 @@ export function chances(ask, words) {
     const q = F(1, n(/misses it one time in (\w+)/.exec(top)[1])), raw = cards.map(c => { const a = /found there (?:(once)|(\w+) times) before, (\w+) looks? today/.exec(c); return mul(F(a[1] ? 1 : n(a[2])), pow(q, n(a[3]))); }), sum = raw.reduce(add); return raw.map(x => div(x, sum));
   }
   if (/is your coach full/.test(ask)) { const full = n(/A full coach has (\w+) people/.exec(top)[1]), sum = v => v.reduce((a, b) => a + b, 0); return cards.map(c => { const v = c.replace(/^people in the coaches: /, '').split(', ').map(Number); return F(sum(v.filter(x => x === full)), sum(v)); }); }
+  if (/roads with bridges/.test(ask)) { if (!/every bridge on your road/.test(top)) throw new Error('do all have to be open?'); return cards.map(c => { const l = c.replace(/^(?:a bridge that is|(\w+) bridges,) open on /, '').replace(/ days in ten$/, '').split(/, | and /).map(n), m = /^(\w+) bridges/.exec(c); if ((m ? n(m[1]) : 1) !== l.length) throw new Error('how many bridges? ' + c); return l.reduce((p, x) => mul(p, F(x, 10)), F(1)); }); }
   if (/rumours/.test(ask)) {
     if (!/Half of all rumours are true/.test(top)) throw new Error('nothing says how many rumours are true');
     const near = /near is right (\w+) times in (\w+)/.exec(top), far = /(?:from far|happen is right|sees? it is right|saw it is right|saw it happen is right)\D*?(\w+) times in (\w+)/.exec(top) || /right (\w+) times in (\w+)/.exec(top), P = { near: near && F(n(near[1]), n(near[2])), far: F(n(far[1]), n(far[2])) };

@@ -38,11 +38,6 @@
   M.openKind = (S, kind) => { if (!M.closed(S, kind)) return null; S.sealed.opened[kind] = S.round; return set(kind).type; };
 
   const NEAR = 0.0999;      // logits between the two sixes: one puzzle of one level more makes exactly 0.1
-  /** Two sixes from a band that doesn't hold four ideas with four puzzles each (data/sealed.js, version 1): at most three of one idea in a six. This goes when the new file is there. */
-  const uneven = (list, all, half, hard, r) => {
-    let best = null; const six = pool => { const x = r.shuffle(pool.filter(n => list[n].few)).slice(0, half).concat(r.shuffle(pool.filter(n => !list[n].few)).slice(0, half)), c = {}; for (const n of x) c[list[n].idea] = (c[list[n].idea] || 0) + 1; return x.length === 2 * half && Object.values(c).every(v => v <= half) ? x : null; };
-    for (let t = 0; t < 300; t++) { const a = six(all), b = a && six(all.filter(n => !a.includes(n))); if (!b) continue; const off = Math.abs(hard(a) - hard(b)); if (!best || off < best[0]) best = [off, a, b]; if (off < NEAR) break; } return best || [0, all.slice(0, 2 * half), all.slice(2 * half, 4 * half)];
-  };
   /** An order for the sixteen puzzles of a band: four ideas with four puzzles each. Two of the ideas make the first six, the other two the second six, so that nobody meets an idea a second time; which two come first is drawn.
       A six holds three puzzles of each of its ideas, three with few steps and three with many, and the two sixes are about equally hard. The four that are left are spare, one for each idea. */
   M.order = (list, r) => {
@@ -50,7 +45,7 @@
     const threes = idea => { const l = all.filter(n => list[n].idea === idea); return l.map(out => l.filter(n => n !== out)).filter(x => x.length === half); };
     /** Every six that these two ideas can make: [how hard, the numbers]. */
     const sixes = ([a, b]) => threes(a).flatMap(x => threes(b).map(y => x.concat(y))).filter(x => x.filter(n => list[n].few).length === half).map(x => [hard(x), x]);
-    const both = r.shuffle(sixes(ideas.slice(0, 2)).flatMap(x => sixes(ideas.slice(2)).map(y => [Math.abs(x[0] - y[0]), x[1], y[1]]))), best = both.find(x => x[0] < NEAR) || both.sort((x, y) => x[0] - y[0])[0], [, x, y] = best || uneven(list, all, half, hard, r);
+    const both = r.shuffle(sixes(ideas.slice(0, 2)).flatMap(x => sixes(ideas.slice(2)).map(y => [Math.abs(x[0] - y[0]), x[1], y[1]]))), best = both.find(x => x[0] < NEAR) || both.sort((x, y) => x[0] - y[0])[0], [, x, y] = best;
     return r.shuffle(x).concat(r.shuffle(y), r.shuffle(all.filter(n => !x.includes(n) && !y.includes(n))));
   };
   /** One first try of a practice puzzle that hides no law, for the choice of the band. A quick answer is left out ("not"), counts like for the level ("part") or as a whole miss ("whole"): params.draw.band_reads_quick. */

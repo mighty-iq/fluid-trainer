@@ -6,7 +6,7 @@
    The picture: every rung is a contour line of the week's mountain. A solved one is inked. The mountain comes from the number of the week, so everybody climbs the same one. */
 (function () {
   'use strict';
-  const TR = globalThis.TR, K = TR.climb = {}, P = () => TR.params.climb, OF = () => P().puzzles, sum = a => a.reduce((s, x) => s + (x ? 1 : 0), 0), nameOf = id => TR.places[id] ? TR.places[id].name : '';
+  const TR = globalThis.TR, K = TR.climb = {}, P = () => TR.params.climb, OF = () => P().puzzles, sum = a => a.reduce((s, x) => s + (x ? 1 : 0), 0), nameOf = TR.nameOf;
   const W = 360, H = 292;
 
   /* ---------- the ladder ---------- */
@@ -34,7 +34,7 @@
   K.set = function (S, ok, item) {
     const c = S.climb; if (!c || c.over) return; const recipe = K.list(c.week)[c.i]; if (item && item.recipe !== recipe) return;
     c.marks.push(ok ? 1 : 0); c.i++; if (!ok) c.misses++;
-    if (c.misses >= P().ends_at_miss) c.stop = recipe.split('~')[0].split('.')[0];
+    if (c.misses >= P().ends_at_miss) c.stop = TR.placeOf(recipe.split('~')[0]).id;
     c.over = c.misses >= P().ends_at_miss || c.i >= OF(); if (c.over && !c.test) S.climbs = S.climbs.filter(x => x.week !== c.week).concat({ week: c.week, right: sum(c.marks) }).slice(-12);
   };
   K.best = S => S.climbs.reduce((b, x) => !b || x.right > b.right ? x : b, null);

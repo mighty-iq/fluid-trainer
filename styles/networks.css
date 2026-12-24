@@ -1,0 +1,27 @@
+/* World Networks. Everything here starts with net-. Lines are ink on paper, points are round and have paper inside, so that no line shines through. */
+.net{position:relative}
+.net-l,.net-o{position:absolute;inset:0;pointer-events:none}
+.net-s{position:absolute;left:0;top:0;overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.net-e{stroke:var(--ink);stroke:color-mix(in srgb,var(--ink) 80%,var(--bg));stroke-width:2.400}
+.net-e .net-h,.net-h{fill:var(--ink);stroke:var(--bg);stroke-width:1.400}
+.net-e.thick{stroke-width:7}
+.net-e.dim{stroke:var(--line)}.net-e.dim .net-h{fill:var(--edge)}
+.net-e.on{stroke:var(--mark);stroke-width:4.200}.net-e.on .net-h{fill:var(--mark)}
+.net-e.ink{stroke:var(--ink);stroke-width:4.200}
+.net-e.ok{stroke:var(--ok);stroke-width:4.200}.net-e.ok .net-h{fill:var(--ok)}
+.net-e.bad{stroke:var(--bad);stroke-width:4.200;stroke-dasharray:1 8}.net-e.bad .net-h{fill:var(--bad)}
+.net-e.thick.on,.net-e.thick.ok,.net-e.thick.ink{stroke-width:9}
+.net-p{position:absolute;padding:0;border:0;background:none;color:var(--ink);font:inherit;display:grid;place-items:center;border-radius:50%;z-index:1}
+.net-d{position:relative;display:grid;place-items:center;width:var(--u);height:var(--u);border-radius:50%;border:2.200px solid var(--ink);background:var(--panel);font-style:normal;font-weight:750;font-size:calc(var(--u)*.56);line-height:1;font-variation-settings:"MONO" 1}
+.net-d.mine{background:var(--mark);border-color:var(--mark);color:var(--onmark)}
+.net-d.old{background:var(--mark2);border-style:dashed;border-color:var(--mark);color:var(--mark)}
+.net-d.ok{background:var(--ok);border-color:var(--ok);color:var(--bg)}
+.net-d.bad{background:var(--bad);border-color:var(--bad);color:var(--bg)}
+.net-d.dim{border-color:var(--edge);color:var(--mute)}
+.net-d svg{display:block;width:72%;height:72%}
+.net-p[data-do]:active .net-d{transform:scale(1.12)}
+.net-tag{position:absolute;display:grid;place-items:center;border-radius:6px;border:1.500px solid var(--edge);background:var(--panel);color:var(--ink);font-size:12.500px;line-height:1;font-weight:700;font-variation-settings:"MONO" 1;z-index:1}.net-tag.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}.net-tag.dim{color:var(--mute);border-color:var(--line)}.net-tag.ok{background:var(--ok);border-color:var(--ok);color:var(--bg)}.net-tag.bad{background:var(--bad);border-color:var(--bad);color:var(--bg)}
+.net-go{position:absolute;z-index:3;pointer-events:none}.net-go svg{display:block;width:100%;height:100%}
+.net-fly{animation:net-fly .9s cubic-bezier(.45,0,.2,1)}@keyframes net-fly{from{transform:translate(var(--dx),var(--dy))}}
+.guided .net-p[data-do]:not(.point){opacity:1}.guided .net-p[data-do]:not(.point) .net-d{border-color:var(--edge);color:var(--mute)}
+.net-p.lit,.net-l.lit,.net-o.lit{filter:none}

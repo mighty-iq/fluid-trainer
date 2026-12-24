@@ -4,7 +4,7 @@
   const TR = globalThis.TR, U = TR.ui, esc = TR.esc, Y = TR.you = {};
   const seg = (name, now, list) => `<span class="seg">${list.map(([v, t]) => `<button data-set="${name}" data-v="${v}" aria-pressed="${String(now) === String(v)}">${t}</button>`).join('')}</span>`;
   Y.html = function (S) {
-    const lit = Object.values(S.places).filter(p => p.lit).length, mine = TR.pool.mine(S) || [], best = TR.climb.best(S), guests = Object.keys(S.visitors.done).filter(id => TR.places[id] && !S.visitors.done[id].test).sort((a, b) => S.visitors.done[a].round - S.visitors.done[b].round), named = Object.entries(S.lines).filter(([, l]) => l.named), s = S.settings;
+    const lit = TR.map.hills(S).length, mine = TR.pool.mine(S) || [], best = TR.climb.best(S), guests = Object.keys(S.visitors.done).filter(id => TR.places[id] && !S.visitors.done[id].test).sort((a, b) => S.visitors.done[a].round - S.visitors.done[b].round), named = Object.entries(S.lines).filter(([, l]) => l.named), s = S.settings;
     return `<h1>You</h1>
       <div class="facts"><div><b>${S.rounds}</b>rounds</div><div><b>${lit}</b>${lit === 1 ? 'place' : 'places'}</div><div><b>${named.length}</b>${named.length === 1 ? 'line' : 'lines'}</div></div>
       ${mine.length ? `<div><h3>So far</h3><ul class="mine">${mine.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
@@ -73,12 +73,12 @@
   };
   /** Test tool: every type that is open in this build, the ones not met first. */
   Y.places = function (S) {
-    const list = TR.registry.filter(t => !t.case && t.status === 'live' && !TR.measure.closed(S, t.kind)).map(t => ({ t, n: S.places[t.place] ? S.places[t.place].n : 0 })).sort((a, b) => (a.n > 0) - (b.n > 0));
-    U.sheet(`<h2>Try any place</h2><p class="sm mute">New ones first. A new place starts with one easy puzzle that shows how it works.</p><div class="cards">${list.map(x => `<button class="card-btn" data-act="p" data-id="${x.t.id}">${esc(TR.places[x.t.place].name)}<small class="mute"> · ${x.n ? 'height ' + S.places[x.t.place].gauge : 'new'}</small></button>`).join('')}</div><button class="btn" data-act="close">Close</button>`, { label: 'Try any place', on: (a, b, close) => { if (a === 'p') { close(); TR.flow.stay(b.dataset.id); } } });
+    const list = TR.registry.filter(t => !t.case && t.status === 'live' && TR.places[t.place] && !TR.measure.closed(S, t.kind)).map(t => ({ t, n: S.places[t.place] ? S.places[t.place].n : 0 })).sort((a, b) => (a.n > 0) - (b.n > 0));
+    U.sheet(`<h2>Try any place</h2><p class="sm mute">New ones first. A new place starts with one easy puzzle that shows how it works.</p><div class="cards">${list.map(x => `<button class="card-btn" data-act="p" data-id="${x.t.id}">${esc(TR.nameOf(x.t.place))}<small class="mute"> · ${x.n ? 'height ' + S.places[x.t.place].gauge : 'new'}</small></button>`).join('')}</div><button class="btn" data-act="close">Close</button>`, { label: 'Try any place', on: (a, b, close) => { if (a === 'p') { close(); TR.flow.stay(b.dataset.id); } } });
   };
   /** Test tool: any puzzle at any level. */
   Y.open = function (S) {
-    const live = TR.registry.filter(t => t.case || !TR.measure.closed(S, t.kind)), name = t => TR.places[t.place].name;
+    const live = TR.registry.filter(t => TR.places[t.place] && (t.case || !TR.measure.closed(S, t.kind))), name = t => TR.nameOf(t.place);
     U.sheet(`<h2>Open any puzzle</h2><p class="sm mute">It moves nothing.</p><div class="cards">${live.map(t => `<button class="card-btn" data-act="t" data-id="${t.id}">${esc(name(t))}</button>`).join('')}</div><button class="btn" data-act="close">Close</button>`, {
       label: 'Open any puzzle', on: (a, b, close, el) => {
         if (a === 't') { const p = TR.places[TR.type(b.dataset.id).place]; U.$('.cards', el).innerHTML = TR.trained(p.id).map(i => `<button class="card-btn" data-act="i" data-id="${b.dataset.id}" data-idea="${esc(i.id)}">${esc(i.id)}<small class="mute"> · ${i.lv.join('–')}</small></button>`).join('') + Object.keys(p.script).filter(k => TR.measure.free({ place: p.id, idea: '_' + k })).concat('controls').map(k => `<button class="card-btn" data-act="s" data-id="${b.dataset.id}" data-idea="${k}">script: ${k}</button>`).join(''); }

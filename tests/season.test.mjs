@@ -1,6 +1,6 @@
-/* Plays the app's own composer with simulated players: node tests/season.test.mjs [players] [rounds]. Uses stand-in places, so only the choosing is tested; REAL=1 plays with the real ones (slow). Exit 1 if a rule does not hold. */
-import { load, ok, end } from './load.mjs';
-const real = !!process.env.REAL; if (!real) globalThis.TR_FAKE_ALL = true; const TR = load(real ? [] : ['tests/fake_places.js']), C = TR.composer, R = TR.record, L = TR.level, N = TR.lines, M = TR.measure, Q = TR.moves, P = TR.params; C.lessonsBuilt = 3;
+/* Plays the app's own composer with simulated players: node tests/season.test.mjs [players] [rounds]. Uses stand-in places, so only the choosing is tested; REAL=1 plays with the real ones (slow). NEXT=1 with stand-ins for all types that are still being built, too. Exit 1 if a rule does not hold. */
+import { load, ok, end, waiting } from './load.mjs';
+const real = !!process.env.REAL; if (!real) globalThis.TR_FAKE_ALL = true; const TR = load(real ? [] : ['tests/fake_places.js']); if (process.env.NEXT) TR.fake.next(waiting()); const C = TR.composer, R = TR.record, L = TR.level, N = TR.lines, M = TR.measure, Q = TR.moves, P = TR.params; C.lessonsBuilt = 3;
 const players = +(process.argv[2] || 60), rounds = +(process.argv[3] || 60), sum = TR.sum, mean = a => a.length ? sum(a) / a.length : 0, pc = x => Math.round(100 * x) + ' %';
 function play(seed, ability, sees, perVisit) {
   const r = TR.rng('p' + seed), S = TR.store.fresh(); S.player = 'sim' + seed; S.draws.seed = seed; const out = { S, hits: {}, first: [], runs: 0, maxrun: 0, named: {}, dotted: {}, third: {}, cases: [], law: [], types: [], rounds: [], where: [0, 0], skips: 0, rematch: 0, steps: [] };
@@ -11,7 +11,7 @@ function play(seed, ability, sees, perVisit) {
     const a = R.first(S, step, item, first, day); if (step.role === 'practice') { out.first.push(first); const k = step.slot + (step.law ? ' law' : ''); (out.hits[k] = out.hits[k] || []).push([a.expected, first ? 1 : 0, S.round]); out.runs = first ? 0 : out.runs + 1; out.maxrun = Math.max(out.maxrun, out.runs); }
     R.left(S, step, item, res, day); if (step.role === 'practice') R.pace(S, step, res.ms); res.count = { expected: a.expected }; Q.first(S, step, item, res, day); return [item, res];
   };
-  for (let s; (s = R.intro(S));) { const [item, res] = one(s); if (item.law && res.tries) N.met(S, item, item.place, 0, true, res.first); S.intro++; }
+  for (let s; (s = R.intro(S));) { const [item, res] = one(s); if (item.law && res.tries) N.met(S, item, TR.hillOf(item.place), 0, true, res.first); S.intro++; }
   for (const p of ['teach', 'order']) { const x = C.place(S, p); x.lit = x.lit || day; }
   C.start(S, day);
   for (let n = 0; n < rounds; n++) {

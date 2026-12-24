@@ -9,7 +9,7 @@ def ok(c, what):
 with sync_playwright() as pw:
     b = pw.chromium.launch(); c = b.new_context(viewport={'width': W, 'height': H}, device_scale_factor=1, has_touch=True, reduced_motion='reduce'); p = c.new_page(); errs = []; p.on('pageerror', lambda e: errs.append(str(e))); p.goto(f'file://{ROOT}/{o.file}'); p.wait_for_selector('[data-ok]')
     p.evaluate("()=>{TR.ui.wait=()=>Promise.resolve();const S=TR.app.state;S.intro=99;S.round=12;S.rounds=11;['teach.figures','order.grids','missing.figures','probe.machines','last'].forEach(t=>TR.composer.open(S,t));TR.composer.start(S,1);TR.app.save()}")
-    types = [t for t in p.evaluate("()=>TR.registry.filter(t=>!t.case&&t.status==='live').map(t=>t.id)") if not o.only or t.split('.')[0] in o.only.split(',')]
+    types = [t for t in p.evaluate("()=>TR.registry.filter(t=>!t.case&&t.status==='live').map(t=>t.id)") if not o.only or {t, t.split('.')[0], t.replace('.', '-')} & set(o.only.split(','))]
     idle = "()=>!TR.flow.screen||(!TR.flow.screen.busy&&TR.flow.screen.state.phase!=='run')"
     for t in types:
         for miss in (False, True):
@@ -28,7 +28,7 @@ with sync_playwright() as pw:
                 p.click('[data-ui=main]')
             ok(p.locator('[data-back]').count() > 0, f'{t} ({"wrong" if miss else "right"} first): comes to the end'); ok(not p.evaluate("()=>TR.playtest.errors.length"), t + ': ' + str(p.evaluate("()=>TR.playtest.errors.splice(0)"))[:200]); print(f'{t:18} {"wrong" if miss else "right"} first: {guided} guided taps, first end {played}')
             if o.shots: p.screenshot(path=str(OUT / f'place_{t}_{o.size}.png'))
-    n = p.evaluate("()=>Object.values(TR.app.state.places).filter(x=>x.lit).length"); ok(n >= len(types), f'{n} of {len(types)} places are on the map'); p.evaluate("()=>TR.app.go('map')"); p.wait_for_timeout(200)
+    n = p.evaluate("()=>Object.values(TR.app.state.places).filter(x=>x.lit).length"); ok(n >= len(types), f'{n} of {len(types)} places are lit'); p.evaluate("()=>TR.app.go('map')"); p.wait_for_timeout(200)
     if o.shots: p.screenshot(path=str(OUT / 'places_map.png'), full_page=True)
-    ok(p.evaluate("()=>document.querySelectorAll('.map .hill').length") >= len(types), 'every place has its hill'); ok(not errs, 'errors on the page: ' + ' | '.join(errs[:4])); b.close()
+    hills = p.evaluate("ts=>new Set(ts.map(TR.hillOf)).size", types); ok(p.evaluate("()=>document.querySelectorAll('.map .hill').length") >= hills, f'every place has its hill ({hills})'); ok(not errs, 'errors on the page: ' + ' | '.join(errs[:4])); b.close()
 print('places:', 'all ok' if not bad else f'{bad} failed'); sys.exit(1 if bad else 0)

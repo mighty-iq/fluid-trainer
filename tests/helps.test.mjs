@@ -1,7 +1,7 @@
 /* Show me and "What decided it?": every place, idea and level with several seeds: node tests/helps.test.mjs [seeds] [places]
    At is on the screen · word limits · every sentence is true (checked here against the data of the puzzle, one rule per kind of sentence; a sentence nobody can check fails) ·
    it isn't the answer (at most one in four of the things pointed at is part of a right answer by itself) · no sentence of a law · no word of ours reaches the player. */
-import fs from 'node:fs'; import path from 'node:path'; import vm from 'node:vm'; import { load, ok, end, root } from './load.mjs';
+import fs from 'node:fs'; import path from 'node:path'; import vm from 'node:vm'; import { load, ok, end, root } from './load.mjs'; import { dash } from '../tools/rows.mjs';
 const TR = load(), args = process.argv.slice(2), draft = args.find(a => a.endsWith('.js')), SEEDS = +(args.find(a => /^\d+$/.test(a)) || 4), only = (args.find(a => /^[a-z,]+$/.test(a)) || '').split(',').filter(Boolean);
 if (draft) vm.runInThisContext(fs.readFileSync(path.resolve(draft), 'utf8'), { filename: draft });
 const H = TR.helps, G = TR.worlds.grids, M = TR.worlds.machines, Y = TR.worlds.figures.yes, NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
@@ -158,7 +158,7 @@ const RULES = {
     [/^(\w+) looks? here today, and nothing found/, (m, it, w, at) => it.data.four[idx(at)].l === n_(m[1]) && n_(m[1]) > 0], [/^Nobody has looked here today/, (m, it, w, at) => !it.data.four[idx(at)].l],
     [/^(\w+) (?:taxi|taxis) here\. (\w+) of them had been met before\.$/, (m, it, w, at) => { const t = it.data.four[idx(at)].t; return t.length === n_(m[1]) && count(t, (x, i) => t.indexOf(x) < i) === n_(m[2].replace('None', 'no')); }],
     [/^(\w+) voices? in number (\d)\./, (m, it, w, at) => idx(at) === m[2] - 1 && TR.sum(it.data.four[idx(at)].s.map(x => x[1])) === n_(m[1])], [/^Go from bead to bead\. The same kind follows (never|once|twice|(\w+) times) here, in (\w+) steps?\.$/, (m, it, w, at) => { const t = it.data.four[idx(at)].t; return count(t.slice(1), (x, i) => x === t[i]) === (m[2] ? n_(m[2]) : ['never', 'once', 'twice'].indexOf(m[1])) && t.length - 1 === n_(m[3]); }],
-    [/^(\w+) things are gone from this box\./, (m, it, w, at) => TR.sum(it.data.four[idx(at)].n) === n_(m[1])], [/^(\w+) coaches here\./, (m, it, w, at) => it.data.four[idx(at)].v.length === n_(m[1])], [/^The seller picked some of these\./, (m, it, w, at) => TR.sum(it.data.four[idx(at)].pick || []) > 0],
+    [/^(\w+) things are gone from this box\./, (m, it, w, at) => TR.sum(it.data.four[idx(at)].n) === n_(m[1])], [/^(\w+) coaches here\./, (m, it, w, at) => it.data.four[idx(at)].v.length === n_(m[1])], [/^(\w+) bridges? on this road\./, (m, it, w, at) => it.data.c === 'road' && it.data.four[idx(at)].v.length === n_(m[1])], [/^The seller picked some of these\./, (m, it, w, at) => TR.sum(it.data.four[idx(at)].pick || []) > 0],
     [/^Number (\d) looks good\. But where was it found/, (m, it, w, at) => idx(at) === m[1] - 1 && !!it.data.starts], [/^Number (\d) shows (\d+) turns in all\./, (m, it, w, at) => idx(at) === m[1] - 1 && TR.sum(it.data.four[idx(at)].n) === +m[2]],
     [/^Number (\d) has (\w+) (.+)\. Look on top: (where is that more common|how much does that say)\?$/, (m, it, w, at) => { const d = it.data, x = d.four[idx(at)], r = d.src[0].map((v, k) => [x.n[k], v, Math.max(...d.src.slice(1).map(q => q[k]))]); return idx(at) === m[1] - 1 && r.some(([n, a, b]) => n === (/^\d+$/.test(m[2]) ? +m[2] : n_(m[2])) && (/where/.test(m[4]) ? b > a : a === b)); }],
     [/^Everything number (\d) has fits\./, (m, it, w, at) => { const d = it.data, x = d.four[idx(at)]; return idx(at) === m[1] - 1 && d.src[0].every((v, k) => !x.n[k] || d.src.slice(1).every(q => v > q[k])); }]
@@ -220,7 +220,10 @@ const NAMES = LAW.length > 8;
 
 /* ---------- through everything ---------- */
 ok(NAMES, 'the sentences of the laws were read');
+/* A place without a table in RULES checks the truth of its sentences in its own test (tests/<name>.test.mjs, TR.helps), as those of the third build do. Here it gets the checks that are the same for all. */
+const own = t => !RULES[t.place], tests = t => { const f = path.join(root, 'tests', dash(t.place) + '.test.mjs'); return fs.existsSync(f) && /TR\.helps\b/.test(fs.readFileSync(f, 'utf8')); };
 for (const t of TR.registry) {
+  if (own(t)) ok(tests(t), `${t.place}: nobody checks its help sentences. A table in RULES here, or TR.helps in tests/${dash(t.place)}.test.mjs`);
   const h = H[t.place]; ok(h && MOVES.includes(h.ask) && typeof h.kind === 'string', `${t.place}: a question and a sentence`); if (!h) continue;
   for (const s of [h.kind, ...Object.values(h.kinds || {})]) ok(size(s) <= 14 && !OURS.test(s) && !grams(s).some(g => LAWS.has(g)), `${t.place}: the sentence for the kind: ${s}`);
 }
@@ -231,7 +234,7 @@ for (const t of TR.registry) {
     const name = `${t.place}.${it.idea} ${it.level} ${it.seed} ${when}`; if (!ok(!!x && !!x.at && !!x.say, `${name}: nothing to say`)) return; sentences++;
     const m = html(w); ok(m.includes(`data-at="${x.at}"`) || m.includes(`data-do="${x.at}"`), `${name}: ${x.at} is not on the plate`);
     ok(size(x.say) <= 16, `${name}: ${size(x.say)} words: ${x.say}`); ok(!OURS.test(x.say) && /^[“A-Z0-9−]/.test(x.say) && /[.?]$/.test(x.say), `${name}: how it is written: ${x.say}`); ok(!grams(x.say).some(g => LAWS.has(g)), `${name}: words a law: ${x.say}`);
-    const r = (RULES[t.place] || []).find(q => q[0].test(x.say)); if (!ok(!!r, `${name}: nobody checks this sentence: ${x.say}`)) return; let v = false; try { v = r[1](r[0].exec(x.say), it, w, x.at); } catch (e) { v = false; console.log('   ' + e.message); } ok(v, `${name}: not true: [${x.at}] ${x.say}`);
+    if (own(t)) return; const r = (RULES[t.place] || []).find(q => q[0].test(x.say)); if (!ok(!!r, `${name}: nobody checks this sentence: ${x.say}`)) return; let v = false; try { v = r[1](r[0].exec(x.say), it, w, x.at); } catch (e) { v = false; console.log('   ' + e.message); } ok(v, `${name}: not true: [${x.at}] ${x.say}`);
   };
   const plate = it => w => p.plate(it, w, BOX);
   for (const i of p.ideas) for (let lv = i.lv[0]; lv <= i.lv[1]; lv++) {

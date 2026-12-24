@@ -53,4 +53,20 @@
   TR.brand = {};
   TR.params = {};
   TR.type = id => TR.registry.find(t => t.id === id);
+
+  /* ---------- one hill, several worlds ----------
+     A hill stands on the map ("Keep it going"). Each of its worlds (numbers, beads …) is a place: a file of its own, puzzles of its own, a record of its own in the save. Most hills have one.
+     Only what means the hill asks for it: the map and its sheet, the places of a line, the count of places. */
+  const row = id => TR.registry.find(t => t.id === id || t.place === id);
+  /** The hill of a type or of a place. A setting of real life and a visitor stand for themselves. */
+  TR.hillOf = id => { const t = row(id); return t ? t.hill || t.place : id; };
+  /** The rows of a hill, one for each of its worlds. */
+  TR.worldsOf = hill => TR.registry.filter(t => !t.case && (t.hill || t.place) === hill);
+  /** What players read. A place on a hill with several worlds: "Keep it going, with beads"; short, and for a hill: "Keep it going". */
+  TR.nameOf = (id, short) => { const p = TR.places[id] || TR.places[(TR.worldsOf(id).find(t => TR.places[t.place]) || {}).place]; return !p ? '' : p.world && !short && p.id === id && TR.worldsOf(TR.hillOf(id)).length > 1 ? p.name + ', with ' + p.world : p.name; };
+  /** The highest height a place is dealt at: 12, unless it says otherwise. */
+  TR.topOf = id => TR.places[id] && TR.places[id].top || TR.params.level.levels;
+  /** The word for the world of a place. The first places don't say theirs: nobody needs it before a second world is there. */
+  const FIRST = { missing: 'figures', flaw: 'figures', carry: 'figures', sort: 'figures', guess: 'figures', teach: 'figures', transform: 'pictures', order: 'pictures', twoways: 'pictures', sequence: 'numbers', probe: 'numbers' };
+  TR.worldOf = id => TR.places[id] && TR.places[id].world || FIRST[id] || '';
 })(typeof window !== 'undefined' ? window : globalThis);

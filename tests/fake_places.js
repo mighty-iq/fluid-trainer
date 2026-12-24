@@ -1,6 +1,7 @@
 /* Stand-ins for all places: every puzzle is "tap the right one". They let the flow and the composer be tested fast and before the real places exist. Fills only the places that are missing, or all of them with TR_FAKE_ALL.
    TR.fake.visitors()  adds the visitors that aren't built yet: eight puzzles each, "tap the right one"
    TR.fake.sealed()    sets TR.sealed if data/sealed.js isn't there: six kinds, three bands, sixteen finished puzzles each, made from the held-back ideas; four ideas with four puzzles each, two with few steps and two with many
+   TR.fake.next(rows)  adds the types that are still being built (tools/rows.mjs: waiting()) as copies of finished places, each with the laws and the kind of its own row: only the choosing is tested
    TR.fake.quick()     keeps the real places with their ideas, levels, laws and scripts, and leaves out only the drawing of the puzzles: seasons of hundreds of rounds take seconds. Nothing of it can be played on a screen */
 (function () {
   'use strict';
@@ -42,14 +43,28 @@
   fake.sealed = () => {
     if (TR.sealed) return false; const D = TR.params.draw, V = TR.params.level, kinds = {};
     for (const kind of D.list) {
-      const t = TR.registry.find(x => x.kind === kind && x.status === 'live'), held = TR.places[t.place].ideas.filter(i => i.held); if (!held.length) continue;
+      const t = TR.registry.find(x => x.kind === kind && x.status === 'live' && x.place === (x.hill || x.place) && TR.places[x.place] && TR.places[x.place].ideas.some(i => i.held)); if (!t) continue; const held = TR.places[t.place].ideas.filter(i => i.held);
       kinds[kind] = { type: t.id, bands: D.at.map(at => { const lv = Math.round((at - V.zero) / V.logits_per_level + 0.5); return Array.from({ length: D.per_band }, (_, n) => { const four = n % 4, i = held.slice().sort((a, b) => Math.abs(TR.clamp(lv, a.lv[0], a.lv[1]) - lv) - Math.abs(TR.clamp(lv, b.lv[0], b.lv[1]) - lv) || (a.id < b.id ? -1 : 1))[four % held.length], part = TR.make(t.id, i.id, TR.clamp(lv + (n >> 3) % 2 * (lv > 3 && lv < 9 ? 1 : 0), i.lv[0], i.lv[1]), 7919 * n + kind); return { part, recipe: part.recipe, idea: 'abcd'[four], few: (n >> 2) % 2 === 0 }; }); }) };
       kinds[kind].bands.forEach((b, i) => { const off = b.reduce((s, x) => s + TR.level.difficulty(x.part), 0) / b.length - D.at[i]; for (const x of b) x.part.d = (x.part.d || 0) - off / V.logits_per_level; });      // as hard on average as the real ones are written to be
     }
     TR.sealed = { version: 0, kinds }; return true;
   };
+  /* Where a type of the next build has no finished world on its hill, a place that is played alike lends its ideas. */
+  const LIKE = { switch: 'truth', mix: 'barter', works: 'evidence', setseen: 'spark', unspoken: 'twoways', hands: 'routes', rival: 'last', constraint: 'who', roles: 'carry' };
+  /* The shares of the third question, as the idea lists say (docs/dev/CONTRACTS-M3.md §3.4). */
+  const ELSE = { switch: [100, 100, 100, 100, 75, 50, 25, 33, 33, 67, 67, 50], setseen: Array(12).fill(33), works: [40, 40, 40, 40, 40, 40, 40, 40, 0, 40, 40, 40] };
+  fake.next = rows => {
+    const made = []; for (const t of rows) {
+      if (!TR.type(t.id)) TR.registry.push(t); if (TR.places[t.place]) continue; const from = TR.places[LIKE[t.hill] || t.hill], own = {}, laws = t.laws.slice(); let k = 0;
+      const plain = from.ideas.filter(i => !i.law && !i.held), extra = from.ideas.some(i => i.law) ? [] : plain.filter((_, n) => n % 4 === 2).slice(0, 2 * laws.length);      // the row has laws and the lending place has none: some of its ideas carry them here
+      const ideas = from.ideas.map(i => { const law = laws.length && (i.law || extra.includes(i)) ? Object.assign({}, i.law, { id: laws[k++ % laws.length] }) : undefined, id = t.id.slice(0, 2) + i.id; own[i.id] = id; return Object.assign(Object.create(Object.getPrototypeOf(i)), i, { id, law }); });
+      const script = {}; for (const s in from.script) script[s.startsWith('first_') && own[s.slice(6)] ? 'first_' + own[s.slice(6)] : s] = from.script[s];
+      TR.places[t.place] = Object.assign({}, from, { id: t.place, ideas, script, world: t.place === t.hill ? undefined : t.world, standIn: true }); made.push(t.id);
+      const src = TR.registry.find(x => x.place === from.id && !x.case), row = src && TR.traps && TR.traps[src.id], more = ELSE[t.id]; if (row) TR.traps[t.id] = more ? Object.assign(Object.fromEntries(Object.entries(row).map(([m, l]) => [m, l.map((v, i) => Math.min(v, 100 - more[i]))])), { else: more }) : row;
+    } return made;
+  };
   fake.quick = () => {
-    const T = id => TR.registry.find(t => t.place === id), CASE = { bet: { else: 65 }, objection: { fits: 100 }, settle: { settle: 100 } };
+    const T = id => TR.registry.find(t => t.place === id && !t.case) || TR.registry.find(t => t.place === id), CASE = { bet: { else: 65 }, objection: { fits: 100 }, settle: { settle: 100 } };
     for (const p of Object.values(TR.places)) if (!p.visitor) {
       const t = T(p.id), row = t && (CASE[p.id] || TR.traps && TR.traps[t.id]) || {}, share = (m, lv) => typeof row[m] === 'number' ? row[m] : row[m][lv - 1]; p.refuted = () => ({ at: 'x' }); for (const k in p.script) if (p.script[k].when) p.script[k].when = () => true;
       for (const i of p.ideas) i.draw = (r, lv) => { let u = r() * 100, move = null; for (const m in row) if (move === null) { if (u < share(m, lv)) move = m; else u -= share(m, lv); } return { ask: '', data: { x: r.int(1e9) }, answer: 1, retry: p.id !== 'bet', setting: i.setting, law: i.law ? { without: 0 } : null, trap: move ? { move, answer: 0 } : null }; };

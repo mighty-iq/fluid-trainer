@@ -134,7 +134,7 @@ for (const i of fresh('objection')) if (i.law) { const t = TR.lawlines['objectio
   for (let s = 1; s <= 40; s++) { const it = TR.make('objection', i.id, 1, s); if (it.answer === 'stand' && FAILS.includes(i.id)) ok(TR.lines.met({ lines: {} }, it, 'life:' + i.setting, 1, true, true) === null, i.id + ': no place on a line when the thought fails'); } }
 /* A line is three puzzles; only the first sentence may hold in all of them, whichever two places come before the case. */
 for (const law of ['key', 'order', 'never']) {
-  const rest = TR.registry.filter(t => !t.case).flatMap(t => TR.places[t.place].ideas.filter(i => i.law && i.law.id === law && i.law.holds && i.law.holds[0]).map(i => ({ at: t.place, h: i.law.holds })));
+  const rest = TR.registry.filter(t => !t.case).flatMap(t => TR.places[t.place].ideas.filter(i => i.law && i.law.id === law && i.law.holds && i.law.holds[0]).map(i => ({ at: TR.hillOf(t.id), h: i.law.holds })));
   for (const f of FORMS) for (const i of fresh(f)) if (i.law && i.law.id === law) for (const { holds: h } of rowsOf(f, i)) if (h[0]) ok(!rest.some((a, x) => rest.some((b, y) => y > x && a.at !== b.at && [1, 2, 3].filter(k => h[k] && a.h[k] && b.h[k]).length > 1)), `${i.id}: another sentence could hold in all three puzzles of a line`);
 }
 times.sort((a, b) => a - b); console.log(`TR.make ${f2(times[times.length >> 1])} ms, slowest ${times.at(-1).toFixed(0)} ms`); ok(times[times.length >> 1] < 3 && times.at(-1) < 200, 'speed');

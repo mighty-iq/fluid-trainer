@@ -8,6 +8,7 @@ const kindOf = (d, k) => d.n.map((p, i) => [p, i]).filter(([p]) => p[2] === k).m
 /** Which windows get nothing if these parts (numbers from 0) are broken. opt: another way to read the rule. */
 function dark(d, broken, opt = {}) {
   const parts = kindOf(d, 'p'), wins = kindOf(d, 'w'), bad = new Set(broken.map(i => parts[i]));
+  if (d.net === 'flip') return wins.map(w => { let turns = 0; for (let at = w, e; (e = d.e.find(e => e[1] === at)); at = e[0]) if (bad.has(e[0])) turns++; return opt.once ? turns > 0 : turns % 2 === 1; });      // from the window up to the radio: how often was it turned round?
   if (d.net === 'all' && !opt.any) { const works = i => !bad.has(i) && d.e.filter(e => e[1] === i).every(e => works(e[0])); return wins.map(w => !works(w)); }
   if (opt.needAll) { const works = (i, from) => !bad.has(i) && (d.n[i][2] === 's' || d.e.filter(e => e.includes(i)).map(e => e[0] === i ? e[1] : e[0]).filter(q => q !== from && d.n[q][1] <= d.n[i][1]).every(q => works(q, i))); return wins.map(w => !works(w)); }
   if (d.net === 'two' && !opt.mix) return wins.map(w => { const way = d.n[w][3]; return d.e.some(e => e[2] === way && e.some(q => bad.has(q))); });
@@ -25,8 +26,8 @@ function fits(d, set, opt = {}) {
   return d.tries.every(t => { if (opt.follow) { if (t.x) left = swap(left, t.x); else { gone = gone.concat(t.f); left = set.filter(i => !gone.includes(i)); } } else left = t.x ? swap(set, t.x) : set.filter(i => !t.f.includes(i)); return agree(dark(d, left, opt), t.seen.map(x => x ? 'lit' : 'dark')); });
 }
 const pick = (n, k, from = 0) => k ? range(n).slice(from).flatMap(i => pick(n, k - 1, i + 1).map(l => [i, ...l])) : [[]];
-const smallest = (d, opt) => { const n = kindOf(d, 'p').length; for (const k of [0, 1, 2, 3]) { const l = pick(n, k).filter(s => fits(d, s, opt)); if (l.length) return l; } return []; };
-const began = (d, days) => { const D = steps(d); return range(d.seen.length).filter(i => d.seen.every((x, j) => (D[i][j] <= days) === !!x)).map(i => [i]); };
+const smallest = (d, opt) => { const n = kindOf(d, 'p').length; for (const k of [0, 1, 2, 3, 4]) { const l = pick(n, k).filter(s => fits(d, s, opt)); if (l.length) return l; } return []; };
+const near = (D, l, j) => Math.min(...l.map(i => D[i][j])), began = (d, days) => { const D = steps(d); return pick(d.seen.length, d.two || 1).filter(l => d.seen.every((x, j) => (near(D, l, j) <= days) === !!x)); };
 const answers = (d, opt) => d.net === 'days' ? began(d, d.days) : smallest(d, opt);
 const id = l => l.map(i => 'p' + i).sort(), num = a => a.map(x => +x.slice(1)).sort((x, y) => x - y);
 /** The curtains that tell two causes apart. */
@@ -49,8 +50,9 @@ function trueSay(it, a, say) {
   const d = it.data, set = num(a), now = d.ask === 'look' || d.net === 'days' ? null : dark(d, set), c = clue(d), mine = (l, any) => l === undefined || l === any ? set.length > 2 : TR.same(NUMS(l), set), own = (x, any) => x && mine(x[1], any) ? [x[0], x[2]] : null, own2 = x => x && mine(x[2]) ? x : null; let m;      // the answer the sentence names is the player's
   if ((m = /^(?:Window|Flower|House|Dish) (\w) would (?:go dark|dry out|be missing) too\. It (?:is|was) (?:lit|fresh|served)\.$/.exec(say)) || (m = own(/^With (.+) asleep, (\w) would never hear it\. But \2 knows\.$/.exec(say), 'these')) || (m = /^Then (\w) would be cut off too\. It is fine\.$/.exec(say)) || (m = /^Then (\w) would sit in the dark and call\. It didn’t\.$/.exec(say))) return now[L(m[1])] && c[L(m[1])] === 'lit';
   if ((m = own2(/^(?:Window|Flower|House|Dish) (\w) is (?:dark|dry|missing)\. With (?:only (.+)|just these) (?:broken|blocked) it (?:keeps its light|still gets water|still gets light|would be served)\.$/.exec(say))) || (m = own(/^With (?:only (.+)|just these) asleep, (\w) would still hear it\. But \2 didn’t\.$/.exec(say))) || (m = own2(/^(\w) is cut off\. With (?:(?:a hole|holes) at (.+)|these holes) it is fine\.$/.exec(say))) || (m = own2(/^A call came from (\w)\. With (?:only (.+)|just these) broken it has light\.$/.exec(say)))) return !now[L(m[1])] && c[L(m[1])] === 'dark';
-  if ((m = /^Number (\d) would know by then\. But \1 doesn’t\.$/.exec(say))) return steps(d)[set[0]][m[1] - 1] <= d.days && !d.seen[m[1] - 1];
-  if ((m = /^Number (\d) knows\. From there it takes longer\.$/.exec(say))) return steps(d)[set[0]][m[1] - 1] > d.days && !!d.seen[m[1] - 1];
+  if ((m = /^Number (\d) would know by then\. But \1 doesn’t\.$/.exec(say))) return near(steps(d), set, m[1] - 1) <= d.days && !d.seen[m[1] - 1];
+  if ((m = /^Number (\d) knows\. From there it takes longer\.$/.exec(say))) return near(steps(d), set, m[1] - 1) > d.days && !!d.seen[m[1] - 1];
+  if ((m = /^Then (\w) would have heard (rain|sun)\. But \1 heard (rain|sun)\.$/.exec(say))) return m[2] !== m[3] && now[L(m[1])] === (m[2] === 'rain') && c[L(m[1])] === (m[3] === 'rain' ? 'dark' : 'lit');
   if ((m = /^With ([\d, and]+) (swapped|new), (\w) (had light|was fresh|was still dark|was still dry|went dark|dried out|knew|still didn’t know|didn’t know)\. (?:Here it (stays dark|goes dark|gets light|keeps its light|stays dry|dries out|gets water|stays fresh)|With this answer \3 (never hears it|knows))\.$/.exec(say))) {
     const at = NUMS(m[1]), t = d.tries.find(t => TR.same(t.x || t.f, at) && !!t.x === (m[2] === 'swapped')), i = L(m[3]), is = dark(d, t.x ? swap(set, t.x) : set.filter(q => !t.f.includes(q)))[i], was = !t.seen[i], first = c[i] === 'dark';
     return is !== was && (/^(had|was f|knew)/.test(m[4]) ? !was : was && (/still/.test(m[4]) ? first : !first)) && (m[6] ? (m[6] === 'knows') === !is : is === /^(stays dark|goes dark|stays dry|dries out)$/.test(m[5]) && first === /^(stays dark|stays dry|gets light|gets water)$/.test(m[5])) && agree(now, c);
@@ -64,7 +66,7 @@ function trueSay(it, a, say) {
   }
   throw new Error('cannot read: ' + say);
 }
-const RIGHT = /^(?:(?:A \w+|The cat) in \d(?:, (?:a \w+|the cat) in \d)?\. |[\d, and]+: found\. |[\d, and]+ slept\. |Number \d began\. )(?:Every (?:window|flower|house|dish) fits|Everyone fits|Everything fits)\.$/;
+const RIGHT = /^(?:(?:A \w+|The cat) in \d(?:, (?:a \w+|the cat) in \d)?\. |[\d, and]+: found\. |[\d, and]+ (?:slept|misheard)\. |Number \d began\. |Numbers \d and \d began\. )(?:Every (?:window|flower|house|dish) fits|Everyone fits|Everything fits)\.$/;
 function trueWhy(it) {
   const d = it.data, say = d.why, c = clue(d), parts = range(kindOf(d, 'p').length), behind = i => dark(d, [i]), D = c.map(x => x === 'dark'), is = D.map((x, i) => i).filter(i => D[i]), lit = c.map((x, i) => i).filter(i => c[i] === 'lit'), A = d.ask === 'look' ? null : num(it.answer), only = i => is.every(w => behind(i)[w]) && !lit.some(w => behind(i)[w]); let m;
   if ((m = /^Every (?:dark window|dry flower) is behind (\d), and no (?:lit|fresh) one is\.(?: This time the new part did it\.| One fault is enough\.)?$/.exec(say)) || (m = /^Everyone without the news stands behind (\d), and nobody who has it does\.(?: One sleeper is enough\.)?$/.exec(say)) || (m = /^Every missing dish needs (\d), and no served one does\.$/.exec(say)) || (m = /^Every line that is cut runs through (\d), and no other line does\.$/.exec(say))) return only(m[1] - 1) && (!/new part/.test(say) || d.star === m[1] - 1);
@@ -81,8 +83,10 @@ function trueWhy(it) {
   if ((m = /^(?:Window|Flower) (\w) is (?:dark|dry) too, and it isn’t behind (\d)\. (?:(\d) stands before them all|It takes (\d and \d)\. The new (\d) may well be fine)\.$/.exec(say))) return D[L(m[1])] && !behind(m[2] - 1)[L(m[1])] && d.star === m[2] - 1 && (m[3] ? only(m[3] - 1) && TR.same([m[3] - 1], A) : TR.same(NUMS(m[4]), A) && !A.includes(d.star) && m[5] - 1 === d.star);
   if ((m = /^Window (\w) has no phone, so its silence says nothing\. (\d) stands before everyone who called\.$/.exec(say))) return d.phone[L(m[1])] === 2 && only(m[2] - 1) && TR.same([m[2] - 1], A);
   if ((m = /^From (\w) nobody called, so it has light and (\d) works\. Then it takes (\d and \d)\.$/.exec(say))) return d.phone[L(m[1])] === 0 && behind(m[2] - 1)[L(m[1])] && is.every(w => behind(m[2] - 1)[w]) && TR.same(NUMS(m[3]), A);
-  if ((m = /^No single (?:part is needed for every missing dish and for no served one|place lies on every line that is cut and on no other)\. It takes (\d and \d)\.$/.exec(say))) return parts.every(i => !only(i)) && TR.same(NUMS(m[1]), A);
+  if ((m = /^No single (?:part is needed for every missing dish and for no served one|place lies on every line that is cut and on no other)\. It takes ([\d, and]+)\.$/.exec(say))) return parts.every(i => !only(i)) && TR.same(NUMS(m[1]), A);
   if ((m = /^From (\d) everyone who knows is at most (one line|two lines) away, and everyone else is further\.$/.exec(say))) { const x = steps(d)[m[1] - 1], k = m[2] === 'one line' ? 1 : 2; return d.seen.every((s, j) => (x[j] <= k) === !!s); }
+  if ((m = /^Everyone who knows is at most two lines away from (\d) or (\d), and everyone else is further from both\.$/.exec(say))) { const D = steps(d), l = [m[1] - 1, m[2] - 1]; return TR.same(l, A) && d.seen.every((s, j) => (near(D, l, j) <= 2) === !!s); }
+  if ((m = /^(\d) turned sun into rain, and further down (\d) turned it back into sun\. It takes ([\d, and]+)\.$/.exec(say))) { const P0 = kindOf(d, 'p'), up = i => { const l = []; for (let at = P0[i], e; (e = d.e.find(e => e[1] === at)); at = e[0]) l.push(P0.indexOf(e[0])); return l.filter(q => A.includes(q)); }, u = m[1] - 1, v = m[2] - 1; return TR.same(NUMS(m[3]), A) && A.includes(u) && A.includes(v) && !up(u).length && TR.same(up(v), [u]); }
   throw new Error('cannot read: ' + say);
 }
 
@@ -100,21 +104,21 @@ const READ = {
 function heard(it) {
   const text = P.words(it, P.start(it)), ask = it.ask, lines = /Lines: ([^.]+)\./.exec(text)[1].split('; '), edge = [], all = /needs every line/.test(text), many = s => s.split(/, | and /), parts = new Set(), ends = [];
   const node = s => { if (/^(part|person|place) \d$/.test(s)) parts.add(s); return s; }, ways = [];
-  if (/^After (one day|two days)/.test(ask)) {
+  if (/After (one day|two days)/.test(ask)) {
     const know = new Set(many(/These know: ([^.]+)\./.exec(text)[1])), near = {}; for (const l of lines) { const [a, b] = l.split(' and ').map(x => x.slice(7)); (near[a] = near[a] || []).push(b); (near[b] = near[b] || []).push(a); }
-    const c = Object.keys(near).filter(a => { let s = new Set([a]); for (let k = 0; k < (/two/.test(ask) ? 2 : 1); k++) s = new Set([...s, ...[...s].flatMap(x => near[x])]); return s.size === know.size && [...s].every(x => know.has(x)); }); return c.length === 1 ? ['p' + (c[0] - 1)] : c;
+    const all = Object.keys(near), c = (/^Two people/.test(ask) ? all.flatMap((a, i) => all.slice(i + 1).map(b => [a, b])) : all.map(a => [a])).filter(l => { let s = new Set(l); for (let k = 0; k < (/two days/.test(ask) ? 2 : 1); k++) s = new Set([...s, ...[...s].flatMap(x => near[x])]); return s.size === know.size && [...s].every(x => know.has(x)); }); return c.length === 1 ? c[0].map(x => 'p' + (x - 1)).sort() : c;
   }
-  for (const l of lines) { let m; if ((m = /^(?:light|water) runs through (.+) to (?:window|flower) (\w)$/.exec(l))) { ways.push([many(m[1]).map(node), m[2]]); } else if ((m = /^from (.+?) to (.+)$/.exec(l))) for (const b of many(m[2])) edge.push([node(m[1]), node(b)]); else { const [a, b] = l.split(' and '); edge.push([node(a), node(b)]); } }
+  for (const l of lines) { let m; if ((m = /^(?:light|water|the phone line) runs through (.+) to (?:window|flower|phone) (\w)$/.exec(l))) { ways.push([many(m[1]).map(node), m[2]]); } else if ((m = /^from (.+?) to (.+)$/.exec(l))) for (const b of many(m[2])) edge.push([node(m[1]), node(b)]); else { const [a, b] = l.split(' and '); edge.push([node(a), node(b)]); } }
   const names = [...parts].sort(), end = x => /^(window|flower|person|house|dish) [a-i]$/.test(x), off = gone => {      // the letters that get nothing
     if (ways.length) return new Set(ways.filter(w => w[0].some(p => gone.has(p))).map(w => w[1]));
-    const nodes = [...new Set(edge.flat())]; if (all) { const on = {}, ok = x => on[x] === undefined ? on[x] = !gone.has(x) && edge.filter(e => e[1] === x).every(e => ok(e[0])) : on[x]; return new Set(nodes.filter(x => end(x) && !ok(x)).map(x => x.at(-1))); }
+    const nodes = [...new Set(edge.flat())]; if (/passes on the opposite of what they were told/.test(text)) { const rain = x => { const e = edge.find(e => e[1] === x); return e ? rain(e[0]) !== gone.has(x) : false; }; return new Set(nodes.filter(x => end(x) && rain(x)).map(x => x.at(-1))); } if (all) { const on = {}, ok = x => on[x] === undefined ? on[x] = !gone.has(x) && edge.filter(e => e[1] === x).every(e => ok(e[0])) : on[x]; return new Set(nodes.filter(x => end(x) && !ok(x)).map(x => x.at(-1))); }
     const got = new Set(['the source']), todo = ['the source']; while (todo.length) { const a = todo.pop(); for (const [x, y] of edge) for (const [u, v] of [[x, y], [y, x]]) if (u === a && !got.has(v) && !gone.has(v)) { got.add(v); if (!end(v)) todo.push(v); } } return new Set(nodes.filter(x => end(x) && !got.has(x)).map(x => x.at(-1)));
   };
-  const state = s => { const o = {}; for (const m of s.matchAll(/\b([a-i]):? (dark|lit|dry|fresh|missing|served|cut off|fine|never heard the news|knows the news|called|did not call|has no phone|behind a curtain|was not asked yet)/g)) o[m[1]] = /^(dark|dry|missing|cut off|never|called)/.test(m[2]) ? 0 : /^(has no|behind|was not)/.test(m[2]) ? 2 : 1; return o; }, fit = (o, d) => Object.entries(o).every(([k, x]) => x === 2 || d.has(k) === !x);
+  const state = s => { const o = {}; for (const m of s.matchAll(/\b([a-i]):? (dark|lit|dry|fresh|missing|served|cut off|fine|never heard the news|knows the news|heard rain|heard sun|called|did not call|has no phone|behind a curtain|was not asked yet)/g)) o[m[1]] = /^(dark|dry|missing|cut off|never|heard rain|called)/.test(m[2]) ? 0 : /^(has no|behind|was not)/.test(m[2]) ? 2 : 1; return o; }, fit = (o, d) => Object.entries(o).every(([k, x]) => x === 2 || d.has(k) === !x);
   const tail = text.slice(text.indexOf('Lines: ')).split(/ Try \d, /), first = state(tail[0].slice(tail[0].indexOf('. ') + 2)), noun = names[0].split(' ')[0] + ' ', rows = tail.slice(1).map(t => { const m = /^(?:(\d) and (\d) changed places|new ([\d, and]+)):/.exec(t); return { x: m[1] && [noun + m[1], noun + m[2]], f: m[3] && many(m[3]).map(q => noun + q), o: state(t.slice(m[0].length)) }; });
   const good = l => fit(first, off(new Set(l))) && rows.every(t => fit(t.o, off(new Set(t.x ? l.map(p => p === t.x[0] ? t.x[1] : p === t.x[1] ? t.x[0] : p) : l.filter(p => !t.f.includes(p))))));
   const pick = (k, from) => k ? names.slice(from).flatMap((p, i) => pick(k - 1, from + i + 1).map(q => [p, ...q])) : [[]], code = l => l.map(p => 'p' + (p.split(' ')[1] - 1)).sort();
-  for (let k = 1; k < 4; k++) { const l = pick(k, 0).filter(good); if (!l.length) continue; if (!/would fit/.test(ask)) return l.length === 1 ? code(l[0]) : null; const [a, b] = l.map(x => off(new Set(x))); return l.length === 2 ? Object.keys(first).filter(q => first[q] === 2 && a.has(q) !== b.has(q)).map(q => 'w' + L(q)) : null; }
+  for (let k = 1; k < 5; k++) { const l = pick(k, 0).filter(good); if (!l.length) continue; if (!/would fit/.test(ask)) return l.length === 1 ? code(l[0]) : null; const [a, b] = l.map(x => off(new Set(x))); return l.length === 2 ? Object.keys(first).filter(q => first[q] === 2 && a.has(q) !== b.has(q)).map(q => 'w' + L(q)) : null; }
   return null;
 }
 /* ---------- players who don't think ---------- */
@@ -157,14 +161,17 @@ for (const idea of P.ideas) for (let level = idea.lv[0]; level <= idea.lv[1]; le
     for (const [k, f] of Object.entries(READ)) { const x = f(d); if (!x) continue; const q = rivals[k] = rivals[k] || [0, 0, []]; q[0]++; const say = d.ask === 'look' ? x.length === 2 && telling(d, x).length === 1 && !TR.same(telling(d, x).map(i => 'w' + i), it.answer) : x.length === 1 && !TR.same(id(x[0]), it.answer); if (say) { q[1]++; if (q[2].length < 3) q[2].push(tag); } }
     // every sentence is true, every wrong answer ends properly
     ok(trueWhy(it), tag + ': why is not true: ' + d.why); said.n++;
-    if (seed <= 25) { const all = d.ask === 'look' ? hidden(d).map(i => ['w' + i]) : d.ask === 'start' ? range(n(d)).map(i => ['p' + i]) : pick(n(d), 1).concat(pick(n(d), 2), pick(n(d), 3).filter((_, i) => i % 5 === seed % 5)).map(id);
+    if (seed <= 25) { const all = d.ask === 'look' ? hidden(d).map(i => ['w' + i]) : d.ask === 'start' ? pick(n(d), d.two || 1).map(id) : pick(n(d), 1).concat(pick(n(d), 2), pick(n(d), 3).filter((_, i) => i % 5 === seed % 5)).map(id);
       for (const a of all) { const r = P.run(it, a, P.fill(it, a)), right = P.judge(it, a).right, f = P.refuted(it, a); said.n++; ok(right ? r.end === 'right' && r.steps.every(s => s.ok) && !f : r.end === 'breaks' && r.steps.at(-1).ok === false, tag + ' ' + a + ' ends as ' + r.end); ok(words(r.say) <= 14, tag + ' says too much: ' + r.say); ok(right && d.ask !== 'look' ? RIGHT.test(r.say) : trueSay(it, a, r.say), tag + ' ' + a + ': not true: ' + r.say); if (f && d.ask === 'broke') ok(r.steps.at(-1).at === f.at, tag + ': the run stops where the answer is refuted'); ok(!/undefined|null|NaN/.test(r.say + r.steps.map(s => s.show || '').join('')), tag + ': something undefined is drawn'); } }
     for (const box of [{ w: 336, h: 200 }, { w: 256, h: 284 }]) ok(!/undefined|null|NaN/.test(P.plate(it, P.fill(it, it.trap.answer), box) + P.tools(it, P.start(it), box) + P.words(it, P.fill(it, it.answer)) + P.thumb(it, { w: 160, h: 72 })), tag + ': something undefined is drawn');
   }
   looks.push([at, pics.size]); memory[at] = [Math.max(...Object.values(common)) / N, Math.max(...Object.values(where)) / N, Object.keys(where).length]; ok(pics.size >= N * (N > 60 ? 0.6 : 0.8), at + ': only ' + pics.size + ' different pictures of ' + N);
 }
 for (let l = 1; l <= 12; l++) ok(TR.ideasFor('fault', l).filter(i => !i.law && !i.held).length >= 2, 'level ' + l + ' has two ideas without a law');
-ok(P.ideas.filter(i => i.held).length === 3 && P.ideas.filter(i => !i.held && !i.law).length >= 10, 'ten ideas and three that are held back');
+ok(P.ideas.filter(i => i.held).length === 4 && P.ideas.filter(i => !i.held && !i.law).length >= 10, 'ten ideas and four that are held back');
+/* what is held back grows from stage to stage: levels 3 and 4 · 5 to 7 · 8 and 9 */
+{ const rowsOf = d => new Set(kindOf(d, 'p').map(i => d.n[i][1])).size, SIZE = { kitchen: (d, it) => [rowsOf(d), kindOf(d, 'w').length, it.answer.length], hole: (d, it) => [d.side.length, new Set(d.side).size, it.answer.length], gossip: d => [d.days, d.two || 1], turned: (d, it) => [n(d), it.answer.length] }, WANT = { kitchen: [[[2, 2], [4, 4], [1, 1]], [[3, 3], [5, 5], [1, 1]], [[3, 4], [6, 6], [2, 3]]], hole: [[[4, 5], [2, 2], [1, 1]], [[5, 5], [2, 2], [2, 2]], [[6, 6], [3, 3], [2, 3]]], gossip: [[[1, 1], [1, 1]], [[2, 2], [1, 1]], [[2, 2], [2, 2]]], turned: [[[5, 6], [2, 2]], [[7, 8], [3, 3]], [[8, 9], [4, 4]]] };
+  for (const id in SIZE) for (let l = 3; l <= 9; l++) for (let s = 1; s <= 30; s++) { const it = TR.make('fault', id, l, s * 31), v = SIZE[id](it.data, it); ok(v.every((x, i) => x >= WANT[id][l < 5 ? 0 : l < 8 ? 1 : 2][i][0] && x <= WANT[id][l < 5 ? 0 : l < 8 ? 1 : 2][i][1]), `${id} level ${l}: its size is ${v}`); } }
 { const wires = i => { const it = TR.make('fault', i.id, i.lv[0], 1).data; return it.net + '/' + it.shape; }, open = new Set(P.ideas.filter(i => !i.held).flatMap(i => range(12).map(s => { const d = TR.make('fault', i.id, i.lv[0], s + 1).data; return d.net; }))); for (const i of P.ideas.filter(i => i.held)) { const w = wires(i); kinds[i.id] = w; ok(!open.has(w.split('/')[0]), i.id + ' uses a net that is trained: ' + w); } }
 
 /* ---------- the fixed puzzles, tapped through ---------- */

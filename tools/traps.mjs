@@ -2,12 +2,13 @@
    node tools/traps.mjs            makes the rows again whose puzzle files have changed, and writes data/live.json "traps"
    node tools/traps.mjs --all      makes every row again
    node tools/traps.mjs --check    exits 1 when a row is older than its puzzle files or a type has no row (--check --all: makes every row again and compares) */
-import fs from 'node:fs'; import path from 'node:path'; import { createHash } from 'node:crypto'; import { fileURLToPath } from 'node:url'; import { load, root } from '../tests/load.mjs';
+import fs from 'node:fs'; import path from 'node:path'; import { createHash } from 'node:crypto'; import { fileURLToPath } from 'node:url'; import { load, root } from '../tests/load.mjs'; import { dash } from './rows.mjs';
 const file = path.join(root, 'data/live.json'), live = JSON.parse(fs.readFileSync(file, 'utf8')), check = process.argv.includes('--check'), all = process.argv.includes('--all'), SEEDS = 8, MOVES = ['fits', 'settle', 'else'];
 const TR = load([]), types = TR.registry.filter(t => t.status === 'live' && !t.case), read = f => fs.existsSync(path.join(root, f)) ? fs.readFileSync(path.join(root, f), 'utf8') : '';
-const shared = ['js/core/base.js', 'js/core/place.js', ...fs.readdirSync(path.join(root, 'js/worlds')).sort().map(f => 'js/worlds/' + f)].map(read).join('\n');
+const bare = s => s.replace(/^\s*\/\*[\s\S]*?\*\/\n/gm, '');      // a comment on lines of its own makes no puzzles
+const shared = ['js/core/base.js', 'js/core/place.js', ...JSON.parse(read('tools/manifest.json')).engine.filter(f => f.startsWith('js/worlds/')).sort()].map(read).map(bare).join('\n');      // a world that is still being built changes nothing here
 /** Changes when a file changes that makes the puzzles of this type. */
-export const mark = t => createHash('sha256').update(shared + read(`js/places/${t.place}.js`) + read(`js/cases/${t.place}.js`) + read(`data/ideas/${t.place}.js`)).digest('hex').slice(0, 10);
+export const mark = t => createHash('sha256').update(shared + read(`js/places/${dash(t.place)}.js`) + read(`js/cases/${t.place}.js`) + read(`data/ideas/${dash(t.place)}.js`)).digest('hex').slice(0, 10);
 /** One row: { move: [twelve shares] }, trained ideas that carry no law, each idea weighing the same. */
 export function row(TR, t, seeds = SEEDS) {
   const out = {}, ideas = TR.places[t.place].ideas.filter(i => !i.held && !(i.law && !i.law.open));

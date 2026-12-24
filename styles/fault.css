@@ -1,6 +1,8 @@
 /* What broke?: a map of lines, parts with numbers, windows with letters. Light, water and news have a colour and a thickness; what is cut off is thin and dotted. */
 .fault-board{display:grid;position:relative;--go:#ffd23f;--lit:#ffd23f;--night:#17191c}
 .fault-board.garden{--go:var(--c1)}.fault-board.news,.fault-board.town{--go:var(--c4)}.fault-board.kitchen{--go:var(--c2)}
+/* the radio: sun runs yellow, its opposite blue with dashes; both are on their way */
+.fault-wires .rim.wet{stroke:var(--ink);stroke-width:8}.fault-wires .in.wet{stroke:var(--c1);stroke-width:5}.fault-board .in.brolly{fill:var(--c1)}.fault-board .drops{fill:none;stroke:var(--c1);stroke-width:2;stroke-linecap:round}.fault-board .shades{fill:var(--ink);stroke:var(--ink);stroke-width:1;stroke-linejoin:round}
 .fault-map{position:relative;min-width:0}
 .fault-l{position:absolute;inset:0;pointer-events:none}.fault-l>*{pointer-events:auto}
 .fault-back,.fault-wires{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
@@ -11,6 +13,8 @@
 .fault-wires .rim.go{stroke:var(--ink);stroke-width:8}.fault-wires .in.go{stroke:var(--go);stroke-width:5}
 .fault-wires .rim.t1{stroke:var(--c2)}.fault-wires .in.t1{stroke:var(--bg);stroke-dasharray:6 7}.fault-wires .rim.t0{stroke:var(--c1)}
 .fault-wires .rim.t0.go,.fault-wires .rim.t1.go{stroke:var(--ink)}.fault-wires .in.t0.go{stroke:var(--c1)}.fault-wires .in.t1.go{stroke:var(--lit);stroke-dasharray:none}
+/* the phone line: green, with cross strokes */
+.fault-wires .rim.t2{stroke:var(--c3)}.fault-wires .in.t2{stroke:var(--bg);stroke-dasharray:1.500 5}.fault-wires .rim.t2.go{stroke:var(--ink)}.fault-wires .in.t2.go{stroke:var(--c3);stroke-dasharray:none}
 .fault-wires .off{stroke:var(--edge);stroke-width:2.200;stroke-dasharray:1 6}
 .fault-wires .fell{animation:fault-fell .34s ease-out}@keyframes fault-fell{from{stroke:var(--go);stroke-width:8;stroke-dasharray:none}}
 .fault-board svg,.fault-face svg{display:block;overflow:visible}

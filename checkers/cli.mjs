@@ -8,7 +8,7 @@ export const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return 
 /** Is this file the one that was started? */
 export const started = url => !!process.argv[1] && path.basename(process.argv[1]) === path.basename(new URL(url).pathname);
 export function run(place, type, check, o = {}) {
-  const TR = load(), P = TR.places[place], N = +arg('n', 60), only = arg('ideas', '').split(',').filter(Boolean), items = [], t0 = Date.now();
+  const TR = load([place]), P = TR.places[place], N = +arg('n', 60), only = arg('ideas', '').split(',').filter(Boolean), items = [], t0 = Date.now();
   if (!flag('sealed')) {
     for (const i of P.ideas) if (!only.length || only.includes(i.id)) for (let l = i.lv[0]; l <= i.lv[1]; l++) for (let s = 1; s <= N; s++) { const it = TR.make(type, i.id, l, 7919 * s + l); if (it) items.push(it); else console.log(`no puzzle: ${i.id} level ${l} seed ${7919 * s + l}`); }
     if (!only.length) for (const s of [...Object.keys(P.script), 'controls']) { const it = TR.scripted(type, s); if (it) items.push(it); }

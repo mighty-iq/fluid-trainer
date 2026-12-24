@@ -12,6 +12,7 @@
      c 'next'   the clue is the step from one bead to the next. src: [same again so many times in ten, …], four: [{ t: [0, 1, 1, …] }]
      c 'gone'   ten in a box, and nothing is put back. src and four as in 'mix'
      c 'crowd'  whom do you meet? four: [{ v: [people in each coach] }], full: so many are a full coach
+     c 'road'   all of them have to be open. four: [{ v: [each bridge is open on so many days in ten] }]
    answer = the number of one of the four, 0 to 3
    work   = { pick: null | 0..3, open: true after the hundreds were opened, tell: true while it is explained } */
 (function () {
@@ -33,6 +34,7 @@
   /** The chance of each of the four, 0 to 1. With 'look' they share one hundred, else each has a hundred of its own. */
   function chance(d) {
     if (d.c === 'look') { const w = d.four.map(x => { let v = x.n; for (let i = 0; i < x.l; i++) v /= d.miss; return v; }), s = sum(w); return w.map(v => v / s); }
+    if (d.c === 'road') return d.four.map(x => x.v.reduce((p, v) => p * v / 10, 1));
     if (d.c === 'crowd') return d.four.map(x => sum(x.v.filter(v => v >= d.full)) / sum(x.v));
     return d.four.map(x => { const w = weights(d, x), s = sum(w); return s ? w[0] / s : 0; });
   }
@@ -83,6 +85,7 @@
     string: '<path d="M3 8c10 34 48 34 58 0"/><circle class="evidence-w" cx="8" cy="19" r="4.500"/><circle class="evidence-k" cx="15" cy="27" r="4.500"/><circle class="evidence-k" cx="25" cy="32" r="4.500"/><circle class="evidence-w" cx="36" cy="32.500" r="4.500"/><circle class="evidence-w" cx="47" cy="28" r="4.500"/><circle class="evidence-k" cx="55" cy="20" r="4.500"/>',
     box: '<path d="M22 14V8c0-6 20-6 20 0v6"/><rect class="evidence-a" x="5" y="14" width="54" height="28" rx="5"/><path d="M5 25h54"/><path class="evidence-w" d="M27 21h10v9H27Z"/>',
     train: '<path class="evidence-d" d="M3 36V14C3 7 8 4 14 4h36c6 0 11 3 11 10v22Z"/><path class="evidence-w" d="M10 12h18v11H10ZM36 12h18v11H36Z"/><path d="M3 29h58M12 42l4-6M52 42l-4-6M24 42h16"/>',
+    road: '<path class="evidence-a" d="M2 34c7-5 13 5 20 0s13 5 20 0 13 5 20 0v8H2Z"/><path class="evidence-b" d="M2 12c10-6 50-6 60 0v7H2Z"/><path d="M9 19v17M55 19v17M9 23c12 0 16 4 18 11M55 23c-12 0-16 4-18 11"/>',
     coat: '<path d="M32 9c0-3 5-3 5-6s-7-3-7 0"/><path class="evidence-b" d="m24 10 8 4 8-4 13 9 5 16-9 2-2-6v11H17V31l-2 6-9-2 5-16Z"/><path d="M32 14v28M38 26h6M20 26h6"/>', sofa: '<path class="evidence-d" d="M12 20V11c0-6 40-6 40 0v9Z"/><path class="evidence-d" d="M3 22c0-6 10-6 10 0v6h38v-6c0-6 10-6 10 0v15H3Z"/><path d="M32 8v20M9 37v5M55 37v5"/>', car: '<path class="evidence-a" d="M3 33V22l12-3 9-11h18l11 11 8 3v11Z"/><path class="evidence-w" d="m20 19 7-7h6v7ZM37 19v-7h4l7 7Z"/><circle class="evidence-k" cx="17" cy="34" r="6"/><circle class="evidence-k" cx="47" cy="34" r="6"/>', bag: '<path d="M22 15c0-15 20-15 20 0"/><path class="evidence-c" d="M10 14h44l4 28H6Z"/><path d="M8 24h48"/><circle class="evidence-l" cx="32" cy="24" r="3"/>',
     desk: '<path class="evidence-b" d="M4 12h56v6H4Z"/><path class="evidence-w" d="M36 18h20v18H36Z"/><path d="M8 18v24M56 36v6M36 27h20M44 22.500h4M44 31.500h4M36 36v6"/>', bed: '<path d="M4 6v36M60 24v18"/><path class="evidence-a" d="M4 24h56v11H4Z"/><path class="evidence-w" d="M8 24c0-9 16-9 16 0Z"/>', yard: '<path d="M2 42h60"/><path class="evidence-c" d="M8 40c-6-8 2-14 6-12 0-8 12-8 12 0 5-1 9 6 5 12Z"/><path class="evidence-b" d="M42 40V22l8-7 8 7v18Z"/><path d="M50 40V30"/>', hall: '<path class="evidence-w" d="M20 42V4h24v38Z"/><path d="M12 42h40"/><circle class="evidence-k" cx="39" cy="24" r="1.500"/><path class="evidence-b" d="M12 38h-8v4h10Z"/>'
   };
@@ -108,7 +111,8 @@
     look: { one: 'place', dot: 'it was there', ask: d => `The ${d.what || 'key'} is in one of four places. Where is it most likely now?`, are: () => 'have it there' },
     string: { obj: 'string', one: 'string', title: 'Ten times a bead and the next one, by …', who: { Ida: ['Ida', 'Ida'], Oto: ['Oto', 'Oto'] }, even: (a, b) => `There are as many strings by ${a} as by ${b}.`, ask: w => `Four strings of beads. Which one is most likely by ${w}?`, are: w => `are by ${w}`, by: w => w },
     box: { obj: 'box', one: 'lunch box', title: 'Ten things in the lunch box of …', who: { Ada: ['Ada', 'Ada'], Bo: ['Bo', 'Bo'], Cem: ['Cem', 'Cem'] }, even: (a, b) => `Taken without looking. As many ${a}’s as ${b}’s.`, ask: w => `Four lunch boxes, partly eaten. You see what’s gone. Which is most likely ${w}’s?`, are: w => `are ${w}’s`, by: w => w, does: 'has', types: { nut: ['nut', 'nuts'], grape: ['grape', 'grapes'], egg: ['egg', 'eggs'] } },
-    train: { obj: 'train', one: 'train', dot: 'says yes', ask: () => 'You ask any passenger: is your coach full? Where is “yes” most likely?', are: () => 'say yes' }
+    train: { obj: 'train', one: 'train', dot: 'says yes', ask: () => 'You ask any passenger: is your coach full? Where is “yes” most likely?', are: () => 'say yes' },
+    road: { obj: 'road', one: 'road', dot: 'open all the way', ask: () => 'Four roads with bridges. Which one is most likely open all the way?', are: () => 'open all the way' }
   };
   const PLACE = { coat: 'the coat', sofa: 'the sofa', car: 'the car', bag: 'the bag', desk: 'the desk', bed: 'the bed', yard: 'the yard', hall: 'the hall' };
   const START = { morning: ['sun', 'in the morning', 'morning'], evening: ['orb', 'in the evening', 'evening'], wood: ['wood', 'in the wood', 'wood'], pond: ['pond', 'by the pond', 'pond'] };
@@ -135,7 +139,8 @@
     else if (d.c === 'again') { const n = top(d.four.map(x => x.t.length)); for (const per of [3, 4]) { L.per = per; L.ts = Math.min(roomy ? 26 : 21, inner / per); L.hand = Math.ceil(n / per) * (L.ts + 2); if (fits(L.hand)) break; } }
     else if (d.c === 'say') { const n = Math.max(3, ...d.four.map(x => x.s.length)), v = top(d.four.map(x => top(x.s.map(s => s[1])))); L.ts = Math.min(roomy ? 24 : 19, inner / n, Math.max(11, (rest - low - 54) / (1.25 * v + 1))); L.hand = v * L.ts * 1.25 + L.ts + 2; }
     else if (d.c === 'next') { const n = top(d.four.map(x => x.t.length)); L.ts = Math.floor(Math.min(roomy ? 19 : 14, Math.max(9.5, (rest - low - 56) / n)) * 10) / 10; L.hand = n * L.ts + 2; }
-    else { L.ts = roomy ? 6.4 : wide ? 4.2 : 5; L.per = Math.max(2, Math.floor((inner + 3) / (2 * L.ts + 9))); L.hand = Math.ceil(top(d.four.map(x => x.v.length)) / L.per) * (4 * L.ts + 8); }
+    else if (d.c === 'road') { L.ts = Math.min(roomy ? 9 : 7, (inner - 1) / 10); L.hand = top(d.four.map(x => x.v.length)) * (L.ts + 6.5); }
+    else for (L.ts of roomy ? [8, 7.2, 6.4, 5.8] : [7.2, 6.4, 5.8, 5.4]) { L.per = Math.max(2, Math.floor((inner + 3) / (2 * L.ts + 9))); L.hand = Math.ceil(top(d.four.map(x => x.v.length)) / L.per) * (4 * L.ts + 8); if (fits(L.hand)) break; }      // the dots are at least 4 across
     L.ts = Math.floor(L.ts * 10) / 10; L.hand = Math.ceil(L.hand); const free = rest - L.hand;
     L.fp = Math.floor(TR.clamp(Math.min((cw - 2) / 10, (free - (roomy ? 40 : low)) / 10), 5.2, 12.5) * 10) / 10; L.obj = Math.floor(TR.clamp(free - L.fp * 10, low, roomy ? 62 : 34)); L.cell = L.obj + L.hand + pad; L.H = Math.ceil(L.key + air + L.cell + 6 + L.fp * 10 + foot + capH); return L;
   }
@@ -146,7 +151,7 @@
 
   /* ---------- what the sources are like ---------- */
   const even = d => sk(d).even(name(d, 0), d.src.length < 3 ? name(d, 1) : null);
-  const label = (d, k, h) => { const w = who(d, k); return `<span class="evidence-name">${face(w[0], h)}<b>${bare(w[1])}</b></span>`; }, plain = (icon, text) => `<div class="evidence-src evidence-fact">${icon}<span class="evidence-says">${text}</span></div>`;
+  const label = (d, k, h) => { const w = who(d, k); return `<span class="evidence-name">${face(w[0], h)}<b>${bare(w[1])}</b></span>`; }, plain = (icon, text, cls) => `<div class="evidence-src evidence-fact${cls ? ' ' + cls : ''}">${icon}<span class="evidence-says">${text}</span></div>`;
   /** Ten pieces of each source. The same type stands in the same columns, so that the eye can compare. */
   function legend(it, L, width, tell) {
     const d = D(it), W = width - 20, nameW = W * (d.c === 'again' ? 0.35 : 0.27), out = [], line = (l, r, cls) => out.push(`<div class="evidence-src ${cls || ''}" style="height:${f1(L.lh)}px;grid-template-columns:${f1(nameW)}px minmax(0,1fr)">${l}${r}</div>`), i0 = L.lh - 3;
@@ -166,15 +171,18 @@
     else if (d.c === 'next') {
       out.push(`<p class="evidence-title">${sk(d).title}</p>`); const s = Math.min(26, (W - nameW - 6) / 10);
       d.src.forEach((n, k) => line(label(d, k, i0), svg(s * 10, 16, seq(10).map(i => `<g transform="translate(${f1(i * s)} 0)"><circle class="evidence-bead evidence-${i % 2 ? 'w' : 'k'}" cx="6" cy="8" r="4.800"/><circle class="evidence-bead evidence-${i < n === !(i % 2) ? 'k' : 'w'}" cx="15.200" cy="8" r="4.800"/></g>`).join('')))); out.push(`<p class="evidence-start">${even(d)}</p>`);
-    } else out.push(plain(coach(8, 4.2, 8), `a full coach has ${num(d.full)} people`), plain(coach(3, 4.2, 8), 'here seats are free'));
+    } else if (d.c === 'road') out.push(plain(svg(52, 16, deck(7, 0, 1, 5.1)), 'open on seven days in ten', 'evidence-broad'), plain(svg(26, 20, `<path class="evidence-rope" d="M13 1v16m-5-6 5 6 5-6"/>`), 'you need every bridge on your road', 'evidence-broad'));
+    else out.push(plain(coach(8, 4.2, 8), `a full coach has ${num(d.full)} people`), plain(coach(3, 4.2, 8), 'here seats are free'));
     return `<div class="evidence-key"${L.wide ? '' : ` style="width:${f1(width)}px;height:${L.key}px"`}>${out.join('')}</div>`;
   }
   const SIGNS = ['star', 'moon', 'heart', 'drop', 'bolt', 'leaf', 'cross', 'note'], SIGN = { star: 'm12 4 2.300 5 5.500.6-4 3.700 1.100 5.500L12 16l-4.900 2.800 1.100-5.500-4-3.700 5.500-.6Z', moon: 'M14 4.500a7.500 7.500 0 1 0 5 10.500 8 8 0 0 1-5-10.500Z', heart: 'M12 19C3 13 4.500 5.500 8.700 5.500c1.700 0 2.800 1 3.300 2.400.5-1.400 1.600-2.400 3.300-2.400C19.500 5.500 21 13 12 19Z', drop: 'M12 3.500c4 5.500 6 8 6 10.500a6 6 0 0 1-12 0c0-2.500 2-5 6-10.500Z', bolt: 'M14 3 6 13h5l-1.500 8L18 10.500h-5Z', leaf: 'M5 19C4 9 10 4.500 19.500 4.500 20 14 14.500 19.500 5 19Z', cross: 'M9.500 4h5v5.500H20v5h-5.500V20h-5v-5.500H4v-5h5.500Z', note: 'M9 17V5l10-2v12a3 2.500 0 1 1-2.500-2.500V7L11.500 8v9.500A3 2.500 0 1 1 9 17Z' };
   /** A taxi seen from the front; the sign on its roof tells it from the others. */
   const cab = (x, y, w, sign, cls) => sign === null ? `<g class="evidence-i" transform="translate(${f1(x)} ${f1(y)}) scale(${Math.round(w / 24 * 1000) / 1000})"><path class="evidence-l" d="M3 17v-6l3-6h12l3 6v6Z"/><path class="evidence-w" d="M6.500 10.500 8 7h8l1.500 3.500Z"/><path class="evidence-k" d="M4 17h4v2.500H4ZM16 17h4v2.500h-4Z"/></g>`
     : `<g class="evidence-i ${cls || ''}" transform="translate(${f1(x)} ${f1(y)}) scale(${Math.round(w / 24 * 1000) / 1000})"><rect class="evidence-l" x="1.500" y="1.500" width="21" height="21" rx="5"/><path class="evidence-k" stroke="none" d="${SIGN[SIGNS[sign]]}" transform="translate(1.200 1.200) scale(.9)"/></g>`;
+  /** A bridge: ten days, a dark dot for each on which it is open. */
+  const deck = (n, x, y, p) => seq(10).map(i => `<circle class="evidence-day${i < n ? ' evidence-k' : ''}" cx="${f1(x + (i + 0.5) * p)}" cy="${f1(y + p / 2)}" r="${f1(p * (i < n ? 0.41 : 0.34))}"/>`).join('') + `<path class="evidence-deck" d="M${f1(x)} ${f1(y + p + 1.8)}h${f1(10 * p)}m${f1(-8.5 * p)} 0v2.500m${f1(7 * p)}-2.500v2.500"/>`;
   /** A coach from above, a dot for everybody in it. */
-  const coach = (n, s, seats, cls) => { const h = Math.ceil(seats / 2) * s + 5, w = 2 * s + 6; return svg(w, h, `<rect class="evidence-coach${n >= 8 ? ' evidence-packed' : ''}" x="1" y="1" width="${f1(w - 2)}" height="${f1(h - 2)}" rx="3"/>` + seq(n).map(i => `<circle class="evidence-k" cx="${f1(3 + s * (i % 2 + 0.5))}" cy="${f1(2.500 + s * (Math.floor(i / 2) + 0.5))}" r="${f1(s * 0.36)}"/>`).join(''), cls); };
+  const coach = (n, s, seats, cls) => { const h = Math.ceil(seats / 2) * s + 5, w = 2 * s + 6; return svg(w, h, `<rect class="evidence-coach${n >= 8 ? ' evidence-packed' : ''}" x="1" y="1" width="${f1(w - 2)}" height="${f1(h - 2)}" rx="3"/>` + seq(n).map(i => `<circle class="evidence-k" cx="${f1(3 + s * (i % 2 + 0.5))}" cy="${f1(2.500 + s * (Math.floor(i / 2) + 0.5))}" r="${f1(s * 0.4)}"/>`).join(''), cls); };
 
   /* ---------- the clues of one of the four ---------- */
   /** What a piece looks like while it is explained: d.mark names a class for each type ('key' it decides, 'off' it says nothing), d.cancel two types that cancel out, d.extra a type and how many of it the other box had. */
@@ -201,6 +209,7 @@
       return svg(W, L.hand, x.s.map(([yes, len, near], j) => at(d.near ? near ? 'near' : 'far' : 'eye', sx(j) + s * 0.04, 0, s * 0.92) + seq(len).map(k => { const cx = sx(j) + s / 2, cy = s + 1 + k * dy + s / 2; return (k ? `<path class="evidence-rope" d="M${f1(cx)} ${f1(cy - dy + r)}V${f1(cy - r)}"/>` : '') + `<g class="${tell && k ? 'evidence-off' : ''}"><circle class="evidence-voice${yes ? ' evidence-yes' : ''}" cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(r)}"/><path class="evidence-mark${yes ? ' evidence-yes' : ''}" d="${yes ? `M${f1(cx - r * 0.5)} ${f1(cy + r * 0.05)}l${f1(r * 0.36)} ${f1(r * 0.4)} ${f1(r * 0.66)}-${f1(r * 0.85)}` : `M${f1(cx - r * 0.4)} ${f1(cy - r * 0.4)}l${f1(r * 0.8)} ${f1(r * 0.8)}m0-${f1(r * 0.8)}l-${f1(r * 0.8)} ${f1(r * 0.8)}`}"/></g>`; }).join('')).join(''));
     }
     if (d.c === 'next') { const y = j => (j + 0.5) * s + 1; return svg(W, L.hand, `<path class="evidence-rope" d="M${f1(W / 2)} ${f1(y(0))}V${f1(y(x.t.length - 1))}"/>` + x.t.map((v, j) => `<circle class="evidence-bead evidence-${v ? 'k' : 'w'}" cx="${f1(W / 2)}" cy="${f1(y(j))}" r="${f1(s * 0.42)}"/>` + (tell && j && (v === x.t[j - 1]) === d.src[0] > 5 ? `<path class="evidence-link" d="M${f1(W / 2 + s * 0.85)} ${f1(y(j) - s * 0.86)}v${f1(s * 0.72)}"/>` : '')).join('')); }
+    if (d.c === 'road') return svg(W, L.hand, x.v.map((v, j) => deck(v, (W - 10 * s) / 2, j * (s + 6.5) + 0.5, s)).join(''));
     return `<span class="evidence-coaches" style="height:${L.hand}px">${x.v.map(v => coach(v, L.ts, d.top, tell && v < d.full ? 'evidence-off' : '')).join('')}</span>`;
   }
 
@@ -222,6 +231,7 @@
   function says(d, i) {
     const x = d.four[i], T = d.types ? types(d) : [], l = n => n.map((c, t) => c ? many(c, T[t]) : '').filter(Boolean).join(', ') || 'nothing';
     if (d.big) return `${x.n[0]} wins in ${x.n[0] + x.n[1]} turns`; if (d.c === 'look') return `${PLACE[x.id]}: found there ${x.n === 1 ? 'once' : num(x.n) + ' times'} before, ${num(x.l)} ${x.l === 1 ? 'look' : 'looks'} today`; if (d.c === 'again') return 'taxis with these signs: ' + x.t.map(v => SIGNS[v]).join(', '); if (d.c === 'next') return 'beads: ' + x.t.map(v => v ? 'dark' : 'light').join(', '); if (d.c === 'crowd') return 'people in the coaches: ' + x.v.join(', ');
+    if (d.c === 'road') return x.v.length < 2 ? `a bridge that is open on ${num(x.v[0])} days in ten` : `${num(x.v.length)} bridges, open on ${x.v.map(num).join(', ').replace(/, (\w+)$/, ' and $1')} days in ten`;
     if (d.c === 'say') return x.s.map(([yes, len, near]) => `one who saw it${d.near ? near ? ' from near' : ' from far' : ''} says ${yes ? 'yes' : 'no'}${len > 1 ? `, ${num(len - 1)} more ${len === 2 ? 'has' : 'have'} it from there` : ''}`).join('; ');
     return (x.pick ? `${x.blind ? 'the seller, without looking' : 'picked by the seller'}: ${l(x.pick)}; taken without looking: ` : '') + l(x.n) + (d.starts ? `, ${START[d.at[x.at]][1]}` : '');
   }
@@ -229,9 +239,9 @@
   function plate(it, w, box) {
     const d = D(it), L = plan(d, box); last = L;
     const cell = i => `<div class="evidence-cell${w.open && i === best(d) ? ' evidence-won' : ''}" data-at="c${i}">${card(it, i, w, L)}<div class="evidence-field" data-at="f${i}" style="height:${f1(L.fp * 10 + 21)}px">${w.open ? judged(it, i, w.pick, L) : field(it, i, 0, L)}</div></div>`;
-    return `<div class="evidence${L.wide ? ' evidence-wide' : ''}${L.roomy ? ' evidence-roomy' : ''}${L.obj < 30 || L.wide ? ' evidence-low' : ''}" style="width:${L.W}px;height:${L.H}px">${L.wide ? '' : `<div data-at="key">${legend(it, L, L.W, w.tell)}</div>`}<div class="evidence-four" style="grid-template-columns:repeat(4,${L.cw}px);gap:${L.gap}px">${FOUR.map(cell).join('')}</div>${L.wide ? '' : `<p class="evidence-cap" data-at="cap">${w.open ? caption(d) : d.c === 'look' ? 'a hundred days like this' : 'a hundred like each one'}</p>`}</div>`;
+    return `<div class="evidence${L.wide ? ' evidence-wide' : ''}${L.roomy ? ' evidence-roomy' : ''}${L.obj < 30 || L.wide ? ' evidence-low' : ''}" style="width:${L.W}px;height:${L.H}px">${L.wide ? '' : `<div data-at="key">${legend(it, L, L.W, w.tell)}</div>`}<div class="evidence-four" style="grid-template-columns:repeat(4,${L.cw}px);gap:${L.gap}px">${FOUR.map(cell).join('')}</div>${L.wide ? '' : `<p class="evidence-cap" data-at="cap">${w.open ? caption(d) : d.c === 'look' ? 'a hundred days like this' : d.c === 'road' ? 'a hundred days on each one' : 'a hundred like each one'}</p>`}</div>`;
   }
-  const caption = d => `<b class="evidence-said">${d.c === 'look' ? 'One hundred days, for all four.' : 'A hundred like each one.'} <i class="evidence-dot"></i> ${sk(d).dot || sk(d).are(name(d, 0)).replace(/^(are|come) (the nest of )?/, '')}</b>`;
+  const caption = d => `<b class="evidence-said">${d.c === 'look' ? 'One hundred days, for all four.' : d.c === 'road' ? 'A hundred days on each one.' : 'A hundred like each one.'} <i class="evidence-dot"></i> ${sk(d).dot || sk(d).are(name(d, 0)).replace(/^(are|come) (the nest of )?/, '')}</b>`;
   /** The four keys. On a phone held sideways what the kinds are like stands here too. */
   const keys = pick => `<div class="evidence-keys">${FOUR.map(i => `<button class="key${pick === i ? ' on' : ''}" data-do="c${i}" aria-pressed="${pick === i}" aria-label="Number ${i + 1}">${i + 1}</button>`).join('')}</div>`;
   function tools(it, w, box) {
@@ -241,7 +251,7 @@
 
   /* ---------- the run: a hundred of each are opened ---------- */
   function race(it, pick) {
-    const L = last || plan(D(it), { w: 366, h: 538 }), out = [{ at: 'cap', show: caption(D(it)), ok: true, t: 0 }, { at: 'keys', show: `<p class="evidence-now">${D(it).c === 'look' ? 'Now a hundred days like this one go by.' : 'Now a hundred like each of them are opened.'}</p>`, ok: true, t: 0 }];
+    const L = last || plan(D(it), { w: 366, h: 538 }), out = [{ at: 'cap', show: caption(D(it)), ok: true, t: 0 }, { at: 'keys', show: `<p class="evidence-now">${D(it).c === 'look' ? 'Now a hundred days like this one go by.' : D(it).c === 'road' ? 'Now a hundred days go by on each road.' : 'Now a hundred like each of them are opened.'}</p>`, ok: true, t: 0 }];
     for (let k = 1; k <= F; k++) for (const i of FOUR) out.push({ at: 'f' + i, show: k === F ? judged(it, i, pick, L) : field(it, i, k, L), ok: true, t: k });
     return out.concat({ at: 'keys', show: keys(pick), ok: true, t: 'z' });
   }
@@ -250,7 +260,7 @@
   function run(it, a) {
     const d = D(it), b = best(d), n = counts(d), right = a === b, steps = race(it, a), of = sk(d).are(d.who ? name(d, 0) : ''); mine = { recipe: it.recipe, pick: a };
     steps.push({ at: 'c' + (right ? b : a), ok: right, t: 'z' });
-    const said = d.c === 'look' ? right ? `It was in ${PLACE[d.four[b].id]} on ${n[b]} of 100 days.` : `${cap(PLACE[d.four[a].id])}: ${n[a]} of 100 days. ${cap(PLACE[d.four[b].id])}: ${n[b]}.` : right ? `${n[b]} of 100 like number ${b + 1} ${of}.` : `Number ${a + 1}: ${n[a]} of 100. Number ${b + 1}: ${n[b]}.`;
+    const said = d.c === 'look' ? right ? `It was in ${PLACE[d.four[b].id]} on ${n[b]} of 100 days.` : `${cap(PLACE[d.four[a].id])}: ${n[a]} of 100 days. ${cap(PLACE[d.four[b].id])}: ${n[b]}.` : right ? d.c === 'road' ? `Number ${b + 1} is ${of} on ${n[b]} of 100 days.` : `${n[b]} of 100 like number ${b + 1} ${of}.` : `Number ${a + 1}: ${n[a]} of 100. Number ${b + 1}: ${n[b]}.`;
     return { end: right ? 'right' : 'breaks', say: said, steps, work: { pick: a, open: true } };
   }
   function tell(it, had) {
@@ -260,8 +270,8 @@
 
   function words(it, w) {
     const d = D(it), T = d.types ? types(d) : [], src = d.c === 'mix' || d.c === 'gone' ? d.src.map((m, k) => `${sk(d).title.replace(/^Of every ten /, 'Ten of all the ').replace('…', name(d, k))}: ${m.map((n, t) => n ? many(n, T[t]) : '').filter(Boolean).join(', ')}.`).join(' ') + (d.starts ? ' ' + d.starts.map((a, i) => `${cap(START[d.at[i]][1])} ${num(a[0])} of ten ${a[0] === 1 ? sk(d).are(name(d, 0)).replace(/^are /, 'is ').replace(/^come /, 'comes ') : sk(d).are(name(d, 0))}.`).join(' ') : d.c === 'gone' ? ` The things were taken out without looking, and none was put back. There are as many boxes of ${name(d, 0)} as of ${name(d, 1)}.` : ' ' + even(d))
-      : d.c === 'again' ? `The small town has ${num(d.src[0])} taxis, the big one ${num(d.src[1])}. There were as many trips in the one as in the other.` : d.c === 'say' ? `Who saw it${d.near ? ` from near is right ${d.near.join(' times in ')}, from far` : ' is'} ${d.near ? '' : 'right '}${d.far.join(' times in ')}. The others only heard it. Half of all rumours are true.` : d.c === 'look' ? `If it is there, a quick look misses it one time in ${num(d.miss)}.` : d.c === 'next' ? d.src.map((n, k) => `${name(d, k)} takes the same kind of bead again ${num(n)} times in ten`).join(', ') + '. ' + even(d) : `A full coach has ${num(d.full)} people.`;
-    return `${it.ask} ${src} ${FOUR.map(i => `Number ${i + 1}: ${says(d, i)}.`).join(' ')}${w.pick === null ? '' : ` Your choice: number ${w.pick + 1}.`}${w.open ? (d.c === 'look' ? ' Of one hundred days, for all four: ' : ' Of a hundred like each one: ') + counts(d).join(', ') + '.' : ''}`;
+      : d.c === 'again' ? `The small town has ${num(d.src[0])} taxis, the big one ${num(d.src[1])}. There were as many trips in the one as in the other.` : d.c === 'say' ? `Who saw it${d.near ? ` from near is right ${d.near.join(' times in ')}, from far` : ' is'} ${d.near ? '' : 'right '}${d.far.join(' times in ')}. The others only heard it. Half of all rumours are true.` : d.c === 'look' ? `If it is there, a quick look misses it one time in ${num(d.miss)}.` : d.c === 'next' ? d.src.map((n, k) => `${name(d, k)} takes the same kind of bead again ${num(n)} times in ten`).join(', ') + '. ' + even(d) : d.c === 'road' ? 'Every bridge is open on so many days in ten. You need every bridge on your road.' : `A full coach has ${num(d.full)} people.`;
+    return `${it.ask} ${src} ${FOUR.map(i => `Number ${i + 1}: ${says(d, i)}.`).join(' ')}${w.pick === null ? '' : ` Your choice: number ${w.pick + 1}.`}${w.open ? (d.c === 'look' ? ' Of one hundred days, for all four: ' : d.c === 'road' ? ' Of a hundred days on each one: ' : ' Of a hundred like each one: ') + counts(d).join(', ') + '.' : ''}`;
   }
 
   TR.place({

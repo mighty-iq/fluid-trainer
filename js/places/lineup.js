@@ -63,6 +63,8 @@
   };
   const bench = (c, at, w) => { const g = at[c.b] - at[c.a], left = c.t === 'left' || c.t === 'farleft'; return (g > 0) === left ? apart(c.a, c.b, at, w) : `${w.o(c.b)} sits on ${w.o(c.a)}’s ${g > 0 ? 'left' : 'right'}`; };
   const strip = (l, at) => { const f = l.findIndex(p => p !== null), s = at[l[f]] - f; return s >= 0 && s + l.length <= at.length && l.every((p, i) => p === null || at[p] === s + i); };
+  /** How many stand before the one and behind the other. */
+  const ends = (c, at, n, w) => `${many(at[c.a])} ${at[c.a] < 2 ? w.one : w.more} before ${w.o(c.a)} and ${many(n - 1 - at[c.b])} behind ${w.o(c.b)}`;
   const T = L.table = {
     behind: { say: (c, w) => `${w.be(c.a)} right behind ${w.o(c.b)}`, is: (c, at) => gap(c.a, c.b, at) === 1, miss: (c, at, n, d, w) => at[c.a] < at[c.b] ? order(c.a, c.b, w) : apart(c.a, c.b, at, w) },
     ahead: { say: (c, w) => `${w.be(c.a)} right before ${w.o(c.b)}`, is: (c, at) => gap(c.b, c.a, at) === 1, miss: (c, at, n, d, w) => at[c.a] > at[c.b] ? order(c.b, c.a, w) : apart(c.a, c.b, at, w) },
@@ -102,6 +104,10 @@
     light: { say: (c, w) => `${w.st(c.a)} on a light tile`, is: (c, at) => at[c.a] % 2 === 1, miss: (c, at, n, d, w) => T.dark.say(c, w) },
     same: { say: (c, w) => `${w.o(c.b)} and ${w.i(c.a)} stand on the same colour`, is: (c, at) => far(c.a, c.b, at) % 2 === 0, miss: (c, at, n, d, w) => T.other.say(c, w) },
     other: { say: (c, w) => `${w.o(c.b)} and ${w.i(c.a)} stand on different colours`, is: (c, at) => far(c.a, c.b, at) % 2 === 1, miss: (c, at, n, d, w) => T.same.say(c, w) },
+    /* counted from both ends: how many stand before the one, how many behind the other (b can be a) */
+    mirror: { say: (c, w) => `as many people ${w.more} before ${w.o(c.a)} as behind ${w.o(c.b)}`, is: (c, at, n) => at[c.a] === n - 1 - at[c.b], miss: (c, at, n, d, w) => ends(c, at, n, w) },
+    morefront: { say: (c, w) => `more people ${w.more} before ${w.o(c.a)} than behind ${w.o(c.b)}`, is: (c, at, n) => at[c.a] > n - 1 - at[c.b], miss: (c, at, n, d, w) => ends(c, at, n, w) },
+    moreback: { say: (c, w) => `more people ${w.more} behind ${w.o(c.b)} than before ${w.o(c.a)}`, is: (c, at, n) => at[c.a] < n - 1 - at[c.b], miss: (c, at, n, d, w) => ends(c, at, n, w) },
     photo: { say: (c, w) => `a photo shows, from the left: ${c.l.map(p => p === null ? 'somebody hidden' : w.o(p)).join(', ')}`, is: (c, at) => strip(c.l, at), miss: (c, at, n, d, w) => { for (let i = 1, k = null; i <= c.l.length; i++) { const a = c.l[i - 1], b = c.l[i]; if (a !== null) k = i - 1; if (k !== null && b !== null && b !== undefined && at[b] - at[c.l[k]] !== i - k) return at[b] < at[c.l[k]] ? order(b, c.l[k], w) : apart(c.l[k], b, at, w); } return `${w.o(c.l.find(p => p !== null))} is too close to an end`; } }
   };
 

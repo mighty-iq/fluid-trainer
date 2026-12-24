@@ -8,7 +8,6 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent; OUT = ROOT / 'tests' / 'o
 SIZES = {'phone': (390, 844, 100), 'small': (360, 560, 100), 'big': (360, 640, 130), 'side': (640, 300, 100), 'desk': (1366, 768, 100), 'full': (1920, 950, 100)}
 a = argparse.ArgumentParser(); a.add_argument('what', choices=['show', 'fit']); a.add_argument('type'); a.add_argument('--idea'); a.add_argument('--ideas'); a.add_argument('--level', type=int, default=0); a.add_argument('--levels'); a.add_argument('--seed', type=int, default=1); a.add_argument('--seeds', type=int, default=2)
 a.add_argument('--script'); a.add_argument('--state', default='start'); a.add_argument('--size', default='phone'); a.add_argument('--look', default='light'); a.add_argument('--tag', default=''); a.add_argument('--tap', default=''); o = a.parse_args()
-place = o.type.split('.')[0]
 with sync_playwright() as pw:
     b = pw.chromium.launch(); bad = 0
     def page(size, look):

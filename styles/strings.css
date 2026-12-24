@@ -1,0 +1,20 @@
+/* World Strings: beads on a thread. Every class starts with strings-. */
+.strings-row{display:block;overflow:visible}
+.strings-b{fill:var(--b,var(--ink));stroke:var(--ink);stroke-width:1.700;stroke-linejoin:round;stroke-linecap:round}
+.strings-ring{--b:color-mix(in srgb,var(--c1) 74%,var(--panel))}.strings-cross{--b:color-mix(in srgb,var(--c2) 80%,var(--panel))}.strings-triangle{--b:color-mix(in srgb,var(--c3) 74%,var(--panel))}.strings-square{--b:color-mix(in srgb,var(--c4) 68%,var(--panel))}.strings-star{--b:var(--ink)}
+.strings-right,.strings-left{--b:color-mix(in srgb,var(--lamp) 78%,var(--panel))}.strings-car{--b:color-mix(in srgb,var(--c1) 74%,var(--panel))}.strings-bus{--b:color-mix(in srgb,var(--c2) 80%,var(--panel))}.strings-truck{--b:color-mix(in srgb,var(--c3) 74%,var(--panel))}.strings-tractor{--b:color-mix(in srgb,var(--c4) 68%,var(--panel))}.strings-opening{--b:color-mix(in srgb,var(--c1) 74%,var(--panel))}.strings-closing{--b:color-mix(in srgb,var(--c2) 80%,var(--panel))}
+.strings-b .k{fill:var(--ink);stroke:none}.strings-b .p{fill:var(--panel)}.strings-b .w{fill:var(--panel);stroke-width:1.200}
+.strings-empty{fill:var(--edge);stroke:none}.strings-gap{fill:none;stroke:var(--edge);stroke-width:1.500;stroke-dasharray:2.600 2.600}
+.strings-thread{stroke:var(--edge);stroke-width:1.600;fill:none}
+.strings-pale{opacity:.32}
+.strings-no>path{stroke:var(--bad);stroke-width:2.400;stroke-linecap:round;fill:none}.strings-no .strings-b{stroke:var(--bad);fill:color-mix(in srgb,var(--b) 45%,var(--panel))}
+.strings-way{fill:none;stroke:var(--b,var(--ink));stroke-width:2.200;stroke-linecap:round;opacity:.85}
+/* a row that is typed */
+.strings-field{position:relative;border:2px dashed var(--edge);border-radius:10px;background:none;cursor:pointer}
+.strings-field.now{border-color:var(--mark);background:var(--mark2)}.strings-field.old .strings-row{opacity:.55}
+.strings-field.ok{border-style:solid;border-color:var(--ok);background:var(--ok2)}
+.strings-field>.strings-row{position:absolute;left:-2px;top:-2px;pointer-events:none}
+.strings-spot{position:absolute;top:-2px;bottom:-2px;padding:0;border:0;background:none;margin-left:-2px}
+.strings-at{position:absolute;top:2px;bottom:2px;margin-left:-2px;border-radius:7px;box-shadow:inset 0 0 0 2px var(--mark);background:var(--panel)}
+.strings-keys{display:flex;gap:6px;height:48px}.strings-keys .key{flex:1 1 44px;max-width:96px;height:48px}.strings-keys{justify-content:center}
+.strings-keys .strings-del{color:var(--ink)}

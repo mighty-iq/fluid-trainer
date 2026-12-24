@@ -25,7 +25,7 @@ Folders: `js/core` (store, clock, routing, sound) · `js/engine` (level, compose
 
 ## 2. Worlds
 **Attribute worlds** (Figures, Numbers, Glyphs): a state is a record of features with ranges.
-**Program worlds** (Grids, Strings, Machines, Networks; Drawing opens with a dated type): a state is data, a rule is `run(program, state) → state | null`.
+**Program worlds** (Grids, Strings, Machines, Networks; Drawing belongs to the Plotter's pen, a type of the third build): a state is data, a rule is `run(program, state) → state | null`.
 
 | Function | Returns |
 |---|---|
@@ -64,6 +64,7 @@ Which place works in which world is written in the catalogue. There is no other 
 | `controls` | one easy item that shows how the screen works and needs no insight |
 | `how` | two sentences for the "?" in the header |
 | `levels` | twelve rows `{ name, dials, ideas }`, two rows share a name |
+| `world`, `top`, `low` | only where they are needed: the word players read for the world ("Keep it going, with beads"), the highest and the lowest level that is ever dealt |
 
 **The run** is `{ end, say, steps, work }`. A step is `{ at, show, ok }`: `at` is a `data-at` on the screen, `show` is what stands there during the step, `ok: false` is the last step. 0.3 s a step, all steps together when right, 3 s at most. A tap ends the run at once and does what the button says. `say` has at most 14 words and speaks about the answer ("Your piece says …"), never about the player. `work` is what the second try starts from. `end` is one of
 - `right`;
@@ -108,7 +109,9 @@ Tags: `kind` · `role` · `law` (one or none) · `falseScent` 0–2 · `dependen
 | Truth-tellers | each speaks about one other | someone speaks about two | a sign about everybody | what one would say of another | four people, one speaks about all | what one would say another would say |
 
 ## 6. Registry, one line per type
-`id, place, world, kind, role, version, status (live | resting | withdrawn), opens, x, y on the map, seconds per level, weight table, held-out sets, tests receipt`. A withdrawn type is no longer dealt; its rows stay and shared puzzles that use it can be played without counting.
+`place` is the file that makes the puzzles and the record in the save, `hill` where the type stands on the map. They differ only for another world of a hill: `sequence.strings` is a place of its own on the hill `sequence`. What means the hill (the map, the places of a line, the count of places) asks `TR.hillOf`.
+
+`id, place, hill, world, kind, role, version, status (live | resting | withdrawn), opens, x, y on the map, seconds per level, weight table, held-out sets, tests receipt`. A withdrawn type is no longer dealt; its rows stay and shared puzzles that use it can be played without counting.
 
 ## 7. Save, version 1
 Everything is written after every tap. Without a database, rows stay in memory and the app says so. A **visit** begins at the first tap after 30 minutes away; it counts as finished with one finished round.

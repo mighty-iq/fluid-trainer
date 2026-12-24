@@ -148,6 +148,8 @@ The counts of "found" are the numbered points in each report, not single puzzles
 | 95 ideas for five new places | ideas | Fable | high | 333,636 | switch, mix, works, rival, unspoken | | |
 | New player, repaired loop: first screen and six rounds | tester | Haiku | default | 282,098 | first six rounds | | |
 | New player, repaired loop: two lessons, five visitors | tester | Haiku | default | 295,181 | lessons 2 and 3, five visitors | | |
+| Repairs of the engine and the measurement after both reviews | builder | Opus | max | 593,722 (last run) | engine | | |
+| Sealed puzzles, second version: four held ideas a band, six places | builder | Opus | max | 380,214 (last run) | sort, lineup, who, barter, evidence, fault | | |
 
 "Last run": a restart of the machine at about 18:04 UTC stopped these six builders after two to three hours. They went on from their saved state, and only the part after the restart has a number.
 

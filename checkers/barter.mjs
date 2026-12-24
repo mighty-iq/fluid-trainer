@@ -1,7 +1,7 @@
 /* Second check of Swap your way (barter). Shares no code with the app. It reads what stands on the screen (cart, bubbles, tables, +1 marks, "takes all", the bridge, the bags, how many swaps are left, what melts or eats),
    has a market of its own and looks through everything that can be reached.
 
-   THE MARKET. A stall takes what is in its bubble and gives what is on its table. +1: one more of it after every visit. "All": takes the whole cart, one thing for every so many. The bridge: of every pile the troll keeps half,
+   THE MARKET. A stall takes what is in its bubble and gives what is on its table. +1 at the bubble: one more of it after every visit. A letter and +1 at the table: one more for whoever comes straight from the stall with that letter. "All": takes the whole cart, one thing for every so many. The bridge: of every pile the troll keeps half,
    a single thing is safe, and nobody comes back. After every swap one ice cube melts, or the goat eats one thing. A circle: everybody hands their thing to somebody who wants it, the last thing goes to the first one; it may be tapped in either direction.
    Right is every way with the best value there is.
 
@@ -17,13 +17,13 @@ export function visit(d, s, k) {
   else {
     if (d.stalls.some(x => x.half) && !!t.far !== far) return null;
     if (t.all) { const got = Math.floor(sum(c) / t.all), o = t.o.findIndex(x => x); if (!got) return null; c = c.map(() => 0); c[o] = got * t.o[o]; }
-    else { for (let i = 0; i < c.length; i++) { const need = t.i[i] ? t.i[i] + (t.more ? t.more * s.v[k] : 0) : 0; if (c[i] < need) return null; c[i] -= need; } for (let i = 0; i < c.length; i++) c[i] += t.o[i]; }
+    else { for (let i = 0; i < c.length; i++) { const need = t.i[i] ? t.i[i] + (t.more ? t.more * s.v[k] : 0) : 0; if (c[i] < need) return null; c[i] -= need; } for (let i = 0; i < c.length; i++) c[i] += t.o[i] + (t.o[i] && t.hot !== undefined && s.from === t.hot ? 1 : 0); }
     const a = d.after; if (a && a.ice !== undefined && c[a.ice] > 0) c[a.ice]--; if (a && a.goat !== undefined && c[a.goat] > 0 && c[a.food] > 0) c[a.food]--;
   }
-  const v = s.v.slice(); v[k]++; return { c, far, v, n: s.n + 1 };
+  const v = s.v.slice(); v[k]++; return { c, far, v, n: s.n + 1, from: k };
 }
 const begin = d => ({ c: d.have.slice(), far: false, v: d.stalls.map(() => 0), n: 0 });
-const key = (d, s) => s.c.join() + '|' + (s.far ? 1 : 0) + '|' + d.stalls.map((t, k) => t.more ? s.v[k] : '').join() + '|' + (d.close !== undefined ? s.n : '');
+const key = (d, s) => s.c.join() + '|' + (s.far ? 1 : 0) + '|' + d.stalls.map((t, k) => t.more ? s.v[k] : '').join() + '|' + (d.close !== undefined ? s.n : '') + (d.stalls.some(t => t.hot !== undefined && t.hot === s.from) ? '|straight' : '');
 /** Everything that can be reached: { seen: Map key → { s, from, by }, endless }. until: a state that is good enough; two layers behind the first one it stops. */
 function all(d, full, until) {
   const s0 = begin(d), seen = new Map([[key(d, s0), { s: s0, from: null, by: -1 }]]); let edge = [s0], endless = false, more = -1;

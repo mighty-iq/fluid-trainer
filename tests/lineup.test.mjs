@@ -53,6 +53,8 @@ export function holds(b, text, q, me, alt = {}) {
   if ((m = /^When I came, (?:nobody was|only (.*) (?:was|were)) here$/.exec(t))) { const l = m[1] ? m[1].split(/, | and /) : [], i = at(me); if (alt.anywhere) return l.every(x => at(x) < i) && (l.length > 0 || i === 0); if (alt.nobodyFirst && !l.length) return i === 0; return i >= l.length && l.every(x => at(x) < i && at(x) >= i - l.length); }
   if ((m = /^I stand on a (dark|light) tile$/.exec(t))) return b.tiles ? b.tiles[at(me)] === m[1] : at(me) % 2 === (m[1] === 'dark' ? 0 : 1);
   if ((m = re('N and I stand on (the same colour|different colours)').exec(t))) return ((at(m[1]) - at(me)) % 2 === 0) === (m[2] === 'the same colour');
+  if ((m = re('As many people (?:stand|sit) before N as behind N').exec(t))) return at(m[1]) === n - 1 - at(m[2]);
+  if ((m = re('More people (?:stand|sit) (before|behind) N than (before|behind) N').exec(t))) { const k = (w, x) => w === 'before' ? at(x) : n - 1 - at(x); return m[1] !== m[3] && k(m[1], m[2]) > k(m[3], m[4]); }
   if ((m = /^A photo shows, from the left: (.*)$/.exec(t))) { const l = m[1].split(', '); return q.some((x, i) => i + l.length <= n && l.every((y, j) => y === 'somebody hidden' || q[i + j] === y)); }
   if ((m = /^No two people with(out)? a hat stand next to each other$/.exec(t))) return q.every((x, i) => !i || b.hat[x] === !!m[1] || b.hat[q[i - 1]] === !!m[1]);
   throw new Error('cannot read: ' + text);
@@ -95,6 +97,7 @@ function said(b, say, q) {
   if ((m = X('N is as far from N as from N'))) return Math.abs(at(m[1]) - at(m[2])) === Math.abs(at(m[1]) - at(m[3]));
   if ((m = X('N stands on a (dark|light) tile'))) return at(m[1]) % 2 === (m[2] === 'dark' ? 0 : 1);
   if ((m = X('N and N stand on (the same colour|different colours)'))) return ((at(m[1]) - at(m[2])) % 2 === 0) === (m[3] === 'the same colour');
+  if ((m = X(many + ' V before N and ' + many + ' behind N'))) return at(m[2]) === NUM[m[1].split(' ')[0]] && n - 1 - at(m[4]) === NUM[m[3].split(' ')[0]] && b.says.some(([w, s]) => /before .* (?:as|than) behind|behind .* than before/.test(s) && [m[2], m[4]].every(x => x === w || s.includes(x)));
   if ((m = X('N is too close to an end'))) return at(m[1]) < 2 || at(m[1]) > n - 3;
   return null;
 }
@@ -118,6 +121,7 @@ const WHY = {
   tall: (w, b, q) => { const m = /^(\w+) stands on place (\d) and sees only (\w+) (?:person|people): (\w+) hides (.*)\.$/.exec(w); if (!m) return null; const i = q.indexOf(m[1]), t = q.indexOf(m[4]), sees = q.slice(0, i).filter((y, j, l) => !l.slice(j + 1).some(z => b.tall[z] > b.tall[y])); return q[m[2] - 1] === m[1] && sees.length === NUM[m[3]] && t < i && row(m[5]).every(x => q.indexOf(x) < t && b.tall[x] < b.tall[m[4]] && !sees.includes(x)); },
   photo: (w, b) => { const m = /^(\w+) is on two photos\. Lay them over each other there, and the queue grows\.$/.exec(w); return m ? b.says.filter(([, t]) => t.includes(m[1])).length > 1 : /^Where one photo hides somebody/.test(w) && b.says.some(([, t]) => t.includes('somebody hidden')) ; },
   closer: (w, b, q) => { const m = /^(\w+) is as far from (\w+) as from (\w+)\. So (\w+) stands exactly in the middle between them\.$/.exec(w); return m && m[1] === m[4] && 2 * q.indexOf(m[1]) === q.indexOf(m[2]) + q.indexOf(m[3]); },
+  ends: (w, b, q) => { const m = /^As many before (\w+) as behind (\w+): their places mirror each other, the first goes with the last\. Here they are (\d) and (\d)\.$/.exec(w); return m && m[1] !== m[2] && q[m[3] - 1] === m[1] && q[m[4] - 1] === m[2] && +m[3] + +m[4] === q.length + 1 && b.says.some(([x, t]) => x === m[1] && /^As many people stand before me as behind /.test(t) && t.includes(m[2])); },
   tiles: (w, b, q) => { const m = /^Sort them by colour first\. The dark tiles are places (.*), and only (.*) fit there\.$/.exec(w); return m && row(m[1]).join() === q.map((x, i) => i + 1).filter(i => i % 2).join() && row(m[2]).join() === q.filter((x, i) => i % 2 === 0).join(); }
 };
 
@@ -142,8 +146,10 @@ for (const name of [...Object.keys(P.script), 'controls']) {
 }
 ok(P.how.length <= 420 && P.levels.length === 6 && P.levels.every(x => x.length <= 24), 'how and level names');
 for (let l = 1; l <= 12; l++) ok(TR.ideasFor('lineup', l).filter(i => !i.held && !i.law).length >= 2, 'two ideas on level ' + l);
-ok(P.ideas.filter(i => !i.held).length >= 10 && P.ideas.filter(i => i.held).length === 3, 'ten ideas and three held back');
-{ const kinds = h => new Set(P.ideas.filter(i => !!i.held === h).flatMap(i => [1, 2, 3, 4, 5, 6].flatMap(s => [i.lv[0], i.lv[1]].flatMap(l => TR.make('lineup', i.id, l, s).data.says.map(x => x.t))))), h = ['photo', 'closer', 'equal', 'dark', 'light', 'same', 'other'], train = kinds(false); ok(h.every(t => !train.has(t)), 'a held-back clue trains'); }
+ok(P.ideas.filter(i => !i.held).length >= 10 && P.ideas.filter(i => i.held).length === 4, 'ten ideas and four held back');
+/* what is held back grows: four people on levels 3 and 4, five on 5 to 7, six on 8 and 9 */
+for (const i of P.ideas.filter(i => i.held)) for (let l = i.lv[0]; l <= i.lv[1]; l++) for (let s = 1; s <= 12; s++) { const d = TR.make('lineup', i.id, l, s * 31).data, n = d.people.length, k = d.says.filter(x => x.t).length; ok(n === (l < 5 ? 4 : l < 8 ? 5 : 6) && k >= (i.id === 'photo' ? n - 2 : n < 6 ? n - 1 - (i.id === 'closer' && n === 5 ? 1 : 0) - (n === 5 ? 1 : 0) : 4), `${i.id} level ${l}: ${n} people, ${k} sentences`); }
+{ const kinds = h => new Set(P.ideas.filter(i => !!i.held === h).flatMap(i => [1, 2, 3, 4, 5, 6].flatMap(s => [i.lv[0], i.lv[1]].flatMap(l => TR.make('lineup', i.id, l, s).data.says.map(x => x.t))))), h = ['photo', 'closer', 'equal', 'dark', 'light', 'same', 'other', 'mirror', 'morefront', 'moreback'], train = kinds(false); ok(h.every(t => !train.has(t)), 'a held-back clue trains'); }
 { const x = L.face({ name: 'A', hair: 'crop', col: 0, has: [] }, 'no'); ok(x.includes('M27 44.500'), 'the cross face is there'); }
 { // taps: a person, a place, back again, swapping two, from the keyboard
   const it = TR.make('lineup', 'chain', 1, 5), t = (...l) => l.reduce((w, id) => P.tap(it, w, id), P.start(it)), line = (...l) => t(...l).line;

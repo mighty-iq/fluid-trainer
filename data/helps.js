@@ -370,6 +370,7 @@
       if (d.c === 'next') { let k = 0; for (let j = 1; j < x.t.length; j++) if (x.t[j] === x.t[j - 1]) k++; return fit(at, `Go from bead to bead. The same kind follows ${k === 0 ? 'never' : k === 1 ? 'once' : k === 2 ? 'twice' : num(k) + ' times'} here, in ${many(x.t.length - 1, 'step')}.`); }
       if (d.c === 'gone') return fit(at, `${cap(num(TR.sum(x.n)))} things are gone from this box. Were there that many of each in it?`);
       if (d.c === 'crowd') return fit(at, `${cap(num(x.v.length))} coaches here. In which of them do most of the people sit?`);
+      if (d.c === 'road') return fit(at, `${cap(many(x.v.length, 'bridge'))} on this road. On how many days is every single one open?`);
       if (x.pick) return fit(at, 'The seller picked some of these. What do those tell you?');
       if (x.at !== undefined) return fit(at, `Number ${n} looks good. But where was it found, and how common is that there?`);
       if (d.skin === 'wheel') return fit(at, `Number ${n} shows ${TR.sum(x.n)} turns in all. How many do the others show?`);

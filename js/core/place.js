@@ -4,7 +4,10 @@
      id, name, version,
      how        two short sentences for the "?" in the header: how the screen works, never how to solve
      levels     six names, one per pair of levels (1-2, 3-4 … 11-12), at most 24 characters: what the depth marks mean
+     world?     the word players read for its world, if its hill has several: 'beads' → "Keep it going, with beads". The id of such a place is the id of its type ('sequence.strings')
+     top?, low? the highest and the lowest height it is dealt at (12 and 1 if they are left out). It never comes above its top, however good the player is, and its hill ends there
      ideas      [{ id, lv: [from, to], say, law?, draw(r, level) → item part or null }]
+                most? after so many meetings the idea is gone for good, as long as the place has anything else: something that is no puzzle any more once it is known (a thing one takes for granted). Without it an idea is used up after three first-time solutions or five meetings, and comes back when nothing fresh is left
                 law: { id, open?, turned?, holds: [1,0,1,1], breaks: { 1: 'why statement 1 fails here' } }  (order of the statements: data/laws)
      script     { name: () → item part }   the fixed puzzles of the opening (first_session)
      script['first_' + idea id]           optional: a guided easy puzzle for an idea that is played differently from the rest of the place; shown once before it, never counted.
@@ -54,7 +57,10 @@
   const TR = globalThis.TR, NEED = ['start', 'plate', 'tools', 'tap', 'main', 'value', 'fill', 'judge', 'run', 'tell', 'refuted', 'why', 'words', 'thumb'];
   TR.place = function (p) {
     for (const f of NEED) if (typeof p[f] !== 'function') throw new Error('place ' + p.id + ' has no ' + f + '()');
+    if (!/^[a-z]+(\.[a-z]+)?$/.test(p.id)) throw new Error('the id of a place is its type, small letters and at most one dot: ' + p.id);
     if (!p.toolsHeight) p.toolsHeight = () => 140;
+    for (const k of ['low', 'top']) if (p[k] !== undefined && !(Number.isInteger(p[k]) && p[k] >= 1 && p[k] <= 12)) throw new Error('place ' + p.id + ': ' + k + ' is a height from 1 to 12');
+    if (p.world !== undefined && !(typeof p.world === 'string' && /^\S.{0,15}$/.test(p.world))) throw new Error('place ' + p.id + ': world is one short word that players read');
     p.ideas = p.ideas || []; p.script = p.script || {};
     if (p.visitor && !/^v[a-z]+$/.test(p.id)) throw new Error('the id of a visitor is v and small letters: ' + p.id);
     TR.places[p.id] = p;
@@ -70,12 +76,12 @@
     item.recipe = [type, p.version, idea, level, seed.toString(36)].join('~');
     return item;
   };
-  /** The place of a type: its own ('sequence.strings'), or the one that carries the hill's name. */
-  const placeOf = TR.placeOf = type => TR.places[type] || TR.places[type.split('.')[0]];
+  /** The place of a type, as its row in the registry says: its own ('sequence.strings'), or the first of its hill ('sequence'). Never another world's: undefined if the file isn't there. */
+  const placeOf = TR.placeOf = type => { const t = TR.type(type); return TR.places[t ? t.place : type] || (t ? undefined : TR.places[type.split('.')[0]]); };
 
   /** Makes a puzzle. Deterministic: the same four arguments give the same item. Null if this idea has nothing for this level. */
   TR.make = function (type, ideaId, level, seed) {
-    const p = placeOf(type), idea = p.ideas.find(i => i.id === ideaId);
+    const p = placeOf(type), idea = p && p.ideas.find(i => i.id === ideaId);
     if (!idea) return null;
     let s = seed >>> 0;
     for (let i = 0; i < TRIES; i++) {
@@ -90,7 +96,7 @@
   };
   /** A fixed puzzle: from the opening script, or 'controls'. */
   TR.scripted = function (type, name) {
-    const p = placeOf(type), part = name === 'controls' ? p.controls && p.controls() : p.script[name] && p.script[name]();
+    const p = placeOf(type), part = !p ? null : name === 'controls' ? p.controls && p.controls() : p.script[name] && p.script[name]();
     return part ? finish(type, p, part, '_' + name, part.level || 1, 0) : null;
   };
   /** Rebuilds an item from its recipe. Null if this version of the app does not know it. */
@@ -111,6 +117,7 @@
     const p = TR.places[item.place], bad = [], say = (ok, what) => { if (!ok) bad.push(what); };
     say(TR.same(item, TR.clone(item)), 'item is not plain JSON');
     say(typeof p.name === 'string' && p.name.length <= 24, 'the place has no plain name');
+    if (item.idea[0] !== '_') { const i = p.ideas.find(x => x.id === item.idea); say(i && i.lv[1] <= (p.top || 12) && i.lv[1] >= (p.low || 1), 'the idea lies outside the heights this place is dealt at'); }
     say(item.ask && item.ask.length <= 80, 'ask is longer than 80 characters: ' + item.ask);
     const w0 = p.start(item), box = { w: 336, h: 260 }, keep = JSON.stringify(w0);
     say(TR.same(w0, TR.clone(w0)), 'work is not plain JSON');

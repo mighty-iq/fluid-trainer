@@ -47,13 +47,13 @@ function play(rule, ability, slips, fast, seed, o = {}) {
     const row = { round: S.round, slot: step.slot, level: item.level, real, first: !skip && first, skip, door: !!door, p: step.p, beside: step.slot === 'stay' }; out.rows.push(row); if (skip) return [item, res];
     R.pace(S, step, res.ms); if (!row.beside) count++; kinds[t.kind].n++; if (fast) gain += 0.015; if (!row.beside) { out.G.push(S.level.G - (ability + gain)); if (MARKS.includes(count)) out.at[count] = S.level.G - (ability + gain); } return [item, res];
   };
-  for (let s; (s = R.intro(S));) { const [item, res] = one(s); if (item.law) N.met(S, item, item.place, 0, true, res.first); S.intro++; }
+  for (let s; (s = R.intro(S));) { const [item, res] = one(s); if (item.law) N.met(S, item, TR.hillOf(item.place), 0, true, res.first); S.intro++; }
   for (const p of ['teach', 'order']) { const x = C.place(S, p); x.lit = x.lit || day; }
   round = 1; C.start(S, day);
   for (let k = 0; k < (o.rounds || ROUNDS); k++) {
     for (let guard = 0; S.plan.step && guard < 9; guard++) {
       const s = S.plan.step;
-      if (s.what === 'line') { N.name(S, s.law, 'x', S.round, day); C.left(S, s, null, null, day); } else if (s.what === 'lesson') { TR.moves.taught(S, s.move, true, day); C.left(S, s, null, null, day); } else { const [item, res] = one(s); C.left(S, s, item, res, day); }
+      if (s.what === 'line') { N.name(S, s.law, 'x', S.round, day); C.left(S, s, null, null, day); } else if (s.what === 'lesson') { TR.moves.taught(S, s.move, day); C.left(S, s, null, null, day); } else { const [item, res] = one(s); C.left(S, s, item, res, day); }
       if (S.plan.i < S.plan.slots.length) C.fill(S, day); else break;
     }
     out.hard.push(L.hard(S.level) ? 1 : 0); C.finish(S, day); if ((k + 1) % per === 0) { day++; L.rest(S.level, day); } round = S.round + 1; C.start(S, day); const harder = () => { const was = S.plan.step; S.settings.pace = 'harder'; if (rule !== OLD) C.again(S); return [was, S.plan.step]; };

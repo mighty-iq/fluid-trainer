@@ -1,0 +1,38 @@
+/* Mixtures: jugs on a shelf. A cup of water is a square, a scoop of syrup a dot; the syrup lies at the bottom until it is poured. */
+/* What is poured keeps its colours in both looks, so that stronger is deeper by day and by night. */
+.mix,.mix-thumb{--water:#dfeaf4;--lines:#8fb4d3;--syrup:#8a2f84;--blue:#0b5fa8;--juice:#d2720f;--line-in:#121417}
+.mix{display:grid;justify-items:center;gap:6px}
+.mix-line{margin:0;text-align:center;text-wrap:balance;font-size:calc(15px*var(--fs));line-height:1.3;font-weight:550}
+.mix-shelf{display:flex;align-items:flex-end;justify-content:center;gap:calc(var(--u)*.3);width:100%}
+.mix-all{display:flex;align-items:flex-end;justify-content:center;gap:max(4px,calc(var(--u)*.4))}.mix.grid .mix-all{display:grid;grid-template-columns:auto auto;gap:8px var(--u);align-content:center;justify-items:center;height:100%}
+/* a row of glasses from weak to strong: always one row, so the glasses may have to be a little smaller than the jugs were */
+.mix-sorted{--u:var(--g);display:flex;align-items:flex-end;justify-content:center;gap:max(4px,calc(var(--u)*.4))}.mix.grid .mix-sorted{grid-column:1/-1}
+.mix-t{flex:none;position:relative;background:none;border:0;padding:0;color:var(--ink);display:grid;justify-items:center;align-content:end;min-width:40px;font:inherit;border-radius:12px}
+.mix-row{display:flex;align-items:flex-end;justify-content:center;border-bottom:3.5px solid var(--ink);padding:0 calc(var(--u)*.1);min-width:100%}.mix-row.store{gap:calc(var(--u)*.35);padding:0 calc(var(--u)*.2)}
+.mix svg{display:block;overflow:visible}
+.mix .cup{fill:var(--water);stroke:var(--lines);stroke-width:1.3}.mix .cup.maybe{fill:none;stroke-dasharray:3 2.6}
+.mix .mix-dot{fill:var(--syrup);stroke:var(--line-in);stroke-width:1}.mix .mix-dot.big{fill:var(--juice)}.mix.paint .cup{fill:#f7f6f1;stroke:#7b828a}.mix.paint .mix-dot{fill:var(--blue)}.mix .coin{fill:color-mix(in srgb,var(--lamp) 55%,#fff);stroke:#7a5200}.mix.juice .mix-dot{fill:var(--juice);stroke-width:1.2}.mix.laps .cup{fill:var(--panel);stroke:var(--edge)}.mix .mix-dot.ring{fill:none;stroke:var(--c3);stroke-width:3.4}
+.mix .mix-tray{fill:none;stroke:var(--edge);stroke-width:2;stroke-linecap:round}.mix .track{fill:none;stroke:var(--line);stroke-width:10;stroke-linecap:round}.mix .way{fill:none;stroke:var(--c3);stroke-width:10;stroke-linecap:round;}.mix .way.fresh{animation:mix-way .3s ease-out}@keyframes mix-way{from{stroke-dasharray:0 200}to{stroke-dasharray:100 200}}.mix .mix-face{fill:var(--panel);stroke:var(--ink);stroke-width:2.2}.mix .runner .ink{fill:none;stroke:var(--ink);stroke-width:1.9;stroke-linecap:round}
+.mix .slice{fill:var(--juice);stroke:var(--line-in);stroke-width:1.2;stroke-linejoin:round}
+.mix .glass{fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.mix .ear{stroke-width:2.2}
+.mix .cloth{fill:color-mix(in srgb,var(--c3) 45%,var(--panel));stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round}.mix .what{font-size:30px;font-weight:800;fill:var(--ink)}
+.mix .fill,.mix-thumb .fill{fill:color-mix(in srgb,var(--syrup) var(--k),var(--water));transform-box:fill-box;transform-origin:50% 100%}.mix .fill.fresh{animation:mix-fill .32s ease-out}
+.mix .cup.stir{fill:color-mix(in srgb,var(--syrup) var(--k),var(--water));stroke:color-mix(in srgb,var(--syrup) var(--k),var(--lines));animation:mix-stir .3s ease-in}.mix.paint .cup.stir{fill:color-mix(in srgb,var(--blue) var(--k),#fff);stroke:color-mix(in srgb,var(--blue) var(--k),#7b828a)}@keyframes mix-stir{from{fill:var(--water)}}
+.mix .melt .mix-dot{transform-box:fill-box;transform-origin:50% 50%;opacity:0;animation:mix-melt .3s ease-in}@keyframes mix-melt{from{opacity:1}to{opacity:0;transform:scale(2.6)}}
+.mix .fill.paint,.mix-thumb .fill.paint{fill:color-mix(in srgb,var(--blue) var(--k),#fff)}.mix .fill.juice,.mix .fill.store,.mix-thumb .fill.juice,.mix-thumb .fill.store,.mix-thumb .fill.laps{fill:var(--juice)}@keyframes mix-fill{from{transform:scaleY(.02)}}
+.mix-n i{font-style:normal}.mix-foot{height:calc(21px*var(--fs));display:grid;justify-items:center;align-content:start;padding-top:3px;line-height:1.1}
+.mix-n{display:flex;gap:4px;align-items:baseline;font-size:var(--lf);white-space:nowrap}.mix-n b{font-weight:750;font-size:1.12em}.mix-n>span{display:flex;gap:3px;align-items:baseline;justify-content:center;min-width:calc(var(--u)*2.2)}.mix-n.pot{gap:7px}.mix-n.piles{gap:calc(var(--u)*.35)}.mix-n.piles b{display:flex;justify-content:center;width:calc(var(--u)*var(--w))}
+.mix-foot small{font-size:var(--nf);color:var(--mute);font-weight:600;white-space:nowrap}.mix-foot .pour{border-top:2px solid var(--ink);margin-top:2px;padding-top:1px;color:var(--ink)}.mix-foot .pour i{font-style:normal}.mix.few .pour i{display:none}
+.mix-m{height:28px;display:grid;place-items:center;position:relative;width:34px}.mix-m>svg{width:25px;height:21px;fill:var(--mark)}.mix-m i{position:absolute;right:-13px;top:0;width:18px;height:18px;border-radius:50%;background:var(--ok);display:grid;place-items:center}.mix-m i.no{background:var(--bad)}.mix-m:not(.on) i{right:8px}.mix-m i svg{width:13px;height:13px;fill:none;stroke:var(--bg);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+.mix-plus{align-self:flex-end;margin-bottom:calc(20px*var(--fs) + var(--u)*1.1);font-size:26px;line-height:1;font-weight:700}.mix.two .mix-plus{margin-bottom:calc(38px*var(--fs) + var(--u)*1.1)}.mix-t.base .mix-foot small{color:var(--ink)}
+.mix.two .mix-foot{height:calc(39px*var(--fs))}
+.mix-key{display:flex;gap:4px 16px;flex-wrap:wrap;justify-content:center;font-size:calc(13px*var(--fs));color:var(--ink);padding-top:2px}.mix-key span{display:inline-flex;align-items:center;gap:5px}.mix-key svg{width:17px;height:17px}
+.mix-need{margin:0;display:flex;align-items:center;gap:8px;font-weight:650;font-size:calc(14.5px*var(--fs));--u:17px}
+.mix .lit{filter:none}
+.mix-tools{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding-top:4px}.mix-tools .key{display:flex;align-items:center;justify-content:center;gap:9px;height:50px;text-align:left;line-height:1.12}.mix-tools .key>svg{width:22px;height:19px;fill:var(--ink)}.mix-tools .key[aria-pressed=true]>svg{fill:var(--mark)}.mix-tools b{display:block;font-size:calc(15px*var(--fs));font-weight:700}.mix-tools small{font-size:calc(12.5px*var(--fs));color:var(--mute);font-weight:550;white-space:nowrap}
+.mix-thumb .glass{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.mix-thumb .tip{fill:var(--mark)}
+.guided .mix-t[data-do]:not(.point){opacity:1}
+.mix-row{position:relative}.mix-in{position:absolute;left:calc(var(--u)*-.62);bottom:38%;font-style:normal;font-weight:800;font-size:calc(var(--u)*1.05);line-height:1}.mix.flow .mix-all{gap:calc(var(--u)*.95)}
+.mix-foot .price{display:flex;gap:2px;padding-top:3px}.mix-foot .price i{width:11px;height:11px;border-radius:50%;border:1.5px solid #7a5200;background:color-mix(in srgb,var(--lamp) 55%,#fff)}
+:root[data-look=dark] .mix-pile .mix-dot,:root[data-look=dark] .mix-key .mix-dot{fill:#d987d1}:root[data-look=dark] .mix.paint .mix-key .mix-dot{fill:#5fb0ea}
+@media (prefers-color-scheme:dark){:root:not([data-look=light]) .mix-pile .mix-dot,:root:not([data-look=light]) .mix-key .mix-dot{fill:#d987d1}:root:not([data-look=light]) .mix.paint .mix-key .mix-dot{fill:#5fb0ea}}

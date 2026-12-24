@@ -4,73 +4,73 @@ Ability and level in logits; one height of the app is 0.6, a new player starts a
 No slips, slow learners
 ability | how far the level is off after 8, 14, 25 and 40 puzzles   | right first time          | too easy                | rounds that end with three | heights of the second and peak puzzles
         |                                                           | rounds 1-8,  rounds 9-14  | rounds 3-8, rounds 9-14 | misses in five, 1-8, 9-14  | in rounds 3, 5, 6, 8, 12
-   -3   | 0.43 > 0.97   0.52 > 0.84   0.39 > 0.70   0.34 > 0.67  | 59 > 59 %, 66 > 66 %  |  0 >  0 %,  1 >  1 % | 36 > 36 %, 24 > 24 %    | 1.0 1.1 1.0 1.0 1.9 > 1.6 1.5 1.3 1.2 1.5
-   -2   | 0.76 > 1.26   0.51 > 0.87   0.37 > 0.71   0.36 > 0.62  | 77 > 70 %, 78 > 76 %  | 18 > 11 %, 17 > 15 % |  7 > 12 %,  6 >  9 %    | 1.6 1.3 1.4 1.4 3.3 > 3.6 3.7 3.0 2.6 3.4
-   -1   | 0.94 > 0.90   0.88 > 0.76   0.59 > 0.57   0.53 > 0.47  | 83 > 73 %, 83 > 78 %  | 46 > 19 %, 38 > 23 % |  3 >  9 %,  4 >  8 %    | 2.1 2.0 2.1 2.3 4.5 > 5.0 5.1 4.9 4.4 5.1
-    0   | 0.90 > 0.46   1.25 > 0.55   0.90 > 0.51   0.69 > 0.42  | 87 > 76 %, 88 > 78 %  | 63 > 24 %, 50 > 25 % |  1 >  7 %,  1 >  8 %    | 2.6 2.9 3.1 3.3 5.8 > 5.9 6.6 6.8 6.1 6.4
-    1   | 1.02 > 0.58   1.55 > 0.63   1.37 > 0.44   1.00 > 0.42  | 90 > 79 %, 90 > 80 %  | 78 > 35 %, 64 > 30 % |  0 >  4 %,  2 >  8 %    | 3.3 4.0 4.2 4.7 7.2 > 6.5 8.6 8.0 7.7 8.2
-    2   | 1.78 > 1.48   1.98 > 0.70   1.79 > 0.50   1.47 > 0.41  | 93 > 82 %, 92 > 80 %  | 86 > 41 %, 78 > 33 % |  0 >  4 %,  2 >  6 %    | 3.6 4.6 4.8 5.6 8.2 > 6.8 10.3 9.3 9.4 9.7
-    3   | 2.73 > 2.46   2.92 > 1.36   2.50 > 0.71   2.01 > 0.48  | 94 > 85 %, 94 > 83 %  | 90 > 53 %, 83 > 38 % |  0 >  2 %,  0 >  5 %    | 3.6 4.7 4.9 6.2 9.1 > 6.9 10.5 10.1 10.4 11.1
+   -3   | 0.43 > 0.97   0.52 > 0.84   0.39 > 0.70   0.34 > 0.67  | 59 > 59 %, 66 > 67 %  |  0 >  0 %,  0 >  1 % | 36 > 36 %, 24 > 24 %    | 1.0 1.1 1.0 1.0 1.9 > 1.6 1.5 1.3 1.2 1.5
+   -2   | 0.76 > 1.26   0.51 > 0.87   0.37 > 0.71   0.37 > 0.62  | 77 > 70 %, 79 > 77 %  | 18 > 11 %, 17 > 15 % |  7 > 12 %,  7 >  8 %    | 1.6 1.3 1.4 1.4 3.3 > 3.6 3.7 3.0 2.6 3.4
+   -1   | 0.94 > 0.90   0.88 > 0.76   0.59 > 0.57   0.53 > 0.47  | 83 > 73 %, 84 > 78 %  | 46 > 19 %, 39 > 23 % |  3 >  9 %,  3 >  8 %    | 2.1 2.0 2.1 2.3 4.5 > 5.0 5.1 4.9 4.4 5.1
+    0   | 0.90 > 0.46   1.25 > 0.55   0.90 > 0.51   0.69 > 0.42  | 87 > 76 %, 87 > 78 %  | 63 > 24 %, 50 > 25 % |  1 >  7 %,  1 >  8 %    | 2.6 2.9 3.1 3.3 5.8 > 5.9 6.6 6.8 6.1 6.4
+    1   | 1.02 > 0.58   1.55 > 0.63   1.37 > 0.44   1.00 > 0.42  | 90 > 79 %, 90 > 79 %  | 78 > 35 %, 64 > 30 % |  0 >  4 %,  2 >  8 %    | 3.3 4.0 4.2 4.7 7.2 > 6.5 8.6 8.0 7.7 8.2
+    2   | 1.78 > 1.48   1.98 > 0.70   1.79 > 0.50   1.47 > 0.41  | 93 > 82 %, 91 > 79 %  | 86 > 41 %, 76 > 34 % |  0 >  4 %,  1 >  6 %    | 3.6 4.6 4.8 5.6 8.2 > 6.8 10.3 9.3 9.4 9.7
+    3   | 2.73 > 2.46   2.92 > 1.36   2.50 > 0.71   2.01 > 0.48  | 94 > 85 %, 94 > 83 %  | 90 > 53 %, 82 > 38 % |  0 >  2 %,  0 >  4 %    | 3.6 4.7 4.9 6.2 9.1 > 6.9 10.5 10.1 10.4 11.1
 
 No slips, fast learners
 ability | how far the level is off after 8, 14, 25 and 40 puzzles   | right first time          | too easy                | rounds that end with three | heights of the second and peak puzzles
         |                                                           | rounds 1-8,  rounds 9-14  | rounds 3-8, rounds 9-14 | misses in five, 1-8, 9-14  | in rounds 3, 5, 6, 8, 12
-   -3   | 0.41 > 0.96   0.50 > 0.80   0.41 > 0.66   0.33 > 0.60  | 65 > 64 %, 77 > 77 %  |  4 >  5 %, 11 > 11 % | 27 > 26 %,  9 >  8 %    | 1.0 1.1 1.0 1.1 2.5 > 1.6 1.6 1.6 1.5 2.3
-   -2   | 0.76 > 1.21   0.59 > 0.78   0.44 > 0.65   0.43 > 0.49  | 81 > 72 %, 86 > 81 %  | 32 > 18 %, 40 > 31 % |  4 >  9 %,  3 >  5 %    | 1.6 1.4 1.5 1.7 4.1 > 3.8 3.9 3.6 3.4 4.4
-   -1   | 1.01 > 0.86   0.95 > 0.74   0.73 > 0.55   0.72 > 0.43  | 86 > 75 %, 89 > 83 %  | 57 > 23 %, 60 > 33 % |  2 >  8 %,  2 >  5 %    | 2.2 2.2 2.4 2.7 5.2 > 5.2 5.5 5.4 5.1 6.0
-    0   | 0.85 > 0.43   1.38 > 0.55   1.15 > 0.47   1.00 > 0.43  | 89 > 77 %, 91 > 82 %  | 73 > 31 %, 69 > 39 % |  0 >  5 %,  1 >  4 %    | 2.7 3.1 3.3 3.7 6.5 > 6.0 7.0 7.1 6.7 7.6
-    1   | 1.09 > 0.68   1.63 > 0.64   1.62 > 0.47   1.36 > 0.46  | 92 > 81 %, 94 > 83 %  | 83 > 37 %, 82 > 44 % |  0 >  3 %,  1 >  4 %    | 3.3 4.1 4.3 5.0 7.7 > 6.5 9.1 8.3 8.5 9.2
-    2   | 1.90 > 1.60   2.18 > 0.76   2.00 > 0.56   1.80 > 0.48  | 93 > 84 %, 94 > 83 %  | 88 > 44 %, 84 > 43 % |  0 >  2 %,  1 >  4 %    | 3.6 4.6 4.8 5.8 8.6 > 6.8 10.4 9.6 10.0 10.5
-    3   | 2.85 > 2.58   3.13 > 1.54   2.82 > 0.79   2.47 > 0.57  | 94 > 87 %, 97 > 87 %  | 91 > 59 %, 90 > 50 % |  0 >  1 %,  0 >  2 %    | 3.6 4.7 4.9 6.3 9.3 > 6.9 10.5 10.3 11.0 11.6
+   -3   | 0.41 > 0.96   0.50 > 0.80   0.41 > 0.66   0.33 > 0.60  | 65 > 64 %, 77 > 77 %  |  4 >  5 %, 11 > 10 % | 27 > 26 %,  9 >  8 %    | 1.0 1.1 1.0 1.1 2.5 > 1.6 1.6 1.6 1.5 2.3
+   -2   | 0.76 > 1.21   0.59 > 0.78   0.44 > 0.65   0.43 > 0.49  | 81 > 72 %, 86 > 81 %  | 32 > 18 %, 40 > 31 % |  4 >  9 %,  2 >  6 %    | 1.6 1.4 1.5 1.7 4.1 > 3.8 3.9 3.6 3.4 4.4
+   -1   | 1.01 > 0.86   0.95 > 0.74   0.73 > 0.55   0.72 > 0.43  | 86 > 75 %, 89 > 82 %  | 57 > 23 %, 60 > 32 % |  2 >  8 %,  1 >  5 %    | 2.2 2.2 2.4 2.7 5.2 > 5.2 5.5 5.4 5.1 6.0
+    0   | 0.85 > 0.43   1.38 > 0.55   1.15 > 0.47   1.00 > 0.43  | 89 > 77 %, 91 > 82 %  | 73 > 31 %, 68 > 37 % |  0 >  5 %,  1 >  4 %    | 2.7 3.1 3.3 3.7 6.5 > 6.0 7.0 7.1 6.7 7.6
+    1   | 1.09 > 0.68   1.63 > 0.64   1.62 > 0.47   1.36 > 0.46  | 92 > 81 %, 94 > 83 %  | 83 > 37 %, 80 > 43 % |  0 >  3 %,  1 >  3 %    | 3.3 4.1 4.3 5.0 7.7 > 6.5 9.1 8.3 8.5 9.2
+    2   | 1.90 > 1.60   2.18 > 0.76   2.00 > 0.56   1.80 > 0.48  | 93 > 84 %, 93 > 83 %  | 88 > 44 %, 84 > 41 % |  0 >  2 %,  1 >  4 %    | 3.6 4.6 4.8 5.8 8.6 > 6.8 10.4 9.6 10.0 10.5
+    3   | 2.85 > 2.58   3.13 > 1.54   2.82 > 0.79   2.47 > 0.57  | 94 > 87 %, 97 > 87 %  | 91 > 59 %, 91 > 50 % |  0 >  1 %,  0 >  3 %    | 3.6 4.7 4.9 6.3 9.3 > 6.9 10.5 10.3 11.0 11.6
 
 Slips of 5 to 10 %, slow learners
 ability | how far the level is off after 8, 14, 25 and 40 puzzles   | right first time          | too easy                | rounds that end with three | heights of the second and peak puzzles
         |                                                           | rounds 1-8,  rounds 9-14  | rounds 3-8, rounds 9-14 | misses in five, 1-8, 9-14  | in rounds 3, 5, 6, 8, 12
    -3   | 0.46 > 0.92   0.53 > 0.84   0.44 > 0.57   0.37 > 0.56  | 55 > 55 %, 63 > 63 %  |  1 >  1 %,  1 >  1 % | 44 > 41 %, 28 > 31 %    | 1.1 1.0 1.0 1.0 1.8 > 1.6 1.5 1.2 1.2 1.3
-   -2   | 0.79 > 0.87   0.74 > 0.70   0.57 > 0.55   0.54 > 0.49  | 71 > 67 %, 74 > 73 %  | 21 > 14 %, 19 > 19 % | 16 > 19 %, 10 > 14 %    | 1.2 1.1 1.1 1.2 2.7 > 2.7 3.0 2.2 2.3 2.5
-   -1   | 0.99 > 0.68   1.06 > 0.47   0.92 > 0.44   0.91 > 0.37  | 79 > 71 %, 81 > 76 %  | 57 > 30 %, 57 > 38 % |  5 > 11 %,  4 > 10 %    | 1.7 1.6 1.6 1.6 3.5 > 4.4 4.8 4.0 3.7 4.0
-    0   | 1.37 > 0.60   1.74 > 0.64   1.41 > 0.46   1.27 > 0.46  | 84 > 75 %, 86 > 77 %  | 78 > 37 %, 74 > 39 % |  3 >  9 %,  2 > 10 %    | 2.2 2.0 2.1 2.5 4.8 > 5.2 5.7 5.9 5.6 5.9
-    1   | 1.69 > 0.91   2.23 > 0.87   2.12 > 0.67   1.94 > 0.57  | 85 > 77 %, 87 > 79 %  | 87 > 49 %, 88 > 49 % |  2 >  6 %,  2 >  6 %    | 2.5 2.6 2.8 3.1 5.3 > 5.9 6.6 7.0 6.7 7.3
-    2   | 2.62 > 1.86   3.05 > 1.26   2.89 > 0.87   2.62 > 0.64  | 87 > 80 %, 89 > 79 %  | 90 > 56 %, 93 > 52 % |  2 >  6 %,  1 >  8 %    | 2.7 2.9 3.0 3.3 6.0 > 6.1 8.1 8.1 8.2 9.0
-    3   | 3.60 > 2.82   3.91 > 1.98   3.72 > 1.26   3.37 > 0.90  | 88 > 82 %, 91 > 80 %  | 93 > 66 %, 95 > 54 % |  1 >  2 %,  1 >  6 %    | 2.8 3.2 3.3 3.7 6.6 > 6.2 9.4 8.9 9.5 10.2
+   -2   | 0.79 > 0.87   0.74 > 0.70   0.57 > 0.55   0.54 > 0.49  | 71 > 67 %, 74 > 73 %  | 21 > 14 %, 20 > 19 % | 16 > 19 %, 11 > 14 %    | 1.2 1.1 1.1 1.2 2.7 > 2.7 3.0 2.2 2.3 2.5
+   -1   | 0.99 > 0.68   1.06 > 0.47   0.92 > 0.44   0.91 > 0.37  | 79 > 71 %, 82 > 76 %  | 57 > 30 %, 58 > 37 % |  5 > 11 %,  3 >  9 %    | 1.7 1.6 1.6 1.6 3.5 > 4.4 4.8 4.0 3.7 4.0
+    0   | 1.37 > 0.60   1.74 > 0.64   1.41 > 0.46   1.27 > 0.45  | 84 > 75 %, 86 > 77 %  | 78 > 37 %, 74 > 38 % |  3 >  9 %,  2 >  9 %    | 2.2 2.0 2.1 2.5 4.8 > 5.2 5.7 5.9 5.6 5.9
+    1   | 1.69 > 0.91   2.23 > 0.87   2.12 > 0.67   1.94 > 0.57  | 85 > 77 %, 87 > 79 %  | 87 > 49 %, 87 > 48 % |  2 >  6 %,  2 >  7 %    | 2.5 2.6 2.8 3.1 5.3 > 5.9 6.6 7.0 6.7 7.3
+    2   | 2.62 > 1.86   3.05 > 1.26   2.89 > 0.87   2.62 > 0.64  | 87 > 80 %, 89 > 79 %  | 90 > 56 %, 93 > 50 % |  2 >  6 %,  1 >  8 %    | 2.7 2.9 3.0 3.3 6.0 > 6.1 8.1 8.1 8.2 9.0
+    3   | 3.60 > 2.82   3.91 > 1.98   3.72 > 1.26   3.37 > 0.90  | 88 > 82 %, 91 > 81 %  | 93 > 66 %, 95 > 53 % |  1 >  2 %,  1 >  6 %    | 2.8 3.2 3.3 3.7 6.6 > 6.2 9.4 8.9 9.5 10.2
 
 Slips of 5 to 10 %, fast learners
 ability | how far the level is off after 8, 14, 25 and 40 puzzles   | right first time          | too easy                | rounds that end with three | heights of the second and peak puzzles
         |                                                           | rounds 1-8,  rounds 9-14  | rounds 3-8, rounds 9-14 | misses in five, 1-8, 9-14  | in rounds 3, 5, 6, 8, 12
-   -3   | 0.48 > 0.88   0.59 > 0.74   0.44 > 0.51   0.42 > 0.45  | 60 > 60 %, 74 > 74 %  |  5 >  4 %, 15 > 13 % | 35 > 33 %, 14 > 13 %    | 1.1 1.0 1.0 1.0 2.4 > 1.6 1.6 1.4 1.3 1.8
-   -2   | 0.83 > 0.83   0.85 > 0.64   0.70 > 0.51   0.80 > 0.43  | 74 > 69 %, 80 > 79 %  | 39 > 24 %, 55 > 48 % | 12 > 15 %,  5 >  7 %    | 1.2 1.2 1.2 1.2 3.2 > 2.8 3.1 2.6 2.7 3.4
-   -1   | 1.09 > 0.66   1.21 > 0.51   1.13 > 0.48   1.23 > 0.42  | 81 > 73 %, 85 > 80 %  | 68 > 35 %, 81 > 50 % |  3 >  9 %,  2 >  6 %    | 1.7 1.7 1.7 1.8 4.0 > 4.5 5.1 4.5 4.4 5.0
-    0   | 1.38 > 0.62   1.88 > 0.66   1.69 > 0.51   1.68 > 0.48  | 85 > 77 %, 89 > 81 %  | 84 > 43 %, 89 > 52 % |  2 >  7 %,  1 >  5 %    | 2.2 2.1 2.3 2.7 5.1 > 5.3 6.1 6.4 6.3 7.2
-    1   | 1.80 > 1.03   2.37 > 0.91   2.41 > 0.78   2.39 > 0.74  | 86 > 78 %, 89 > 81 %  | 89 > 53 %, 94 > 64 % |  2 >  5 %,  2 >  5 %    | 2.5 2.7 2.9 3.2 5.5 > 5.9 7.1 7.5 7.3 8.0
-    2   | 2.74 > 1.98   3.26 > 1.37   3.22 > 1.01   3.13 > 0.86  | 87 > 81 %, 90 > 83 %  | 91 > 60 %, 96 > 62 % |  2 >  4 %,  1 >  3 %    | 2.7 2.9 3.0 3.4 6.2 > 6.2 8.3 8.4 8.8 9.6
-    3   | 3.72 > 2.94   4.10 > 2.13   4.07 > 1.43   3.91 > 1.09  | 89 > 84 %, 92 > 84 %  | 93 > 71 %, 98 > 67 % |  1 >  2 %,  1 >  3 %    | 2.8 3.2 3.3 3.8 6.6 > 6.3 9.5 9.1 10.0 10.8
+   -3   | 0.48 > 0.88   0.59 > 0.74   0.44 > 0.51   0.43 > 0.45  | 60 > 60 %, 74 > 75 %  |  5 >  4 %, 15 > 13 % | 35 > 33 %, 14 > 13 %    | 1.1 1.0 1.0 1.0 2.4 > 1.6 1.6 1.4 1.3 1.8
+   -2   | 0.83 > 0.83   0.85 > 0.64   0.70 > 0.51   0.80 > 0.43  | 74 > 69 %, 80 > 79 %  | 39 > 24 %, 56 > 47 % | 12 > 15 %,  5 >  7 %    | 1.2 1.2 1.2 1.2 3.2 > 2.8 3.1 2.6 2.7 3.4
+   -1   | 1.09 > 0.66   1.21 > 0.51   1.13 > 0.48   1.23 > 0.42  | 81 > 73 %, 86 > 80 %  | 68 > 35 %, 80 > 49 % |  3 >  9 %,  2 >  6 %    | 1.7 1.7 1.7 1.8 4.0 > 4.5 5.1 4.5 4.4 5.0
+    0   | 1.38 > 0.62   1.88 > 0.66   1.69 > 0.51   1.68 > 0.48  | 85 > 77 %, 89 > 81 %  | 84 > 43 %, 89 > 51 % |  2 >  7 %,  1 >  5 %    | 2.2 2.1 2.3 2.7 5.1 > 5.3 6.1 6.4 6.3 7.2
+    1   | 1.80 > 1.03   2.37 > 0.91   2.41 > 0.78   2.39 > 0.74  | 86 > 78 %, 89 > 81 %  | 89 > 53 %, 94 > 62 % |  2 >  5 %,  2 >  5 %    | 2.5 2.7 2.9 3.2 5.5 > 5.9 7.1 7.5 7.3 8.0
+    2   | 2.74 > 1.98   3.26 > 1.37   3.22 > 1.01   3.13 > 0.86  | 87 > 81 %, 91 > 83 %  | 91 > 60 %, 96 > 62 % |  2 >  4 %,  1 >  3 %    | 2.7 2.9 3.0 3.4 6.2 > 6.2 8.3 8.4 8.8 9.6
+    3   | 3.72 > 2.94   4.10 > 2.13   4.07 > 1.43   3.91 > 1.09  | 89 > 84 %, 92 > 83 %  | 93 > 71 %, 98 > 67 % |  1 >  2 %,  1 >  4 %    | 2.8 3.2 3.3 3.8 6.6 > 6.3 9.5 9.1 10.0 10.8
 
 Slips of 20 to 25 %, slow learners
 ability | how far the level is off after 8, 14, 25 and 40 puzzles   | right first time          | too easy                | rounds that end with three | heights of the second and peak puzzles
         |                                                           | rounds 1-8,  rounds 9-14  | rounds 3-8, rounds 9-14 | misses in five, 1-8, 9-14  | in rounds 3, 5, 6, 8, 12
-   -3   | 0.54 > 0.74   0.80 > 0.56   0.62 > 0.47   0.52 > 0.44  | 44 > 44 %, 54 > 53 %  |  1 >  1 %,  1 >  1 % | 63 > 64 %, 44 > 49 %    | 1.0 1.0 1.0 1.0 1.2 > 1.1 1.1 1.0 1.0 1.0
-   -2   | 0.96 > 0.70   1.15 > 0.56   1.01 > 0.54   1.10 > 0.60  | 59 > 58 %, 63 > 64 %  | 22 > 18 %, 26 > 28 % | 34 > 35 %, 30 > 29 %    | 1.1 1.1 1.0 1.0 1.8 > 1.8 2.1 1.7 1.4 1.5
-   -1   | 1.52 > 0.77   1.74 > 0.77   1.62 > 0.72   1.61 > 0.78  | 67 > 65 %, 71 > 71 %  | 69 > 54 %, 74 > 67 % | 22 > 24 %, 16 > 17 %    | 1.2 1.1 1.1 1.1 2.7 > 2.8 2.8 2.3 2.4 2.6
+   -3   | 0.54 > 0.74   0.80 > 0.56   0.62 > 0.47   0.53 > 0.44  | 44 > 44 %, 55 > 53 %  |  1 >  1 %,  1 >  1 % | 63 > 64 %, 44 > 49 %    | 1.0 1.0 1.0 1.0 1.2 > 1.1 1.1 1.0 1.0 1.0
+   -2   | 0.96 > 0.70   1.15 > 0.56   1.01 > 0.54   1.10 > 0.60  | 59 > 58 %, 64 > 64 %  | 22 > 18 %, 27 > 28 % | 34 > 35 %, 29 > 29 %    | 1.1 1.1 1.0 1.0 1.8 > 1.8 2.1 1.7 1.4 1.5
+   -1   | 1.52 > 0.77   1.74 > 0.77   1.62 > 0.72   1.61 > 0.78  | 67 > 65 %, 71 > 71 %  | 69 > 54 %, 74 > 66 % | 22 > 24 %, 16 > 17 %    | 1.2 1.1 1.1 1.1 2.7 > 2.8 2.8 2.3 2.4 2.6
     0   | 2.18 > 0.98   2.49 > 1.16   2.31 > 0.96   2.40 > 1.12  | 72 > 69 %, 74 > 71 %  | 86 > 62 %, 93 > 76 % | 14 > 16 %, 13 > 17 %    | 1.4 1.3 1.3 1.3 2.9 > 3.8 3.9 3.9 3.8 3.7
     1   | 2.80 > 1.56   3.24 > 1.71   3.17 > 1.52   3.23 > 1.54  | 74 > 71 %, 77 > 74 %  | 92 > 75 %, 99 > 81 % | 12 > 15 %,  9 > 13 %    | 1.6 1.4 1.4 1.4 3.0 > 4.2 4.4 4.8 4.6 4.6
     2   | 3.99 > 2.77   4.36 > 2.46   4.29 > 2.19   4.34 > 2.21  | 73 > 71 %, 77 > 74 %  | 92 > 82 %, 99 > 88 % | 15 > 16 %, 10 > 12 %    | 1.5 1.3 1.3 1.3 2.9 > 4.3 4.8 5.2 4.9 5.2
-    3   | 4.79 > 3.66   5.33 > 3.48   5.07 > 2.75   5.16 > 2.78  | 74 > 73 %, 77 > 74 %  | 93 > 86 %, 99 > 90 % | 13 > 13 %,  9 > 12 %    | 1.7 1.5 1.4 1.6 3.2 > 4.3 4.7 5.7 5.9 5.8
+    3   | 4.79 > 3.66   5.33 > 3.48   5.07 > 2.75   5.16 > 2.78  | 74 > 73 %, 77 > 74 %  | 93 > 86 %, 100 > 90 % | 13 > 13 %,  9 > 12 %    | 1.7 1.5 1.4 1.6 3.2 > 4.3 4.7 5.7 5.9 5.8
 
 Right first time in each of the rounds 1 to 14, slow learners, slips of 5 to 10 %
-   -3  before   53  51  57  56  56  53  52  62  58  67  61  64  64  63
-       now      53  51  55  60  58  51  51  66  60  67  61  63  63  61
-   -2  before   68  69  71  68  77  68  75  72  77  77  76  69  71  77
+   -3  before   53  51  57  56  56  53  52  62  58  67  61  64  65  64
+       now      53  51  55  60  58  51  51  66  60  67  61  63  62  62
+   -2  before   68  69  71  68  77  68  75  72  77  77  76  69  71  73
        now      68  66  63  68  72  63  67  69  76  76  76  70  69  74
-   -1  before   83  79  77  75  84  76  81  79  82  81  82  81  81  83
-       now      83  76  59  77  73  66  69  73  75  77  78  76  78  74
-    0  before   86  88  77  75  90  86  89  79  91  86  82  87  86  86
-       now      86  87  66  74  77  72  75  71  78  78  74  77  75  80
-    1  before   92  91  80  72  87  89  87  82  87  90  86  88  84  89
+   -1  before   83  79  77  75  84  76  81  79  82  81  82  81  83  83
+       now      83  76  59  77  73  66  69  73  75  77  78  76  76  76
+    0  before   86  88  77  75  90  86  89  79  91  86  82  87  86  85
+       now      86  87  66  74  77  72  75  71  78  78  74  77  76  81
+    1  before   92  91  80  72  87  89  87  82  87  90  86  88  84  88
        now      92  90  68  72  77  76  76  70  80  82  77  79  79  77
-    2  before   93  92  79  75  89  91  91  85  92  91  86  90  90  88
-       now      93  92  76  74  77  80  78  71  84  79  76  76  81  79
-    3  before   93  93  81  79  92  90  93  86  92  91  91  93  90  87
-       now      93  93  78  79  80  81  84  72  87  82  78  83  81  73
+    2  before   93  92  79  75  89  91  91  85  92  91  86  90  92  88
+       now      93  92  76  74  77  80  78  71  84  79  76  76  82  79
+    3  before   93  93  81  79  92  90  93  86  92  91  91  93  91  87
+       now      93  93  78  79  80  81  84  72  87  82  78  83  83  75
 
 What one miss costs: ability 2, no other slips (120 players with and without it)
    the 7th try goes wrong, before level lower by 1.64, 1.72, 1.32, NaN after 8, 14, 25, 40 puzzles; heights lower by 2.2, 2.7, 2.4 in the next six puzzles, the six after them, and six more
@@ -80,7 +80,7 @@ What one miss costs: ability 2, no other slips (120 players with and without it)
 
 Somebody who has to understand the app first: the first eight tries go wrong 7 times in 10 (slips of 5 to 10 %)
    ability 1: level less the truth after 20, 30, 40 tries -3.49 > -2.24   -2.82 > -1.06   -2.59 > -0.80; too easy in rounds 5-8 97 > 76 %, 9-14 96 > 59 %
-   ability 2: level less the truth after 20, 30, 40 tries -4.40 > -3.00   -3.73 > -1.43   -3.48 > -1.08; too easy in rounds 5-8 98 > 84 %, 9-14 99 > 64 %
+   ability 2: level less the truth after 20, 30, 40 tries -4.40 > -3.00   -3.73 > -1.43   -3.48 > -1.08; too easy in rounds 5-8 98 > 84 %, 9-14 99 > 63 %
 
 Harder tapped on the card after round 1, 2 or 4: ability 1 with slips of 5 to 10 %, heights of all puzzles in the next two rounds
    before  after round 1: 2.8 instead of 2.7, the puzzle on the card stays in 100 %; after round 2: 2.7 instead of 2.6, the puzzle on the card stays in 100 %; after round 4: 2.9 instead of 2.8, the puzzle on the card stays in 100 %
@@ -91,20 +91,20 @@ Quick and careless: slips of 20 to 25 %, four in five answers in a fifth of the 
    ability 2: offered after round 2; too easy in rounds 4-8 81 % without, 56 % with it, in rounds 9-14 83 and 41 %; heights of the second and peak puzzles 5.1 and 7.7
 
 The end of the start: tries 19-30, 31-42, 43-54, slips of 5 to 10 %
-   ability -2: right first time 68, 74, 71 % (before 74, 74, 73); wrong doors 0, 0, 1 %; three misses in five somewhere in tries 19-30 46 %, in 31-42 38 % of players (before 35, 31); the level falls by 1.8 or more within twelve tries for 0 %
-   ability -1: right first time 70, 77, 75 % (before 79, 82, 81); wrong doors 0, 0, 0 %; three misses in five somewhere in tries 19-30 43 %, in 31-42 28 % of players (before 17, 16); the level falls by 1.8 or more within twelve tries for 0 %
-   ability  0: right first time 73, 76, 78 % (before 86, 86, 86); wrong doors 1, 1, 2 %; three misses in five somewhere in tries 19-30 42 %, in 31-42 32 % of players (before 7, 12); the level falls by 1.8 or more within twelve tries for 0 %
+   ability -2: right first time 68, 74, 70 % (before 74, 74, 71); wrong doors 0, 0, 1 %; three misses in five somewhere in tries 19-30 46 %, in 31-42 38 % of players (before 35, 32); the level falls by 1.8 or more within twelve tries for 0 %
+   ability -1: right first time 70, 77, 75 % (before 79, 82, 82); wrong doors 0, 0, 0 %; three misses in five somewhere in tries 19-30 43 %, in 31-42 28 % of players (before 17, 16); the level falls by 1.8 or more within twelve tries for 0 %
+   ability  0: right first time 73, 77, 79 % (before 86, 86, 85); wrong doors 1, 1, 1 %; three misses in five somewhere in tries 19-30 42 %, in 31-42 32 % of players (before 7, 12); the level falls by 1.8 or more within twelve tries for 0 %
 
 A save from before, updated after round 4, 8 or 12 (slips of 5 to 10 %)
    ability 0, after round  4: level off by 1.74 before the update, 0.50 right after it, 0.48 six rounds later (1.32 without the update)
    ability 2, after round  4: level off by 3.05 before the update, 1.75 right after it, 0.82 six rounds later (2.71 without the update)
-   ability 2, after round  8: level off by 2.82 before the update, 1.44 right after it, 1.11 six rounds later (2.50 without the update)
-   ability 2, after round 12: level off by 2.58 before the update, 1.27 right after it, 1.01 six rounds later (2.29 without the update)
+   ability 2, after round  8: level off by 2.82 before the update, 1.44 right after it, 1.08 six rounds later (2.48 without the update)
+   ability 2, after round 12: level off by 2.58 before the update, 1.27 right after it, 0.99 six rounds later (2.23 without the update)
 
 Somebody who skips what looks too hard, instead of trying
-   ability -1, below a chance of 0.7: skipped in rounds 6-14 12 > 18 %; longest run of skips for nine in ten  3 >  2; level less the truth at the end -0.73 >  0.05
-   ability  0, below a chance of 0.55: skipped in rounds 6-14  1 >  7 %; longest run of skips for nine in ten  1 >  2; level less the truth at the end -1.14 > -0.04
-   ability  1, below a chance of 0.7: skipped in rounds 6-14  3 > 12 %; longest run of skips for nine in ten  1 >  2; level less the truth at the end -1.73 > -0.41
+   ability -1, below a chance of 0.7: skipped in rounds 6-14 12 > 18 %; longest run of skips for nine in ten  3 >  2; level less the truth at the end -0.73 >  0.06
+   ability  0, below a chance of 0.55: skipped in rounds 6-14  1 >  7 %; longest run of skips for nine in ten  1 >  2; level less the truth at the end -1.15 > -0.05
+   ability  1, below a chance of 0.7: skipped in rounds 6-14  3 > 12 %; longest run of skips for nine in ten  1 >  2; level less the truth at the end -1.72 > -0.41
 
 24 puzzles of Last move with Play here after round 2
    ability -1, there 0.5: height of the 1st, 12th and 24th 3.7, 5.3, 5.3; then right first time in rounds 3-6 67 %, without it 69 %
@@ -127,16 +127,16 @@ Limits
    ok     weak players (-3, -2), right first time in rounds 1 to 8, points below before: 3 % ± 0.5  (wanted at most 6 %)
    ok     the same in rounds 9 to 14: 1 % ± 0.3  (wanted at most 5 %)
    ok     weak players, rounds 1 to 8 that end with three misses in five, points above before: 1 % ± 1.0  (wanted at most 6 %)
-   ok     the same in rounds 9 to 14: 2 % ± 0.5  (wanted at most 5 %)
+   ok     the same in rounds 9 to 14: 2 % ± 0.6  (wanted at most 5 %)
    ok     ability -2, right first time in rounds 1 to 8, the worst line: 67 % ± 1.0 (ability -2, slips, slow)  (wanted at least 62 %)
    ok     ability -1, right first time in rounds 1 to 8, the worst line: 71 % ± 0.6 (ability -1, slips, slow)  (wanted at least 68 %)
-   ok     ability -1, the same in rounds 9 to 14: 76 % ± 1.7 (ability -1, slips, slow)  (wanted at least 68 %)
+   ok     ability -1, the same in rounds 9 to 14: 76 % ± 1.6 (ability -1, slips, slow)  (wanted at least 68 %)
    ok     ability -1, rounds 1 to 8 that end with three misses in five: 11 % ± 1.5 (ability -1, slips, slow)  (wanted at most 16 %)
-   ok     ability -1, the same in rounds 9 to 14: 10 % ± 1.7 (ability -1, slips, slow)  (wanted at most 16 %)
+   ok     ability -1, the same in rounds 9 to 14: 9 % ± 1.8 (ability -1, slips, slow)  (wanted at most 16 %)
    ok     ability 0, right first time in rounds 1 to 8, the worst line: 75 % ± 0.5 (ability 0, slips, slow)  (wanted at least 70 %)
-   ok     ability 0, the same in rounds 9 to 14: 77 % ± 1.3 (ability 0, slips, slow)  (wanted at least 70 %)
+   ok     ability 0, the same in rounds 9 to 14: 77 % ± 1.2 (ability 0, slips, slow)  (wanted at least 70 %)
    ok     ability 0, rounds 1 to 8 that end with three misses in five: 9 % ± 0.7 (ability 0, slips, slow)  (wanted at most 14 %)
-   ok     ability 0, the same in rounds 9 to 14: 10 % ± 1.6 (ability 0, slips, slow)  (wanted at most 14 %)
+   ok     ability 0, the same in rounds 9 to 14: 9 % ± 1.5 (ability 0, slips, slow)  (wanted at most 14 %)
    ok     strong players (1 to 3) without slips, too easy in rounds 3 to 8, share of before: 52 % ± 0.5  (wanted at most 70 %)
    ok     the same with slips of 5 to 10 %: 66 % ± 0.8  (wanted at most 85 %)
    ok     strong players (2, 3) without slips, second and peak puzzles in round 6: 9.81 ± 0.04  (wanted at least 7.50)
@@ -145,7 +145,7 @@ Limits
    ok     and in the six after them: 1.21 ± 0.10  (wanted at most 2.80)
    ok     one miss at the 7th try, level after 25 puzzles, lower by: 0.03 ± 0.00  (wanted at most 0.45)
    ok     a bad beginning (ability 1), level less the truth after 30 tries: -1.06 ± 0.05  (wanted at least -1.60)
-   ok     the same, too easy in rounds 9 to 14: 58 % ± 1.0  (wanted at most 75 %)
+   ok     the same, too easy in rounds 9 to 14: 59 % ± 1.2  (wanted at most 75 %)
    ok     end of the start, ability -2: three misses in five in tries 31-42, points above tries 19-30: -8 % ± 7.3  (wanted at most 12 %)
    ok     end of the start, ability -1: three misses in five in tries 31-42, points above tries 19-30: -15 % ± 4.6  (wanted at most 12 %)
    ok     end of the start, ability 0: three misses in five in tries 31-42, points above tries 19-30: -10 % ± 6.2  (wanted at most 12 %)

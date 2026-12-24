@@ -69,7 +69,7 @@ function fresh(seed) { const S = TR.store.fresh(); S.player = 'level' + seed; S.
 function play(S, to, right, each) {
   let k = 0; const one = s => { const item = TR.remake(s.recipe), first = s.shown || right(s, item, k), r = { first, solved: true, tries: first ? 1 : 2, skipped: false, fits: false, ms: 30000 }; if (each) each(S); R.first(S, s, item, first, 100); R.left(S, s, item, r, 100); if (s.role === 'practice') k++; return [item, r]; };
   for (let s; (s = R.intro(S));) { const [item, r] = one(s); if (item.law) TR.lines.met(S, item, item.place, 0, true, r.first); S.intro++; } if (!S.plan) C.start(S, 100);
-  while (S.round <= to) { for (let s; (s = S.plan.step);) { if (s.what === 'line') { TR.lines.name(S, s.law, 'x', S.round, 100); C.left(S, s, null, null, 100); } else if (s.what === 'lesson') { TR.moves.taught(S, s.move, true, 100); C.left(S, s, null, null, 100); } else { const [item, r] = one(s); C.left(S, s, item, r, 100); } if (S.plan.i < S.plan.slots.length) C.fill(S, 100); else break; } C.finish(S); C.start(S, 100); }
+  while (S.round <= to) { for (let s; (s = S.plan.step);) { if (s.what === 'line') { TR.lines.name(S, s.law, 'x', S.round, 100); C.left(S, s, null, null, 100); } else if (s.what === 'lesson') { TR.moves.taught(S, s.move, 100); C.left(S, s, null, null, 100); } else { const [item, r] = one(s); C.left(S, s, item, r, 100); } if (S.plan.i < S.plan.slots.length) C.fill(S, 100); else break; } C.finish(S); C.start(S, 100); }
   return S;
 }
 const left = (S, s, item, r) => R.left(S, s, item, Object.assign({ first: null, solved: true, tries: 1, skipped: false, fits: false, ms: 30000 }, r), 100), strip = S => { const x = TR.clone(S.level); for (const k of ['uG', 'uK', 'uW']) delete x[k]; return x; };

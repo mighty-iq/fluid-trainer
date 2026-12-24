@@ -27,12 +27,14 @@
   E.levelFor = (L, type, p, free) => {
     const V = P().level; let b = (free ? L.G : E.careful(L)) - logit(p);
     if (L.tries && !free) { const S = P().start, solved = Math.max(V.zero, ...L.tries.filter(t => t[1] && !t[4]).map(t => t[0])); b = Math.min(b, solved + logit(S.hardest_solved_counts_as) - logit(p), solved + S.above_hardest_solved * V.logits_per_level); }
-    return height(b + own(L, type));
+    return height(b + own(L, type), ...E.span(type));
   };
-  const height = b => { const V = P().level; return TR.clamp(Math.floor((b - V.zero) / V.logits_per_level) + 1, 1, V.levels); };
+  /** The lowest and the highest height a type is dealt at: 1 and 12, unless its place says otherwise. */
+  E.span = type => { const p = TR.placeOf(type), most = P().level.levels; return [p && p.low || 1, Math.min(p && p.top || most, most)]; };
+  const height = (b, low, top) => { const V = P().level; return TR.clamp(Math.floor((b - V.zero) / V.logits_per_level) + 1, low, top); };
   E.difficulty = item => { const V = P().level; return V.zero + (item.level - 1 + TR.clamp(item.d === undefined ? 0.5 : item.d, 0, 0.99)) * V.logits_per_level; };
-  /** Gauge: the depth solved three times out of four in this type, 1 to 12. */
-  E.gauge = (L, type) => height(E.ability(L, type) - logit(P().level.gauge_at));
+  /** Gauge: the depth solved three times out of four in this type, 1 to 12, or to the top of its place. */
+  E.gauge = (L, type) => height(E.ability(L, type) - logit(P().level.gauge_at), 1, E.span(type)[1]);
 
   /** Time away makes the estimate less sure again: the steps after the start get larger. `day` counts whole days. */
   E.rest = (L, day) => {

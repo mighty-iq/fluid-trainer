@@ -1,6 +1,6 @@
 /* Build. node tools/build.mjs          writes data/params.js, data/registry.js, index.html, bench.html and dist/<name>.html (one file, everything inside)
             node tools/build.mjs --check  fails if a generated file in the repository is out of date */
-import fs from 'node:fs'; import { createHash } from 'node:crypto'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+import fs from 'node:fs'; import { createHash } from 'node:crypto'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { rows } from './rows.mjs';
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), at = f => path.join(root, f), read = f => fs.readFileSync(at(f), 'utf8'), has = f => fs.existsSync(at(f));
 const check = process.argv.includes('--check'); let stale = 0;
 const out = (f, text, committed = true) => { if (check) { if (committed && (!has(f) || read(f) !== text)) { console.log('out of date: ' + f); stale++; } return; } fs.mkdirSync(path.dirname(at(f)), { recursive: true }); fs.writeFileSync(at(f), text); };
@@ -11,9 +11,7 @@ const params = strip(JSON.parse(read('docs/dev/params.json')));
 const makers = JSON.parse(read('tools/manifest.json')).engine.filter(f => has(f) && /^(js\/(worlds|places|cases|visitors)|data\/(ideas|cases|daily|sealed|climb))/.test(f)), stamp = createHash('sha256').update(makers.map(read).join('\n')).digest('hex').slice(0, 10);
 out('data/params.js', '/* Made by tools/build.mjs from docs/dev/params.json. Do not edit. */\nglobalThis.TR.params = ' + JSON.stringify(params) + ';\n/* Changes when anything that makes puzzles changes: an open puzzle of an older build is dealt anew. */\nglobalThis.TR.stamp = ' + JSON.stringify(stamp) + ';\n');
 const cat = JSON.parse(read('docs/dev/catalogue.json')), live = JSON.parse(read('data/live.json'));
-const names = JSON.parse(read('tools/manifest.json')), own = id => [...names.engine, ...names.next.engine].includes('js/places/' + id.replace('.', '-') + '.js');
-/** One row per type. hill: where it stands on the map. place: the file that makes its puzzles and the record in the save. A world with a file of its own (sequence.strings) is a place of its own on the hill it shares. */
-const line = id => { const t = cat.types.find(x => x.id === id); if (!t) throw new Error('not in the catalogue: ' + id); return { id, place: own(id) ? id : t.place, hill: t.place, world: t.world.toLowerCase(), region: t.region, kind: t.kind, role: t.role, laws: t.laws, secs: t.secs, status: 'live' }; }, reg = live.types.map(line);
+const reg = rows(live.types);
 const places = Object.values(cat.places).map(p => ({ id: p.id, region: p.region, name: live.types.some(i => cat.types.find(t => t.id === i).place === p.id) ? p.name : null }));
 out('data/registry.js', '/* Made by tools/build.mjs from docs/dev/catalogue.json and data/live.json. Do not edit. */\nglobalThis.TR.registry = ' + JSON.stringify(reg, null, 1) + ';\nglobalThis.TR.regions = ' + JSON.stringify(cat.regions) + ';\nglobalThis.TR.landmarks = ' + JSON.stringify(places) + ';\n' + 'globalThis.TR.traps = ' + JSON.stringify(live.traps || {}) + ';\nglobalThis.TR.unseen = ' + JSON.stringify(live.unseen || []) + ';\n');
 
@@ -42,7 +40,7 @@ if (!check || has('index.html')) {      // the service worker carries the hash o
   out('sw.js', '/* Made by tools/build.mjs from js/pwa/worker.js. Do not edit. */\nconst FILES = ' + JSON.stringify({ prefix: 'tr-' + brand.file + '-', version: createHash('sha256').update(JSON.stringify(list) + read('js/pwa/worker.js')).digest('hex').slice(0, 12), list }) + ';\n' + read('js/pwa/worker.js'));
 }
 const nx = man.next || { types: [], css: [], engine: [] };
-out('dist/next.js', 'globalThis.TR.registry.push(...' + JSON.stringify(nx.types.map(line)) + ');\n', false);
+out('dist/next.js', 'globalThis.TR.registry.push(...' + JSON.stringify(rows(nx.types)) + ');\n', false);
 out('dist/bench.html', linked('\n' + nx.css.filter(has).map(f => `<link rel="stylesheet" href="${f}">`).concat(['dist/next.js', ...nx.engine.filter(has)].map(f => `<script src="${f}"></script>`)).join('\n') + '\n<script src="../tools/bench.js"></script>').replace(/(href|src)="(?!data:|\.\.)/g, '$1="../'), false);
 const font = `url("data:font/woff2;base64,${fs.readFileSync(at('assets/fonts/recursive.woff2')).toString('base64')}")`;
 const styles = css.map(read).join('\n').replace(/url\("\.\.\/assets\/fonts\/recursive\.woff2"\)/, font);

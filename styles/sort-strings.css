@@ -1,0 +1,34 @@
+/* In or out, with beads: two grounds. IN has a fence around it, OUT is open. The same look as the hill's first world (styles/sort.css); classes start with sort-strings-. */
+.sort-strings-board{position:relative;color:var(--ink)}
+.sort-strings-pen{position:absolute;border:2px solid var(--ink);border-radius:14px;background:var(--panel)}
+.sort-strings-won .sort-strings-pen{border-color:var(--ok)}
+.sort-strings-head{position:absolute;top:0;display:grid;place-items:center;font-size:12px;letter-spacing:.09em;font-weight:750;line-height:1}
+.sort-strings-hin{left:0}.sort-strings-hout{right:0;color:var(--mute)}.sort-strings-big .sort-strings-head{font-size:14px;padding-top:4px}
+.sort-strings-card{position:absolute;display:block;margin:0;padding:0;border:1.5px solid var(--line);border-radius:9px;background:var(--bg);z-index:1;text-align:left}
+.sort-strings-card>.strings-row{position:absolute;left:0;top:0;pointer-events:none}
+.sort-strings-new{border-color:var(--edge);z-index:3}
+.sort-strings-now{border:2px solid var(--mark);box-shadow:0 0 0 3px var(--mark2)}
+.sort-strings-set{background:var(--mark2);border-color:var(--mark)}
+.sort-strings-spot{position:absolute;border:1.5px dashed var(--edge);border-radius:9px;background:none;color:var(--mute);font-size:min(calc(14px*var(--fs)),17px);font-weight:650;line-height:1;padding:0 12px;z-index:1}
+.sort-strings-spot.sort-strings-in{text-align:left}.sort-strings-spot.sort-strings-out{text-align:right}
+.sort-strings-bar{stroke:var(--ok);stroke-width:3;stroke-linecap:round;fill:none}.sort-strings-dim{stroke:var(--mute);stroke-dasharray:.1 5}
+.sort-strings-ok{position:absolute;right:-5px;top:-5px;width:18px;height:18px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 1.5px var(--bg);display:grid;place-items:center}.sort-strings-ok svg{width:12px;height:12px;fill:none;stroke:var(--bg);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.sort-strings-card.lit{filter:none;border-color:var(--ink)}.sort-strings-card.bad{border-color:var(--bad);box-shadow:0 0 0 2px var(--bad);background:var(--bad2);z-index:4}.sort-strings-card.bad .sort-strings-bar{stroke:var(--bad)}
+/* the player's own row */
+.sort-strings-lab{position:absolute;display:flex;align-items:center;gap:5px;font-size:12px;line-height:1;font-weight:600;color:var(--mute);white-space:nowrap}.sort-strings-lab b{width:15px;height:15px;border-radius:50%;border:1.5px solid currentColor;display:grid;place-items:center;font-size:10px;font-weight:800;flex:none}
+.sort-strings-lab.sort-strings-on{color:var(--ink)}.sort-strings-lab.sort-strings-on b{background:var(--mark);border-color:var(--mark);color:var(--onmark)}.sort-strings-big .sort-strings-lab{font-size:13.500px}.sort-strings-big .sort-strings-lab b{width:18px;height:18px;font-size:11.500px}
+.sort-strings-wait{position:absolute;border:1.5px dashed var(--line);border-radius:9px}
+.sort-strings-hidden{visibility:hidden}
+.sort-strings-mine{border-color:var(--edge);z-index:3;isolation:isolate}.sort-strings-live{border:2px solid var(--mark)}
+.sort-strings-bead,.sort-strings-ring,.sort-strings-lock{position:absolute;top:2px;bottom:2px;padding:0;border:0;background:none;border-radius:7px}
+.sort-strings-bead{z-index:2}.sort-strings-bead.sort-strings-on{background:var(--mark2);box-shadow:inset 0 0 0 1.5px var(--mark);z-index:0}.sort-strings-mine>.strings-row{z-index:1}
+.sort-strings-ring{border:2px dashed var(--mark);pointer-events:none;z-index:1}
+.sort-strings-lock{pointer-events:none;background:var(--line)}.sort-strings-lock svg{position:absolute;left:3px;top:2px;display:block;width:11px;height:13px;fill:var(--mute);stroke:none}.sort-strings-lock path{fill:none;stroke:var(--mute);stroke-width:1.800}
+/* the lower part */
+.sort-strings-tools{display:flex;gap:10px;align-items:center;justify-content:center;height:100%}
+.sort-strings-go{flex:1;max-width:210px;height:48px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:calc(18px*var(--fs));font-weight:750}.sort-strings-go svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.sort-strings-hint{color:var(--mute);font-size:min(calc(14px*var(--fs)),16.500px);line-height:1.25;font-weight:550;margin:0;text-align:center}
+.sort-strings-keys{display:grid;grid-template-rows:minmax(0,1fr) 48px;gap:4px;justify-items:stretch;align-items:center}
+.sort-strings-cap{margin:0;font-size:min(calc(16px*var(--fs)),19px);line-height:1.25;font-weight:600;text-align:center;text-wrap:balance;width:100%}.sort-strings-own b{color:var(--mark)}.sort-strings-real{font-weight:700}
+.sort-strings-keys>.sort-strings-cap{grid-row:1/3;align-self:center}
+.sort-strings-tools.lit{filter:none}.sort-strings-tools.bad{animation:none}

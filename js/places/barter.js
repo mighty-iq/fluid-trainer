@@ -5,6 +5,7 @@
      stalls [{ i, o, p }]      takes i, gives o (amounts); p: the looks of the keeper
               all: 4           takes everything there is, one `o` for every four things (the junk man) · half: 1   the bridge: half of every pile stays there
               far: 1           stands behind the bridge · more: 1   wants one more after every visit · w: [1, 2]   in a circle: wants any one of these
+              hot: 0           gives one more to somebody who comes straight from stall 0 (only in puzzles that are held back)
      goal   'most': as many `wish` as possible · 'get': `need` of it are enough · 'bag': exactly what is in one of `bags` · 'ring': as many people as possible in one circle
      after  { ice: k }: one of these melts after every swap · { goat: k, food: q }: while the goat is there it eats one of the food after every swap
      close  5                  so many swaps, then the market closes
@@ -49,8 +50,10 @@
   const one = k => THING[k][0], more = k => THING[k][1], some = (n, k) => num(n) + ' ' + (n === 1 ? one(k) : more(k)), an = k => (/^[aeiou]/.test(one(k)) ? 'an ' : 'a ') + one(k);
   const amounts = (d, c) => list(c.map((n, i) => n ? some(n, d.kinds[i]) : null).filter(Boolean));
 
-  /* ---------- swapping. A state is { c: how many of each kind, n: swaps so far, u: visits of each stall, far: over the bridge } ---------- */
-  const first = d => ({ c: d.have.slice(), n: 0, u: d.stalls.map(() => 0), far: 0 });
+  /* ---------- swapping. A state is { c: how many of each kind, n: swaps so far, u: visits of each stall, far: over the bridge, last: the stall one comes from } ---------- */
+  const first = d => ({ c: d.have.slice(), n: 0, u: d.stalls.map(() => 0), far: 0, last: -1 });
+  /** What stall a gives to somebody who comes from the stall `last`. */
+  const gift = (a, last) => a.hot === undefined || a.hot !== last ? a.o : a.o.map(x => x && x + 1);
   /** What stall k wants now. */
   const price = (d, s, k) => { const a = d.stalls[k]; return a.all ? s.c.slice() : a.half ? s.c.map(x => x >> 1) : a.more ? a.i.map(x => x && x + a.more * s.u[k]) : a.i; };
   /** Why the swap at stall k can't be made now; null if it can. */
@@ -61,14 +64,14 @@
   }
   /** The swap at stall k: the state after it, what was paid, what was got, what was lost by itself afterwards. */
   function swap(d, s, k) {
-    const a = d.stalls[k], paid = price(d, s, k), got = a.all ? a.o.map(x => x * Math.floor(sum(s.c) / a.all)) : a.half ? s.c.map(() => 0) : a.o, c = s.c.map((x, i) => x - paid[i] + got[i]), lost = c.map(() => 0), A = d.after;
+    const a = d.stalls[k], paid = price(d, s, k), got = a.all ? a.o.map(x => x * Math.floor(sum(s.c) / a.all)) : a.half ? s.c.map(() => 0) : gift(a, s.last), c = s.c.map((x, i) => x - paid[i] + got[i]), lost = c.map(() => 0), A = d.after;
     if (A && A.ice !== undefined && c[A.ice]) lost[A.ice] = 1; if (A && A.goat !== undefined && c[A.goat] && c[A.food]) lost[A.food] = 1;
-    return { s: { c: c.map((x, i) => x - lost[i]), n: s.n + 1, u: s.u.map((x, i) => i === k ? x + 1 : x), far: a.half ? 1 : s.far }, paid, got, lost };
+    return { s: { c: c.map((x, i) => x - lost[i]), n: s.n + 1, u: s.u.map((x, i) => i === k ? x + 1 : x), far: a.half ? 1 : s.far, last: k }, paid, got, lost };
   }
   const worth = (d, c) => d.goal === 'most' ? c[d.wish] : d.goal === 'get' ? c[d.wish] >= (d.need || 1) ? 1 : 0 : d.bags.some(b => b.every((x, i) => x === c[i])) ? 1 : 0;
   /** Everything that can be reached from a state: { best, n: swaps to it, way: the shortest one, size, state(q), to(q): the amounts and the way of number q }. Null if it never ends. The state is one number, the amounts lie flat in one list. */
   function reach(d, from, cap) {
-    const K = d.have.length, S = d.stalls, N = S.length, A = d.after || {}, lim = d.close || 0, dear = S.map((a, i) => a.more ? i : -1).filter(i => i >= 0), C = from.c.slice(), T = [from.n], F = [from.far], U = [dear.reduce((m, i, j) => m | from.u[i] << 4 * j, 0)], back = [-1], by = [-1], seen = new Set();
+    const K = d.have.length, S = d.stalls, N = S.length, A = d.after || {}, lim = d.close || 0, dear = S.map((a, i) => a.more ? i : -1).filter(i => i >= 0), C = from.c.slice(), T = [from.n], F = [from.far], hot = S.findIndex(a => a.hot !== undefined), whence = hot < 0 ? -1 : S[hot].hot, U = [hot < 0 ? dear.reduce((m, i, j) => m | from.u[i] << 4 * j, 0) : from.last === whence ? 1 : 0], back = [-1], by = [-1], seen = new Set();
     let best = worth(d, from.c), at = 0; const top = d.goal === 'most' ? 99 : 1, key = b => { let x = 0; for (let i = 0; i < K; i++) x = x * 16 + C[b + i]; return x; }; seen.add(((key(0) * 2 + F[0]) * 16 + (lim ? T[0] : 0)) * 4096 + U[0]);
     for (let q = 0; q < T.length && best < top; q++) {
       const b = q * K, t = T[q], far = F[q]; if (lim && t >= lim) continue; let all = -1;
@@ -79,7 +82,7 @@
           if ((a.far || 0) !== far) continue;
           if (a.all) { if (all < 0) { all = 0; for (let i = 0; i < K; i++) all += C[b + i]; } if (all < a.all) continue; const m = Math.floor(all / a.all); for (let i = 0; i < K; i++) C.push(a.o[i] * m); }
           else {
-            const p = a.i, o = a.o; let extra = 0; if (a.more) { const j = 4 * dear.indexOf(k); extra = a.more * (u >> j & 15); if ((u >> j & 15) > 12) continue; u += 1 << j; }
+            const p = a.i, o = hot === k ? gift(a, u ? whence : -1) : a.o; let extra = 0; if (hot >= 0) u = k === whence ? 1 : 0; if (a.more) { const j = 4 * dear.indexOf(k); extra = a.more * (u >> j & 15); if ((u >> j & 15) > 12) continue; u += 1 << j; }
             let ok = true; for (let i = 0; i < K; i++) if (p[i] && p[i] + extra > C[b + i]) { ok = false; break; } if (!ok) continue; for (let i = 0; i < K; i++) C.push(C[b + i] - (p[i] ? p[i] + extra : 0) + o[i]);
           }
         }
@@ -152,10 +155,10 @@
     const a = d.stalls[k], s = L.all[v].s, x = nextVisit(d, L, k, v), here = L.all[v].k === k && v > 0, mood = now && now.miss ? '?' : here ? 'T' : null, box = at.wide ? `left:0;width:100%` : `${at.col ? 'right' : 'left'}:0;width:calc(50% - var(--st)/2)`, on = way.includes(k), pay = now && (here || now.miss === k + 1);
     const pos = `style="top:${(at.row / rows * 100).toFixed(2)}%;height:calc(${(100 / rows).toFixed(2)}% - var(--gap));${box}"`, tag = `<b class="barter-name">${LET(k)}</b>`;
     if (a.half) return `<button class="barter-stall barter-bridge${on ? ' barter-on' : ''}" data-do="a${k}" data-at="s${k}" aria-label="${label(d, k)}" ${pos}><span class="barter-water"></span><span class="barter-planks"></span><span class="barter-toll">${svg(TROLL, 'barter-troll')}<em>half of every pile</em></span>${pay && now.paid && now.paid.length ? `<span class="barter-took">${now.paid.slice(0, 8).map(([i, q]) => icon(d.kinds[i], 'barter-in', q)).join('')}</span>` : ''}${tag}</button>`;
-    const n = a.all ? 1 : sum(a.o), goods = heap(each(a.o, (i, j) => icon(d.kinds[i], '', x ? `v${x}.${i}.${j}` : null)), n), gone = d.goal === 'ring' && now && L.all.slice(1, v + 1).some(q => q.k === k);
-    return `<button class="barter-stall barter-c${a.p.col}${on ? ' barter-on' : ''}${here || (now && now.miss === k + 1) ? ' barter-here' : ''}" data-do="a${k}" data-at="s${k}" aria-label="${label(d, k)}" ${pos}><svg class="barter-roof" viewBox="0 0 96 10" preserveAspectRatio="none" aria-hidden="true">${range(8).map(i => `<path class="${i % 2 ? 'barter-white' : 'barter-dye'}" d="M${i * 12} 0H${i * 12 + 12}V5C${i * 12 + 12} 11 ${i * 12} 11 ${i * 12} 5Z"/>`).join('')}</svg><span class="barter-want">${bubble(d, k, s, pay ? now : null)}</span><span class="barter-face">${face(a.p, mood)}</span><span class="barter-give">${gone ? '' : goods}</span>${tag}</button>`;
+    const table = a.hot !== undefined && x ? gift(a, L.all[x - 1].k) : a.o, n = a.all ? 1 : sum(table), goods = heap(each(table, (i, j) => icon(d.kinds[i], '', x ? `v${x}.${i}.${j}` : null)), n), gone = d.goal === 'ring' && now && L.all.slice(1, v + 1).some(q => q.k === k);
+    return `<button class="barter-stall barter-c${a.p.col}${on ? ' barter-on' : ''}${here || (now && now.miss === k + 1) ? ' barter-here' : ''}" data-do="a${k}" data-at="s${k}" aria-label="${label(d, k)}" ${pos}><svg class="barter-roof" viewBox="0 0 96 10" preserveAspectRatio="none" aria-hidden="true">${range(8).map(i => `<path class="${i % 2 ? 'barter-white' : 'barter-dye'}" d="M${i * 12} 0H${i * 12 + 12}V5C${i * 12 + 12} 11 ${i * 12} 11 ${i * 12} 5Z"/>`).join('')}</svg><span class="barter-want">${bubble(d, k, s, pay ? now : null)}</span><span class="barter-face">${face(a.p, mood)}</span><span class="barter-give">${gone ? '' : goods}</span>${a.hot === undefined ? '' : `<b class="barter-hot"><i>${LET(a.hot)}</i>+1</b>`}${tag}</button>`;
   }
-  const label = (d, k) => { const a = d.stalls[k]; if (a.half) return `${LET(k)}, the bridge: the troll keeps half of every pile`; if (d.goal === 'ring') return `Stall ${LET(k)}: has ${an(d.kinds[gives(d, k)])}, wants ${a.w.map(q => an(d.kinds[q])).join(' or ')}`; return `Stall ${LET(k)}${a.far ? ', behind the water' : ''}: wants ${a.all ? 'everything, one for every ' + num(a.all) + ' things' : amounts(d, a.i) + (a.more ? ', one more each time' : '')}, gives ${amounts(d, a.o)}`; };
+  const label = (d, k) => { const a = d.stalls[k]; if (a.half) return `${LET(k)}, the bridge: the troll keeps half of every pile`; if (d.goal === 'ring') return `Stall ${LET(k)}: has ${an(d.kinds[gives(d, k)])}, wants ${a.w.map(q => an(d.kinds[q])).join(' or ')}`; return `Stall ${LET(k)}${a.far ? ', behind the water' : ''}: wants ${a.all ? 'everything, one for every ' + num(a.all) + ' things' : amounts(d, a.i) + (a.more ? ', one more each time' : '')}, gives ${amounts(d, a.o)}${a.hot === undefined ? '' : `, one more to whoever comes straight from stall ${LET(a.hot)}`}`; };
   /** The cart: a pile for each kind. lost: pieces that melt or are eaten just now. */
   function cart(d, c, now, cheer) {
     const parts = c.map((l, i) => { const gone = now && now.lost ? now.lost.filter(x => x[0] === i) : []; return l.length + gone.length ? [i, l, gone] : null; }).filter(Boolean), w = parts.reduce((n, [, l, g]) => n + Math.ceil((l.length + g.length) / 2) * 0.82 + 0.5, 0);
@@ -172,7 +175,7 @@
   /** How far a growing price can grow with what is there: one more than can be paid. */
   const grow = (d, a) => { let left = d.have[a.i.findIndex(Boolean)], t = 0; while (left >= sum(a.i) + t && t < 6) left -= sum(a.i) + t++; return t; };
   /** The largest heap of this street: [columns, rows]. */
-  const largest = (d, flat) => d.stalls.flatMap(a => a.half ? [1] : [a.all || sum(a.i) + (a.more ? grow(d, a) : 0), sum(a.o)]).reduce(([c, r], n) => n ? [Math.max(c, wide(n, flat)), Math.max(r, Math.ceil(n / wide(n, flat)))] : [c, r], [1, 1]);
+  const largest = (d, flat) => d.stalls.flatMap(a => a.half ? [1] : [a.all || sum(a.i) + (a.more ? grow(d, a) : 0), sum(a.o) + (a.hot === undefined ? 0 : 1)]).reduce(([c, r], n) => n ? [Math.max(c, wide(n, flat)), Math.max(r, Math.ceil(n / wide(n, flat)))] : [c, r], [1, 1]);
   /* In a low window the rows of a heap overlap, or everything stands in one row: whatever makes the things larger. */
   function plate(item, w, box) {
     const d = item.data, S = plan(d), side = box.w < 300, ring = d.goal === 'ring', W = Math.round(Math.min(box.w, 480)), low = box.h < 360, cartH = ring ? low ? 46 : 60 : low ? 58 : 86, bagH = d.bags ? low ? 50 : 68 : 0, gap = low ? 5 : 10, st = side ? 24 : W < 350 ? 32 : Math.round(W * 0.12), H = TR.clamp((box.h - cartH - bagH - 5) / S.rows, S.rows > 4 || d.bags && S.rows > 3 ? 42 : 48, 112), roof = low ? 8 : 12, cw = (W - st) / 2, fw = low && S.rows > 3 ? 21 : side ? 23 : TR.clamp(cw * 0.2, 26, 42), tall = H - gap - roof - 9;

@@ -1,7 +1,7 @@
-/* The sealed puzzles (data/sealed.js): what is in the file, that nothing in it changes, that a second program finds the same answers, that every drawn order is fair, and that no door of the app lets anybody practise one.
+/* The sealed puzzles (data/sealed.js): what is in the file, that every idea gets harder from band to band, that nothing in it changes, that a second program finds the same answers, that every drawn order is fair, and that no door of the app lets anybody practise one.
    node tests/sealed.test.mjs              all of it, about a minute
    node tests/sealed.test.mjs --write      writes the marks again (tests/sealed.json). Once the draw is on (data/brand.js) it only renews the marks of how a puzzle looks and what is said: look at the pictures first */
-import fs from 'node:fs'; import path from 'node:path'; import vm from 'node:vm'; import { look } from '../tools/workshop/sealed.mjs'; import { load, ok, end, root } from './load.mjs';
+import fs from 'node:fs'; import path from 'node:path'; import vm from 'node:vm'; import { look, STEPS, FIELDS, SHAPE } from '../tools/workshop/sealed.mjs'; import { load, ok, end, root } from './load.mjs';
 import * as sort from '../checkers/sort.mjs'; import * as lineup from '../checkers/lineup.mjs'; import * as who from '../checkers/who.mjs'; import * as barter from '../checkers/barter.mjs'; import * as evidence from '../checkers/evidence.mjs'; import * as fault from '../checkers/fault.mjs';
 const TR = load(), CHECK = { sort, lineup, who, barter, evidence, fault }, P = TR.params, D = P.draw, M = TR.measure, C = TR.composer, L = TR.level, R = TR.record, Q = TR.moves, sum = TR.sum, mean = l => sum(l) / l.length, line = x => console.log('  ' + x), range = n => Array.from({ length: n }, (_, i) => i);
 const kinds = Object.entries(TR.sealed.kinds).map(([k, x]) => ({ kind: +k, type: x.type, place: x.type.split('.')[0], bands: x.bands })), every = kinds.flatMap(k => k.bands.flatMap((b, i) => b.map((x, n) => Object.assign({ k, band: i, n }, x))));
@@ -12,10 +12,23 @@ for (const x of every) {
   const i = TR.places[x.k.place].ideas.find(q => q.id === x.idea); ok(x.recipe === x.part.recipe && x.idea === x.part.idea && x.k.type === x.part.type && i && i.held === true && !M.free(x.part), x.recipe + ': a held-back idea of its kind, and the same names inside and outside');
   ok(x.part.level >= 3 && x.part.level <= 9 && !x.part.law && x.part.trap && !TR.lint(x.part).length, x.recipe + ': levels 3 to 9, with a quick answer, no law, nothing for lint');
 }
+const ideasOf = b => [...new Set(b.map(x => x.idea))];
 for (const k of kinds) k.bands.forEach((b, i) => {
-  const c = {}; for (const x of b) c[x.idea] = (c[x.idea] || 0) + 1; const hard = b.map(x => L.difficulty(x.part)), at = `${k.type}, band ${i + 1}`; ok(Object.keys(c).length >= 3 && Math.max(...Object.values(c)) <= 6, at + ': at least three ideas, none more than six times'); ok(b.filter(x => x.few).length === D.per_band / 2, at + ': half with few steps');
+  const hard = b.map(x => L.difficulty(x.part)), at = `${k.type}, band ${i + 1}`, ids = ideasOf(b); ok(ids.length === 4 && ids.every(id => { const l = b.filter(x => x.idea === id); return l.length === 4 && l.filter(x => x.few).length === 2; }), at + ': four ideas with four puzzles, two of them with few steps');
   ok(Math.abs(mean(hard) - D.at[i]) < 0.1, `${at}: as hard as params.draw.at says (${mean(hard).toFixed(2)}, wanted ${D.at[i]})`); ok(Math.abs(mean(hard.filter((_, n) => b[n].few)) - mean(hard.filter((_, n) => !b[n].few))) < 0.15, at + ': few and many are equally hard');
+  for (const id of ids) { const m = mean(hard.filter((_, n) => b[n].idea === id)); ok(Math.abs(m - mean(hard)) < 0.1, `${at}: ${id} is as hard as the others (${m.toFixed(2)}, the band ${mean(hard).toFixed(2)})`); }
 });
+
+/* ---------- the level is no label: from band to band every idea has another shape, and there is more to do ---------- */
+/** What is wrong with these three bands. do: steps on the shortest way and places that wait for an answer (tools/workshop/sealed.mjs) */
+function flat(place, bands) {
+  const bad = []; for (const id of new Set(bands.flatMap(ideasOf))) {
+    const q = bands.map(b => b.filter(x => x.idea === id).map(x => x.part)), shapes = q.map(l => [...new Set(l.map(it => SHAPE[place](it)))]), work = q.map(l => l.length ? mean(l.map(it => STEPS[place](it) + FIELDS[place](it))) : null); shapes.forEach((a, i) => shapes.forEach((c, j) => { if (j > i && a.some(x => c.includes(x))) bad.push(`${id}: bands ${i + 1} and ${j + 1} have the same shape (${a.filter(x => c.includes(x)).join(', ')})`); }));
+    const w = work.filter(x => x !== null); w.forEach((x, i) => { if (i && x < w[i - 1] * 1.125) bad.push(`${id}: hardly more to do from band to band (${w.map(z => z.toFixed(1)).join(', ')})`); });
+  } return bad;
+}
+for (const k of kinds) { const bad = flat(k.place, k.bands); ok(!bad.length, `${k.type}: ${bad.join(' · ')}`); const spoilt = [k.bands[0], k.bands[1], k.bands[2].map(x => { const y = k.bands[1].find(q => q.idea === x.idea); return y ? Object.assign({}, x, { part: y.part }) : x; })]; ok(k.place === 'sort' || flat(k.place, spoilt).length >= 4, `${k.type}: the check sees it when the last band is no harder than the one before`); }
+{ const s = kinds.find(k => k.place === 'sort'); ok(flat('sort', [s.bands[0], s.bands[0], s.bands[2]]).length >= 4, 'sort.figures: the check sees it when the second band is the first again'); }
 { const { bad } = look(TR.sealed); if (TR.brand.draw) line(bad.length ? 'the draw is on and a generator has changed since: the data stays as it is\n    ' + bad.slice(0, 5).join('\n    ') : 'the generators still build the same puzzles'); else ok(!bad.length, 'made again, compared with the file, no puzzle twice in a band: ' + bad.slice(0, 5).join(' · ') + '. node tools/workshop/sealed.mjs --write'); }
 
 /* ---------- nothing changes ---------- */
@@ -37,9 +50,9 @@ for (const x of every) { const bad = CHECK[x.k.place].check(TR, TR.clone(x.part)
   const N = 100; let worst = 1, least = N, most = 0; for (const k of kinds) k.bands.forEach((b, i) => {
     let near = 0, used = Array(D.per_band).fill(0), good = 0; for (let t = 0; t < N; t++) {
       const o = M.order(b, TR.rng(`order ${k.kind} ${i} ${t}`)), six = [o.slice(0, D.before), o.slice(D.before, D.before + D.after)], hard = six.map(s => mean(s.map(n => L.difficulty(b[n].part)))); six.flat().forEach(n => used[n]++);
-      if (new Set(o).size === D.per_band && six.every(s => s.filter(n => b[n].few).length === s.length / 2 && Math.max(...Object.values(s.reduce((c, n) => Object.assign(c, { [b[n].idea]: (c[b[n].idea] || 0) + 1 }), {}))) <= s.length / 2)) good++; if (Math.abs(hard[0] - hard[1]) < 0.1) near++;
+      const ideas = six.map(s => s.map(n => b[n].idea)), two = ideas.map(l => new Set(l)); if (new Set(o).size === D.per_band && six.every(s => s.filter(n => b[n].few).length === s.length / 2) && two.every((s, j) => s.size === 2 && [...s].every(x => ideas[j].filter(y => y === x).length === 3)) && ![...two[0]].some(x => two[1].has(x)) && new Set(o.slice(2 * D.before).map(n => b[n].idea)).size === 4) good++; if (Math.abs(hard[0] - hard[1]) < 0.1) near++;
     }
-    ok(good === N, `${k.type}, band ${i + 1}: ${N - good} of ${N} orders break the rules for a six`); ok(near >= 95, `${k.type}, band ${i + 1}: only ${near} of ${N} orders give two sixes that differ by less than 0.1 logits`); worst = Math.min(worst, near / N); least = Math.min(least, ...used); most = Math.max(most, ...used);
+    ok(good === N, `${k.type}, band ${i + 1}: ${N - good} of ${N} orders break the rules: two ideas in a six, three puzzles each, three of them short; no idea in both sixes; a spare one of each`); ok(near >= 95, `${k.type}, band ${i + 1}: only ${near} of ${N} orders give two sixes that differ by less than 0.1 logits`); worst = Math.min(worst, near / N); least = Math.min(least, ...used); most = Math.max(most, ...used);
   });
   ok(least >= 55 && most <= 95, `a puzzle is used in ${least} to ${most} of ${N} orders, wanted about 75`); line(`orders: at least ${Math.round(100 * worst)} of ${N} give two sixes less than 0.1 logits apart; every puzzle is in ${least} to ${most} of ${N}`);
 }
@@ -67,7 +80,7 @@ ok(guides.length >= 1 && guides.every(g => !M.free(g)), `the guided puzzles of h
     for (let n = 0; n < 54; n++) {
       if (n % 3 === 0) { day++; M.visit(S, day * 864e5); L.rest(S.level, day); } if (n === 42) { S.round = 85; S.plan = null; C.start(S, day); }
       for (let g = 0; g < 14; g++) {
-        const s = S.plan.step; if (!s) break; if (s.what === 'line') TR.lines.name(S, s.law, 'x', S.round, day); if (s.what === 'lesson') Q.taught(S, s.move, false, day);
+        const s = S.plan.step; if (!s) break; if (s.what === 'line') TR.lines.name(S, s.law, 'x', S.round, day); if (s.what === 'lesson') Q.taught(S, s.move, day);
         if (s.what === 'sealed') { if (off.length <= p) off.push(S.sealed.level - ability); s.list.forEach((x, k) => { const pr = TR.sig(able(s.kind) - L.difficulty(M.item(S, s, k))); if (s.part === 'before' && M.side(S, s.kind) === 'early') starts.push(pr); M.sealed(S, s, k, r() < pr, day); pairs++; }); }
         C.left(S, s, ...(s.what === 'puzzle' ? one(s) : [null, null]), day); if (S.plan.i < S.plan.slots.length) C.fill(S, day); else break;
       }

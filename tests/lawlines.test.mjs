@@ -1,10 +1,10 @@
-/* The question about a line: node tests/lawlines.test.mjs [seeds] [show]
+/* The question about a line: node tests/lawlines.test.mjs [seeds] [show]; with NEXT=1 the types that are being built as well
    Checks: every law has four sentences and three names · no sentence over 60 characters · every idea with a law has its row (its own holds or data/lawlines.js) ·
    a reason for every false sentence, none for a true one, at most 55 characters · whichever three puzzles from three places make a line (all cases of real life
    are one place), only the first sentence holds in all three (key, order, never: at most one other) · no text of a puzzle with a law contains a name or a sentence of that law.
    Rows are read from the data; a few puzzles per idea are made as well, because a puzzle may carry its own holds and its own `turned`. `show` prints the table. */
 import { load, ok, end } from './load.mjs';
-const TR = load(['next']), SEEDS = +process.argv[2] || 4, SHOW = process.argv[3], LAWS = TR.laws, AT = TR.lawlines || {}, SAY = 60, WHY = 55;
+const TR = load(process.env.NEXT ? ['next'] : []), SEEDS = +process.argv[2] || 4, SHOW = process.argv[3], LAWS = TR.laws, AT = TR.lawlines || {}, SAY = 60, WHY = 55;
 const full = x => x && x.holds && x.holds.length ? x : null, bare = s => s.toLowerCase().replace(/\.$/, ''), t0 = Date.now();
 
 /* ---------- the sentences ---------- */
@@ -16,7 +16,7 @@ for (const [id, L] of Object.entries(LAWS)) {
 }
 
 /* ---------- the rows: [law, where, place key, turned, { holds, breaks }] ---------- */
-const rows = [], seen = new Set(), used = new Set(), where = t => t.case ? 'life' : t.place;
+const rows = [], seen = new Set(), used = new Set(), where = t => t.case ? 'life' : TR.hillOf(t.id);
 const add = (law, name, place, turned, row) => { const k = [law, name, turned, JSON.stringify(row.holds), JSON.stringify(row.breaks || {})].join('|'); if (!seen.has(k)) { seen.add(k); rows.push({ law, name, place, turned, row }); } };
 const ideas = []; for (const t of TR.registry) { const p = TR.places[t.place]; if (!p) continue; for (const i of p.ideas) if (i.law && !ideas.some(x => x.i === i)) ideas.push({ t, p, i, key: t.place + '.' + i.id }); }
 for (const { t, i, key } of ideas) {

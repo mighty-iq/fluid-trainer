@@ -1,44 +1,53 @@
-1. The draw: 3 opened against 3 still-closed kinds, 6 sealed puzzles each, same days. 0.1 SD is 2.0 of 100 puzzles
-    30 files: 0.2 SD is seen in 25 %, 0.3 SD is seen in 39 %, 0.5 SD is seen in 84 %
-    60 files: 0.2 SD is seen in 38 %, 0.3 SD is seen in 71 %, 0.5 SD is seen in 98 %
-   100 files: 0.2 SD is seen in 58 %, 0.3 SD is seen in 89 %, 0.5 SD is seen in 100 %
-   200 files: 0.2 SD is seen in 86 %, 0.3 SD is seen in 100 %, 0.5 SD is seen in 100 %
-      ok   60 files see 0.3 SD: 0.71 (the plan needs 0.60 to 1.00)
-      ok   nothing there: called an effect: 0.05 (the plan needs 0.00 to 0.08)
+1. The draw: 3 opened against 3 still-closed kinds, 6 sealed puzzles each, same days, no idea met before. 0.1 SD is 2.0 of 100 puzzles
+    30 files: 0.2 SD is seen in 23 %, 0.3 SD is seen in 44 %, 0.5 SD is seen in 77 %
+    60 files: 0.2 SD is seen in 38 %, 0.3 SD is seen in 66 %, 0.5 SD is seen in 98 %
+   100 files: 0.2 SD is seen in 54 %, 0.3 SD is seen in 89 %, 0.5 SD is seen in 100 %
+   200 files: 0.2 SD is seen in 83 %, 0.3 SD is seen in 99 %, 0.5 SD is seen in 100 %
+      ok   60 files see 0.3 SD: 0.67 (the plan needs 0.60 to 1.00)
+      ok   nothing there: called an effect: 0.04 (the plan needs 0.00 to 0.08)
    Why the rules are as they are (no carry-over at all, 60 files):
-      everything rises by 0.3 SD, difficulty fixed once per player: looks like -0.01 SD, called an effect in 5 %
-      the same, but difficulty follows the player: looks like +0.31 SD, called an effect in 74 %
-      everybody in a band gets the same six puzzles: looks like -0.01 SD, called an effect in 12 %
-      knowing how a kind works is worth 0.25 SD: looks like +0.25 SD, called an effect in 55 %
-      having met an idea in an earlier sealed puzzle is worth 0.1 SD: looks like +0.04 SD, called an effect in 8 %
-      having met an idea in an earlier sealed puzzle is worth 0.25 SD: looks like +0.13 SD, called an effect in 20 %
-   A community that starts one SD higher: 60 files see 0.3 SD in 66 %, 100 files in 86 %
+      everything rises by 0.3 SD, difficulty fixed once per player: looks like -0.00 SD, called an effect in 6 %
+      the same, but difficulty follows the player: looks like +0.31 SD, called an effect in 72 %
+      everybody in a band gets the same six puzzles: looks like -0.02 SD, called an effect in 20 %
+      knowing how a kind works is worth 0.25 SD: looks like +0.26 SD, called an effect in 62 %
+      the second six would have the ideas of the first, and meeting one again is worth 0.25 SD: looks like +0.25 SD, called an effect in 52 %
+   “I can’t tell” on 5 of 100 puzzles in closed kinds and on none in the others, nothing else differs:
+      100 files: counted as wrong only, yes in 35 %; read both ways, yes in 3 %
+      300 files: counted as wrong only, yes in 75 %; read both ways, yes in 4 %
+   Three people in ten have opened one of their closed kinds by hand and practised it: 0.3 SD looks like 0.27, seen with 100 files in 82 %
+   A community that starts one SD higher: 60 files see 0.3 SD in 65 %, 100 files in 81 %
 2. One player, "never practised": "up" from +6 of 18 and from +8 of 36
-      no gain: "up" at ten hours 2 %, by twenty hours 4 %; +4 or more of 18: 10 %
-      no gain, an idea met before is worth 0.25 SD: "up" at ten hours 3 %, by twenty hours 5 %; +4 or more of 18: 12 %
-      0.5 SD by twenty hours: "up" at ten hours 7 %, by twenty hours 17 %; +4 or more of 18: 22 %
-      1 SD by twenty hours, 70 % of it by ten: "up" at ten hours 15 %, by twenty hours 40 %; +4 or more of 18: 38 %
-      the same, in everything at once: "up" at ten hours 15 %, by twenty hours 22 %; +4 or more of 18: 38 %
-      1.5 SD: "up" at ten hours 26 %, by twenty hours 64 %; +4 or more of 18: 54 %
-      ok   false "up" for one player: 0.04 (the plan needs 0.00 to 0.09)
+      no gain: "up" at ten hours 3 %, by twenty hours 5 %; gone again by then 1.7 %
+      no gain, 15 of 100 of the first eighteen left open: "up" at ten hours 2 %, by twenty hours 5 %; gone again by then 1.6 %; with open ones as wrong only 8 % at ten hours
+      0.5 SD by twenty hours: "up" at ten hours 7 %, by twenty hours 16 %; gone again by then 2.4 %
+      1 SD by twenty hours, 70 % of it by ten: "up" at ten hours 15 %, by twenty hours 38 %; gone again by then 2.3 %
+      the same, in everything at once: "up" at ten hours 15 %, by twenty hours 21 %; gone again by then 6.5 %
+      1.5 SD: "up" at ten hours 25 %, by twenty hours 59 %; gone again by then 1.4 %
+      so many right at the start that the limit is out of reach: 26 % at ten hours, 8 % at twenty
+      ok   false "up" for one player: 0.05 (the plan needs 0.00 to 0.09)
 3. Visitors: change from the start to twenty hours, 90 % interval of the average
-       30 files: plus or minus 0.28 SD, 5.1 of 100 puzzles
-       60 files: plus or minus 0.19 SD, 3.5 of 100 puzzles
-      100 files: plus or minus 0.15 SD, 2.8 of 100 puzzles
+       30 files: plus or minus 0.30 SD, 5.4 of 100 puzzles
+       60 files: plus or minus 0.20 SD, 3.6 of 100 puzzles
+      100 files: plus or minus 0.16 SD, 2.9 of 100 puzzles
       200 files: plus or minus 0.11 SD, 2.1 of 100 puzzles
-4. What we will say (docs/dev/WHAT-WE-WILL-SAY.md). Yes: the 95 % interval lies above zero. Harm: below. No: all of it lies between -4 and +4 of 100 puzzles. Else: can’t tell
+      100 people, 15 of 100 visitors known before or met at another time: 88 of them are in it, plus or minus 3.1 of 100 puzzles, called a change in 4 % of cases
+      ok   the calculation holds when visitors are missing: 0.00 (the plan needs 0.00 to 0.00)
+      ok   visitors missing, nothing there: called a change: 0.04 (the plan needs 0.00 to 0.09)
+      100 people, nothing there, but later more and more end a visitor after four misses in a row (none, one in five, half): unplayed puzzles as wrong only: harm in 11 % of cases; read both ways: harm or yes in 0 %
+      300 people, nothing there, but later more and more end a visitor after four misses in a row (none, one in five, half): unplayed puzzles as wrong only: harm in 22 % of cases; read both ways: harm or yes in 0 %
+4. What we will say (docs/dev/WHAT-WE-WILL-SAY.md). Yes: the 95 % interval lies above zero. Harm: below. No: all of it lies between -4 and +4 of 100 puzzles. Else: can’t tell. Both times only what comes out with unanswered puzzles as wrong ones, and without them (visitors: without those that were broken off)
    practice carries to never-practised puzzles of the kind (0.3 SD is 6 of 100)
-      if it is +0.0 SD, in % of cases with so many files  60: yes 2, can’t tell 96, harm 2 | 100: yes 4, no 18, can’t tell 76, harm 2 | 200: yes 2, no 74, can’t tell 21, harm 2 | 300: yes 2, no 94, can’t tell 2, harm 2
-      if it is +0.2 SD, in % of cases with so many files  60: yes 39, can’t tell 61 | 100: yes 62, no 1, can’t tell 37 | 200: yes 87, no 2, can’t tell 10 | 300: yes 96, no 2, can’t tell 1
-      if it is +0.3 SD, in % of cases with so many files  60: yes 70, can’t tell 30 | 100: yes 91, no 0, can’t tell 9 | 200: yes 100 | 300: yes 100
-      if it is +0.5 SD, in % of cases with so many files  60: yes 99, can’t tell 1 | 100: yes 100 | 200: yes 100 | 300: yes 100
-      if it is -0.3 SD, in % of cases with so many files  60: can’t tell 31, harm 69 | 100: can’t tell 7, harm 93 | 200: can’t tell 0, harm 100 | 300: harm 100
+      if it is +0.0 SD, in % of cases with so many files  60: yes 2, no 0, can’t tell 95, harm 2 | 100: yes 2, no 16, can’t tell 78, harm 4 | 200: yes 2, no 72, can’t tell 23, harm 2 | 300: yes 2, no 93, can’t tell 2, harm 2
+      if it is +0.2 SD, in % of cases with so many files  60: yes 41, can’t tell 59 | 100: yes 57, no 2, can’t tell 41 | 200: yes 85, no 2, can’t tell 14 | 300: yes 95, no 3, can’t tell 2
+      if it is +0.3 SD, in % of cases with so many files  60: yes 68, can’t tell 32 | 100: yes 89, can’t tell 10 | 200: yes 100 | 300: yes 100
+      if it is +0.5 SD, in % of cases with so many files  60: yes 98, can’t tell 2 | 100: yes 100 | 200: yes 100 | 300: yes 100
+      if it is -0.3 SD, in % of cases with so many files  60: can’t tell 27, harm 73 | 100: can’t tell 12, harm 88 | 200: can’t tell 0, harm 100 | 300: harm 100
    completely new kinds get better (0.3 SD is 5 of 100)
-      if it is +0.0 SD, in % of cases with so many files  60: yes 4, no 1, can’t tell 92, harm 3 | 100: yes 3, no 28, can’t tell 67, harm 2 | 200: yes 3, no 82, can’t tell 12, harm 2 | 300: yes 2, no 95, harm 2
-      if it is +0.2 SD, in % of cases with so many files  60: yes 38, can’t tell 62 | 100: yes 56, no 4, can’t tell 40 | 200: yes 89, no 4, can’t tell 7 | 300: yes 96, no 3
-      if it is +0.3 SD, in % of cases with so many files  60: yes 71, can’t tell 29 | 100: yes 90, can’t tell 9 | 200: yes 100 | 300: yes 100
+      if it is +0.0 SD, in % of cases with so many files  60: yes 2, no 1, can’t tell 94, harm 4 | 100: yes 3, no 26, can’t tell 67, harm 4 | 200: yes 2, no 82, can’t tell 14, harm 2 | 300: yes 2, no 95, harm 3
+      if it is +0.2 SD, in % of cases with so many files  60: yes 39, no 1, can’t tell 61 | 100: yes 60, no 4, can’t tell 36 | 200: yes 86, no 4, can’t tell 9 | 300: yes 95, no 5
+      if it is +0.3 SD, in % of cases with so many files  60: yes 72, can’t tell 28 | 100: yes 88, can’t tell 11 | 200: yes 100 | 300: yes 100
       if it is +0.5 SD, in % of cases with so many files  60: yes 99, can’t tell 1 | 100: yes 100 | 200: yes 100 | 300: yes 100
-      if it is -0.3 SD, in % of cases with so many files  60: can’t tell 30, harm 70 | 100: can’t tell 10, harm 90 | 200: harm 100 | 300: harm 100
-   if there is nothing, one of the two readings, at 100 and at 300 files, says yes or harm in 9 % of cases
+      if it is -0.3 SD, in % of cases with so many files  60: can’t tell 26, harm 74 | 100: can’t tell 9, harm 90 | 200: harm 100 | 300: harm 100
+   if there is nothing, one of the two looks, at 100 and at 300 files, says yes or harm in 8 % of cases
 
 All as the plan says.

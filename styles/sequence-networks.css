@@ -1,0 +1,34 @@
+/* Keep it going, Networks. The drawing is the answer field; what the player taps is the loud colour. */
+.sequence-networks{position:relative}
+.sequence-networks-main,.sequence-networks-past{position:absolute}
+.sequence-networks-cap{position:absolute;text-align:center;color:var(--mute);font-weight:650;font-size:calc(12px*var(--fs));line-height:16px;white-space:nowrap}
+.net-d.sequence-networks-sq{border-radius:22%}
+.net-d.sequence-networks-first{background:var(--lamp);background:color-mix(in srgb,var(--lamp) 78%,var(--panel));color:#17191c}
+.net-d.sequence-networks-on{background:var(--lamp);background:color-mix(in srgb,var(--lamp) 36%,var(--panel))}
+.sequence-networks-past .net-d{border-width:1.800px}.sequence-networks-past .net-e{stroke-width:2}
+.sequence-networks-b{position:absolute;min-width:19px;height:19px;padding:0 3px;border-radius:9.500px;display:grid;place-items:center;background:var(--mark);color:var(--onmark);font-size:13px;line-height:1;font-weight:750;font-variation-settings:"MONO" 1;border:1.500px solid var(--bg);white-space:nowrap;z-index:2}
+.sequence-networks-b.old{background:var(--mark2);color:var(--mark);border-color:var(--mark)}.sequence-networks-b.ok{background:var(--ok);color:var(--bg)}.sequence-networks-b.bad{background:var(--bad);color:var(--bg)}.sequence-networks-b.day{background:var(--ink);color:var(--bg)}
+.sequence-networks-fly svg{fill:var(--ink)}
+.sequence-networks-fly{animation:net-fly .3s cubic-bezier(.3,.2,.4,1) both,sequence-networks-gone .1s .3s both}@keyframes sequence-networks-gone{to{opacity:0}}
+:root[data-calm] .sequence-networks-fly{opacity:0}@media (prefers-reduced-motion:reduce){.sequence-networks-fly{opacity:0}}
+.sequence-networks-pop{animation:sequence-networks-pop .22s .2s both}@keyframes sequence-networks-pop{from{transform:scale(.5);opacity:.2}60%{transform:scale(1.15)}}
+.sequence-networks-tools{display:grid;gap:6px;align-content:start;padding-top:4px}
+.sequence-networks-story{display:grid;grid-template-columns:38px 1fr;gap:10px;align-items:center;min-height:38px}.sequence-networks-story p{margin:0;font-size:calc(14.500px*var(--fs));line-height:1.3;color:var(--ink)}
+.sequence-networks-th{display:block;height:38px}
+.sequence-networks-strip{display:flex;gap:2px;height:30px;align-items:center;justify-content:flex-start;overflow:hidden}
+.sequence-networks-strip b{flex:0 1 20px;height:26px;display:grid;place-items:center;font-size:15px;line-height:1;font-weight:700;font-variation-settings:"MONO" 1;border-radius:6px;color:var(--ink)}
+.sequence-networks-strip .gap,.sequence-networks-strip .mine,.sequence-networks-strip .old,.sequence-networks-strip .ok{flex:0 0 26px;border:1.800px dashed var(--mark);color:var(--mark);margin-left:2px}
+.sequence-networks-strip .mine{border-style:solid;background:var(--mark);color:var(--onmark)}.sequence-networks-strip .old{background:var(--mark2)}.sequence-networks-strip .ok{border:1.800px solid var(--ok);background:var(--ok);color:var(--bg)}
+.sequence-networks-strip .now{background:var(--lamp);background:color-mix(in srgb,var(--lamp) 36%,var(--panel))}.sequence-networks-strip .bad{background:var(--bad);color:var(--bg)}
+.net-d.sequence-networks-new{background:var(--c3);background:color-mix(in srgb,var(--c3) 62%,var(--panel));border-color:var(--c3)}
+.net-e.sequence-networks-shoot{stroke:var(--c3);stroke-dasharray:5 4}
+.sequence-networks-stem{fill:none;stroke:var(--c3);stroke-width:2.600;stroke-linecap:round}.sequence-networks-leaf{fill:var(--c3);fill:color-mix(in srgb,var(--c3) 78%,var(--panel));stroke:var(--ink);stroke-width:1.400;stroke-linejoin:round}
+.sequence-networks-grow{animation:sequence-networks-up .5s cubic-bezier(.2,1.400,.4,1) both}@keyframes sequence-networks-up{from{scale:0}}
+
+.net-d.sequence-networks-r1{background:var(--c1);border-color:var(--c1);color:var(--bg)}.net-d.sequence-networks-r2{background:var(--c2);border-color:var(--c2);color:var(--bg)}.net-d.sequence-networks-r3{background:var(--line);border-color:var(--edge)}
+.sequence-networks-d1{fill:var(--c1)}.sequence-networks-d2{fill:var(--c2)}
+.net-d.sequence-networks-pick{background:var(--mark2);border-color:var(--mark)}
+.sequence-networks .net-d svg{width:88%;height:88%;fill:none;stroke-linecap:round}.sequence-networks-eye{fill:currentColor}.sequence-networks-mouth{stroke:currentColor;stroke-width:1.600}
+.sequence-networks-hat{position:absolute;pointer-events:none}.sequence-networks-hat svg{display:block;width:100%;height:100%;overflow:visible}.sequence-networks-brim,.sequence-networks-top{fill:#17191c;stroke:var(--ink);stroke-width:1.400;stroke-linejoin:round}.sequence-networks-band{fill:none;stroke:var(--c4);stroke-width:3.400}
+.sequence-networks-rays{fill:none;stroke:var(--lamp);stroke-width:2.400;stroke-linecap:round}.sequence-networks-glow{fill:var(--lamp);stroke:var(--ink);stroke-width:1.600}
+.sequence-networks-wire{fill:none;stroke:var(--line);stroke-width:1.400}.sequence-networks-wire.now{stroke:var(--c1)}.sequence-networks-wire.ok{stroke:var(--ok);stroke-width:4.200}.sequence-networks-wire.bad{stroke:var(--bad);stroke-width:4.200}

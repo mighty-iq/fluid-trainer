@@ -57,6 +57,8 @@
     return line;
   };
 
+  /** How hard a held-back puzzle is among those of its stage: 0.5 is the middle, [lines left after the two sentences that say most, how many sentences (or people on photos) there are]. */
+  const middle = (d, two, [left, many]) => 0.5 + 0.12 * Math.log2(two / left) + 0.06 * (TR.sum(d.says.map(s => s.t === 'photo' ? s.l.filter(p => p !== null).length : s.t ? 1 : 0)) - many) + 0.05 * d.says.filter(s => s.t === 'photo' && s.l.includes(null)).length * (d.people.length < 6 ? 1 : 0);
   /* o: { n, set, chat: 0 = who has no clue doesn't talk, make(r, b) → { says, … goes into the data, r: roles }, trap(d, answer, m, r) → line | null, why(d, answer, m), key(d, m) → clues to start with, spare: false = not looked at, 'any' = one may be left over, ask, check, most, need } */
   function deal(id, o) {
     return function (r, level) {
@@ -72,7 +74,7 @@
         if (!d.wrong) {
           if (d.sign && L.count(d, 'sign') === 1) continue;
           const idle = L.parts(d).filter(i => i !== 'sign' && L.count(d, i) === 1); if (o.spare === 'any' ? idle.length > 1 : o.spare !== false && (level < 5 ? idle.length : spare ? idle.length !== 1 : idle.length)) continue;
-          const skip = L.parts(d).map(i => 1 / L.count(d, i)); if (level > 2 && TR.sum(skip) / skip.length > (o.skip || (spare ? 0.49 : level < 5 ? 0.4 : 0.38))) continue;                      // who skips one sentence should seldom be right
+          const skip = L.parts(d).map(i => 1 / L.count(d, i)); if (level > 2 && TR.sum(skip) / skip.length > ((typeof o.skip === 'function' ? o.skip(level) : o.skip) || (spare ? 0.49 : level < 5 ? 0.4 : 0.38))) continue;                      // who skips one sentence should seldom be right
         }
         if (level > 4 && !d.wrong && id !== 'halves') {      // reading "somewhere" as "right", or leaving out the sentences that say little, shouldn't pay either
           const at = L.places(answer), some = d.says.filter(c => c.t === 'later' || c.t === 'earlier'), weak = L.parts(d).filter(i => i !== 'sign' && ['later', 'earlier', 'apart', 'notfirst', 'notlast'].includes(d.says[i].t));
@@ -88,7 +90,7 @@
         const ps = L.parts(d), all = L.perms(n).length, two = d.wrong ? all / 12 : Math.min(...ps.flatMap((i, x) => ps.slice(x + 1).map(j => L.count(d, ps.filter(k => k !== i && k !== j)))));      // how many lines are left after the two clues that say most
         if (o.most && two > o.most(level) || !L.fits(d)) continue;
         d.key = o.key ? o.key(d, roles) : []; d.why = o.why(d, answer, roles);
-        return { ask: o.ask ? typeof o.ask === 'function' ? o.ask(d) : o.ask : L.ASK, data: d, answer, trap: trap && !TR.same(trap, answer) ? { move: 'fits', answer: trap } : null, d: TR.clamp((o.d || 0.15) + 0.13 * Math.log2(two), 0.05, 0.95) };
+        return { ask: o.ask ? typeof o.ask === 'function' ? o.ask(d) : o.ask : L.ASK, data: d, answer, trap: trap && !TR.same(trap, answer) ? { move: 'fits', answer: trap } : null, d: TR.clamp(o.mid ? middle(d, two, o.mid[level < 5 ? 0 : level < 8 ? 1 : 2]) : (o.d || 0.15) + 0.13 * Math.log2(two), 0.05, 0.95) };
       }
       return null;
     };
@@ -287,31 +289,49 @@
     }
   });
 
-  /* ---------- held back for the measurement: three kinds of clue that no idea above uses ---------- */
-  const people = l => l < 5 ? 4 : l < 9 ? 5 : 6;
-  add('photo', [1, 12], 'Two photos that share somebody can be laid over each other.', {
-    n: people, held: true, chat: 0, spare: false, ask: d => d.says.some(s => s.l.includes(null)) ? 'Photos of neighbours, front on the left. A thumb hides somebody. Who is where?' : 'Photos of neighbours in one queue, front on the left. Who stands where?',
-    make(r, b) { const { z, n } = b, says = range(n === 4 ? 2 : n === 5 ? r.pick([2, 3]) : r.pick([3, 4])).map(() => { const k = r.pick(n === 4 ? [2, 3] : [3, 3, 2]), s = r.int(n - k + 1), l = z.slice(s, s + k); if (k === 3 && r.chance(0.7)) l[r.pick([0, 1, 1, 2])] = null; return { by: null, t: 'photo', l }; }); return says.some(s => s.l.filter(p => p !== null).length < 2 && s.l.length < 3) ? null : { says, r: {} }; },
-    check: d => L.parts(d).every(i => L.count(d, i) > 1),
+  /* ---------- held back for the measurement: four kinds of clue that no idea above uses. They grow in three stages, one for each band of the sealed puzzles:
+     levels 3 and 4: four people · 5 to 7: five · 8 and 9: six, and hardly a sentence that says a place by itself ---------- */
+  const people = l => l < 5 ? 4 : l < 8 ? 5 : 6;
+  /** After any two of the sentences at least so many lines are left: no two of them do most of the work. */
+  const slow = (d, k) => { const p = L.parts(d); return p.every((i, x) => p.slice(x + 1).every(j => L.count(d, p.filter(q => q !== i && q !== j)) >= k)); };
+  /** With six people: takes out every sentence that isn't needed, in a random order. Null if they don't settle the line, or if too few are left. */
+  const lean = (r, d, says, least) => { if (d.people.length < 6) return says; if (says.some(s => !s)) return null; let l = says; const one = x => L.count(Object.assign({}, d, { says: x })) === 1; if (!one(l)) return null; for (const s of r.shuffle(says)) { const x = l.filter(q => q !== s); if (one(x)) l = x; } return l.length < least ? null : l; };
+  add('photo', [3, 9], 'Two photos that share somebody can be laid over each other.', {
+    n: people, held: true, mid: [[1, 5], [2.4, 7], [9, 8]], chat: 0, spare: false, ask: d => d.says.some(s => s.l.includes(null)) ? 'Photos of neighbours, front on the left. A thumb hides somebody. Who is where?' : 'Photos of neighbours in one queue, front on the left. Who stands where?',
+    make(r, b) { const { z, n } = b, says = range(n === 4 ? 2 : n === 5 ? 3 : 4).map(() => { const k = n === 4 ? r.pick([2, 3]) : n === 5 ? r.pick([3, 3, 2]) : 3, s = r.int(n - k + 1), l = z.slice(s, s + k); if (k === 3 && r.chance(n < 6 ? 0.7 : 0.9)) l[r.pick([0, 1, 1, 2])] = null; return { by: null, t: 'photo', l }; }); return says.some(s => s.l.filter(p => p !== null).length < 2 && s.l.length < 3) ? null : { says, r: {} }; },
+    check: d => L.parts(d).every(i => L.count(d, i) > 1) && (d.people.length < 6 || slow(d, 6)),
     why(d, a) { for (let i = 0; i < d.says.length; i++) for (let j = i + 1; j < d.says.length; j++) { const p = d.says[i].l.find(x => x !== null && d.says[j].l.includes(x)); if (p !== undefined) return `${name(d, p)} is on two photos. Lay them over each other there, and the queue grows.`; } return 'Where one photo hides somebody, another one shows who it can be. Lay them side by side until the line is full.'; }
   });
-  add('closer', [1, 12], 'As far from one as from the other means exactly in the middle.', {
-    n: people, held: true, spare: false,
+  add('closer', [3, 9], 'As far from one as from the other means exactly in the middle.', {
+    n: people, held: true, mid: [[2, 3], [5, 4], [12, 5]], spare: false,
     make(r, b) {
-      const { z, n } = b, dist = (p, q) => Math.abs(z.indexOf(p) - z.indexOf(q)), who = r.shuffle(z).slice(0, n < 5 ? 3 : n - r.pick([0, 1, 1])), sure = r.pick([1, 1, 2]);
-      const says = who.map((p, j) => { if (j < sure) return tell(r, z, p, ['first', 'last', 'notfirst', 'notlast', 'later', 'earlier']); const o = r.shuffle(z.filter(q => q !== p)), pairs = o.flatMap((x, i) => o.slice(i + 1).map(y => [x, y])), eq = pairs.filter(([x, y]) => dist(p, x) === dist(p, y)); if (eq.length && r.chance(0.75)) { const [x, y] = r.pick(eq); return { by: p, t: 'equal', a: p, b: x, c: y }; } const [x, y] = r.pick(pairs.filter(q => dist(p, q[0]) !== dist(p, q[1]))); return dist(p, x) < dist(p, y) ? { by: p, t: 'closer', a: p, b: x, c: y } : { by: p, t: 'closer', a: p, b: y, c: x }; });
-      return { says, r: {} };
+      const { z, n } = b, dist = (p, q) => Math.abs(z.indexOf(p) - z.indexOf(q)), who = r.shuffle(z).slice(0, n < 5 ? r.pick([3, 4]) : n - r.pick([0, 1, 1])), sure = r.pick([1, 1, 2]);
+      const says = who.map((p, j) => { if (j < sure) return tell(r, z, p, n < 6 ? ['first', 'last', 'notfirst', 'notlast', 'later', 'earlier'] : ['later', 'earlier', 'next', 'gap', 'notfirst', 'notlast']); const o = r.shuffle(z.filter(q => q !== p)), pairs = o.flatMap((x, i) => o.slice(i + 1).map(y => [x, y])), eq = pairs.filter(([x, y]) => dist(p, x) === dist(p, y)); if (eq.length && r.chance(n < 6 ? 0.75 : 0.85)) { const [x, y] = r.pick(eq); return { by: p, t: 'equal', a: p, b: x, c: y }; } const [x, y] = r.pick(pairs.filter(q => dist(p, q[0]) !== dist(p, q[1]))); return dist(p, x) < dist(p, y) ? { by: p, t: 'closer', a: p, b: x, c: y } : { by: p, t: 'closer', a: p, b: y, c: x }; }), l = lean(r, b.d, says, 4);
+      return l && { says: l, r: {} };
     },
-    check: d => d.says.some(s => s.t === 'equal') && L.parts(d).every(i => L.count(d, i) > 1),
+    check: d => d.says.some(s => s.t === 'equal') && L.parts(d).every(i => L.count(d, i) > 1) && (d.people.length < 6 || slow(d, 8)), skip: l => l > 7 ? 0.45 : 0,
     why(d) { const s = d.says.find(x => x.t === 'equal'); return `${name(d, s.a)} is as far from ${name(d, s.b)} as from ${name(d, s.c)}. So ${name(d, s.a)} stands exactly in the middle between them.`; }
   });
-  add('tiles', [1, 12], 'Side by side means two colours. The tiles count in twos.', {
-    n: people, held: true, set: 'tiles', chat: 1, spare: false, ask: 'Dark and light tiles take turns. Who stands where?',
+  add('tiles', [3, 9], 'Side by side means two colours. The tiles count in twos.', {
+    n: people, held: true, mid: [[4, 4], [15, 5], [24, 5]], set: 'tiles', chat: 1, spare: false, ask: 'Dark and light tiles take turns. Who stands where?',
     make(r, b) {
-      const { z, n } = b, says = r.shuffle(z).slice(0, n - r.int(2)).map((p, j) => { const i = z.indexOf(p), q = r.pick(z.filter(x => x !== p)); return j < 2 || r.chance(0.35) ? r.chance(0.45) ? { by: p, t: i % 2 ? 'light' : 'dark', a: p } : { by: p, t: (i - z.indexOf(q)) % 2 ? 'other' : 'same', a: p, b: q } : tell(r, z, p, n < 6 ? ['later', 'earlier', 'mid', 'notfirst', 'notlast', 'next'] : ['later', 'earlier', 'mid', 'next', 'behind', 'ahead', 'gap']); });
-      return { says, r: {} };
+      const { z, n } = b, says = r.shuffle(z).slice(0, n - r.int(2)).map((p, j) => { const i = z.indexOf(p), q = r.pick(z.filter(x => x !== p)); return j < 2 || r.chance(0.35) ? r.chance(n < 6 ? 0.45 : 0.25) ? { by: p, t: i % 2 ? 'light' : 'dark', a: p } : { by: p, t: (i - z.indexOf(q)) % 2 ? 'other' : 'same', a: p, b: q } : tell(r, z, p, n < 6 ? ['later', 'earlier', 'mid', 'notfirst', 'notlast', 'next'] : ['later', 'earlier', 'mid', 'next', 'behind', 'ahead', 'gap']); }), l = lean(r, b.d, says, 4);
+      return l && { says: l, r: {} };
     },
-    check: d => d.says.filter(s => ['dark', 'light', 'same', 'other'].includes(s.t)).length >= 2 && L.parts(d).every(i => L.count(d, i) > 1),
+    check: d => d.says.filter(s => ['dark', 'light', 'same', 'other'].includes(s.t)).length >= 2 && L.parts(d).every(i => L.count(d, i) > 1) && (d.people.length < 6 || slow(d, 8)), skip: l => l > 7 ? 0.45 : 0,
     why(d, a) { const dark = a.filter((p, i) => i % 2 === 0); return `Sort them by colour first. The dark tiles are places ${list(range(a.length).filter(i => i % 2 === 0).map(i => i + 1))}, and only ${names(d, dark)} fit there.`; }
+  });
+  add('ends', [3, 9], 'As many before me as behind you: from the front I stand where you stand from the back.', {
+    n: people, held: true, mid: [[2.2, 3], [6, 4], [27, 5]], spare: false,
+    make(r, b) {
+      const { z, n } = b, back = q => n - 1 - z.indexOf(q), who = r.shuffle(z).slice(0, n < 5 ? r.pick([3, 4]) : n - r.pick([0, 1, 1])), plain = n < 6 ? 2 : 1;
+      const says = who.map((p, j) => {
+        const i = z.indexOf(p); if (j < plain && r.chance(n < 6 ? 0.8 : 1)) return tell(r, z, p, n < 5 ? ['first', 'last', 'notfirst', 'notlast', 'later', 'earlier', 'next'] : n < 6 ? ['notfirst', 'notlast', 'later', 'earlier', 'next', 'behind', 'ahead'] : ['later', 'earlier', 'next', 'apart', 'gap']);
+        const q = z[n - 1 - i]; if (r.chance(q === p ? 0.25 : 0.55)) return { by: p, t: 'mirror', a: p, b: q }; const o = r.pick(z.filter(x => back(x) !== i && (x !== p || r.chance(0.6)))); return i > back(o) ? { by: p, t: 'morefront', a: p, b: o } : { by: p, t: 'moreback', a: p, b: o };
+      }), l = lean(r, b.d, says, 4);
+      return l && { says: l, r: {} };
+    },
+    check: d => d.says.some(s => s.t === 'mirror' && s.a !== s.b) && d.says.filter(s => ['mirror', 'morefront', 'moreback'].includes(s.t)).length >= (d.people.length < 5 ? 1 : d.people.length < 6 ? 2 : 3) && L.parts(d).every(i => L.count(d, i) > 1) && (d.people.length < 6 || slow(d, 6)),
+    why(d, a) { const s = d.says.find(x => x.t === 'mirror' && x.a !== x.b); return `As many before ${name(d, s.a)} as behind ${name(d, s.b)}: their places mirror each other, the first goes with the last. Here they are ${a.indexOf(s.a) + 1} and ${a.indexOf(s.b) + 1}.`; }
   });
 })();

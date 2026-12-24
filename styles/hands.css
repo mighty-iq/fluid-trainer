@@ -1,0 +1,34 @@
+/* Two hands: the plan above, a lane for the hands and one for every machine, and a clock that runs through them. A machine and everything that has to do with it wear one colour; the hands wear ink. */
+.hands{display:block;overflow:visible;touch-action:manipulation}
+.hands-pic path{fill:none;stroke:currentColor;stroke-width:1.700;stroke-linecap:round;stroke-linejoin:round}.hands-me path{stroke:var(--ink)}
+.hands-i1 path{stroke:var(--c1)}.hands-i2 path{stroke:var(--c2)}.hands-i3 path{stroke:var(--c3)}
+.hands-lab text{font-size:8.500px;font-weight:800;fill:var(--mute)}.hands-lab path{stroke:var(--mute);stroke-width:1.900;stroke-linecap:round}.hands-note{font-size:13.500px;font-weight:650;fill:var(--ink)}
+.hands-slot{fill:none;stroke:var(--edge);stroke-width:1.400;stroke-dasharray:3 4;opacity:.75}
+.hands-chip rect{fill:var(--panel);stroke:var(--ink);stroke-width:1.700}.hands-chip{color:var(--ink);cursor:pointer}.hands-chip.hands-c1{color:var(--c1)}.hands-chip.hands-c2{color:var(--c2)}.hands-chip.hands-c3{color:var(--c3)}.hands-chip.hands-c1 rect{stroke:var(--c1)}.hands-chip.hands-c2 rect{stroke:var(--c2)}.hands-chip.hands-c3 rect{stroke:var(--c3)}
+.hands-no{font-size:11.500px;font-weight:800;fill:var(--ink)}.hands-load{font-size:12px;font-weight:800;fill:currentColor}
+.hands-chip.hands-now rect{fill:var(--mark2);stroke:var(--mark);stroke-width:2.800}
+.hands-track{fill:color-mix(in srgb,var(--edge) 9%,var(--bg));stroke:var(--line);stroke-width:1}
+.hands-tick{stroke:var(--line);stroke-width:1}.hands-ten{stroke:color-mix(in srgb,var(--edge) 55%,var(--line))}.hands-min{font-size:10.500px;font-weight:600;fill:var(--mute)}
+.hands-bar rect{stroke-width:1.500}.hands-bar{color:var(--ink)}
+.hands-work rect{fill:var(--panel);stroke:var(--ink)}.hands-work.hands-c1 rect{fill:var(--c1);stroke:var(--c1)}.hands-work.hands-c2 rect{fill:var(--c2);stroke:var(--c2)}.hands-work.hands-c3 rect{fill:var(--c3);stroke:var(--c3)}.hands-work.hands-c1,.hands-work.hands-c2,.hands-work.hands-c3{color:var(--panel)}
+.hands-run.hands-c1 rect{fill:color-mix(in srgb,var(--c1) 26%,var(--panel));stroke:var(--c1)}.hands-run.hands-c2 rect{fill:color-mix(in srgb,var(--c2) 26%,var(--panel));stroke:var(--c2)}.hands-run.hands-c3 rect{fill:color-mix(in srgb,var(--c3) 26%,var(--panel));stroke:var(--c3)}
+.hands-run.hands-c1{color:var(--c1)}.hands-run.hands-c2{color:var(--c2)}.hands-run.hands-c3{color:var(--c3)}.hands-ding{stroke:var(--ink);stroke-width:3;stroke-linecap:round}
+.hands-on .hands-pic path{animation:hands-hum .16s infinite alternate}@keyframes hands-hum{from{transform:translate(-.600px,.400px)}to{transform:translate(.600px,-.400px)}}
+.hands-wait rect{fill:none;stroke:var(--edge);stroke-width:1.500;stroke-dasharray:2 4}.hands-shut rect{fill:color-mix(in srgb,var(--edge) 38%,var(--bg));stroke:var(--edge);stroke-dasharray:4 3}
+.hands-zz{font-size:15px;font-weight:800;font-style:italic;fill:var(--mute)}
+.hands-clock path{stroke:var(--mark);stroke-width:2.400;stroke-linecap:round}.hands-clock rect{fill:var(--mark)}.hands-clock text{fill:var(--onmark);font-size:12px;font-weight:800;font-variation-settings:"MONO" 1}.hands-over path{stroke:var(--ok)}.hands-over rect{fill:var(--ok)}.hands-over text{fill:var(--bg)}
+.hands-lost rect{fill:color-mix(in srgb,var(--bad) 22%,transparent);stroke:var(--bad);stroke-width:2.600}.hands-lost text{fill:var(--bad);font-size:16px;font-weight:850;font-variation-settings:"MONO" 1}
+.hands-grow rect{animation:hands-grow .56s linear}@keyframes hands-grow{from{clip-path:inset(-3px calc(100% - var(--p)) -3px 0)}to{clip-path:inset(-3px -3px -3px 0)}}
+.hands .lit{filter:none}.hands [data-do]:focus-visible{outline:none}.hands [data-do]:focus-visible rect{stroke:var(--mark);stroke-width:3}
+.hands-thumb .hands-pic{display:none}
+
+.hands-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;grid-auto-rows:minmax(0,1fr);height:100%}.hands-tools[data-n="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}.hands-tools[data-n="4"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+.hands-card{position:relative;display:grid;align-content:center;gap:2px;background:var(--panel);border:1.500px solid var(--edge);border-radius:10px;padding:3px 8px;text-align:left;color:var(--ink);line-height:1.1;overflow:hidden}
+.hands-card .hands-pic{width:calc(18px*var(--fs));height:calc(18px*var(--fs));flex:none}.hands-name{display:flex;align-items:center;gap:5px;font-size:calc(14.500px*var(--fs))}.hands-name b{font-weight:750;white-space:nowrap}.hands-name i{margin-left:auto;font-style:normal;font-weight:800;font-size:.86em;background:var(--mark);color:var(--onmark);border-radius:50%;width:1.500em;height:1.500em;display:grid;place-items:center;flex:none}
+.hands-times{display:flex;gap:9px;align-items:center;font-size:calc(15px*var(--fs))}.hands-times>span{display:flex;align-items:center;gap:3px}.hands-times b{font-weight:800;font-variation-settings:"MONO" 1}.hands-times small{font-size:.76em;font-weight:650;white-space:nowrap}
+.hands-c1 .hands-alone,.hands-card.hands-c1 .hands-name .hands-pic{color:var(--c1)}.hands-c2 .hands-alone,.hands-card.hands-c2 .hands-name .hands-pic{color:var(--c2)}.hands-c3 .hands-alone,.hands-card.hands-c3 .hands-name .hands-pic{color:var(--c3)}
+.hands-card{container-type:inline-size;font-size:calc(14.500px*var(--fs))}@container (max-width:6.600em){.hands-in .hands-name .hands-pic{display:none}.hands-card em{font-size:calc(11px*var(--fs))}}
+.hands-card em{font-style:normal;font-size:calc(12px*var(--fs));font-weight:650;color:var(--mute);white-space:nowrap}.hands-card em.hands-good{color:var(--bad)}
+.hands-card.hands-in{border-color:var(--mark);background:var(--mark2)}.hands-card.hands-in .hands-times,.hands-card.hands-in em{opacity:.62}.hands-card.hands-later{border-style:dashed}.hands-card:disabled{opacity:1}.hands-card.hands-later em{color:var(--ink)}
+@media (max-width:380px),(max-height:400px){.hands-card{padding:3px 6px}}
+.item.off .hands-chip{cursor:default}

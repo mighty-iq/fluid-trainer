@@ -1,10 +1,11 @@
 /* What broke?: a map of lines from a source to a few windows, with parts on it that may be broken. Find the smallest cause of what is dark.
    item.data = {
-     set    what it looks like and which words it uses: house · garden · news · village · kitchen · street · town
-     net    any: a window has light if one whole way leads to it · all: it needs everything above it · two: water and light, their lines only cross
-            days: nobody is broken; news walks one line further each day, and one person began
+     set    what it looks like and which words it uses: house · garden · news · village · kitchen · street · town · radio
+     net    any: a window has light if one whole way leads to it · all: it needs everything above it · two: water, light and the phone, their lines only cross
+            days: nobody is broken; news walks one line further each day, and one person began (two: 2, two of them)
+            flip: whoever is broken passes on the opposite, so a second one below turns it back; a window is lit if the right news came
      n      [[x, y, kind, way]]  points, in per cent of the map. kind: s source · p part · w window · j joint · c corner. way: in `two`, which way ends here
-     e      [[a, b, way]]        lines between them; route: how a line is drawn ('bus' down, across, down · else straight). side: per way 0 water, 1 light
+     e      [[a, b, way]]        lines between them; route: how a line is drawn ('bus' down, across, down · else straight). side: per way 0 water, 1 light, 2 the phone
      size   [columns, rows]       how much room the map needs
      seen   per window 1 lit · 0 dark · 2 a curtain is drawn
      phone  per window 1 it called · 0 it did not · 2 it has no phone (then nothing else is known: seen is all 2)
@@ -37,6 +38,9 @@
         const order = d.n.map((p, i) => i).sort((a, b) => d.n[a][1] - d.n[b][1]);
         for (const i of order) on[i] = !dead(m, i) && up[i].every(([a]) => on[a]);
         d.e.forEach(([a], k) => { edge[k] = on[a]; });
+      } else if (d.net === 'flip') {      // from the top down: whoever is broken hands on the opposite of what came
+        for (const i of d.n.map((p, i) => i).sort((a, b) => d.n[a][1] - d.n[b][1])) { const came = !up[i].length || on[up[i][0][0]]; on[i] = dead(m, i) ? !came : came; }
+        d.e.forEach(([a], k) => { edge[k] = on[a]; });
       } else for (const t of d.net === 'two' ? d.side.map((_, i) => i) : [undefined]) {      // in `two` every line is a net of its own
         const seen = Array(n).fill(false), todo = S.filter(s => t === undefined || d.n[s][3] === t); for (const s of todo) seen[s] = true;
         while (todo.length) for (const [b, k, q] of near[todo.pop()]) { if (q !== t) continue; edge[k] = true; if (seen[b] || dead(m, b)) continue; seen[b] = true; if (d.n[b][2] !== 'w') todo.push(b); }
@@ -47,13 +51,15 @@
     /** How many lines away from a broken part the dark has to walk to get there. Lines: the longer of their two ends. */
     const spread = m => {
       const F = flow(m), far = Array(n).fill(-1); let todo = bits(m).map(i => P[i]); todo.forEach(i => { far[i] = 0; });
-      for (let k = 1; todo.length; k++) { const next = []; for (const a of todo) for (const [b, e] of near[a]) if (far[b] < 0 && !F.edge[e]) { far[b] = k; if (d.n[b][2] !== 'w') next.push(b); } todo = next; }
-      return { F, far, edge: d.e.map(([a, b], k) => F.edge[k] ? -1 : Math.max(far[a], far[b], 1)), last: Math.max(0, ...far) };
+      for (let k = 1; todo.length; k++) { const next = []; for (const a of todo) for (const [b, e] of near[a]) if (far[b] < 0 && !F.edge[e] && !(d.net === 'flip' && d.n[b][1] < d.n[a][1])) { far[b] = k; if (d.n[b][2] !== 'w') next.push(b); } todo = next; }
+      return { F, far, edge: d.e.map(([a, b], k) => F.edge[k] ? -1 : d.net === 'flip' ? far[a] + 1 : Math.max(far[a], far[b], 1)), last: Math.max(0, ...far) };
     };
     const memo = new Map(), dark = m => { let x = memo.get(m); if (x === undefined) { const on = flow(m).on; x = W.reduce((o, w, i) => o | (on[w] ? 0 : 1 << i), 0); memo.set(m, x); } return x; };
     /** In `days`: who knows after so many days if person i began. A mask over the people. */
     const knows = (i, days) => { let m = 1 << i, edge = [i]; for (let k = 0; k < days; k++) { const next = []; for (const a of edge) for (const [b] of near[P[a]]) { const q = part.get(b); if (!(m >> q & 1)) { m |= 1 << q; next.push(q); } } edge = next; } return m; };
-    N = { P, W, S, near, flow, spread, dark, knows }; nets.set(d, N); return N;
+    /** The same for several who began. */
+    const know = (m, days) => bits(m).reduce((x, i) => x | knows(i, days), 0);
+    N = { P, W, S, near, flow, spread, dark, knows, know }; nets.set(d, N); return N;
   }
 
   /* ---------- the clues, and which causes fit them ---------- */
@@ -66,9 +72,9 @@
     return d.tries.every(t => { const k = known(t.seen); return !((N.dark(after(t, m)) ^ k.dark) & k.all); });
   }
   const SETS = {}, sets = (n, k) => { const key = n + '.' + k; if (!SETS[key]) { const o = []; for (let m = 1; m < 1 << n; m++) if (bits(m).length === k) o.push(m); SETS[key] = o; } return SETS[key]; };
-  /** Every smallest cause that explains all that can be seen, as masks. In `days`: every person who can have begun. */
+  /** Every smallest cause that explains all that can be seen, as masks. In `days`: every person who can have begun, or every two. */
   function stories(d, most) {
-    const N = net(d); if (d.net === 'days') { const k = known(d.seen).dark; return N.P.map((_, i) => 1 << i).filter((m, i) => N.knows(i, d.days) === ((1 << N.P.length) - 1 & ~k)); }
+    const N = net(d); if (d.net === 'days') { const k = known(d.seen).dark; return sets(N.P.length, d.two || 1).filter(m => N.know(m, d.days) === ((1 << N.P.length) - 1 & ~k)); }
     for (let k = 0; k <= (most || 3); k++) { const l = k ? sets(N.P.length, k).filter(m => fits(d, m)) : fits(d, 0) ? [0] : []; if (l.length) return l; }
     return [];
   }
@@ -83,7 +89,8 @@
     village: { w: 'House', one: 'house', off: 'dark', on: 'lit', lose: x => `House ${x} would go dark too. It is lit.`, keep: (x, l) => `House ${x} is dark. With ${only(l, 'broken')} it still gets light.`, had: ['had light', 'was still dark', 'went dark'], here: ['stays dark', 'goes dark', 'gets light', 'keeps its light'], right: 'Every house fits.', ask: 'Some houses are dark. What broke? Tap as few parts as you can.', rule: 'Light can come from either side. One whole way is enough.' },
     kitchen: { w: 'Dish', one: 'dish', off: 'missing', on: 'served', lose: x => `Dish ${x} would be missing too. It was served.`, keep: (x, l) => `Dish ${x} is missing. With ${only(l, 'broken')} it would be served.`, had: ['', '', ''], here: [], right: 'Every dish fits.', ask: 'Some dishes never came. What failed? Tap as few parts as you can.', rule: 'A part or a dish needs every line that comes down into it.' },
     street: { w: '', one: 'place', off: 'cut off', on: 'fine', lose: x => `Then ${x} would be cut off too. It is fine.`, keep: (x, l) => `${x} is cut off. With ${l.length > 2 ? 'these holes' : `${l.length > 1 ? 'holes' : 'a hole'} at ${list(l)}`} it is fine.`, had: ['', '', ''], here: [], right: 'Everything fits.', ask: 'Somebody dug here. Where? Tap as few places as you can.', rule: 'A hole cuts every line through that place. Each line leads to one end.' },
-    town: { w: '', one: 'person', off: 'without the news', on: 'with it', lose: x => `Number ${x} would know by then. But ${x} doesn’t.`, keep: x => `Number ${x} knows. From there it takes longer.`, had: ['', '', ''], here: [], right: 'Everyone fits.', ask: '', rule: 'Every day, whoever knows tells everyone one line away.' }
+    town: { w: '', one: 'person', off: 'without the news', on: 'with it', lose: x => `Number ${x} would know by then. But ${x} doesn’t.`, keep: x => `Number ${x} knows. From there it takes longer.`, had: ['', '', ''], here: [], right: 'Everyone fits.', ask: '', rule: 'Every day, whoever knows tells everyone one line away.' },
+    radio: { w: '', one: 'person', off: 'rain', on: 'sun', lose: x => `Then ${x} would have heard rain. But ${x} heard sun.`, keep: x => `Then ${x} would have heard sun. But ${x} heard rain.`, had: ['', '', ''], here: [], right: 'Everyone fits.', ask: 'The radio said sun, but some heard rain. Who misheard? Tap as few as you can.', rule: 'Whoever mishears passes on the opposite of what they were told.' }
   };
   /* Who did it. Shown on the part after a right answer; the second sentence is what the fixer says. */
   const BEAST = {
@@ -93,8 +100,10 @@
     village: [['bird', 'A bird', '“That is a nest. We wait till May.”'], ['mouse', 'A mouse', '“Again. The same one, I think.”'], ['cat', 'A cat', '“Of course it is a cat.”'], ['snail', 'A snail', '“It wanted to see the lights.”'], ['frog', 'A frog', '“A long way from the pond.”'], ['mouse', 'A mouse', '“It waved at me.”']],
     kitchen: [['cat', 'The cat', '“It was hungry too.”'], ['mouse', 'A mouse', '“Never tell the guests.”'], ['frog', 'A frog', '“How did it get up here?”']],
     street: [['mole', 'A mole', '“No permit, of course.”'], ['mole', 'A mole', '“It says it was here first.”'], ['mole', 'A mole', '“It can’t read the signs.”']],
-    town: [['gab', '', '“I only told two people!”'], ['gab', '', '“It was meant to be a secret.”'], ['gab', '', '“Who, me?”']]
+    town: [['gab', '', '“I only told two people!”'], ['gab', '', '“It was meant to be a secret.”'], ['gab', '', '“Who, me?”']],
+    radio: [['turn', '', '“The kettle was so loud.”'], ['turn', '', '“I only heard the last word.”'], ['turn', '', '“Sun, rain. It’s all weather.”'], ['turn', '', '“My ears were still asleep.”'], ['turn', '', '“I thought that was a joke.”']]
   };
+  const FOLK = d => d.set === 'news' || d.set === 'town' || d.set === 'radio';      // here the parts are people
   /* What the Voice says when it was wrong, and when it was right. */
   const VOICE = [[x => `“I never said ${x}.”`, x => `“${x} looked guilty. You saw it too.”`, () => '“Somebody told me it was new.”'], [() => '“What did I say?”', x => `“${x}. I should do this for a living.”`, () => '“You could have asked me at once.”']];
   const CALL = { lose: x => `Then ${x} would sit in the dark and call. It didn’t.`, keep: (x, l) => `A call came from ${x}. With ${only(l, 'broken')} it has light.` };
@@ -108,7 +117,7 @@
   const svg = (inner, cls, box) => `<svg class="${cls || ''}" viewBox="${box || '-20 -20 40 40'}" aria-hidden="true">${inner}</svg>`;
   /** Hair, or a cap, for a head of radius 8 at (0, y). */
   const HAIR = ['<path class="hair" d="M-8.200-.500c-1-7 4-9.500 8.200-9.500s9.200 2.500 8.200 9.500c-3-1-4.500-2.500-5.500-4.500-3 3-6.900 3.500-10.900 4.500Z"/>', '<path class="hair" d="M-9.500 6c-2.500-12 1-16.500 9.500-16.500S12-6 9.500 6l-3 .500V-1.500C1-2-2-3.500-3-5-4-3-5-2-6.500-1.500v8Z"/>', '<g class="hair"><circle cx="-6.500" cy="-5" r="4"/><circle cx="-2.500" cy="-8.500" r="4"/><circle cx="3" cy="-8.500" r="4"/><circle cx="7" cy="-4.500" r="4"/></g>', '<path class="in cap" d="M-8.500-2.500c0-10 17-10 17 0Z"/><path class="ink" d="M-11.500-2.500h20"/>'];
-  const hair = (k, y) => `<g transform="translate(0 ${y})">${HAIR[k % 4]}</g>`;
+  const hair = (k, y, x) => `<g transform="translate(${x || 0} ${y})">${HAIR[k % 4]}</g>`;
   const RAYS = '<path class="rays" d="M-19-15l-1.500-1.500M19-15l1.500-1.500M-20 2h-2M20 2h2M0-19v-2"/>';
   const ICON = {
     /* a window: 1 lit, 0 dark, 2 the curtain is drawn */
@@ -120,14 +129,19 @@
     news: (x, t, k) => `<path class="in wall" d="M-12 15c0-8 5-11 12-11s12 3 12 11Z"/><circle class="in" cx="0" cy="-5" r="8"/>${hair(k || 0, -5)}<path class="ink" d="M-3-4v.8M3-4v.8"/>${x === 1 ? '<path class="mouth" d="M-3.500-1c1.500 3.500 5.500 3.500 7 0Z"/>' : '<path class="ink" d="M-2-.200h4"/>'}`,
     kitchen: x => x ? '<path class="steam" d="M-6-8c-2-3 2-4 0-7M0-9c-2-3 2-4 0-7M6-8c-2-3 2-4 0-7"/><path class="in food" d="M-11 3c0-12 22-12 22 0Z"/><path class="in" d="M-17 3h34c-2 8-9 9-17 9s-15-1-17-9Z"/>' : '<path class="in" d="M-17 3h34c-2 8-9 9-17 9s-15-1-17-9Z"/><path class="ink empty" d="M-11 0c0-15 22-15 22 0"/>'
   };
-  ICON.street = (x, t) => t ? ICON.house(x) : ICON.garden(x);
+  /* what somebody heard: sun, and they wear dark glasses · rain, and they stand under an umbrella */
+  ICON.radio = (x, t, k) => x ? `<g class="rays"><path d="M13-19v-1.500M19-13h1.500M17.500-17.500l1.200-1.200M17.500-8.500l1.200 1.200M7.500-17.500 6.300-18.700"/></g><circle class="in light" cx="13" cy="-13" r="4.600"/><path class="in wall" d="M-14 15c0-8 5-11 12-11s12 3 12 11Z"/><circle class="in" cx="-2" cy="-4" r="8"/>${hair(k || 0, -4, -2)}<path class="shades" d="M-8.500-5.500h5.800v2.400c0 2.800-5.800 2.800-5.800 0ZM-1.300-5.500h5.800v2.400c0 2.800-5.800 2.800-5.800 0ZM-3-5h2"/><path class="ink" d="M-4.500 1c1.500 1.200 3.500 1.200 5 0"/>`
+    : `<path class="in wall" d="M-12 16c0-6 5-8.500 12-8.500S12 10 12 16Z"/><circle class="in" cx="0" cy="1" r="7"/><path class="ink" d="M-2.500 1.500v.8M2.500 1.500v.8M-2 5.500c1.200-1 2.800-1 4 0"/><path class="in brolly" d="M-18-5C-18-23 18-23 18-5 14.500-8.500 9.500-8.500 6-5 3-8.500-3-8.500-6-5-9.500-8.500-14.500-8.500-18-5Z"/><path class="ink" d="M0-18.500v-1.500"/><path class="drops" d="M-17 1l-1.200 3.500M-14 8l-1.200 3.500M16.500 0l-1.200 3.500M15.500 8l-1.200 3.500"/>`;
+  ICON.street = (x, t) => t === 2 ? PHONE(x) : t ? ICON.house(x) : ICON.garden(x);
   /* the phone on a wall: 1 it rings, 0 quiet, 2 none */
   const PHONE = x => `<rect class="in ${x === 2 ? '' : 'wall'}" x="-14" y="-15" width="28" height="29" rx="3"${x === 2 ? ' stroke-dasharray="3 3"' : ''}/>${x === 2 ? '<path class="ink thin" d="M-6-6 6 6M6-6-6 6"/>' : `<path class="${x ? 'ring' : 'hand'}" d="M-7.500-6.500c1.500-1.500 3.500-1 4.300 1l.7 2c.4 1.300-1.300 2-1 3 .8 2 2.200 3.400 4 4.200 1.100.4 1.800-1.300 3.100-.9l2 .7c2 .8 2.400 2.800 1 4.200-2.600 2.600-7.400.6-10.600-2.700S-10-3.900-7.500-6.500Z"/>${x ? '<path class="arcs" d="M2-6.500c2.500.5 4 2 4.500 4.500M3-11c4.500.8 7.300 3.500 8 8"/>' : ''}`}`;
   const SOURCE = {
     house: '<circle class="in light" r="13"/><path class="bolt" d="M2.500-9-5 1.500h4L-2.500 9 5-1.500H1Z"/>', village: '<circle class="in light" r="13"/><path class="bolt" d="M2.500-9-5 1.500h4L-2.500 9 5-1.500H1Z"/>',
     garden: '<path class="in" d="M-13-11h26V9h-26Z"/><path class="wet" d="M-11.500-4c3-2.500 5 2.500 8 0s5 2.500 8 0 4-.5 6.500-1V7.500h-22.500Z"/><path class="ink" d="M-15-11.500h30M0 9v5"/>',
     news: '<path class="in" d="M-13-11h22c3 0 4 2 4 4v18h-26Z"/><path class="ink" d="M-9-6h12M-9-1h16M-9 3.500h16M-9 7.500h9"/>',
-    kitchen: '<path class="in" d="M-9 11h18l1-15h-20Z"/><path class="ink" d="M-13-4h26M0-4c0-4 4-3 4-7"/>'
+    kitchen: '<path class="in" d="M-9 11h18l1-15h-20Z"/><path class="ink" d="M-13-4h26M0-4c0-4 4-3 4-7"/>',
+    radio: '<path class="ink" d="M-9-3 1-15"/><rect class="in" x="-16" y="-3" width="32" height="16" rx="3"/><circle class="ink" cx="-8" cy="5" r="4.800"/><path class="ink" d="M2 2h9M2 6h9"/><g class="rays"><path d="M13-19.500v-1M19.500-13h1M17.700-17.700l.8-.8M8.300-17.700l-.8-.8"/></g><circle class="in light" cx="13" cy="-13" r="4.600"/>',
+    phone: '<path class="in" d="M-12 13 0-9 12 13Z"/><path class="ink" d="M-7.500 5h15M0-9v-3"/><path class="ink" d="M-5-10c-2-2.500-2-5.500 0-8M5-10c2-2.500 2-5.500 0-8"/>'
   };
   const HEAD = {
     mouse: '<path class="in" d="M-9 5c-1-8 4-11 9-11 6 0 11 4 14 10-6 4-17 5-23 1Z"/><circle class="in" cx="-5" cy="-7" r="4.500"/><circle class="in" cx="4" cy="-8" r="4.500"/><circle class="dot" cx="5" cy="-.5" r="1.400"/><circle class="dot" cx="13.500" cy="4" r="1.600"/><path class="ink thin" d="M-9 5c-5 2-6-3-9-1"/>',
@@ -136,7 +150,7 @@
     frog: '<path class="in green" d="M-13 6c0-9 5-12 13-12S13-3 13 6c-4 5-22 5-26 0Z"/><circle class="in green" cx="-7" cy="-7" r="4.500"/><circle class="in green" cx="7" cy="-7" r="4.500"/><circle class="dot" cx="-7" cy="-7" r="1.700"/><circle class="dot" cx="7" cy="-7" r="1.700"/><path class="ink" d="M-7 3c4 3.500 10 3.500 14 0"/>',
     bird: '<path class="in brown" d="M-15 5c4 9 26 9 30 0Z"/><path class="ink thin" d="M-11 8l5-3M-3 10l5-5M5 9.500l5-4"/><path class="in" d="M-8 5c-2-9 3-14 9-13 5 0 7 4 7 7l5 1.500-5 2c-1 2-2 2.500-3 2.500Z"/><circle class="dot" cx="3" cy="-3" r="1.500"/>',
     mole: '<path class="in brown" d="M-16 11c2-7 8-8 16-8s14 1 16 8Z"/><path class="in dark" d="M-9 4c-1-11 3-15 9-15s10 4 9 15Z"/><ellipse class="in pink" cx="0" cy="-3" rx="3.600" ry="2.600"/><path class="lightline" d="M-4.500-7h2M2.500-7h2"/><path class="in pink" d="M-13 5c2-3 6-2 6 1M13 5c-2-3-6-2-6 1"/>',
-    zzz: '<path class="z" d="M-12-2h8l-8 9h8M-2-10h7l-7 8h7M8-15h5l-5 6h5"/>', gab: '<path class="in" d="M-14-9c0-5 28-5 28 0v9c0 5-14 5-18 5l-6 6 1-6c-4-1-5-2-5-5Z"/><path class="ink" d="M-8-5h16M-8 0h10"/>'
+    zzz: '<path class="z" d="M-12-2h8l-8 9h8M-2-10h7l-7 8h7M8-15h5l-5 6h5"/>', turn: '<path class="z" d="M-11-5H9l-5-5M11 5H-9l5 5"/>', gab: '<path class="in" d="M-14-9c0-5 28-5 28 0v9c0 5-14 5-18 5l-6 6 1-6c-4-1-5-2-5-5Z"/><path class="ink" d="M-8-5h16M-8 0h10"/>'
   };
 
   /* ---------- layers of the map; all in per cent, so that the run can draw them without knowing the box ---------- */
@@ -148,20 +162,20 @@
   }
   /** The lines. on: null before the answer, or per line whether it carries something. fell: lines that lost it just now. An open line is a pipe: an edge, and what is in it. */
   function wires(d, on, fell) {
-    const cls = (e, k) => `${d.net === 'two' ? 't' + d.side[e[2]] + ' ' : ''}${on ? on[k] ? 'go' : 'off' : ''}`, p = (k, c) => `<path class="${c}" d="${path(d, d.e[k])}"/>`, l = d.e.map((e, k) => k), open = l.filter(k => !on || on[k]);
-    return `<svg class="fault-wires" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${l.filter(k => on && !on[k]).map(k => p(k, cls(d.e[k], k) + (fell && fell[k] ? ' fell' : ''))).join('')}${open.map(k => p(k, 'rim ' + cls(d.e[k], k))).join('')}${open.map(k => p(k, 'in ' + cls(d.e[k], k))).join('')}</svg>`;
+    const flip = d.net === 'flip', cls = (e, k) => `${d.net === 'two' ? 't' + d.side[e[2]] + ' ' : ''}${on ? on[k] ? 'go' : flip ? 'wet' : 'off' : ''}`, p = (k, c) => `<path class="${c}" d="${path(d, d.e[k])}"/>`, l = d.e.map((e, k) => k), open = l.filter(k => !on || on[k] || flip);      // flip: every line carries something, the right news or the opposite
+    return `<svg class="fault-wires" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${l.filter(k => on && !on[k] && !flip).map(k => p(k, cls(d.e[k], k) + (fell && fell[k] ? ' fell' : ''))).join('')}${open.map(k => p(k, 'rim ' + cls(d.e[k], k))).join('')}${open.map(k => p(k, 'in ' + cls(d.e[k], k))).join('')}</svg>`;
   }
   const person = k => `<path class="in shirt" d="M-14 19c0-12 5-16 14-16s14 4 14 16Z"/><circle class="in" cx="0" cy="-6" r="8"/>${hair(k, -6)}<path class="ink" d="M-2.800-5v.8M2.800-5v.8M-2-1h4"/>`;
   const SHAPE = { house: '<rect class="in" x="-18" y="-16" width="36" height="32" rx="7"/>', garden: '<path class="ink" d="M0-12v-6M-7-18.500H7"/><circle class="in" cy="1.500" r="15.500"/>', kitchen: '<path class="ink" d="M-18-3h-2M18-3h2"/><path class="in" d="M-17-11h34v18c0 7-4 9-9 9H-8c-5 0-9-2-9-9Z"/><path class="ink" d="M-19-11h38"/>', street: '<circle class="in" r="17"/><circle class="ink thin" r="13.500"/>' };
-  SHAPE.village = SHAPE.house; const shape = (d, i) => d.set === 'news' || d.set === 'town' ? person(i * 3 + d.beast) : SHAPE[d.set];
+  SHAPE.village = SHAPE.house; const shape = (d, i) => FOLK(d) ? person(i * 3 + d.beast) : SHAPE[d.set];
   /** The parts. s: { pick: [chosen], broke: mask (crossed out), fresh: [new ones], swap: [a, b], who: [beasts shown], knows, days } */
   function parts(d, s) {
     const N = net(d), spot = N.P.map((_, i) => i); if (s.swap) { const [a, b] = s.swap; spot[a] = b; spot[b] = a; }
     return N.P.map((_, i) => {
-      const [x, y] = d.n[N.P[spot[i]]], on = s.pick && s.pick.includes('p' + i), gone = s.broke >> i & 1, fresh = s.fresh && s.fresh.includes(i), who = s.who && s.who.includes(i), kind = d.set === 'news' || d.set === 'town' ? ' body' : '';
+      const [x, y] = d.n[N.P[spot[i]]], on = s.pick && s.pick.includes('p' + i), gone = s.broke >> i & 1, fresh = s.fresh && s.fresh.includes(i), who = s.who && s.who.includes(i), kind = FOLK(d) ? ' body' : '';
       const state = d.net === 'days' ? (s.knows !== undefined ? s.knows >> i & 1 : d.seen[i]) : 0;
       const inner = svg(shape(d, i) + (gone && !who ? '<path class="crack" d="M-15-13 15 13M15-13-15 13"/>' : ''), 'fault-pic') + `<b>${i + 1}</b>` + (who ? `<span class="fault-who">${svg(HEAD[beast(d, s.who.indexOf(i))[0]])}</span>` : '') + (fresh ? '<em class="fault-new">new</em>' : d.star === i ? '<em class="fault-new star">new</em>' : '') + (d.net === 'days' && !who ? `<span class="fault-talk ${state ? 'yes' : 'not'}">${state ? '!' : ''}</span>` : '') + (s.marks && s.marks[i] ? sign(s.marks[i]) : '');
-      const cls = `fault-p${kind}${on ? ' on' : ''}${gone ? ' gone' : ''}${fresh ? ' fresh' : ''}${d.net === 'days' ? state ? ' yes' : ' not' : ''}`, say = `${d.set === 'news' || d.set === 'town' ? 'Person' : d.set === 'street' ? 'Place' : 'Part'} ${i + 1}${d.star === i ? ', new' : ''}${d.net === 'days' ? d.seen[i] ? ', knows' : ', doesn’t know' : ''}${on ? ', chosen' : ''}`;
+      const cls = `fault-p${kind}${on ? ' on' : ''}${gone ? ' gone' : ''}${fresh ? ' fresh' : ''}${d.net === 'days' ? state ? ' yes' : ' not' : ''}`, say = `${FOLK(d) ? 'Person' : d.set === 'street' ? 'Place' : 'Part'} ${i + 1}${d.star === i ? ', new' : ''}${d.net === 'days' ? d.seen[i] ? ', knows' : ', doesn’t know' : ''}${on ? ', chosen' : ''}`;
       return d.ask === 'look' ? `<div class="${cls}" data-at="p${i}" data-k="p${i}" style="${at(x, y)}">${inner}</div>` : `<button class="${cls}" data-do="p${i}" data-at="p${i}" data-k="p${i}" aria-pressed="${!!on}" aria-label="${say}" style="${at(x, y)}">${inner}</button>`;
     }).join('');
   }
@@ -172,7 +186,7 @@
     return pic + (!o.two && (d.set === 'news' || (x === 2 && !d.phone)) ? `<span class="fault-talk ${x === 1 ? 'yes' : x === 0 ? 'not' : 'ask'}">${x === 1 ? '!' : x === 2 && d.set === 'news' ? '…' : '?'}</span>` : '') + `<b>${LET(i)}</b>` + (o.sign ? sign(o.sign) : '');
   }
   const wins = (d, w) => net(d).W.map((k, i) => {
-    const [x, y] = d.n[k], pos = at(x, y, 'w'), on = w && w.set.includes('w' + i), inner = win(d, i), say = `${S(d).w || (d.set === 'street' ? d.side[d.n[k][3]] ? 'Window' : 'Flower' : 'Person')} ${LET(i)}`;
+    const [x, y] = d.n[k], pos = at(x, y, 'w'), on = w && w.set.includes('w' + i), inner = win(d, i), say = `${S(d).w || (d.set === 'street' ? ['Flower', 'Window', 'Phone'][d.side[d.n[k][3]]] : 'Person')} ${LET(i)}`;
     return d.ask === 'look' && d.seen[i] === 2 ? `<button class="fault-w${on ? ' on' : ''}" data-do="w${i}" data-at="w${i}" aria-pressed="${!!on}" aria-label="${say}, ${d.set === 'news' ? 'not asked yet' : 'curtain drawn'}${on ? ', chosen' : ''}" style="${pos}">${inner}</button>` : `<div class="fault-w" data-at="w${i}" style="${pos}">${inner}</div>`;
   }).join('');
   /* In a try a person is small: there the bubble is part of the picture. */
@@ -187,7 +201,7 @@
     if (d.set === 'garden') return g(`<path class="soil" d="M0 ${f1(100 - 100 / T * 0.34)}C20 ${f1(100 - 100 / T * 0.42)} 40 ${f1(100 - 100 / T * 0.28)} 60 ${f1(100 - 100 / T * 0.36)}S90 ${f1(100 - 100 / T * 0.3)} 100 ${f1(100 - 100 / T * 0.38)}V100H0Z"/>`);
     return '';
   }
-  const sources = d => net(d).S.map(i => `<div class="fault-s" style="${at(d.n[i][0], d.n[i][1], 's')}">${svg(d.net === 'two' ? SOURCE[d.side[d.n[i][3]] ? 'house' : 'garden'] : SOURCE[d.set] || SOURCE.house)}</div>`).join('') + d.n.map((p, i) => p[2] === 'j' ? `<i class="fault-j" style="left:calc(${p[0]}% - 4px);top:calc(${p[1]}% - 4px)"></i>` : '').join('');
+  const sources = d => net(d).S.map(i => `<div class="fault-s" style="${at(d.n[i][0], d.n[i][1], 's')}">${svg(d.net === 'two' ? SOURCE[['garden', 'house', 'phone'][d.side[d.n[i][3]]]] : SOURCE[d.set] || SOURCE.house)}</div>`).join('') + d.n.map((p, i) => p[2] === 'j' ? `<i class="fault-j" style="left:calc(${p[0]}% - 4px);top:calc(${p[1]}% - 4px)"></i>` : '').join('');
   function plate(item, w, box) {
     const d = item.data, [C, R] = d.size, tries = d.tries.length, side = tries ? LABEL : 0, high = Math.round(TR.clamp((box.h - R * 50) / Math.max(1, tries), TRY, 36)), foot = tries ? tries * high + 6 : 0;
     const W = Math.max(C * (C > 5 && tries ? 36 : COL), Math.min(box.w - side, C * (C < 4 ? 104 : 82))), H = Math.max(R * (tries ? 42 : ROW), Math.min(box.h - foot, R * 84, W * 1.5)), cw = W / C, ch = H / R, u = Math.max(36, Math.min(54, Math.round(Math.min(cw * 0.8, ch * 0.62)))), v = Math.max(36, Math.min(60, Math.round(Math.min(cw * 0.92, ch * 0.72))));
@@ -203,7 +217,7 @@
   /* ---------- the run: the dark (or the news) spreads from the player's cause and is held against every window ---------- */
   /** Frames for cause m. The last one has ok: false if something that can be seen says no. bad: { at, say } then. */
   function trace(d, m) {
-    if (d.net === 'days') return days(d, bits(m)[0]);
+    if (d.net === 'days') return days(d, m);
     const N = net(d), G = N.spread(m), all = N.flow(0), c = clue(d), o = [], done = new Set(), pick = bits(m).map(i => 'p' + i), step = (id, show, ok, t) => o.push({ at: id, show, ok, t });
     const look = (i, x, t) => { done.add(i); const ok = c[i] === 2 || c[i] === x; step('w' + i, win(d, i, { sign: c[i] === 2 ? null : ok ? 'ok' : 'no' }), ok, t); return ok; };
     for (let k = 0; k <= G.last; k++) {
@@ -224,17 +238,17 @@
     }
     return { steps: o, bad: null };
   }
-  function days(d, i) {
-    const N = net(d), o = [], n = N.P.length, marks = {}; let before = 0;
+  function days(d, m) {
+    const N = net(d), o = [], n = N.P.length, marks = {}, pick = bits(m).map(i => 'p' + i); let before = 0;
     for (let k = 0; k <= d.days; k++) {
-      const now = N.knows(i, k), fresh = now & ~before, wrong = bits(fresh).find(q => !d.seen[q]); before = now;
+      const now = N.know(m, k), fresh = now & ~before, wrong = bits(fresh).find(q => !d.seen[q]); before = now;
       for (const q of bits(fresh)) if (wrong === undefined || q <= wrong) marks[q] = d.seen[q] ? 'ok' : 'no';
       const lines = d.e.map(([a, b]) => { const A = N.P.indexOf(a), B = N.P.indexOf(b); return !!(now >> A & 1 && now >> B & 1 && k); });
-      o.push({ at: 'wires', show: wires(d, lines), ok: true, t: 'd' + k }, { at: 'parts', show: parts(d, { pick: ['p' + i], marks }), ok: true, t: 'd' + k });
+      o.push({ at: 'wires', show: wires(d, lines), ok: true, t: 'd' + k }, { at: 'parts', show: parts(d, { pick, marks }), ok: true, t: 'd' + k });
       if (wrong !== undefined) { o.push({ at: 'p' + wrong, ok: false, t: 'd' + k }); return { steps: o, bad: { at: 'p' + wrong, say: S(d).lose(nameP(wrong)), w: wrong } }; }
     }
-    for (let q = 0; q < n; q++) if (d.seen[q] && !(before >> q & 1)) { marks[q] = 'no'; o.push({ at: 'parts', show: parts(d, { pick: ['p' + i], marks }), ok: true, t: 'rest' }, { at: 'p' + q, ok: false, t: 'rest' }); return { steps: o, bad: { at: 'p' + q, say: S(d).keep(nameP(q)), w: q } }; }
-    for (let q = 0; q < n; q++) if (!marks[q]) marks[q] = 'ok'; o.push({ at: 'parts', show: parts(d, { pick: ['p' + i], marks }), ok: true, t: 'rest' });
+    for (let q = 0; q < n; q++) if (d.seen[q] && !(before >> q & 1)) { marks[q] = 'no'; o.push({ at: 'parts', show: parts(d, { pick, marks }), ok: true, t: 'rest' }, { at: 'p' + q, ok: false, t: 'rest' }); return { steps: o, bad: { at: 'p' + q, say: S(d).keep(nameP(q)), w: q } }; }
+    for (let q = 0; q < n; q++) if (!marks[q]) marks[q] = 'ok'; o.push({ at: 'parts', show: parts(d, { pick, marks }), ok: true, t: 'rest' });
     return { steps: o, bad: null };
   }
   const word = (d, x) => S(d)[x ? 'on' : 'off'], up = s => s[0].toUpperCase() + s.slice(1);
@@ -254,7 +268,7 @@
   }
   /** Who did it. After the tries the map goes back to the first picture. */
   function reveal(d, m, t) { const l = bits(m), N = net(d), first = d.tries.length ? [{ at: 'wires', show: wires(d, N.flow(m).edge), ok: true, t }, { at: 'when', show: 'at first', ok: true, t }].concat(N.W.map((_, i) => ({ at: 'w' + i, show: win(d, i, { sign: 'ok' }), ok: true, t }))) : []; return [...first, { at: 'parts', show: parts(d, { broke: m, who: l }), ok: true, t }, { at: 'fixer', show: fixer(d, d.voice ? VOICE[d.right ? 1 : 0][d.beast % 3](d.star + 1) : beast(d)[2], 'T'), ok: true, t }]; }
-  function found(d, m) { const l = bits(m), a = beast(d, 0), b = beast(d, 1); return NEWS(d) ? `${up(list(l.map(nameP)))} slept. ${S(d).right}` : (l.length === 1 ? `${a[1]} in ${l[0] + 1}. ` : l.length === 2 ? `${a[1]} in ${l[0] + 1}, ${b[1].toLowerCase()} in ${l[1] + 1}. ` : `${pair(m)}: found. `) + S(d).right; }
+  function found(d, m) { const l = bits(m), a = beast(d, 0), b = beast(d, 1); return NEWS(d) || d.net === 'flip' ? `${up(list(l.map(nameP)))} ${NEWS(d) ? 'slept' : 'misheard'}. ${S(d).right}` : (l.length === 1 ? `${a[1]} in ${l[0] + 1}. ` : l.length === 2 ? `${a[1]} in ${l[0] + 1}, ${b[1].toLowerCase()} in ${l[1] + 1}. ` : `${pair(m)}: found. `) + S(d).right; }
 
   const start = () => ({ set: [] });
   const judge = (item, a) => ({ right: Array.isArray(a) && TR.same(a.slice().sort(), item.answer) });
@@ -270,7 +284,7 @@
     const m = asMask(a), T = trace(d, m);
     const work = d.ask === 'broke' ? { set: a.slice(), old: a.slice() } : undefined; if (T.bad) return { end: 'breaks', say: T.bad.say, steps: T.steps, work };
     if (!right) { const k = bits(m).find(i => !item.answer.includes('p' + i)); T.steps.push({ at: 'p' + k, ok: false, t: 'more' }); return { end: 'breaks', say: `Everything fits. But ${NUM[item.answer.length]} ${item.answer.length === 1 ? 'alone is' : 'are'} enough.`, steps: T.steps, work }; }
-    return { end: 'right', say: d.net === 'days' ? `Number ${a[0].slice(1) * 1 + 1} began. ${S(d).right}` : found(d, m), steps: T.steps.concat(reveal(d, m, 'end')) };
+    return { end: 'right', say: d.net === 'days' ? `${a.length > 1 ? 'Numbers' : 'Number'} ${pair(m)} began. ${S(d).right}` : found(d, m), steps: T.steps.concat(reveal(d, m, 'end')) };
   }
   function tell(item) { const r = run(item, item.answer); return { say: item.data.why, steps: r.steps, work: { set: item.answer.slice() } }; }
   function refuted(item, a) {
@@ -280,10 +294,10 @@
   }
   /** Everything on the screen for somebody who doesn't see it: with these words and the question alone the puzzle can be solved (a test does). */
   function words(item, w) {
-    const d = item.data, N = net(d), V = S(d), people = NEWS(d) || d.net === 'days', J = d.n.map((p, i) => i).filter(i => d.n[i][2] === 'j' || d.n[i][2] === 'c'), end = i => LET(N.W.indexOf(i));
-    const nm = i => { const k = d.n[i][2]; return k === 'p' ? `${people ? 'person' : d.set === 'street' ? 'place' : 'part'} ${N.P.indexOf(i) + 1}` : k === 'w' ? `${V.one === 'place' ? d.side[d.n[i][3]] ? 'window' : 'flower' : V.one} ${end(i)}` : k === 's' ? 'the source' : `joint ${J.indexOf(i) + 1}`; };
-    const state = (x, i) => d.phone ? ['did not call', 'called', 'has no phone'][d.phone[i]] : NEWS(d) ? ['never heard the news', 'knows the news', 'was not asked yet'][x] : d.set === 'street' ? ['cut off', 'fine'][x] : [V.off, V.on, 'behind a curtain'][x];
-    const way = t => { const l = []; let at = N.S.find(i => d.n[i][3] === t), from = -1; while (at !== undefined) { l.push(at); const x = N.near[at].find(([b, , q]) => q === t && b !== from); from = at; at = x && x[0]; } return `${d.side[t] ? 'light' : 'water'} runs through ${list(l.slice(1, -1).map(nm))} to ${nm(l[l.length - 1])}`; };      // in `two` every line is told on its own
+    const d = item.data, N = net(d), V = S(d), people = FOLK(d), J = d.n.map((p, i) => i).filter(i => d.n[i][2] === 'j' || d.n[i][2] === 'c'), end = i => LET(N.W.indexOf(i));
+    const nm = i => { const k = d.n[i][2]; return k === 'p' ? `${people ? 'person' : d.set === 'street' ? 'place' : 'part'} ${N.P.indexOf(i) + 1}` : k === 'w' ? `${V.one === 'place' ? ['flower', 'window', 'phone'][d.side[d.n[i][3]]] : V.one} ${end(i)}` : k === 's' ? 'the source' : `joint ${J.indexOf(i) + 1}`; };
+    const state = (x, i) => d.phone ? ['did not call', 'called', 'has no phone'][d.phone[i]] : NEWS(d) ? ['never heard the news', 'knows the news', 'was not asked yet'][x] : d.net === 'flip' ? ['heard rain', 'heard sun'][x] : d.set === 'street' ? ['cut off', 'fine'][x] : [V.off, V.on, 'behind a curtain'][x];
+    const way = t => { const l = []; let at = N.S.find(i => d.n[i][3] === t), from = -1; while (at !== undefined) { l.push(at); const x = N.near[at].find(([b, , q]) => q === t && b !== from); from = at; at = x && x[0]; } return `${['water', 'light', 'the phone line'][d.side[t]]} runs through ${list(l.slice(1, -1).map(nm))} to ${nm(l[l.length - 1])}`; };      // in `two` every line is told on its own
     const lines = d.net === 'two' ? d.side.map((_, t) => way(t)).join('; ') : d.net === 'days' || d.shape === 'ring' ? d.e.map(([a, b]) => `${nm(a)} and ${nm(b)}`).join('; ') : d.n.map((p, i) => { const to = d.e.filter(e => e[0] === i).map(e => nm(e[1])); return to.length ? `from ${nm(i)} to ${list(to)}` : ''; }).filter(Boolean).join('; ');
     return `${d.voice ? d.voice + ' ' : ''}${d.rule} Lines: ${lines}. ` + (d.net === 'days' ? `These know: ${list(d.seen.map((x, i) => x ? nameP(i) : null).filter(Boolean))}.` : d.seen.map((x, i) => `${LET(i)}: ${state(x, i)}`).join(', ') + '.') + d.tries.map((t, k) => ` Try ${k + 1}, ${t.x ? `${t.x[0] + 1} and ${t.x[1] + 1} changed places` : `new ${list(t.f.map(nameP))}`}: ${t.seen.map((x, i) => `${LET(i)} ${state(x, i)}`).join(', ')}.`).join('') + (w.set.length ? ` You chose ${list(w.set.map(x => x[0] === 'p' ? nameP(+x.slice(1)) : LET(+x.slice(1))))}.` : '');
   }
@@ -302,11 +316,11 @@
     start, plate, tools,
     toolsHeight(item, v) { const n = (item.data.voice || item.data.rule).length, low = v.wide || v.h < 600; return Math.max(low ? 58 : 62, Math.ceil(n / (low ? 31 : 22)) * (low ? 18.6 : 24.2) + 16) + (item.guide ? 6 : 0); },
     tap(item, w, id) {
-      if (!/^[pw]\d$/.test(id)) return w; const one = item.data.ask !== 'broke';
+      if (!/^[pw]\d$/.test(id)) return w; const one = item.data.ask !== 'broke' && !item.data.two;
       const more = w.old ? { old: w.old } : {}; if (w.set.includes(id)) return Object.assign({ set: w.set.filter(x => x !== id) }, more);
       return Object.assign({ set: one ? [id] : w.set.concat(id).sort() }, more);
     },
-    main: (item, w) => ({ label: 'Check', ready: w.set.length > 0, final: true, why: item.data.ask === 'look' ? item.data.set === 'news' ? 'Tap somebody you want to ask.' : 'Tap a curtain first.' : item.data.ask === 'start' || NEWS(item.data) ? 'Tap somebody first.' : 'Tap a part first.' }),
+    main: (item, w) => ({ label: 'Check', ready: item.data.two ? w.set.length === item.data.two : w.set.length > 0, final: true, why: item.data.two ? 'Two people had it first. Tap two.' : item.data.ask === 'look' ? item.data.set === 'news' ? 'Tap somebody you want to ask.' : 'Tap a curtain first.' : item.data.ask === 'start' || FOLK(item.data) ? 'Tap somebody first.' : 'Tap a part first.' }),
     value: (item, w) => w.set.slice(), fill: (item, a) => ({ set: a.slice() }),
     judge, run, tell, refuted, why: item => item.data.why, words, thumb,
     keys(item) { const d = item.data, l = d.ask === 'look' ? d.seen.map((x, i) => x === 2 ? 'w' + i : null).filter(Boolean) : net(d).P.map((_, i) => 'p' + i), k = Object.fromEntries(l.map((x, i) => [i + 1, x])); if (d.ask === 'look') d.seen.forEach((x, i) => { if (x === 2) k[LET(i)] = 'w' + i; }); return k; },

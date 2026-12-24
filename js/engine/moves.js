@@ -33,14 +33,14 @@
   M.puzzle = (S, move, k, o) => {
     o = o || {}; k = k || 0; const seed = S.player + ':' + S.draws.seed + ':lesson:' + move, slow = id => TR.type(id).secs[1] + (M.best(id, move, aim(S, id), 2) < 0.5 ? 60 : 0), list = o.type ? [o.type] : TR.rng(seed).shuffle(M.ready(S, move)).sort((a, b) => slow(a) - slow(b)).slice(0, 3), r = TR.rng(seed + ':' + k), types = list.slice(k % (list.length || 1)).concat(list.slice(0, k % (list.length || 1)));
     for (const type of types) for (const d of [0, 1, -1, 2, -2]) {
-      const p = TR.places[TR.type(type).place], lv = (o.level || aim(S, type)) + d, met = i => { const x = S.places[p.id] && S.places[p.id].met[i.id]; return x ? x.n : 0; }, ideas = r.shuffle(TR.trained(p.id).filter(i => lv >= i.lv[0] && lv <= i.lv[1] && !(i.law && !i.law.open))).sort((a, b) => met(a) - met(b));
+      const p = TR.places[TR.type(type).place], lv = (o.level || aim(S, type)) + d, [from, top] = L.span(type); if (lv < from || lv > top) continue;
+      const met = i => { const x = S.places[p.id] && S.places[p.id].met[i.id]; return x ? x.n : 0; }, ideas = r.shuffle(TR.composer.ideasLeft(S, p.id).filter(i => lv >= i.lv[0] && lv <= i.lv[1] && !(i.law && !i.law.open))).sort((a, b) => met(a) - met(b));
       for (const i of ideas) for (let s = 0; s < 4; s++) { const it = TR.make(type, i.id, lv, r.int(2 ** 31)); if (it && it.trap && it.trap.move === move && !TR.composer.guides(S, type, i.id, it).some(g => g[0] !== 'controls') && p.refuted(it, it.trap.answer)) return { what: 'puzzle', type, recipe: it.recipe, role: 'lesson', slot: 'lesson', p: +L.expected(S.level, type, L.difficulty(it)).toFixed(3) }; }
     }
     return null;
   };
   /** The lesson is over: from now on the question stands beside its puzzles. */
-  M.taught = (S, move, day, last) => {
-    if (last !== undefined) day = last;      // (S, move, known, day), as it was while two puzzles opened a lesson
+  M.taught = (S, move, day) => {
     if (!S.lessons.some(l => l.move === move)) S.lessons.push({ move, round: S.round, day }); S.visit.lesson = S.round;
     if (!S.moves[move].step) Object.assign(S.moves[move], { step: 1, n: 0, cue: day, last: [], miss: [], since: 0, gap: 0 }); delete S.moves[move].late;
   };

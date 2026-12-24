@@ -119,7 +119,7 @@
   };
   /* ---------- held back for the measurement: rules that no idea above uses, and what somebody could hold instead of them ----------
      They stand only in the library of the held-back puzzles (`late`), so every other puzzle is made, judged and answered as it was. HELD: held back as well, but known to all. */
-  const seats = (c, f, v) => where(c, p => p[f] === v), borders = (c, f) => where(c, (p, i) => i > 0 && p[f] !== c[i - 1][f]), beside = l => l.filter((x, i) => l[i - 1] === x - 1 || l[i + 1] === x + 1), HELD = ['most', 'tie'];
+  const seats = (c, f, v) => where(c, p => p[f] === v), borders = (c, f) => where(c, (p, i) => i > 0 && p[f] !== c[i - 1][f]), beside = l => l.filter((x, i) => l[i - 1] === x - 1 || l[i + 1] === x + 1), HELD = ['most', 'tie', 'kinds'];
   const RING = { 1: ['empty, striped, full', 'small, medium, big'], '-1': ['full, striped, empty', 'big, medium, small'] };
   const late = (o, odd) => { for (const k in o) { o[k].late = true; if (odd) o[k].odd = true; } return o; };      // odd: readings that only weed
   Object.assign(K, late({
@@ -138,6 +138,15 @@
     wheelin: { w: 5, fits: (c, f, d, k) => K.wheel.fits(k ? c.slice(1) : c.slice(0, -1), f, d) },      // all but the last one, all but the first one
     once: { w: 5, fits: (c, f) => borders(c, f).length < 2 },
     climb: { w: 4.5, fits: (c, f, d) => K.slope.fits(c, f, d) && borders(c, f).length > 0 },      // one way only, and not all alike
+    climbs: { w: 5, fits: (c, f) => K.climb.fits(c, f, 1) || K.climb.fits(c, f, -1) },      // the same, whichever way it goes
+    kindsmost: { w: 4.5, fits: (c, f, k) => kindsIn(col(c, f)) <= k },      // not more than so many kinds
+    kindsleast: { w: 4.5, fits: (c, f, k) => kindsIn(col(c, f)) >= k },
+    paired: { w: 4.5, fits: (c, f) => c.some(p => num(c, f, p[f]) === 2) },      // two of a kind, no more of it
+    pointrun: { w: 6, looks: [1], fits: (c, f, v) => { const k = c[0][3]; return k < c.length && c.slice(1, k + 1).every(p => p[f] === v); } },      // so many of them stand at the front
+    pointnot: { w: 6, looks: [1], fits: (c, f, v) => { const p = c[c[0][3]]; return !!p && p[f] !== v; } },      // there stands none of those
+    pointleast: { w: 6, looks: [1], fits: (c, f, v) => num(c.slice(1), f, v) >= c[0][3] },      // there are at least so many of them
+    pointback: { w: 6, looks: [1], fits: (c, f, v) => { const i = c.length - c[0][3]; return i > 0 && c[i][f] === v; } },      // counted from the right
+    pointlike: { w: 6, fits: (c, f) => { const p = c[c[0][3]]; return !!p && p[f] === c[0][f]; } },      // the one it leads to looks like the first one
     pointone: { w: 6.5, looks: [1], fits: (c, f, v) => K.points.fits(c, f, v) && num(c.slice(1), f, v) === 1 },      // the number leads to the only one, to the first one, to the last one, to one unlike itself
     pointfirst: { w: 6.5, looks: [1], fits: (c, f, v) => K.points.fits(c, f, v) && !num(c.slice(1, c[0][3]), f, v) },
     pointlast: { w: 6.5, looks: [1], fits: (c, f, v) => K.points.fits(c, f, v) && !num(c.slice(c[0][3] + 1), f, v) },
@@ -204,8 +213,8 @@
       put('before', f, v, g, u); for (const k of spots) for (const l of spots) if (k !== l) { put('ifat', k, f, v, l, g, u); if (k < l) { put('atat', k, f, v, l, g, u); put('iff', k, f, v, l, g, u); } }
     }));
     if (late && many) {
-      const X = V.filter(([f]) => f < 3); for (const [f, v] of X) { put('feud', f, v); put('twos', f, v); put('block', f, v); put('duos', f, v); put('half', f, v); put('edge', f, v); for (const u of vals(f)) if (u !== v) put('more', f, v, u); for (const z of [1, 2]) if (z !== f) for (const d of [1, -1]) { put('notboss', z, d, f, v); put('bosses', z, d, f, v); } if (lo < hi) for (let k = 1; k < lo; k++) put('but', f, v, k); if (counts) for (const k of ['points', 'counts', 'pointone', 'pointfirst', 'pointlast']) put(k, f, v); for (let k = 1; k < hi; k++) { put('notk', f, v, k); if (k < hi - 1) { put('few', f, v, k); put('gap', f, v, k); } } for (let i = 1; i < lo - 1; i++) { put('kth', i, f, v); put('notkth', i, f, v); } }
-      for (const f of [0, 1, 2]) { put('major', f); put('evens', f); put('once', f); if (counts) { put('pointodd', f); put('pointelse', f); } if (f) { if (lo > 2) for (const d of [1, -1]) for (const k of [0, 1]) put('wheelin', f, d, k); if (lo === hi) for (const d of [1, -1]) for (const i of [0, hi - 1]) put('low', f, d, i); put('wheels', f); put('climb', f, 1); put('climb', f, -1); put('bump', f, 1); put('bump', f, -1); } put('unlike', 0, f); put('unlike', 1, f); put('alt', f); put('turn', f); put('blocks', f); put('pairor', f); for (let k = 2; k < hi; k++) put('turns', f, k); if (f) { put('wheel', f, 1); put('wheel', f, -1); put('near', f); } }
+      const X = V.filter(([f]) => f < 3); for (const [f, v] of X) { put('feud', f, v); put('twos', f, v); put('block', f, v); put('duos', f, v); put('half', f, v); put('edge', f, v); for (const u of vals(f)) if (u !== v) put('more', f, v, u); for (const z of [1, 2]) if (z !== f) for (const d of [1, -1]) { put('notboss', z, d, f, v); put('bosses', z, d, f, v); } if (lo < hi) for (let k = 1; k < lo; k++) put('but', f, v, k); if (counts) for (const k of ['points', 'counts', 'pointone', 'pointfirst', 'pointlast', 'pointrun', 'pointnot', 'pointleast', 'pointback']) put(k, f, v); for (let k = 1; k < hi; k++) { put('notk', f, v, k); if (k < hi - 1) { put('few', f, v, k); put('gap', f, v, k); } } for (let i = 1; i < lo - 1; i++) { put('kth', i, f, v); put('notkth', i, f, v); } }
+      for (const f of [0, 1, 2]) { put('major', f); put('evens', f); put('once', f); put('paired', f); for (let k = 2; k < hi; k++) { put('kindsmost', f, k); put('kindsleast', f, k); } if (counts) { put('pointodd', f); put('pointelse', f); put('pointlike', f); } if (f) { if (lo > 2) for (const d of [1, -1]) for (const k of [0, 1]) put('wheelin', f, d, k); if (lo === hi) for (const d of [1, -1]) for (const i of [0, hi - 1]) put('low', f, d, i); put('wheels', f); put('climb', f, 1); put('climb', f, -1); put('climbs', f); put('bump', f, 1); put('bump', f, -1); } put('unlike', 0, f); put('unlike', 1, f); put('alt', f); put('turn', f); put('blocks', f); put('pairor', f); for (let k = 2; k < hi; k++) put('turns', f, k); if (f) { put('wheel', f, 1); put('wheel', f, -1); put('near', f); } }
       X.forEach(([f, v], i) => X.forEach(([g, u], j) => { if (i === j) return; if (!f || !g) put('left', f, v, g, u); put('meets', f, v, g, u); for (const k of ['follow', 'ahead', 'nextto', 'along']) put(k, f, v, g, u); if (i < j) put('shuns', f, v, g, u); }));
     }
     return kept[key] = L.map((r, i) => ({ r, w: R.weight(r), t: test(r), odd: !!K[r[0]].odd || (many && r[0] === 'ifat') || (r.length > 4 && r.includes(3) && R.tell(r, hi).split(' ').length > 10), i })).sort((a, b) => a.w - b.w || a.i - b.i);

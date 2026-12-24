@@ -1,10 +1,10 @@
 /* Lines: one thought in unlike places. State in the save, per law:
    { found: { placeKey: { round, recipe } }, dotted, named: { round, day, name }, stops: { placeKey: { day, first } }, chances: [[seen, first]], yours }
-   A placeKey is a place id or 'life:<setting>'. */
+   A placeKey is the id of a hill or 'life:<setting>': two worlds of one hill are one place, because a line runs through unlike places. */
 (function () {
   'use strict';
   const TR = globalThis.TR, P = () => TR.params.lines, E = TR.lines = {};
-  const region = key => key.startsWith('life:') ? 'life' : TR.registry.find(t => t.place === key).region;
+  const region = key => key.startsWith('life:') ? 'life' : (TR.worldsOf(key)[0] || TR.type(key)).region;
   const hasWords = law => TR.laws[law] && TR.laws[law].say.length > 0;      // a law without sentences can't get a name in this build
   const inLife = l => Object.keys(l.found).some(k => k.startsWith('life:'));
   E.of = (S, law) => S.lines[law] || (S.lines[law] = { found: {}, dotted: null, named: null, stops: {}, chances: [], yours: null });
@@ -36,7 +36,7 @@
     if (item.law.open || l.stops[key] || l.found[key]) return null;
     return solved ? 'stop?' : null;
   };
-  const puzzlePlace = (S, law) => TR.registry.some(t => t.status === 'live' && S.open.includes(t.id) && t.laws.includes(law) && !E.of(S, law).found[t.place] && TR.places[t.place].ideas.some(i => i.law && i.law.id === law));
+  const puzzlePlace = (S, law) => TR.registry.some(t => t.status === 'live' && S.open.includes(t.id) && t.laws.includes(law) && !E.of(S, law).found[TR.hillOf(t.id)] && TR.places[t.place].ideas.some(i => i.law && i.law.id === law));
   /** At the end of a round: two places are joined only when a third one is open. Returns the laws joined now. */
   E.join = (S, round) => {
     const now = [];
