@@ -55,7 +55,7 @@
   const size = (d, box) => { const w = Math.min(box.w, 460), n = four(d) ? box.h > 220 ? 2 : 4 : whole(d) && box.h > 180 ? 1 : 2, rows = 4 / n, gap = box.h < 150 || whole(d) && box.h < 250 ? 4 : 6; return { w, n, gap, bw: (w - 2 - (n - 1) * gap) / n, bh: (box.h - 6 - 44 - rows * gap) / rows }; };
 
   const P = TR.place({
-    id: 'box', name: 'Objection', version: 1,
+    id: 'box', name: 'Sink the claim', version: 1,
     how: 'The Voice is always sure and sometimes right. Tap the card that shows that it is wrong, or “None of these”. A cut corner means that the card has another side.',
     levels: ['All, and at least', 'None, only, side by side', 'Most, and rules one way', 'Before, after, two cards', 'On average, and unless', 'Same, and at least once'], ideas: [], script: {},
     controls: () => ({ ask: 'Which card shows that this is wrong?', level: 1, data: { claim: 'All circles are full!', opts: [[1, 0, 2, 1], [0, 2, 0, 1], [0, 0, 2, 1], [2, 2, 2, 1]].map(c => ({ k: 'card', c })), says: ['It isn’t a circle. The claim is only about circles.', 'It is a circle, and it is full. That fits.', '', 'It isn’t a circle. The claim is only about circles.'], say: 'It is a circle, but it isn’t full.', why: 'The third card: it is a circle, but it isn’t full. One such card is enough.' }, answer: 2, guide: [{ say: 'One circle here isn’t full. Tap that card.', at: 'f2' }, { say: 'Now tap Check.', at: 'main' }] }),

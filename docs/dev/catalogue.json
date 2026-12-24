@@ -708,7 +708,7 @@
   },
   "objection": {
    "id": "objection",
-   "name": "Objection",
+   "name": "Sink the claim",
    "region": "assume",
    "kind": 22,
    "role": "critic",

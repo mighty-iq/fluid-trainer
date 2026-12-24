@@ -17,13 +17,15 @@
   /** The kinds this player has met. */
   K.kinds = S => new Set(S.open.map(TR.type).filter(t => t && !t.case).map(t => t.kind)).size;
   K.open = S => !!(S.climb || K.kinds(S) >= P().kinds_min) && !!K.list(1);
+  /** The week that counts for this player: a ladder that is under way may be finished for one hour after Monday begins. */
+  const mine = (S, time) => { const c = S.climb, before = K.week(time - 36e5); return c && !c.test && !c.over && c.i && c.week === before ? before : K.week(time); };
   const fresh = week => ({ week, i: 0, misses: 0, marks: [], over: false, page: null, stop: null });
   /** On Monday an open ladder is dropped, with the puzzle that was open in it. */
   const roll = (S, week) => { if (S.climb && S.climb.week === week) return; S.climb = fresh(week); if (S.side) delete S.side.climb; };
   /** The page that comes before the next rung. */
   const pageOf = c => { const n = c.marks.length; if (c.over || c.page === n) return null; return !n ? 'start' : c.misses === 1 && !c.marks[n - 1] ? 'slip' : n === 5 || n === 10 ? 'camp' : null; };
   K.now = function (S, time) {
-    if (!K.open(S)) return null; const week = K.week(time); roll(S, week);
+    if (!K.open(S)) return null; const week = mine(S, time); roll(S, week);
     const c = S.climb, recipe = c.over ? null : K.list(week)[c.i], page = pageOf(c);
     return { week, type: recipe && recipe.split('~')[0], recipe, i: c.i, of: OF(), over: c.over, page, button: page === 'start' ? 'Start climbing' : page ? 'Go on' : null };
   };
@@ -39,7 +41,7 @@
   /** What stands on the tile. off: it can't be tapped yet. */
   K.tile = function (S, time) {
     if (!K.open(S)) return { off: true, text: `Opens with ${P().kinds_min} kinds of puzzle. You know ${K.kinds(S)}` };
-    const c = S.climb && S.climb.week === K.week(time) ? S.climb : null; if (!c) return { text: 'New this week' };
+    const c = S.climb && S.climb.week === mine(S, time) ? S.climb : null; if (!c) return { text: 'New this week' };
     return { text: c.over ? sum(c.marks) < 3 ? 'See your card' : `${sum(c.marks)} of ${OF()}. See your card` : c.i ? `Go on: ${c.i + 1} of ${OF()}` : 'New this week' };
   };
   /** For the test tools: a ladder that counts nowhere, with the first `from` rungs solved. The real one waits. */
