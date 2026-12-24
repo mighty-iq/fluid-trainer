@@ -19,6 +19,8 @@
   const lib = d => Y.library([...d.keys], d.ins.concat(d.outs, d.news || [d.card]).map(c => c.length));
   /** Would somebody with this rule give this answer? */
   const says = (d, t, a) => made(d) ? !!a[1] && !!t(a[0]) && !t(a[1]) : a.every((s, i) => !!t(d.news[i]) === !!s);
+  /** Rules that may be said: not those that only weed, not those kept back, and none too long for a phone with big letters. */
+  const speaks = q => !q.odd && !Y.held(q.r) && Y.tell(q.r).length < 48;
   const rule = r => ({ r, w: Y.weight(r), t: c => Y.fits(r, c) });
   /** Why this answer? right · heavier: a rule fits every row and gives this answer, but the true one is simpler · breaks: a light rule gives this answer and is wrong about one or two rows
       (r: the rule, stop: the first row it gets wrong) · none: nothing simple does. Nobody knows what the player had in mind: the app says that a rule gives this answer, never that it was theirs. */
@@ -27,7 +29,7 @@
     const own = Y.weight(d.rule), test = q => { let n = 0, stop = -1; L.forEach((x, i) => { if (!!q.t(x.c) === x.t) n++; else if (stop < 0) stop = i; }); return { r: q.r, n, stop, w: q.w }; };
     let fit = null, best = null; for (const q of lib(d)) {
       if (fit && q.w > 3.5) break; if (!says(d, q.t, a)) continue; const x = test(q);
-      const talk = !q.odd && !Y.held(q.r);                                                      // rules kept back for measuring count, but nobody says them aloud
+      const talk = speaks(q);                                                      // rules kept back for measuring count, but nobody says them aloud
       if (x.stop < 0) { if (q.w > own && (!fit || !fit.talk && talk)) fit = Object.assign(x, { talk }); }
       else if (q.w <= 3.5 && talk && x.n >= L.length - 2 && (!best || x.n - 1.3 * x.w > best.n - 1.3 * best.w)) best = x;
     }
@@ -106,7 +108,7 @@
 
   const Num = ['', 'One', 'Two', 'Three', 'Four'], isare = n => n === 1 ? 'is' : 'are';
   const P = TR.place({
-    id: 'sort.strings', name: 'In or out', world: 'beads', version: 1, ruleFits: true, reason, between, change, inOrder, lib, made, geometry,
+    id: 'sort.strings', name: 'In or out', world: 'beads', version: 1, ruleFits: true, reason, speaks, between, change, inOrder, lib, made, geometry,
     how: 'One rule about the beads decides which rows go in and which stay out. Send each new row to its side. Higher up you build the rows: tap a bead on yours and change it with the keys. The ones with a lock stay as they are.',
     levels: ['Where it begins', 'Who stands together', 'From both ends', 'Runs and distances', 'Balance and places', 'Promises and leftovers'],
     ideas: [], script: {}, controls: () => null,

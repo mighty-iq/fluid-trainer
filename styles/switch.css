@@ -22,11 +22,11 @@
 .switch-b text{font-size:19px;font-weight:750;font-variation-settings:"MONO" 1}
 .lit1 .glass{fill:var(--lit)}.lit1 text{fill:#121417}.dark0 .glass,.switch-b .half{fill:var(--night)}.dark0 text{fill:#f3f2ec}.dark0 .lid{stroke:#f3f2ec;stroke-width:2.4;stroke-linecap:round}
 .open .glass{fill:var(--lit)}.switch-b .split{stroke:var(--ink);stroke-width:1.4}.open text{fill:#121417;stroke:#fff;stroke-width:4.5;paint-order:stroke;stroke-linejoin:round}
-.switch-ask::before{content:"";grid-area:1/1;width:calc(var(--r)*2 + 13px);height:calc(var(--r)*2 + 13px);margin:-7px;border-radius:50%;border:2.4px dashed var(--mark);box-sizing:border-box;place-self:center}
-.switch-set::before{border-style:solid}.switch-sel::before{border:3.4px solid var(--mark);background:var(--mark2)}
+.switch-ask::before{content:"";grid-area:1/1;width:calc(var(--r)*2 + 13px);height:calc(var(--r)*2 + 13px);margin:-7px;border-radius:50%;border:2px solid var(--mark);box-sizing:border-box;place-self:center}
+.switch-sel::before{border:4.5px solid var(--mark);background:var(--mark2)}
 .switch-in::before{width:calc(var(--r)*2 + 23px);height:calc(var(--r)*2 + 23px);margin:-13px;border-radius:28%}
 .switch-box{grid-area:1/1;width:calc(var(--r)*2 + 11px);height:calc(var(--r)*2 + 11px);margin:-6px;border-radius:25%;border:2px solid var(--ink);background:var(--bg);place-self:center}
-.switch-s{position:absolute;right:4%;top:4%;width:17px;height:17px;border-radius:50%;background:var(--ok);display:grid;place-items:center;border:1.5px solid var(--bg);font-style:normal;font-weight:800;font-size:12px;line-height:1}.switch-s.no{background:var(--bad)}.switch-s.open{background:var(--mark);color:var(--onmark)}
+.switch-s{z-index:2;position:absolute;right:4%;top:4%;width:17px;height:17px;border-radius:50%;background:var(--ok);display:grid;place-items:center;border:1.5px solid var(--bg);font-style:normal;font-weight:800;font-size:12px;line-height:1}.switch-s.no{background:var(--bad)}.switch-s.open{background:var(--mark);color:var(--onmark)}
 .switch-s svg{width:78%;height:78%;fill:none;stroke:var(--bg);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
 .switch-key{font-size:calc(13px*min(var(--fs),1.12));line-height:calc(20px*min(var(--fs),1.12));font-weight:550;color:var(--ink)}.switch-key div{display:flex;justify-content:center;gap:12px}
 .switch-key span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.switch-g{width:38px;height:16px;flex:none}.switch-g .box{fill:var(--panel);stroke:var(--ink);stroke-width:1.6}.switch-g .nd{fill:var(--panel)}

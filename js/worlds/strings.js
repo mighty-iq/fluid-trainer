@@ -237,6 +237,7 @@
     sansone: [6, (r, k) => flaws(r.split(k).join('')) < 2], sansend: [5.5, (r, k) => { const x = r.split(k).join(''); return x[0] === x[x.length - 1]; }],
     firsttwo: [5, r => { const l = lens(r); return l.length > 1 && l[0] === l[1]; }], lasttwo: [5, r => { const l = lens(r); return l.length > 1 && l[l.length - 1] === l[l.length - 2]; }], restpaired: [6, (r, k) => YES.paired.fits(r.split(k).join(''))],
     ifback: [5.5, (r, a, b) => r[L_(r)] !== b || r[0] === a], iff: [6, (r, a, b) => (r[0] === a) === (r[L_(r)] === b)], ifhas: [5.5, (r, a, b) => !has(r, a) || r[L_(r)] === b], ifthere: [5.5, (r, a, b) => r[0] !== a || has(r, b)],
+    fewhas: [3, (r, k, n) => has(r, k) && r.length <= n], notlast: [3.5, (r, k) => has(r, k) && r[L_(r)] !== k],
     poptwo: [6, r => !pop(pop([...r], false).map(x => x[0]), false).length], popruns: [6, r => { for (;;) { const z = runs(r).filter(q => q.n < 2).map(q => q.v).join(''); if (z === r) return !r; r = z; } }]
   };
   for (const k in NEAR) YES[k] = { w: NEAR[k][0], odd: true, fits: NEAR[k][1] };

@@ -2,6 +2,7 @@
    how well the drawings can be read is measured on nine screens, every sentence a wrong point can get is checked against the picture, lighter ways to choose a point are tried, and people who don't think play along. */
 import { load, ok, end } from './load.mjs'; import * as R from './networks.mjs';
 const TR = load(['roles-networks']), P = TR.places['roles.networks'], T = 'roles.networks', N = +process.argv.find(a => /^\d+$/.test(a)) || 40, table = process.argv.includes('--table'), H = TR.helps[T], range = R.range;
+const f_ = process.argv.indexOf('--from'), FROM = f_ > 0 ? +process.argv[f_ + 1] : 0;      // --from n: the seeds from n on, for long runs in pieces
 const NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen'], num = w => { const i = NUM.indexOf(String(w).toLowerCase()); return i >= 0 ? i : w === 'none' || w === 'None' ? 0 : w === 'a' || w === 'A' || w === 'an' ? 1 : +w; }, words = s => s.split(/\s+/).length, once = new Set(), say = (c, w, k) => { if (!c && once.has(k)) return ok(true, ''); if (!c) once.add(k); return ok(c, w); }, uniq = l => [...new Set(l)], same = (a, b) => JSON.stringify(a) === JSON.stringify(b), up = l => l.slice().sort((x, y) => x - y);
 
 /* ---------- looking at a network ---------- */
@@ -90,9 +91,9 @@ const PLAY = {
 };
 
 /* ---------- all of it ---------- */
-const worst = {}, times = [], tally = {}, survive = {}, byIdea = {}, luck = [], said = {}, READ = Object.keys(R.SCREENS), NEED = { far: ['neighbours'], triangle: ['neighbours'], gate: ['neighbours', 'triangles'], parts: ['neighbours', 'triangles', 'gate'], ring: ['neighbours', 'triangles', 'gate', 'parts'], tworings: ['neighbours', 'triangles', 'gate', 'shortest ring', 'to a dead end'], threerings: ['neighbours', 'two steps', 'triangles', 'to a dead end'], whole: ['neighbours', 'two steps', 'three steps', 'triangles'] };
+const worst = {}, times = [], tally = {}, survive = {}, byIdea = {}, luck = [], said = {}, READ = Object.keys(R.SCREENS), NEED = { far: ['neighbours'], triangle: ['neighbours'], gate: ['neighbours', 'triangles'], parts: ['neighbours', 'triangles', 'gate'], ring: ['neighbours', 'triangles', 'gate', 'parts'], tworings: ['neighbours', 'triangles', 'gate', 'ring of four', 'to a dead end'], threerings: ['neighbours', 'two steps', 'triangles', 'to a dead end'], whole: ['neighbours', 'two steps', 'three steps', 'triangles'] };
 let spoken = 0; const t0 = performance.now();
-for (const idea of P.ideas) for (let level = idea.lv[0]; level <= idea.lv[1]; level++) for (let seed = 0; seed < N; seed++) {
+for (const idea of P.ideas) for (let level = idea.lv[0]; level <= idea.lv[1]; level++) for (let seed = FROM; seed < FROM + N; seed++) {
   const t = process.cpuUsage(), it = TR.make(T, idea.id, level, seed * 7919 + 3), name = `${idea.id} ${level} #${seed}`; times.push(process.cpuUsage(t).user / 1000); if (!ok(it, name + ': nothing made')) continue;
   const bad = TR.lint(it); say(!bad.length, `${name}: ${bad.slice(0, 2).join(' | ')}`, idea.id + 'lint'); say(same(TR.remake(it.recipe), it), name + ': the recipe gives another puzzle', idea.id + 'remake');
   const w = P.start(it), Dt = it.data; let A, B, Q, X;

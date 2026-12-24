@@ -66,7 +66,7 @@
       E.skip.hidden = !answering() || st.guide !== null || o.noSkip || (o.sealed && !!m.quit); E.skip.textContent = o.sealed ? 'I can’t tell' : 'Skip'; E.skip.classList.remove('small'); E.skip.removeAttribute('aria-label');
       E.show.hidden = !canHelp(); if (!E.show.hidden) { const t = !st.hint ? 'Show me' : st.help === 1 ? 'Where?' : 'Show it'; E.show.lastElementChild.textContent = t; E.show.setAttribute('aria-label', t === 'Where?' ? 'Show me where to look' : t === 'Show it' ? 'Show the whole rule. Counts as a miss.' : t); E.show.classList.remove('tight'); E.bar.classList.remove('close'); const full = () => E.bar.scrollWidth > E.bar.clientWidth + 1; if (full() && !E.skip.hidden) { E.skip.innerHTML = U.icon('skip'); E.skip.classList.add('small'); E.skip.setAttribute('aria-label', 'Skip'); } if (full()) E.bar.classList.add('close'); if (full()) E.show.classList.add('tight'); }      // little room: Skip becomes a sign first, the words of Show me stay
       const canFit = !o.sealed && !o.single && o.count !== false && !st.fits && st.tries > 0 && (st.phase === 'broke' || st.phase === 'told') && st.guide === null;
-      E.fits.hidden = !canFit; E.fits.textContent = p.ruleFits ? 'My rule fits too' : 'Something is wrong here';
+      E.fits.hidden = !canFit; E.fits.textContent = p.ruleFits ? 'My rule fits too' : 'Something’s wrong';
       E.quick.hidden = !(o.quick && st.phase === 'right' && !busy && !asking && !st.asked && st.first === true && !st.quick && quickRun());
       E.item.classList.toggle('off', !answering() && st.phase !== 'broke'); E.item.classList.toggle('broke', st.phase === 'broke'); E.item.classList.toggle('told', st.phase === 'told');
       E.item.classList.toggle('guided', !!g && answering());

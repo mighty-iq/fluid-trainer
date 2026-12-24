@@ -6,9 +6,9 @@
   const until = (n, f) => (r, level) => { for (let i = 0; i < n; i++) { const x = f(r, level); if (x) return x; } return null; };
   /** One rule behind it: whatever else fits everything shown says the same. */
   const alone = (D, answer) => P.readings(D).every(q => q.stop || q.heavy || !q.says || same(q.says, answer));
-  /** The finished puzzle. door: which readings may be the quick answer, the most tempting first; it has to break somewhere. */
+  /** The finished puzzle; the rule itself has to be sure of the answer. door: which readings may be the quick answer, the most tempting first; it has to break somewhere. */
   function done(D, answer, o) {
-    if (!alone(D, answer)) return null; let trap = null; for (const id of o.doors || []) { const q = P.readings(D).filter(x => x.id === id && x.stop && x.says && !same(x.says, answer) && (!o.fair || o.fair(x)))[0]; if (q) { trap = { move: 'fits', answer: q.says }; D.door = id; break; } } if (!trap && o.doors) return null;
+    if (!same(P.readings(D)[0].says, answer) || !alone(D, answer)) return null; let trap = null; for (const id of o.doors || []) { const q = P.readings(D).filter(x => x.id === id && x.stop && x.says && !same(x.says, answer) && (!o.fair || o.fair(x)))[0]; if (q) { trap = { move: 'fits', answer: q.says }; D.door = id; break; } } if (!trap && o.doors) return null;
     if (trap && P.reason({ data: D, answer }, trap.answer).end !== 'breaks') return null; const it = { ask: o.ask, data: D, answer, trap, d: o.d === undefined ? 0.5 : o.d }; if (o.law) it.law = Object.assign({ without: trap.answer }, o.law); return it;
   }
   const sum = TR.sum, mark = (r, n, k) => { const l = Array(n).fill(0); r.sample(all(n), k).forEach(i => { l[i] = 1; }); return l; };
@@ -29,7 +29,7 @@
   /* ---------- a phone chain ---------- */
   const CALLS = { two: ['Everybody calls two others, in the order in which they were called themselves.', 'The first one who still had a call left.'], three: ['Everybody calls three others, in the order in which they were called themselves.', 'The first one who still had a call left.'], round: ['Every round everybody who knows it calls one more: first one call, then two, then four.', 'Every round twice as many calls.'] };
   const phone = until(200, (r, level) => {
-    const rule = level === 1 ? 'two' : level === 2 ? r.pick(['two', 'two', 'three']) : r.pick(['three', 'round', 'round']), n = level === 1 ? r.pick([4, 5, 6, 7]) : rule === 'three' ? r.pick([6, 7, 8]) : r.pick([5, 6, 7, 8]), want = level === 1 ? 1 : 2, host = [null]; for (let k = 1; k < n + want; k++) host.push(P.CALL[rule].f(host, k));
+    const rule = level === 1 ? r.pick(['two', 'three']) : level === 2 ? r.pick(['two', 'two', 'three']) : r.pick(['three', 'round', 'round']), n = level === 1 ? r.pick([5, 6, 7, 8]) : rule === 'three' ? r.pick([6, 7, 8]) : r.pick([5, 6, 7, 8]), want = level === 1 ? 1 : 2, host = [null]; for (let k = 1; k < n + want; k++) host.push(P.CALL[rule].f(host, k));
     const g = { n, e: host.slice(1, n).map((h, i) => [h, i + 1, 1]) }, d = W.lay(r, g, { s: SEAT, cross: 0 }); if (!d) return null; const D = { k: 'calls', g, d, story: 'A phone chain. The numbers show in which order they were called.', th: 'phone', how: 'row', want, n, host, rule, why: CALLS[rule][0], win: CALLS[rule][1] };
     return done(D, host.slice(n), { doors: ['one', 'next', 'again', rule === 'round' ? 'two' : 'round'], ask: want === 1 ? `Who calls number ${n + 1}?` : `Who calls number ${n + 1}, and who calls number ${n + 2}?` });
   });
@@ -47,7 +47,7 @@
   const cat = until(400, (r, level) => {
     const n = level === 4 ? 7 : 8, g = W.make(r, n, level === 6 ? n : level === 5 ? r.pick([n - 1, n]) : n - 1, 4); if (!g) return null; const h = [r.int(n)]; for (let i = 0; i < 30; i++) { const l = P.WALK.new.f(g, h); if (!l.length) break; h.push(r.pick(l)); }
     const M = W.map(g), back = h.map((p, i) => i && h.slice(0, i).includes(p)), off = i => back.slice(0, i).some((x, j) => x && j + 1 < i && !back[j + 1]);      // it has turned back once and gone on into another room
-    const cuts = all(h.length - 3).filter(c => c > 4 && c < 12 && off(c) && [0, 1, 2].some(j => back[c + j]) && [0, 1, 2].some(j => !back[c + j] && j)); if (!cuts.length || g.e.some(([x, y]) => M.near[x].length + M.near[y].length > 7)) return null; const c = r.pick(cuts); if ([0, 1, 2].reduce((x, j) => x * M.near[h[c + j - 1]].length, 1) < 4) return null; const d = W.lay(r, g, { s: SEAT, cross: 0 }); if (!d) return null;
+    const cuts = all(h.length - 3).filter(c => c > 4 && c < 12 && off(c) && [0, 1, 2].some(j => back[c + j]) && [0, 1, 2].some(j => !back[c + j] && j)); if (!cuts.length || g.e.some(([x, y]) => M.near[x].length + M.near[y].length > 7)) return null; const c = r.pick(cuts); if ([0, 1, 2].reduce((x, j) => x * M.near[h[c + j - 1]].length, 1) < 4) return null; { const e = h.slice(0, c); for (let j = 0; j < 3; j++) { const l = M.near[e[e.length - 1]].filter(q => q !== e[e.length - 2]).sort((x, y) => x - y); e.push(l.length ? l[0] : e[e.length - 2]); } if (same(e.slice(c), h.slice(c, c + 3)) && r.chance(0.6)) return null; } const d = W.lay(r, g, { s: SEAT, cross: 0 }); if (!d) return null;
     const D = { k: 'walk', who: 'cat', g, d, story: 'A cat walks through a house. Below is its way so far.', th: 'cat', how: 'row', want: 3, way: h.slice(0, c), rule: 'new', why: 'It goes into a room it hasn’t seen. If there is none, it goes back the way it came.', win: 'Curious, but never lost.' };
     return done(D, h.slice(c, c + 3), { doors: ['home', 'back', 'long', 'seldom'], ask: 'Where does it go next? Tap the next three rooms.' });
   });
@@ -58,7 +58,8 @@
     const at = r.sample(all(n), forks); for (const p of at) { const l = all(n).filter(q => q !== p && !has(p, q)); if (!l.length) return null; out[p].push(r.pick(l)); }
     const g = { n, e: all(n).flatMap(p => out[p].map(q => [p, q, 1])) }, h = [r.int(n)], M = W.map(g); while (h.length < 20) { const l = P.WALK.turn.f(g, h); h.push(r.pick(l)); }
     const c = r.range(level === 8 ? 9 : 10, 12), next = h.slice(c - 1, c + 2), seen = p => h.slice(0, c - 1).filter(x => x === p).length; if (next.filter(p => M.out[p].length > 1).length < 2 || next.some(p => M.out[p].length > 1 && seen(p) < 2) || !at.some(p => seen(p) > 2)) return null;
-    const d = W.lay(r, g, { s: SEAT, cross: level === 8 ? 0 : 1 }); if (!d) return null; const D = { k: 'walk', who: 'train', g, d, story: 'A toy train. The rails run one way only. Below is its way so far.', th: 'train', how: 'row', want: 3, way: h.slice(0, c), rule: 'turn', why: 'At a fork it takes the other way than last time. Every fork remembers that for itself.', win: 'Every fork takes turns.' };
+    const d = W.lay(r, g, { s: SEAT, cross: level === 8 ? 0 : 1 }); if (!d) return null; { const e = h.slice(0, c); for (let j = 0; j < 3; j++) { const p = e[e.length - 1]; e.push(M.out[p].slice().sort((x, y) => drawn({ d }, p, y) - drawn({ d }, p, x))[0]); } if (same(e.slice(c), h.slice(c, c + 3)) && r.chance(0.6)) return null; }      // always the long rail: not too often
+    const D = { k: 'walk', who: 'train', g, d, story: 'A toy train. The rails run one way only. Below is its way so far.', th: 'train', how: 'row', want: 3, way: h.slice(0, c), rule: 'turn', why: 'At a fork it takes the other way than last time. Every fork remembers that for itself.', win: 'Every fork takes turns.' };
     return done(D, h.slice(c, c + 3), { doors: ['same', 'abc', 'zyx', 'shared', 'seldom'], ask: 'Where does the train go next? Tap the next three stations.' });
   });
 
@@ -66,9 +67,9 @@
   /** { g, l: the points along the way, the ring from place t on } */
   const track = (r, t, c, side) => { const n = t + c + side, p = r.shuffle(all(n)), l = p.slice(0, t + c), e = l.map((x, i) => [x, l[i + 1 < l.length ? i + 1 : t], 1]); p.slice(t + c).forEach(x => e.push([x, r.pick(l), 1])); return { g: { n, e: r.shuffle(e) }, l }; };
   const lamp = until(300, (r, level) => {
-    const t = level === 6 ? 1 : level === 7 ? r.pick([1, 2]) : level === 8 ? r.pick([2, 3]) : 3, c = level === 6 ? 4 : level === 7 ? 5 : r.pick([4, 5, 6]), side = level < 8 ? 0 : t + c < 8 ? r.pick([1, 2]) : 0, N = level === 6 ? r.range(11, 22) : level === 7 ? r.range(20, 40) : level === 8 ? r.range(30, 60) : r.range(60, 100), { g, l } = track(r, t, c, side), D = { k: 'far', g, start: l[0], steps: N, story: 'A light jumps along the arrows, one point every second.', th: 'lamp', how: 'one' }, x = l[t + (N - t) % c], L = P.readings(D).slice(1);
-    if (L.some(q => /whole|every/.test(q.id) && q.says[0] === x) || (N - t) % c === 0) return null; D.d = W.lay(r, g, { s: SEAT, cross: 0 }); if (!D.d) return null; const rest = (N - t) % c, full = Math.floor((N - t) / c);
-    D.why = `${cap(NUM[t])} ${t > 1 ? 'seconds' : 'second'} to get to the ring. The other ${N - t} go in rounds of ${NUM[c]}: ${NUM[rest]} ${rest > 1 ? 'are' : 'is'} left over.`; D.win = `${full > 12 ? 'All the' : cap(NUM[full])} full rounds change nothing.`;
+    const t = level === 6 ? 1 : level === 7 ? r.pick([1, 2]) : level === 8 ? r.pick([2, 3]) : 3, c = level === 6 ? 5 : level === 7 ? r.pick([5, 6]) : r.pick([4, 5, 6]), side = level < 8 ? 0 : t + c < 8 ? r.pick([1, 2]) : 0, N = level === 6 ? r.range(11, 22) : level === 7 ? r.range(20, 40) : level === 8 ? r.range(30, 60) : r.range(60, 100), { g, l } = track(r, t, c, side), D = { k: 'far', g, start: l[0], steps: N, story: 'A light jumps along the arrows, one point every second.', th: 'lamp', how: 'one' }, x = l[t + (N - t) % c], L = P.readings(D).slice(1);
+    if (L.some(q => /whole|every/.test(q.id) && q.says[0] === x)) return null; D.d = W.lay(r, g, { s: SEAT, cross: 0 }); if (!D.d) return null; const rest = (N - t) % c, full = Math.floor((N - t) / c);
+    D.why = `${cap(NUM[t])} ${t > 1 ? 'seconds' : 'second'} to get to the ring. The other ${N - t} go in rounds of ${NUM[c]}: ${rest ? NUM[rest] : 'none'} ${rest > 1 ? 'are' : 'is'} left over.`; D.win = `${full > 12 ? 'All the' : cap(NUM[full])} full rounds change nothing.`;
     return done(D, [x], { doors: ['whole'], ask: `It starts at the light. Where is it after ${N} seconds?`, law: { id: 'round' } });
   });
   const hare = until(300, (r, level) => {

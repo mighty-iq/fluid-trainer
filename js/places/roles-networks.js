@@ -158,7 +158,7 @@
       const D = it.data; if (!D.notes) return `<p class="roles-networks-note">Both have ${many(D.a.n, 'point')} and ${lines(D.a.e.length)}.</p>`;
       return `<div class="roles-networks-tray"><span class="roles-networks-note">Notes</span>${all(SIGNS).map(k => `<button class="key" data-do="n${k}" aria-pressed="${w.pen === k}" aria-label="note: ${NAME[k]}">${sign(k)}</button>`).join('')}</div>`;
     },
-    toolsHeight: it => it.data.notes ? 54 : 44,
+    toolsHeight: it => it.data.notes ? 54 : TR.ui && TR.ui.fs > 1.1 ? 54 : 44,
     tap(it, w, id) {
       const D = it.data, i = +id.slice(1); if (id === 'main') return w;
       if (id[0] === 'n') return Object.assign({}, w, { pen: w.pen === i ? null : i });

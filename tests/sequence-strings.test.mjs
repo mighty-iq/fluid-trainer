@@ -36,8 +36,8 @@ function tales(why, D) {
   return null;
 }
 /** Goes on from what one sees: the asked rows; null if this rule says something else about a row that is shown. told: rows about which it said something. */
-function goOn(V, f) {
-  let told = 0; for (const h of V.runs) for (let i = 1; i < h.length; i++) { const x = f(h.slice(0, i), i); if (x === null || x === undefined) continue; if (x !== h[i]) return null; told++; }
+function goOn(V, f, rival) {
+  let told = 0; for (const h of V.runs) for (let i = 1; i < h.length; i++) { const x = f(h.slice(0, i), i); if (x === null || x === undefined) { if (rival && told && h[i] !== h[i - 1]) return null; continue; } if (x !== h[i]) return null; told++; }      // a rule that has spoken and then says nothing about a bead that changes isn't the rule of these rows
   const h = last(V.runs).slice(), res = []; for (let n = h.length + 1; n <= last(V.ask); n++) { const x = f(h, h.length); if (x === null || x === undefined || !x.length || x.length > 14) return { told, res: null }; h.push(x); if (V.ask.includes(n)) res.push(x); } return { told, res };
 }
 
@@ -120,7 +120,7 @@ function check(it, name, idea, level) {
   // 1 the sentence that explains it, played again
   const t = tales(P.why(it), D); say(t !== null, `${name}: nobody can play this sentence: ${P.why(it)}`, idea + 'why'); if (t) { const l = t.map(f => goOn(V, h => f(h))).filter(Boolean); say(l.length > 0 && l.every(x => x.res && same(x.res, it.answer)), `${name}: the sentence tells another story: ${JSON.stringify(l.map(x => x.res))} · ${JSON.stringify(D.v)} · ${P.why(it)}`, idea + 'tale'); }
   // 2 rivals
-  if (level) for (const [n, f] of Object.entries(rivals(V))) { rivalN++; const g = goOn(V, f); if (!g || g.told < 2 || !g.res) continue; fits++; if (same(g.res, it.answer)) continue; if (LONGER.test(n)) { long++; tally(alive, n.replace(/\d+/g, 'n'), idea, 1); } else say(false, `${name}: “${n}” fits all rows and says ${g.res}, not ${it.answer} · ${JSON.stringify(V.runs)}`, idea + ' rival ' + n.replace(/\d+/g, '')); }
+  if (level) for (const [n, f] of Object.entries(rivals(V))) { rivalN++; const g = goOn(V, f, true); if (!g || g.told < 2 || !g.res) continue; fits++; if (same(g.res, it.answer)) continue; if (LONGER.test(n)) { long++; tally(alive, n.replace(/\d+/g, 'n'), idea, 1); } else say(false, `${name}: “${n}” fits all rows and says ${g.res}, not ${it.answer} · ${JSON.stringify(V.runs)}`, idea + ' rival ' + n.replace(/\d+/g, '')); }
   // 3 players
   const band = level ? Math.ceil(level / 2) : 0; if (level) { for (const [n, f] of Object.entries(PLAYERS)) { const good = P.judge(it, playOn(V, f)).right; tally(per, n, band, +good); tally(by, n, idea, +good); } if (D.far && t) { const n = 'the right rule, but the next row', good = P.judge(it, playOn(V, (h, x, own) => t.map(f => f(own)).filter(Boolean)[0] || x, true)).right; tally(per, n, band, +good); tally(by, n, idea, +good); } if (it.trap) { doors++; if (P.reason(it, it.trap.answer).q.good) scent++; } }
   // 4 every sentence of a run

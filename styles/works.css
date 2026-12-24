@@ -1,0 +1,62 @@
+/* Does it work?: a crowd of little figures in rows, that walk when they are cut another way, and turn into two bars of the same length. Classes start with works-. */
+.works{position:relative;color:var(--ink)}
+.works .lit{filter:none}
+.works-c1{color:var(--c1)}.works-c2{color:var(--c2)}.works-c3{color:var(--c3)}.works-c4{color:var(--c4)}
+
+/* pictures */
+.works-pic{fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block;flex:none;overflow:visible}
+.works-pic .works-f{fill:color-mix(in srgb,var(--line) 70%,var(--panel))}.works-pic .works-k{fill:var(--ink)}.works-pic .works-t{fill:none}
+.works-not{opacity:.42;stroke-dasharray:2.6 2.6}
+.works-nil{width:18px;height:18px;border-radius:50%;border:1.6px dashed var(--edge);display:block}
+.works-one{display:block;flex:none;overflow:visible}
+/* a figure: full, half, hollow */
+.works-on,.works-off,.works-mid,.works-gone{stroke:currentColor;stroke-width:1;stroke-linecap:round;stroke-linejoin:round}
+.works-on{fill:currentColor}.works-off,.works-mid,.works-gone{fill:var(--panel)}.works-l{fill:none}
+.works-on .works-b{fill:none;stroke:var(--panel)}.works-off .works-b,.works-mid .works-b{fill:none}
+.works-mid{fill:color-mix(in srgb,currentColor 38%,var(--panel))}
+.works-gone{opacity:.45;stroke-dasharray:1.6 1.6}.works-gone .works-b{display:none}
+
+/* above the rows: what full and hollow mean, and who is asked about */
+.works-key{display:flex;align-items:center;justify-content:center;gap:16px;font-size:calc(13.5px*min(var(--fs),1.2));line-height:1;font-weight:600;white-space:nowrap}
+.works-key span{display:flex;align-items:center;gap:6px}.works-small .works-key{font-size:calc(13px*min(var(--fs),1.15))}
+.works-who{display:flex;align-items:center;justify-content:center;gap:8px;width:max-content;max-width:100%;margin:0 auto 4px;padding:0 12px;border:1.5px solid var(--ink);border-radius:99px;background:var(--panel);font-size:calc(14px*min(var(--fs),1.15));line-height:1.1}
+.works-who b{font-weight:700}.works-small .works-who{font-size:calc(13px*min(var(--fs),1.12))}
+
+/* the rows */
+.works-crowd{position:relative}
+.works-row{position:absolute;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);cursor:pointer}
+.works-mine{border-color:var(--mark);background:var(--mark2);box-shadow:inset 0 0 0 1.5px var(--mark)}
+.works-dim{opacity:.32}.works-away{opacity:.18}
+.works-lab{position:absolute;left:3px;top:0;bottom:0;width:calc(var(--lw) - 3px);display:grid;align-content:center;justify-items:center;gap:3px}
+.works-pics{display:flex;gap:1px;align-items:center;justify-content:center}
+.works-lab em{font-style:normal;font-size:calc(12px*min(var(--fs),1.12));line-height:1;font-weight:650;text-align:center}
+.works-count{position:absolute;right:5px;top:0;bottom:0;display:grid;align-content:center;justify-items:end;gap:1px;line-height:1}
+.works-count b{font-size:calc(17px*min(var(--fs),1.12));font-weight:800}.works-count i{font-style:normal;font-size:calc(11.5px*min(var(--fs),1.12));font-weight:600;color:var(--mute);white-space:nowrap}
+.works-count u{display:flex;align-items:center;gap:3px;text-decoration:none;font-size:calc(13px*min(var(--fs),1.1));font-weight:750}.works-count:has(u){gap:4px}
+.works-half .works-lab{left:18px;width:calc(var(--lw) - 18px)}.works-town{position:absolute;left:1px;top:-1.5px;z-index:1;display:grid;align-items:center;pointer-events:none}
+.works-town span{display:grid;place-items:center;width:17px;height:17px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:11.5px;line-height:1;font-weight:800}
+.works-figs{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.works-tag text,.works-tagt{font-size:11.5px;font-weight:750;fill:currentColor}.works-tag text{fill:var(--ink)}
+
+/* the curtain */
+.works-cloth{fill:color-mix(in srgb,var(--c4) 30%,var(--panel));stroke:var(--c4);stroke-width:1.5;stroke-linejoin:round}.works-fold{stroke:var(--c4);stroke-width:1.2;opacity:.55;fill:none}.works-rod{stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;fill:none}
+.works-chair{width:9px;height:12px;border:1.4px dashed var(--edge);border-radius:3px 3px 0 0}
+
+/* two bars of one length */
+.works-flat{border-color:transparent;background:none;cursor:default}
+.works-brick{stroke-width:1;stroke:var(--ink)}.works-brick.works-on{fill:var(--ink)}.works-brick.works-mid{fill:color-mix(in srgb,var(--ink) 38%,var(--panel))}.works-brick.works-gone{fill:none;opacity:.5}
+.works-edge{stroke-width:3.4;stroke-linecap:round;fill:none;stroke:var(--mark)}.works-gap{stroke-width:2;stroke-dasharray:4 4;fill:none;stroke:var(--mark)}
+.works-edge.works-ok,.works-gap.works-ok{stroke:var(--ok)}.works-edge.works-bad,.works-gap.works-bad{stroke:var(--bad)}.works-edge.works-eq,.works-gap.works-eq{stroke:var(--mark)}
+.works-share{font-size:15px;font-weight:800;fill:var(--ink)}
+
+.works-cap{margin:0;display:grid;place-items:center;font-size:calc(13px*min(var(--fs),1.2));line-height:1.1;color:var(--mute);font-weight:600;text-align:center}
+.works-hues b{margin-left:9px;font-weight:750}.works-hues b+b{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:2px}
+.works-cap.lit{color:var(--ink)}.works-crowd.bad,.works-cap.bad{animation:none}
+
+/* the lower part */
+.works-cuts,.works-says{display:grid;gap:6px}
+.works-cuts{grid-template-columns:repeat(var(--n),minmax(0,1fr));margin-bottom:6px}.works-cuts .key{height:44px;font-size:calc(13.5px*min(var(--fs),1.08));line-height:1.05;border-radius:99px;padding:0 4px}.works-cuts .key.works-now{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.works-says{grid-template-columns:repeat(4,minmax(0,1fr))}.works-says .key{height:50px;grid-auto-flow:row;gap:1px;align-content:center;font-size:calc(12.5px*min(var(--fs),1.06));line-height:1.02;padding:0 2px;text-align:center}
+.works-says svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+
+.works-thumb .works-thumb-o{fill:var(--panel);stroke:var(--ink);stroke-width:1.5}.works-thumb .works-thumb-i{fill:var(--ink)}

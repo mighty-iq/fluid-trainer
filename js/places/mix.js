@@ -46,16 +46,16 @@
   const COINS = Object.assign({}, DRESS.syrup, { up: 'Most', down: 'Least' }), W = d => d.by === 'coins' ? COINS : DRESS[d.dress], count = (n, w) => `${n} ${w[n === 1 ? 0 : 1]}`;
   /** A thing by its numbers: “3 in 5”, “the pot”. */
   function name(d, i) {
-    const x = d.t[i]; if (d.flow) return i ? `after ${x.p[0].join(` ${W(d).in} `)}` : 'at the start'; if (x.veil) return 'the unseen jug'; if (x.p.length > 1) { const l = range(d.t.length).filter(j => d.t[j].p.length > 1); return l.length < 2 ? 'the pot' : i === l[0] ? 'the left pot' : 'the right pot'; }
+    const x = d.t[i]; if (d.flow) return i ? `after ${x.p[0].join(` ${W(d).in} `)}` : 'at the start'; if (x.veil) return 'the unseen jug'; if (x.p.length > 1) { const l = range(d.t.length).filter(j => d.t[j].p.length > 1); return l.length < 2 ? 'the pot' : l.length > 2 ? `with ${x.p[1].join(` ${W(d).in} `)}` : i === l[0] ? 'the first pot' : 'the second pot'; }
     if (d.need) return x.p[0].join(', ').replace(/, (\d+)$/, ' and $1'); return x.torn ? 'the torn one' : `${x.p[0][0]} ${W(d).in} ${x.p[0][1]}`;
   }
 
   /* ---------- pictures. One cell is 20 units; --u is its size on the screen, so the run can draw them, too ---------- */
   const SPOT = [[], [[10, 10]], [[6, 10], [14, 10]], [[6, 6], [14, 6], [10, 14]], [[6, 6], [14, 6], [6, 14], [14, 14]]];
-  const svg = (w, h, inner, cls) => `<svg class="${cls || ''}" viewBox="0 0 ${w} ${h}" style="width:calc(var(--u)*${f1(w / 20)});height:calc(var(--u)*${f1(h / 20)})" aria-hidden="true">${inner}</svg>`;
+  const svg = (w, h, inner, cls, by) => `<svg class="${cls || ''}" viewBox="0 0 ${w} ${h}" style="width:calc(var(--${by || 'u'})*${f1(w / 20)});height:calc(var(--${by || 'u'})*${f1(h / 20)})" aria-hidden="true">${inner}</svg>`;
   /* What is counted looks like what it is: scoops and cups, spoons of blue and white, glasses for coins, laps in minutes. */
   const DOT = { juice: (x, y, r) => `<path class="mix-dot" d="M${f1(x - r)} ${f1(y - r)}L${f1(x - r * 0.7)} ${f1(y + r)}h${f1(r * 1.4)}L${f1(x + r)} ${f1(y - r)}Z"/>`, laps: (x, y, r) => `<circle class="mix-dot ring" cx="${x}" cy="${y}" r="${f1(r * 0.86)}"/>` }, dot = (d, x, y, r, big) => (DOT[d] || ((x, y, r) => `<circle class="mix-dot${big ? ' big' : ''}" cx="${x}" cy="${y}" r="${r}"/>`))(x, y, r);
-  const cell = (d, x, y, maybe, k) => k !== undefined && !maybe ? `<rect class="cup stir" style="--k:${k}%" x="${x + 0.8}" y="${y + 0.8}" width="18.4" height="18.4" rx="3"/>` : d === 'juice' ? `<circle class="cup coin" cx="${x + 10}" cy="${y + 10}" r="9.200"/>` : `<rect class="cup${maybe ? ' maybe' : ''}" x="${x + 0.8}" y="${y + 0.8}" width="18.4" height="18.4" rx="3"/>`;
+  const cell = (d, x, y, maybe, k) => k !== undefined && !maybe ? cell(d, x, y) + `<rect class="stir" style="--k:${k}%" x="${x + 0.8}" y="${y + 0.8}" width="18.4" height="18.4" rx="3"/>` : d === 'juice' ? `<circle class="cup coin" cx="${x + 10}" cy="${y + 10}" r="9.200"/>` : `<rect class="cup${maybe ? ' maybe' : ''}" x="${x + 0.8}" y="${y + 0.8}" width="18.4" height="18.4" rx="3"/>`;
   /** A jug: cups of water as squares, two in a row, from the bottom; the syrup lies at the bottom, one dot in a cup, then a second round. */
   function jug(s, c, o) {
     o = o || {}; const D = o.dress || 'syrup', n = c + (o.torn || 0), rows = Math.max(2, Math.ceil(n / 2)), h = rows * 20, top = 14, H = h + top + 6, at = k => [6 + (k % 2) * 20, top + h - 20 * (1 + (k >> 1))], pour = D === 'syrup' || D === 'paint'; let cells = '', dots = '';
@@ -67,22 +67,22 @@
   }
   /** After it was poured: the same water in every glass, and the colour says how strong. For coins a glass that is more or less full, for laps a track. part: 0 … 1 of the strongest one. */
   const deep = part => Math.round(8 + 92 * part), glass = (d, part, fresh) => {
-    const k = deep(part), full = d.dress === 'syrup' || d.dress === 'paint', h = full ? 74 : 8 + 66 * part; if (d.dress === 'laps') return svg(62, 100, `<path class="track" d="M31 92V12"/><path class="way${fresh ? ' fresh' : ''}" d="M31 92V${f1(92 - 76 * part)}"/><path class="glass" d="M16 92h30M22 12h18"/><g class="runner" transform="translate(31 ${f1(92 - 76 * part)})"><circle class="mix-face" r="9"/><path class="ink" d="M-3-1.500v.6M3-1.500v.6M-3 3q3 3 6 0"/></g>`, 'mix-glass');
-    return svg(62, 100, `<rect class="fill ${d.dress}${fresh ? ' fresh' : ''}" style="--k:${k}%" x="9" y="${f1(90 - h)}" width="44" height="${f1(h)}"/><path class="glass" d="M5 6 9 88a6 6 0 0 0 6 6H47a6 6 0 0 0 6-6L57 6"/>`, 'mix-glass');
+    const k = deep(part), full = d.dress === 'syrup' || d.dress === 'paint', h = full ? 74 : 8 + 66 * part; if (d.dress === 'laps') return svg(62, 100, `<path class="track" d="M31 92V12"/><path class="way${fresh ? ' fresh' : ''}" d="M31 92V${f1(92 - 76 * part)}"/><path class="glass" d="M16 92h30M22 12h18"/><g class="runner" transform="translate(31 ${f1(92 - 76 * part)})"><circle class="mix-face" r="9"/><path class="ink" d="M-3-1.500v.6M3-1.500v.6M-3 3q3 3 6 0"/></g>`, 'mix-glass', 'g');
+    return svg(62, 100, `<rect class="fill ${d.dress}${fresh ? ' fresh' : ''}" style="--k:${k}%" x="9" y="${f1(90 - h)}" width="44" height="${f1(h)}"/><path class="glass" d="M5 6 9 88a6 6 0 0 0 6 6H47a6 6 0 0 0 6-6L57 6"/>`, 'mix-glass', 'g');
   };
   /** What one glass takes, and a store that is laid out so that every row is one glass: the lowest pile decides. */
   const pile = (n, need, k) => { const rows = Math.ceil(n / need), h = rows * 20; let o = ''; for (let j = 0; j < n; j++) { const x = (j % need) * 20, y = h - 20 * (1 + Math.floor(j / need)); o += k === 0 ? `<circle class="mix-dot" cx="${x + 10}" cy="${y + 10}" r="6"/>` : k === 1 ? `<rect class="cup" x="${x + 1.5}" y="${y + 1.5}" width="17" height="17" rx="3"/>` : `<path class="slice" d="M${x + 3} ${y + 5}h14a7 8 0 0 1-14 0Z"/>`; } return svg(need * 20, h, o, 'mix-pile'); };
 
   /* ---------- the shelf ---------- */
   const UP = '<svg viewBox="0 0 24 20" aria-hidden="true"><path d="M12 2 22 18H2Z"/></svg>', DOWN = '<svg viewBox="0 0 24 20" aria-hidden="true"><path d="M12 18 2 2h20Z"/></svg>', SIGN = { ok: 'M-4.500 .5-1.200 4 5-4', no: 'M-4-4 4 4M4-4-4 4' };
-  const label = (d, p, torn) => d.need ? p.map((n, k) => `<b style="--w:${d.need[k]}">${n}</b>`).join('') : `<b>${p[0]}</b><i>${W(d).in}</i><b>${p[1]}${torn ? ' to ' + (p[1] + torn) : ''}</b>`;
+  const label = (d, p, torn) => d.need ? p.map((n, k) => `<b style="--w:${d.need[k]}">${n}</b>`).join('') : `<b>${p[0]}</b><i>${W(d).in}</i><b>${p[1]}${torn ? '–' + (p[1] + torn) : ''}</b>`;
   /** One thing. how: undefined as it stands · 'sum' everything poured together · 'stir' the same, stirred · 'pour' into a glass, all with the same water · 'glass' as it stands there then. m: 0 or 1 = the mark on it; s: a sign. */
   function thing(d, i, m, how, s, part) {
     const fresh = how === 'pour'; if (fresh) how = 'glass';
     const x = d.t[i], v = all(d, i), mark = `<span class="mix-m${m === undefined ? '' : ' on'}">${m === 0 ? UP : m === 1 ? DOWN : ''}${s ? `<i class="${s}"><svg viewBox="-8 -8 16 16" aria-hidden="true"><path d="${SIGN[s]}"/></svg></i>` : ''}</span>`;
     let see, say;
-    if (d.need) { see = how ? `<span class="mix-row">${glass(d, part, fresh)}</span>` : `<span class="mix-row store">${x.p[0].map((n, k) => pile(n, d.need[k], k)).join('')}</span>`; say = how ? `<span class="mix-n"><b>${v[0]}</b>${W(d).dot[v[0] === 1 ? 0 : 1]}</span>` : `<span class="mix-n piles">${label(d, x.p[0])}</span>`; }
-    else if (how === 'glass') { see = `<span class="mix-row">${glass(d, part, fresh)}</span>`; say = `<span class="mix-n">${x.veil || x.p.length > 1 || d.base || d.flow ? label(d, v) : label(d, x.p[0])}</span>`; }
+    if (d.need) { see = how ? `<span class="mix-row">${glass(d, part, fresh)}</span>` : `<span class="mix-row store">${x.p[0].map((n, k) => pile(n, d.need[k], k)).join('')}</span>`; say = how ? `<span class="mix-n"><b>${v[0]}</b></span>` : `<span class="mix-n piles">${label(d, x.p[0])}</span>`; }
+    else if (how === 'glass') { see = `<span class="mix-row">${glass(d, part, fresh)}</span>`; say = `<span class="mix-n">${d.by === 'coins' ? `<b>${v[0]}</b><i>for</i><b>${v[1]}</b>` : x.veil || x.p.length > 1 || d.base || d.flow ? label(d, v) : label(d, x.p[0])}</span>`; }
     else if (how) { see = `<span class="mix-row">${jug(v[0], v[1], { dress: d.dress, stir: how === 'stir' ? deep(part) : undefined })}</span>`; say = `<span class="mix-n">${label(d, v)}</span>`; }
     else { see = `<span class="mix-row">${d.flow && i ? '<i class="mix-in">+</i>' : ''}${x.p.map(p => jug(p[0], p[1], { dress: d.dress, veil: x.veil, big: x.big, torn: x.torn, pot: x.p.length > 1 })).join('')}</span>`; say = x.veil ? '<span class="mix-n"><b>?</b></span>' : `<span class="mix-n${x.p.length > 1 ? ' pot' : ''}">${x.p.map(p => `<span>${label(d, p, x.torn)}</span>`).join('')}</span>`; }
     return `${mark}${see}<span class="mix-foot">${say}${x.p.length > 1 && !how ? '<small class="pour"><i>poured </i>together</small>' : x.coins && !how ? `<small class="price">${range(x.coins).map(() => '<i></i>').join('')}</small>` : x.note ? `<small>${TR.esc(x.note)}</small>` : ''}</span>`;
@@ -91,19 +91,28 @@
   const one = (d, i, a, how, s, part) => `<button class="mix-t" data-do="t${i}" data-at="t${i}" data-k="t${i}" aria-label="${cap(name(d, i))}${a[0] === i ? ', ' + W(d).up.toLowerCase() : a[1] === i ? ', ' + W(d).down.toLowerCase() : ''}">${thing(d, i, markOf(a, i), how, s, part)}</button>`;
   const tubes = (d, x) => d.need ? sum(d.need) + (d.need.length - 1) * 0.35 + 0.4 : x.p.length > 1 ? x.p.length * 2.7 + 0.2 : 3.3, tall = (d, i) => { const x = d.t[i]; return d.need ? Math.max(...d.need.map((n, k) => Math.ceil(x.p[0][k] / n))) - 0.6 : Math.max(...x.p.map(p => Math.ceil((p[1] + (x.torn || 0)) / 2)), x.veil ? 2 : Math.ceil(all(Object.assign({}, d, { by: 0 }), i)[1] / 2)); };
   const chars = p => String(p[0]).length + String(p[1]).length, line2 = d => d.t.some(x => x.note || x.p.length > 1 || x.coins) || !!d.base;
-  /** How wide the words under a thing are, in px: the numbers are 0.63 of the letters' size wide, “in” and the note 0.56. */
-  const words_ = (d, x, lf, nf) => d.need ? 0 : Math.max(sum(x.p.map(p => (chars(p) + (x.torn ? String(p[1] + x.torn).length + 3 : 0)) * 0.63 * lf + 1.1 * lf + 6)) + (x.p.length - 1) * 7, x.p.length > 1 ? 8 * 0.56 * nf : x.note ? x.note.length * 0.57 * nf : 0);
-  /** u: one cup in px · two: two shelves with two things each, if everything gets much bigger that way · lf, nf: size of the numbers and of the notes · high: the height of the shelf, which stays the same while it is poured */
+  const LEAST = 12;      // no letters smaller than this, in px
+  /** How wide the words under a thing are, in px. lf, nf: size of the numbers and of the note. */
+  const wordy = (d, x, lf, nf) => d.need ? 0 : Math.max(sum(x.p.map(p => (chars(p) + (x.torn ? String(p[1] + x.torn).length + 1 : 0)) * 0.63 * lf + lf + 5)) + (x.p.length - 1) * 5, x.p.length > 1 ? 8 * 0.56 * nf : x.note ? x.note.length * 0.57 * nf : 0);
+  /** One shelf, or two with two things each: whatever makes the jugs and the words bigger. u: one cup in px · g: the same for the glasses · lf, nf, lg: letters · high: the height of the shelf, the same from the first look to the last */
   function plan(d, box, fs) {
-    const n = d.t.length, gap = d.flow ? 0.95 : 0.4, most = box.w >= 500 ? 34 : 27, w = d.t.map(x => tubes(d, x)), h = range(n).map(i => tall(d, i) + 1), base = d.base ? 4.6 : 0, W = box.w - 6, over = (d.line ? Math.ceil(d.line.length * 7.9 * fs / box.w) * 20 * fs + 6 : 0) + (d.need ? 32 : 0) + (d.need ? 0 : (box.w < 290 ? 44 : 22) * fs) + 8, foot = 21 * fs + (line2(d) ? 18 * fs : 0) + 32;
-    const u1 = Math.min(most, W / (sum(w) + (n - 1) * gap + base), (box.h - over - foot) / Math.max(...h, d.base ? Math.ceil(d.base[1] / 2) + 1 : 0)), hs = n === 4 ? [Math.max(h[0], h[1]), Math.max(h[2], h[3])] : [0, 0], u2 = n !== 4 || d.flow || d.base ? 0 : Math.min(most, W / (Math.max(w[0] + w[1], w[2] + w[3]) + 1), (box.h - over - 2 * foot - 8) / sum(hs)), two = u2 > u1 * 1.3, u = Math.max(7, two ? u2 : u1), rows = two ? [[0, 1], [2, 3]] : [range(n)];
-    let q = 1; const wide = q => Math.max(...rows.map(r => sum(r.map(i => Math.max(w[i] * u, words_(d, d.t[i], 14.5 * fs * q, 12.5 * fs * q)))) + (r.length - 1) * Math.max(4, gap * u) + base * u)); while (q > 0.62 && wide(q) > W) q -= 0.03;
-    return { u, two, lf: 14.5 * fs * q, nf: 12.5 * fs * q, high: two ? sum(hs) * u + 2 * foot + 8 : Math.max(...h) * u + foot, g: Math.min(u, W / (n * 3.3 + (n - 1) * 0.4 + base)) };
+    const n = d.t.length, gap = d.flow ? 0.95 : 0.4, most = box.w >= 500 ? 44 : 40, w = d.t.map(x => tubes(d, x)), h = range(n).map(i => tall(d, i) + 1), base = d.base ? 4.6 : 0, bh = d.base ? Math.ceil(d.base[1] / 2) + 1 : 0, W = box.w - 6;
+    const over = (d.line ? Math.ceil(d.line.length * 7.9 * fs / box.w) * 20 * fs + 6 : 0) + (d.need ? 32 : (box.w < 290 ? 44 : 22) * fs) + 8, foot = 21 * fs + (line2(d) ? 18 * fs : 0) + 32, room = Math.max(0, box.h - over);
+    const lay = two => {
+      const rows = two ? [[0, 1], [2, 3]] : [range(n)], hs = rows.map(r => Math.max(...r.map(i => h[i]), two ? 0 : bh)), apart = two ? 1 : gap, feet = rows.length * foot + (two ? 8 : 0), u = Math.max(7, Math.min(most, W / (Math.max(...rows.map(r => sum(r.map(i => w[i])) + (r.length - 1) * apart)) + base), (room - feet) / sum(hs)));
+      const wide = q => Math.max(...rows.map(r => sum(r.map(i => Math.max(w[i] * u, wordy(d, d.t[i], Math.max(LEAST, 14.5 * fs * q), Math.max(LEAST, 12.5 * fs * q))))) + (r.length - 1) * Math.max(4, apart * u))) + base * u, bare = Math.max(...rows.map(r => sum(r.map(i => w[i] * u)) + (r.length - 1) * Math.max(4, apart * u))) + base * u;
+      let q = 1; while (q > LEAST / (14.5 * fs) && wide(q) > Math.max(W, bare) + 1) q -= 0.03;      // the letters get smaller only where words would touch
+      const hi = g => sum(hs.map(x => Math.max(x * u, 5 * g))) + feet; let g = Math.min(u, (W - base * u) / (n * 3.3 + (n - 1) * 0.45)); while (g > 8 && hi(g) > room) g -= 0.25;
+      return { two, u, g, q, high: hi(g), good: u * Math.pow(Math.min(1, q), 1.5) * (wide(q) > W + 4 ? 0.6 : 1) };
+    };
+    const a = lay(false), b = n === 4 && !d.flow ? lay(true) : a, m = b.good > a.good * 1.15 && b.u > a.u * 0.9 ? b : a, slot = (W - base * m.u - (n - 1) * Math.max(4, 0.4 * m.g)) / n;
+    const lg = Math.max(LEAST, d.need ? 17 * fs : Math.min(14.5 * fs, ...range(n).map(i => (Math.max(slot, 3.1 * m.g) - 5) / (chars(all(d, i)) * 0.63 + 1))));
+    return Object.assign(m, { lf: Math.max(LEAST, 14.5 * fs * m.q), nf: Math.max(LEAST, 12.5 * fs * m.q), lg });
   }
   const key = d => `<div class="mix-key">${d.need ? '' : `<span><svg viewBox="0 0 20 20" aria-hidden="true">${dot(d.dress, 10, 10, 5.5)}</svg>${{ syrup: 'a scoop of syrup', paint: 'a spoon of blue', juice: 'a glass of juice', laps: 'one lap' }[d.dress]}</span><span><svg viewBox="0 0 20 20" aria-hidden="true">${cell(d.dress, 0, 0)}</svg>${{ syrup: 'a cup of water', paint: 'a cup of white', juice: 'one coin', laps: 'one minute' }[d.dress]}</span>`}</div>`;
   function plate(item, w, box) {
     const d = item.data, fs = TR.ui && TR.ui.fs || 1, n = d.t.length, a = w.a, m = plan(d, box, fs);
-    return `<div class="mix ${d.dress}${d.flow ? ' flow' : ''}${line2(d) ? ' two' : ''}${m.two ? ' grid' : ''}${d.t.some(x => x.p.length > 1 && tubes(d, x) * m.u < 15.5 * 0.57 * m.nf) ? ' few' : ''}" style="--u:${f1(m.u)}px;--g:${f1(m.g)}px;--lf:${f1(m.lf)}px;--nf:${f1(m.nf)}px;width:${Math.round(box.w)}px">${d.line ? `<p class="mix-line">${TR.esc(d.line)}</p>` : ''}${d.need ? `<p class="mix-need">One glass takes ${d.need.map((k, j) => pile(k, k, j)).join('')}</p>` : ''}`
+    return `<div class="mix ${d.dress}${d.flow ? ' flow' : ''}${line2(d) ? ' two' : ''}${m.two ? ' grid' : ''}${d.t.some(x => x.p.length > 1 && tubes(d, x) * m.u < 15.5 * 0.57 * m.nf) ? ' few' : ''}${m.q < 0.97 ? ' snug' : ''}" style="--u:${f1(m.u)}px;--g:${f1(m.g)}px;--lf:${f1(m.lf)}px;--lg:${f1(m.lg)}px;--nf:${f1(m.nf)}px;width:${Math.round(box.w)}px">${d.line ? `<p class="mix-line">${TR.esc(d.line)}</p>` : ''}${d.need ? `<p class="mix-need">One glass takes ${d.need.map((k, j) => pile(k, k, j)).join('')}</p>` : ''}`
       + `<div class="mix-shelf" style="min-height:${Math.round(m.high)}px">${d.base ? `<div class="mix-t base"><span class="mix-m"></span><span class="mix-row">${jug(...d.base, { dress: d.dress })}</span><span class="mix-foot"><span class="mix-n">${label(d, d.base)}</span><small>the pot</small></span></div><b class="mix-plus">+</b>` : ''}<div class="mix-all" data-at="row">${range(n).map(i => one(d, i, a)).join('')}</div></div>${key(d)}</div>`;
   }
   const tools = (item, w) => { const d = item.data, D = W(d); return `<div class="mix-tools">${[[UP, D.up, 'up'], [DOWN, D.down, 'down']].map(([g, t, id], k) => `<button class="key" data-do="${id}" aria-pressed="${w.s === k}">${g}<span><b>${t}</b><small>${w.a[k] === null ? w.s === k ? 'tap it above' : 'not yet' : name(d, w.a[k])}</small></span></button>`).join('')}</div>`; };
@@ -120,7 +129,7 @@
   }
   /** Why thing i goes beyond thing j, which was marked: by the plainest step there is. k: 0 = it is stronger, 1 = weaker. A pot goes by what it comes to; that stands under its glass by then. */
   function beyond(d, k, i, j) {
-    const [s, c] = all(d, i), [u, v] = all(d, j), D = W(d); if (d.need) return `${cap(name(d, i))} fills ${count(s, D.dot)}, ${name(d, j)} ${k ? '' : 'only '}${u}.`;
+    const [s, c] = all(d, i), [u, v] = all(d, j), D = W(d); if (d.need) return `${cap(name(d, i))}: ${k ? 'only ' : ''}${count(s, D.dot)}. ${cap(name(d, j))}: ${k ? '' : 'only '}${u}.`;
     const coins = d.by === 'coins', cell = coins ? ['coin', 'coins'] : D.cell, dot = d.t.some(x => x.big) ? ['small scoop', 'small scoops'] : D.dot, N = lcm(c / gcd(s, c), v / gcd(u, v)), is = d.dress === 'laps' ? 'In' : coins || d.dress === 'juice' ? 'For' : 'With', a = `${s} ${D.in} ${c}`, b = `${u} ${D.in} ${v}`;
     if (c === v) return `The same ${count(c, cell)}, but ${count(s, dot)}, not ${u}.`;
     if (s === u) return `The same ${count(s, dot)}, but ${is === 'For' ? 'for' : 'in'} ${count(c, cell)}, not ${v}.`;

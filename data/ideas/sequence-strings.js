@@ -83,7 +83,7 @@
   const TABLE = { differ: '01011010', alike: '10100101', before: '00111100', after: '01100110' };
   R.around = p => {
     const own = TABLE[p.t], b = name(p.b), a = name(p.a), l = [one('around', 5, 'each looks at the two beside it', look(p, own)), one('both', 3.5, `every ${b} moves to both its neighbours`, look(p, '01011111')), one('most', 4, 'each becomes like most of the three', look(p, '00010111')), one('spread', 3.5, `every ${b} changes both its neighbours, too`, look(p, '01111111')), one('onebeside', 4.5, `${S.an(p.b)} needs ${S.an(p.b)} on one side only`, look(p, '01011010'))];
-    for (let i = 0; i < 256; i++) { const t = i.toString(2).padStart(8, '0'); if (t !== own) l.push(one('t' + i, 6, 'something else about its neighbours', look(p, t), { mute: true })); } for (const e of [0, 1]) l.push(one('edge' + e, 5.2, 'the ends have only one neighbour', look(p, own, e), { mute: true })); l.push(one('ends', 5.2, 'the ends stay as they are', x => look(p, own)(x).map((q, i) => i && i < x.length - 1 ? q : [x[i], i]), { mute: true })); return l;
+    for (let i = 0; i < 256; i++) { const t = i.toString(2).padStart(8, '0'); if (t !== own) l.push(one('t' + i, 6, 'something else about its neighbours', look(p, t), { mute: true })); for (const e of [0, 1]) l.push(one(`t${i}_${e}`, 6.5, 'something else about its neighbours, and the ends have only one', look(p, t, e), { mute: true })); } for (const e of [0, 1]) l.push(one('edge' + e, 5.2, 'the ends have only one neighbour', look(p, own, e), { mute: true })); l.push(one('ends', 5.2, 'the ends stay as they are', x => look(p, own)(x).map((q, i) => i && i < x.length - 1 ? q : [x[i], i]), { mute: true })); return l;
   };
 
   /* ---------- rabbits ---------- */
