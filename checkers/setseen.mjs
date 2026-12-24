@@ -1,0 +1,47 @@
+/* Second check of Set or seen. Shares no code with the app. It reads the tape a player sees (whose head is above the line, who has a hand), the sentence above the pots, the badges on the pots and the question,
+   and then tries every wiring there is, one after the other: everybody gets somebody to watch and does the same or the opposite, rings are left out, and what doesn't fit a run is thrown away.
+   Tests are made on the screen, by tapping, and read off the tape like all other runs. The judge is asked about every answer that can be given.
+
+   node checkers/setseen.mjs [--n 60] [--ideas a,b] [--spoil]      --spoil turns the first mark of the answer round */
+import { run, started } from './cli.mjs';
+const BOX = { w: 366, h: 470 }, range = n => Array.from({ length: n }, (_, i) => i);
+
+/** The tape: [{ up: [0 | 1], held: [who] }], names, sentence, stage: [{ badge, up }]. */
+export function look(P, it, w) {
+  const html = P.plate(it, w, BOX), names = [...html.matchAll(/<text class="setseen-name"[^>]*>(\w+)<\/text>/g)].map(m => m[1]), tape = [...html.matchAll(/<div class="setseen-run([^"]*)" data-at="t(\d+)"[^>]*>([\s\S]*?)<\/div>/g)].map(m => { const l = m[3].split('<i class="setseen-cell').slice(1); return { own: m[1].includes('own'), up: l.map(c => c.includes('class="setseen-f"') ? 1 : 0), held: l.map((c, i) => /^[^>]*setseen-held/.test(c) && c.includes('setseen-hand') ? i : -1).filter(i => i >= 0) }; });
+  const rule = /<p class="setseen-rule"[^>]*>([^<]*)</.exec(html), svg = html.slice(html.indexOf('<svg class="setseen-svg"'), html.indexOf('class="setseen-cap"'));
+  const stage = svg.split(/<g class="setseen-c\d">/).slice(1).map(g => { const h = /<g data-k="h\d" transform="translate\((-?[\d.]+) (-?[\d.]+)\)/.exec(g), pot = /<g transform="translate\((-?[\d.]+) (-?[\d.]+)\)/.exec(g); return { up: +h[2] < +pot[2] ? 1 : 0, unseen: g.includes('setseen-lid'), badge: g.includes('setseen-ask') ? '?' : g.includes('setseen-hand') ? 'hand' : g.includes('setseen-look') ? 'eye' : '' }; });
+  return { names, tape, rule: rule ? rule[1] : '', stage };
+}
+/** Everything somebody could do who watches two others and needs both: the ten tables that hang on either. */
+const TABLES = range(16).filter(t => { const f = (a, b) => t >> (2 * a + b) & 1; return (f(0, 0) !== f(1, 0) || f(0, 1) !== f(1, 1)) && (f(0, 0) !== f(0, 1) || f(1, 0) !== f(1, 1)); });
+/** All wirings of the kind the sentence tells of that fit the tape. A wiring: for each a list [whom it watches …, how]. */
+function wirings(n, rule, tape) {
+  const lead = /^Two lead/.test(rule) ? 2 : 1, two = /One watches two at once/.test(rule), pick = range(n).map(i => {
+    const free = tape.filter(q => !q.held.includes(i)), l = [{ lead: true }]; for (const j of range(n)) if (j !== i) for (const opp of [0, 1]) if (free.every(q => (q.up[j] + opp) % 2 === q.up[i])) l.push({ eyes: [j], f: v => (v[0] + opp) % 2, opp });
+    if (two) for (const j of range(n)) for (const k of range(n)) if (j < k && j !== i && k !== i) for (const t of TABLES) if (free.every(q => (t >> (2 * q.up[j] + q.up[k]) & 1) === q.up[i])) l.push({ eyes: [j, k], f: v => t >> (2 * v[0] + v[1]) & 1 }); return l;
+  }), out = [], w = []; const deal = i => { if (i < n) { for (const x of pick[i]) { w[i] = x; deal(i + 1); } return; } if (w.filter(x => x.lead).length !== lead || w.filter(x => !x.lead && x.eyes.length > 1).length !== (two ? 1 : 0)) return; const known = new Set(range(n).filter(j => w[j].lead)); for (let k = 0; k < n; k++) range(n).forEach(j => { if (!w[j].lead && w[j].eyes.every(e => known.has(e))) known.add(j); }); if (known.size === n) out.push(w.slice()); }; deal(0); return out;
+}
+/** What all of them do when these are held and the leaders stand like this. */
+function settle(w, held, lead) { const n = w.length, v = Array(n).fill(null); range(n).forEach(i => { if (held[i] !== undefined) v[i] = held[i]; else if (w[i].lead) v[i] = lead[i]; }); for (let k = 0; k <= n; k++) range(n).forEach(i => { if (v[i] === null && w[i].eyes.every(e => v[e] !== null)) v[i] = w[i].f(w[i].eyes.map(e => v[e])); }); return v; }
+/** The marks for the next run: held and seen are { who: 0 | 1 }. */
+export function marks(names, rule, tape, held, seen) {
+  const n = names.length, can = range(n).map(() => new Set()); let ways = 0;
+  for (const w of wirings(n, rule, tape)) { const lead = range(n).filter(i => w[i].lead && held[i] === undefined); for (let m = 0; m < 2 ** lead.length; m++) { const v = settle(w, held, Object.fromEntries(lead.map((i, k) => [i, m >> k & 1]))); if (Object.entries(seen).some(([i, x]) => v[i] !== x)) continue; ways++; v.forEach((x, i) => can[i].add(x)); } }
+  return { ways, m: range(n).filter(i => held[i] === undefined && seen[i] === undefined).map(i => can[i].size === 1 ? [...can[i]][0] : '?') };
+}
+export function question(names, ask) { const held = {}, seen = {}; for (const m of ask.matchAll(/(\w+) (held|seen) (up|down)/g)) (m[2] === 'held' ? held : seen)[names.indexOf(m[1])] = m[3] === 'up' ? 1 : 0; return { held, seen }; }
+export function check(TR, it) {
+  const P = TR.places.setseen, bad = [], say = (ok, t) => { if (!ok) bad.push(t); }, w0 = P.start(it), A = look(P, it, w0), { held, seen } = question(A.names, it.ask), ask = range(A.names.length).filter(i => held[i] === undefined && seen[i] === undefined), of = tape => marks(A.names, A.rule, tape, held, seen);
+  say(new Set(A.names).size === A.names.length && !A.names.some((_, i) => !A.names[i]), 'two of the same name'); say(A.tape.every(q => q.up.length === A.names.length), 'a run without everybody');
+  const w1 = w0.mode === 'test' ? P.tap(it, w0, 'main') : w0, B = look(P, it, w1); range(A.names.length).forEach(i => { const s = B.stage[i], want = held[i] !== undefined ? ['hand', held[i]] : seen[i] !== undefined ? ['eye', seen[i]] : ['?', null]; say(s.badge === want[0] && (want[1] === null ? s.unseen : s.up === want[1] && !s.unseen), `the stage shows ${A.names[i]} otherwise than the question`); });
+  const n0 = of(A.tape); say(n0.ways > 0, 'no wiring fits the tape'); if (!n0.ways) return bad; let truth = n0.m;
+  if (w0.mode === 'test') {      // every order of tests, as many as there are
+    const made = +/You have (\d)/.exec(P.plate(it, w0, BOX))[1]; let fewest = 99, seenTruth = null; const go = (w, k) => { const m = of(look(P, it, w).tape); say(m.ways > 0, 'no wiring fits after a test'); if (!m.m.includes('?')) { fewest = Math.min(fewest, k); const t = m.m.join(); say(seenTruth === null || seenTruth === t, 'two series of tests say different things'); seenTruth = t; truth = m.m; return; } if (k >= made) return; range(A.names.length).forEach(i => { const x = P.tap(it, w, 'n' + i), y = P.tap(it, x, 'hold'); if (y !== x) go(y, k + 1); }); }; go(w0, 0);
+    say(fewest > 0, 'the tape alone settles it'); say(fewest < 99, 'the tests don’t settle it'); say(fewest === it.data.good.length, `${fewest} tests would do, the app says ${it.data.good.length}`); say(made === fewest + (it.level < 5 && it.idea[0] !== '_' ? 1 : 0), `${made} tests for ${fewest}`);
+  }
+  say(JSON.stringify(truth) === JSON.stringify(it.answer), `I say ${truth}, the app says ${it.answer}`);
+  for (let k = 0; k < 3 ** ask.length; k++) { const a = ask.map((_, i) => [0, 1, '?'][Math.floor(k / 3 ** i) % 3]), mine = JSON.stringify(a) === JSON.stringify(truth), its = P.judge(it, a).right; if (mine !== its) say(false, `${a}: the judge says ${its}`); }
+  return bad;
+}
+if (started(import.meta.url)) run('setseen', 'setseen', check, { spoil: it => { it.answer = it.answer.slice(); it.answer[0] = it.answer[0] === 1 ? 0 : 1; } });

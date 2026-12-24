@@ -19,8 +19,8 @@
 /* above the rows: what full and hollow mean, and who is asked about */
 .works-key{display:flex;align-items:center;justify-content:center;gap:16px;font-size:calc(13.5px*min(var(--fs),1.2));line-height:1;font-weight:600;white-space:nowrap}
 .works-key span{display:flex;align-items:center;gap:6px}.works-small .works-key{font-size:calc(13px*min(var(--fs),1.15))}
-.works-who{display:flex;align-items:center;justify-content:center;gap:8px;width:max-content;max-width:100%;margin:0 auto 4px;padding:0 12px;border:1.5px solid var(--ink);border-radius:99px;background:var(--panel);font-size:calc(14px*min(var(--fs),1.15));line-height:1.1}
-.works-who b{font-weight:700}.works-small .works-who{font-size:calc(13px*min(var(--fs),1.12))}
+.works-who{display:flex;align-items:center;justify-content:center;gap:8px;width:max-content;max-width:100%;margin:0 auto 4px;padding:0 12px;border:1.5px solid var(--ink);border-radius:99px;background:var(--panel);line-height:1.1;white-space:nowrap}
+.works-who b{font-weight:700}
 
 /* the rows */
 .works-crowd{position:relative}
@@ -40,7 +40,6 @@
 
 /* the curtain */
 .works-cloth{fill:color-mix(in srgb,var(--c4) 30%,var(--panel));stroke:var(--c4);stroke-width:1.5;stroke-linejoin:round}.works-fold{stroke:var(--c4);stroke-width:1.2;opacity:.55;fill:none}.works-rod{stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;fill:none}
-.works-chair{width:9px;height:12px;border:1.4px dashed var(--edge);border-radius:3px 3px 0 0}
 
 /* two bars of one length */
 .works-flat{border-color:transparent;background:none;cursor:default}

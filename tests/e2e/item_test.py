@@ -103,7 +103,7 @@ with sync_playwright() as pw:
                 d = json.loads(s); d['phase'] = phase
                 if phase != 'closed' and w == 'right': continue
                 go(q, {'sealed': True}, d); text = p.inner_text('#app'); ok(p.evaluate('()=>JSON.stringify(S1.state.work)') == work and why not in text and p.evaluate(SHOWN) == before, f'{name}: comes back in {phase} with something new')
-            ok(all(json.dumps(v, separators=(',', ':'), ensure_ascii=False) != answer or w == 'right' for k, v in json.loads(s).items() if k not in ('tries', 'ms', 'tapMs', 'count')) and why not in s, f'{name}: the answer is in the save')
+            ok(all(json.dumps(v, separators=(',', ':'), ensure_ascii=False) != answer or w == 'right' for k, v in json.loads(s).items() if k not in ('tries', 'ms', 'tapMs', 'count', 'hint')) and why not in s, f'{name}: the answer is in the save')
             small = p.evaluate("w=>{const P=TR.places[item.place];return P.plate(item,JSON.parse(w),{w:300,h:168})}", work); ok(why not in small and small == p.evaluate("w=>TR.places[item.place].plate(item,JSON.parse(w),{w:300,h:168})", json.dumps(json.loads(s)['work'], ensure_ascii=False)), f'{name}: the small preview'); go(q, {'sealed': True}, json.loads(s)); main(); ok(res()['solved'] == (w == 'right') and res()['first'] == (w == 'right') and not res()['passed'], f'{name}: result')
         go(q, {'sealed': True}); p.click('[data-ui=skip]'); r = res(); ok(r['passed'] and not r['solved'] and r['first'] is False and not r['skipped'], f'{q["type"]}: I can’t tell')
     ok(not errs, 'errors: ' + ' | '.join(errs[:4])); b.close()

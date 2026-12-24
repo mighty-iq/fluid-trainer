@@ -79,7 +79,7 @@
 
   /* ---------- what goes in ---------- */
   add('oneMore', [5, 7], 'One scoop and one cup more pull a mix towards one to one: a weak one gets stronger, a strong one weaker.', {
-    make: (r, lv) => { const a = jug(r, [1, 4], [3, 9]), b = jug(r, [3, 9], [1, 5]), w = x => ({ p: [[x[0] + 1, x[1] + 1]], note: '1 more of each' }); return a[0] < a[1] && b[0] > b[1] ? { t: [a, w(a), b, w(b)], x: [a, b] } : null; },
+    make: (r, lv, t, dress) => { const a = jug(r, [1, 4], [3, 9]), b = jug(r, [3, 9], [1, 5]), w = x => ({ p: [[x[0] + 1, x[1] + 1]], note: '+1 each' }), D = P.DRESS[dress]; return a[0] < a[1] && b[0] > b[1] ? { line: `Two jugs come again with one ${D.dot[0]} and one ${D.cell[0]} more.`, t: [a, w(a), b, w(b)], x: [a, b] } : null; },
     quick: 'scoops', check: (d, e) => !d.t[e[0]].note && !d.t[e[1]].note, clear: false, why: (d, e, n) => `One more of each pulls a mix towards one to one. The weak ${n(e[1])} gains by it, the strong ${n(e[0])} loses.`
   });
   const sumOf = x => add2(...x.p);
@@ -105,7 +105,7 @@
   });
   add('portion', [8, 10], 'What you add is a mix, too. Stronger than the jug, and the jug gains. Weaker, and it loses. The same, and nothing happens.', {
     dress: ['syrup', 'paint'], clear: false, make: (r, lv) => {
-      const g = jug(r, [1, 3], [1, 4]); if (M.gcd(...g) > 1) return null; const k = r.range(1, 3), a = g.map(x => x * k), up = lv < 9 ? [r.range(1, 2), r.range(1, 3)] : jug(r, [1, 4], [1, 4]), down = lv < 9 ? [1, r.range(1, 6)] : jug(r, [1, 3], [2, 7]), twin = lv < 9 ? 1 : r.pick([1, 2]), same = g.map(x => x * twin); if (v(up) < 1.2 * v(a) || v(down) > 0.85 * v(a) || TR.same(a, same)) return null;
+      const g = jug(r, [1, 3], [1, 4]); if (M.gcd(...g) > 1) return null; const k = r.range(1, 3), a = g.map(x => x * k), up = lv < 9 ? [r.range(1, 2), r.range(1, 3)] : jug(r, [1, 4], [1, 4]), down = lv < 9 ? [1, r.range(1, 6)] : jug(r, [1, 3], [2, 7]), twin = lv < 9 ? 1 : r.pick([1, 2]), same = g.map(x => x * twin); if (v(up) < 1.2 * v(a) || v(down) > 0.85 * v(a) || TR.same(a, same) || [a, up, down, same].some(p => Math.max(...p) > 9)) return null;
       return { line: 'The same jug four times. Into three of them something goes.', x: [a, up, down], t: [{ p: [a], note: 'nothing' }, ...[up, down, same].map(q => ({ p: [a, q] }))] };
     },
     quick: (d, t, x) => [M.ends(d)[0], d.t.findIndex(y => y.p.length < 2)], check: (d, e) => e.every(i => d.t[i].p.length > 1), why: (d, e, n, t, x) => { const [a, u, w] = x.x.map(p => p.join(' in ')); return `${a} is in all four. ${u} is ${D(d).more} and lifts it, ${w} is ${D(d).less} and pulls it down.`; }

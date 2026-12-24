@@ -15,7 +15,7 @@
                 share(w, h, s, k, gap, turn)  k drawings on one plate, side by side or one below the other: { boxes: [[x, y, w, h], …], turn }
                 lines(g, f, cls)     svg with all lines; cls(k) → classes of line k: on, ok, bad, dim, new, gone, a, b. Where two lines cross, one of them has a gap. Arrow heads stand near the middle
                 tags(g, f, text, cls)   a small sign on every line
-                flow(g, from, to, cls)   the same lines on their way from one drawing to another, .9 s          point(f, i, o)   one point: { id, at, do, label, cls, in, tag, from }
+                flow(g, from, to, cls)   the same lines on their way from one drawing to another, .9 s, together with point({ from })          point(f, i, o)   one point: { id, at, do, label, cls, in, tag, from }
                 mover(f, i, key, html, o)   a thing that stands on point i and glides when the html changes
                 ways(g, f)           how well it can be read, in px and degrees: { line, disc, angle, cross, knot, n }
                 thing(name, s)       cat, train, hare, bubble … or one of the things of world Numbers          thumb(g, f, cls)   small svg
@@ -183,9 +183,15 @@
   };
   /** Does the screen stand still for this player? Then nothing flows. */
   const still = W.still = () => !!(TR.ui && TR.ui.reduced && TR.ui.reduced());
+  /** cubic-bezier(.45,0,.2,1), the easing of net-fly, at time t. */
+  const STOPS = 12, ease = t => { const at = (u, p, q) => 3 * (1 - u) * (1 - u) * u * p + 3 * (1 - u) * u * u * q + u * u * u; let lo = 0, hi = 1; for (let i = 0; i < 24; i++) { const u = (lo + hi) / 2; if (at(u, 0.45, 0.2) < t) lo = u; else hi = u; } return at(lo, 0, 1); };
   W.flow = function (g, from, to, cls) {
-    const at = (f, a, b) => `${f.x[a]},${f.y[a]} ${f1((f.x[a] + f.x[b]) / 2)},${f1((f.y[a] + f.y[b]) / 2)} ${f.x[b]},${f.y[b]}`;
-    return svg(to, `<defs><marker id="net-m" viewBox="-6 -6 12 12" markerWidth="5" markerHeight="5" orient="auto"><path class="net-h" d="M5 0L-4-5L-2 0L-4 5Z"/></marker></defs>` + g.e.map(([a, b, k], i) => `<g class="net-e${k === 2 ? ' thick' : ''} ${cls ? cls(i, a, b) || '' : ''}"><polyline points="${at(to, a, b)}"${k === 1 ? ' marker-mid="url(#net-m)"' : ''}>${still() ? '' : `<animate attributeName="points" from="${at(from, a, b)}" to="${at(to, a, b)}" dur="0.9s" calcMode="spline" keyTimes="0;1" keySplines=".45 0 .2 1"/>`}</polyline></g>`).join(''));
+    /* Every line is one unit long, turned and lengthened. Its two ends have to travel as the points do (net-fly), so the way is cut into twelve stops along the same easing. */
+    const stand = still(), stops = stand ? [1] : all(STOPS + 1).map(k => ease(k / STOPS)), way = make_ => { const l = stops.map(make_); return ` style="transform:${l[l.length - 1]}${stand ? '' : l.map((m, k) => `;--f${k}:${m}`).join('')}"/>`; }, f2 = x => Math.round(x * 100) / 100, f4 = x => Math.round(x * 1e4) / 1e4;
+    return svg(to, g.e.map(([a, b, k], i) => {
+      const ends = e => { const m = (c, p) => from[c][p] + (to[c][p] - from[c][p]) * e, x = m('x', a), y = m('y', a); return [x, y, m('x', b) - x, m('y', b) - y]; }, turn = (dx, dy, x, y, r) => `matrix(${r(dx)},${r(dy)},${r(-dy)},${r(dx)},${f2(x)},${f2(y)})`;
+      return `<g class="net-e${k === 2 ? ' thick' : ''} ${cls ? cls(i, a, b) || '' : ''}"><path class="net-flow" vector-effect="non-scaling-stroke" d="M0 0H1"${way(e => { const [x, y, dx, dy] = ends(e); return turn(dx || 0.01, dy, x, y, f2); })}${k === 1 ? `<path class="net-h net-flow" d="M8 0L-6-7L-3 0L-6 7Z"${way(e => { const [x, y, dx, dy] = ends(e), l = hyp(dx, dy) || 1; return turn(dx / l, dy / l, x + dx / 2, y + dy / 2, f4); })}` : ''}</g>`;
+    }).join(''));
   };
   /** o: id (data-at, and data-do if o.do), label for screen readers, cls and in: what is drawn, tag: another element than a button, from: it comes from this place { x, y } of another drawing (.9 s) */
   W.point = function (f, i, o) {

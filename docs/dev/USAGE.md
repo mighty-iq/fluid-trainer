@@ -151,6 +151,11 @@ The counts of "found" are the numbered points in each report, not single puzzles
 | Repairs of the engine and the measurement after both reviews | builder | Opus | max | 593,722 (last run) | engine | | |
 | Sealed puzzles, second version: four held ideas a band, six places | builder | Opus | max | 380,214 (last run) | sort, lineup, who, barter, evidence, fault | | |
 | World Strings and two types | builder | Opus | max | 526,489 (last run) | sequence.strings, sort.strings | | |
+| One hill, several worlds: engine, screens, tests | builder | Opus | max | 250,090 (last run) | all | | |
+| Sealed puzzles, second look | reviewer | Fable | max | 773,608 | the six sealed kinds | 17 (2 serious) | no second reviewer |
+| Switchboard and Mixtures | builder | Opus | max | 596,129 (last run) | switch, mix | | |
+| The table and Two hands | builder | Opus | max | 303,178 (last run) | unspoken, hands | | |
+| World Networks and two types | builder | Opus | max | 506,263 (last run) | sequence.networks, roles.networks | | |
 
 "Last run": a restart of the machine at about 18:04 UTC stopped these six builders after two to three hours. They went on from their saved state, and only the part after the restart has a number.
 

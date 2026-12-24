@@ -89,14 +89,14 @@
   }
   const markOf = (a, i) => a[0] === i ? 0 : a[1] === i ? 1 : undefined;
   const one = (d, i, a, how, s, part) => `<button class="mix-t" data-do="t${i}" data-at="t${i}" data-k="t${i}" aria-label="${cap(name(d, i))}${a[0] === i ? ', ' + W(d).up.toLowerCase() : a[1] === i ? ', ' + W(d).down.toLowerCase() : ''}">${thing(d, i, markOf(a, i), how, s, part)}</button>`;
-  const tubes = (d, x) => d.need ? sum(d.need) + (d.need.length - 1) * 0.35 + 0.4 : x.p.length > 1 ? x.p.length * 2.7 + 0.2 : 3.3, tall = (d, i) => { const x = d.t[i]; return d.need ? Math.max(...d.need.map((n, k) => Math.ceil(x.p[0][k] / n))) - 0.6 : Math.max(...x.p.map(p => Math.ceil((p[1] + (x.torn || 0)) / 2)), x.veil ? 2 : Math.ceil(all(Object.assign({}, d, { by: 0 }), i)[1] / 2)); };
+  const tubes = (d, x) => d.need ? sum(d.need) + (d.need.length - 1) * 0.35 + 0.4 : x.p.length > 1 ? x.p.length * 2.7 + 0.2 : 3.3, tall = (d, i) => { const x = d.t[i]; return d.need ? Math.max(...d.need.map((n, k) => Math.ceil(x.p[0][k] / n))) - 0.6 : Math.max(2, ...x.p.map(p => Math.ceil((p[1] + (x.torn || 0)) / 2)), x.veil ? 2 : Math.ceil(all(Object.assign({}, d, { by: 0 }), i)[1] / 2)); };
   const chars = p => String(p[0]).length + String(p[1]).length, line2 = d => d.t.some(x => x.note || x.p.length > 1 || x.coins) || !!d.base;
   const LEAST = 12;      // no letters smaller than this, in px
   /** How wide the words under a thing are, in px. lf, nf: size of the numbers and of the note. */
   const wordy = (d, x, lf, nf) => d.need ? 0 : Math.max(sum(x.p.map(p => (chars(p) + (x.torn ? String(p[1] + x.torn).length + 1 : 0)) * 0.63 * lf + lf + 5)) + (x.p.length - 1) * 5, x.p.length > 1 ? 8 * 0.56 * nf : x.note ? x.note.length * 0.57 * nf : 0);
   /** One shelf, or two with two things each: whatever makes the jugs and the words bigger. u: one cup in px · g: the same for the glasses · lf, nf, lg: letters · high: the height of the shelf, the same from the first look to the last */
   function plan(d, box, fs) {
-    const n = d.t.length, gap = d.flow ? 0.95 : 0.4, most = box.w >= 500 ? 44 : 40, w = d.t.map(x => tubes(d, x)), h = range(n).map(i => tall(d, i) + 1), base = d.base ? 4.6 : 0, bh = d.base ? Math.ceil(d.base[1] / 2) + 1 : 0, W = box.w - 6;
+    const n = d.t.length, gap = d.flow ? 0.95 : 0.4, most = box.w >= 500 ? 44 : 40, w = d.t.map(x => tubes(d, x)), h = range(n).map(i => tall(d, i) + 1), base = d.base ? 4.6 : 0, bh = d.base ? Math.max(2, Math.ceil(d.base[1] / 2)) + 1 : 0, W = box.w - 6;
     const over = (d.line ? Math.ceil(d.line.length * 7.9 * fs / box.w) * 20 * fs + 6 : 0) + (d.need ? 32 : (box.w < 290 ? 44 : 22) * fs) + 8, foot = 21 * fs + (line2(d) ? 18 * fs : 0) + 32, room = Math.max(0, box.h - over);
     const lay = two => {
       const rows = two ? [[0, 1], [2, 3]] : [range(n)], hs = rows.map(r => Math.max(...r.map(i => h[i]), two ? 0 : bh)), apart = two ? 1 : gap, feet = rows.length * foot + (two ? 8 : 0), u = Math.max(7, Math.min(most, W / (Math.max(...rows.map(r => sum(r.map(i => w[i])) + (r.length - 1) * apart)) + base), (room - feet) / sum(hs)));

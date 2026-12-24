@@ -228,7 +228,7 @@
 
   /** How to read the two bars. */
   function border(d, p, alt) {
-    const [w, o] = has(d, read(p[0]).a, d.x) ? p : [p[1], p[0]], a = count(d, w, alt), c = count(d, o, alt), z = a.on * c.n - c.on * a.n; if (a.gone || c.gone) return 'The empty chairs, counted both ways.';
+    const [w, o] = has(d, read(p[0]).a, d.x) ? p : [p[1], p[0]], a = count(d, w, alt), c = count(d, o, alt), z = a.on * c.n - c.on * a.n; if (a.gone || c.gone) return 'The ones that left, counted both ways.';
     return z === 0 ? 'The two borders meet.' : `With it, the border lies further ${z > 0 ? 'right' : 'left'}.`;
   }
 
@@ -272,7 +272,7 @@
   }
   /** Every view has to fit with figures of one size, so that nobody grows or shrinks on the way. */
   function measure(d, box) {
-    const fs = scale(), W = Math.min(box.w, 560), small = box.h < 330 * fs, top = Math.round((small ? 20 : 26) * Math.min(fs, 1.2)), who = d.who ? Math.round((small ? 27 : 36) * Math.min(fs, 1.25)) : 0, foot = Math.round((W < 300 ? 28 : 19) * Math.min(fs, 1.25)), lw = Math.round((W < 300 ? 52 : 60) * Math.min(fs, 1.12)), cw = Math.round((W < 300 ? 36 : 42) * Math.min(fs, 1.15)), town = isTown(d);
+    const fs = scale(), W = Math.min(box.w, 560), small = box.h < 330 * fs, top = Math.round((small ? 20 : 26) * Math.min(fs, 1.2)), who = d.who ? Math.round((small ? 27 : 36) * Math.min(fs, 1.25)) : 0, long = W < 300 || !small && d.dims.length > 0, foot = Math.round((long ? 30 : 19) * Math.min(fs, 1.25)), lw = Math.round((W < 300 ? 52 : 60) * Math.min(fs, 1.12)), cw = Math.round((W < 300 ? 36 : 42) * Math.min(fs, 1.15)), town = isTown(d);
     const views = ['all', 'by', 'by2', 'end'].filter(v => d.views.includes(v) || v === d.v0 || (v === 'all' && d.order.all)), alts = [null].concat(d.alt ? [0, 1] : []), two = v => town && v === 'by', R = v => two(v) ? 6 : Math.max(...alts.map(x => rowsOf(d, v, x).length)), area = v => two(v) ? (W - 8) / 2 - 62 * Math.min(fs, 1.1) : W - lw - cw - 14;
     const wide = {}; for (const v of views) wide[v] = alts.flatMap(x => rowsOf(d, v, x).flatMap(id => [null].concat(v === 'end' ? [] : cuts(d).map(q => q.c)).map(t => clusters(d, v, id, x, t).map(c => c.length)))).filter(x => x.length);
     const least = v => two(v) ? 37 : 40, avail = Math.max(box.h - top - who - foot, Math.max(...views.map(v => R(v) * (least(v) + SPACE) - SPACE))); let M = null;
@@ -283,7 +283,7 @@
     }
     if (!M) { M = { s: 4, px: 4.5, py: 6.9, lines: {}, need: {} }; for (const v of views) { M.lines[v] = 4; M.need[v] = 38; } }
     const H = Math.round(Math.min(avail, Math.max(...views.map(v => R(v) * (Math.max(M.need[v] * 1.15 + 4, 44) + SPACE) - SPACE), box.h > 420 ? 220 : 150)));
-    return Object.assign(M, { W, H, top, who, foot, lw, cw, fs, two, small });
+    return Object.assign(M, { W, H, top, who, foot, long, lw, cw, fs, two, small });
   }
 
   /* ---------- drawing a scene ---------- */
@@ -351,11 +351,12 @@
   const colours = (d, v) => { const c = both(d) && tone(d, v); if (!c) return ''; const i = c === 'm' ? 1 : 0; return ` <span class="works-hues">${[0, 1].map(z => `<b class="works-${HUE[c][z]}">${kind(d, i, z)}</b>`).join('')}</span>`; };
   /** What the work looks like. Rows that nobody had to choose aren't marked. */
   const scene = (it, w) => { if (!w.won) return { v: w.v, mark: given(D(it)) ? [] : w.p, cap: caption(D(it), w.v) }; const l = film(it, value(it, w)).l; return l[l.length - 1]; };
-  const legend = (d, L) => (d.mid ? [0, 1, 2] : [0, 1]).map(e => `<span>${figure(d, e, '', L.small ? 11 : 14)}${word(d, e)}</span>`).join('') + (d.left ? '<span><i class="works-chair"></i>left early</span>' : '');
-  const below = (d, sc) => `<span>${TR.esc(sc.cap || '')}${sc.bars || sc.tint ? '' : colours(d, sc.v)}</span>`;
+  const legend = (d, L) => (d.mid ? [0, 1, 2] : [0, 1]).map(e => `<span>${figure(d, e, '', L.small ? 11 : 14)}${word(d, e)}</span>`).join('') + (d.left ? `<span>${figure(d, 3, '', L.small ? 11 : 14)}left early</span>` : '');
+  /** The line below the crowd. Where there is room for one line only, a long one gets smaller letters. */
+  const below = (d, sc, L) => { const t = sc.cap || '', full = 13 * Math.min(L.fs, 1.2), px = L.long ? full : (L.W - 6) / (t.length * 0.53 || 1); return `<span${px < full ? ` style="font-size:${f1(Math.max(10.5, px))}px"` : ''}>${TR.esc(t)}${sc.bars || sc.tint ? '' : colours(d, sc.v)}</span>`; };
   function plate(it, w, box) {
     const d = D(it), L = measure(d, box), sc = scene(it, w), W = d.who; seen = { w: box.w, h: box.h };
-    return `<div class="works${L.small ? ' works-small' : ''}" style="width:${L.W}px;height:${L.top + L.who + L.H + L.foot}px"><div class="works-key" data-at="key" style="height:${L.top}px">${legend(d, L)}</div>${W ? `<div class="works-who" data-at="who" style="height:${L.who - 5}px">${figure(d, 0, W.k !== undefined ? 'works-' + HUE.k[W.k] : '', L.small ? 13 : 17)}<b>${TR.esc(about(d))}</b></div>` : ''}<div class="works-crowd" data-at="crowd" style="height:${L.H}px">${crowd(d, sc, L, !w.won && !given(d))}</div><p class="works-cap" data-at="cap" style="height:${L.foot}px">${below(d, sc)}</p></div>`;
+    return `<div class="works${L.small ? ' works-small' : ''}" style="width:${L.W}px;height:${L.top + L.who + L.H + L.foot}px"><div class="works-key" data-at="key" style="height:${L.top}px">${legend(d, L)}</div>${W ? `<div class="works-who" data-at="who" style="height:${L.who - 5}px;font-size:${f1(TR.clamp((L.W - 58) / (about(d).length * 0.56), 10.5, (L.small ? 13 : 14) * Math.min(L.fs, 1.15)))}px">${figure(d, 0, W.k !== undefined ? 'works-' + HUE.k[W.k] : '', L.small ? 13 : 17)}<b>${TR.esc(about(d))}</b></div>` : ''}<div class="works-crowd" data-at="crowd" style="height:${L.H}px">${crowd(d, sc, L, !w.won && !given(d))}</div><p class="works-cap" data-at="cap" style="height:${L.foot}px">${below(d, sc, L)}</p></div>`;
   }
 
   /* ---------- the lower part ---------- */
@@ -384,7 +385,7 @@
 
   /* ---------- run, tell ---------- */
   /** Every scene is two things on the screen: the crowd, and the line below it. The one with ok: false stands last. */
-  const steps = (it, l) => { const d = D(it), L = measure(d, seen); return l.flatMap(s => [{ at: 'cap', show: below(d, s), ok: s.ok, t: s.t }, { at: 'crowd', show: crowd(d, s, L), ok: s.ok, t: s.t }]); };
+  const steps = (it, l) => { const d = D(it), L = measure(d, seen); return l.flatMap(s => [{ at: 'cap', show: below(d, s, L), ok: s.ok, t: s.t }, { at: 'crowd', show: crowd(d, s, L), ok: s.ok, t: s.t }]); };
   function run(it, a, w) { const x = film(it, a); return x.end === 'right' ? { end: 'right', say: x.say, steps: steps(it, x.l), work: Object.assign({}, w || fillIn(it, a), { won: true }) } : { end: 'breaks', say: x.say, steps: steps(it, x.l) }; }
   /** The right way, slowly. Where the two rows of all mislead, first who is in them. */
   function tell(it) {

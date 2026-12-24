@@ -25,3 +25,5 @@
 .net-fly{animation:net-fly .9s cubic-bezier(.45,0,.2,1)}@keyframes net-fly{from{transform:translate(var(--dx),var(--dy))}}
 .guided .net-p[data-do]:not(.point){opacity:1}.guided .net-p[data-do]:not(.point) .net-d{border-color:var(--edge);color:var(--mute)}
 .net-p.lit,.net-l.lit,.net-o.lit{filter:none}
+.net-flow{transform-origin:0 0;animation:net-flow .9s linear}@keyframes net-flow{0%{transform:var(--f0)}8.333%{transform:var(--f1)}16.667%{transform:var(--f2)}25%{transform:var(--f3)}33.333%{transform:var(--f4)}41.667%{transform:var(--f5)}50%{transform:var(--f6)}58.333%{transform:var(--f7)}66.667%{transform:var(--f8)}75%{transform:var(--f9)}83.333%{transform:var(--f10)}91.667%{transform:var(--f11)}100%{transform:var(--f12)}}
+:root[data-calm] .net-flow{animation:none}@media (prefers-reduced-motion:reduce){.net-flow{animation:none}}
