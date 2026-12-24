@@ -1,6 +1,6 @@
 # STATE (rewrite at every milestone; under 100 lines)
 
-Phase 2, build. PLAN v4 is approved. **The pause is over:** the owner said go on (23 December 2026, 23:05 UTC). The rest of the second build is under way. 24 December 2026, 02:25 UTC.
+Phase 2, build. PLAN v4 is approved. **The pause is over:** the owner said go on (23 December 2026, 23:05 UTC). The rest of the second build is under way. 24 December 2026, 06:05 UTC.
 
 ## What stands
 - The go came on 22 December 2026, 11:23 UTC, with the repository name. The board had no answers, so its recommendations stand: name Isoline, Field map look, World maker later, the draw for everyone. The name lives in `data/brand.js` only.
@@ -19,16 +19,17 @@ Phase 2, build. PLAN v4 is approved. **The pause is over:** the owner said go on
 ## In progress: the rest of the second build
 - Two playtests came in (fun 3 and 5; clear 3 to 5; difficulty 3 and 1 to 2). Two findings: Undo in a guided puzzle left the guide behind (fixed, `tests/e2e/guide_test.py`); slips on the easy script puzzles drop the level far too low, so strong players get easy puzzles for eight rounds.
 - The start of the level: first version committed (8cdf776), two reviews (`scratch/build/start-review-*.md`, 13 and 19 findings), agent `start-fixes` (Opus max) repairs it; notes `scratch/build/start-fixes-notes.md`. The test page gets it together with the Undo repair **after** that.
-- Committed: E engine, F flow with the three lessons, H *Show me*, C Climb/goal/tabs/playtest, V1 to V3 (all nine visitors), more held-back ideas. Notes `scratch/build/loop-*-notes.md`, `visitors-*-notes.md`.
-- At work: `loop-sealed` (S: data/sealed.js, pool.js, WHAT-WE-WILL-SAY, measure_check), `start-fixes`, `visitors-fixes` (after `visitors-review-fable.md` / `-opus.md`), the two visitor reviewers on vcopy, vgrain, vbang.
-- Then: freeze; reviews of the engine and measurement (Fable and Opus, max), a play-through of the loop (Fable), new players (Haiku) for lessons, Show me, visitors; fixes; test page.
+- **All parts of the loop are committed:** engine, flow with three lessons, *Show me*, Climb/goal/tabs/playtest, nine visitors, 288 sealed puzzles, pool file. Notes `scratch/build/loop-*-notes.md`, `visitors-*-notes.md`.
+- At work: `start-fixes` (id a8181f9db5b876aa6), `visitors-fixes` (a3f0da720714ee147, after `visitors-review-*.md`), reviewers on the frozen copy: `engine-review-fable` (ab4eb1108da79f67d), `engine-review-opus` (a292a7bb630c493b0), `play-review-fable` (af5cbe5321140a33e); lists `scratch/build/engine-review-*.md`, `play-review-fable.md`.
+- Then: fixes; new players (Haiku) for lessons, Show me, visitors, Climb; full test run (`node tests/run.mjs --browser`); test page.
+- Waits for the owner: a yes to `docs/dev/WHAT-WE-WILL-SAY.md` before release.
 - `docs/dev/CONTRACTS-LOOP.md` **v2** after two reviews: who builds which file. Step 0 (save fields, `record.js`, stubs, load order, `params.loop`) is committed. Specifications of nine visitors: `scratch/build/visitor-ideas.md`.
 - Builders run by part; their notes `scratch/build/loop-<part>-notes.md`, wishes `scratch/build/requests-loop.md`.
 - Ideas for the third build are written: `scratch/build/ideas-m3-places.md` (95), `ideas-m3-worlds.md` (214).
 
 ## Next steps
-1. Builders: first E, H, V1, V2 and more held ideas for In or out; then V3, S; then F and C (Opus; E, S, V and the ideas max, H, F, C high). At most six at a time.
-2. Review by part (Fable and Opus for E and S and the visitors), fixes, new players (Haiku), test page.
+1. Fixes after the three reviews, start-fixes and visitors-fixes merged, new players, test page with one line on what to try.
+2. In the third build: more places with a trap of the third question, held ideas for heights 10 to 12, larger differences between kinds in the level (O17/F9 of the start reviews).
 3. Then M3 (25 more types, 12 dated ones, 240 cases). Install on a real phone needs a web address (GitHub Pages, with the owner's yes).
 
 ## Open questions for the owner
