@@ -41,7 +41,13 @@
   "barter",
   "evidence",
   "spark",
-  "box"
+  "box",
+  "vcopy",
+  "vgrain",
+  "vbang",
+  "vcases",
+  "vtongues",
+  "vkin"
  ],
  "_unseen": "Types that can be played with a screen reader alone: every piece has words and nothing has to be seen.",
  "traps": {

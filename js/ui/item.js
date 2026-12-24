@@ -203,7 +203,10 @@
       if (w.fixed) { held = w.fixed === 'move' ? 0 : performance.now() + 400;      // where every tap is a move, no tap is swallowed
         undo = []; w = Object.assign({}, w); delete w.fixed; } else { undo.push([st.work, st.guide]); if (undo.length > 50) undo.shift(); }      // a test was made: no way back before it
       st.work = w; st.hint = 0; TR.sound.play('tap'); draw(); if (g) step(); else talk(); save();
-      if (p.main(item, w).now && !busy) set();
+      const end = p.main(item, w); if (!end.now || busy) return;
+      if (!end.wait || U.reduced()) return set();
+      busy = true; bar(); let go = false; stopRun = () => { go = true; };      // the player's own move is still running on the plate: the verdict comes when it's at rest, or at the next tap
+      (async () => { for (let t = 0; t < end.wait && !go && !dead; t += 40) await U.wait(40); if (dead) return; busy = false; stopRun = null; set(); })();
     }
     function step() { st.guide++; if (st.guide >= item.guide.length) st.guide = null; talk(); bar(); }
     function done(skipped, passed) {
@@ -252,6 +255,7 @@
     if (st.phase === 'broke' && !st.next) st.next = st.work;
     if (st.phase === 'told') { const t = p.tell(item, st.work); st.work = t.work || p.fill(item, item.answer); st.verdict = t.say; }
     measure(); draw(0); talk(); open(); save();
+    if (answering() && !busy && p.main(item, st.work).now) set();      // closed while the last move was still running
     return { destroy, state: st, item, act, refresh: onSize, get busy() { return busy; } };
   };
 })();

@@ -18,8 +18,5 @@
 .vgrain-tray.live{animation:vgrain-tip .4s ease-out var(--t) backwards}@keyframes vgrain-tip{0%{fill:var(--panel);stroke:var(--ink)}35%{transform:translateY(5px) scaleY(.6)}}
 .vgrain-way.live{animation:vgrain-way .3s linear var(--t) backwards}@keyframes vgrain-way{from{opacity:0}}
 .vgrain-stand.live{animation:vgrain-down .55s cubic-bezier(.5,0,.8,.8) var(--t) backwards}@keyframes vgrain-down{from{transform:none}}
-/* the verdict comes when the slope is at rest again (goes when item.js waits for main().wait itself) */
-.item:has(.vgrain.n0){--vgrain-w:0.55s}.item:has(.vgrain.n1){--vgrain-w:1.01s}.item:has(.vgrain.n2){--vgrain-w:1.47s}.item:has(.vgrain.n3){--vgrain-w:1.93s}.item:has(.vgrain.n4){--vgrain-w:2.39s}.item:has(.vgrain.n5){--vgrain-w:2.85s}
-.item.off:has(.vgrain.run) .say{animation:vgrain-wait var(--vgrain-w) linear backwards}@keyframes vgrain-wait{0%,98%{opacity:0}}
 /* on the first page the grain is about to fall */
 .visitor-art .vgrain-hover{animation-duration:1.7s}

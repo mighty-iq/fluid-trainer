@@ -20,9 +20,6 @@
 .vbang-heard{animation:vbang-heard .32s cubic-bezier(.2,1.7,.4,1) calc(var(--t)*.16s) backwards}@keyframes vbang-heard{from{transform:scale(0)}}
 .vbang-post.ok{animation:vbang-ok .1s linear calc(var(--t)*.16s) backwards}@keyframes vbang-ok{from{stroke:var(--ink)}}
 .vbang-burst.boom{animation:vbang-boom .3s cubic-bezier(.2,1.7,.4,1)}@keyframes vbang-boom{from{transform:scale(.3)}}
-/* the verdict comes when the sound has reached everything (goes when item.js waits for main().wait itself) */
-.item:has(.vbang.n3){--vbang-w:0.83s}.item:has(.vbang.n4){--vbang-w:0.99s}.item:has(.vbang.n5){--vbang-w:1.15s}.item:has(.vbang.n6){--vbang-w:1.31s}.item:has(.vbang.n7){--vbang-w:1.47s}.item:has(.vbang.n8){--vbang-w:1.63s}.item:has(.vbang.n9){--vbang-w:1.79s}.item:has(.vbang.n10){--vbang-w:1.95s}
-.item.off:has(.vbang.run) .say{animation:vbang-wait var(--vbang-w) linear backwards}@keyframes vbang-wait{0%,98%{opacity:0}}
 /* on the first page the bang goes off again and again, and the ear hears it */
 .visitor-art .vbang-burst.boom{animation:vbang-pulse 3.2s ease-out infinite}@keyframes vbang-pulse{0%{transform:scale(.55)}9%{transform:scale(1.12)}18%,100%{transform:none}}
 .visitor-art .vbang-arc{animation:vbang-arc 3.2s linear calc(var(--t)*.22s) infinite backwards}@keyframes vbang-arc{0%,8%{opacity:.12}12%,45%{opacity:1}80%,100%{opacity:.12}}
