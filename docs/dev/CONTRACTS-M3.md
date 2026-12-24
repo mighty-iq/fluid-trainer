@@ -1,6 +1,6 @@
 # CONTRACTS-M3 — 25 more types
 
-Version 2, 24 December 2026, after a check by a reviewer who didn't write it (45 findings, 5 of them blocking; about 250 examples solved again, the choosing measured with stand-ins for all 52 types). Binding besides this file: `js/core/place.js` (the contract of a place), the common brief of the second build (`scratch/build/COMMON2.md`: rules, words, sizes, tests, hand-in table) and CONTRACTS-LOOP §5 for `TR.helps` (the brief still says "no `helps`"; that is lifted). Ideas with checked examples: `scratch/build/ideas-m3-places-v2.md`, `ideas-m3-worlds-v2.md`, `ideas-m3-six.md`.
+Version 2, 24 December 2026, after a check by a reviewer who didn't write it (45 findings, 4 of them blocking; about 250 examples solved again, the choosing measured with stand-ins for all 52 types). Binding besides this file: `js/core/place.js` (the contract of a place), the common brief of the second build (`scratch/build/COMMON2.md`: rules, words, sizes, tests, hand-in table) and CONTRACTS-LOOP §5 for `TR.helps` (the brief still says "no `helps`"; that is lifted). Ideas with checked examples: `scratch/build/ideas-m3-places-v2.md`, `ideas-m3-worlds-v2.md`, `ideas-m3-six.md`.
 
 ## 1. Who builds what
 
