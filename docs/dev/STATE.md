@@ -1,6 +1,6 @@
 # STATE (rewrite at every milestone; under 100 lines)
 
-Phase 2, build. PLAN v4 is approved; the owner said go on (23 December 2026, 23:05 UTC). The rest of the second build is being repaired after its reviews, the third build is being prepared. 24 December 2026, 19:00 UTC.
+Phase 2, build. PLAN v4 is approved; the owner said go on (23 December 2026, 23:05 UTC). The rest of the second build is being repaired after its reviews, the third build is being prepared. 24 December 2026, 19:20 UTC.
 
 ## What stands
 - Go and repository name: 22 December 2026. The board had no answers, so its recommendations stand: name Isoline, Field map look, World maker later, the draw for everyone. The name lives in `data/brand.js` only.
@@ -12,9 +12,9 @@ Phase 2, build. PLAN v4 is approved; the owner said go on (23 December 2026, 23:
 
 ## In progress (agents; after a restart SendMessage to the id: they go on from their transcript)
 - `sealed-2` ae9a6e6782bd6cfec (Opus max) repairs the sealed puzzles after the second look (17 findings, `sealed-review2-fable.md`; two held ideas were one thought): `sealed-3-notes.md`.
-- Third build, brief `scratch/build/BUILD3.md`. `a4-rival-constraint` ae863d858c6a50754 still builds.
-- Old way: Strings repaired after both reviews (6d69a9b), now with Fable's second round `rev2-strings-fable` (`review3-strings-fable.md`; then last fixes by `b1-strings` ad4c8470388de1872, then a new player). In their round of fixes: `b2-networks` ae4786e0f5eadb02f, `a3-table-hands` a67bb71b0875e7522.
-- New way, pair 1 switch and mix (30 points, 7 serious) and pair 2 works and setseen (22 points, 6 serious; new player 1 of 8 in Set and seen): round of fixes by a565019fb542f87c0 and a83e3c80bfa00c6ad; then Fable's check. Pair 3 rival and constraint when built.
+- Third build, brief `scratch/build/BUILD3.md`: twelve new types are built, none is open.
+- Old way: Strings with Fable's second round `rev2-strings-fable` a83f7546b50a7eeec (`review3-strings-fable.md`), Table (unspoken, hands) with `rev2-table-fable` (`review3-table-fable.md`, copy `m3c`), both after their round of fixes; then last fixes (`b1-strings` ad4c8470388de1872, `a3-table-hands` a67bb71b0875e7522) and a new player. Networks: `b2-networks` ae4786e0f5eadb02f still does the round of fixes.
+- New way, pair 1 switch and mix: fixes done but for `portion` (a565019fb542f87c0), then Fable's check. Pair 2 works and setseen: round of fixes by a83e3c80bfa00c6ad. Pair 3 rival and constraint: `rev-rival-opus` and a new player on 553ca11 (copies `m3c`, `m3cp`); builder ae863d858c6a50754.
 - Frozen copies in the private folder beside the repository, `frozen/`: `strings` (6514b36), `m3b` (7c67899), `np3` (the same with the eight new types open, for players), `works-rev` and `works` (aa79b32; the second open for players). `strings2` (6d69a9b). Lists of puzzles for players: `nplist.py`, reviewers' programs: `revprog/`, both in the private folder.
 All working files: `scratch/build/` (git-ignored, only in this container).
 
