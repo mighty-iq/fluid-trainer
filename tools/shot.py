@@ -17,7 +17,7 @@ with sync_playwright() as pw:
     if o.what == 'show':
         for size in o.size.split(','):
             for look in o.look.split(','):
-                p = page(size, look); q = {'type': o.type, 'script': o.script} if o.script else {'type': o.type, 'idea': o.idea or p.evaluate(f"TR.places['{place}'].ideas[0].id"), 'level': o.level or p.evaluate(f"TR.places['{place}'].ideas.find(i=>!'{o.idea or ''}'||i.id==='{o.idea or ''}').lv[0]"), 'seed': o.seed}
+                p = page(size, look); q = {'type': o.type, 'script': o.script} if o.script else {'type': o.type, 'idea': o.idea or p.evaluate(f"TR.placeOf('{o.type}').ideas[0].id"), 'level': o.level or p.evaluate(f"TR.placeOf('{o.type}').ideas.find(i=>!'{o.idea or ''}'||i.id==='{o.idea or ''}').lv[0]"), 'seed': o.seed}
                 for st in o.state.split(','):
                     if not p.evaluate("q=>{const i=BENCH.make(q);if(!i)return false;BENCH.show(i);return true}", q): print('no item for', q); continue
                     for x in filter(None, o.tap.split(',')): p.evaluate('x=>BENCH.screen.act(x)', x)      # --tap sA,sB,try : taps before the picture
@@ -32,7 +32,7 @@ with sync_playwright() as pw:
     else:
         n = 0; seen = set()
         for size in SIZES:
-            p = page(size, 'light'); p.evaluate('()=>{TR.ui.wait=()=>Promise.resolve()}'); ideas = p.evaluate(f"TR.places['{place}'].ideas.map(i=>[i.id,i.lv])"); scripts = p.evaluate(f"Object.keys(TR.places['{place}'].script)") + (['controls'] if p.evaluate(f"!!(TR.places['{place}'].controls&&TR.places['{place}'].controls())") else [])
+            p = page(size, 'light'); p.evaluate('()=>{TR.ui.wait=()=>Promise.resolve()}'); ideas = p.evaluate(f"TR.placeOf('{o.type}').ideas.map(i=>[i.id,i.lv])"); scripts = p.evaluate(f"Object.keys(TR.placeOf('{o.type}').script)") + (['controls'] if p.evaluate(f"!!(TR.placeOf('{o.type}').controls&&TR.placeOf('{o.type}').controls())") else [])
             if o.ideas: ideas = [i for i in ideas if i[0] in o.ideas.split(',')]; scripts = []
             jobs = [{'type': o.type, 'script': s} for s in scripts] + [{'type': o.type, 'idea': i, 'level': l, 'seed': s} for i, lv in ideas for l in range(lv[0], lv[1] + 1) if not o.levels or str(l) in o.levels.split(',') for s in range(1, o.seeds + 1)]
             for q in jobs:

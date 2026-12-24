@@ -70,7 +70,8 @@
     item.recipe = [type, p.version, idea, level, seed.toString(36)].join('~');
     return item;
   };
-  const placeOf = type => TR.places[type.split('.')[0]];
+  /** The place of a type: its own ('sequence.strings'), or the one that carries the hill's name. */
+  const placeOf = TR.placeOf = type => TR.places[type] || TR.places[type.split('.')[0]];
 
   /** Makes a puzzle. Deterministic: the same four arguments give the same item. Null if this idea has nothing for this level. */
   TR.make = function (type, ideaId, level, seed) {

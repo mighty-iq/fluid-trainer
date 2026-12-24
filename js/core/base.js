@@ -46,6 +46,7 @@
 
   /* ---------- registries: filled by the files that load after this one ---------- */
   TR.places = {};
+  TR.helps = {};
   TR.worlds = {};
   TR.laws = {};
   TR.registry = [];          // one entry per puzzle type, from data/registry.js

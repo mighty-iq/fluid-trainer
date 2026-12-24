@@ -12,7 +12,7 @@
    Two ways to point: hold the quick answer (item.trap) against the one thing that says no; or, where there is none, count something that is there to be seen. */
 (function () {
   'use strict';
-  const TR = globalThis.TR, H = TR.helps = {}, G = TR.worlds.grids, M = TR.worlds.machines, K = TR.truth, L = TR.lineup, W = TR.who, N = TR.knows, E = TR.enough, NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+  const TR = globalThis.TR, H = TR.helps, G = TR.worlds.grids, M = TR.worlds.machines, K = TR.truth, L = TR.lineup, W = TR.who, N = TR.knows, E = TR.enough, NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
   const num = n => NUM[n] || String(n), cap = s => s[0].toUpperCase() + s.slice(1), low = s => s.replace(/^The /, 'the '), range = n => Array.from({ length: n }, (_, i) => i), many = (n, one, more) => `${num(n)} ${n === 1 ? one : more || one + 's'}`;
   const list = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1], size = s => s.split(/\s+/).length, bare = s => s.replace(/\.$/, '');
   /** The quick answer: what the habit gives, or what somebody says who misses the thought of the puzzle. */

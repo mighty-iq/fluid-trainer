@@ -7,7 +7,7 @@
   if (q.get('calm')) { TR.ui.calm = true; document.documentElement.dataset.calm = '1'; }
   const B = globalThis.BENCH = { errors: [] };
   addEventListener('error', e => B.errors.push(String(e.message)));
-  B.make = o => o.script ? TR.scripted(o.type, o.script) : TR.make(o.type, o.idea || TR.places[o.type.split('.')[0]].ideas[0].id, +(o.level || 1), +(o.seed || 1));
+  B.make = o => o.script ? TR.scripted(o.type, o.script) : TR.make(o.type, o.idea || TR.placeOf(o.type).ideas[0].id, +(o.level || 1), +(o.seed || 1));
   B.show = (item, state) => { if (B.screen) B.screen.destroy(); B.item = item; B.result = null; B.screen = TR.itemScreen(app, item, { dots: [4, 1], role: 'practice', state, onDone: r => { B.result = r; app.innerHTML = '<pre>' + TR.esc(JSON.stringify(r, null, 1)) + '</pre>'; } }); };
   /** Shows the item with this answer already filled in: 'answer', 'trap', 'without' or an answer. */
   B.fill = what => { const it = Object.assign({}, B.item, { guide: null }), p = TR.places[it.place], a = what === 'answer' ? it.answer : what === 'trap' ? it.trap && it.trap.answer : what === 'without' ? it.law && it.law.without : what; if (a === undefined || a === null) return false; B.show(it, { recipe: it.recipe, work: p.fill(it, a), phase: 'answer', tries: 0, first: null, firstAnswer: null, end: null, ms: 0, tapMs: null, guide: null, verdict: null, fits: false, refuted: null }); return true; };
