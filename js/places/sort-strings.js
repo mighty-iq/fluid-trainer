@@ -169,7 +169,7 @@
         const n = wrong.length; return { end: 'none', say: `I know no simple rule that says that. ${Num[n]} ${isare(n)} off.`, steps: [{ at: 'cap', show: caption(n > 1 ? `${Num[n]} new rows are on the wrong side.` : 'This one is on the wrong side.', 'real'), ok: false }].concat(n > 1 ? [] : [{ at: 'n' + wrong[0], show: null, ok: false }]) };
       }
       const name = q.end === 'heavier' && !q.talk ? '' : Y.tell(q.r), upto = q.end === 'heavier' ? L.length : q.stop, from = Math.max(0, upto - 6);
-      if (name) { steps.push({ at: 'cap', show: caption(`${q.end === 'heavier' ? 'This fits, too' : 'One rule that says so'}: <b>${name}</b>.`, 'own'), ok: true, t: 'cap' }); L.slice(from, upto).forEach((x, i) => steps.push({ at: x.id, show: show(x, Object.assign(own(x), { ok: true })), ok: true, t: 's' + i })); }
+      if (name) { steps.push({ at: 'cap', show: caption(`${q.end === 'heavier' ? 'This fits, too' : 'Your answers say'}: <b>${name}</b>.`, 'own'), ok: true, t: 'cap' }); L.slice(from, upto).forEach((x, i) => steps.push({ at: x.id, show: show(x, Object.assign(own(x), { ok: true })), ok: true, t: 's' + i })); }
       if (q.end === 'heavier') return Object.assign({ end: 'heavier', say: 'That fits too. A simpler rule gives something else.', steps }, back);
       const x = L[q.stop];
       if (build) steps.push({ at: 'cap', show: caption(part, 'real'), ok: false, t: 'end' }, { at: off ? 'b' : 'a', show: null, ok: false, t: 'end' });

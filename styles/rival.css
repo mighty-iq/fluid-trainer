@@ -18,7 +18,7 @@
 .rival-dot{stroke:none}.rival-dot.rival-yo{fill:var(--c1)}.rival-dot.rival-rv{fill:var(--c2)}
 .rival-way{fill:none;stroke-width:2.800;stroke-linecap:round}.rival-way.rival-a{stroke:var(--c3)}.rival-tip.rival-a{fill:var(--c3)}.rival-way.rival-b{stroke:var(--c4);stroke-dasharray:1 5}.rival-tip.rival-b{fill:var(--c4)}.rival-way.rival-ok{stroke:var(--ok)}.rival-tip.rival-ok{fill:var(--ok)}.rival-way.rival-bad{stroke:var(--bad)}.rival-tip.rival-bad{fill:var(--bad)}
 .rival-ring{fill:none;stroke-width:2.800}.rival-ring.rival-a{stroke:var(--c3)}.rival-ring.rival-b{stroke:var(--c4)}.rival-ring.rival-ok{stroke:var(--ok)}.rival-ring.rival-bad{stroke:var(--bad)}.rival-ring.rival-src{stroke:var(--ink);stroke-width:1.800;stroke-dasharray:3 3}
-.rival-over{pointer-events:none}.rival-hit{fill:transparent;pointer-events:all}[data-do]:focus-visible>.rival-hit{stroke:var(--mark);stroke-width:2}
+.rival-over,.rival-lead{pointer-events:none;color:var(--ink)}.rival-hit{fill:transparent;pointer-events:all}[data-do]:focus-visible>.rival-hit{stroke:var(--mark);stroke-width:2}
 .rival-table{fill:none;stroke:var(--line);stroke-width:1.500}.rival-table.rival-on{stroke:var(--mark);stroke-width:2.200}
 .rival-band{fill:var(--panel);stroke:var(--line)}.rival-hot .rival-band{stroke:var(--mark);stroke-width:2}.rival-then{fill:none;stroke:var(--edge);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.rival-row{color:var(--ink)}.rival-was .rival-face{stroke:var(--c1);stroke-width:2}
 .rival-row.lit .rival-band{stroke:var(--ink);stroke-width:2}.rival-row.bad .rival-band{stroke:var(--bad);stroke-width:2.500}

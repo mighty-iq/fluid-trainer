@@ -397,7 +397,7 @@
         return { end: 'none', say: `No simple rule that fits the cards above says that. ${text}`, steps: [{ at: 'cap', show: caption(one < 0 ? `${Num[off_]} new cards are on the wrong side.` : 'This one is on the wrong side.', 'real'), ok: false }].concat(one < 0 ? [] : [{ at: 'n' + one, show: null, ok: false }]) };
       }
       const name = q.end === 'heavier' && !q.talk ? '' : R.tell(q.r, d.n), upto = q.end === 'heavier' ? L.length : q.stop, from = Math.max(0, upto - 6);
-      if (name) { steps.push({ at: 'cap', show: caption(`${q.end === 'heavier' ? 'This fits, too' : 'One rule that says so'}: <b>${name}</b>.`, 'own'), ok: true, t: 'cap' }); L.slice(from, upto).forEach((x, i) => tick(x, 's' + i)); }
+      if (name) { steps.push({ at: 'cap', show: caption(`${q.end === 'heavier' ? 'This fits, too' : 'Your answers say'}: <b>${name}</b>.`, 'own'), ok: true, t: 'cap' }); L.slice(from, upto).forEach((x, i) => tick(x, 's' + i)); }
       if (q.end === 'heavier') return Object.assign({ end: 'heavier', say: 'That fits too. A simpler rule gives something else.', steps }, back);
       const x = L[q.stop];
       if (build) steps.push({ at: 'cap', show: caption(part, 'real'), ok: false, t: 'end' }, { at: off ? 'b' : 'a', show: null, ok: false, t: 'end' });

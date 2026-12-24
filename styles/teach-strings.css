@@ -1,0 +1,17 @@
+/* Teach the sorter, with beads. Everything here starts with teach-strings; the beads come from the world Strings. */
+.teach-strings{position:relative;margin:0 auto;color:var(--ink)}
+.teach-strings-rule{display:flex;align-items:center;justify-content:center;text-align:center;font-size:15px;line-height:19px}.teach-strings-rule small{color:var(--mute);font-size:13px}.teach-strings-rule b{font-weight:700}
+.teach-strings-who{display:flex;align-items:center;gap:8px;margin-bottom:6px}.teach-strings-who.lit{filter:none}
+.teach-strings-head{flex:none;fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.teach-strings-head .s{fill:color-mix(in srgb,var(--c4) 22%,var(--panel))}.teach-strings-head .b{fill:var(--lamp)}.teach-strings-head circle:not(.b):not(.p){fill:var(--panel)}.teach-strings-head .p{fill:var(--ink);stroke:none}
+.teach-strings-says{flex:1;margin:0;height:50px;display:flex;align-items:center;padding:0 10px;border:1.5px solid var(--edge);border-radius:12px;background:var(--panel);font-size:13px;line-height:15px;color:var(--ink)}
+.teach-strings-says b{font-weight:750}
+.teach-strings-tray{position:relative}
+.teach-strings-card{position:absolute;display:flex;align-items:center;justify-content:center;margin:0;padding:0 26px 0 2px;border:1.5px solid var(--edge);border-radius:9px;background:var(--panel);color:var(--ink)}
+.teach-strings-card.lit{filter:none}.teach-strings-you{border:2px solid var(--mark);background:var(--mark2)}
+.teach-strings-card.bad{border-color:var(--bad);background:var(--bad2);box-shadow:0 0 0 2px var(--bad)}
+.teach-strings-mark{position:absolute;right:3px;top:50%;margin-top:-12px}
+.teach-strings-mark .ok,.teach-strings-mini .ok{fill:none;stroke:var(--ok);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}.teach-strings-mark .out,.teach-strings-mini .out{fill:none;stroke:var(--mute);stroke-width:2.6;stroke-linecap:round}
+.teach-strings-card.bad .ok,.teach-strings-card.bad .out{stroke:var(--bad)}
+.teach-strings-tools{display:grid;justify-items:center;gap:4px}
+.teach-strings-deal{display:flex;align-items:center;gap:6px;height:32px;font-size:14px;color:var(--mute);font-weight:600}.teach-strings-deal i{width:22px;height:15px;border:2px solid var(--mark);border-radius:4px;background:var(--mark2)}.teach-strings-deal .teach-strings-used{border-color:var(--edge);background:none}
+.teach-strings-habit{margin:0;font-size:14px;line-height:18px;font-weight:650}.teach-strings-habit small{font-size:13px;color:var(--mute);font-weight:500}

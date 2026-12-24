@@ -134,6 +134,7 @@
     if (x.id === 'near' && !a.look && a.e.some(e => e[2])) {      // which kind of line leads to what: something the look-alike has less often
       const of = (g, p) => W.map(g).near[p].map(q => ({ q, k: W.map(g).kind(p, q), n: deg(g, q) })), mine = of(a, s), other = of(D.b, P.wrong(D, it.trap.answer)), many_ = (l, z) => l.filter(y => y.k === z.k && y.n === z.n).length, z = mine.filter(y => many_(mine, y) > many_(other, y)).sort((u, v) => many_(other, u) - many_(other, v))[0];
       if (z) { const m = many_(other, z) ? many_(mine, z) : 1, one = m === 1, n = lines(z.n), to = one ? `this point with ${n}` : `points with ${n}`, C = one ? 'A' : cap(NUM[m]), kind = z.k === 2 ? 'thick' : a.e.some(e => e[2] === 1) ? 'plain' : 'thin'; return { at: 'a' + z.q, say: (z.k === 1 ? `${one ? 'An arrow leads' : C + ' arrows lead'} from the star to ${to}.` : z.k === -1 ? `${one ? 'An arrow comes' : C + ' arrows come'} to the star from ${to}.` : `${C} ${kind} ${one ? 'line leads' : 'lines lead'} from the star to ${to}.`) + ' Look for that.' }; }
+      if (a.e.some(e => e[2] === 2)) return { at: star, say: 'Which neighbours of the star hang on a thick line, and which on a thin one?' };
     }
     if (x.id === 'near' && side !== null && a.look) return { at: x.at, say: `This ${a.look[side] ? 'lit' : 'dark'} neighbour of the star has ${lines(deg(a, side))}. Look for that.` };
     if (x.id === 'near' && side !== null && !a.e.some(e => e[2])) return { at: x.at, say: `This neighbour of the star has ${lines(deg(a, side))}. Look for that over there.` };

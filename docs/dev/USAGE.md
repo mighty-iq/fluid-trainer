@@ -184,6 +184,8 @@ The counts of "found" are the numbered points in each report, not single puzzles
 | Beads: last fixes | builder | Opus | max | 174,468 (last run) | sequence.strings, sort.strings | | |
 | Networks: Fable's second round (old way) | reviewer | Fable | max | 660,191 (last run) | sequence.networks, roles.networks | 22 (6 serious): 7 old ones not gone, 15 new | |
 | Table and hands: last fixes | builder | Opus | max | 642,968 (last run) | unspoken, hands | | |
+| New player, 16 puzzles | tester | Haiku | default | 213,743 | sequence.strings, sort.strings | | |
+| Works and setseen: Fable's check (new way) | reviewer | Fable | max | 580,209 (last run) | works, setseen | 23 (2 serious): 8 old ones not gone, 15 new | |
 
 "Last run": a restart of the machine at about 18:04 UTC stopped these six builders after two to three hours. They went on from their saved state, and only the part after the restart has a number.
 
