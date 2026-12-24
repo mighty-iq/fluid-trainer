@@ -166,6 +166,7 @@ The counts of "found" are the numbered points in each report, not single puzzles
 | New player, whole list of 18 | tester | Haiku | default | 187,066 | switch, mix | | |
 | The works and Set and seen | builder | Opus | max | 534,138 (last run) | works, setseen | | |
 | New player, list of 16 | tester | Haiku | default | 200,889 | works, setseen | | |
+| Switch and mix: the only first review (new way) | reviewer | Opus | max | 672,667 | switch, mix | 30 (7 serious) | no second reviewer |
 
 "Last run": a restart of the machine at about 18:04 UTC stopped these six builders after two to three hours. They went on from their saved state, and only the part after the restart has a number.
 

@@ -178,3 +178,7 @@ Reasons and what was not followed: R22 §9. Where these lines differ from the bl
 - 2026-12-24 **A hill shows the best of its worlds and never moves.**
 - 2026-12-24 **A visitor's question may say what counts, its verdict stays bare.** Control room: standing still counts, passing through doesn't. New players thought the arrow in the box was enough.
 - 2026-12-24 **Four held-back ideas must be four thoughts, not four stories.** The second look found one procedure that solves two of them and two practised ideas as well. Checked from now on with a program: no procedure for one idea of a kind may solve another one, held or trained.
+- 2026-12-24 **A tap within 0.6 seconds of a result doesn't go past it.** A new player tapped while the run was still playing and never saw what came out.
+- 2026-12-24 **Mixtures shows after a miss only the two jugs that prove it,** not all four poured and sorted: the second try was copying.
+- 2026-12-24 **An idea that open ideas teach anyway is not held back:** mixed (Same roles), tray (The table), twist (Switchboard) are practised now.
+- 2026-12-24 **Six ideas of Mixtures were one thought in different clothes;** two of them go, the others are met once or twice.
