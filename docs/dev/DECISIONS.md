@@ -132,3 +132,14 @@ Reasons and what was not followed: R22 §9. Where these lines differ from the bl
 - 2026-12-23 **The pause after the second build is over;** the rest of the loop is built as planned. Two playtests support it: every round was rated, both went on after round 1, and what they brought were a fault and a level that was too low, not a loop that has to change.
 - 2026-12-23 **The world Glyphs moves to the third build.** The sealed puzzles are built from held-back ideas of the six places in the draw; a new skin would only touch one of the six kinds.
 - 2026-12-23 **The start of the level is built anew:** all first answers together, with room for slips, instead of a fixed loss for the first and second miss. Reason: two playtests and a trace with a made-up strong player ended two logits too low.
+- 2026-12-24 **The contract for the rest of the loop was reviewed twice** (Fable 43 findings, Opus 41, none of them seen by the other; about 35 in common) and rewritten. What changed against PLAN v4, all measured on the app's own composer with made-up players:
+  - *Yours* is judged by the misses, not by the hits: "eight of ten clean" is reached by everybody, also by a player who taps at random, because most puzzles are solved anyway. Now: at most one of the last five misses in silent chances was the quick answer.
+  - The third question gets counts only. It has a trap in about one puzzle in 19, and by round 15 most players have met no place that has one. Its lesson waits for Enough? and Three cups; the third build has to bring more places for it.
+  - The opening puzzles of a lesson are aimed at 55 %, not at fixed levels 3 to 5: with those, two of three players would have skipped every lesson.
+  - A visitor is offered when *Continue* is tapped inside a visit, not planned at the end of the round before. Planned, 24 to 51 % of them would have opened a visit.
+  - Help weighs half a miss for the level. Without that a player who takes help on every hard puzzle climbs to a level where nothing is solved alone.
+  - Sealed puzzles and visitors always have a way out ("I can't tell", *Finish here*), and the solutions of a sealed set open when it is done.
+  - Sealed puzzles are stored as finished data. A generator that is mended later can't change them.
+  - The coin per place (explanation before or after two own tries) waits for the third build: nothing would have read it.
+- 2026-12-24 **Visitors:** House rules is dropped, because it is In or out with cards; Copycats takes its place. Visitors 7 to 9 are One grain, The bang and Puppet. Control room has no hidden machine to probe any more.
+- 2026-12-24 Traps in *Who has what* with "can't be known" stay labelled as the first question: their quick answer is a table that breaks a clue, not a second reading.

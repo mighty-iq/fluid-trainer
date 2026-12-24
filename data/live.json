@@ -28,5 +28,20 @@
   "crates",
   "code",
   "moving"
- ]
+ ],
+ "unseen": [
+  "teach.figures",
+  "probe.machines",
+  "truth",
+  "lineup",
+  "who",
+  "knows",
+  "code",
+  "sequence.numbers",
+  "barter",
+  "evidence",
+  "spark",
+  "box"
+ ],
+ "_unseen": "Types that can be played with a screen reader alone: every piece has words and nothing has to be seen."
 }

@@ -39,7 +39,7 @@ TEXT_ONLY = {
     'moves.order': 'text', 'moves.recheck_days': 'screen test', 'moves.back_a_step': 'app composer', 'moves.counts_if_untaught_fail': 'pool file',
     'lines.turned_share': 'bank test', 'lines.none_of_them_share': 'screen test', 'depth.down_after_misses': 'screen test', 'level.gauge_at': 'screen test',
     'stuck.change_for_rounds': 'app composer', 'stuck.overall_check_after': 'app composer', 'visitors.offer_to_stop_after_misses': 'screen test',
-    'draw.bands': 'register test', 'draw.per_band': 'register test', 'draw.kinds': 'catalogue', 'up.': 'tools/sims/measure_check.py', 'wall.': 'screen test', 'climb.': 'bank test', 'install.': 'screen test',
+    'draw.list': 'catalogue, tests/loop.test.mjs', 'draw.at': 'register test', 'draw.band_after_puzzles': 'tests/loop.test.mjs', 'draw.band_when_surprise_below': 'tests/loop.test.mjs', 'loop.': 'tests/loop.test.mjs and the screens', 'draw.bands': 'register test', 'draw.per_band': 'register test', 'draw.kinds': 'catalogue', 'up.': 'tools/sims/measure_check.py', 'wall.': 'screen test', 'climb.': 'bank test', 'install.': 'screen test',
 }
 
 TYPES = [t for t in CAT['types'] if t['wave'] != 'dated']; BY = {t['id']: t for t in CAT['types']}

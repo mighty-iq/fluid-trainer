@@ -8,7 +8,7 @@ const strip = o => { if (Array.isArray(o)) return o.map(strip); if (o && typeof 
 
 /* ---------- data made from the plan's files ---------- */
 const params = strip(JSON.parse(read('docs/dev/params.json')));
-const makers = JSON.parse(read('tools/manifest.json')).engine.filter(f => has(f) && /^(js\/(worlds|places|cases)|data\/(ideas|cases|daily))/.test(f)), stamp = createHash('sha256').update(makers.map(read).join('\n')).digest('hex').slice(0, 10);
+const makers = JSON.parse(read('tools/manifest.json')).engine.filter(f => has(f) && /^(js\/(worlds|places|cases|visitors)|data\/(ideas|cases|daily|sealed|climb))/.test(f)), stamp = createHash('sha256').update(makers.map(read).join('\n')).digest('hex').slice(0, 10);
 out('data/params.js', '/* Made by tools/build.mjs from docs/dev/params.json. Do not edit. */\nglobalThis.TR.params = ' + JSON.stringify(params) + ';\n/* Changes when anything that makes puzzles changes: an open puzzle of an older build is dealt anew. */\nglobalThis.TR.stamp = ' + JSON.stringify(stamp) + ';\n');
 const cat = JSON.parse(read('docs/dev/catalogue.json')), live = JSON.parse(read('data/live.json'));
 const line = id => { const t = cat.types.find(x => x.id === id); if (!t) throw new Error('not in the catalogue: ' + id); return { id, place: t.place, world: t.world.toLowerCase(), region: t.region, kind: t.kind, role: t.role, laws: t.laws, secs: t.secs, status: 'live' }; }, reg = live.types.map(line);

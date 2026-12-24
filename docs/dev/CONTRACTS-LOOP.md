@@ -1,116 +1,151 @@
 # CONTRACTS-LOOP — the rest of the second build
 
-Version 1, 23 December 2026. For everyone who builds the parts of the loop that are still missing: moves 2 and 3, *Show me*, sealed puzzles and the draw, visitors, Climb, weekly goal, new land, *stuck*, pool file. PLAN §3.5, §4.1, §4.4, §7 (Stuck), §9 and §12 say what a player gets; this file says who builds which file and how the parts talk to each other. Numbers come from `params.json`. Where this file and the code of a finished part differ, the code wins and this file is corrected.
+Version 2, 24 December 2026, after two reviews that didn't see each other (Fable 43 findings, Opus 41). For everyone who builds the parts of the loop that are still missing: the second and third question, *Show me*, sealed puzzles and the draw, visitors, Climb, weekly goal, new land, *stuck*, pool file. PLAN §3.5, §4.1, §4.4, §7, §9, §10, §12 say what a player gets; this file says who builds which file and how the parts talk to each other. **Where this file and PLAN differ, this file wins** (reasons in DECISIONS, 24 December). Numbers live in `params.json`.
 
-## 1. Who owns which file
+## 1. Order and files
+
+**Step 0 (the lead, done before anybody starts):** every field of §2 in `store.js`, the repairs in `record.js`, stubs with the signatures below, all new names in `tools/manifest.json` in the right order. All tests pass.
+**First wave:** E, S, H, V. **Second wave:** F, C (they can start against the stubs; they finish when E and H are in).
 
 | Part | Files (only the owner edits them) |
 |---|---|
-| **E Engine** | `js/engine/composer.js`, `js/engine/moves.js` (new), `js/engine/measure.js` (new: draw, sealed, visitors' schedule), `js/engine/stuck.js` (new), `js/core/store.js`, `tests/season.test.mjs`, `tests/loop.test.mjs` (new) |
-| **S Sealed puzzles and pool file** | `data/sealed.js` (written by `tools/workshop/sealed.mjs`, new), `js/engine/pool.js` (new), `docs/dev/WHAT-WE-WILL-SAY.md` (new), `tests/sealed.test.mjs`, `tests/pool.test.mjs` |
-| **F Flow and lessons** | `js/ui/flow.js`, `js/ui/line.js`, `js/ui/lesson.js` (new; the first lesson moves there), `styles/loop.css` (new), `tests/e2e/flow_test.py` |
-| **H Show me** | `js/ui/item.js`, `data/helps.js` (new), `tests/helps.test.mjs`, `tests/e2e/item_test.py` |
-| **C Climb, goal, the three tabs** | `js/ui/climb.js` (new), `data/climb.js` (written by `tools/climb.mjs`, new), `js/ui/app.js`, `js/ui/you.js`, `js/ui/map.js`, `styles/climb.css` (new), `tests/climb.test.mjs`, `tests/e2e/tabs_test.py` (new) |
-| **V Visitors** | `js/ui/visitor.js` (new, builder V1), `js/visitors/<id>.js`, `styles/visitor-<id>.css`, `tests/visitor-<id>.test.mjs` |
+| **E Engine** | `js/engine/composer.js`, `moves.js`, `measure.js` (draw, sealed, visitors' schedule), `stuck.js`, `js/core/store.js`, `tests/season.test.mjs`, `tests/loop.test.mjs`, `tests/fake_places.js` |
+| **S Sealed puzzles, pool file** | `data/sealed.js` (written by `tools/workshop/sealed.mjs`), `js/engine/pool.js`, `docs/dev/WHAT-WE-WILL-SAY.md` (a draft until the owner says yes), `tests/sealed.test.mjs`, `tests/pool.test.mjs` |
+| **H Show me, item screen** | `js/ui/item.js`, `data/helps.js`, `styles/item2.css`, `tests/helps.test.mjs`, `tests/e2e/item_test.py`, `tests/e2e/guide_test.py` |
+| **F Flow and lessons** | `js/ui/flow.js`, `line.js`, `lesson.js`, `styles/loop.css`, `tests/e2e/flow_test.py`, `save_test.py` |
+| **C Climb, goal, tabs, playtest** | `js/ui/climb.js`, `data/climb.js` (written by `tools/climb.mjs`), `js/ui/app.js`, `you.js`, `map.js`, `playtest.js`, `styles/climb.css`, `tests/climb.test.mjs`, `tests/e2e/tabs_test.py` |
+| **V Visitors** | V1: `js/ui/visitor.js`, `styles/visitor.css`, `tests/e2e/visitor_test.py`. Everyone: `js/visitors/<id>.js`, `styles/<id>.css`, `tests/<id>.test.mjs` |
 
-`js/core/place.js`, all places, `js/engine/level.js`, `record.js`, `lines.js` and `params.json` are frozen; the lead changes them on request (`scratch/build/requests-loop.md`, one line per request). `tools/manifest.json`: each owner adds the lines for their own new files, nothing else. No commits by builders.
+Frozen: `js/core/place.js`, all places, `level.js`, `record.js`, `lines.js`, `params.json`, `base.css`, `app.css`, `tools/`. Wishes: one line each in `scratch/build/requests-loop.md`; the lead answers. **Nobody touches the manifest.** No commits by builders. An unfinished engine file stops every test of everybody: write it beside the tree and move it in when it loads.
 
-## 2. The save
-
-New fields, made by `TR.store.fresh` and filled in for old saves by `migrate` (owner E):
+## 2. The save (in `store.js` since step 0)
 
 ```
-settings.left      main button on the left (false)
-settings.unseen    only types that work without sight (false)
-settings.draw      the draw is on (default: TR.brand.draw, which is false in test builds)
-goal               null | 6 | 12 | 24      week: { id, rounds }      id = whole weeks since Monday, 5 January 1970, UTC
-moves              { fits|settle|else: { step: 0…4, n, cue: day|null, last: [[clean 0|1, day, home 'puzzle'|'life'] …max 10], own: day|null, look: day|null } }
-draws.coins        { place: 0|1 }          drawn once, the first time a place opens
-draws.visitors     nine ids, shuffled within each set of three (set 1 = V1–V3 … is NOT fixed: the nine are shuffled as a whole)
-sealed             { band: 0|1|2|null, order: { kind: [16 numbers, shuffled] }, done: { kind: [{ n, ok, part: 'before'|'after', round }] }, last: round }
-visitors           { done: { id: { round, puzzles, right, of, knew: true|false|null, stopped } }, last: round, visit: number, notToday: round }
-climb              { week, i, misses, marks: [1|0 …], over }      and best: [{ week, right }] (last twelve)
-stuck              { on: null | { kind, change, from, until, before: [right, of] }, past: […max 6], quiet: { kind: round } }
+settings.left            main button on the left        settings.unseen   only types that work without sight (list: data/live.json "unseen")
+goal                     null | 6 | 12 | 24            week: { id, rounds }    id = whole weeks since Monday 5 January 1970, UTC
+moves[fits|settle|else]  { step, n, cue: day|null, miss: [[trap 0|1, day, 'puzzle'|'life'] … max 10 misses in silent chances], silent: number, own: day|null, look: day|null }
+                         step: 0 not shown · 1 cued · 2 asked after · 3 silent        (old saves: 4 becomes 3)
+helped                   { kind: number of the last five first tries that were solved with help }
+draws.visitors           nine ids in an order drawn once (all nine, also those not built yet)
+sealed                   { on, band: 0|1|2|null, level: at that moment, order: { kind: [16 numbers] }, done: { kind: [{ n, ok, part, round, passed? }] }, last: round, seenPage, opened: { kind: round opened by hand } }
+visitors                 { done: { id: { round, marks: [1|0], played, of: 8, knew, stopped, test? } }, now: null | { id, marks }, last: round, notToday: visit number }
+visit                    as now, plus past: [rounds of the last five visits], lesson: true if this visit had one
+climb                    { week, i, misses, marks, over }     climbs: [{ week, right }] (last twelve)
+stuck                    { on: null | { kind, place, change, from, before: [right, of], after: [right, of] }, past, quiet: { kind: round }, tries: { kind: [[ok, expected] … 26] } }
+poolCode                 used by TR.pool only, never shown anywhere else
 ```
 
-An old save whose player is past the round of a lesson gets the lessons one by one, never two in a visit.
+`sealed.on` is drawn into the save once from `TR.brand.draw` (false in test builds). An old save that has met one of the six kinds gets false. It is never switched on later.
 
-## 3. Steps of the plan
+## 3. Who asks whom
 
-The composer stays the only place that decides what comes. New kinds of step:
+- **The composer decides what comes.** New step kinds: `{ what: 'lesson', move }` · `{ what: 'controls', type, guides: [script names] }` · `{ what: 'sealed', kind, part: 'before'|'after', list: [{ type, recipe, n }] }` (one or two puzzles, one dot).
+- **A visitor is not a plan.** When the player taps *Continue* on a card inside a visit, F asks `TR.measure.visitorDue(S, day)` → id or null. If there is one it comes before the planned round, which stays exactly as it is and shows on the card as always. *Not today* goes on with the planned round; the next offer is in the next visit. A player whose last five visits had one round each is asked when a visit begins.
+- **Everything is reported one puzzle at a time and saved at once:** `TR.measure.sealed(S, step, k, ok, day, passed)`, `TR.measure.visitorItem(S, id, k, ok)`, `TR.measure.visited(S, id, { knew, stopped, test }, day)` (counts the round for goal and visit), `TR.climb.set(S, ok, item)`. Then `C.left(S, step, null, null, day)` when the step is over. `S.now = { mode, at, state, got: [1|0 …] }` for lesson, sealed, visitor; Climb is kept in `S.side.climb`. Closing the app anywhere loses nothing and shows nothing twice.
+- **After an update** (`renew`): an open sealed, visitor or Climb puzzle stays if its recipe still rebuilds; otherwise a sealed number counts as shown and the next number is taken.
+- Sealed, visitor and Climb puzzles never go through `TR.record`.
+- `TR.measure.free(item)` is false for a held idea, a sealed puzzle, a visitor. Sent codes, lessons, Climb, Rematch, *Open any puzzle* and *Play here* ask it. `TR.trained(place)` gives the ideas without the held ones. Everybody who picks an idea uses it.
+- **Order on the second place:** lesson · question about a line · third place of a dotted line · controls of a kind in the draw · sealed pair · new type · floor · least practised. Held-back pieces come with the third build and are never the ideas of the six kinds in the draw.
+- **Not too much without a run:** in any two rounds in a row at most one of lesson, sealed pair, visitor. From round 85 to 119 pairs may come every second round.
+- F gives everyone the way to play a puzzle: `F.play(step, options)` (what is `puzzle()` today), and the doors `F.climb()`, `F.lesson(move, test)`, `F.visitor(id, test)`, `F.sealedShow(kind)` (the solutions of a finished set), `F.pairTest()`.
 
-| Step | Made by | Played by | Reported with |
-|---|---|---|---|
-| `{ what: 'lesson', move }` | `C.second` | `TR.lessonScreen(root, S, move, play, done)`; `done({ known })` | `TR.moves.taught(S, move, known, day)`, then `C.left(S, step, null, null, day)` |
-| `{ what: 'sealed', kind, part, list: [{ type, recipe, n }, …] }`, one or two puzzles, one dot | `C.second` | two item screens in a row with `sealed: true` | `TR.measure.sealed(S, step, [ok, ok], day)`, then `C.left` |
-| A round that is a visitor: `S.plan = { round, visitor: id, slots: [], i: 0, … , step: { what: 'visitor', id } }` | `C.start` | `TR.visitorScreen(root, S, id, o, done)`; `done({ right, of, knew, stopped })` or `done(null)` for *Not today* | `TR.measure.visited(S, id, result, day)`; the round counts for goal and visit, not for the 12-round floors |
+**The draw** (`TR.measure`): the six kinds stand in `params.draw.list`. `side(S, kind)` → 'early' | 'late' | null (null for all while `sealed.on` is false). `closed(S, kind)`: an early kind until its controls are shown (round 9 at the earliest) and its first six are done; a late one until round 120 and its first six are done. A closed kind isn't dealt, isn't in Climb, not in New land, not in *Play here*, unless the player opens it by hand (`opened`).
+**The band** is chosen by the level alone (without offsets), as the one of `params.draw.at` nearest to level − logit(0.55), when the last ten first tries were about as expected (|sum of surprise| < 1.5) and 20 puzzles are done, at the earliest in round 9. Until then the first pair waits.
 
-`C.left(S, step, null, null, day)` works for every step without a puzzle. After a restart in the middle, `S.now` holds `{ mode: 'sealed'|'visitor'|'lesson', at, state }`; a sealed puzzle or a visitor's puzzle that was open comes back with the same work.
+## 4. The three questions (`TR.moves`, owner E)
 
-**Order of claims on the second place:** lesson · question about a line · third place of a dotted line · sealed pair · new type · held-back piece (from round 124; the function returns null while no trained type has held pieces) · floor · least practised.
+`due(S)` · `mode(S, step, item)` → `{ move, stage: 'cued'|'after'|'silent' } | null` · `first(S, step, item, result, day)` · `taught(S, move, known, day)` · `mine(S)` (data only; the sentences are S's).
 
-**The draw** (`TR.measure`): `on(S)`; `closed(S, kind)` true for a kind that must not be dealt, opened by itself or be used by Climb, New land or a sent puzzle's "stay here"; with the draw off nothing is closed and no sealed pair comes. A kind opened early by hand: `S.measureOpened[kind] = round`. The band is set once, before the first sealed puzzle, from the level at that moment.
+- **A chance** is a puzzle whose `item.trap.move` is the question's, role practice or case, not a rematch, not a lesson, no help used before the first try. Puzzles and everyday cases that carry a law count too.
+- After the lesson four chances are *cued* (the question stands after the puzzle's own), then four are *asked after*, then silent. Every chance of a stage counts, whether or not something could be asked. The composer gives each question whose lesson is over at least one chance in six practice puzzles (the third: one in ten), if a type in play has one; which types and levels have which traps is written by a tool into `data/live.json` "traps".
+- **Judged by the misses.** A right answer says little, because most puzzles are solved. In silent chances only misses count: was the wrong answer the quick one (the trap's) or another?
+  - *Yours:* at most one of the last five misses was the quick answer, and at least 14 days have passed since the last cue. Not taken back; looked at again after 30 days, and a bad look brings the question back as cue without a word about the player.
+  - *One stage back:* three of the last four misses were the quick answer; at most once in ten chances.
+  - The third question gets counts, no "yours", in this build: too few puzzles have it.
+- **When lessons come:** after rounds 3, 8 and 14, and only when at least two types in play can give their trap (third question: Enough? and Three cups; while it waits, `C.newType` brings these two first). Never a held idea, never a closed kind.
+- **The two opening puzzles** of a lesson are aimed at 55 % for this player, not at level 3 to 5: only who doesn't take the quick answer on hard ones hears "You already do this."
+- **The three lessons** (F, at most 90 seconds, the Voice each time fast, sure and wrong; then one of the player's own):
+  1. *Does it fit everything?* As it is.
+  2. *What would settle it?* On Teach the sorter: the Voice shows two cards that fit what the Sorter already believes, and is happy that it agrees. "That told us nothing new. Tap the card that could have proved it wrong."
+  3. *What else fits?* On Enough?: the Voice says how it is. Two pictures that both fit everything known stand below it. "Both are possible. Tap the thing that would tell them apart", or, if there is none on the screen, "What can be said now?"
+- Nobody reads "move". The three questions are the names.
 
-## 4. Moves (`TR.moves`, owner E; screens F)
+**What decided it?** (stage *after*; H): only after a solved puzzle, before *Next*, at most one per puzzle, two extra questions per round (`plan.asked`). `TR.helps[place].decided(item, work)` → `{ at, say } | null`: the thing on the plate that rules out the quick answer, and a sentence that names the quick answer. The player taps one thing; then the right thing lights up and the sentence stands there. No verdict on the tap. Null: not asked.
 
-- `due(S)` → move or null. `mode(S, item, role)` → `{ cue: text | null, after: true | false, move }` for a puzzle that is about to be shown. `first(S, item, answer, day, home)` after the first try. `taught(…)`. `mine(S)` → `[{ move, name, step, own, last }]` for *You*.
-- A **chance** is a puzzle with `item.trap.move === move`, not a law puzzle, not a rematch, role practice or case. `home` is 'life' for the three case forms, otherwise 'puzzle'. The mistake is made if the first answer is the trap's answer (`same` where the place has it).
-- After a lesson: four chances *cued* (the question stands after the puzzle's own question), then four *asked after*, then silent. The composer sees to it that at least one of six practice puzzles is a chance for a move that is not silent yet, if a type in play can give one at this level.
-- Three mistakes in the last five chances: one step back (silent → asked after → cued), at most once in ten chances. *Own* as in PLAN §4.1. After 30 days `look` starts again.
-- Lessons use the player's own types: traps of the move at level 3 to 5 from types in play; if there are fewer than two, from any open type.
-- **"What decided it?"** (asked after): after the verdict of the first or second try, before *Next*, at most one per puzzle and two extra questions per round. The player taps one thing on the plate (`data-at`). Right is what `p.refuted(item, trap answer)` or, for 'settle', the test with the greatest worth names; for 'else' the two readings are shown as two cards and the player taps the thing that would tell them apart, or *Nothing here*. No right or wrong mark for the player: the thing lights up, one sentence, done. An item for which no such thing can be computed is not asked about.
-- Nobody reads "move". The three questions are the names: *Does it fit everything?*, *What would settle it?*, *What else fits?*
+## 5. Show me (`data/helps.js`, owner H)
 
-## 5. Show me (`TR.helps`, owner H)
+`TR.helps[place] = { ask: 'fits'|'settle'|'else', kind: sentence, where(item, work) → { at, say }, decided(item, work) }` for all 28 places and the three forms of case. The button stands between *Undo* and *Skip*. The first time a small sheet says what the three steps are and what they cost.
+1. **Which question:** the question and one sentence for this kind of puzzle (at most 14 words).
+2. **Where to look:** a ring, not like the guide's, on one thing that is shown (never a key of the answer) and a sentence computed from this puzzle (at most 16 words). A player who answers whatever is pointed at is right at most once in four. No sentence words a law.
+3. **"Show it. Counts as a miss."** The rule plays as after a second miss; the puzzle is over.
 
-`TR.helps[place] = (item, work) => ({ ask: 'fits'|'settle'|'else', where, say })`. Three taps on *Show me* in the bar (from the second build on, between *Undo* and *Skip*):
-1. **Which question fits here:** the question and one short sentence for this kind of puzzle (at most 14 words, the same for every puzzle of the place).
-2. **Where to look:** `where` is a `data-at` or `data-do` on the screen, which gets a ring, and `say` a sentence computed from this puzzle (at most 16 words). It points, it never gives the answer or a part of it.
-3. **The rule played once:** `tell(item, work)` as after a second miss; the puzzle is over.
-
-Used help is kept in the state (`st.help` 0 to 3) and in the result (`r.help`). A solution after help 1 or 2 is `solved: true, first: null, helped: true`: it lights nothing, moves no level and no gauge, counts as met but not as won, and puts a sister on the Rematch shelf. A miss with help counts as a miss. Help 3 before a first try counts as a miss and is told. The rows carry `help`. *Show me* is hidden in guided puzzles, sealed puzzles, visitors, Climb, the wall, the Daily Machine, and while a run is on.
+State `st.help` 0 to 3, result `r.help`. Solved after step 1 or 2: `{ solved: true, first: null, helped: true }`. If the first try was a miss, `first` stays false. A helped solution lights nothing, moves no gauge, puts a sister on the shelf, weighs half a miss for the level, and is a "met" but never a stop of a line. After five helped in a row, once: "Only the ones you do alone lift a hill."
+Hidden in guided, lesson, opening, sealed, visitor and Climb puzzles, the wall, the Daily Machine, and during a run.
 
 ## 6. The item screen (owner H)
 
-New options of `TR.itemScreen`: `sealed: true` (one try; no run, no reason, no solution: after *Check* one line, "That’s right." or "Not this one.", then *Next*; no *Skip*, no *Show me*, no "My rule fits too"), `single: true` (one try with the run, then *Next*; used by Climb), `after: { text, targets, say }` (the question "What decided it?" after the verdict), `cue`. `settings.left` mirrors the bar. With `sealed` the row's role is `sealed`, for a visitor `visitor`, in Climb `climb`.
+- `sealed: true`: one try. After *Check* only "That’s right." or "Not this one.", then *Next*. No run, no reason, no *Show me*, no "My rule fits too". `heavier` keeps its free go and its sentence. A quiet **"I can’t tell"** goes on; it counts as not solved and is logged as passed. The phase is `closed`, never `told`: no state, no reload and no small picture may ever show the solution.
+- `single: true` (Climb): one try with the run, then *Next*. *Skip* counts as a miss there.
+- `marks: [1|0 …]` and `of`: the row of eight in the header for visitors. `note`: one short text in the header ("1 of 2").
+- `after`: true or false; the screen calls `decided` itself. `cue`: the question. `settings.left` mirrors the bar.
+- The rows (written by F) carry `help`, `move`, `stage`, `asked`, `passed`.
 
-## 7. Sealed puzzles (owner S)
+## 7. Sealed puzzles and the pool file (owner S)
 
-`TR.sealed = { version, kinds: { 2: { type, bands: [[16 recipes], [16], [16]] }, … } }` for the six kinds 2, 7, 8, 10, 13, 15 and their types `sort.figures, lineup, who, barter, evidence, fault`. They are built only from the ideas with `held: true` of these places. In a band the sixteen puzzles are equally hard as far as our difficulty says, half with few and half with many steps, no two look alike, and the sixteen numbers can be cut into any two sets of six without one set being harder (show it by drawing sets). `tests/sealed.test.mjs` fails if a recipe no longer rebuilds the same puzzle (digest per puzzle), if a held idea can be dealt anywhere else, or if a second program disagrees with an answer. Law and trap are allowed, but the band's sum of both is balanced.
+`TR.sealed = { version, kinds: { k: { type, bands: [[{ part, recipe, idea, few: true|false } × 16], …] } } }` for the six kinds, built only from ideas with `held: true`, as **complete data** (`part` is the finished item): a mended generator must not change a puzzle that half of the players have met. The three bands lie within levels 3 to 9, at the difficulties in `params.draw.at`. In every band: at least three ideas, none more than six times of sixteen, half with few and half with many steps (S defines "step" for each type and writes it down); orders are drawn so that every six hold three of each and at most three of one idea. Measured, not promised: of 100 orders at least 95 give two sixes that differ by less than 0.1 logits. *In or out* gets more held ideas before S fills its bands (its builder, not S).
+An idea that is played differently has a guided first puzzle. It is shown once before the first sealed puzzle that needs it, to everybody alike, and may explain the controls only; S lists guides that show the thought, the lead rewrites them.
+A second program that didn't come from the generator's author checks every answer. `sealed.test.mjs` also tries every door by which a held idea could be trained.
 
-**Pool file** (`TR.pool.make(S, rows, events)` → text; `TR.pool.mine(S)` → what *You* shows): CONTRACTS §13. `mine` gives finished sentences for "never practised", visitors and the three questions, with "Too early to say." as a full answer; "up" only from the limits in `params.up`. `WHAT-WE-WILL-SAY.md` states, before any file has been read, the sentence for each possible result of each question in PLAN §9.4.
+**First pair:** a page before it, once: "Two puzzles nobody trains. You hear right or wrong; the solutions open when the set is done." **The reward:** when a kind's twelve are done, a notice opens all twelve solutions.
+**Pool file:** `TR.pool.make(S, rows, events, { ai })`, CONTRACTS §13; leaves out visits with `test`, shifted days and every save with `sealed.on` false from the first comparison. `TR.pool.mine(S)` → finished sentences for *You*, about sealed puzzles, visitors and the three questions. "Up" only from the limits in `params.up`; visitors get counts, never "up"; "Too early to say." is a full answer.
 
 ## 8. Visitors (owner V)
 
-A visitor is a place with `visitor: true` and eight fixed puzzles, the same for everybody:
+Nine places with `visitor: true` and eight fixed puzzles, the same for everybody. Specification with all data and checks: `scratch/build/visitor-ideas.md` (binding; what can't be built goes back to the lead).
 
-```
-TR.place({ id: 'v-…', visitor: true, name, how, levels: [six words, unused], ideas: [], script: { v1() … v8() }, …the functions of the contract… })
-```
+| Id | Name | Builder |
+|---|---|---|
+| `vgames` | Unknown games | V1 |
+| `vcontrol` | Control room | V1 |
+| `vpuppet` | Puppet | V1 |
+| `vcases` | Cases you can't prepare for | V2 |
+| `vtongues` | Tongues | V2 |
+| `vkin` | Kin | V2 |
+| `vcopy` | Copycats | V3 |
+| `vgrain` | One grain | V3 |
+| `vbang` | The bang | V3 |
 
-It is not in the registry of types and has no level, no law, no trap from the three moves unless it is one (then `trap` as usual; it is logged as a silent chance and moves nothing). `TR.scripted('v-…', 'v1')` has to work: V1 asks the lead for the two lines in `place.js`. Puzzles 1 and 8 are easy, 2 to 7 rise. A puzzle takes 20 to 60 seconds. Nothing explains how it works beyond the question line and the "?": finding that out is the point, but nobody may be stuck because a control isn't seen as one.
+Contract of a place, without ideas, law or trap; `TR.scripted('vkin', 'v1')` and `TR.remake` work. A test per visitor goes through all answers (one right one, luck at most one in four), proves every sentence, and freezes the eight puzzles in a digest.
 
-`TR.visitorScreen(root, S, id, o, done)`: a page "A visitor" with the picture, the sentence "You’ll meet it once. Nobody has shown you how it works.", *Start* and *Not today* · eight item screens with `sealed: true` and a row of eight marks · after four misses in a row the offer *Finish here* · "5 of 8 on a kind you had never seen." with all eight solutions to watch (`tell`), then one question, "Did you know this kind of puzzle?" Yes / No, then done. The first visitor's page also says that visitors are how the app finds out whether anything carries over.
+`TR.visitorScreen(root, S, id, o, done)`: first page ("A visitor", its picture, not puzzle 1, "You’ll meet it once. Nobody has shown you how it works.", *Start*, *Not today*) · eight puzzles through `o.play(recipe, options) → Promise(result)` with the row of marks · **"Did you know this kind of puzzle?"** right after the last one · the result · all eight solutions to watch (`tell`) · a line that asks to keep how it works to oneself, because everybody meets the same eight.
+- *Finish here* stands in the pause sheet from the first puzzle on and is offered after four misses in a row. `of` is always 8, `played` says how many were seen.
+- Result: from 4 of 8 on "5 of 8", with "on a kind you had never seen" only after a No. Below: "A strange one. The count is under You."
+- After the first visitor: "Visitors help us find out together whether practice reaches puzzles nobody practised. That takes many players."
 
-No visitor may use the world, the board or the trick of a trained place. Whoever builds visitors reads no idea files and no laws, only `js/core/place.js`, `js/ui/item.js` and the names in `docs/dev/catalogue.json`.
+## 9. Climb, goal, tabs, playtest (owner C)
 
-## 9. Climb, goal, tabs (owner C)
+- **Climb** opens when seven kinds are met. `TR.climb.now(S, time)` · `set(S, ok, item)` · `card(S)` · `text(S)`. Number = weeks since `brand.dayOne`; after the last week of `data/climb.js` (60) the list starts again. On Monday an open ladder is dropped. Fifteen rungs, at least seven kinds, never a kind of the draw, no law puzzle, no held idea, no idea that needs its own guide, level 3 rising to 12, no type twice in a row; a type the player hasn't met shows its controls puzzle first, uncounted. Climb moves nothing: no level, light, shelf, line. The end: "Climb 7 · 11 of 15 · stopped by Last move", a row of fifteen signs, both links; under 3 rungs it doesn't lead with the count.
+- **The wall** moves into the Rematch sheet; the row on *Play* is Daily Machine, Climb, Rematch.
+- **Goal** (*You*): 6, 12, 24 or none; the hours it means, from the player's own last rounds. `TR.goal.line(S)` gives the ticks F puts on the card. E counts rounds in `C.finish` and `TR.measure.visited`. Missing it gets nothing, ever.
+- **New land:** a tap on the fog asks once, then opens `C.newLand(S)`; a button does the same for the keyboard. Closed kinds stand in the fog as "opens later, drawn by lot", with the way to open one by hand.
+- ***You*:** the sentences of `TR.pool.mine(S)`, the pool file, a small guest list of visitors met, *Main button*, *Without sight*.
+- **Playtest:** the report carries lessons, stages, help, sealed pairs, visitors, Climb, goal, *stuck*; the three taps also after a visitor, a lesson and a Climb. Tools: any lesson, any visitor, a sealed pair, the solutions of a set, round 120, days and rounds skipped. They move nothing (`test: true`).
 
-- `TR.climb`: `now(S, time)` → this week's ladder and state; `F.climb()` plays the next rung with `single: true`; two misses end it. The card: "Climb 7 · 11 of 15 · stopped by Last move", a row of fifteen signs, no puzzle given away, the app link and the Chimera link. `data/climb.js` holds 60 weeks of fifteen recipes: at least seven kinds, never a kind of the draw, no law puzzle, level rising from 3 to 12, no idea twice in a week, no type twice in a row, no guide needed (types whose controls the player hasn't seen show the controls puzzle first, uncounted). A recipe that no longer rebuilds its puzzle fails the test.
-- **Goal** under *You*: 6, 12 or 24 rounds a week or none; the hours it means at this player's pace; a quiet line of ticks on the card and under *You*. Reaching it gets one sentence. Missing it gets nothing, ever, no colour, no word, no "last week".
-- **New land:** a tap on the fog of the map opens the next place this player hasn't met (`C.newLand(S)`, owner E, → type or null; never a closed kind). With nothing left it says so.
-- *You* gets "What you can say so far" from `TR.pool.mine(S)` and `TR.moves.mine(S)`, the pool file under *Your progress* ("For adults. Shown in full before it is copied."), *Main button* left or right, *Without sight*.
-- In playtest mode: *See a lesson* (1 to 3), *Meet a visitor* (any), *Switch the draw on or off*. These move nothing except the visitor's own result, which is marked `test: true`.
-- *Play* gets the tile *Climb* beside Daily Machine and Rematch; the wall moves into the Rematch sheet if four tiles don't fit at 360 px.
+## 10. The card (owner F)
 
-## 10. Card and notices (owner F)
+At most one notice; one that lost its place waits for the next card. Order: a kind of the draw opens (a scene of its own for the first late one) · the solutions of a set open · a question became yours · goal reached · *stuck* · "Harder?". None but the first two on the card of a hard round.
+**"That was quick. Harder?"** after a round with everything right first time and quicker than half of this player's own pace, not while the level climbs, not in *Harder*, at most once in three rounds.
+**Stuck** (`TR.stuck.look(S, day)`): as PLAN §7, with these limits. Two changes exist: one level lower for this kind, or the question's cue is back when at least half of the misses were the quick answer. "Crack the lock has been tough lately. For the next rounds it comes one step lower." While it runs the kind comes every second round. After eight more puzzles of the kind: both counts, no verdict. False notices for steady players at most 5 % in twelve weeks.
+**The wall's sisters** (PLAN §3.6): when three of the last four puzzles of a fallen or standing wall's idea were solved first time, both dates are shown once.
+**Chimera's invitation** also stands on the pool file's page, at a question that became yours, and with *stuck*.
 
-At most one notice per card, in this order: opening of round 120 (own scene) · *stuck* · harder offered · goal reached. A notice is one sentence with at most one link.
-**Too easy?** After a round with everything right first time and all of it in less than half the usual time: "That was quick. *Harder*?" At most once in three rounds; not in *Harder*.
-**Stuck** (`TR.stuck.look(S, day)`, called in `C.finish`, returns `{ text, kind, change }` or null): PLAN §7. The text names the kind of puzzle by its place, what changes and why, never the person: "Crack the lock hasn’t moved for a while. For the next rounds it comes one step lower." After twelve rounds: whether it helped, with both counts.
+## 11. Not in this build
 
-## 11. For everyone
+The coin per place (no draw is made until 27 explanations exist), everyday cases in kept-back settings, held-back pieces of known kinds, held ideas above level 9, the world Glyphs. All come with the third build.
 
-House rules of `scratch/build/COMMON2.md` hold (words, touch sizes, colours, both looks, no absolute paths, no names). Texts in at most two sentences. No sentence says what the player can't do. Every number a player reads is computed.
+## 12. Done
 
-**Done** means: own tests pass; `node tests/run.mjs` passes; `tools/build.mjs` runs; screens looked at on 390 × 844, 360 × 560, 640 × 300 and 1366 × 768 in both looks; notes in `scratch/build/loop-<part>-notes.md` with decisions, what was measured and what is open. Two CPUs are shared: one heavy process at a time, browser jobs through `flock -w 1500 /tmp/browser.lock`.
+Own tests pass, each made to fail once on purpose · screens looked at on 390 × 844, 360 × 560, 360 × 640 with text at 130 %, 640 × 300 and 1366 × 768, in both looks, by keyboard, with calm movement · every new state survives closing and reloading · notes in `scratch/build/loop-<part>-notes.md`. The lead runs the whole.
+`tests/loop.test.mjs` (E, with the real places under `REAL=1`) proves: closed kinds never dealt · 36 sealed puzzles for a player of 24 rounds a week, and nobody meets one without its controls · at least 14 practice puzzles per early kind before round 85 · visitors five rounds apart, never first in a visit, 6 of 9 for players of one round a visit · chances per question and twelve rounds: 4, 4, 1.5 · lessons really shown · a player who keeps the habit is told "yours" in at most 15 % of cases · false *stuck* at most 5 % · a player who takes help on every miss stays within one level of the truth · no two of lesson, pair, visitor in two rounds in a row outside rounds 85 to 119.
+
+House rules of `scratch/build/COMMON2.md` hold (words, touch sizes, colours, both looks, no absolute paths, no names). Texts of at most two sentences. No sentence says what the player can't do. Every number a player reads is computed. Two CPUs are shared: one heavy process at a time, browser jobs through `flock -w 1500 /tmp/browser.lock`.

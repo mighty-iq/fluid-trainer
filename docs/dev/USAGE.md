@@ -111,6 +111,16 @@ The counts of "found" are the numbered points in each report, not single puzzles
 | Last fixes in five places | builder | Opus | max | 431,551 (last number) | carry, sequence, flaw, kinds, spark | | |
 | Sentences for nine laws | ideas | Fable | high | 348,219 (last number) | all with a law | | |
 
+## The rest of the loop, and preparing the third build
+
+| Job | Kind | Model | Effort | Tokens | Puzzle types | Found | Missed by the other |
+|---|---|---|---|---|---|---|---|
+| Contract of the loop, A | reviewer | Fable | max | 484,070 | none (contract) | 43 | 8 |
+| Contract of the loop, B | reviewer | Opus | max | 510,223 | none (contract) | 41 | 6 |
+| 72 puzzles for nine visitors, specification | ideas | Fable | high | 387,248 | nine kinds that are never trained | | |
+| 214 ideas for 19 kinds in new worlds (strings, networks, numbers) | ideas | Fable | high | 447,422 | sequence, missing, flaw, transform, order, carry, sort, guess, probe, teach, twoways, objection.claims | | |
+| 95 ideas for five new places | ideas | Fable | high | 333,636 | switch, mix, works, rival, unspoken | | |
+
 "Last run": a restart of the machine at about 18:04 UTC stopped these six builders after two to three hours. They went on from their saved state, and only the part after the restart has a number.
 
 ## Main chat

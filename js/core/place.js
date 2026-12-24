@@ -43,7 +43,7 @@
      looks?(item) → [work]                   states in the middle of a puzzle that the fit test should look at (a full tape, an open choice)
      demo?(item) → steps                     optional: the examples move once on a small, empty plate (the card at the end of a round)
      thumb(item, box) → svg                  the solved puzzle, small
-     helps(item) → [which question, where to look]        (second build)
+     visitor? true for a kind that is met once and never trained: id 'v…', no ideas, eight fixed puzzles script.v1() … v8(); it isn't in the registry (CONTRACTS-LOOP §8)
    })
 
    data-at="id"  something the run may change: a step { at, show, ok } puts the html `show` inside it. `t` groups steps that play together.
@@ -56,9 +56,12 @@
     for (const f of NEED) if (typeof p[f] !== 'function') throw new Error('place ' + p.id + ' has no ' + f + '()');
     if (!p.toolsHeight) p.toolsHeight = () => 140;
     p.ideas = p.ideas || []; p.script = p.script || {};
+    if (p.visitor && !/^v[a-z]+$/.test(p.id)) throw new Error('the id of a visitor is v and small letters: ' + p.id);
     TR.places[p.id] = p;
     return p;
   };
+  /** The kinds that are never trained and met once: ids, in a fixed order. */
+  TR.visitors = () => Object.keys(TR.places).filter(k => TR.places[k].visitor).sort();
 
   const TRIES = 400;
   const finish = (type, p, part, idea, level, seed) => {
@@ -94,7 +97,7 @@
     const m = /^([a-z.]+)~(\d+)~([A-Za-z0-9_.-]+)~(\d+)~([0-9a-z]+)$/.exec(String(recipe || ''));
     if (!m) return null;
     const p = placeOf(m[1]);
-    if (!p || +m[2] !== p.version || !TR.type(m[1])) return null;
+    if (!p || +m[2] !== p.version || !(p.visitor ? m[3][0] === '_' : TR.type(m[1]))) return null;
     if (m[3][0] === '_') return TR.scripted(m[1], m[3].slice(1));
     const item = TR.make(m[1], m[3], +m[4], parseInt(m[5], 36));
     return item && item.recipe === recipe ? item : null;

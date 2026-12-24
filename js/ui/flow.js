@@ -32,8 +32,7 @@
         if (step.role !== 'practice' || step.shown || o.mode === 'lesson') return { expected: null };
         const a = R.first(S, step, item, ok, day); info = { before: a.before, expected: a.expected, marks: a.marks, rose: a.rose };
         const t = tally(); t.n++; if (!ok) t.wrong++; for (const x of a.marks) t.marks.push({ place: item.place, level: x }); if (a.rose && !t.rose.includes(item.place)) t.rose.push(item.place);
-        if (m.step === 1 && item.trap && item.trap.move === 'fits') { if (++m.n >= TR.params.moves.cued) { m.step = 4; m.cue = day; } }
-        else if (m.step === 4 && item.trap && item.trap.move === 'fits') m.last = m.last.concat(TR.same(answer, item.trap.answer) ? 0 : 1).slice(-10);
+        if (m.step === 1 && item.trap && item.trap.move === 'fits') { if (++m.n >= TR.params.moves.cued) { m.step = 3; m.cue = day; } }
         return { expected: a.expected };
       },
       onFitsNote: t => { if (S.settings.playtest) { TR.playtest.state(S).notes.push({ at: 'my rule fits: ' + item.recipe, t: t || '(no words)', time: new Date().toISOString() }); save(); } },
@@ -119,7 +118,7 @@
   }
   function lesson(s) {
     show(); const play = it => new Promise(ok => puzzle({ what: 'puzzle', type: it.type, recipe: it.recipe, role: 'lesson', slot: 'lesson' }, { mode: 'lesson', dots: dots(), then: r => { show(); ok(r); } }));
-    TR.lessonScreen(root, S, play, known => { S.lessons.push({ move: s.move, round: S.round, day: F.day(), known }); S.moves[s.move] = Object.assign(S.moves[s.move] || { last: [] }, { step: known ? 4 : 1, n: 0 }); S.now = null; C.left(S, s, null, null, F.day()); save(); next(); });
+    TR.lessonScreen(root, S, play, known => { S.lessons.push({ move: s.move, round: S.round, day: F.day(), known }); S.moves[s.move] = Object.assign(S.moves[s.move], { step: known ? 3 : 1, n: 0 }); S.now = null; C.left(S, s, null, null, F.day()); save(); next(); });
   }
 
   /* ---------- the end of a round ---------- */
@@ -219,4 +218,7 @@
     const it = TR.remake(recipe); if (!it || TR.type(it.type).case) return U.toast('This puzzle needs another version of the app.');
     F.touch(); puzzle({ what: 'puzzle', type: it.type, recipe, role: 'sent', slot: 'sent' }, { mode: 'sent', title: 'Sent to you', then: r => U.full(root, `<h1>${!r.solved ? 'That one kept its secret.' : r.first ? 'Solved, first try.' : 'Solved, second try.'}</h1><button class="btn" data-back>Send it back with your result</button>`, S.intro ? 'Continue' : 'Start', () => { root.onclick = null; if (S.intro) TR.app.go('play'); else F.on(); }) || (() => { const old = root.onclick; root.onclick = e => { if (e.target.closest('[data-back]')) return U.give(`${!r.solved ? 'It beat me' : r.first ? 'Solved, first try' : 'Solved, second try'}. Your turn.\n${TR.brand.address ? TR.brand.address + '#p=' + recipe : 'Code: ' + recipe}\nMade by the Chimera community: <${TR.brand.chimera}>`, 'Copied.'); old(e); }; })() });
   };
+
+  /* ---------- doors for the other parts (CONTRACTS-LOOP §3); step 0: not there yet ---------- */
+  F.play = puzzle; for (const door of ['climb', 'lesson', 'visitor', 'sealedShow', 'pairTest']) F[door] = F[door] || (() => U.toast('Not in this build yet.'));
 })();

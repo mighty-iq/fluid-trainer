@@ -11,25 +11,33 @@
     return [...a].map(x => 'abcdefghijkmnpqrstuvwxyz23456789'[x % 32]).join('');
   };
   S.newId = id;
+  /* The nine kinds that are met once, in a fixed list: also the ones a build doesn't have yet. */
+  const VISITORS = ['vbang', 'vcases', 'vcontrol', 'vcopy', 'vgames', 'vgrain', 'vkin', 'vpuppet', 'vtongues'];
+  const move = () => ({ step: 0, n: 0, cue: null, miss: [], silent: 0, own: null, look: null });      // step: 0 not shown, 1 cued, 2 asked after, 3 silent
 
   /** A new player. Every one-time draw is made here, never on installing. */
   S.fresh = function () {
     const r = TR.rng(id());
     return {
       v: VERSION, rev: 0, player: id(), fileCode: id(), created: new Date().toISOString(), app: TR.version,
-      settings: { look: 'auto', text: 100, sound: true, pace: 'normal', playtest: true },
-      draws: { kinds: r.shuffle([0, 1, 2, 3, 4, 5]), seed: r.int(2 ** 31), coins: {} },
+      settings: { look: 'auto', text: 100, sound: true, pace: 'normal', playtest: true, left: false, unseen: false },
+      draws: { kinds: r.shuffle([0, 1, 2, 3, 4, 5]), seed: r.int(2 ** 31), visitors: r.shuffle(VISITORS) },      // kinds: places in params.draw.list, the first three are the early ones
       intro: 0, round: 0, rounds: 0, puzzles: 0, level: TR.level ? TR.level.start() : null,
-      open: [], places: {}, sinceNew: 0, lines: {}, rematch: [], wall: null, met: {}, skips: {}, log: [], moves: { fits: { step: 0, n: 0, last: [] } }, lessons: [],
-      plan: null, now: null, next: null, seen: {}, daily: {}, visit: { at: 0, rounds: 0, n: 0 }, caseDay: { day: null, n: 0 }, casesMet: {}, lit: {}
+      open: [], places: {}, sinceNew: 0, lines: {}, rematch: [], wall: null, met: {}, skips: {}, log: [], moves: { fits: move(), settle: move(), else: move() }, lessons: [], helped: {},
+      goal: null, week: { id: null, rounds: 0 }, sealed: { on: !!(TR.brand && TR.brand.draw), band: null, level: null, order: {}, done: {}, last: 0, seenPage: false, opened: {} },
+      visitors: { done: {}, now: null, last: 0, notToday: null }, climb: null, climbs: [], stuck: { on: null, past: [], quiet: {}, tries: {} }, poolCode: id(),
+      plan: null, now: null, next: null, seen: {}, daily: {}, visit: { at: 0, rounds: 0, n: 0, past: [], lesson: false }, caseDay: { day: null, n: 0 }, casesMet: {}, lit: {}
     };
   };
   /** Old saves are brought up to date here. A save from a newer version is left alone. */
   S.migrate = function (core) {
     if (!core || typeof core !== 'object' || typeof core.v !== 'number' || !core.player) return null;
     if (core.v > VERSION) return { newer: true };
-    const f = S.fresh();
+    const f = S.fresh(), old = core.sealed === undefined;
     for (const k in f) if (core[k] === undefined) core[k] = f[k];
+    for (const k of ['draws', 'visit', 'sealed', 'visitors', 'stuck', 'moves']) for (const x in f[k]) if (core[k][x] === undefined) core[k][x] = f[k][x];
+    for (const k in core.moves) { const m = core.moves[k] = Object.assign(move(), core.moves[k]); if (old && m.step === 4) m.step = 3; delete m.last; }
+    if (old && core.open.some(t => { const x = TR.type(t); return x && TR.params.draw.list.includes(x.kind); })) core.sealed.on = false;      // who has practised one of the six kinds can't be in the draw
     core.settings = Object.assign(f.settings, core.settings);
     core.v = VERSION;
     return core;

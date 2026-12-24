@@ -19,11 +19,12 @@ Phase 2, build. PLAN v4 is approved. **The pause is over:** the owner said go on
 ## In progress: the rest of the second build
 - Two playtests came in (fun 3 and 5; clear 3 to 5; difficulty 3 and 1 to 2). Two findings: Undo in a guided puzzle left the guide behind (fixed, `tests/e2e/guide_test.py`); slips on the easy script puzzles drop the level far too low, so strong players get easy puzzles for eight rounds.
 - Agent `start-level` (Opus max): new start model in `level.js`, `params.json` "start", season checks; notes `scratch/build/start-notes.md`. Then two reviewers (Fable, Opus), then the test page gets both repairs.
-- `docs/dev/CONTRACTS-LOOP.md` v1: who builds which file for moves 2 and 3, *Show me*, sealed puzzles and the draw, visitors, Climb, weekly goal, new land, stuck, pool file. Under review by `contract-fable` and `contract-opus` (lists in `scratch/build/loop-contract-review-*.md`).
-- Agent `visitor-ideas` (Fable high): specifications of nine visitors, `scratch/build/visitor-ideas.md`.
+- `docs/dev/CONTRACTS-LOOP.md` **v2** after two reviews: who builds which file. Step 0 (save fields, `record.js`, stubs, load order, `params.loop`) is committed. Specifications of nine visitors: `scratch/build/visitor-ideas.md`.
+- Builders run by part; their notes `scratch/build/loop-<part>-notes.md`, wishes `scratch/build/requests-loop.md`.
+- Ideas for the third build are written: `scratch/build/ideas-m3-places.md` (95), `ideas-m3-worlds.md` (214).
 
 ## Next steps
-1. Merge the two contract reviews, correct the contract, start the builders: E, S, F, H, C (Opus; E and S max, the others high), V1 to V3 (max). At most five at a time.
+1. Builders: first E, H, V1, V2 and more held ideas for In or out; then V3, S; then F and C (Opus; E, S, V and the ideas max, H, F, C high). At most six at a time.
 2. Review by part (Fable and Opus for E and S and the visitors), fixes, new players (Haiku), test page.
 3. Then M3 (25 more types, 12 dated ones, 240 cases). Install on a real phone needs a web address (GitHub Pages, with the owner's yes).
 

@@ -30,12 +30,13 @@
 
   /** The puzzle is left. Returns { lit } */
   R.left = function (S, step, item, r, day) {
-    if (step.role === 'case' || step.role === 'lesson') return { lit: false };
+    if (!['practice', 'wall', 'sent', 'stay'].includes(step.role)) return { lit: false };      // cases, lessons, sealed puzzles, visitors and Climb leave no trace on the map or the shelf
+    if (r.helped && r.first === null && step.role === 'practice' && L.helped) L.helped(S.level, step.type, item);      // help used: half a miss for the level, nothing for the hill
     const p = C.place(S, item.place), out = { lit: false }, idea = item.idea[0] === '_' ? item.sister : item.idea;
-    if (r.solved && !p.lit) { p.lit = day; out.lit = true; }
+    if (r.solved && !r.helped && !p.lit) { p.lit = day; out.lit = true; }
     if (idea && !r.fits) {
       const m = p.met[idea] = p.met[idea] || { n: 0, won: 0, at: 0 }; m.n++; m.at = S.puzzles; if (r.first) m.won++;
-      if (!r.solved && !S.rematch.some(x => x.type === step.type && x.idea === idea)) S.rematch = S.rematch.concat({ type: step.type, idea, level: Math.max(1, item.level), round: S.round, day, recipe: item.recipe }).slice(-12);
+      if ((!r.solved || r.helped) && !S.rematch.some(x => x.type === step.type && x.idea === idea)) S.rematch = S.rematch.concat({ type: step.type, idea, level: Math.max(1, item.level), round: S.round, day, recipe: item.recipe }).slice(-12);
     }
     if (r.skipped && r.first === null) { const k = TR.type(step.type).kind; S.skips[k] = (S.skips[k] || 0) + 1; out.askFewer = S.skips[k] === P().recovery.skips_of_a_kind_before_asking; }
     return out;
