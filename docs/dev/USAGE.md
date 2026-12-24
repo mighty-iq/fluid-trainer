@@ -172,6 +172,7 @@ The counts of "found" are the numbered points in each report, not single puzzles
 | Read the rival and Constraint | builder | Opus | max | 219,087 (last run) | rival, constraint | | |
 | Table and hands: round of fixes from both lists | builder | Opus | max | 558,296 (last run) | unspoken, hands | | |
 | Switch and mix: round of fixes | builder | Opus | max | 775,908 (last run) | switch, mix | | |
+| Networks: round of fixes from both lists | builder | Opus | max | 696,878 (last run) | sequence.networks, roles.networks | | |
 
 "Last run": a restart of the machine at about 18:04 UTC stopped these six builders after two to three hours. They went on from their saved state, and only the part after the restart has a number.
 

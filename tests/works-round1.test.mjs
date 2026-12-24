@@ -34,6 +34,7 @@ ok(few.small === 0, `${few.small} of ${few.n} puzzles have fewer than ten figure
 ok(/Chance is left out/.test(P.plate(TR.scripted('works', 'controls'), P.start(TR.scripted('works', 'controls')), { w: 336, h: 288 })), 'the first board doesn’t say that chance is left out');
 { let n = 0; for (const id of ['plain', 'split', 'forwhom']) for (let s = 1; s < 20; s++) { const i = P.ideas.find(x => x.id === id), it = TR.make('works', id, i.lv[0], s); if (it.answer.say === '?') continue; if (!/chance is left out/.test(P.run(it, { p: null, say: '?' }, P.fill(it, { p: null, say: '?' })).say)) n++; } ok(!n, `${n} runs after "can’t be known" don’t name chance`); }
 /* S3 */
+console.log('right by pair of heights: ' + Object.entries(by).map(([k, o]) => `${2 * k - 1}-${2 * k} all together ${share(o.all, o.n)}, its opposite ${share(o.turned, o.n)}`).join(' · '));
 for (const [k, o] of Object.entries(by)) { if (k < 3) continue; const name = `heights ${2 * k - 1} and ${2 * k}`; ok(o.turned / o.n <= 0.4, `${name}: the opposite of all together is right in ${share(o.turned, o.n)} %`); ok(o.all / o.n >= 0.25, `${name}: what all together says is right in only ${share(o.all, o.n)} %`); }
 ok(miss.known / miss.n >= 0.25, `where a row is missing, it can be known all the same in only ${share(miss.known, miss.n)} %`);
 /* k1: the same dice on two heights */
@@ -56,4 +57,6 @@ for (const i of P.ideas.filter(x => x.held)) { let n = 0, right = 0; for (let l 
 { const it = TR.make('works', 'cut', 4, 3); let w = P.start(it); w = P.tap(it, P.tap(it, w, 'e0'), 'e1'); ok(w.p.length === 2, 'a second tap on two marked rows takes them back'); w = P.tap(it, P.tap(it, w, 'helps'), 'helps'); ok(w.say === 'helps', 'a second tap on a verdict takes it back'); }
 { let n = 0; for (let s = 1; s <= 30; s++) { const it = TR.make('works', 'split', 8, s); if (!it.trap) continue; const a = it.trap.answer, r = P.run(it, a, P.fill(it, a)), html = r.work ? P.plate(it, r.work, { w: 366, h: 470 }) + P.tools(it, r.work) : ''; if ((html.match(/works-row[^"]*works-off/g) || []).length !== 2 || /key on works-off/.test(html) !== (a.say !== it.answer.say)) n++; } ok(!n, `${n} misses don’t show which half was wrong`); }
 for (const id of ['bundle', 'already', 'cut', 'risk', 'before', 'forwhom', 'after']) ok(!!P.script['first_' + id], `${id}: nobody shows how to mark the two rows`);
+/* found by the long run: where the rows can tell, nobody may be missing from By ending (a board on which only the winners were asked is meant to be empty there) */
+{ let n = 0; for (const i of P.ideas) for (let l = i.lv[0]; l <= i.lv[1]; l++) for (let s = 1; s <= 150; s++) { const it = TR.make('works', i.id, l, s * 103 + l * 11); if (it && it.answer.say !== '?' && it.data.views.includes('end') && it.data.cells[0][3].some((_, k) => !it.data.cells.some(c => c[3][k]))) n++; } ok(!n, `${n} boards have an ending that nobody had`); }
 end('works-round1');

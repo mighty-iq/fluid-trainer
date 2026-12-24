@@ -35,7 +35,7 @@
   const LAZY = [d => [rk(d, S, neg(C)), rk(d, neg(S), C)], d => [rk(d, neg(C), S), rk(d, C, neg(S))], d => [rk(d, neg(E), S), rk(d, E, neg(S))], d => [rk(d, S, neg(C)), rk(d, E, neg(S))], d => [rk(d, neg(TALL), S), rk(d, TALL, neg(S))], d => [rk(d, LESS, S), rk(d, neg(LESS), neg(S))], d => { const k = d.t.findIndex(x => x.p.length > 1 || x.veil || x.torn); return k < 0 ? [0, 0] : [k, rk(d, E, neg(S))]; }];
 
   /** Does a rule that goes by one number tell the ends? Among equal ones it takes any, so the shelf is mixed first: no place on it gains by the filter. */
-  const lazy = (r, d, e, free) => { const m = r.shuffle(range(d.t.length)), q = Object.assign({}, d, { t: m.map(i => d.t[i]) }), hit = a => m[a[0]] === e[0] && m[a[1]] === e[1]; return ONE.some(k => hit(Q[k](q))) || !free && LAZY.some(f => hit(f(q))); };
+  const lazy = (r, d, e) => { const m = r.shuffle(range(d.t.length)), q = Object.assign({}, d, { t: m.map(i => d.t[i]) }), hit = a => m[a[0]] === e[0] && m[a[1]] === e[1]; return ONE.some(k => hit(Q[k](q))) || LAZY.some(f => hit(f(q))); };
 
   /* ---------- dealing ---------- */
   /** o: make(r, lv, turned) → { t: things, dress?, line?, need?, base?, by?, ask? } or null · fixed: the order on the shelf tells the story · quick · why(d, e, n) with n(i) the name of a thing · clear: false = the idea itself is the plain step · law, turn, dress: list */
@@ -46,7 +46,7 @@
         const x = o.make(r, lv, turned, dress, want, form); if (!x) continue; x.form = form; const d = Object.assign({ dress }, x), t = o.fixed ? x.t : r.shuffle(x.t); d.t = t.map(y => Array.isArray(y) ? { p: [y] } : y); delete d.ask; delete d.x; delete d.form;
         if (d.t.some(y => y.p.some(p => p.some(q => q < 1)) || !d.need && y.p.some(p => p[1] > 20 || p[0] > 12 || p[0] > 4 * p[1]))      /* a cup shows four dots at most */
           || new Set(d.t.map(y => JSON.stringify(y.p))).size < d.t.length) continue;
-        const e = M.ends(d); if (!e || want && !TR.same(want, e) || !d.need && !near(d, e, o.at(lv), o.any) || lv > 3 && !d.need && lazy(r, d, e, o.free) && r.chance(0.997) || d.need && PILES.some(f => TR.same(f(d), e)) && r.chance(0.985) || (typeof o.clear === 'function' ? o.clear(form) : o.clear !== false) && !clear(d, e) || o.check && !o.check(d, e, turned, x)) continue;
+        const e = M.ends(d); if (!e || want && !TR.same(want, e) || !d.need && !near(d, e, o.at(lv), o.any) || lv > 3 && !d.need && lazy(r, d, e) && r.chance(0.997) || d.need && PILES.some(f => TR.same(f(d), e)) && r.chance(0.985) || (typeof o.clear === 'function' ? o.clear(form) : o.clear !== false) && !clear(d, e) || o.check && !o.check(d, e, turned, x)) continue;
         const bad = q => q && q[0] !== q[1] && !TR.same(q, e), told = o.quick ? typeof o.quick === 'function' ? o.quick(d, turned, x) : o.quick : null, q = Array.isArray(told) && typeof told[0] === 'string' ? told.map(k => Q[k](d)).find(bad) : typeof told === 'string' ? Q[told](d) : told, wrong = bad(q); if (o.quick && !wrong) continue;
         d.why = o.why(d, e, i => M.name(d, i), turned, x);
         const item = { ask: typeof x.ask === 'function' ? x.ask(P.DRESS[d.dress].up.toLowerCase(), P.DRESS[d.dress].down.toLowerCase()) : x.ask || P.DRESS[d.dress].ask, data: d, answer: e, trap: wrong ? { move: 'fits', answer: q } : null, d: d.need ? 0.5 : +TR.clamp(0.5 + (0.15 + 0.07 * (1 - o.at(lv)) - margin(d, e)) * 3, 0.15, 0.85).toFixed(3) }; if (o.law) item.law = Object.assign({ without: q.slice() }, turned ? { turned: true } : {}); return item;
@@ -119,19 +119,17 @@
     check: (d, e, t, x) => { const p = potOf(d), [a, b] = d.t[p].p; return !TR.same(a, b) && (x.form === 'mid' ? !e.includes(p) && Q.scoops(d)[0] === p : e[x.form === 'top' ? 0 : 1] === p); },
     why: (d, e, n, t, x) => { const m = D(d), h = `Both jugs of the pot are ${N(x.x)}, so it is ${N(x.x)}`; return x.form === 'mid' ? `${h}. ${n(e[0])} is ${m.more}, ${n(e[1])} ${m.less}.` : x.form === 'top' ? `${h}: the ${UP(d)} here. ${n(e[1])} is ${DOWN(d)}.` : `${h}: the ${DOWN(d)} here. ${n(e[0])} is ${UP(d)}.`; }
   });
-  add('portion', [8, 10], 'What you add is a mix, too: stronger than the jug lifts it, weaker pulls it down. And a little of it does little.', {
-    /* free of the filter: all four begin with the same jug, so most dots and most empty squares nearly always tell the ends. No filter helps; only another shelf would. */
-    free: true, dress: ['syrup', 'paint'], forms: ['mix', 'much', 'much'], clear: false, make: (r, lv, t, dress, w, form) => {
-      const g = jug(r, [1, 3], [1, 4]); if (M.gcd(...g) > 1) return null; const k = r.range(1, 3), a = g.map(x => x * k), up = lv < 9 ? [r.range(1, 2), r.range(1, 3)] : jug(r, [1, 4], [1, 4]), down = lv < 9 ? [1, r.range(1, 6)] : jug(r, [1, 3], [2, 7]), line = 'The same jug four times. Into three of them something goes.', small = l => l.every(p => Math.max(...p) <= 9), things = l => [{ p: [a], note: 'nothing' }, ...l.map(q => ({ p: [a, q] }))];
-      if (form === 'mix') { const twin = lv < 9 ? 1 : r.pick([1, 2]), same = g.map(x => x * twin); return v(up) < 1.2 * v(a) || v(down) > 0.85 * v(a) || TR.same(a, same) || !small([a, up, down, same]) ? null : { line, x: [a, up, down], t: things([up, down, same]) }; }
-      const lift = r.chance(0.5), S = lift ? 1 : -1; let little, much, o, fits = false;      // the stronger jug is the smaller one, and the bigger one moves the pot further
-      for (let n = 0; n < 60 && !fits; n++) { little = lift ? jug(r, [1, 4], [1, 3]) : jug(r, [1, 2], [2, 7]); much = lift ? jug(r, [2, 9], [2, 9]) : jug(r, [1, 6], [4, 9]); o = jug(r, [1, 9], [1, 9]); fits = small([a, little, much, o]) && S * M.cmp(little, much) > 0 && S * M.cmp(much, a) > 0 && S * M.cmp(o, a) < 0 && little[1] < much[1] && S * M.cmp(add2(a, much), add2(a, little)) > 0 && !!plain(add2(a, little), add2(a, much)); }
-      if (!fits) return null;
-      return { line, x: [a, little, much, lift], t: things([little, much, o]) };
+  /* Four jugs of the same mix, each of another size, and one of the same two portions goes into each. */
+  add('portion', [8, 10], 'The same portion moves a small jug more than a big one.', {
+    dress: ['syrup', 'paint'], clear: false, make: (r, lv) => {
+      const g = jug(r, [1, 3], [1, 4]), up = jug(r, [1, 5], [1, 4]), down = jug(r, [1, 3], [1, 7]); if (M.gcd(...g) > 1 || v(up) < 1.3 * v(g) || v(down) > 0.77 * v(g)) return null;
+      const sizes = r.sample([1, 2, 3, 4, 5, 6], 4), l = r.pick([[1, 1, 0, 0], [1, 1, 0, 0], [1, 1, 1, 0], [1, 0, 0, 0]]).map((s, i) => [g.map(q => q * sizes[i]), s ? up : down]); if (l.some(p => p.some(q => Math.max(...q) > 9))) return null;
+      return { line: lv < 9 ? 'Four equally strong jugs. Something goes into each.' : 'Something goes into each of these jugs.', x: [l, up, down], t: l.map(p => ({ p })) };
     },
-    quick: (d, t, x) => { if (x.form === 'mix') return [M.ends(d)[0], d.t.findIndex(y => y.p.length < 2)]; const f = by((e, i) => v(e.t[i].p[e.t[i].p.length - 1])); return f(d); },
-    check: (d, e, t, x) => x.form === 'mix' ? e.every(i => d.t[i].p.length > 1) : TR.same(d.t[e[x.x[3] ? 0 : 1]].p[1], x.x[2]) && plain(add2(x.x[0], x.x[1]), add2(x.x[0], x.x[2])),
-    why: (d, e, n, t, x) => { const m = D(d); if (x.form === 'mix') { const [a, u, w] = x.x.map(N); return `${a} is in all four. ${u} is ${m.more} and lifts it, ${w} is ${m.less} and pulls it down.`; } const [a, l, b, up] = x.x; return `${N(l)} is ${up ? m.more : m.less}, but little: the jug becomes ${N(add2(a, l))}. With ${N(b)} it becomes ${N(add2(a, b))}.`; }
+    /* the quick player looks at what goes in, and takes the fullest jug it goes into */
+    quick: (d, t, x) => [x.x[1], x.x[2]].map((q, k) => range(4).filter(i => TR.same(d.t[i].p[1], q)).sort((a, b) => S(d, b) - S(d, a) || C(d, b) - C(d, a))[0]),
+    check: (d, e, t, x) => [x.x[1], x.x[2]].every((q, k) => TR.same(d.t[e[k]].p[1], q) && range(4).every(i => !TR.same(d.t[i].p[1], q) || d.t[i].p[0][1] >= d.t[e[k]].p[0][1])),
+    why: (d, e, n, t, x) => `All four began equally ${D(d).hi}, and small jugs move most: ${N(x.x[1])} lifts ${N(d.t[e[0]].p[0])}, ${N(x.x[2])} pulls ${N(d.t[e[1]].p[0])} down.`
   });
   add('times', [9, 12], 'The strongest jug doesn’t make the strongest pot. Every pour moves the pot towards what goes in, from where it is by then.', {
     fixed: true, clear: false, dress: ['syrup', 'paint'], want: r => { const i = r.pick([0, 1, 2, 2, 3, 3]); let j = i > 2 ? r.pick([0, 0, 0, 1]) : i > 1 ? r.pick([0, 1, 1, 3]) : r.int(4); while (j === i) j = r.int(4); return [i, j]; },

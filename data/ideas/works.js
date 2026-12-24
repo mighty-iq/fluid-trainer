@@ -35,6 +35,7 @@
     const S = solve(d); if (!S.say || o.want && S.say !== o.want || !clear(d)) return null;
     const it = { data: d }, fair = S.fair.filter(p => d.views.includes(viewOf(p[0]))), answer = { p: fair.length ? clearest(d, o.best && fair.filter(p => viewOf(p[0]) === o.best).length ? fair.filter(p => viewOf(p[0]) === o.best) : fair, S.say).slice().sort() : null, say: S.say }, fix = a => a ? { p: a.p ? a.p.slice().sort() : null, say: a.say } : null, trap = fix(o.trap), without = o.law ? fix(o.law.without) : null;
     if (!d.alt && !sure(d, S, answer.p, !o.pooled)) return null;
+    if (S.say !== '?' && d.views.includes('end') && d.cells[0][3].some((_, k) => !d.cells.some(c => c[3][k]))) return null;      // everybody ended the same way: an empty row under By ending (where only the winners were asked it belongs there)
     if (trap && P.judge(it, trap).right || without && P.judge(it, without).right) return null;
     d.why = o.why(d, answer); if (!d.why) return null; const ask = o.ask || question(d);
     return { ask, data: d, answer, retry: !P.W.given(d), trap: trap ? { move: o.move || 'fits', answer: trap } : null, law: without ? { without, turned: !!o.law.turned } : null, d: TR.clamp(o.d === undefined ? 0.5 : o.d, 0.05, 0.95) };

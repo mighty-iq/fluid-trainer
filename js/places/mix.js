@@ -46,7 +46,7 @@
   const COINS = Object.assign({}, DRESS.syrup, { up: 'Most', down: 'Least' }), W = d => d.by === 'coins' ? COINS : DRESS[d.dress], count = (n, w) => `${n} ${w[n === 1 ? 0 : 1]}`;
   /** A thing by its numbers: “3 in 5”, “the pot”. */
   function name(d, i) {
-    const x = d.t[i]; if (d.flow) return ['at the start', 'after jug 1', 'after jug 2', 'after jug 3'][i]; if (x.veil) return 'the unseen jug'; if (x.p.length > 1) { const l = range(d.t.length).filter(j => d.t[j].p.length > 1); return l.length < 2 ? 'the pot' : l.length > 2 ? `with ${x.p[1].join(` ${W(d).in} `)}` : i === l[0] ? 'the first pot' : 'the second pot'; }
+    const x = d.t[i]; if (d.flow) return ['at the start', 'after jug 1', 'after jug 2', 'after jug 3'][i]; if (x.veil) return 'the unseen jug'; if (x.p.length > 1) { const l = range(d.t.length).filter(j => d.t[j].p.length > 1); return l.length < 2 ? 'the pot' : l.length > 2 ? `the ${x.p[0].join(` ${W(d).in} `)} pot` : i === l[0] ? 'the first pot' : 'the second pot'; }
     if (d.need) return x.p[0].join(', ').replace(/, (\d+)$/, ' and $1'); return x.torn ? 'the torn one' : `${x.p[0][0]} ${W(d).in} ${x.p[0][1]}`;
   }
 
@@ -77,7 +77,7 @@
   const UP = '<svg viewBox="0 0 24 20" aria-hidden="true"><path d="M12 2 22 18H2Z"/></svg>', DOWN = '<svg viewBox="0 0 24 20" aria-hidden="true"><path d="M12 18 2 2h20Z"/></svg>', SIGN = { ok: 'M-4.500 .5-1.200 4 5-4', no: 'M-4-4 4 4M4-4-4 4' };
   const label = (d, p, torn) => d.need ? p.map((n, k) => `<b style="--w:${d.need[k]}">${n}</b>`).join('') : `<b>${p[0]}</b><i>${W(d).in}</i><b>${p[1]}${torn ? '–' + (p[1] + torn) : ''}</b>`;
   /** The short name of a pot, under what became of it. */
-  const tag = (d, i) => { const l = range(d.t.length).filter(j => d.t[j].p.length > 1); return l.length > 2 ? '+ ' + d.t[i].p[1].join(` ${W(d).in} `) : name(d, i).replace(/^the (first|second) /, '$1 '); };
+  const tag = (d, i) => { const l = range(d.t.length).filter(j => d.t[j].p.length > 1); return l.length > 2 ? name(d, i).replace('the ', '') : name(d, i).replace(/^the (first|second) /, '$1 '); };
   /** One thing. how: undefined as it stands · 'sum' everything poured together · 'stir' the same, stirred · 'pour' into a glass, all with the same water · 'glass' as it stands there then. m: 0 or 1 = the mark on it; s: a sign. */
   function thing(d, i, m, how, s, part) {
     const fresh = how === 'pour'; if (fresh) how = 'glass';
