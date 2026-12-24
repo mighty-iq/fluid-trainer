@@ -216,7 +216,7 @@
         if (id === 'main' || !U.$('[data-do="' + CSS.escape(id) + '"]:not([disabled])', root)) return; const w = p.tap(item, st.work, id); return w === st.work || w.fixed || p.main(item, w).now ? undefined : act(id);
       }
       const g = st.guide !== null ? item.guide[st.guide] : null;
-      if (g && g.at !== id) { const n = U.$('.point', root); if (n) { n.classList.remove('nudge'); void n.offsetWidth; n.classList.add('nudge'); } if (!st.ring) { st.ring = 1; U.toast('Tap the one with the pink ring.'); } return; }
+      if (g && g.at !== id) { const n = U.$('.point', root); if (n) { n.classList.remove('nudge'); void n.offsetWidth; n.classList.add('nudge'); } if (!st.ring) { st.ring = 1; const word = n ? n.textContent.trim().replace(/\s+/g, ' ') : ''; U.toast(word && word.length < 25 ? 'Tap “' + word + '”.' : 'Tap where it just blinked.'); } return; }
       if (st.tapMs === null) { clock(); st.tapMs = Math.round(st.ms); }
       if (id === 'main') {
         const m = p.main(item, st.work); if (!m.ready || stuck()) return hint();

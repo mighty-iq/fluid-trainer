@@ -4,7 +4,7 @@
    work        { row: 'LMR…', sure }   the levers pulled so far, left, middle, right · sure: "Give up" was tapped once */
 (function () {
   'use strict';
-  const TR = globalThis.TR, ASK = 'Three levers. Make the arrow stop in the box before the moves run out.', PUSH = { L: -1, M: 0, R: 1 }, LEVER = { L: 'left', M: 'middle', R: 'right' };
+  const TR = globalThis.TR, ASK = 'Make the arrow stand still in the box. Passing through doesn’t count.', PUSH = { L: -1, M: 0, R: 1 }, LEVER = { L: 'left', M: 'middle', R: 'right' };
 
   /* ---------- the rule: the lever changes the speed, a slope under the needle too, then it moves; the springs at both ends throw it back as fast as it came ---------- */
   function tick(d, s, lever) {

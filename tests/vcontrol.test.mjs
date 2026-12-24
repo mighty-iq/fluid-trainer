@@ -2,7 +2,7 @@
    node tests/vcontrol.test.mjs      Every check is also run on a spoiled copy and has to notice it. */
 import { createHash } from 'node:crypto'; import { load, ok, end } from './load.mjs';
 const T = load(), P = T.places.vcontrol, KEYS = Array.from({ length: 8 }, (_, i) => 'v' + (i + 1)), items = () => KEYS.map(k => T.scripted('vcontrol', k)), words = s => s.trim().split(/\s+/).length;
-const DIGEST = '8b1d45a85a98adde2bc0e328';
+const DIGEST = '565d223f06927cc055abc6af';
 
 /* ---------- the second program: the needle goes place by place and turns round at the ends ---------- */
 function second(d, row) {
