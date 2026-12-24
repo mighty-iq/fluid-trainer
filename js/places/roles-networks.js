@@ -111,14 +111,15 @@
     return { S, w, h: S.boxes[1][1] + S.boxes[1][3], f: [one(D.da, 0), one(D.db, 1)] };
   }
   /** One of the two drawings. i: 0 the first, 1 the second. o: what the run shows: { lab, ink, hot, ok: all of it is right, bad: a point, part: lists of points, star: false, f: other places for the points, from: where they come from } */
+  const pts = a => a === null || a === undefined ? [] : Array.isArray(a) ? a : [a], wrong = (D, a) => pts(a).find(p => apart(D, p));      // D.two: the star has a twin, and the answer is both points, sorted
   function side(D, w, i, f, o) {
-    const g = i ? D.b : D.a, star = i ? w.a : D.s, live = !o, dim = o && o.dim; o = o || { ink: star === null ? [] : own(g, star) }; const F = o.f || f[i], ink = new Set(o.ink || []), hot = new Set(o.hot || []), part = p => o.part ? o.part.findIndex(l => l.includes(p)) : -1;
+    const g = i ? D.b : D.a, stars = i ? pts(w.a) : [D.s], star = stars.length ? stars[0] : null, live = !o, dim = o && o.dim, spoken = i ? W.order(f[1]) : null; o = o || { ink: stars.flatMap(p => own(g, p)) }; const F = o.f || f[i], ink = new Set(o.ink || []), hot = new Set(o.hot || []), part = p => o.part ? o.part.findIndex(l => l.includes(p)) : -1;
     const flat = g.e.some(e => e[2] === 2) ? ' roles-networks-flat' : '';      // where thick lines count, nothing else may make a line look thicker
     const cls = (k, a, b) => ink.has(k) ? (o.ok ? 'ok' : i && !o.even ? 'on' : 'ink') + flat : o.part && (a === star || b === star) ? 'roles-networks-off' : o.ok === 2 ? 'ok' : dim ? 'dim' : '';
     const points = all(g.n).map(p => {
-      const lab = o.lab && o.lab[p] !== undefined && o.lab[p] !== null ? o.lab[p] : '', mark = w.m && w.m[i][p], me = p === star, c = me ? i ? w.old && live ? 'old' : 'mine' : 'roles-networks-me' : '', look = g.look ? g.look[p] ? ' roles-networks-lit' : ' roles-networks-dark' : '';
+      const lab = o.lab && o.lab[p] !== undefined && o.lab[p] !== null ? o.lab[p] : '', mark = w.m && w.m[i][p], me = stars.includes(p), c = me ? i ? w.old && live ? 'old' : 'mine' : 'roles-networks-me' : '', look = g.look ? g.look[p] ? ' roles-networks-lit' : ' roles-networks-dark' : '';
       const inner = me && !(lab !== '' && o.count) ? STAR : lab !== '' ? lab : mark !== undefined && !o.lab ? sign(mark) : g.look && g.look[p] ? '' : '', state = o.ok === 2 || (o.ok && (me || hot.has(p))) ? ' ok' : o.bad === p ? ' bad' : hot.has(p) ? ' roles-networks-hot' : part(p) >= 0 ? ' roles-networks-p' + Math.min(2, part(p)) : '', can = live && (i || D.notes) && !(!i && w.pen === null);
-      return W.point(F, p, { id: (i ? 'b' : 'a') + p, do: i ? true : !!D.notes, label: `${i ? 'point ' + (p + 1) : 'point ' + letter(p)}${me ? ', the star' : ''}${mark !== undefined ? ', ' + NAME[mark] : ''}`, on: i ? me : undefined, cls: can ? '' : 'roles-networks-still', in: W.disc(inner, [c + look + state, me ? 'roles-networks-on' : ''].join(' ').trim()), from: o.from });
+      return W.point(F, p, { id: (i ? 'b' : 'a') + p, do: i ? true : !!D.notes, label: `${i ? 'point ' + (spoken.indexOf(p) + 1) : 'point ' + letter(p)}${me ? ', the star' : ''}${mark !== undefined ? ', ' + NAME[mark] : ''}`, on: i ? me : undefined, cls: can ? '' : 'roles-networks-still', in: W.disc(inner, [c + look + state, me ? 'roles-networks-on' : ''].join(' ').trim()), from: o.from });
     }).join('');
     return `<div class="net-l">${o.from ? W.flow(g, o.from, F, cls) : W.lines(g, F, cls)}</div>${points}`;
   }
@@ -131,8 +132,9 @@
   /* ---------- the run ---------- */
   /** Rings around a point: what is 0, 1, 2 … lines away, and the lines that lead there. */
   const rings = (g, p) => { const d = W.far(g, p), l = []; g.e.forEach(([a, b], k) => { const x = Math.min(d[a], d[b]); (l[x] = l[x] || []).push(k); }); return l; };
-  function play(it, q, slow) {
-    const D = it.data, { f } = stage(D, last), w = { a: q, m: [{}, {}] }, o = [], show = (A, B, t) => { o.push({ at: 'A', show: side(D, w, 0, f, A), ok: true, t }, { at: 'B', show: side(D, w, 1, f, B), ok: true, t }); }, x = apart(D, q), A0 = { ink: own(D.a, D.s) }, B0 = { ink: own(D.b, q) };
+  /** q: what was tapped. Two points: the run is about the first one that is wrong. */
+  function play(it, tapped, slow) {
+    const D = it.data, { f } = stage(D, last), bad = wrong(D, tapped), q = bad === undefined ? pts(tapped)[0] : bad, w = { a: [q].concat(pts(tapped).filter(p => p !== q)), m: [{}, {}] }, o = [], show = (A, B, t) => { o.push({ at: 'A', show: side(D, w, 0, f, A), ok: true, t }, { at: 'B', show: side(D, w, 1, f, B), ok: true, t }); }, x = apart(D, q), A0 = { ink: own(D.a, D.s) }, B0 = { ink: own(D.b, q) };
     if (x) {
       show(A0, B0, 'a'); if (x.id !== 'count') show(Object.assign({ lab: { [D.s]: deg(D.a, D.s) }, count: true }, A0), Object.assign({ lab: { [q]: deg(D.b, q) }, count: true }, B0), 'b');      // as many lines: that isn't it
       const c = x.id === 'count' ? { count: x.kind === 'count' } : {}; show(Object.assign({}, c, x.a), Object.assign({}, c, x.b), 'c');
@@ -151,9 +153,9 @@
     id: 'roles.networks', name: 'Same roles', version: 1,
     how: 'Both drawings show the same network: the same points, the same lines. The second one is shaken up, so the points lie somewhere else. Tap the point that the star is now. The four signs are notes: tap a sign, then one point in each drawing that you think belong together.',
     levels: ['Count the lines', 'Look at the neighbours', 'Ways and arrows', 'Triangles and gates', 'Rings and long ways', 'Two and three steps out'],
-    ideas: [], script: {}, controls: () => null, CUES, apart, four, triangles, toEnd, sizes, bits, own, walks, TURNS,
+    ideas: [], script: {}, controls: () => null, pts, wrong, CUES, apart, four, triangles, toEnd, sizes, bits, own, walks, TURNS,
 
-    start: it => Object.assign({ a: null }, it.data.notes ? { pen: null, m: none } : {}),
+    start: it => Object.assign({ a: it.data.two ? [] : null }, it.data.notes ? { pen: null, m: none } : {}),
     plate,
     tools(it, w) {
       const D = it.data; if (!D.notes) return `<p class="roles-networks-note">Both have ${many(D.a.n, 'point')} and ${lines(D.a.e.length)}.</p>`;
@@ -165,24 +167,25 @@
       if (id[0] === 'n') return Object.assign({}, w, { pen: w.pen === i ? null : i });
       const k = id[0] === 'b' ? 1 : 0; if (!(i >= 0 && i < D.a.n)) return w;
       if (w.pen !== null && w.pen !== undefined) { const m = w.m.map(x => Object.assign({}, x)), had = m[k][i] === w.pen; for (const p in m[k]) if (m[k][p] === w.pen) delete m[k][p]; if (!had) m[k][i] = w.pen; const both = [0, 1].every(j => Object.values(m[j]).includes(w.pen)); return Object.assign({}, w, { m }, !had && both ? { pen: null } : {}); }      // it lies in both drawings: put away by itself
+      if (k && D.two) { const v = Object.assign({}, w, { a: w.old ? [i] : w.a.includes(i) ? w.a.filter(p => p !== i) : w.a.slice(-1).concat(i) }); delete v.old; return v; }
       if (!k || (i === w.a && !w.old)) return w; const v = Object.assign({}, w, { a: i }); delete v.old; return v;
     },
-    main: (it, w) => ({ label: 'Check', ready: w.a !== null, final: true, why: w.pen !== null && w.pen !== undefined ? 'The note sign is still in your hand. Tap it again to put it away.' : 'Tap a point in the second drawing.' }),
-    value: (it, w) => w.a,
-    fill: (it, a) => Object.assign({ a }, it.data.notes ? { pen: null, m: none } : {}),
-    judge: (it, a) => ({ right: Number.isInteger(a) && a >= 0 && !apart(it.data, a) }),
-    same: (it, a, b) => a === b || (a !== null && b !== null && !apart(it.data, a) && !apart(it.data, b)),
+    main: (it, w) => ({ label: 'Check', ready: pts(w.a).length === (it.data.two ? 2 : 1), final: true, why: w.pen !== null && w.pen !== undefined ? 'The note sign is still in your hand. Tap it again to put it away.' : it.data.two ? w.a.length ? 'One more point is missing.' : 'Tap two points in the second drawing.' : 'Tap a point in the second drawing.' }),
+    value: (it, w) => it.data.two ? w.a.slice().sort((x, y) => x - y) : w.a,
+    fill: (it, a) => Object.assign({ a: Array.isArray(a) ? a.slice() : a }, it.data.notes ? { pen: null, m: none } : {}),
+    judge: (it, a) => ({ right: it.data.two ? Array.isArray(a) && a.length === 2 && a[0] !== a[1] && wrong(it.data, a) === undefined : Number.isInteger(a) && a >= 0 && !apart(it.data, a) }),
+    same: (it, a, b) => TR.same(a, b),
     keys(it, w, on) { const D = it.data, { f } = stage(D, last), k = W.keys(f[1], 'b', on); if (D.notes) ['q', 'w', 'e', 'r'].forEach((c, i) => { k[c] = 'n' + i; }); return k; },
     run(it, a, w) {
       const { x, steps } = play(it, a); if (!x) return { end: 'right', say: it.data.win, steps };
       return { end: 'breaks', say: x.say, steps, work: Object.assign({}, w || {}, { a, old: 1 }, it.data.notes ? { pen: null, m: w && w.m || none } : {}) };
     },
     tell(it, w) { const work = this.fill(it, it.answer); return { say: it.data.why, steps: play(it, it.answer, true).steps, work }; },
-    refuted(it, a) { if (a === null || a === undefined) return null; const x = apart(it.data, a); return x ? { at: x.at } : null; },
+    refuted(it, a) { const p = wrong(it.data, a), x = p === undefined ? null : apart(it.data, p); return x ? { at: x.at } : null; },
     why: it => it.data.why,
-    words(it, w) { const D = it.data, m = i => w.m ? Object.keys(w.m[i]).map(p => ` ${cap(NAME[w.m[i][p]])}: ${i ? +p + 1 : letter(p)}.`).join('') : '', lit = (g, n) => g.look ? ` Lit: ${all(g.n).filter(p => g.look[p]).map(n).join(', ')}.` : ''; return `First drawing, points A to ${letter(D.a.n - 1)}. Lines: ${W.words(D.a, letter)}.${lit(D.a, letter)} The star is ${letter(D.s)}.${m(0)} Second drawing, points 1 to ${D.b.n}. Lines: ${W.words(D.b, p => p + 1)}.${lit(D.b, p => p + 1)}${m(1)} ${w.a === null ? 'No point is chosen.' : 'You chose ' + (w.a + 1) + '.'}`; },
+    words(it, w) { const D = it.data, spoken = W.order(stage(D, last).f[1]), no = p => String(spoken.indexOf(+p) + 1), m = i => w.m ? Object.keys(w.m[i]).map(p => ` ${cap(NAME[w.m[i][p]])}: ${i ? no(p) : letter(p)}.`).join('') : '', lit = (g, n) => g.look ? ` Lit: ${all(g.n).filter(p => g.look[p]).map(n).join(', ')}.` : ''; return `First drawing, points A to ${letter(D.a.n - 1)}. Lines: ${W.words(D.a, letter)}.${lit(D.a, letter)} The star is ${letter(D.s)}.${m(0)} Second drawing, points 1 to ${D.b.n}. Lines: ${W.words(D.b, no)}.${lit(D.b, no)}${m(1)} ${pts(w.a).length ? 'You chose ' + W.list(pts(w.a).map(no)) + '.' : 'No point is chosen.'}`; },
     looks: it => { const l = [{ a: it.answer }]; return it.data.notes ? [{ a: it.answer, pen: 1, m: [{ 0: 0, 1: 1, 2: 2, 3: 3 }, { 0: 3, 1: 2, 2: 1, 3: 0 }] }] : l; },
-    thumb(it, b) { const D = it.data, one = (g, d, s, x) => { const f = W.fit(d, 74, 66, { small: 8, most: 10 }); return `<g transform="translate(${x} 3)">${W.thumb(g, f, p => p === s ? 'var(--mark)' : '')}</g>`; }; return `<svg viewBox="0 0 160 72" width="${b.w}" height="${b.h}" aria-hidden="true">${one(D.a, D.da, D.s, 2)}${one(D.b, D.db, it.answer, 84)}</svg>`; }
+    thumb(it, b) { const D = it.data, one = (g, d, s, x) => { const f = W.fit(d, 74, 66, { small: 8, most: 10 }); return `<g transform="translate(${x} 3)">${W.thumb(g, f, p => pts(s).includes(p) ? 'var(--mark)' : '')}</g>`; }; return `<svg viewBox="0 0 160 72" width="${b.w}" height="${b.h}" aria-hidden="true">${one(D.a, D.da, D.s, 2)}${one(D.b, D.db, it.answer, 84)}</svg>`; }
   });
   Object.assign(P, { LAT, NUM, lines, many, cap, STAR, stage });
 })();

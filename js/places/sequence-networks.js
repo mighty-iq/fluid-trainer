@@ -82,7 +82,7 @@
     value: (it, w) => it.data.how === 'two' ? sorted(w.a) : w.a.slice(),
     fill: (it, a) => ({ a: a.slice() }),
     judge: (it, a) => ({ right: Array.isArray(a) && same(a, it.answer) }),
-    keys(it, w, on) { const D = it.data, k = K[D.k], o = W.keys(layout(D, last).main.f, 'p', on, p => !k.can || k.can(D, w, p)); if (k.names === K.names) for (let p = 0; p < D.g.n; p++) o[letter(p).toLowerCase()] = 'p' + p; return o; },
+    keys(it, w, on) { const D = it.data, k = K[D.k], may = p => !k.can || k.can(D, w, p), o = W.keys(layout(D, last).main.f, 'p', on, may); for (const d in o) if (/^\d$/.test(d)) delete o[d]; for (let p = 0; p < D.g.n; p++) if (may(p)) o[k.number ? p + 1 : letter(p).toLowerCase()] = 'p' + p; return o; },      // the letter that stands on a point or that a screen reader says; no digits, they are days and calls. Houses carry O and B for their colours, so they have numbers
     run(it, a, w) {
       const D = it.data, q = reason(it, a), next = { a: a.slice(), old: 1 };
       if (q.end === 'right') return { end: 'right', say: D.win, steps: play(D, null, a) };
@@ -151,28 +151,7 @@
     }
   };
 
-  /* ---------- a phone chain. Point p is number p + 1 in the order of the calls. D.host: who called whom (null: the first one), D.n: how many are shown, D.g: arrows from the one who calls, D.rule: a reading by name ---------- */
-  /** Who calls number k (counted from 0) if hosts[1 … k − 1] is what happened so far. */
-  const CALL = {
-    two: { w: 1, say: 'two calls each, the oldest first', f: (h, k) => first(h, k, 2) }, three: { w: 1, say: 'three calls each, the oldest first', f: (h, k) => first(h, k, 3) }, one: { w: 1, say: 'the newest one calls', f: (h, k) => k - 1 }, start: { w: 1, say: 'the first one calls everybody', f: () => 0 },
-    again: { w: 2, say: 'the same one calls again', f: (h, k) => k > 1 ? h[k - 1] : 0 }, next: { w: 2, say: 'always the next one calls', f: (h, k) => k > 1 ? Math.min(k - 1, h[k - 1] + 1) : 0 }, round: { w: 2, say: 'every round everybody calls once', f: (h, k) => { let n = 1; while (2 * n <= k) n *= 2; return k - n; } },
-    stairs: { w: 2, say: 'every round one more calls', f: (h, k) => { let s = 1, n = 1; while (k >= s + n) { s += n; n++; } return k - s; } },
-    mix: { w: 3, say: 'one call, then two calls', f: (h, k) => { let p = 0, c = 0; for (let i = 1; i < k; i++) { c++; if (c >= (p % 2 ? 2 : 1)) { p++; c = 0; } } return Math.min(p, k - 1); } }, grow: { w: 3, say: 'everybody calls one more', f: (h, k) => { let p = 0, c = 0; for (let i = 1; i < k; i++) { c++; if (c > p) { p++; c = 0; } } return Math.min(p, k - 1); } }
-  };
-  function first(h, k, c) { for (let p = 0; p < k; p++) { let n = 0; for (let i = 1; i < k; i++) if (h[i] === p) n++; if (n < c) return p; } return k - 1; }
   const PHONE = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3 6 2 7.500 5.500 5.800 7C6.500 8.700 7.500 9.700 9 10.300L10.600 8.600 14 10 13 13C8 14.500 1.800 8 3 3Z"/></svg>';
-  K.calls = {
-    readings(D) { const ids = [D.rule].concat(Object.keys(CALL).filter(k => k !== D.rule)); return ids.map((id, i) => { const c = CALL[id], h = D.host.slice(0, D.n); let stop = null; for (let k = 1; k < D.n && !stop; k++) if (c.f(h, k) !== h[k]) stop = { p: k, was: h[k], by: c.f(h, k) }; for (let k = D.n; k < D.n + D.want; k++) h.push(c.f(h, k)); const says = h.slice(D.n); return { id: i ? id : 'rule', w: c.w, say: c.say, says: says.every(p => p < D.n) ? says : null, stop }; }); },      // somebody who isn't in the drawing yet can't be tapped
-    faces: D => all(D.g.n).map(p => ({ t: p + 1 })), names: (D, p) => 'number ' + (p + 1),
-    mine: (D, i, o, w) => Object.assign({}, o, { c: 'mine', b: [w.a.map((p, j) => p === w.a[i] ? D.n + 1 + j : 0).filter(Boolean).join(' '), ''] }),
-    miss: (D, q) => `${quote(q.say)} Number ${q.stop.p + 1} was called by ${q.stop.was + 1}, not ${q.stop.by + 1}.`,
-    words: D => `The lines go from the one who calls.`,
-    film(D, q, f, a) {
-      const F = this.faces(D), o = [{ pts: Object.fromEntries(F.map((x, p) => [p, Object.assign({}, x, { c: p ? 'dim' : FRESH })])), go: '' }], ink = {}, last_ = q && q.stop ? q.stop.p : D.n - 1, tap = q ? a : D.host.slice(D.n);
-      for (let k = 1; k <= last_; k++) { const by = D.host[k], bad = q && q.stop && k === last_; ink[W.line(D.g, by, k)] = bad ? 'bad' : 'ink'; o.push({ pts: { [k]: Object.assign({}, F[k], { c: bad ? 'bad' : FRESH + ' sequence-networks-pop' }) }, go: bad ? flying(f, q.stop.by, k, PHONE, 18) : flying(f, by, k, PHONE, 18), line: (I => x => I[x] || '')(Object.assign({}, ink)), bad: bad ? 'p' + k : undefined }); }
-      if (!q || !q.stop) o.push({ pts: Object.fromEntries(uniq(tap).map(p => [p, Object.assign({}, F[p], { c: q ? 'mine' : 'ok', b: [tap.map((x, j) => x === p ? D.n + 1 + j : 0).filter(Boolean).join(' '), q ? '' : 'ok'] })])), go: '' }); return o;
-    }
-  };
 
   /* ---------- a plant that grows. D.past[0]: another plant of the same kind after it grew, new: its new points, D.g: the plant that is asked about, D.rule: a reading by name ---------- */
   const most = g => Math.max(...all(g.n).map(p => deg(g, p))), beside = g => all(g.n).filter(p => deg(g, p) === 1).flatMap(p => W.map(g).near[p]), rim = (g, d) => { const A = W.anchors(d.s), y = all(g.n).map(p => A[d.at[p]]), mid = [0, 1].map(i => TR.sum(y.map(q => q[i])) / g.n), far = y.map(q => Math.hypot(q[0] - mid[0], q[1] - mid[1])), cut = sorted(far)[Math.floor(g.n / 2)]; return all(g.n).filter(p => far[p] >= cut); };
@@ -304,9 +283,9 @@
       const { c } = rumours(D), n = D.g.n, F = D.from.map(p => W.far(D.g, p)), L = [{ id: 'rule', w: 1, says: all(n).filter(p => c[p] === 3 || !c[p]), stop: null }], t = rumours(D).t, add = (id, x) => { const l = x.filter(p => !t[p] || t[p] > D.now), q = l.length && this.any(D, l, L[0].says); if (q) L.push(Object.assign(q, { id })); };
       add('half', all(n).filter(p => F[0][p] === F[1][p])); add('drawn', (l => { const m = Math.min(...l.map(x => x[1])); return l.filter(x => x[1] < m + 0.35).map(x => x[0]); })(all(n).filter(p => !D.from.includes(p)).map(p => [p, Math.abs(drawn(D, p, D.from[0]) - drawn(D, p, D.from[1]))]))); add('touch', all(n).filter(p => { const l = W.map(D.g).near[p].map(q => c[q]); return l.includes(1) && l.includes(2); })); return L;
     },
-    any(D, a, right) { const { c, t } = rumours(D), p = a.filter(x => c[x] === 1 || c[x] === 2).sort((x, y) => t[x] - t[y])[0]; if (p !== undefined) return { id: 'one', w: 4, says: a, stop: { p, t: t[p], c: c[p] } }; const q = right.filter(x => !a.includes(x)).sort((x, y) => (t[x] || 99) - (t[y] || 99))[0]; return q === undefined ? null : { id: 'gap', w: 4, says: a, stop: { p: q, t: t[q] || 0, gap: true } }; },
+    any(D, a, right) { const { c, t } = rumours(D), p = a.filter(x => c[x] === 1 || c[x] === 2).sort((x, y) => t[x] - t[y])[0]; if (p !== undefined) return { id: 'one', w: 4, says: a, stop: { p, t: t[p], c: c[p] } }; return null; },      // nobody wrong among them: then only the number of missing ones is said, never who
     faces: D => { const { c, t } = rumours(D); return c.map((k, p) => t[p] && t[p] <= D.now ? { t: SAID[k], c: TINT[k] } : {}); }, mine: (D, i, o) => Object.assign({}, o, { c: 'mine', t: '×' }), can: (D, w, p) => { const t = rumours(D).t[p]; return !t || t > D.now; },
-    miss: (D, q) => q.stop.gap ? q.stop.t ? `On day ${q.stop.t} this one hears both, too.` : 'This one never hears a word, so it believes none, too.' : `On day ${q.stop.t} this one hears only one of them, and believes it.`,
+    miss: (D, q) => `On day ${q.stop.t} this one hears only one of them, and believes it.`,
     film(D, q, f, a) { const { c, t, by } = rumours(D), end = q ? q.stop.t || 1 : Math.max(...t), on = new Set(), back = p => { on.add(p); (by[p] || []).forEach(back); }; if (q) back(q.stop.p); const o = [{ pts: Object.fromEntries(c.map((k, p) => [p, t[p] === 1 ? { t: SAID[k], c: TINT[k] } : q && a.includes(p) ? { t: '×', c: 'mine' } : {}])), go: '' }], ink = {}; for (let d = 2; d <= end; d++) { const l = all(D.g.n).filter(p => t[p] === d && (!q || on.has(p))); l.forEach(p => by[p].forEach(b => { ink[W.line(D.g, b, p)] = 'ink'; })); o.push({ pts: Object.fromEntries(l.map(p => [p, { t: SAID[c[p]], c: q && p === q.stop.p ? 'bad' : c[p] === 3 ? q ? TINT[3] : 'ok' : TINT[c[p]] }])), go: l.map(p => by[p].map(b => flying(f, b, p, c[b] === 1 ? RED : BLUE, 14)).join('')).join(''), line: (I => k => I[k] || '')(Object.assign({}, ink)), bad: q && d === q.stop.t ? 'p' + q.stop.p : undefined }); } if (q && !q.stop.t) o.push({ pts: { [q.stop.p]: { c: 'bad' } }, bad: 'p' + q.stop.p }); if (!q) o.push({ pts: Object.fromEntries(a.filter(p => !c[p]).map(p => [p, { t: '×', c: 'ok' }])), go: '' }); return o; }
   };
 
@@ -317,9 +296,9 @@
   K.gossip = {
     names: (D, p) => letter(p), tells: (D, p) => p === D.who ? 'with the hat' : '',
     readings(D) { const { at } = gossip(D), n = D.g.n, L = [{ id: 'rule', w: 1, says: all(n).filter(p => at[p] > 0), stop: null }], add = (id, l) => { const q = l.length && !same(l, L[0].says) && this.any(D, l, L[0].says); if (q) L.push(Object.assign(q, { id })); }, other = at.map((_, p) => p); add('all', other.filter(p => p !== D.who)); add('near', W.map(D.g).near[D.who].slice()); const t = gossip(Object.assign({}, D, { back: !D.back })).at; add('turned', other.filter(p => t[p] > 0)); return L; },
-    any(D, a, right) { const { at } = gossip(D), p = a.find(x => at[x] < 0); if (p !== undefined) { const c = callsOf(D, p); return { id: 'one', w: 4, says: a, stop: { p, k: D.back ? c[0] : c[c.length - 1] } }; } const q = right.filter(x => !a.includes(x)).sort((x, y) => D.back ? at[y] - at[x] : at[x] - at[y])[0]; return q === undefined ? null : { id: 'gap', w: 4, says: a, stop: { p: q, k: at[q], gap: true } }; },
+    any(D, a, right) { const { at } = gossip(D), p = a.find(x => at[x] < 0); if (p !== undefined) { const c = callsOf(D, p); return { id: 'one', w: 4, says: a, stop: { p, k: D.back ? c[0] : c[c.length - 1] } }; } return null; },
     faces: D => all(D.g.n).map(p => ({ t: FACE, hat: p === D.who, c: p === D.who ? FIRST : '' })), mine: (D, i, o) => Object.assign({}, o, { c: 'mine' }), can: (D, w, p) => p !== D.who, go: (D, f) => W.tags(D.g, f, k => k + 1),
-    miss(D, q) { const s = q.stop; return s.gap ? D.back ? `This one’s secret gets on its way in call ${s.k}.` : `This one hears it, too, in call ${s.k}.` : D.back ? `Its first call was number ${s.k}, and from there it never got through.` : `Its last call was number ${s.k}, and the other one didn’t know it yet.`; },
+    miss(D, q) { const s = q.stop; return D.back ? `Its first call was number ${s.k}, and from there it never got through.` : `Its last call was number ${s.k}, and the other one didn’t know it yet.`; },
     words: D => `The calls in order: ${D.g.e.map(e => letter(e[0]) + ' with ' + letter(e[1])).join(', ')}.`,
     film(D, q, f, a) {
       const { at, by } = gossip(D), m = D.g.e.length, o = [], F = this.faces(D), seen = {}, tags = (k, x) => W.tags(D.g, f, i => i + 1, i => i === k ? x || 'on' : ''), ink = {}; o.push({ pts: Object.fromEntries(F.map((x, p) => [p, q && a.includes(p) ? Object.assign({}, x, { c: 'mine' }) : x])), go: tags(-1) });
@@ -331,7 +310,7 @@
   /* ---------- two colours in turn. D.start: the first house; D.now: the days that are shown ---------- */
   const COLOUR = ['orange', 'blue'], HOUSE = ['sequence-networks-r2', 'sequence-networks-r1'], paint = p => D => W.far(D.g, D.start)[p], house = (d, x) => Object.assign({ t: d < 0 ? '' : 'OB'[d % 2], c: d < 0 ? '' : HOUSE[d % 2], sq: true }, x);
   K.paint = {
-    names: (D, p) => 'house ' + letter(p), tells: (D, p) => { const d = paint(p)(D); return d < D.now ? COLOUR[d % 2] : 'not painted yet'; },
+    number: true, names: (D, p) => 'house ' + (p + 1), tells: (D, p) => { const d = paint(p)(D); return d < D.now ? COLOUR[d % 2] : 'not painted yet'; },
     readings(D) { const F = W.far(D.g, D.start), clash = D.g.e.find(([a, b]) => F[a] === F[b]), L = [{ id: 'rule', w: 1, says: sorted(clash.slice(0, 2)), stop: null }], add = (id, l) => { if (l && !same(sorted(l), L[0].says)) L.push(Object.assign(this.any(D, sorted(l)), { id })); }, by = f => D.g.e.filter(e => e !== clash).map(e => [e[0], e[1], f(e[0]) + f(e[1])]).sort((x, y) => y[2] - x[2])[0].slice(0, 2); add('last', by(p => F[p])); add('knot', by(p => deg(D.g, p))); return L; },
     any(D, a) { const F = W.far(D.g, D.start), j = W.line(D.g, a[0], a[1]) >= 0; return { id: 'pair', w: 3, says: a, stop: { p: a[0], q: a[1], joined: j, a: F[a[0]] % 2, b: F[a[1]] % 2 } }; },
     faces: D => W.far(D.g, D.start).map(d => house(d < D.now ? d : -1)), mine: (D, i, o) => Object.assign({}, o, { c: 'mine' }),
@@ -360,5 +339,5 @@
     }
   };
 
-  Object.assign(P, { told, follow, drawn, quote, flying, deg, FRESH, FIRST, DOT, CALL, GROW, WALK, HATS, wear, path, at, race, calls, rumours, gossip });
+  Object.assign(P, { told, follow, drawn, quote, flying, deg, FRESH, FIRST, DOT, GROW, WALK, HATS, wear, path, at, race, calls, rumours, gossip });
 })();
