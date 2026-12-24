@@ -66,11 +66,26 @@
   /** A land for the first screen: four hills and one line. */
   M.sample = () => ({ places: { missing: { lit: 1, gauge: 7 }, order: { lit: 1, gauge: 4 }, flaw: { lit: 1, gauge: 3 }, carry: { lit: 1, gauge: 8 } }, lines: { key: { found: { missing: 1, order: 1, carry: 1 }, named: { name: '' }, stops: {} } } });
 
-  /** o: { line: law shown, tap: places can be tapped, crop: [x, y, w, h], bare: no names, grow: the isolines draw themselves } */
+  /* ---------- the fog: land nobody has been to. It says that there is more, not how much ---------- */
+  const litAt = S => Object.keys(AT).filter(id => S.places[id] && S.places[id].lit).map(id => AT[id]);
+  /** Short level strokes, as a map draws mist, wherever no lit hill is near. */
+  function mist(S) {
+    const lit = litAt(S), r = TR.rng('mist'), later = M.later(S).map(x => x.at); let d = '';
+    for (let y = 16, row = 0; y < base - 26; y += 12, row++) for (let x = 6 + (row % 2) * 13; x < W - 12; x += 26) {
+      const a = r(), b = r(), n = noise(x * 1.7, y * 1.7); if (n < -0.24 || lit.some(q => Math.hypot((x + 7 - q[0]) / 1.12, y - q[1] - 4) < 60) || later.some(q => Math.hypot(x + 7 - q[0], (y - q[1] - 8) * 1.3) < 34) || Object.values(ASK).some(q => Math.abs(x + 7 - q[0]) < 76 && Math.abs(y - q[1] + 4) < 11)) continue;
+      d += `M${(x + a * 6).toFixed(1)} ${(y + b * 3).toFixed(1)}h${(7 + b * 9).toFixed(1)}`;
+    }
+    return d;
+  }
+  /** The kinds the draw keeps for later that lie on this player's paper: [{ kind, place, at }]. */
+  M.later = S => TR.params.draw.list.filter(k => TR.measure.closed(S, k)).map(kind => { const place = TR.type(TR.measure.typeOf(kind)).place; return { kind, place, at: AT[place] }; }).filter(x => x.at && x.at[1] < base - 30);
+
+  /** o: { line: law shown, fog: the land nobody has been to can be tapped, tap: places can be tapped, crop: [x, y, w, h], bare: no names, grow: the isolines draw themselves } */
   M.svg = function (S, o) {
     o = o || {}; M.fit(S); const ROAD = road(), g = land(S), crop = o.crop || [0, 0, W, H], esc = TR.esc; let s = '';
     s += `<g class="far">${g.far.map(d => `<path d="${d}"/>`).join('')}</g>`;
     s += `<g class="near">${g.lines.map((d, i) => `<path pathLength="1" style="--i:${i}" d="${d}"${i % 4 === 3 ? ' class="fat"' : ''}/>`).join('')}</g>`;
+    if (o.fog) s += `<g class="fog" data-fog><rect x="0" y="0" width="${W}" height="${Math.round(base - 24)}"/><path d="${mist(S)}"/></g>`;
     s += `<path class="road" d="${ROAD}"/><path class="road in" d="${ROAD}"/>`;
     for (const k of SETTINGS) { const [x, y] = settingAt(k), met = S.seenSettings && S.seenSettings[k]; s += `<circle class="mile${met ? ' met' : ''}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${met ? 3.6 : 2}"/>`; }
     const lit = id => S.places[id] && S.places[id].lit, regions = new Set(TR.registry.filter(t => !t.case && lit(t.place)).map(t => t.region)); if (S.seenSettings) regions.add('life');
@@ -82,6 +97,7 @@
       for (let i = 0; i < pts.length; i++) { const st = l.stops[keys[i]]; s += `<circle class="stop${st && !st.first ? ' ring' : ''}" cx="${pts[i][0]}" cy="${pts[i][1]}" r="6.5"/>`; }
     }
     for (const r of TR.regions) { const q = r.id === 'life' ? [180, H - 22] : ASK[r.id]; if (!bare && regions.has(r.id) && q) s += `<text class="ask" x="${q[0]}" y="${q[1]}" text-anchor="middle">${esc(r.name)}</text>`; }
+    if (o.tap) for (const x of M.later(S)) s += `<g class="later" data-later tabindex="0" role="button" aria-label="${esc(TR.places[x.place].name)}: opens later, drawn by lot"><rect x="${x.at[0] - 42}" y="${x.at[1] - 22}" width="84" height="50" fill="transparent"/><circle cx="${x.at[0]}" cy="${x.at[1]}" r="11"/><text x="${x.at[0]}" y="${x.at[1] + 25}" text-anchor="middle">opens later</text></g>`;
     for (const id in AT) {
       const [x, y] = AT[id], p = S.places[id], name = TR.places[id] ? TR.places[id].name : ''; if (!lit(id) || (!TR.places[id] && !bare)) continue;
       if (bare) { s += `<path class="peak" d="M${x} ${y - 6}l6 10h-12z"/>`; continue; }

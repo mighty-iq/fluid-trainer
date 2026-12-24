@@ -125,6 +125,8 @@ The counts of "found" are the numbered points in each report, not single puzzles
 | Visitors' screen, Unknown games, Control room, Puppet | builder | Opus | max | 620,643 (last run after a restart) | three visitors | | |
 | More held-back ideas, three guides rewritten | builder | Opus | max | 782,996 (last run after a restart) | sort, barter, who | | |
 | Cases (Small decisions), Tongues, Kin | builder | Opus | max | 500,821 (last run after a restart) | three visitors | | |
+| Flow of the loop, three lessons, card and notices | builder | Opus | high | 561,136 (last run after a restart) | all | | |
+| Climb, weekly goal, tabs, playtest tools | builder | Opus | high | 417,159 | all | | |
 | Show me, What decided it?, item screen | builder | Opus | high | 712,630 | all 28 places and the cases | | |
 | 214 ideas for 19 kinds in new worlds (strings, networks, numbers) | ideas | Fable | high | 447,422 | sequence, missing, flaw, transform, order, carry, sort, guess, probe, teach, twoways, objection.claims | | |
 | 95 ideas for five new places | ideas | Fable | high | 333,636 | switch, mix, works, rival, unspoken | | |

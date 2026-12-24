@@ -1,0 +1,33 @@
+/* Climb, the goal, the fog on the map, the guests, the test tools. */
+.climb{display:grid;gap:10px}.climb-see{display:grid;justify-items:center}.climb-map{display:block;width:100%;max-width:430px;height:auto;max-height:min(46dvh,380px)}
+.climb-map path{stroke-linejoin:round;stroke-linecap:round}.climb-map text{font-size:11px;font-weight:700;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.climb-ahead{opacity:.75}.grow .climb-won{stroke-dasharray:1;animation:draw .7s ease-out both;animation-delay:calc(var(--i)*55ms)}.grow .climb-flag{animation:climb-flag .5s ease-out both;animation-delay:.9s}.climb-next{animation:climb-next 1.6s ease-in-out infinite}
+@keyframes climb-flag{from{opacity:0;transform:translateY(-14px)}}@keyframes climb-next{50%{stroke-width:4.6}}
+.climb-txt{display:grid;gap:7px}.climb-txt h1{font-size:calc(30px*var(--fs))}.climb-txt h1 .num{font-size:1.5em;line-height:.95}.climb-lead{font-size:calc(17.5px*var(--fs));line-height:1.3;font-weight:600}.climb-txt .link{justify-self:start}
+.climb-card{border:1.5px solid var(--ink);border-radius:18px;background:var(--bg);padding:12px 16px}.climb-card .climb{gap:4px}.climb-top{display:flex;justify-content:space-between;gap:12px;color:var(--mute);font-weight:600}.climb-top b{color:var(--ink)}
+.climb-best{font-weight:650;color:var(--mark)}.climb-from{color:var(--mute);font-size:calc(13.5px*var(--fs))}
+.climb-signs{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:3px;max-width:380px;height:20px;align-items:center;justify-items:center}.climb-signs i{width:6px;height:6px;border-radius:50%;background:var(--edge)}
+.climb-signs .yes{width:16px;height:14px;border-radius:0;background:var(--ink);clip-path:polygon(50% 0,100% 100%,0 100%)}.climb-signs .not{width:15px;height:15px;border-radius:0;background:var(--bad);clip-path:polygon(18% 0,50% 32%,82% 0,100% 18%,68% 50%,100% 82%,82% 100%,50% 68%,18% 100%,0 82%,32% 50%,0 18%)}
+.climb-do{display:flex;flex-wrap:wrap;gap:10px}.climb-do .btn{flex:1 1 140px}
+@media(max-height:660px){.climb-map{max-height:35dvh}.climb-card{padding:8px 14px}.climb{gap:6px}.climb-txt{gap:4px}.climb-txt h1{font-size:calc(25px*var(--fs))}.climb-lead{font-size:calc(16px*var(--fs))}.full .in:has(.climb){gap:8px;padding-top:10px}}
+@media(max-height:480px) and (orientation:landscape){.climb{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:14px;align-items:center}.climb-map{max-height:62dvh}.full .in:has(.climb)>*,.full:has(.climb) .foot>*{max-width:600px}.full:has(.climb) .foot{padding-block:4px}.climb-card .climb-map{max-height:45dvh}.climb-card{padding:4px 14px}.climb-txt h1{font-size:calc(21px*var(--fs))}.climb-txt{gap:2px}.climb-lead{font-size:calc(15.5px*var(--fs));line-height:1.2}.climb-txt p{line-height:1.3}.full .in:has(.climb){gap:5px;padding-block:6px 2px}.climb-do .btn{min-height:44px;padding-block:4px}.climb-txt .link{padding-block:6px}.full:has(.climb) .foot .btn{min-height:44px}}
+body:has(.climb) .noteb{right:auto;left:8px}
+@media(min-width:900px) and (min-height:560px){.full .in:has(.climb)>*{max-width:760px}.full .in .climb{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center}.climb-map{max-width:none;max-height:52dvh}}
+
+/* the goal: a ruler */
+.ticks{display:flex;align-items:flex-end;gap:3px;height:18px;max-width:300px}.ticks i{flex:1 1 0;max-width:22px;height:11px;border-left:2px solid var(--edge);opacity:.6}.ticks i.long{height:17px}.ticks i.on{border-left-width:4px;border-color:var(--ink);opacity:1}
+.ticks-say{display:block;color:var(--mute);font-size:calc(13px*var(--fs));line-height:1.3;margin-top:3px}.card .goal{display:flex;align-items:center;gap:12px}.card .goal .ticks{flex:1}.card .goal .ticks-say{margin:0}.goal-box{padding:12px 14px;display:grid;gap:8px}.goal-box .seg button{flex:1}.goal-box p{margin:0}
+
+/* the fog, and what opens later */
+.map .fog path{stroke:var(--edge);stroke-width:1.5;opacity:.55}.map .fog rect{fill:transparent;cursor:pointer}.map .later{cursor:pointer}.map .later circle{fill:var(--bg);stroke:var(--edge);stroke-width:1.8;stroke-dasharray:3 4}.map .later text{font-size:11px;font-weight:600;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px}.map .later:focus-visible{outline:none}.map .later:focus-visible circle{stroke:var(--mark);stroke-width:3;stroke-dasharray:none}
+.map-do{display:flex;gap:10px;flex-wrap:wrap}.map-do .btn{flex:1 1 140px}
+
+/* you */
+.mine{display:grid;gap:8px;margin:0;padding:0;list-style:none}.mine li{border-left:4px solid var(--ink);padding:2px 0 2px 12px;font-weight:600;line-height:1.35}
+.guests{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(136px*var(--fs)),1fr));gap:10px}.guest{border:1.5px solid var(--edge);border-radius:14px;background:var(--panel);padding:8px 10px 10px;display:grid;gap:4px;text-align:left;font-weight:700;line-height:1.2;align-content:start}.guest svg{width:100%;height:auto;max-height:84px;display:block}.guest small{font-weight:500;color:var(--mute);font-size:calc(13px*var(--fs))}
+.opt{flex-wrap:wrap}.opt>span:first-child{flex:1 1 120px}
+.wall-btn{border-color:var(--ink)}
+/* test tools */
+.kit{display:grid;gap:6px}.kit h3{margin:8px 0 0}.kit div{display:flex;flex-wrap:wrap;gap:6px}.kit .card-btn{flex:1 1 auto;text-align:center}
+.seg button{min-width:44px}
+.pool-text{display:grid;gap:4px}.pool-text textarea{font-size:max(13px,calc(13px*var(--fs)));line-height:1.35}
