@@ -103,7 +103,7 @@
       if (w.via) continue;
       if (w.k === 'if' && w.f.length > 1) { w.j = joint(); for (const [i] of w.f) { lines.push([i, w.j]); wide.push([i, w.j, w.t]); } lines.push([w.j, w.t]); }
       else if (w.k === 'one') { w.j = joint(); const [a, b, c] = w.l; for (const i of w.l) lines.push([i, w.j]); wide.push([a, w.j, b], [b, w.j, c], [a, w.j, c]); }
-      else if (w.k === 'gate') { lines.push([w.a, w.g, 1], [w.g, w.b, 1]); wide.push([w.a, w.g, w.b, 1]); }
+      else if (w.k === 'gate') { lines.push([w.a, w.g, 1], [w.g, w.b, 2]); wide.push([w.a, w.g, w.b, 1]); }
       else { const [a, b] = w.k === 'if' ? [w.f[0][0], w.t] : [w.a, w.b]; if (a === b) loops.push([w, a, joint()]); else lines.push(w.k === 'if' ? [a, b] : [a, b, 1]); }
     }
     return { kind, lines, wide, loops };
@@ -114,7 +114,7 @@
     for (let i = 0; i < K; i++) for (let j = i + 1; j < K; j++) l.push([0, i, j, -1, -1, box.includes(i) && box.includes(j) ? 3 : kind[i] + kind[j]]);
     lines.forEach(([i, j, box], a) => {
       l.push([1, i, j, -1, -1, box ? 3 : kind[i] + kind[j]]); for (let z = 0; z < K; z++) if (z !== i && z !== j) l.push([2, i, j, z, -1, kind[z]]);
-      for (let b = a + 1; b < lines.length; b++) { const [k, m] = lines[b], s = i === k || i === m ? i : j === k || j === m ? j : -1; l.push(s < 0 ? [3, i, j, k, m, 0] : [4, s, s === i ? j : i, s === k ? m : k, -1, 0]); }
+      for (let b = a + 1; b < lines.length; b++) { const [k, m] = lines[b], s = i === k || i === m ? i : j === k || j === m ? j : -1; l.push(s < 0 ? [3, i, j, k, m, box === 2 || lines[b][2] === 2 ? 1 : 0] : [4, s, s === i ? j : i, s === k ? m : k, -1, 0]); }
     });
     for (const [a, k, b, g] of wide) l.push([5, k, a, b, -1, g || 0]); for (const [, a, z] of loops) { l.push([6, a, z, -1, -1, 0]); for (const [i, j] of lines) if (i === a || j === a) l.push([7, a, z, i === a ? j : i, -1, 0]); }
     return { l, of: range(K).map(i => l.filter(q => q.indexOf(i, 1) > 0 && q.indexOf(i, 1) < 5)) };
@@ -125,7 +125,7 @@
       case 0: return T.near[a * n + b] >> q[5] & 1 ? 400 : q[5] === 0 && T.far[a * n + b] < 78 ? 9 : 0;      // two that stand too close, or closer than they have to
       case 1: { const f = T.far[a * n + b], dx = Math.abs(X(a) - X(b)), dy = Math.abs(Y(a) - Y(b)); return (T.short[a * n + b] >> q[5] & 1 ? 260 : 0) + (f > 100 ? (f - 100) >> 1 : 0) + (dx && dy && dx !== dy ? 5 : 0); }
       case 2: return T.way[(a * n + b) * n + pos[q[3]]] >> q[5] & 1 ? 260 : 0;                   // a lamp in the way of a wire
-      case 3: return cross(a, b, pos[q[3]], pos[q[4]]) ? 80 : 0;
+      case 3: return cross(a, b, pos[q[3]], pos[q[4]]) ? q[5] ? 300 : 80 : 0;      // never over the line that carries the “=”
       case 4: { const v = angle(a, b, pos[q[3]]); return v > 88 ? 220 : v > 74 ? 40 : 0; }        // two wires that leave a lamp side by side
       case 5: return angle(a, b, pos[q[3]]) > (q[5] ? -40 : 20) ? q[5] ? 90 : 60 : 0;
       case 6: return Math.max(Math.abs(X(a) - X(b)), Math.abs(Y(a) - Y(b))) !== 1 ? 300 : 0;

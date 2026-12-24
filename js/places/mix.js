@@ -120,13 +120,18 @@
   const tools = (item, w) => { const d = item.data, D = W(d); return `<div class="mix-tools">${[[UP, D.up, 'up'], [DOWN, D.down, 'down']].map(([g, t, id], k) => `<button class="key" data-do="${id}" aria-pressed="${w.s === k}">${g}<span><b>${t}</b><small>${w.a[k] === null ? w.s === k ? 'tap it above' : 'not yet' : name(d, w.a[k])}</small></span></button>`).join('')}</div>`; };
 
   /* ---------- the run: poured together, stirred, into equal glasses, and if both ends are right in a row from weak to strong ---------- */
+  /** What beats thing j, the nearest first; the right end only if nothing else does by one part in twenty. If there is a choice, one that is told apart without large numbers. */
+  function next(d, k, l, j, right) {
+    const at = l.indexOf(j), v = i => { const p = all(d, i); return p[0] / p[1]; }, o = (k ? l.slice(0, at).reverse() : l.slice(at + 1)).filter(i => i !== right && (k ? v(i) < 0.95 * v(j) : v(i) > 1.05 * v(j)));
+    const easy = o.find(i => !/ about |(?:With|In|For) (?:1[3-9]|[2-9]\d) /.test(beyond(d, k, i, j))); return easy !== undefined ? easy : o.length ? o[0] : right;
+  }
   function film(item, a, blank) {
     const d = item.data, l = order(d), v = d.t.map((_, i) => all(d, i)), best = v[l[l.length - 1]], part = i => v[i][0] * best[1] / (v[i][1] * best[0]), marks = blank ? [null, null] : a, steps = [], step = (at, show, t, ok) => steps.push({ at, show, ok: ok !== false, t });
-    const right = item.answer, k = a[0] !== right[0] ? 0 : a[1] !== right[1] ? 1 : -1, pair = k < 0 ? null : [a[k], right[k]], seen = d.t.map((_, i) => i).filter(i => !pair || pair.includes(i));      // after a miss only the two are poured that prove it; the rest keeps its secret for the second try
+    const right = item.answer, k = a[0] !== right[0] ? 0 : a[1] !== right[1] ? 1 : -1, rival = k < 0 ? -1 : next(d, k, l, a[k], right[k]), pair = k < 0 ? null : [a[k], rival], seen = d.t.map((_, i) => i).filter(i => !pair || pair.includes(i));      // after a miss only two are poured: the marked one and one that beats it, if possible not the right end itself. The rest keeps its secret for the second try
     const mixed = !d.need && (d.base || d.t.some(x => x.p.length > 1 || x.veil)); if (mixed) seen.forEach(i => { const x = d.t[i]; if (d.base || x.p.length > 1 || x.veil) step('t' + i, thing(d, i, markOf(marks, i), 'sum'), 'sum'); });
     if ((d.dress === 'syrup' || d.dress === 'paint') && !d.flow && d.by !== 'coins') seen.forEach(i => step('t' + i, thing(d, i, markOf(marks, i), 'stir', null, part(i)), 'stir'));
     seen.forEach(i => step('t' + i, thing(d, i, markOf(marks, i), 'pour', null, part(i)), d.flow ? 'pour' + i : 'pour'));
-    if (pair) { step('t' + right[k], thing(d, right[k], markOf(marks, right[k]), 'glass', 'no', part(right[k])), 'end', false); return { steps, bad: { k, i: right[k], j: a[k] } }; }
+    if (pair) { step('t' + a[k], thing(d, a[k], markOf(marks, a[k]), 'glass', 'no', part(a[k])), 'end', false); return { steps, bad: { k, i: rival, j: a[k] } }; }
     step('row', `<div class="mix-sorted">${l.map(i => one(d, i, marks, 'glass', null, part(i))).join('')}</div>`, 'sort'); right.forEach((i, j) => step('t' + i, thing(d, i, j, 'glass', 'ok', part(i)), 'end' + j)); return { steps, bad: null };
   }
   /** Why thing i goes beyond thing j, which was marked: by the plainest step there is. k: 0 = it is stronger, 1 = weaker. A pot goes by what it comes to; that stands under its glass by then. */

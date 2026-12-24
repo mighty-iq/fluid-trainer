@@ -123,7 +123,7 @@
       return `<i class="setseen-cell setseen-c${H.c}${held ? ' setseen-held' : ''}${!held && !eye ? ' setseen-mine' : ''}"><svg viewBox="-24 -13 48 26" aria-hidden="true">${q ? `<path class="setseen-what${m === '?' ? ' setseen-set' : ''}" transform="translate(0 -1) scale(1.500)" d="${SIGN['?']}"/>` : `${m ? `<g transform="translate(0 -1.500) scale(.66)">${H.body}</g>` : ''}<path class="setseen-floor" d="M-12 9.500h24"/>`}${held ? `<g transform="translate(-24.500 -11) scale(.72)"><path class="setseen-hand" d="${HAND}"/></g>` : eye ? `<g transform="translate(-24.500 -8.500) scale(.62)"><path class="setseen-look" d="${EYE}"/><circle class="setseen-k" cx="12" cy="12" r="3.500"/></g>` : ''}</svg></i>`;
     }).join('')}<i class="setseen-tick"></i></div>`;
   }
-  const said = (d, q) => (q.h.length ? `${names(d, q.h)} held ${pose(q.s[q.h[0]])}` : 'only watched') + ': ' + d.who.map((k, i) => `${k} ${pose(q.s[i])}`).join(', ');
+  const said = (d, q) => (q.h.length ? q.h.map(i => `${nm(d, i)} held ${pose(q.s[i])}`).join(', ') : 'only watched') + ': ' + d.who.map((k, i) => `${k} ${pose(q.s[i])}`).join(', ');
 
   /* ---------- the film: what happens after Check ---------- */
   const setup = d => ({ hold: pairs(d.hold), see: pairs(d.see) });
@@ -145,7 +145,7 @@
     const done = say => ({ end: right ? 'right' : 'breaks', say, l });
     /** Plays the next run in one wiring; stops at `at`, if that one is not to go on. */
     const go = (A, first, at) => {
-      add({ wires: A.w, cap: (first === SURE && !sole ? 'One way that fits.' : first) + (A.w.some(q => q && q[1]) ? ' (≠ the opposite)' : '') }); add({ wires: A.w, ticks: true, cap: first === SURE && !sole ? 'Others fit, too. They all say the same.' : 'It fits every run on the tape.' }); const st = l[l.length - 1].st.slice(), good = [];
+      add({ wires: A.w, cap: (first === SURE && !sole ? 'One way that fits.' : first) + (A.w.some(q => q && q[1]) ? ' (≠ the opposite)' : '') }); add({ wires: A.w, ticks: true, cap: first === SURE && !sole && !S.marks.includes('?') ? 'Others fit, too. They all say the same.' : 'It fits every run on the tape.' }); const st = l[l.length - 1].st.slice(), good = [];
       for (const q of waves(d, A.w, A.s)) { q.l.forEach(i => { st[i] = A.s[i]; if (d.ask.includes(i) && (truth[d.ask.indexOf(i)] === A.s[i] || truth[d.ask.indexOf(i)] === '?') && marks[i] === truth[d.ask.indexOf(i)]) good.push(i); }); const stop = at !== undefined && q.l.includes(at); add({ wires: A.w, ticks: true, live: q.live, st: st.slice(), good: good.slice(), bad: stop ? at : undefined, cap: 'The next run.' }, !stop); if (stop) return; }
     };
     const W = S.W.length ? S.W : [{ w: d.w, s: play(d.w, hold, see) }], A = real(d, W), SURE = 'This is who watches whom.', sole = W.every(y => TR.same(y.w, W[0].w));      // said only where the tape leaves one wiring

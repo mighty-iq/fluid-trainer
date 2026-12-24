@@ -1,0 +1,29 @@
+/* Missing piece, with pictures. Everything here starts with missing-grids-; the pieces come from world Grids. */
+.missing-grids{position:relative}
+.missing-grids-sheet{display:grid;grid-auto-rows:var(--c);background:var(--panel);box-shadow:0 0 0 2px var(--ink);border-radius:3px}
+.missing-grids-c{width:var(--c);height:var(--c);padding:0;border:0;margin:0;background:none;box-shadow:inset -1px -1px 0 var(--line);display:grid;place-items:center;position:relative;border-radius:0;color:var(--ink)}
+.missing-grids-c svg{width:100%;height:100%;display:block;overflow:visible}
+/* a covered cell: a striped cover with a question mark, then what the player put there */
+.missing-grids-hole{box-shadow:inset 0 0 0 2px var(--edge)}
+.missing-grids-shut{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--edge) 34%,var(--panel)) 0 5px,color-mix(in srgb,var(--edge) 16%,var(--panel)) 5px 10px)}
+.missing-grids-shut b{font-size:calc(var(--c)*.46);font-weight:750;line-height:1;color:var(--ink)}
+.missing-grids-hole:not(.missing-grids-shut){box-shadow:inset 0 0 0 2.5px var(--mark);background:var(--mark2)}
+.missing-grids-on{box-shadow:inset 0 0 0 4px var(--mark)!important;z-index:1}
+.missing-grids-old:not(.missing-grids-on){box-shadow:inset 0 0 0 2px var(--edge);background:none}
+.missing-grids-hole.missing-grids-won{box-shadow:none;background:var(--ok2)}.missing-grids-done{stroke:var(--ok);stroke-width:2.2;stroke-linejoin:miter}
+/* the run */
+.running .missing-grids-c{transition:opacity .2s}.running .missing-grids-c:not(.lit){opacity:.42}
+.missing-grids-c.lit{z-index:2;filter:none}.missing-grids-c.bad{z-index:3;box-shadow:inset 0 0 0 4px var(--bad);background:var(--bad2)}
+.missing-grids-fly{animation:missing-grids-fly .5s cubic-bezier(.3,.1,.25,1)}@keyframes missing-grids-fly{0%{transform:translate(var(--dx,0),var(--dy,0))}}
+.missing-grids-want{animation:missing-grids-fly .5s cubic-bezier(.3,.1,.25,1)}
+.missing-grids-cross{fill:none;stroke:var(--bad);stroke-width:2.6;stroke-linecap:round}
+.missing-grids-none{fill:none;stroke:var(--edge);stroke-width:1.6;stroke-dasharray:3 2.4}
+/* the rule, drawn over the picture */
+.missing-grids-lay{position:absolute;inset:0;pointer-events:none;z-index:4}.missing-grids-lay svg{width:100%;height:100%;display:block;overflow:visible;fill:none;stroke:var(--ink);stroke-linecap:round;stroke-linejoin:round}
+.missing-grids-lay .missing-grids-yes{stroke:var(--ok)}
+.missing-grids-axis{stroke-width:2.6;stroke-dasharray:6 4.5}.missing-grids-thin{stroke-width:2.2}.missing-grids-way{stroke-width:2;opacity:.85}.missing-grids-turn{stroke-width:2.6}
+.missing-grids-col{stroke:var(--c1);stroke-width:2.6}.missing-grids-row{stroke:var(--c2);stroke-width:2.6}.missing-grids-b{stroke:var(--c1)}.missing-grids-o{stroke:var(--c2)}.missing-grids-beam{stroke:var(--lamp);stroke-width:5;opacity:.55}
+.missing-grids-tag circle{fill:var(--bg);stroke-width:1.4}.missing-grids-tag text{font-size:7.500px;font-weight:750;text-anchor:middle;stroke:none;fill:var(--ink)}
+/* the keys */
+.missing-grids-keys{display:flex;gap:8px;justify-content:center;height:100%}.missing-grids-keys .key{flex:1 1 0;max-width:110px;height:48px;display:flex;align-items:center;justify-content:center;gap:5px}
+.missing-grids-keys svg{width:30px;height:30px;flex:none}.missing-grids-keys .key:last-child{flex-grow:1.4;gap:3px}.missing-grids-keys b{font-size:min(calc(13px*var(--fs)),15px);font-weight:650}

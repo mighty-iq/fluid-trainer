@@ -131,7 +131,7 @@
       if (R.square < 0) for (const s of [2, 3]) L.push(Object.assign({ id: 'late' + s, w: 3, heavy: true, say: `square ones wait ${NUM[s]} days`, r: Object.assign({}, R, { square: s }) }, follow(D, Object.assign({}, R, { square: s }))));      // silence for days can always end tomorrow: it fits, and it is not the simplest
       if (square) for (const s of [-1, 1]) for (const v of wavy ? [1, R.wavy || 1] : [1]) add('deaf', 2, s < 0 ? 'nobody tells the square ones' : 'square ones hear it later', { deaf: s, wavy: v });
       const far = dists(D).filter((x, i, l) => x > 1.2 && (i === l.length - 1 || l[i + 1] - x > 0.1)); for (const x of far) if (x < 2.6) add('near', 2, 'only to whoever is near', Object.assign({ near: x + 0.01 }));
-      for (const x of far) { add('short', 2, 'only along short lines', Object.assign({}, R, { short: x + 0.01 })); add('long', 3, 'long lines take longer', { long: x + 0.01 }); }
+      for (const x of far) { add('short', 2, 'only along short lines', Object.assign({}, R, { short: x + 0.01 })); if (wavy || square) add('short', 2, 'only along short lines', { short: x + 0.01 }); add('long', 3, 'long lines take longer', { long: x + 0.01 }); }
       for (const k of uniq(all(g.n).map(p => deg(g, p)))) add('hub', 3, k === 1 ? 'the last ones keep it' : `whoever has ${NUM[k]} lines keeps it`, { hub: k }); add('first', 2, 'only the first one tells', { first: true }); add('twice', 2, 'it runs two lines a day', Object.assign({}, R, { twice: true }));
       if (D.ask > D.now + 1) { const l = told(D, R, D.t, D.now + 1).map(x => x[0]); L.push({ id: 'soon', w: 1, say: '', r: R, says: sorted(l), stop: { d: D.now + 1, p: l[0], soon: true } }); } return L;
     },

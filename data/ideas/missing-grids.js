@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   const TR = globalThis.TR, P = TR.places['missing.grids'], { K, L, range, cap, num, SAME, WORD, on } = P, SWAP = '.obg', U = 20;
-  const many = (n, f) => range(n).map(f), text = (l, w) => many(l.length / w, y => l.slice(y * w, y * w + w).join('')).join('/'), draw = (w, h, f) => many(w * h, i => f(i % w, Math.floor(i / w))), count = (l, c) => l.filter(x => x === c).length;
+  const many = (n, f) => { const l = new Array(n); for (let i = 0; i < n; i++) l[i] = f(i); return l; }, text = (l, w) => many(l.length / w, y => l.slice(y * w, y * w + w).join('')).join('/'), draw = (w, h, f) => many(w * h, i => f(i % w, Math.floor(i / w))), count = (l, c) => l.filter(x => x === c).length;
   /** A picture that follows a rule of the first family: one value for every class. pick(cells of the class, values it may have) */
   const paint = (R, w, h, pick) => { const N = P.net(R, w, h), root = N.mem.map((m, c) => pick(m, P.mayBe(N, c), c)); return range(w * h).map(i => P.from(N, i, root[N.cls[i]])); };
   const dense = (l, lo, hi) => { const n = l.filter(c => c !== '.').length / l.length; return n >= lo && n <= hi; }, rowsOf = (l, w) => text(l, w).split('/'), fits = (R, l, w, h) => { const x = P.quickRead(R, { w, h, t: l, holes: [], inks: 'bog' }); return !!x; };
@@ -14,7 +14,7 @@
   const thin = P.thin, bent = P.bent, mid = i => (i + 0.5) * U;
 
   /* ================================================================== rules of the second family ================================================================== */
-  const DIR = { '0,1': 'below', '1,0': 'on the right of', '-1,0': 'on the left of', '0,-1': 'above', '1,1': 'one down and one right of', '-1,1': 'one down and one left of', '1,-1': 'one up and one right of', '-1,-1': 'one up and one left of' };
+  const DIR = { '0,1': 'below', '1,0': 'right of', '-1,0': 'left of', '0,-1': 'above', '1,1': 'down right of', '-1,1': 'down left of', '1,-1': 'up right of', '-1,-1': 'up left of' };
   const TO = { '0,1': 'down', '1,0': 'to the right', '-1,0': 'to the left', '0,-1': 'up' };
   /* ['shadow', a, b, dx, dy, long]: beside every a stands a b, in this direction, and nowhere else; long: from every a the b go on to the edge */
   L.shadow = {
@@ -23,21 +23,21 @@
       for (let i = 0; i < v.length; i++) { const c = v[i], x = i % w, y = Math.floor(i / w); if (c !== a && c !== b) continue; const n = at(x + dx, y + dy), p = at(x - dx, y - dy); if ((c === a || long) && n !== null && v[n] !== '?' && v[n] !== b) o.push({ i: n, want: b, from: [i] }); if (c === b && (p === null || v[p] !== '?' && v[p] !== a && !(long && v[p] === b))) o.push({ i, want: '.', from: p === null ? [] : [p] }); }
       return o;
     },
-    w: R => (R[3] && R[4] ? 2.6 : 2) + (R[5] ? 0.2 : 0), say: ([, a, b, dx, dy, long]) => long ? `${WORD[b]} runs ${TO[dx + ',' + dy] || 'slanting'} from every ${WORD[a]} one` : `${DIR[dx + ',' + dy]} every ${WORD[a]} one is ${b === 'o' ? 'an' : 'a'} ${WORD[b]} one`,
+    w: R => (R[3] && R[4] ? 2.6 : 2) + (R[5] ? 0.2 : 0), say: ([, a, b, dx, dy, long]) => long ? `${WORD[b]} runs ${TO[dx + ',' + dy] || 'slanting'} from every ${WORD[a]} one` : `${WORD[b]} stands ${DIR[dx + ',' + dy]} every ${WORD[a]} one`,
     wave: ([, , , dx, dy], w, h) => (x, y) => dy > 0 ? y : dy < 0 ? h - 1 - y : dx > 0 ? x : w - 1 - x, sure: ([, a, b, dx, dy], v, w, h) => { let n = 0; for (let i = 0; i < v.length; i++) { const x = i % w + dx, y = Math.floor(i / w) + dy; if (v[i] === a && x >= 0 && y >= 0 && x < w && y < h && v[y * w + x] === b) n++; } return 2 * n; },
     near: ([, a, b, , , long]) => Object.keys(DIR).map(k => k.split(',').map(Number)).flatMap(([dx, dy]) => [['shadow', a, b, dx, dy, long]].concat(dx && dy ? [] : [['shadow', a, b, dx, dy, !long]])),
     line: ([, a, , dx, dy, long], w, h, v) => { let d = ''; v.forEach((c, i) => { if (c !== a) return; let x = i % w, y = Math.floor(i / w); const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= w || Y >= h) return; x += 0; let m = 1; if (long) while (x + dx * (m + 1) >= 0 && x + dx * (m + 1) < w && y + dy * (m + 1) >= 0 && y + dy * (m + 1) < h) m++; d += `M${mid(x)} ${mid(y)}L${mid(x + dx * m)} ${mid(y + dy * m)}`; }); return bent(d); }
   };
-  /* ['layers', how]: blue columns and orange rows lie over each other. how: 'mix' green where they cross · 'top' the columns lie on top · 'weave' over and under in turn */
-  const bits = { mix: { b: [1, 0], o: [0, 1], g: [1, 1], '.': [0, 0] }, top: { b: [1, null], o: [0, 1], '.': [0, 0] }, weave: { '.': [0, 0] } };
+  /* ['layers', how]: blue columns and orange rows lie over each other. how: 'mix' green where they cross · 'weave' over and under in turn */
+  const bits = { mix: { b: [1, 0], o: [0, 1], g: [1, 1], '.': [0, 0] }, weave: { '.': [0, 0] } };
   L.layers = {
     faults([, how], v, w, h) {
-      const o = [], B = bits[how], put = (c, k, to) => { const q = B[c]; for (const x in B) if (k ? B[x][1] === to && B[x][0] === q[0] : B[x][0] === to && (B[x][1] === q[1] || how === 'top')) return x; return '.'; };
+      const o = [], B = bits[how], put = (c, k, to) => { const q = B[c]; for (const x in B) if (k ? B[x][1] === to && B[x][0] === q[0] : B[x][0] === to && B[x][1] === q[1]) return x; return '.'; };
       if (how === 'weave') return weave(v, w, h);
-      for (let k = 0; k < 2; k++) for (let n = 0; n < (k ? h : w); n++) { const l = range(k ? w : h).map(m => k ? n * w + m : m * w + n).filter(i => v[i] !== '?'); let first = null; for (const i of l) { const q = B[v[i]]; if (!q) { o.push({ i, want: '.', from: [] }); continue; } if (q[k] === null) continue; if (first === null) first = i; else if (B[v[first]][k] !== q[k]) o.push({ i, want: put(v[i], k, B[v[first]][k]), from: [first] }); } }
+      for (let k = 0; k < 2; k++) for (let n = 0; n < (k ? h : w); n++) { const l = range(k ? w : h).map(m => k ? n * w + m : m * w + n).filter(i => v[i] !== '?'); let first = null; for (const i of l) { const q = B[v[i]]; if (!q) { o.push({ i, want: '.', from: [] }); continue; } if (first === null) first = i; else if (B[v[first]][k] !== q[k]) o.push({ i, want: put(v[i], k, B[v[first]][k]), from: [first] }); } }
       return o;
     },
-    w: () => 3, say: ([, how]) => how === 'mix' ? 'blue columns, orange rows, green where they cross' : how === 'top' ? 'blue columns lie over orange rows' : 'blue columns and orange rows, over and under', wave: () => (x, y) => x + y, near: (R, w, h) => [['per', w, 1], ['per', 1, h], ['layers', 'mix']],
+    w: () => 3, say: ([, how]) => how === 'mix' ? 'blue columns, orange rows, green where they cross' : 'blue columns and orange rows, over and under', wave: () => (x, y) => x + y, near: (R, w, h) => [['per', w, 1], ['per', 1, h], ['layers', 'mix']],
     film: (R, w, h, v) => { const B = v.map((c, i) => i), { cols: col, rows: row } = threads(R[1], v, w, h); return [B.filter(i => col.includes(i % w)), B.filter(i => row.includes(Math.floor(i / w))), B.filter(i => col.includes(i % w) && row.includes(Math.floor(i / w)))]; },
     line: (R, w, h, v) => { const c = threads(R[1], v, w, h); return `<path class="missing-grids-col" d="${c.cols.map(x => `M${mid(x)} -5V${h * U + 5}`).join('')}"/><path class="missing-grids-row" d="${c.rows.map(y => `M-5 ${mid(y)}H${w * U + 5}`).join('')}"/>`; }
   };
@@ -49,6 +49,17 @@
     for (let i = 0; i < v.length; i++) { const x = col.indexOf(i % w), y = row.indexOf(Math.floor(i / w)), c = v[i]; if (c === '?') continue; if (x < 0 && y < 0) { if (c !== '.') o.push({ i, want: '.', from: [] }); continue; } if (x >= 0 && y < 0) { if (c !== 'b') o.push({ i, want: 'b', from: [] }); continue; } if (x < 0) { if (c !== 'o') o.push({ i, want: 'o', from: [] }); continue; } const up = (x + y) % 2 === 0 ? c === 'b' : c === 'o'; if (turn === null) { turn = up; by = i; } else if (turn !== up) o.push({ i, want: c === 'b' ? 'o' : 'b', from: [by] }); }
     return o;
   }
+  /* ['films', A, B]: two see-through pictures on top of each other, blue and orange; green is where both are. The blue one follows reading A, the orange one reading B (both of the first family) */
+  L.films = {
+    faults([, A, B], v, w, h) {
+      const o = []; [A, B].forEach((R, f) => { const N = P.net(R, w, h), first = []; for (let i = 0; i < v.length; i++) { if (v[i] === '?') continue; const bit = v[i] === 'g' || v[i] === (f ? 'o' : 'b'), k = N.cls[i]; if (first[k] === undefined) { first[k] = [i, bit]; continue; } if (first[k][1] !== bit) o.push({ i, want: film(v[i], f, first[k][1]), from: [first[k][0]] }); } }); return o;
+    },
+    w: () => 3, say: () => 'two pictures on top of each other, each with its own rule', wave: () => (x, y) => y, sure: () => 9,
+    film: (R, w, h, v) => 'bo'.split('').flatMap((c, f) => { const N = P.net(R[f + 1], w, h), l = N.mem.filter(m => m.some(i => v[i] === c || v[i] === 'g')), k = Math.max(1, Math.ceil(l.length / 3)); return many(Math.ceil(l.length / k), i => l.slice(i * k, i * k + k).flat()); }),
+    line: ([, A, B], w, h) => `<g class="missing-grids-b">${K[A[0]].line(A, w, h)}</g><g class="missing-grids-o">${K[B[0]].line(B, w, h)}</g>`
+  };
+  /** A cell with one film changed: f 0 the blue one, 1 the orange one. */
+  const film = (c, f, bit) => { const b = f ? c === 'b' || c === 'g' : bit, o = f ? bit : c === 'o' || c === 'g'; return b ? o ? 'g' : 'b' : o ? 'o' : '.'; };
   /* ['stamps', p, q, n, turned]: the picture is made of stamps of p by q cells, of n kinds; turned: one stamp, pressed in all four directions */
   const block = (v, w, p, q, bx, by) => many(p * q, i => (by * q + Math.floor(i / p)) * w + bx * p + i % p), quarter = (s, n) => many(n * n, i => s[(n - 1 - i % n) * n + Math.floor(i / n)]).join('');
   const turns = s => { const n = Math.sqrt(s.length), l = [s]; for (let k = 0; k < 3; k++) l.push(quarter([...l[k]], n)); return l; }, name = (s, turned) => turned ? turns(s).sort()[0] : s;
@@ -61,6 +72,8 @@
     sure: ([, p, q, n, turned], v, w, h) => { const l = []; for (let by = 0; by < h / q; by++) for (let bx = 0; bx < w / p; bx++) { const s = block(v, w, p, q, bx, by).map(i => v[i]).join(''); if (!s.includes('?')) l.push(name(s, turned)); } return (l.length - new Set(l).size) * 3; },
     w: R => R[4] ? 3 : 2.6, say: ([, p, q, n, turned]) => turned ? 'one stamp, pressed in all directions' : `${num(n)} stamps of ${p} by ${q}, again and again`, wave: ([, p, q], w) => (x, y) => Math.floor(y / q) * (w / p) + Math.floor(x / p), line: ([, p, q], w, h) => thin(P.borders((x, y) => Math.floor(x / p) + '.' + Math.floor(y / q), w, h))
   };
+  /** Stamps of other sizes, for pictures made of stamps: none of them may fit as well. */
+  const SIZES = [[3, 2, 3], [2, 3, 3], [3, 3, 2], [1, 2, 2], [2, 1, 2], [1, 3, 3], [3, 1, 3]].map(([p, q, n]) => ['stamps', p, q, n, false]);
   /* ['shut', k, light, how]: k rows of shutters, blue is shut, and under them the light: it falls where all of them are open. how: 'all' · 'last' only the lowest one counts · 'first' · 'any' one open shutter is enough */
   L.shut = {
     faults([, k, light, how], v, w, h) {
@@ -83,10 +96,21 @@
     w: R => R[1] === 'same' ? 3 : R[1] === 'third' ? 3.6 : 2, say: ([, how]) => how === 'same' ? 'colour stands where both edges are alike' : how === 'third' ? 'alike stays alike, two different ones give the third' : how === 'top' ? 'every column takes the colour on top' : 'every row takes the colour on its left', wave: () => (x, y) => !x || !y ? 0 : y, sure: () => 9, near: () => [['meet', 'top'], ['meet', 'side']],
     line: (R, w, h) => `<path class="missing-grids-axis" d="M${U} -4V${h * U + 4}M-4 ${U}H${w * U + 4}"/>`
   };
+  /* ['census', n, d, m, e]: the first row has n blue cells, every next one d more; the first column has m orange ones, every next one e more (m null: orange doesn't count) */
+  L.census = {
+    faults([, n, d, m, e], v, w, h) {
+      const o = [], look = (l, c, want) => { const has = l.filter(i => v[i] === c), open = l.filter(i => v[i] === '?').length; if (has.length > want || has.length + open < want) o.push({ i: has.length > want ? has[has.length - 1] : l.find(i => v[i] !== '?' && v[i] !== c) ?? l[0], want: null, from: l }); };
+      for (let y = 0; y < h; y++) look(range(w).map(x => y * w + x), 'b', n + d * y); if (m !== null) for (let x = 0; x < w; x++) look(range(h).map(y => y * w + x), 'o', m + e * x); if (m === null) v.forEach((c, i) => { if (c !== '.' && c !== 'b' && c !== '?') o.push({ i, want: '.', from: [] }); }); return o;
+    },
+    w: () => 3, say: () => 'every row has one more', wave: () => (x, y) => y, sure: (R, v, w, h) => 2 * range(h).filter(y => !range(w).some(x => v[y * w + x] === '?')).length + 2, film: (R, w, h, v) => many(h, y => many(w, x => y * w + x)).concat(R[3] === null ? [] : many(w, x => many(h, y => y * w + x))),
+    line: ([, n, d, m, e], w, h) => { const tag = (x, y, t, c) => `<g class="missing-grids-tag missing-grids-${c}"><circle cx="${x}" cy="${y}" r="5.200"/><text x="${x}" y="${y + 2.600}">${t}</text></g>`; return many(h, y => tag(0, mid(y), n + d * y, 'b')).join('') + (m === null ? '' : many(w, x => tag(mid(x), 0, m + e * x, 'o')).join('')); }
+  };
   /* ['loop']: the blue cells make one closed ring: every one touches exactly two others */
   const around = (i, w, h) => [i % w ? i - 1 : -1, i % w < w - 1 ? i + 1 : -1, i - w, i + w < w * h ? i + w : -1].filter(j => j >= 0);
   L.loop = {
     faults(R, v, w, h) { const o = []; v.forEach((c, i) => { if (c !== 'b') return; const l = around(i, w, h), n = l.filter(j => v[j] === 'b'), q = l.filter(j => v[j] === '?'); if (n.length > 2) o.push({ i, want: '.', from: n }); else if (n.length + q.length < 2) o.push({ i, want: '.', from: l }); }); return o; },
+    /** What is wrong with a road that isn't one closed ring: where it ends or touches itself. */
+    own(R, D, v) { const N = beside(D.w, D.h), n = i => N[i].filter(j => v[j] === 'b').length, l = range(v.length).filter(i => v[i] === 'b'), bad = l.find(i => n(i) < 2) ?? l.find(i => n(i) > 2); if (bad === undefined) return { i: l[0], from: [], say: 'That makes two roads, not one.' }; const k = n(bad); return { i: bad, from: N[bad].filter(j => v[j] === 'b'), say: k > 2 ? 'Here the road touches itself.' : k ? 'Here the road just ends.' : 'This one touches no other.' }; },
     w: () => 2.4, say: () => 'one closed ring', wave: () => (x, y) => y, sure: (R, v) => count(v, 'b'), film: (R, w, h, v) => { const l = round(v, w, h); return l ? many(Math.ceil(l.length / 3), k => l.slice(3 * k, 3 * k + 3)) : [range(w * h)]; },
     line: (R, w, h, v) => { const l = round(v, w, h); return l ? bent(P.through(l, w) + 'Z') : ''; }
   };
@@ -131,7 +155,7 @@
         const [w, h] = level === 3 ? r.pick([[4, 4], [5, 4]]) : level === 4 ? [5, 5] : [6, r.pick([5, 6])], R = ['half', SAME], d = dice(r, level === 3 ? [4, 4, 3, 0] : [4, 3, 3, 2]);
         let l = paint(R, w, h, (m, may) => d(may)); if (level === 5) { const k = r.pick([2, 3]), odd = r.sample(range(w * Math.floor(h / 2)), k); l = draw(w, h, (x, y) => { const i = y * w + x; return i < w * h / 2 ? l[y * w + Math.min(x, w - 1 - x)] : null; }); for (const i of odd) l[i] = r.pick([...'.bog'].filter(c => c !== l[i])); l = l.map((c, i) => c === null ? l[w * h - 1 - i] : c); if (h % 2) for (let x = 0; x < w / 2; x++) l[(h >> 1) * w + w - 1 - x] = l[(h >> 1) * w + x]; }
         if (!dense(l, 0.4, 0.75) || !plain(l, w, h, R) || !fits(R, l, w, h) || !l.includes('b') || !l.includes('o') || level > 3 && !l.includes('g')) return null;
-        return P.build(r, { level, full: text(l, w), rule: R, n: level < 5 ? 3 : 4, doors: [['lr', w - 1, SAME]], ok: c => level < 5 || c.some(i => l[i] !== l[Math.floor(i / w) * w + w - 1 - i % w]), why: 'Turn it upside down and it looks the same, like a playing card.', win: 'Like a playing card: the same upside down.' });
+        return P.build(r, { level, full: text(l, w), rule: R, n: level < 5 ? 3 : 4, lazy: ['upside down'], doors: [['lr', w - 1, SAME]], ok: c => level < 5 || c.some(i => l[i] !== l[Math.floor(i / w) * w + w - 1 - i % w]), why: 'Turn it upside down and it looks the same, like a playing card.', win: 'Like a playing card: the same upside down.' });
       } },
     /* 4: 4 by 4 · 5: 5 by 5, three colours · 6: 6 by 6, four cells. Always with two opposite cells, so that half a turn doesn't tell */
     { id: 'turn', lv: [4, 6], say: 'A quarter turn changes nothing; left and right are not alike.',
@@ -150,6 +174,13 @@
         return P.build(r, { level, full: text(l, w), rule: R, n: level === 4 ? 3 : 4, ok: c => (level < 6 || c.some(root)) && c.some(i => l[i] === b) && range(w * h).filter(i => root(i) && shows(c, i)).length > 1,
           doors: level === 6 ? [['shadow', a, b, 0, 1, false], ['shadow', a, b, dx, 0, false]] : level === 5 ? [['shadow', a, b, dx, dy, false]] : [], why: long ? `From every ${WORD[a]} one a stripe of ${WORD[b]} runs ${TO[dx + ',' + dy]} to the edge. There is nothing else.` : level === 6 ? `Every ${WORD[a]} one throws a ${WORD[b]} shadow: one down and one to the ${dx > 0 ? 'right' : 'left'}. There is nothing else.` : `${cap(dy ? 'right below' : dx > 0 ? 'on the right of' : 'on the left of')} every ${WORD[a]} one stands ${b === 'o' ? 'an' : 'a'} ${WORD[b]} one, and nowhere else.`, win: long ? 'The paint runs to the edge.' : 'Every one has its shadow.' });
       } },
+    /* 3: green where they cross · 4: over and under in turn · 5: more threads, and two of the covered cells lie where they cross */
+    { id: 'cloth', lv: [3, 5], say: 'Blue columns and orange rows, at uneven gaps; what counts is what happens where they cross.',
+      draw(r, level) {
+        const w = 6, h = level === 5 ? 6 : 5, how = level === 3 ? 'mix' : 'weave', X = r.sample(range(w), level === 5 ? 4 : 3).sort((a, b) => a - b), Y = r.sample(range(h), level === 3 ? 2 : 3).sort((a, b) => a - b), gaps = l => new Set(l.slice(1).map((x, i) => x - l[i])).size > 1; if (!gaps(X) || Y.length > 2 && !gaps(Y)) return null; const f = r.int(2);
+        const l = draw(w, h, (x, y) => { const a = X.indexOf(x), b = Y.indexOf(y); return a < 0 ? b < 0 ? '.' : 'o' : b < 0 ? 'b' : how === 'mix' ? 'g' : (a + b + f) % 2 ? 'b' : 'o'; }); if (!plain(l, w, h)) return null; const cross = i => X.includes(i % w) && Y.includes(Math.floor(i / w)), R = ['layers', how];
+        return P.build(r, { level, full: text(l, w), rule: R, n: level === 5 ? 4 : 3, ok: c => c.filter(cross).length > (level === 5 ? 1 : 0) && c.some(i => !cross(i)), doors: r.shuffle([['per', w, 1], ['per', 1, h]]), only: true, why: how === 'mix' ? 'Blue columns and orange rows lie on top of each other. Where they cross, it is green.' : 'Blue columns and orange rows are woven. Where they cross, one lies on top, then the other, in turn.', win: how === 'mix' ? 'Blue columns, orange rows, green where they cross.' : 'Over and under, like cloth.' });
+      } },
     /* 5: out of a corner, four rings · 6: five or six rings, any corner, some of them empty · 7: out of one cell at an edge, like a rainbow */
     { id: 'corner', lv: [5, 7], say: 'Rings that don’t sit in the middle: they grow out of one corner.',
       draw(r, level) {
@@ -164,38 +195,49 @@
         if (!dense(l, 0.5, 0.85) || !plain(l, w, h) || level > 5 && !l.includes('g') || rowsOf(l, w).some((t, i, q) => q.indexOf(t) < i)) return null; const side = level === 5 ? i => i % w < w / 2 : i => i < w * h / 2;
         return P.build(r, { level, full: text(l, w), rule: R, n: level < 6 ? 3 : 4, ok: c => c.filter(i => 'bo'.includes(l[i])).length > 1 && c.some(side) && c.some(i => !side(i)), doors: [level === 5 ? ['lr', w - 1, SAME] : level === 6 ? ['tb', h - 1, SAME] : ['half', SAME]], only: true, why: level === 5 ? 'The right half is the left half in a mirror, but blue and orange change places.' : level === 6 ? 'The lower half is the upper half in a mirror, but blue and orange change places. Green stays green.' : 'Upside down it is the same picture, but blue and orange change places. Green stays green.', win: 'A mirror that swaps blue and orange.' });
       } },
+    /* 5: it stands partly outside, left or right · 6: a lake, the water line isn't in the middle, three colours · 7: outside, and the mirror swaps two colours */
+    { id: 'peek', lv: [5, 7], say: 'The mirror isn’t in the middle: part of it lies outside the picture.',
+      draw(r, level) {
+        const lake = level === 6, [w, h] = lake ? [r.pick([5, 6]), 6] : [6, r.pick([5, 6])], m = lake ? h : w, a = r.pick([m - 3, m - 2, m, m + 1].filter(x => x > 2)), R = [lake ? 'tb' : 'lr', a, level === 7 ? SWAP : SAME], d = dice(r, level === 5 ? [4, 4, 3, 0] : [3, 3, 3, 3]), l = paint(R, w, h, (q, may) => d(may)); if (!dense(l, 0.45, 0.8) || !plain(l, w, h) || rowsOf(l, w).some((t, i, q) => q.indexOf(t) < i && !lake) || level > 5 && !l.includes('g')) return null;
+        const twin = i => { const x = lake ? i % w : a - i % w, y = lake ? a - Math.floor(i / w) : Math.floor(i / w); return x >= 0 && y >= 0 && x < w && y < h && y * w + x !== i; };
+        return P.build(r, { level, full: text(l, w), rule: R, n: level === 5 ? 3 : 4, from: range(w * h).filter(twin), doors: [level === 7 ? ['lr', a, SAME] : lake ? ['tb', h - 1, SAME] : ['lr', w - 1, SAME]], ok: c => level < 7 || c.filter(i => 'bo'.includes(l[i])).length > 1, why: lake ? `Top and bottom are alike, but the line between them runs ${a % 2 ? `between rows ${(a + 1) / 2} and ${(a + 3) / 2}` : `through row ${a / 2 + 1}`}, not through the middle.` : `The mirror stands ${a % 2 ? `between columns ${(a + 1) / 2} and ${(a + 3) / 2}` : `on column ${a / 2 + 1}`}, not in the middle${level === 7 ? ', and it swaps blue and orange' : '. The rest has no twin'}.`, win: lake ? 'A mirror in the water, not in the middle.' : 'It stands half outside the picture.' });
+      } },
     /* 6: from the top left · 7: from the top right, three colours, four cells · 8: the slanting mirror swaps two colours */
     { id: 'slant', lv: [6, 8], say: 'The mirror stands slanting, from corner to corner.',
       draw(r, level) {
         const w = level === 6 ? 5 : r.pick([5, 6]), k = level === 7 ? 'up' : level === 6 ? 'down' : r.pick(['down', 'up']), R = [k, level === 8 ? SWAP : SAME], d = dice(r, level === 6 ? [4, 4, 4, 0] : [3, 3, 3, 3]), l = paint(R, w, w, (m, may) => d(may)); if (!dense(l, 0.45, 0.8) || !plain(l, w, w, R) || !l.includes('b') || !l.includes('o') || level > 6 && !l.includes('g')) return null;
         return P.build(r, { level, full: text(l, w), rule: R, n: level === 6 ? 3 : 4, ok: c => level < 8 || c.filter(i => 'bo'.includes(l[i])).length > 1, doors: level === 8 ? [[k, SAME]] : r.pick([[['lr', w - 1, SAME]], [['tb', w - 1, SAME]]]), why: `The mirror stands slanting, from the top ${k === 'down' ? 'left' : 'right'} corner down${level === 8 ? ', and it swaps blue and orange' : ''}. Rows on one side are columns on the other.`, win: level === 8 ? 'A slanting mirror that swaps two colours.' : 'The mirror stands slanting.' });
       } },
-    /* 6: a small ring · 7: with a bay · 8: a long way round, five cells */
-    { id: 'loop', lv: [6, 8], say: 'One road without an end: every piece touches exactly two others.',
+    /* 7: six cells, one after the other · 8: a hole in the road, seven cells: one has to try what happens if · 9: eight cells, and more than half of them stay open until then */
+    { id: 'loop', lv: [7, 9], say: 'One road without an end: every piece touches exactly two others.',
       draw(r, level) {
-        const w = level === 6 ? 5 : 6, h = level === 8 ? 6 : 5, l = road(r, w, h, level === 6 ? [10, 13] : level === 7 ? [14, 17] : [18, 24]); if (!l || !plain(l, w, h)) return null; const near = i => around(i, w, h).some(j => l[j] === 'b');
-        return P.build(r, { level, full: text(l, w), inks: 'b', rule: ['loop'], n: level === 8 ? 5 : 4, from: range(w * h).filter(near), whole: v => !!round(v, w, h), ok: c => count(c.map(i => l[i]), 'b') > 1 && count(c.map(i => l[i]), '.') > 0, needs: false, why: 'The blue cells are one road without an end: every one touches exactly two others.', win: 'Once round and home again.' });
+        const w = 6, h = level === 7 ? 5 : 6, n = level - 1, l = road(r, w, h, level === 7 ? [14, 18] : [17, 24]); if (!l || !plain(l, w, h)) return null; const v0 = l.map(c => +(c === 'b')); let holes = null, quick = null;
+        for (let go = 0; go < 30; go++) {
+          const [a, b] = r.pick(level === 7 ? [[3, 3], [4, 3], [3, 4]] : [[3, 3], [4, 3], [3, 4], [3, 3]]), x0 = r.int(w - a + 1), y0 = r.int(h - b + 1), k = r.sample(many(a * b, q => (y0 + Math.floor(q / a)) * w + x0 + q % a), n).sort((x, y) => x - y), roads = k.filter(i => v0[i]).length; if (roads < 3 || n - roads < 2) continue;
+          const v = v0.slice(); for (const i of k) v[i] = -1; if (closings(v, k, w, h) !== 1) continue; const left = bySteps(v, k, w, h); if (level === 7 ? left[0] || left[1] < 2 : left[0] < (level === 8 ? 2 : 4)) continue; const q = shortcut(v, k, w, h); if (q === k.map(i => l[i]).join('')) continue; holes = k; quick = q; break;
+        }
+        return holes && P.build(r, { level, full: text(l, w), inks: 'b', rule: ['loop'], n, must: holes, tries: 1, whole: v => !!round(v, w, h), wrong: quick, why: 'The blue cells are one road without an end: every one touches exactly two others.', win: 'Once round and home again.' });
       } },
-    /* 7: green where a blue column crosses an orange row · 8: more threads, cells at the crossings · 9: over and under in turn */
-    { id: 'layers', lv: [7, 9], say: 'Two plain patterns lie on top of each other: columns and rows, at uneven gaps.', law: { id: 'two', holds: [1, 0, 0, 0], breaks: { 1: 'The columns have one rule, the rows another.', 2: 'Nothing grows here. Two patterns lie on each other.', 3: 'It is about colours.' } },
+    /* 7: the two colours never meet · 8: green where they do · 9: the orange one looks the same upside down, or moves */
+    { id: 'films', lv: [7, 9], say: 'Two pictures lie on top of each other, and each colour has a rule of its own.', law: { id: 'two', holds: [1, 0, 0, 0], breaks: { 1: 'Blue has one rule here and orange another.', 2: 'Nothing grows here. Two pictures lie on each other.', 3: 'It is about colours.' } },
       draw(r, level) {
-        const w = 6, h = level === 7 ? 5 : 6, how = level === 9 ? 'weave' : 'mix', X = r.sample(range(w), level === 7 ? 3 : r.pick([3, 4])).sort((a, b) => a - b), Y = r.sample(range(h), level === 7 ? 2 : 3).sort((a, b) => a - b), gaps = l => new Set(l.slice(1).map((x, i) => x - l[i])).size > 1; if (!gaps(X) || Y.length > 2 && !gaps(Y)) return null; const f = r.int(2);
-        const l = draw(w, h, (x, y) => { const a = X.indexOf(x), b = Y.indexOf(y); return a < 0 ? b < 0 ? '.' : 'o' : b < 0 ? 'b' : how === 'mix' ? 'g' : (a + b + f) % 2 ? 'b' : 'o'; }); if (!plain(l, w, h)) return null; const cross = i => X.includes(i % w) && Y.includes(Math.floor(i / w)), R = ['layers', how];
-        return P.build(r, { level, full: text(l, w), rule: R, n: level === 7 ? 4 : 5, ok: c => c.filter(cross).length > (level === 7 ? 0 : 1) && c.some(i => !cross(i)), doors: r.shuffle([['per', w, 1], ['per', 1, h]]), only: true, law: {}, why: how === 'mix' ? 'Blue columns and orange rows lie on top of each other. Where they cross, it is green.' : 'Blue columns and orange rows are woven. Where they cross, one lies on top, then the other, in turn.', win: how === 'mix' ? 'Blue columns, orange rows, green where they cross.' : 'Over and under, like cloth.' });
+        const [w, h] = r.pick([[6, 5], [5, 6], [6, 6]]), kinds = level < 9 ? [['lr', w - 1, SAME], ['tb', h - 1, SAME]] : [r.pick([['lr', w - 1, SAME], ['tb', h - 1, SAME]]), r.pick([['half', SAME], ['per', w, r.pick([2, 3])], ['per', r.pick([2, 3]), h]])], [A, B] = r.shuffle(kinds), R = ['films', A, B], film1 = (Q, not) => { const N = P.net(Q, w, h), on_ = N.mem.map(m => !(not && m.some(i => not[i])) && r.chance(not ? 0.6 : 0.4)); return range(w * h).map(i => on_[N.cls[i]]); }, first = film1(A), bits = [first, film1(B, level === 7 ? first : null)];
+        const l = range(w * h).map(i => bits[0][i] ? bits[1][i] ? 'g' : 'b' : bits[1][i] ? 'o' : '.'), n = count(l, 'g'); if (level === 7 ? n : n < 4 || n > 10) return null; if (count(l, 'b') < 5 || count(l, 'o') < 5 || !dense(l, 0.4, 0.8) || !plain(l, w, h) || L.films.faults(R, l, w, h).length) return null;
+        const word = Q => ({ lr: 'is alike left and right', tb: 'is alike top and bottom', half: 'looks the same upside down', per: Q[1] === w ? `repeats its ${num(Q[2])} rows` : `repeats its ${num(Q[1])} columns` })[Q[0]];
+        return P.build(r, { level, full: text(l, w), rule: R, n: 4, ok: c => c.filter(i => l[i] !== '.').length > 1 && c.some(i => 'og'.includes(l[i])) && c.some(i => 'bg'.includes(l[i])), doors: level < 9 ? r.shuffle([['lr', w - 1, SAME], ['tb', h - 1, SAME]]) : r.shuffle([A, B]), only: true, films: ['bg', 'og'], law: {}, why: `Look at one colour alone. Blue ${word(A)}, orange ${word(B)}.${level > 7 ? ' Green is both.' : ''}`, win: 'Two pictures in one, and each has its own rule.' });
       } },
     /* 7: two stamps · 8: three of them · 9: one stamp, pressed in all four directions */
     { id: 'stamps', lv: [7, 9], say: 'No pattern for the whole: little stamps, of two or three kinds, pressed side by side.',
       draw(r, level) {
         const n = level === 7 ? 2 : level === 8 ? 3 : 1, turned = level === 9, w = 6, h = 6, d = dice(r, level === 7 ? [3, 3, 3, 0] : [3, 3, 3, 2]), kinds = []; for (let go = 0; go < 60 && kinds.length < n; go++) { const s = many(4, () => d('.bog')).join(''); if (new Set(s).size < 3 || kinds.some(k => turns(k).includes(s) || [...k].filter((c, i) => c === s[i]).length > 1)) continue; if (turned && new Set(turns(s)).size < 4) continue; kinds.push(s); } if (kinds.length < n) return null;
         const B = w / 2 * (h / 2), put = turned ? many(B, () => turns(kinds[0])[r.int(4)]) : r.shuffle(many(B, i => kinds[i % n])), l = draw(w, h, (x, y) => put[Math.floor(y / 2) * 3 + (x >> 1)][(y % 2) * 2 + x % 2]), R = ['stamps', 2, 2, n, turned]; if (!plain(l, w, h) || !dense(l, 0.4, 0.85)) return null; const at = i => Math.floor(Math.floor(i / w) / 2) * 3 + (i % w >> 1);
-        return P.build(r, { level, full: text(l, w), rule: R, n: 4, ok: c => new Set(c.map(at)).size === c.length && kinds.every(k => range(B).filter(b => !c.some(i => at(i) === b) && (turned || put[b] === k)).length > (turned ? 3 : level === 7 ? 1 : 0)), why: turned ? 'One little stamp of 2 by 2 cells, pressed nine times, each time turned as it liked.' : `The picture is made of ${num(n)} little stamps of 2 by 2 cells, side by side in any order.`, win: turned ? 'One stamp, turned as it liked.' : `${cap(num(n))} little stamps, and that is all.` });
+        return P.build(r, { level, full: text(l, w), rule: R, n: 4, rivals: SIZES, ok: c => new Set(c.map(at)).size === c.length && kinds.every(k => range(B).filter(b => !c.some(i => at(i) === b) && (turned || put[b] === k)).length > (turned ? 3 : level === 7 ? 1 : 0)), why: turned ? 'One little stamp of 2 by 2 cells, pressed nine times, each time turned as it liked.' : `The picture is made of ${num(n)} little stamps of 2 by 2 cells, side by side in any order.`, win: turned ? 'One stamp, turned as it liked.' : `${cap(num(n))} little stamps, and that is all.` });
       } },
-    /* 7: it stands partly outside, left or right · 8: a lake, the water line isn't in the middle, three colours · 9: outside, and the mirror swaps two colours */
-    { id: 'peek', lv: [7, 9], say: 'The mirror isn’t in the middle: part of it lies outside the picture.',
+    /* 7: top and bottom, one colour · 8: left and right, and orange stays orange · 9: upside down */
+    { id: 'negative', lv: [7, 9], say: 'The other half is the same picture with full and empty changed.',
       draw(r, level) {
-        const lake = level === 8, [w, h] = lake ? [r.pick([5, 6]), 6] : [6, r.pick([5, 6])], m = lake ? h : w, a = r.pick([m - 3, m - 2, m, m + 1].filter(x => x > 2)), R = [lake ? 'tb' : 'lr', a, level === 9 ? SWAP : SAME], d = dice(r, level === 7 ? [4, 4, 3, 0] : [3, 3, 3, 3]), l = paint(R, w, h, (q, may) => d(may)); if (!dense(l, 0.45, 0.8) || !plain(l, w, h) || rowsOf(l, w).some((t, i, q) => q.indexOf(t) < i && !lake) || level > 7 && !l.includes('g')) return null;
-        const twin = i => { const x = lake ? i % w : a - i % w, y = lake ? a - Math.floor(i / w) : Math.floor(i / w); return x >= 0 && y >= 0 && x < w && y < h && y * w + x !== i; };
-        return P.build(r, { level, full: text(l, w), rule: R, n: level === 7 ? 3 : 4, from: range(w * h).filter(twin), doors: [level === 9 ? ['lr', a, SAME] : lake ? ['tb', h - 1, SAME] : ['lr', w - 1, SAME]], ok: c => level < 9 || c.filter(i => 'bo'.includes(l[i])).length > 1, why: lake ? `Top and bottom are alike, but the line between them runs ${a % 2 ? `between rows ${(a + 1) / 2} and ${(a + 3) / 2}` : `through row ${a / 2 + 1}`}, not through the middle.` : `The mirror stands ${a % 2 ? `between columns ${(a + 1) / 2} and ${(a + 3) / 2}` : `on column ${a / 2 + 1}`}, not in the middle${level === 9 ? ', and it swaps blue and orange' : '. The rest has no twin'}.`, win: lake ? 'A mirror in the water, not in the middle.' : 'It stands half outside the picture.' });
+        const [w, h] = level === 7 ? r.pick([[5, 6], [6, 4]]) : level === 8 ? [6, r.pick([4, 5])] : [6, r.pick([4, 5, 6])], N = 'b.og', R = level === 7 ? ['tb', h - 1, N] : level === 8 ? ['lr', w - 1, N] : ['half', N], three = level > 7, d = dice(r, three ? [4, 4, 3, 0] : [1, 1, 0, 0]), l = paint(R, w, h, (m, may) => d(may)); if (!plain(l, w, h) || three && count(l, 'o') < 4 || !three && l.includes('o')) return null;
+        return P.build(r, { level, full: text(l, w), inks: three ? 'bo' : 'b', rule: R, n: three ? 4 : 5, ok: c => { const n = count(c.map(i => l[i]), 'b'); return n > 1 && c.filter(i => l[i] === '.').length > 0 && (three || n < 4); }, doors: level === 7 ? [] : [level === 8 ? ['lr', w - 1, SAME] : ['half', SAME]], only: true, why: `${level === 7 ? 'The lower half is the upper half in a mirror' : level === 8 ? 'The right half is the left half in a mirror' : 'Upside down it is the same picture'}, but blue and empty change places.${three ? ' Orange stays orange.' : ''}`, win: 'What is full here is empty there.' });
       } },
     /* 8: three colours, row by row to and fro · 9: four signs in turn, or up and down · 10: inwards, like a snail */
     { id: 'snake', lv: [8, 10], say: 'The colours follow each other along a path that isn’t read like a page.',
@@ -204,40 +246,63 @@
         if (!plain(l, w, h)) return null; const say = seq.map(c => c === '.' ? 'nothing' : WORD[c]).join(', ');
         return P.build(r, { level, full: text(l, w), rule: R, n: level < 10 ? 3 : 4, doors: [['way', 'page', m, turn & 4]], ok: c => level < 10 || c.some(i => i % w && i % w < w - 1 && i >= w && i < w * (h - 1)), why: `Follow the path ${name === 'snail' ? 'round and round inwards, like a snail' : turn & 4 ? 'up and down, like a snake' : 'to and fro, like a snake'}: ${say}, and again from the start.`, win: name === 'snail' ? 'Round and round, like a snail shell.' : 'To and fro, like a snake.' });
       } },
-    /* 9: top and bottom, one colour · 10: left and right, and orange stays orange · 11: upside down */
-    { id: 'negative', lv: [9, 11], say: 'The other half is the same picture with full and empty changed.',
+    /* 8: 4 by 4 · 9: 5 by 5 or 6 by 6, green stays green · 10: every quarter turn moves all four signs on */
+    { id: 'spinner', lv: [8, 10], say: 'With every quarter turn the colours change places.',
       draw(r, level) {
-        const [w, h] = level === 9 ? r.pick([[5, 6], [6, 4]]) : level === 10 ? [6, r.pick([4, 5])] : [6, r.pick([4, 5, 6])], N = 'b.og', R = level === 9 ? ['tb', h - 1, N] : level === 10 ? ['lr', w - 1, N] : ['half', N], three = level > 9, d = dice(r, three ? [4, 4, 3, 0] : [1, 1, 0, 0]), l = paint(R, w, h, (m, may) => d(may)); if (!plain(l, w, h) || three && count(l, 'o') < 4 || !three && l.includes('o')) return null;
-        return P.build(r, { level, full: text(l, w), inks: three ? 'bo' : 'b', rule: R, n: three ? 4 : 5, ok: c => { const n = count(c.map(i => l[i]), 'b'); return n > 1 && c.filter(i => l[i] === '.').length > 0 && (three || n < 4); }, doors: level === 9 ? [] : [level === 10 ? ['lr', w - 1, SAME] : ['half', SAME]], only: true, why: `${level === 9 ? 'The lower half is the upper half in a mirror' : level === 10 ? 'The right half is the left half in a mirror' : 'Upside down it is the same picture'}, but blue and empty change places.${three ? ' Orange stays orange.' : ''}`, win: 'What is full here is empty there.' });
-      } },
-    /* 9: 4 by 4 · 10: 5 by 5 or 6 by 6, green stays green · 11: every quarter turn moves all four signs on */
-    { id: 'spinner', lv: [9, 11], say: 'With every quarter turn the colours change places.',
-      draw(r, level) {
-        const w = level === 9 ? 4 : level === 10 ? r.pick([5, 6]) : r.pick([4, 6]), p = level === 11 ? r.pick(P.FOUR) : SWAP, R = ['turn', p], d = dice(r, level === 9 ? [3, 4, 4, 0] : level === 10 ? [3, 4, 4, 3] : [1, 1, 1, 1]), l = paint(R, w, w, (m, may) => d(may)); if (!dense(l, 0.45, 0.85) || level > 9 && !l.includes('g')) return null; if (!plain(l, w, w, ['half', SAME])) return null;
+        const w = level === 8 ? 4 : level === 9 ? r.pick([5, 6]) : r.pick([4, 6]), p = level === 10 ? r.pick(P.FOUR) : SWAP, R = ['turn', p], d = dice(r, level === 8 ? [3, 4, 4, 0] : level === 9 ? [3, 4, 4, 3] : [1, 1, 1, 1]), l = paint(R, w, w, (m, may) => d(may)); if (!dense(l, 0.45, 0.85) || level > 8 && !l.includes('g')) return null; if (!plain(l, w, w, ['half', SAME])) return null;
         const go = []; let c = 'b'; do { go.push(c === '.' ? 'empty' : WORD[c]); c = on(p, c); } while (c !== 'b');
-        return P.build(r, { level, full: text(l, w), rule: R, n: level === 9 ? 3 : 4, ok: c => c.some(i => c.includes(w * w - 1 - i)), notby: [['half', SAME], ['half', P.then(p, p)]], doors: [['turn', SAME]], only: level < 11, why: level === 11 ? `With every quarter turn to the right each cell moves on: ${go.join(', ')}, and again ${go[0]}.` : `Turn it a quarter and it is the same picture, but blue and orange change places.${level === 10 ? ' Green stays green.' : ''}`, win: level === 11 ? 'It turns, and all colours move on.' : 'A quarter turn swaps blue and orange.' });
+        return P.build(r, { level, full: text(l, w), rule: R, n: level === 8 ? 3 : 4, ok: c => c.some(i => c.includes(w * w - 1 - i)), notby: [['half', SAME], ['half', P.then(p, p)]], doors: [['turn', SAME]], only: level < 10, why: level === 10 ? `With every quarter turn to the right each cell moves on: ${go.join(', ')}, and again ${go[0]}.` : `Turn it a quarter and it is the same picture, but blue and orange change places.${level === 9 ? ' Green stays green.' : ''}`, win: level === 10 ? 'It turns, and all colours move on.' : 'A quarter turn swaps blue and orange.' });
+      } },
+    /* 9: one colour, counted row by row · 10: and orange, counted column by column · 11: both numbers go up or down */
+    { id: 'census', lv: [9, 11], say: 'It isn’t where they stand, it is how many there are: every row has one more than the row above.',
+      draw(r, level) {
+        const h = level === 9 ? r.pick([5, 6]) : 5, w = level === 11 ? r.pick([5, 6]) : 6, up = r.chance(0.6) ? 1 : -1, low = level === 9 ? r.int(w - h + 2) : 0, rows = many(h, y => low + (up > 0 ? y : h - 1 - y)), side = level === 11 ? r.pick([1, -1]) : 0, k = r.pick([1, 2]), cols = level === 9 ? null : many(w, x => side ? side > 0 ? x : w - 1 - x : k);
+        const l = many(w * h, () => '.'); rows.forEach((n, y) => range(w).map(x => [x, (side ? cols[x] : 0) + 3 * r()]).sort((p, q) => p[1] - q[1]).slice(0, n).forEach(([x]) => { l[y * w + x] = 'b'; })); if (cols) for (let x = 0; x < w; x++) { const free = range(h).filter(y => l[y * w + x] === '.'); if (free.length < cols[x]) return null; r.sample(free, cols[x]).forEach(y => { l[y * w + x] = 'o'; }); }
+        const R = ['census', rows[0], up, cols ? cols[0] : null, side]; if (!plain(l, w, h) || L.census.faults(R, l, w, h).length) return null; const more = n => n > 0 ? 'more' : 'less';
+        return P.build(r, { level, full: text(l, w), inks: cols ? 'bo' : 'b', rule: R, n: cols ? 4 : 5, ok: c => { const y = new Set(c.map(i => Math.floor(i / w))), x = new Set(c.map(i => i % w)); return h - y.size > 1 && (!cols || w - x.size > 1) && c.some(i => l[i] === 'b') && c.some(i => l[i] === (cols ? 'o' : '.')); }, why: `Count: every row has one blue cell ${more(up)} than the one above${!cols ? '.' : side ? `, every column one orange cell ${more(side)} than the one on its left.` : `, and every column has ${k > 1 ? 'two orange cells' : 'one orange cell'}.`}`, win: 'Not where they stand, but how many.' });
       } },
     /* 10: one window · 11: two windows, two shutters to be found from the light · 12: three shutters, one behind the other */
     { id: 'shutters', lv: [10, 12], say: 'Shutters, one behind the other: light falls through where all of them are open.',
       draw(r, level) {
         const k = level === 12 ? 3 : 2, w = 6, h = level === 11 ? 6 : k + 1, light = r.pick(['o', 'g']), R = ['shut', k, light, 'all'], l = draw(w, h, (x, y) => y % (k + 1) < k ? r.chance(level === 12 ? 0.38 : 0.5) ? 'b' : '.' : '?'); for (let i = 0; i < l.length; i++) if (l[i] === '?') l[i] = range(k).every(n => l[i - (n + 1) * w] === '.') ? light : '.';
-        const lit = count(l, light); if (lit < (level === 11 ? 3 : 2) || lit > (level === 11 ? 5 : 3)) return null; const up = i => Math.floor(i / w) % (k + 1) < k;
-        return P.build(r, { level, full: text(l, w), inks: 'b' + light, rule: R, n: level === 11 ? 5 : 4, ok: c => c.filter(up).length === (level === 11 ? 2 : 1) && new Set(c.map(i => i % w + '.' + Math.floor(i / w / (k + 1)))).size === c.length && c.some(i => l[i] === light), doors: [['shut', k, light, 'last'], ['shut', k, light, 'first']], only: true, why: `Blue is a closed shutter. Light falls to the ${level === 11 ? 'third row' : 'lowest row'} only where ${k > 2 ? 'all three' : 'both'} shutters above are open.`, win: `Light, where ${k > 2 ? 'all three' : 'both'} are open.` });
+        const lit = count(l, light); if (lit < (level === 11 ? 3 : 2) || lit > (level === 11 ? 5 : 3)) return null; const spots = range(w * h / (k + 1));      // a column under one window
+        return P.build(r, { level, full: text(l, w), inks: 'b' + light, rule: R, n: level === 11 ? 5 : 4, tries: 60, pick: () => r.sample(spots, level === 11 ? 5 : 4).map((q, i) => { const top = Math.floor(q / w) * (k + 1) * w + q % w; return top + (i < (level === 11 ? 2 : 1) ? r.int(k) : k) * w; }), ok: c => c.some(i => l[i] === light), doors: [['shut', k, light, 'last'], ['shut', k, light, 'first']], only: true, why: `Blue is a closed shutter. Light falls to the ${level === 11 ? 'third row' : 'lowest row'} only where ${k > 2 ? 'all three' : 'both'} shutters above are open.`, win: `Light, where ${k > 2 ? 'all three' : 'both'} are open.` });
       } },
-    /* 10: the stone can be seen · 11: the stone is covered · 12: it fell outside the picture */
+    /* 10: the stone can be seen · 11: it is covered · 12: two stones, and every cell belongs to the nearer one */
     { id: 'stone', lv: [10, 12], say: 'Slanting rings round one cell: across and down count together.',
       draw(r, level) {
-        const [w, h] = r.pick([[6, 5], [6, 6], [5, 6]]), a = level < 12 ? r.range(1, w - 2) : r.pick([-1, w]), b = r.range(1, h - 2), m = 3, seq = r.shuffle(['b', 'o', 'g']), R = ['ring', a, b, 'sum', m], l = draw(w, h, (x, y) => seq[(Math.abs(x - a) + Math.abs(y - b)) % m]); if (!plain(l, w, h)) return null; const c0 = b * w + a;
-        return P.build(r, { level, full: text(l, w), rule: R, n: 4, must: level === 11 ? [c0] : [], ok: c => level === 11 || level === 12 || !c.includes(c0), notby: [['lr', 2 * a, SAME], ['tb', 2 * b, SAME]], doors: r.shuffle([['slide', 1, 0, SAME], ['slide', -1, 0, SAME]]).concat([['lr', w - 1, SAME]]), why: `A stone fell ${level === 12 ? `just outside the ${a < 0 ? 'left' : 'right'} edge, beside row ${b + 1}` : `on row ${b + 1}, cell ${a + 1}`}. Rings go out from it; steps across and steps down count together.`, win: level === 12 ? 'The stone fell outside. Its rings came in.' : 'A stone fell in, and rings went out.' });
+        const [w, h] = r.pick(level < 12 ? [[6, 5], [6, 6], [5, 6]] : [[6, 6], [6, 5]]), a = r.range(1, w - 2), b = r.range(1, h - 2), m = 3, seq = r.shuffle(['b', 'o', 'g']); let l, R, c0 = b * w + a, c1 = -1;
+        if (level < 12) { R = ['ring', a, b, 'sum', m]; l = draw(w, h, (x, y) => seq[(Math.abs(x - a) + Math.abs(y - b)) % m]); }
+        else { const c = r.int(w), d = r.int(h); if (Math.abs(a - c) + Math.abs(b - d) < 4 || a === c || b === d) return null; R = ['stones', a, b, c, d, m]; l = draw(w, h, (x, y) => seq[Math.min(Math.abs(x - a) + Math.abs(y - b), Math.abs(x - c) + Math.abs(y - d)) % m]); c1 = d * w + c; }
+        if (!plain(l, w, h)) return null; const at = i => `row ${Math.floor(i / w) + 1}, cell ${i % w + 1}`;
+        return P.build(r, { level, full: text(l, w), rule: R, n: 4, must: level === 11 ? [c0] : [], ok: c => level === 11 || !c.includes(c0) && !c.includes(c1), notby: [['lr', 2 * a, SAME], ['tb', 2 * b, SAME]], doors: r.shuffle([['slide', 1, 0, SAME], ['slide', -1, 0, SAME]]).concat([['lr', w - 1, SAME]]), why: level < 12 ? `A stone fell on ${at(c0)}. Rings go out from it; steps across and steps down count together.` : `Two stones fell in, on ${at(Math.min(c0, c1))} and ${at(Math.max(c0, c1))}. Every cell belongs to the rings of the nearer one.`, win: level < 12 ? 'A stone fell in, and rings went out.' : 'Two stones, and their rings meet.' });
       } },
-    /* 10: two colours at the edges · 11: one edge cell is covered, three colours · 12: two different ones give the third */
+    /* 10: three stamps, the first lies like the last, and so on, but none of them is turned · 11: every row of stamps moved by one · 12: one stamp, a quarter turn further with every step. A whole stamp is covered */
+    { id: 'quilt', lv: [10, 12], say: 'First see the little stamps, then the rule by which the stamps lie.',
+      draw(r, level) {
+        const w = 6, h = 6, how = level === 10 ? 'half' : level === 11 ? r.pick(['right', 'left']) : 'spin', n = level === 12 ? 1 : 3, d = dice(r, [3, 3, 3, level === 10 ? 0 : 2]), kinds = []; for (let go = 0; go < 80 && kinds.length < n; go++) { const s = many(4, () => d('.bog')).join(''); if (new Set(s).size < (n > 1 ? 2 : 3) || new Set(turns(s)).size < 4 || kinds.some(k => turns(k).includes(s))) continue; kinds.push(s); } if (kinds.length < n) return null;
+        const R = ['quilt', how], plan = many(5, () => r.int(3)), which = (a, b) => how === 'half' ? plan[Math.min(b * 3 + a, 8 - b * 3 - a)] : how === 'right' ? (a - b + 3) % 3 : (a + b) % 3, l = draw(w, h, (x, y) => { const a = x >> 1, b = y >> 1, c = (y % 2) * 2 + x % 2; return (level === 12 ? turns(kinds[0])[(a + b) % 4] : kinds[which(a, b)])[c]; });
+        if (!plain(l, w, h) || !dense(l, 0.4, 0.85) || level === 10 && new Set(plan).size < 3) return null;
+        const B = r.pick(range(9).filter(i => how !== 'half' || i !== 4)), cells = [0, 1, 6, 7].map(k => (B % 3) * 2 + Math.floor(B / 3) * 12 + k);
+        return P.build(r, { level, full: text(l, w), rule: R, n: 4, must: cells, tries: 1, rivals: SIZES, doors: level === 10 ? [['half', SAME]] : level === 11 ? r.shuffle([['quilt', how === 'right' ? 'left' : 'right'], ['quilt', 'half'], ['lr', 5, SAME]]) : r.shuffle([['quilt', 'half'], ['quilt', 'right'], ['quilt', 'left'], ['half', SAME]]),
+          why: level === 12 ? 'One little stamp of 2 by 2 cells. With every step to the right or down it is turned a quarter further.' : `Stamps of 2 by 2 cells. ${how === 'half' ? 'The first is like the last, the second like the one before the last, and so on.' : `Every row of stamps is the one above, moved one stamp to the ${how}.`}`, win: level === 12 ? 'One stamp, turned on with every step.' : 'First the stamps, then how they lie.' });
+      } },
+    /* 10: both edges can be seen · 11: one edge cell is covered · 12: two different ones give the third */
     { id: 'edges', lv: [10, 12], say: 'What stands on top and what stands on the left meet in every cell.',
       draw(r, level) {
-        const w = level === 10 ? 5 : r.pick([5, 6]), h = level === 10 ? r.pick([5, 6]) : 5, how = level === 12 ? 'third' : 'same', pal = level === 10 ? ['b', 'o'] : ['b', 'o', 'g'], R = ['meet', how], top = many(w - 1, () => r.pick(pal)), side = many(h - 1, () => r.pick(pal)); if (new Set(top).size < pal.length || new Set(side).size < pal.length) return null;
+        const w = r.pick([5, 6]), h = 5, how = level === 12 ? 'third' : 'same', pal = ['b', 'o', 'g'], R = ['meet', how], top = many(w - 1, () => r.pick(pal)), side = many(h - 1, () => r.pick(pal)); if (new Set(top).size < pal.length || new Set(side).size < pal.length) return null;
         const l = draw(w, h, (x, y) => !x && !y ? '.' : !y ? top[x - 1] : !x ? side[y - 1] : how === 'same' ? top[x - 1] === side[y - 1] ? top[x - 1] : '.' : third(top[x - 1], side[y - 1])), edge = i => i < w || i % w === 0;
         return P.build(r, { level, full: text(l, w), rule: R, n: 4, from: range(w * h).filter(i => i), ok: c => c.filter(edge).length === (level === 10 ? 0 : 1), doors: r.shuffle([['meet', 'top'], ['meet', 'side']]), only: true, why: how === 'same' ? 'Every cell looks up to the top row and left to the first column. If both have one colour, it stands here; else nothing.' : 'Every cell looks up to the top row and left to the first column. Alike: the same colour. Different: the third one.', win: how === 'same' ? 'Colour, where the two edges agree.' : 'Two different ones make the third.' });
       } }
   );
+  /* the road in numbers: 1 road, 0 none, -1 covered */
+  const BESIDE = {}, beside = (w, h) => BESIDE[w * 10 + h] = BESIDE[w * 10 + h] || range(w * h).map(i => around(i, w, h)), snug = (v, i, N) => { if (v[i] !== 1) return true; let n = 0, q = 0; for (const j of N[i]) if (v[j] === 1) n++; else if (v[j] < 0) q++; return n < 3 && n + q > 1; }, holds = (v, i, N) => snug(v, i, N) && N[i].every(j => snug(v, j, N));
+  /** In how many ways the covered cells make one closed road (2 stands for more). */
+  function closings(v, k, w, h) { const N = beside(w, h); let n = 0; (function go(q) { if (n > 1) return; if (q === k.length) { if (round(v.map(x => x ? 'b' : '.'), w, h)) n++; return; } for (const x of [0, 1]) { v[k[q]] = x; if (holds(v, k[q], N)) go(q + 1); } v[k[q]] = -1; })(0); return n; }
+  /** What somebody does who only wants no loose ends: as few road cells as possible, whether the road touches itself or not. */
+  function shortcut(v0, k, w, h) { const N = beside(w, h), v = v0.slice(), ends = [...new Set(k.flatMap(i => [i].concat(N[i])))]; let best = null; for (let m = 0; m < 1 << k.length; m++) { let n = 0; k.forEach((i, q) => { v[i] = m >> q & 1; n += v[i]; }); if (best && n >= best.n || ends.some(i => v[i] === 1 && N[i].filter(j => v[j] === 1).length < 2)) continue; best = { n, a: k.map(i => v[i] ? 'b' : '.').join('') }; } return best.a; }
+  /** How far one gets with one cell at a time: [cells still open, rounds]. */
+  function bySteps(v0, k, w, h) { const v = v0.slice(), N = beside(w, h); let left = k.slice(), rounds = 0; for (;;) { const sure = []; for (const i of left) { const l = [0, 1].filter(x => { v[i] = x; const y = holds(v, i, N); v[i] = -1; return y; }); if (l.length === 1) sure.push([i, l[0]]); } if (!sure.length) return [left.length, rounds]; rounds++; for (const [i, x] of sure) v[i] = x; left = left.filter(i => v[i] < 0); if (!left.length) return [0, rounds]; } }
   /** A closed road without touching itself: the edge of a piece of land that grows and loses little pieces until the road is long enough. */
   function road(r, w, h, [lo, hi]) {
     let land = many(w * h, () => 0), best = null; const put = (l, x0, y0, a, b, v) => { const t = l.slice(); for (let y = y0; y < y0 + b; y++) for (let x = x0; x < x0 + a; x++) t[y * w + x] = v; return t; };
@@ -247,4 +312,26 @@
   }
   /** The cells of the land that touch what is outside it, if they make one closed road. */
   function shore(land, w, h) { const v = land.map((q, j) => { if (!q) return '.'; const x = j % w, y = Math.floor(j / w); for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) { const X = x + a, Y = y + b; if (X < 0 || Y < 0 || X >= w || Y >= h || !land[Y * w + X]) return 'b'; } return '.'; }); return round(v, w, h) ? v : null; }
+
+  /** The first puzzle of all: it only shows the keys. */
+  P.controls = () => ({ ask: 'What belongs in the covered cells?', level: 1, data: { w: 4, h: 3, t: 'bob.b?b.bob?', inks: 'bo', rule: ['per', 4, 1], door: null, why: 'Every row is the same here, so the cells above tell what is covered.', win: 'Every row is the same.' }, answer: 'o.', retry: true,
+    guide: [{ say: 'Every row is the same here, so the marked cell needs orange.', at: 'io' }, { say: 'Now this one is marked. There is nothing above it: tap “empty”.', at: 'i.' }, { say: 'Both cells are filled. Tap Check.', at: 'main' }] });
+
+  /* ---------- Show me, and what decided it ---------- */
+  const words = s => s.split(/\s+/).length, first = l => l.find(s => words(s) <= 16);
+  /** Where the quick answer breaks: { i, name of its rule }. */
+  const quick = it => { if (!it.trap) return null; const D = P.data(it), q = P.reason(it, it.trap.answer); return q.end !== 'breaks' || q.say ? null : { i: q.bad.i, row: Math.floor(q.bad.i / D.w) + 1, name: cap((K[q.R[0]] || L[q.R[0]]).say(q.R, D.w, D.h)) }; };
+  const NONE = ['touches no other', 'touches one other', 'touches two others'];
+  TR.helps['missing.grids'] = {
+    ask: 'fits', kind: 'Say a rule for the whole picture in words. Then try it on every row.',
+    where(it) {
+      const q = quick(it), D = P.data(it); if (q) return { at: 'c' + q.i, say: first([`“${q.name}”? Look at row ${q.row}.`, `The first rule that comes to mind breaks in row ${q.row}.`]) };
+      const v = D.t, l = range(v.length).filter(i => v[i] === 'b').map(i => ({ i, n: count(around(i, D.w, D.h).map(j => v[j]), 'b'), q: count(around(i, D.w, D.h).map(j => v[j]), '?') })).filter(x => x.q && x.n < 2).sort((a, b) => b.q - a.q)[0];
+      return l ? { at: 'c' + l.i, say: `This piece ${NONE[l.n]}. How many can it still get?` } : null;
+    },
+    decided(it) {
+      const q = quick(it); if (q) return { at: 'c' + q.i, say: first([`“${q.name}” breaks here, in row ${q.row}.`, `The first rule that comes to mind breaks here, in row ${q.row}.`]) };
+      if (!it.trap) return null; const D = P.data(it), v = D.t.slice(); D.holes.forEach((i, k) => { v[i] = it.trap.answer[k]; }); const i = range(v.length).find(j => D.t[j] === 'b' && count(around(j, D.w, D.h).map(z => v[z]), 'b') > 2); return i === undefined ? null : { at: 'c' + i, say: 'The shortest way home would touch this piece.' };
+    }
+  };
 })();

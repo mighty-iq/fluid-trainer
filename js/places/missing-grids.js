@@ -1,4 +1,4 @@
-/* Missing piece, with pictures. One picture of at most 6 x 6 cells follows one rule; two to six cells are covered. The player says what is under them: one key a cell, the marked cell is next.
+/* Missing piece, with pictures. One picture of at most 6 x 6 cells follows one rule; two to eight cells are covered. The player says what is under them: one key a cell, the marked cell is next.
    What it shares with the hill's first world (js/places/missing.js): something is missing, and what is there says what. The answer's own rule runs over the picture and stops at the first cell that says no.
 
    item.data { w, h, t: the picture, row by row ('.' empty, b blue, o orange, g green, '?' covered), inks: the colours on the keys, rule: [kind, …] the right reading, door: the reading behind the wrong door, why, win }
@@ -7,21 +7,21 @@
 
    A reading is a list, plain JSON: ['lr', 5, '.obg'] = left and right are alike around the middle of six columns, blue and orange change places. Two families:
      K[kind] = { links(R, w, h) → [[(x, y) → [x, y] or null, perm], …] }     cells that hang together: the value of the second is perm of the value of the first · or key(R, w, h) → (x, y) → a label: all cells with one label are alike
-     L[kind] = { faults(R, v, w, h) → [{ i, want, from }], known?(R, v, w, h, i) }     rules of another form: which visible cells break it, and what should stand there. A cell that is covered breaks nothing
+     L[kind] = { faults(R, v, w, h) → [{ i, want, from }], own?(R, D, v) → { i, from, say } what is wrong with a picture that breaks the right rule, where that may be said }     rules of another form: which visible cells break it, and what should stand there. A cell that is covered breaks nothing
    Both have w(R) how far away the thought is (1: seen at once), say(R, w, h) a short name with a small first letter, wave(R, w, h) → (x, y) → n the order in which it is shown (or film(R, w, h, v) → lists of cells), line(R, w, h, v) → svg that is laid over the picture, near(R, w, h) → readings one step away
    P.read(R, D)  → { fits, sure: cells that confirm it, says: one value or null for every covered cell, bad: the first cell that says no, … }
    P.build       makes a puzzle: throws it away if any reading that fits what can be seen says something else. Ideas: data/ideas/missing-grids.js */
 (function () {
   'use strict';
   const TR = globalThis.TR, W = TR.worlds.grids, ID = 'missing-grids', V = '.bog', WORD = { '.': 'empty', b: 'blue', o: 'orange', g: 'green' }, U = 20;
-  const cap = s => s[0].toUpperCase() + s.slice(1), range = n => Array.from({ length: n }, (_, i) => i), NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six'], num = n => NUM[n] || String(n), f1 = x => String(Math.round(x * 10) / 10);
+  const cap = s => s[0].toUpperCase() + s.slice(1), range = n => { const l = new Array(n); for (let i = 0; i < n; i++) l[i] = i; return l; }, NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six'], num = n => NUM[n] || String(n), f1 = x => String(Math.round(x * 10) / 10);
   let last = { w: 336, h: 340 };                                        // the box the picture was last drawn for
 
   /* ---------- how colours change: a perm is the list of what '.', b, o, g become. Inside, values are numbers (0 empty, 1 blue, 2 orange, 3 green, -1 covered) and perms have numbers, too ---------- */
   const SAME = '.bog', on = (p, c) => p[V.indexOf(c)], back = p => [...V].map(c => V[p.indexOf(c)]).join(''), then = (p, q) => [...p].map(c => on(q, c)).join('');
   const PAIRS = ['.obg', '.gob', '.bgo', 'b.og', 'ob.g', 'gbo.'], TWICE = ['b.go', 'og.b', 'gob.'], ROUND = ['.ogb', '.gbo'], FOUR = ['bog.', 'bg.o', 'ogb.', 'o.gb', 'go.b', 'g.bo'];
   const PERMS = []; for (const a of V) for (const b of V) for (const c of V) for (const d of V) if (new Set([a, b, c, d]).size === 4) PERMS.push(a + b + c + d);
-  const PN = Object.fromEntries(PERMS.map((p, i) => [p, i])), THEN = PERMS.map(p => PERMS.map(q => PN[then(p, q)])), BACK = PERMS.map(p => PN[back(p)]), GO = PERMS.map(p => [...p].map(c => V.indexOf(c))), code = t => Int8Array.from(t, c => c === '?' ? -1 : V.indexOf(c)), HOME = PN[SAME];
+  const PN = Object.fromEntries(PERMS.map((p, i) => [p, i])), THEN = PERMS.map(p => PERMS.map(q => PN[then(p, q)])), BACK = PERMS.map(p => PN[back(p)]), GO = PERMS.map(p => [...p].map(c => V.indexOf(c))), code = t => { const o = new Int8Array(t.length); for (let i = 0; i < t.length; i++) o[i] = V.indexOf(t[i]); return o; }, HOME = PN[SAME];
   /** In words: “blue and orange swapped”. */
   const swapped = p => { const l = []; for (const c of V) { const d = on(p, c); if (d !== c && V.indexOf(d) > V.indexOf(c)) l.push(c === '.' ? `${WORD[d]} and empty` : `${WORD[c]} and ${WORD[d]}`); } return l.join(', '); };
 
@@ -31,6 +31,8 @@
   const dash = d => `<path class="${ID}-axis" d="${d}"/>`, thin = d => `<path class="${ID}-thin" d="${d}"/>`, bent = d => `<path class="${ID}-way" d="${d}"/>`;
   /** The borders between cells of different classes: rings, patches. */
   const borders = (f, w, h) => { let d = ''; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { if (x + 1 < w && f(x, y) !== f(x + 1, y)) d += `M${(x + 1) * U} ${y * U}v${U}`; if (y + 1 < h && f(x, y) !== f(x, y + 1)) d += `M${x * U} ${(y + 1) * U}h${U}`; } return d; };
+  /** Lines from cell to cell across the corners, wherever both are equally far: slanting rings. */
+  const slants = (f, w, h) => { let d = ''; for (let y = 0; y < h; y++) for (let x = 0; x + 1 < w; x++) for (const e of [1, -1]) if (y + e >= 0 && y + e < h && f(x, y) === f(x + 1, y + e)) d += `M${(x + 0.5) * U} ${(y + 0.5) * U}l${U} ${e * U}`; return d; };
   const through = (l, w) => l.map((i, k) => `${k ? 'L' : 'M'}${(i % w + 0.5) * U} ${(Math.floor(i / w) + 0.5) * U}`).join('');
 
   /* mirrors: R = [kind, the sum of two partners' places, perm] */
@@ -53,6 +55,8 @@
     links: R => [[(x, y) => [x + R[1], y + 1], perm(R)]].concat(R[2] ? [[(x, y) => [x + R[2], y], SAME]] : []), w: R => 1.6 + 0.4 * (Math.abs(R[1]) - 1) + more(R) + (R[2] ? 0.2 : 0), say: R => tail(R, `every row moves ${num(Math.abs(R[1]))} to the ${R[1] > 0 ? 'right' : 'left'}`), wave: () => (x, y) => y,
     line: (R, w, h) => { let d = ''; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const [a, b] = [x - R[1], y - 1]; if (b >= 0 && a >= 0 && a < w) continue; let u = x, v = y, l = []; while (u >= 0 && u < w && v < h) { l.push(v * w + u); u += R[1]; v++; } if (l.length > 1) d += through(l, w); } return thin(d); }
   };
+  /* everything comes again, so far across and so far down (it only weeds) */
+  K.shift = { links: R => [[(x, y) => [x + R[1], y + R[2]], perm(R)]], w: R => 1.5 + 0.5 * (Math.abs(R[1]) + Math.abs(R[2])), say: () => 'it comes again further on', wave: () => (x, y) => y, line: () => '' };
   K.climb = { links: R => [[(x, y) => [x + 1, y + R[1]], SAME]].concat(R[2] ? [[(x, y) => [x, y + R[2]], SAME]] : []), w: () => 2.2, say: R => `every column moves ${num(Math.abs(R[1]))} ${R[1] > 0 ? 'down' : 'up'}`, wave: () => x => x, line: () => '' };
 
   /* rings: ['frames'] · ['ring', a, b, how, m]: around the cell (a, b), which may lie outside; how: 'max' square rings, 'sum' slanting ones, 'min' corners that open; m: the colours come again after m rings (0: never) */
@@ -63,7 +67,18 @@
     key: R => { const f = far[R[3]], m = R[4]; return (x, y) => { const d = f(Math.abs(x - R[1]), Math.abs(y - R[2])); return m ? d % m : d; }; },
     w: (R, w, h) => (R[3] === 'max' ? 2 : R[3] === 'sum' ? 2.6 : 2.8) + (CORNER(R[1], R[2], w, h) ? 0 : EDGE(R[1], R[2], w, h) ? 0.3 : 0.6) + (R[4] ? 0.2 : 0),
     say: (R, w, h) => { const c = CORNER(R[1], R[2], w, h), e = EDGE(R[1], R[2], w, h); return R[3] === 'max' ? c ? `rings grow out of the ${c}` : e ? `rings grow out of one cell at the ${e} edge` : 'square rings around one cell' : R[3] === 'sum' ? 'slanting rings around one cell' : `corners open towards the ${c || 'edge'}`; },
-    wave: R => (x, y) => far[R[3]](Math.abs(x - R[1]), Math.abs(y - R[2])), line: (R, w, h) => thin(borders((x, y) => far[R[3]](Math.abs(x - R[1]), Math.abs(y - R[2])), w, h))
+    wave: R => (x, y) => far[R[3]](Math.abs(x - R[1]), Math.abs(y - R[2])), line: (R, w, h) => { const f = (x, y) => far[R[3]](Math.abs(x - R[1]), Math.abs(y - R[2])); return R[3] === 'sum' ? bent(slants(f, w, h)) : thin(borders(f, w, h)); }
+  };
+
+  /* ['stones', a, b, c, d, m]: two of them; a cell belongs to the nearer one */
+  const near2 = R => (x, y) => Math.min(Math.abs(x - R[1]) + Math.abs(y - R[2]), Math.abs(x - R[3]) + Math.abs(y - R[4]));
+  K.stones = { key: R => { const f = near2(R); return (x, y) => f(x, y) % R[5]; }, w: () => 3.6, say: () => 'slanting rings around two cells', wave: near2, line: (R, w, h) => bent(slants(near2(R), w, h)) };
+  /* ['quilt', how]: stamps of 2 by 2 cells, and the stamps follow a rule, but none of them is flipped. how: 'half' the first lies like the last, the second like the last but one … · 'right', 'left' every row of stamps is moved by one · 'spin' the same stamp, a quarter turn further with every step */
+  const SPIN = [0, 1, 3, 2];
+  K.quilt = {
+    key: ([, how], w, h) => (x, y) => { const a = x >> 1, b = y >> 1, c = (y % 2) * 2 + x % 2, W2 = w >> 1, H2 = h >> 1, i = b * W2 + a; return how === 'half' ? `${Math.min(i, W2 * H2 - 1 - i)}.${c}` : how === 'spin' ? SPIN.indexOf(c) - a - b + 16 & 3 : `${(how === 'right' ? a - b + W2 : a + b) % W2}.${c}`; },
+    w: R => R[1] === 'spin' ? 3.8 : 3.4, say: ([, how]) => how === 'spin' ? 'one little stamp, turned on with every step' : how === 'half' ? 'little stamps, the first like the last' : 'little stamps, every row of them moved by one',
+    wave: (R, w) => (x, y) => (y >> 1) * (w >> 1) + (x >> 1), line: (R, w, h) => thin(borders((x, y) => (x >> 1) + '.' + (y >> 1), w, h)), near: () => ['half', 'right', 'left', 'spin'].map(q => ['quilt', q])
   };
 
   /* along a way: ['way', name, m, turn]: the same m cells in turn along a path. name: page, snake, snail; turn: 0 to 7, the picture turned and mirrored so that the way starts in another corner */
@@ -127,16 +142,17 @@
     const id = w + '.' + h; if (LIB[id]) return LIB[id]; const l = [], sq = w === h, all = [SAME, ...PAIRS, ...TWICE], add = (...R) => l.push(R);
     for (const p of all) { add('lr', w - 1, p); add('tb', h - 1, p); add('half', p); add('down', p); if (sq) add('up', p); }
     if (sq) for (const p of all.concat(FOUR)) add('turn', p);
-    for (let a = 3; a <= 2 * w - 5; a++) if (a !== w - 1) for (const p of [SAME, '.obg', 'b.og']) add('lr', a, p); for (let a = 3; a <= 2 * h - 5; a++) if (a !== h - 1) for (const p of [SAME, '.obg', 'b.og']) add('tb', a, p);
+    for (let a = 2; a <= 2 * w - 4; a++) if (a !== w - 1) for (const p of [SAME, '.obg', 'b.og']) add('lr', a, p); for (let a = 2; a <= 2 * h - 4; a++) if (a !== h - 1) for (const p of [SAME, '.obg', 'b.og']) add('tb', a, p);
+    for (let dx = 0; dx < w; dx++) for (let dy = dx ? 1 - h : 1; dy < h; dy++) for (const p of [SAME, '.obg', 'b.og']) add('shift', dx, dy, p);
     for (let p = 1; p <= w; p++) for (let q = 1; q <= h; q++) { if (p === w && q === h) continue; add('per', p, q); if (p <= 3 || p === w) if (q <= 3 || q === h) for (const s of ['.obg', 'b.og', '.gob', '.bgo', ...ROUND]) { if (p < w) add('per', p, q, s, SAME); if (q < h) add('per', p, q, SAME, s); if (p < w && q < h) add('per', p, q, s, s); } }
     for (const s of [1, -1, 2, -2, 3, -3]) if (Math.abs(s) < w - 1) { for (const p of [SAME, '.obg', 'b.og', ...ROUND]) add('slide', s, 0, p); for (let p = 2; p <= w; p++) add('slide', s, p, SAME); }
     for (const s of [2, -2, 3, -3]) if (Math.abs(s) < h - 1) { add('climb', s, 0); for (let q = 2; q <= h; q++) add('climb', s, q); }
     for (const m of [0, 2, 3]) add('frames', m);
-    for (let a = -1; a <= w; a++) for (let b = -1; b <= h; b++) for (const how of ['max', 'sum']) for (const m of [0, 2, 3, 4]) add('ring', a, b, how, m); for (const [a, b] of [[0, 0], [w - 1, 0], [0, h - 1], [w - 1, h - 1]]) for (const m of [0, 2, 3]) add('ring', a, b, 'min', m);
+    for (let a = -1; a <= w; a++) for (let b = -1; b <= h; b++) for (const how of ['max', 'sum']) { for (const m of [0, 2, 3, 4]) add('ring', a, b, how, m); add('ring', a + 0.5, b, how, 0); add('ring', a, b + 0.5, how, 0); add('ring', a + 0.5, b + 0.5, how, 0); } for (const [a, b] of [[0, 0], [w - 1, 0], [0, h - 1], [w - 1, h - 1]]) for (const m of [0, 2, 3]) add('ring', a, b, 'min', m);
     for (let m = 2; m <= 5; m++) { add('way', 'page', m, 0); add('way', 'page', m, 4); for (const t of [0, 1, 4, 6]) add('way', 'snake', m, t); for (let t = 0; t < 8; t++) add('way', 'snail', m, t); }
     return LIB[id] = l;
   }
-  const NETS = {}, nets = (w, h) => NETS[w + '.' + h] = NETS[w + '.' + h] || library(w, h).map(R => net(R, w, h));
+  const NETS = {}, nets = (w, h) => NETS[w + '.' + h] = NETS[w + '.' + h] || library(w, h).map(R => { const N = net(R, w, h); N.plain = N.tw.every(t => t === HOME); return N; });
   /** The ones that somebody holds without being asked twice: only they are said aloud. */
   function talk(w, h) {
     const id = w + '.' + h; if (TALK[id]) return TALK[id]; const l = [], sq = w === h, add = (...R) => l.push(R);
@@ -158,18 +174,25 @@
     return false;
   }
 
+  /** One colour alone (`has`: the signs that show it): does a plain reading fit all of it that can be seen, and want it somewhere else under the covers? */
+  function alone(D, full, has) {
+    const c = D.t.map(v => v === '?' ? -1 : +has.includes(v)), b = Int8Array.from(c); return nets(D.w, D.h).some(N => { if (!N.plain || sure(N, b) < 6) return false; let ones = 0; for (const m of N.mem) { const n = m.filter(i => c[i] === 1).length; if (n > 1) ones += n - 1; } return ones > 1 && D.holes.some(i => { const r = ROOT[N.cls[i]]; return r >= 0 && r !== +has.includes(full[i]); }); });
+  }
+
   /* ---------- why this answer? ---------- */
   const data = it => { const D = it.data; return D.holes ? D : Object.assign({}, D, { t: [...D.t], holes: [...D.t].map((c, i) => c === '?' ? i : -1).filter(i => i >= 0) }); };
   /** right · breaks (R: the reading that gives this answer, bad: the cell that says no, by: who says what for each cell) · none (off: so many cells that no reading gives) */
   function reason(it, a) {
     const D = data(it); if (a === it.answer) return { end: 'right' }; const wrong = D.holes.map((_, k) => k).filter(k => a[k] !== it.answer[k]);
-    const test = R => { const by = D.holes.map(i => sayers(R, D, i)), mine = by.map((l, k) => l.find(q => q.c === a[k])); if (wrong.some(k => !mine[k]) || by.some((l, k) => l.length && !mine[k])) return null; const x = read(R, D); return x.bad && x.bad.want !== null ? Object.assign(x, { R, by: mine }) : null; };
+    const F = L[D.rule[0]]; if (F && F.own) { const x = F.own(D.rule, D, filled(D, a)); if (x) return { end: 'breaks', R: D.rule, bad: { i: x.i, want: null, from: x.from }, by: [], say: x.say }; }
+    const test = R => { const by = D.holes.map(i => sayers(R, D, i)), mine = by.map((l, k) => l.find(q => q.c === a[k])); if (wrong.some(k => !mine[k] || L[R[0]] && by[k].length > 1) || by.some((l, k) => l.length && !mine[k])) return null; const x = read(R, D); return x.bad && x.bad.want !== null ? Object.assign(x, { R, by: mine }) : null; };
     const door = D.door && test(D.door); if (door) return Object.assign({ end: 'breaks' }, door);
-    let best = null; for (const R of talk(D.w, D.h).concat(near(D.rule, D.w, D.h))) { if (TR.same(R, D.rule) || kind(R).square && D.w !== D.h) continue; const x = test(R); if (!x || x.sure < 3) continue; x.score = kind(R).w(R, D.w, D.h) - 3 * x.sure / (x.sure + x.off); if (!best || x.score < best.score) best = x; }
+    const name = kind(D.rule).say(D.rule, D.w, D.h);      // the right thought with a slip isn’t called wrong
+    let best = null; for (const R of talk(D.w, D.h).concat(near(D.rule, D.w, D.h))) { if (TR.same(R, D.rule) || kind(R).square && D.w !== D.h || kind(R).say(R, D.w, D.h) === name) continue; const x = test(R); if (!x || x.sure < 3) continue; x.score = kind(R).w(R, D.w, D.h) - 3 * x.sure / (x.sure + x.off); if (!best || x.score < best.score) best = x; }
     return best && best.sure >= best.off ? Object.assign({ end: 'breaks' }, best) : { end: 'none', off: wrong.length };
   }
   /** Readings one step away from the right one: the same thought with another direction, corner, length. */
-  const near = (R, w, h) => kind(R).near ? kind(R).near(R, w, h) : R[0] === 'way' ? [3, 4].flatMap(m => range(8).map(t => ['way', R[1], m, t])) : R[0] === 'ring' ? [[0, 0], [w - 1, 0], [0, h - 1], [w - 1, h - 1], [w >> 1, h >> 1], [w - 1 >> 1, h - 1 >> 1]].flatMap(([a, b]) => ['max', 'sum'].map(q => ['ring', a, b, q, R[4]])) : R[0] === 'slide' ? [1, -1, 2, -2].map(s => ['slide', s, R[2], SAME]) : [];
+  const near = (R, w, h) => kind(R).near ? kind(R).near(R, w, h) : R[0] === 'way' ? [3, 4].flatMap(m => range(8).map(t => ['way', R[1], m, t])) : R[0] === 'ring' ? [[0, 0], [w - 1, 0], [0, h - 1], [w - 1, h - 1], [w >> 1, h >> 1], [w - 1 >> 1, h - 1 >> 1]].flatMap(([a, b]) => ['max', 'sum'].map(q => ['ring', a, b, q, R[4]])) : R[0] === 'slide' ? [1, -1, 2, -2].map(s => ['slide', s, 0, SAME]) : [];
 
   /* ---------- drawing ---------- */
   const layout = (D, box) => { const c = Math.max(24, Math.floor(Math.min((box.w - 8) / D.w, (box.h - 8) / D.h, 70))); return { c, w: c * D.w, h: c * D.h }; };
@@ -188,7 +211,7 @@
   }
   const filled = (D, a) => { const v = D.t.slice(); D.holes.forEach((i, k) => { v[i] = a[k]; }); return v; };
   /** The rule, drawn over the picture. */
-  const over = (D, R, ok, full) => { const s = kind(R).line(R, D.w, D.h, full || D.t); return s ? `<svg class="${ok ? ID + '-yes' : ''}" viewBox="0 0 ${D.w * U} ${D.h * U}" aria-hidden="true">${s}</svg>` : ''; };
+  const over = (D, R, ok, full) => { const s = kind(R).line(R, D.w, D.h, full || D.t) + (ok ? `<path class="${ID}-done" d="${D.holes.map(i => `M${i % D.w * U + 1.2} ${Math.floor(i / D.w) * U + 1.2}h${U - 2.4}v${U - 2.4}h${2.4 - U}z`).join('')}"/>` : ''); return s ? `<svg class="${ok ? ID + '-yes' : ''}" viewBox="0 0 ${D.w * U} ${D.h * U}" aria-hidden="true">${s}</svg>` : ''; };
   const tools = (it, w) => { const D = it.data, now = w.a[w.i]; return `<div class="${ID}-keys">${[...D.inks, '.'].map(c => `<button class="key" data-do="i${c}" aria-label="${WORD[c]}" aria-pressed="${now === c}">${c === '.' ? `<svg viewBox="-10 -10 20 20" aria-hidden="true"><rect class="${ID}-none" x="-7.500" y="-7.500" width="15" height="15" rx="3"/></svg><b>empty</b>` : piece(c)}</button>`).join('')}</div>`; };
 
   /* ---------- the run ---------- */
@@ -200,17 +223,17 @@
     for (let n = 0; n < waves.length; n++) {
       const t = 'w' + Math.floor(n / pack), now = waves[n], stop = bad && now.includes(bad.i);
       for (const i of now) { if (stop && i === bad.i) continue; const k = D.holes.indexOf(i); if (stop && k < 0 && !bad.from.includes(i)) continue; const j = k < 0 ? null : source(i, k); steps.push({ at: 'c' + i, show: k < 0 ? null : face(full[i], j === null ? null : { fly: dir(i, j) }), ok: true, t }); if (j !== null && N && !now.includes(j)) steps.push({ at: 'c' + j, show: null, ok: true, t }); }
-      if (stop) { for (const j of bad.from) steps.push({ at: 'c' + j, show: null, ok: true, t: 'x' }); steps.push({ at: 'c' + bad.i, show: face(full[bad.i], { no: bad.want, fly: bad.from.length && N ? dir(bad.i, bad.from[0]) : null }), ok: false, t: 'x' }); break; }
+      if (stop) { for (const j of bad.from) steps.push({ at: 'c' + j, show: null, ok: true, t: 'x' }); steps.push({ at: 'c' + bad.i, show: bad.want === null ? null : face(full[bad.i], { no: bad.want, fly: bad.from.length && N ? dir(bad.i, bad.from[0]) : null }), ok: false, t: 'x' }); break; }
     }
     return steps;
   }
-  const row = (D, i) => Math.floor(i / D.w) + 1, broken = (D, q) => `“${cap(kind(q.R).say(q.R, D.w, D.h))}”? Row ${row(D, q.bad.i)} says no.`;
+  const row = (D, i) => Math.floor(i / D.w) + 1, broken = (D, q) => q.say || `“${cap(kind(q.R).say(q.R, D.w, D.h))}”? Row ${row(D, q.bad.i)} says no.`;
   const NONE = (off, n) => off === n ? n === 1 ? 'I know no rule that puts this here.' : 'I know no rule that gives these cells.' : `${cap(num(off))} of your ${num(n)} cells ${off === 1 ? 'doesn’t' : 'don’t'} fit.`;
 
   const P = TR.place({
     id: 'missing.grids', name: 'Missing piece', world: 'pictures', version: 1, ruleFits: true, plateAgain: true,
     how: 'Some cells of the picture are covered. What you can see tells you what is under them. The keys fill the marked cell; tap another covered cell to fill that one. Empty is an answer, too.',
-    levels: ['Mirrors and carpets', 'Upside down, moved on', 'Turned, or swapped', 'Cut off or laid over', 'Along a way, inside out', 'The edges decide'],
+    levels: ['Mirrors and patterns', 'Upside down, woven', 'Off the middle, swapped', 'Two pictures in one', 'Follow it, count it', 'Stamps, stones, edges'],
     ideas: [], script: {}, controls: () => null, K, L, net, mayBe, from, library, talk, read, quickRead, sayers, reason, whisper, data, near, borders, through, range, cap, num, on, back, then, perm, swapped, WORD, SAME, PAIRS, TWICE, ROUND, FOUR, thin, bent, dash, way,
 
     start: it => ({ a: '_'.repeat([...it.data.t].filter(c => c === '?').length), i: 0 }),
@@ -247,26 +270,29 @@
   /** Players who don't look for a rule: what every one of them puts under the covers. */
   const lines = (D, i, down) => range(down ? D.h : D.w).map(k => down ? k * D.w + i % D.w : Math.floor(i / D.w) * D.w + k), often = l => { const n = {}; for (const c of l) n[c] = (n[c] || 0) + 1; return Object.keys(n).sort((a, b) => n[b] - n[a])[0] || '.'; };
   const beside = (dx, dy) => (D, i) => { let x = i % D.w + dx, y = Math.floor(i / D.w) + dy; while (x >= 0 && y >= 0 && x < D.w && y < D.h && D.t[y * D.w + x] === '?') { x += dx; y += dy; } return x >= 0 && y >= 0 && x < D.w && y < D.h ? D.t[y * D.w + x] : '.'; };
-  const partner = f => (D, i) => { const j = f(i % D.w, Math.floor(i / D.w), D.w, D.h); return j === null || D.t[j] === '?' ? '.' : D.t[j]; };
+  const partner = f => (D, i) => { const j = f(i % D.w, Math.floor(i / D.w), D.w, D.h); return D.t[j] === '?' ? often(D.t.filter(c => c !== '?')) : D.t[j]; };
+  /** Looks for the row (or the column) that is most like this one, and copies it. */
+  const like = down => (D, i) => { const own = lines(D, i, down), k = own.indexOf(i); let best = '.', top = -1; for (let q = 0; q < (down ? D.w : D.h); q++) { const l = lines(D, down ? q : q * D.w, down); if (l[0] === own[0] || D.t[l[k]] === '?') continue; let n = 0; own.forEach((j, z) => { if (D.t[j] !== '?' && D.t[j] === D.t[l[z]]) n++; }); if (n > top) { top = n; best = D.t[l[k]]; } } return best; };
   const LAZY = {
     above: beside(0, -1), below: beside(0, 1), left: beside(-1, 0), right: beside(1, 0), 'up left': beside(-1, -1), 'up right': beside(1, -1), empty: () => '.', commonest: D => often(D.t.filter(c => c !== '?')), 'commonest colour': D => often(D.t.filter(c => c !== '?' && c !== '.')), 'commonest in the row': (D, i) => often(lines(D, i).map(j => D.t[j]).filter(c => c !== '?')), 'commonest in the column': (D, i) => often(lines(D, i, true).map(j => D.t[j]).filter(c => c !== '?')),
-    'commonest around': (D, i) => often([[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => [i % D.w + a, Math.floor(i / D.w) + b]).filter(([x, y]) => x >= 0 && y >= 0 && x < D.w && y < D.h).map(([x, y]) => D.t[y * D.w + x]).filter(c => c !== '?')), mirror: partner((x, y, w) => y * w + w - 1 - x), lake: partner((x, y, w, h) => (h - 1 - y) * w + x), 'upside down': partner((x, y, w, h) => (h - 1 - y) * w + w - 1 - x), 'two back': beside(-2, 0), 'two up': beside(0, -2), 'three back': beside(-3, 0)
+    'commonest around': (D, i) => often([[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => [i % D.w + a, Math.floor(i / D.w) + b]).filter(([x, y]) => x >= 0 && y >= 0 && x < D.w && y < D.h).map(([x, y]) => D.t[y * D.w + x]).filter(c => c !== '?')), mirror: partner((x, y, w) => y * w + w - 1 - x), lake: partner((x, y, w, h) => (h - 1 - y) * w + x), 'upside down': partner((x, y, w, h) => (h - 1 - y) * w + w - 1 - x), 'two back': beside(-2, 0), 'two up': beside(0, -2), 'three back': beside(-3, 0), 'row most alike': like(false), 'column most alike': like(true)
   };
   P.lazy = D => Object.fromEntries(Object.entries(LAZY).map(([k, f]) => [k, D.holes.map(i => f(D, i)).join('')]));
-  /** o: { full: the whole picture ('b.o/…'), n: how many cells are covered, rule, inks, why, win, level, from: cells that may be covered (all), must: cells that have to be among them, ok(cells, D) → false if this choice won't do, doors: readings for the wrong door, the first that works; without it the most tempting one of all,
-          whole(all cells) → true if a rule of the second family holds in the full picture (where faults can’t see it), notby: easier readings that must not fill all the cells, rivals: more readings that may not say something else, lazy: names of lazy players who may be right here, because that is the rule, law, d } */
+  /** o: { full: the whole picture ('b.o/…'), n: how many cells are covered, rule, inks, why, win, level, from: cells that may be covered (all), must: cells that have to be among them, pick() → the cells themselves, ok(cells, D) → false if this choice won't do, doors: readings for the wrong door, the first that works; without it the most tempting one of all,
+          wrong: the answer of the wrong door, if no reading stands behind it, whole(all cells) → true if a rule of the second family holds in the full picture (where faults can’t see it), deep(D) → false if it is too easy (asked when everything else about this choice is fine), notby: easier readings that must not fill all the cells, rivals: more readings that may not say something else, films: [signs that show the first film, … the second]: no other plain reading of one film alone may want it somewhere else, lazy: names of lazy players who may be right here, because that is the rule, law, d } */
   P.build = function (r, o) {
     const rows = o.full.split('/'), w = rows[0].length, h = rows.length, full = [...rows.join('')], inks = o.inks || [...'bog'].filter(c => full.includes(c)).join(''), values = '.' + inks, can = o.from || range(full.length), must = o.must || [], lib = nets(w, h).concat(near(o.rule, w, h).concat(o.rivals || []).map(R => K[R[0]] ? net(R, w, h) : R));
+    const leak = r.chance(0.1);      // now and then a player without a rule may be right; decided once for the whole puzzle
     for (let go = 0; go < (o.tries || 30); go++) {
-      const holes = must.concat(r.sample(can.filter(i => !must.includes(i)), o.n - must.length)).sort((a, b) => a - b), answer = holes.map(i => full[i]).join(''); if (holes.length > 1 && new Set(answer).size < 2 || !/[bog]/.test(answer)) continue;
+      const holes = (o.pick ? o.pick() : must.concat(r.sample(can.filter(i => !must.includes(i)), o.n - must.length))).sort((a, b) => a - b), answer = holes.map(i => full[i]).join(''); if (holes.length > 1 && new Set(answer).size < 2 || !/[bog]/.test(answer)) continue;
       const t = full.map((c, i) => holes.includes(i) ? '?' : c), D = { w, h, t, holes, inks, c: code(t) }; if (o.ok && !o.ok(holes, D)) continue; if ([...inks].some(c => !t.includes(c))) continue;
       const own = quickRead(o.rule, D); if (!own || own.sure < 5 || !L[o.rule[0]] && !own.says.every((c, k) => c === answer[k])) continue;
-      if (L[o.rule[0]] && ways(o, t, w, h, holes, values) !== 1) continue;
+      if (L[o.rule[0]] && ways(o, t, w, h, holes, values) !== 1) continue; if (o.deep && !o.deep(D)) continue;
       if ((o.notby || []).some(R => { const x = quickRead(R, D); return x && x.says.every((c, k) => c === answer[k]); })) continue;
-      if (o.level > 3) { const z = P.lazy(D); if (Object.keys(z).some(k => z[k] === answer && !(o.lazy || []).includes(k)) && !r.chance(0.12)) continue; }
-      if (lib.some(N => N.cls ? sure(N, D.c) >= 4 && holes.some((i, k) => { const c = told(N, i); return c !== null && c !== answer[k]; }) : (x => x && x.sure >= 4 && x.says.some((c, k) => c !== null && c !== answer[k]))(quickRead(N, D))) || whisper(D, full)) continue;
-      const it = { ask: 'What belongs in the covered cells?', data: { w, h, t: t.join(''), inks, rule: o.rule, door: null, why: o.why, win: o.win }, answer, trap: null }, door = pickDoor(r, it, D, o);
-      if (!door && o.needs !== false) continue; if (door) { it.data.door = door.R; it.trap = { move: 'fits', answer: door.a }; }
+      if (o.level > 3) { const z = P.lazy(D); if (!leak && Object.keys(z).some(k => z[k] === answer && !(o.lazy || []).includes(k))) continue; }
+      if (lib.some(N => { let l; if (N.cls) { if (sure(N, D.c) < 4) return false; l = holes.map(i => told(N, i)); } else { const x = quickRead(N, D); if (!x || x.sure < 4) return false; l = x.says; } return l.some((c, k) => c !== null && c !== answer[k]) && l.every(c => c === null || values.includes(c)); }) || whisper(D, full) || (o.films || []).some(has => alone(D, full, has))) continue;
+      const it = { ask: 'What belongs in the covered cells?', data: { w, h, t: t.join(''), inks, rule: o.rule, door: null, why: o.why, win: o.win }, answer, trap: o.wrong ? { move: 'fits', answer: o.wrong } : null }, door = o.wrong ? null : pickDoor(r, it, D, o);
+      if (!door && !o.wrong && o.needs !== false) continue; if (door) { it.data.door = door.R; it.trap = { move: 'fits', answer: door.a }; }
       if (o.law) { if (!door) continue; it.law = Object.assign({ without: door.a }, o.law); } if (o.d !== undefined) it.d = o.d; return it;
     }
     return null;
@@ -278,9 +304,9 @@
   }
   /** The most tempting reading that breaks: it holds for many cells, it is quickly thought of, and it fills every covered cell. */
   function pickDoor(r, it, D, o) {
-    const test = R => { if (TR.same(R, o.rule) || kind(R).square && D.w !== D.h) return null; const by = D.holes.map(i => sayers(R, D, i)); if (by.some(l => !l.length)) return null; const a = by.map(l => l[0].c).join(''); if (a === it.answer) return null; const x = read(R, D); if (!x.bad || x.bad.want === null || x.sure < 3) return null; return { R, a, hold: x.sure / (x.sure + x.off), w: kind(R).w(R, D.w, D.h) }; };
+    const test = R => { if (kind(R).say(R, D.w, D.h) === kind(o.rule).say(o.rule, D.w, D.h) || kind(R).square && D.w !== D.h) return null; const by = D.holes.map(i => sayers(R, D, i)); if (by.some(l => !l.length)) return null; const a = by.map((l, k) => L[R[0]] && l.length > 1 && l.some(q => q.c === it.answer[k]) ? it.answer[k] : l[0].c).join(''); if (a === it.answer) return null; const x = read(R, D); if (!x.bad || x.bad.want === null || x.sure < 3) return null; return { R, a, hold: x.sure / (x.sure + x.off), w: kind(R).w(R, D.w, D.h) }; };
     for (const R of o.doors || []) { const x = test(R); if (x && P.reason(Object.assign({}, it, { data: Object.assign({}, it.data, { door: R }) }), x.a).end === 'breaks') return x; } if (o.only && (o.doors || []).length) return null;
-    let best = null; for (const R of talk(D.w, D.h)) { const x = test(R); if (!x) continue; x.score = 2.2 * x.hold - 0.5 * x.w; if (!best || x.score > best.score) best = x; }
+    let best = null; for (const R of talk(D.w, D.h)) { if (perm(R) !== SAME) continue; const x = test(R); if (!x) continue; x.score = 2.2 * x.hold - 0.5 * x.w; if (!best || x.score > best.score) best = x; }
     return best && best.hold > (o.level > 4 ? 0.4 : 0.25) ? best : null;
   }
 })();

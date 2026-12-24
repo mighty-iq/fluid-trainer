@@ -46,6 +46,9 @@
     test: { by: 'By first test', it: 'what they knew before', n: ['good', 'poor'], were: ['had a good first test', 'had a poor first test'], who: ['had a good first test', 'had a poor first test'] },
     sleep: { by: 'By sleep after', it: 'the sleep', n: ['good sleep', 'bad sleep'], were: ['slept well after it', 'slept badly after it'], who: ['slept well after it', 'slept badly after it'] },
     mood: { by: 'By mood after', it: 'the mood', n: ['cheerful', 'grumpy'], were: ['were cheerful after it', 'were grumpy after it'], who: ['was cheerful after it', 'was grumpy after it'] },
+    /* the same two, but they were there before it: only the word on the button says so */
+    sleep0: { by: 'By sleep before', it: 'the sleep', n: ['good sleep', 'bad sleep'], were: ['slept well before it', 'slept badly before it'], who: ['slept well before it', 'slept badly before it'], twin: true },
+    mood0: { by: 'By mood before', it: 'the mood', n: ['cheerful', 'grumpy'], were: ['were cheerful before it', 'were grumpy before it'], who: ['was cheerful before it', 'was grumpy before it'], twin: true },
     town: { by: 'By town', it: 'the town', n: ['A', 'B', 'C', 'D', 'E', 'F'], were: [], who: [] }
   };
   /** fig: the figure, yes and no: how it ended ("3 in 4 stayed dry"), of: "Ben’s kite" where the one who is named isn't a person, dims: the cuts that make sense, with the kind that ends well more often, two: a second thing. */
@@ -243,7 +246,7 @@
     towns: () => 'Other towns say something else. All of them together count.'
   };
   /** Who sits in which row: "30 of these 40 flew in strong wind, 10 of those 40." */
-  const makeup = (d, p, c, i) => { const [x, y] = p.map(id => crew(d, id)), z = x.filter(q => q[c] === 0).length * 2 >= x.length ? 0 : 1, [m, n] = [x, y].map(l => l.filter(q => q[c] === z).length); return m === x.length && !n ? `All of these ${were(d, i, z)}, none of those.` : `${m} of these ${x.length} ${were(d, i, z)}, ${n} of those ${y.length}.`; };
+  const makeup = (d, p, c, i) => { const [x, y] = p.map(id => crew(d, id)), z = x.filter(q => q[c] === 0).length * 2 >= x.length ? 0 : 1, [m, n] = [x, y].map(l => l.filter(q => q[c] === z).length); return m === x.length ? n ? `All ${m} of these ${were(d, i, z)}, ${n} of those ${y.length}.` : `All of these ${were(d, i, z)}, none of those.` : `${m} of these ${x.length} ${were(d, i, z)}, ${n} of those ${y.length}.`; };
 
   /** How to read the two bars. */
   function border(d, p, alt) {
@@ -272,12 +275,13 @@
         else if (d.arms.some(a => a.length > 1)) add({ v: 'all', mark: rowsOf(d, 'all') }, 'One row got two things, the other none.'); else { add({ v: 'all' }, 'Who is in these two rows?'); add({ v: 'all', tint: 'k', caps: true }, makeup(d, d.order.all, 'k', 0)); }
         return done(d.say);
       }
-      const p = plain(S.fair[0]); add({ v: viewOf(p[0]) }, ''); add({ v: viewOf(p[0]), mark: p, off: true }, `Only ${it_(d)} ${PLURAL.has(d.x) ? 'are' : 'is'} different here.`, false); return done('These two rows can tell: chance is left out here.');
+      const p = plain(S.fair[0]); add({ v: viewOf(p[0]) }, ''); add({ v: viewOf(p[0]), mark: p, off: true }, `Only ${it_(d)} ${PLURAL.has(d.x) ? 'are' : 'is'} different here.`, false); return done(`${isTown(d) ? 'Both rows had every town. They' : d.dims[0] && d.dims[0].after ? `${cap(DIM[d.dims[0].id].it)} came after it. These rows` : 'These two rows'} can tell: chance is left out here.`);
     }
     const p = a.p, v = p && viewOf(p[0]), why = p && unfair(d, p[0], p[1]); if (!p) { add({ v: d.v0 }, '', false); return done('No two rows say that.'); }
     if (!isFair(d, p)) {
       const q = why === 'ending' ? p : plain(p), u = viewOf(q[0]); add({ v, mark: p, off: true }, ''); if (q !== p) add({ v: u, mark: q, off: true }, 'The same crowd, by what they got.');
-      if (why === 'mixed') { const x = cuts(d).find(z => !evenOn(d, q[0], q[1], z.c)), s = makeup(d, q, x.c, x.i); add({ v: u, mark: q, off: true, tint: x.c }, 'Who is in these two rows?'); add({ v: u, mark: q, off: true, tint: x.c, caps: true }, s, false); return done(s); }
+      if (why === 'mixed') { const x = cuts(d).find(z => !evenOn(d, q[0], q[1], z.c)), at = rowsOf(d, u), s = makeup(d, q.slice().sort((y, z) => at.indexOf(y) - at.indexOf(z)), x.c, x.i);      // "these" are the upper ones
+        add({ v: u, mark: q, off: true, tint: x.c }, 'Who is in these two rows?'); add({ v: u, mark: q, off: true, tint: x.c, caps: true }, s, false); return done(s); }
       const s = REASON[why || 'towns'](d, q); add({ v: u, mark: q, off: true, tint: why === 'person' ? 'k' : null, caps: why === 'person' }, s, false); return done(s);
     }
     const q = plain(p); add({ v, mark: p, off: true, open: true }, hidden(d, p[0]) ? 'Up goes the curtain.' : ''); if (q !== p) add({ v: 'all', mark: q }, 'The same crowd, by what they got.');
@@ -322,7 +326,7 @@
     const r = read(id), c = count(d, id, alt); let what = r.e !== null ? word(d, r.e) : got(d, r.a) + (r.k !== null ? ', ' + kind(d, 0, r.k) : '') + (r.m !== null ? ', ' + kind(d, 1, r.m) : ''); if (veil && hidden(d, id)) return what + ': behind a curtain';
     if (r.e !== null) return `${what}: ${c.n}, ${crew(d, id, alt).filter(p => has(d, p.a, d.x)).length} of them with ${it_(d)}`; if (d.veil === 'curtain' && !alt && !d.told) return `${what}: ${c.on} ${word(d, 0)}, a curtain hides how many did not`;
     if (both(d) && (r.k !== null || r.m !== null)) { const q = r.k !== null ? 'm' : 'k', l = crew(d, id, alt); what += ` (${[0, 1].map(z => `${l.filter(p => p[q] === z).length} ${kind(d, q === 'm' ? 1 : 0, z)}`).join(', ')})`; }
-    return `${what}: ${d.mid ? c.e.slice(0, 3).map((n, e) => `${n} ${word(d, e)}`).join(', ') : `${c.on} of ${c.n} ${did(d)}`}${c.gone ? `, ${c.gone} left early` : ''}`;
+    return `${what}: ${d.mid ? c.e.slice(0, 3).map((n, e) => `${n} ${word(d, e)}`).join(', ') : `${c.on} of ${c.n - c.gone} ${did(d)}`}${c.gone ? `, ${c.gone} left early` : ''}`;
   }
   /** A curtain with folds that hangs over a part of a row. */
   function curtain(id, x, y, w, h) {
@@ -368,7 +372,7 @@
 
   /* ---------- the plate ---------- */
   /** What the buttons did, in one line: it is always the same crowd. */
-  const caption = (d, v) => { if (d.note) return d.note; if (d.views.length < 2) return d.veil || d.left ? '' : 'Apart from that they were all alike.'; const n = folk(d).length; return v === 'all' ? `All ${n}, by what they got.` : v === 'end' ? `The same ${n}, by how it ended.` : `The same ${n}, ${DIM[d.dims[v === 'by' ? 0 : 1].id].by.replace(/^By/, 'by').replace(/ after$/, ' after it')}.`; };
+  const caption = (d, v) => { if (d.note) return d.note; if (d.views.length < 2) return d.veil || d.left ? '' : 'Apart from that they were all alike.'; const n = folk(d).length; return v === 'all' ? `All ${n}, by what they got.` : v === 'end' ? `The same ${n}, by how it ended.` : `The same ${n}, ${DIM[d.dims[v === 'by' ? 0 : 1].id].by.replace(/^By/, 'by').replace(/ (after|before)$/, ' $1 it')}.`; };
   /** What the colours say, where they say something the rows don't. */
   const colours = (d, v) => { const c = both(d) && tone(d, v); if (!c) return ''; const i = c === 'm' ? 1 : 0; return ` <span class="works-hues">${[0, 1].map(z => `<b class="works-${HUE[c][z]}">${kind(d, i, z)}</b>`).join('')}</span>`; };
   /** What the work looks like. Rows that nobody had to choose aren't marked. */

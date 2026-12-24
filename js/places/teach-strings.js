@@ -15,20 +15,22 @@
   };
 
   /* ---------- rules ---------- */
-  /** Rules beside those of the world: [weight, test, sentence]. The last two are held back and never on the ladder of another puzzle. */
+  /** Rules beside those of the world: [weight, test, sentence]. The last three are held back and never on the ladder of another puzzle. */
   const OWN = {
     clump: [3.2, (r, k) => W.runs([...r]).filter(q => q.v === k).length === 1, k => `there is ${W.an(k)}, and all ${W.names(k)} stand together`],
+    pairgap: [4, (r, k, n) => { const l = W.places(r, k); return l.length === 2 && l[1] - l[0] - 1 === n; }, (k, n) => `there are exactly two ${W.names(k)}, ${n ? `with ${n === 1 ? 'one bead' : W.num(n) + ' beads'} between them` : 'side by side'}`],
     atedge: [5, (r, k) => r[0] === k || r[r.length - 1] === k, k => `it begins or ends with ${W.an(k)}`],
     growing: [6, r => W.runs([...r]).every((q, i, l) => !i || q.n > l[i - 1].n), () => 'every group is bigger than the one before'],
     seconds: [4.5, (r, k) => [...r].every((c, i) => i % 2 || c === k), k => `every second one, from the first on, is ${W.an(k)}`],
+    filled: [4, r => [...r].some((c, i) => i && i < r.length - 1 && r[i - 1] === r[i + 1] && c !== r[i - 1]), () => 'one bead stands between two alike ones of another kind'],
     face: [4, r => r.includes('>') && r.lastIndexOf('<') > r.indexOf('>'), () => 'two fish look at each other, near or far']
   };
-  const fits = (r, row) => r[0] in OWN ? OWN[r[0]][1](row, ...r.slice(1)) : Y.fits(r, row), tell = r => r[0] in OWN ? OWN[r[0]][2](...r.slice(1)) : Y.tell(r), HEAVY = { frame: 4.5, after: 4, gap: 4 }, weight = r => r[0] in OWN ? OWN[r[0]][0] : HEAVY[r[0]] || Y.weight(r);
-  const USED = ['has', 'begins', 'ends', 'all', 'none', 'len', 'long', 'short', 'alike', 'once', 'again', 'touch', 'least', 'exact', 'few', 'twin', 'bothends', 'nobegin', 'noend', 'unlike', 'at', 'atend', 'mid', 'both', 'twofirst', 'twolast', 'mirror', 'next', 'beside', 'frame', 'after', 'before', 'near', 'gap', 'firstagain', 'lastbefore', 'longest', 'level'], BARRED = ['sandwich', 'nosandwich', 'oddplace', 'evenplace', 'seconds', 'face', 'left', 'even', 'odd'], LAD = {};
+  const fits = (r, row) => r[0] in OWN ? OWN[r[0]][1](row, ...r.slice(1)) : Y.fits(r, row), tell = r => (r[0] in OWN ? OWN[r[0]][2](...r.slice(1)) : Y.tell(r)).replace(/fish that looks? /g, 'fish facing '), HEAVY = { frame: 4.5, after: 4 }, weight = r => r[0] in OWN ? OWN[r[0]][0] : HEAVY[r[0]] || Y.weight(r);
+  const USED = ['has', 'begins', 'ends', 'all', 'none', 'len', 'long', 'short', 'alike', 'once', 'again', 'touch', 'least', 'exact', 'few', 'twin', 'bothends', 'nobegin', 'noend', 'unlike', 'at', 'atend', 'mid', 'both', 'twofirst', 'twolast', 'mirror', 'next', 'beside', 'frame', 'after', 'before', 'near', 'firstagain', 'lastbefore'], BARRED = ['sandwich', 'nosandwich', 'oddplace', 'evenplace', 'seconds', 'filled', 'face', 'left', 'even', 'odd'], LAD = {};
   /** Every rule the Sorter may think of, light ones first. */
   function ladder(kinds) {
     if (LAD[kinds]) return LAD[kinds]; const l = Y.library(kinds, [2, 3, 4, 5]).filter(q => !q.odd && USED.includes(q.r[0]) && !BARRED.includes(q.r[0]) && !Y.held(q.r) && !(q.r[0] === 'at' && q.r[1] > 2) && !(q.r[0] === 'atend' && q.r[1] > 1) && !(q.r[0] === 'exact' && q.r[2] > 2) && !(q.r[0] === 'least' && q.r[2] > 3) && Y.tell(q.r)).map(q => q.r);
-    for (const k of kinds) l.push(['clump', k], ['atedge', k]); l.push(['growing']); return LAD[kinds] = l.map((r, i) => ({ r, w: weight(r), i, key: JSON.stringify(r) })).sort((a, b) => a.w - b.w || a.i - b.i);
+    for (const k of kinds) l.push(['clump', k], ['atedge', k], ...[0, 1, 2].map(n => ['pairgap', k, n])); l.push(['growing']); return LAD[kinds] = l.map((r, i) => ({ r, w: weight(r), i, key: JSON.stringify(r) })).sort((a, b) => a.w - b.w || a.i - b.i);
   }
 
   /* ---------- the Sorter's head ---------- */
@@ -75,7 +77,7 @@
   const enough = (d, n) => { const p = par(d), few = p ? p.par : n, rows = k => k === 1 ? 'One row' : cap(W.num(k)) + ' rows'; return n > few ? `It has your rule. ${rows(few)} would have done.` : `${rows(n)} ${n === 1 ? 'was' : 'were'} enough. It has your rule.`; };
 
   const P = TR.place({
-    id: 'teach.strings', name: 'Teach the sorter', world: 'beads', version: 1, HABITS, OWN, ladder, rivals, belief, taught, par, fits, tell, weight, mask, bits, list,
+    id: 'teach.strings', name: 'Teach the sorter', world: 'beads', version: 1, HABITS, OWN, ladder, rivals, belief, taught, par, fits, named: tell, weight, mask, bits, list,
     how: 'You know the rule, the Sorter doesn’t. Tap a row to show it, tap it again to take it back. A tick means that it goes in, a bar that it stays out. The Sorter believes the simplest rule that fits all it has seen. If two are as simple, it picks the wrong one.',
     levels: ['Where, not only what', 'How long, how many', 'One too many', 'A Sorter with a habit', 'Two things at once', 'Groups that grow'],
     ideas: [], script: {}, controls: () => null,
@@ -103,7 +105,7 @@
       q.order.forEach((i, n) => steps.push({ at: 'c' + i, show: face(d, g, i, { side: fits(q.b, d.cards[i]) ? 'in' : 'out' }), ok: right || i !== q.wrong, t: 3 + n }));
       if (right) { steps.push({ at: 'who', show: sorter('glad', `${bold(q.b)} I knew it.`), ok: true, t: 9 }); return { end: 'right', say: enough(d, a.length), steps, work: { given: a.slice(), done: true } }; }
       const rule = cap(tell(q.b)); steps.splice(steps.length - 1, 0, { at: 'who', show: sorter('oops', `${bold(q.b)} I’m … oh.`), ok: true, t: 3 + q.order.length - 1 });
-      return { end: 'breaks', say: `“${rule}.” But this one ${goes(d, q.wrong) ? rule.split(' ').length > 8 ? 'goes in.' : 'goes in, too.' : 'stays out.'}`, steps, work: { given: w && w.given ? w.given.slice() : a.slice(), said: because(d, q) } };
+      return { end: 'breaks', say: rule.split(' ').length > 9 ? `Its rule is wrong here: this one ${goes(d, q.wrong) ? 'goes in' : 'stays out'}.` : `“${rule}.” But this one ${goes(d, q.wrong) ? rule.split(' ').length > 8 ? 'goes in.' : 'goes in, too.' : 'stays out.'}`, steps, work: { given: w && w.given ? w.given.slice() : a.slice(), said: because(d, q) } };
     },
     tell(it) {
       const d = it.data, g = layout(d, last), a = it.answer.slice().sort((x, y) => goes(d, y) - goes(d, x)), steps = []; let t = 0;

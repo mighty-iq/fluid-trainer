@@ -186,6 +186,13 @@ The counts of "found" are the numbered points in each report, not single puzzles
 | Table and hands: last fixes | builder | Opus | max | 642,968 (last run) | unspoken, hands | | |
 | New player, 16 puzzles | tester | Haiku | default | 213,743 | sequence.strings, sort.strings | | |
 | Works and setseen: Fable's check (new way) | reviewer | Fable | max | 580,209 (last run) | works, setseen | 23 (2 serious): 8 old ones not gone, 15 new | |
+| New player, 17 puzzles | tester | Haiku | default | 208,446 | unspoken, hands | | |
+| Rival and constraint: round of fixes | builder | Opus | max | 450,789 (last run) | rival, constraint | | |
+| New player, 16 puzzles | tester | Haiku | default | 304,335 | carry.strings, probe.strings | | |
+| Works and setseen: last fixes | builder | Opus | max | 374,899 (last run) | works, setseen | | |
+| Carry, probe, teach with beads | builder | Opus | max | 431,476 (last run) | carry.strings, probe.strings, teach.strings | | |
+| Switch and mix: last fixes | builder | Opus | max | 382,402 (last run) | switch, mix | | |
+| Carry and probe with beads: the only first review (new way) | reviewer | Opus | max | 643,027 | carry.strings, probe.strings | 28 (8 serious) | no second reviewer |
 
 "Last run": a restart of the machine at about 18:04 UTC stopped these six builders after two to three hours. They went on from their saved state, and only the part after the restart has a number.
 
