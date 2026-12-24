@@ -103,6 +103,7 @@ place('works', 'Does it work?', 'much', 13, 'solver', 'Four numbers: with and wi
 
 place('routes', 'The cheapest way', 'move', 11, 'planner', 'Cheapest way with keys, one-way doors and covered prices.', 'draw', 'detours that pay later', 'search')
 place('crates', 'Moving day', 'move', 11, 'planner', 'Push boxes to their places without shutting yourself in. Every push is for good.', 'act', 'dead ends far ahead', 'search; first push after which it cannot be solved')
+place('hands', 'Two hands', 'move', 11, 'planner', 'Several jobs, some of which run alone once they have been started, and one pair of hands. Put the jobs in order, then start the clock: the fewest minutes win.', 'place jobs in order', 'a machine that two loads share; jobs that wait for jobs; one thing that has to be fresh at the end', 'every order is tried; at most one in four is the best')
 place('last', 'Last move', 'move', 12, 'rival', 'A small game against the Rival. Find the move that wins, or say that none does.', 'act', 'new boards and winning rules; a solved structure retires', 'every position labelled by full search')
 place('rival', 'Read the rival', 'move', 12, 'rival', 'Study how the Rival has played, predict the next move and beat it.', 'tap', 'a habit that depends on you', 'one habit of the library fits')
 place('code', 'Crack the lock', 'move', 4, 'tester', 'Find a hidden row from the answers to your guesses.', 'build', 'answers that say less', 'live set of codes after each guess', 'branded code games: own look and answer rule')
@@ -119,27 +120,23 @@ def typ(pid, world, wave, secs, laws, note=''):
                   role=p['role'], wave=wave, secs=list(secs), laws=laws.split() if laws else [], note=note))
 
 typ('sequence', 'Numbers', 'M2', (14, 24, 38), 'round two', '*')
-typ('sequence', 'Figures', 'M3', (14, 27, 41), 'two key', '*')
-typ('sequence', 'Strings', 'M3', (14, 27, 41), 'round', '*')
-typ('sequence', 'Networks', 'M3', (18, 32, 50), 'narrow', 'a network that grows by its own rule')
+typ('sequence', 'Strings', 'M3', (14, 27, 41), 'round key two', '*')
+typ('sequence', 'Networks', 'M3', (18, 32, 50), 'narrow round', 'a network that grows by its own rule')
 typ('sequence', 'Grids', 'M3', (18, 34, 52), 'round', 'pieces that move, bounce or grow')
 typ('missing', 'Figures', 'M1', (20, 55, 90), 'key', '*')
 typ('missing', 'Grids', 'M3', (24, 50, 85), 'two', 'repair the picture')
 typ('flaw', 'Figures', 'M2', (22, 42, 70), 'key', '*')
 typ('flaw', 'Numbers', 'M3', (20, 38, 62), 'two')
-typ('flaw', 'Networks', 'M3', (26, 48, 80), 'never', 'four drawings of one network and one of another')
-typ('flaw', 'Machines', 'M3', (22, 40, 66), 'order', 'one step of a worked chain is wrong')
 typ('hidden', 'Figures', 'dated', (20, 38, 62), '')
 typ('transform', 'Grids', 'M2', (35, 62, 100), 'never key order', 'framed answer: a third less than *')
-typ('transform', 'Machines', 'M3', (28, 52, 85), 'order back')
 typ('transform', 'Networks', 'dated', (32, 58, 95), 'never')
 typ('order', 'Grids', 'M1', (40, 70, 115), 'key order round')
-typ('order', 'Machines', 'M3', (36, 64, 105), 'order back')
-typ('order', 'Drawing', 'dated', (55, 100, 165), 'round', 'the shortest order that draws the picture')
+typ('order', 'Machines', 'M3', (36, 64, 105), 'order back key')
+typ('order', 'Drawing', 'M3', (55, 100, 165), 'round', 'the shortest order that draws the picture')
 typ('carry', 'Figures', 'M2', (25, 48, 80), 'key', 'from Figures to Numbers; *')
-typ('carry', 'Strings', 'M3', (25, 48, 80), 'order', 'from Strings to Figures')
+typ('carry', 'Strings', 'M3', (25, 48, 80), 'order key', 'from Strings to Figures')
 typ('carry', 'Networks', 'dated', (28, 54, 90), 'never', 'from Networks to Grids')
-typ('roles', 'Networks', 'dated', (20, 42, 72), '')
+typ('roles', 'Networks', 'M3', (20, 42, 72), '')
 typ('sort', 'Figures', 'M2', (28, 50, 85), 'if', '*')
 typ('sort', 'Grids', 'M3', (32, 58, 95), '')
 typ('sort', 'Strings', 'M3', (28, 50, 85), '')
@@ -152,25 +149,26 @@ typ('probe', 'Strings', 'M3', (42, 76, 125), 'never order', 'rows in, rows out')
 typ('probe', 'Networks', 'dated', (45, 82, 135), 'narrow')
 typ('teach', 'Figures', 'M1', (25, 45, 75), '')
 typ('teach', 'Numbers', 'M3', (25, 45, 75), '')
-typ('teach', 'Strings', 'dated', (28, 48, 80), '')
+typ('teach', 'Strings', 'M3', (28, 48, 80), '')
 typ('kinds', '', 'M2', (35, 65, 115), '', '*')
 typ('moving', '', 'M2', (40, 75, 120), 'few other', '*')
 typ('lineup', '', 'M2', (20, 40, 70), '', '*')
 typ('who', '', 'M2', (45, 85, 150), '', '4 x 3 at most on phones')
-typ('constraint', '', 'dated', (45, 90, 160), '')
+typ('constraint', '', 'M3', (45, 90, 160), '')
 typ('truth', '', 'M1', (25, 55, 100), 'if', '*')
 typ('switch', '', 'M3', (22, 45, 80), 'if back key', '*')
 typ('knows', '', 'M2', (25, 48, 85), 'silence')
 typ('enough', '', 'M2', (20, 42, 72), 'if')
 typ('spark', '', 'M2', (35, 65, 110), 'other silence many', 'many: only from M3 on, it needs chance; *')
 typ('fault', '', 'M2', (40, 80, 140), 'other two silence', '*')
-typ('setseen', '', 'dated', (35, 66, 115), 'other')
+typ('setseen', '', 'M3', (35, 66, 115), 'other')
 typ('barter', '', 'M2', (28, 55, 95), 'never back narrow', '*')
 typ('mix', '', 'M3', (14, 28, 50), 'many narrow', '*')
 typ('evidence', '', 'M2', (25, 48, 85), 'few many', '*')
 typ('works', '', 'M3', (20, 38, 65), 'other many', '*')
 typ('routes', '', 'M2', (25, 55, 110), 'back order narrow', '*')
 typ('crates', '', 'M2', (40, 90, 180), 'back', '*')
+typ('hands', '', 'M3', (30, 60, 110), 'narrow back')
 typ('last', '', 'M1', (35, 65, 110), 'back round never', '*')
 typ('rival', '', 'M3', (40, 70, 120), 'key few many', '*')
 typ('code', '', 'M2', (35, 78, 140), 'silence', '*')
@@ -181,8 +179,6 @@ typ('twoways', 'Strings', 'dated', (45, 84, 140), '')
 typ('twoways', 'Machines', 'M3', (48, 88, 145), '')
 typ('unspoken', '', 'M3', (35, 80, 170), '', '*')
 typ('objection', 'Box', 'M2', (20, 36, 60), 'if', 'facts about cards and a claim')
-typ('objection', 'Claims', 'M3', (18, 34, 56), 'few many two other', 'a claim about figures or grids on screen')
-typ('objection', 'Echo', 'M3', (16, 30, 50), '', 'an earlier answer, sometimes the player\'s own')
 
 # THE RUN: what plays after a wrong answer, and what the second try starts from ('' = there is only one other answer left: the right rule plays at once, no second try)
 RUN = {
@@ -216,6 +212,7 @@ RUN = {
     'works':      ('Both groups are stretched to the same length.', ''),
     'routes':     ('Your way is walked and the price counts up: "14. One way costs less."', 'your way'),
     'crates':     ('The push after which it can\'t be solved any more lights up.', 'the board before that push'),
+    'hands':      ('The clock runs your order and stops at the first place where it loses time: you stand still, or a machine starts later than it could.', 'your order'),
     'last':       ('The Rival answers, and both play their best until it has won, six moves at most.', 'the first position'),
     'rival':      ("The Rival moves. The habit you must have seen goes over its last moves and stops at the first that doesn't fit.", 'its last moves'),
     'code':       ('Before a guess is spent, nothing is said. Afterwards it is held against the answers you already had and stops at the first it broke.', 'the next guess'),
@@ -232,7 +229,7 @@ BETS = {
     'T': ('choose the test that settles it', 'guess probe spark setseen code fault evidence twoways'),
     'R': ('change sides: teach, order, object', 'teach order objection'),
     'C': ('one structure in unlike places', 'carry roles kinds twoways'),
-    'G': ('many links and steps at once', 'lineup who constraint truth switch knows enough barter routes crates last rival'),
+    'G': ('many links and steps at once', 'lineup who constraint truth switch knows enough barter routes crates hands last rival'),
     'X': ('drop what you took for granted', 'impossible twoways unspoken moving hidden'),
     'E': ('everyday laws', 'mix works evidence objection'),
 }
@@ -261,6 +258,9 @@ HELD = dict(
 
 STARTERS = ['teach.figures', 'order.grids', 'missing.figures', 'probe.machines', 'last', 'impossible', 'truth']   # in the order in which the first rounds show them
 DRAW_KINDS = [2, 7, 8, 10, 13, 15]                 # six kinds carry the measurement; three open early, three late, by lot
+DATED_FREE = 5                                     # twelve types open after the release, one a month: seven stand in the table, the other five are chosen when people have played
+# Laws for which an everyday case may have to be the third place of the line (at most one of the first three is a case): whichever kinds stay closed, two puzzle places are open.
+THIRD_IS_A_CASE = {'many': 'Mixtures, How sure? and Does it work? belong to two kinds of the draw. Where both stay closed until round 120, What lights it? and Read the rival are left'}
 CASES = dict(formats=dict(bet=.4, objection=.4, settle=.2), secs=[32, 55, 92], M1=20, M2=80, M3=240, dated=96)
 
 def counts():
@@ -268,12 +268,13 @@ def counts():
     for t in T: w[t['wave']] = w.get(t['wave'], 0) + 1
     roles = {}
     for t in T: roles[t['role']] = roles.get(t['role'], 0) + 1
-    return dict(places=len(P), types=len(T), kinds=len({t['kind'] for t in T}), roles=roles, waves=w,
+    return dict(places=len(P), types=len(T), kinds=len({t['kind'] for t in T}), roles=roles, waves=w, dated_free=DATED_FREE,
                 open_at_release=len(T) - w['dated'], worlds=len(ATTR) + len(PROG),
                 built=sum(1 for t in T if any(x in P[t['place']]['answer'] for x in ('build', 'act', 'place', 'draw', 'choose'))))
 
 def check():
     ids = [t['id'] for t in T]; assert len(set(ids)) == len(ids)
+    assert sum(t['wave'] == 'dated' for t in T) + DATED_FREE == 12, 'one dated type a month, for a year'
     assert {t['place'] for t in T} == set(P)
     assert {t['kind'] for t in T} == set(KINDS)
     order = {'M1': 1, 'M2': 2, 'M3': 3, 'dated': 4}
@@ -286,7 +287,7 @@ def check():
     for law in LAWS:
         pl, rg = homes(law, rel); assert len(pl) >= 4 and len(rg) >= 3, ('too few places for a line of six stops', law, pl)
         for late in itertools.combinations(DRAW_KINDS, 3):        # whichever three kinds stay closed, a player can find every law
-            pl, rg = homes(law, [t for t in rel if t['kind'] not in late]); assert len(pl) >= 3 and len(rg) >= 2, (law, late, pl)
+            pl, rg = homes(law, [t for t in rel if t['kind'] not in late]); assert len(pl) >= (2 if law in THIRD_IS_A_CASE else 3) and len(rg) >= 2, (law, late, pl)
         if LAW_WAVE[law] in ('M1', 'M2'):
             pl, rg = homes(law, [t for t in T if order[t['wave']] <= 2]); assert len(pl) >= 2, ('second build', law, pl)
     for law, need in (('key', 3), ('never', 3), ('order', 2)):      # the three lines that can be named in the first playable; one of the three places may be an everyday case
@@ -309,8 +310,8 @@ def markdown():
     a = o.append
     a('# CATALOGUE — every puzzle type, generated from `tools/catalogue/catalogue.py`\n')
     a('Do not edit by hand: change the data and run `python3 tools/catalogue/catalogue.py --write`.\n')
-    a(f"**Counts.** {c['places']} places in {len(REGIONS) - 1} puzzle regions, {c['types']} puzzle types ({c['open_at_release']} open at release, {c['waves']['dated']} open later, one a month), "
-      f"{c['kinds']} kinds of thinking, {len(c['roles'])} roles, {c['built']} types answered by building or acting and not by choosing from options, {c['worlds']} worlds plus everyday situations and one world that is never trained. By build step: first playable {c['waves']['M1']}, second build +{c['waves']['M2']}, release +{c['waves']['M3']}, dated {c['waves']['dated']}.\n")
+    a(f"**Counts.** {c['places']} places in {len(REGIONS) - 1} puzzle regions, {c['types']} puzzle types ({c['open_at_release']} open at release, {c['waves']['dated']} open later; with {c['dated_free']} that are still to be chosen that makes one a month for a year), "
+      f"{c['kinds']} kinds of thinking, {len(c['roles'])} roles, {c['built']} types answered by building or acting and not by choosing from options, {c['worlds']} worlds plus everyday situations and one world that is never trained. By build step: first playable {c['waves']['M1']}, second build +{c['waves']['M2']}, release +{c['waves']['M3']}, dated {c['waves']['dated']} named and {c['dated_free']} still free.\n")
     a('Two types are of the same **kind** when one method card solves both without changing a step, once the picture has been read (test and first count: F06). A **role** is what the player does: ' + ', '.join(f'{k} {v}' for k, v in sorted(c['roles'].items(), key=lambda x: -x[1])) + ' (types per role).\n')
     a('## 1. The twelve laws\n')
     a('A **law** is one thought that is the key to puzzles in unlike places. Players never see the word: for them a law is a *line*, with the name they gave it. A puzzle carries a law only if it has a **wrong door**: an answer people give without the law, that is wrong, and that something on the screen refutes. By luck it is avoided at most one time in four. One law puzzle in three is **turned**: there the cheap version of the law fails.\n')

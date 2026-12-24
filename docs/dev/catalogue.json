@@ -622,6 +622,20 @@
    "run": "The push after which it can't be solved any more lights up.",
    "second": "the board before that push"
   },
+  "hands": {
+   "id": "hands",
+   "name": "Two hands",
+   "region": "move",
+   "kind": 11,
+   "role": "planner",
+   "does": "Several jobs, some of which run alone once they have been started, and one pair of hands. Put the jobs in order, then start the clock: the fewest minutes win.",
+   "answer": "place jobs in order",
+   "depth": "a machine that two loads share; jobs that wait for jobs; one thing that has to be fresh at the end",
+   "check": "every order is tried; at most one in four is the best",
+   "near": "",
+   "run": "The clock runs your order and stops at the first place where it loses time: you stand still, or a machine starts later than it could.",
+   "second": "your order"
+  },
   "last": {
    "id": "last",
    "name": "Last move",
@@ -742,25 +756,6 @@
    "note": "*"
   },
   {
-   "id": "sequence.figures",
-   "place": "sequence",
-   "world": "Figures",
-   "region": "next",
-   "kind": 1,
-   "role": "solver",
-   "wave": "M3",
-   "secs": [
-    14,
-    27,
-    41
-   ],
-   "laws": [
-    "two",
-    "key"
-   ],
-   "note": "*"
-  },
-  {
    "id": "sequence.strings",
    "place": "sequence",
    "world": "Strings",
@@ -774,7 +769,9 @@
     41
    ],
    "laws": [
-    "round"
+    "round",
+    "key",
+    "two"
    ],
    "note": "*"
   },
@@ -792,7 +789,8 @@
     50
    ],
    "laws": [
-    "narrow"
+    "narrow",
+    "round"
    ],
    "note": "a network that grows by its own rule"
   },
@@ -887,42 +885,6 @@
    "note": ""
   },
   {
-   "id": "flaw.networks",
-   "place": "flaw",
-   "world": "Networks",
-   "region": "next",
-   "kind": 1,
-   "role": "solver",
-   "wave": "M3",
-   "secs": [
-    26,
-    48,
-    80
-   ],
-   "laws": [
-    "never"
-   ],
-   "note": "four drawings of one network and one of another"
-  },
-  {
-   "id": "flaw.machines",
-   "place": "flaw",
-   "world": "Machines",
-   "region": "next",
-   "kind": 1,
-   "role": "solver",
-   "wave": "M3",
-   "secs": [
-    22,
-    40,
-    66
-   ],
-   "laws": [
-    "order"
-   ],
-   "note": "one step of a worked chain is wrong"
-  },
-  {
    "id": "hidden.figures",
    "place": "hidden",
    "world": "Figures",
@@ -957,25 +919,6 @@
     "order"
    ],
    "note": "framed answer: a third less than *"
-  },
-  {
-   "id": "transform.machines",
-   "place": "transform",
-   "world": "Machines",
-   "region": "done",
-   "kind": 3,
-   "role": "solver",
-   "wave": "M3",
-   "secs": [
-    28,
-    52,
-    85
-   ],
-   "laws": [
-    "order",
-    "back"
-   ],
-   "note": ""
   },
   {
    "id": "transform.networks",
@@ -1030,7 +973,8 @@
    ],
    "laws": [
     "order",
-    "back"
+    "back",
+    "key"
    ],
    "note": ""
   },
@@ -1041,7 +985,7 @@
    "region": "done",
    "kind": 20,
    "role": "programmer",
-   "wave": "dated",
+   "wave": "M3",
    "secs": [
     55,
     100,
@@ -1084,7 +1028,8 @@
     80
    ],
    "laws": [
-    "order"
+    "order",
+    "key"
    ],
    "note": "from Strings to Figures"
   },
@@ -1113,7 +1058,7 @@
    "region": "done",
    "kind": 5,
    "role": "solver",
-   "wave": "dated",
+   "wave": "M3",
    "secs": [
     20,
     42,
@@ -1337,7 +1282,7 @@
    "region": "rule",
    "kind": 21,
    "role": "teacher",
-   "wave": "dated",
+   "wave": "M3",
    "secs": [
     28,
     48,
@@ -1420,7 +1365,7 @@
    "region": "true",
    "kind": 8,
    "role": "solver",
-   "wave": "dated",
+   "wave": "M3",
    "secs": [
     45,
     90,
@@ -1550,7 +1495,7 @@
    "region": "cause",
    "kind": 4,
    "role": "tester",
-   "wave": "dated",
+   "wave": "M3",
    "secs": [
     35,
     66,
@@ -1675,6 +1620,25 @@
     "back"
    ],
    "note": "*"
+  },
+  {
+   "id": "hands",
+   "place": "hands",
+   "world": "",
+   "region": "move",
+   "kind": 11,
+   "role": "planner",
+   "wave": "M3",
+   "secs": [
+    30,
+    60,
+    110
+   ],
+   "laws": [
+    "narrow",
+    "back"
+   ],
+   "note": ""
   },
   {
    "id": "last",
@@ -1849,43 +1813,6 @@
     "if"
    ],
    "note": "facts about cards and a claim"
-  },
-  {
-   "id": "objection.claims",
-   "place": "objection",
-   "world": "Claims",
-   "region": "assume",
-   "kind": 22,
-   "role": "critic",
-   "wave": "M3",
-   "secs": [
-    18,
-    34,
-    56
-   ],
-   "laws": [
-    "few",
-    "many",
-    "two",
-    "other"
-   ],
-   "note": "a claim about figures or grids on screen"
-  },
-  {
-   "id": "objection.echo",
-   "place": "objection",
-   "world": "Echo",
-   "region": "assume",
-   "kind": 22,
-   "role": "critic",
-   "wave": "M3",
-   "secs": [
-    16,
-    30,
-    50
-   ],
-   "laws": [],
-   "note": "an earlier answer, sometimes the player's own"
   }
  ],
  "starters": [
@@ -2028,26 +1955,27 @@
   ]
  },
  "counts": {
-  "places": 37,
-  "types": 65,
+  "places": 38,
+  "types": 60,
   "kinds": 22,
   "roles": {
-   "solver": 43,
+   "solver": 39,
    "programmer": 3,
    "tester": 9,
    "teacher": 3,
-   "planner": 2,
+   "planner": 3,
    "rival": 2,
-   "critic": 3
+   "critic": 1
   },
   "waves": {
    "M2": 21,
    "M3": 25,
    "M1": 7,
-   "dated": 12
+   "dated": 7
   },
+  "dated_free": 5,
   "open_at_release": 53,
   "worlds": 6,
-  "built": 48
+  "built": 45
  }
 }

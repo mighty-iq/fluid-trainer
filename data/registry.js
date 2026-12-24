@@ -3,6 +3,7 @@ globalThis.TR.registry = [
  {
   "id": "teach.figures",
   "place": "teach",
+  "hill": "teach",
   "world": "figures",
   "region": "rule",
   "kind": 21,
@@ -18,6 +19,7 @@ globalThis.TR.registry = [
  {
   "id": "order.grids",
   "place": "order",
+  "hill": "order",
   "world": "grids",
   "region": "done",
   "kind": 20,
@@ -37,6 +39,7 @@ globalThis.TR.registry = [
  {
   "id": "probe.machines",
   "place": "probe",
+  "hill": "probe",
   "world": "machines",
   "region": "rule",
   "kind": 4,
@@ -61,6 +64,7 @@ globalThis.TR.registry = [
  {
   "id": "missing.figures",
   "place": "missing",
+  "hill": "missing",
   "world": "figures",
   "region": "next",
   "kind": 1,
@@ -78,6 +82,7 @@ globalThis.TR.registry = [
  {
   "id": "last",
   "place": "last",
+  "hill": "last",
   "world": "",
   "region": "move",
   "kind": 12,
@@ -97,6 +102,7 @@ globalThis.TR.registry = [
  {
   "id": "impossible",
   "place": "impossible",
+  "hill": "impossible",
   "world": "",
   "region": "assume",
   "kind": 16,
@@ -114,6 +120,7 @@ globalThis.TR.registry = [
  {
   "id": "truth",
   "place": "truth",
+  "hill": "truth",
   "world": "",
   "region": "true",
   "kind": 9,
@@ -131,6 +138,7 @@ globalThis.TR.registry = [
  {
   "id": "transform.grids",
   "place": "transform",
+  "hill": "transform",
   "world": "grids",
   "region": "done",
   "kind": 3,
@@ -150,6 +158,7 @@ globalThis.TR.registry = [
  {
   "id": "twoways.grids",
   "place": "twoways",
+  "hill": "twoways",
   "world": "grids",
   "region": "assume",
   "kind": 6,
@@ -165,6 +174,7 @@ globalThis.TR.registry = [
  {
   "id": "flaw.figures",
   "place": "flaw",
+  "hill": "flaw",
   "world": "figures",
   "region": "next",
   "kind": 1,
@@ -182,6 +192,7 @@ globalThis.TR.registry = [
  {
   "id": "sort.figures",
   "place": "sort",
+  "hill": "sort",
   "world": "figures",
   "region": "rule",
   "kind": 2,
@@ -199,6 +210,7 @@ globalThis.TR.registry = [
  {
   "id": "guess.figures",
   "place": "guess",
+  "hill": "guess",
   "world": "figures",
   "region": "rule",
   "kind": 4,
@@ -214,6 +226,7 @@ globalThis.TR.registry = [
  {
   "id": "carry.figures",
   "place": "carry",
+  "hill": "carry",
   "world": "figures",
   "region": "done",
   "kind": 5,
@@ -231,6 +244,7 @@ globalThis.TR.registry = [
  {
   "id": "sequence.numbers",
   "place": "sequence",
+  "hill": "sequence",
   "world": "numbers",
   "region": "next",
   "kind": 1,
@@ -249,6 +263,7 @@ globalThis.TR.registry = [
  {
   "id": "kinds",
   "place": "kinds",
+  "hill": "kinds",
   "world": "",
   "region": "rule",
   "kind": 17,
@@ -264,6 +279,7 @@ globalThis.TR.registry = [
  {
   "id": "lineup",
   "place": "lineup",
+  "hill": "lineup",
   "world": "",
   "region": "true",
   "kind": 7,
@@ -279,6 +295,7 @@ globalThis.TR.registry = [
  {
   "id": "who",
   "place": "who",
+  "hill": "who",
   "world": "",
   "region": "true",
   "kind": 8,
@@ -294,6 +311,7 @@ globalThis.TR.registry = [
  {
   "id": "knows",
   "place": "knows",
+  "hill": "knows",
   "world": "",
   "region": "true",
   "kind": 18,
@@ -311,6 +329,7 @@ globalThis.TR.registry = [
  {
   "id": "enough",
   "place": "enough",
+  "hill": "enough",
   "world": "",
   "region": "true",
   "kind": 19,
@@ -328,6 +347,7 @@ globalThis.TR.registry = [
  {
   "id": "spark",
   "place": "spark",
+  "hill": "spark",
   "world": "",
   "region": "cause",
   "kind": 4,
@@ -347,6 +367,7 @@ globalThis.TR.registry = [
  {
   "id": "fault",
   "place": "fault",
+  "hill": "fault",
   "world": "",
   "region": "cause",
   "kind": 15,
@@ -366,6 +387,7 @@ globalThis.TR.registry = [
  {
   "id": "barter",
   "place": "barter",
+  "hill": "barter",
   "world": "",
   "region": "much",
   "kind": 10,
@@ -385,6 +407,7 @@ globalThis.TR.registry = [
  {
   "id": "evidence",
   "place": "evidence",
+  "hill": "evidence",
   "world": "",
   "region": "much",
   "kind": 13,
@@ -403,6 +426,7 @@ globalThis.TR.registry = [
  {
   "id": "routes",
   "place": "routes",
+  "hill": "routes",
   "world": "",
   "region": "move",
   "kind": 11,
@@ -422,6 +446,7 @@ globalThis.TR.registry = [
  {
   "id": "crates",
   "place": "crates",
+  "hill": "crates",
   "world": "",
   "region": "move",
   "kind": 11,
@@ -439,6 +464,7 @@ globalThis.TR.registry = [
  {
   "id": "code",
   "place": "code",
+  "hill": "code",
   "world": "",
   "region": "move",
   "kind": 4,
@@ -456,6 +482,7 @@ globalThis.TR.registry = [
  {
   "id": "moving",
   "place": "moving",
+  "hill": "moving",
   "world": "",
   "region": "rule",
   "kind": 14,
@@ -473,6 +500,6 @@ globalThis.TR.registry = [
  }
 ];
 globalThis.TR.regions = [{"id":"next","name":"What comes next?"},{"id":"done","name":"What was done to it?"},{"id":"rule","name":"What is the rule?"},{"id":"true","name":"What must be true?"},{"id":"cause","name":"What made it happen?"},{"id":"much","name":"How much, how sure?"},{"id":"move","name":"What is the best move?"},{"id":"assume","name":"What did I assume?"},{"id":"life","name":"Real life"}];
-globalThis.TR.landmarks = [{"id":"sequence","region":"next","name":"Keep it going"},{"id":"missing","region":"next","name":"Missing piece"},{"id":"flaw","region":"next","name":"One is wrong"},{"id":"hidden","region":"next","name":null},{"id":"transform","region":"done","name":"Draw the after"},{"id":"order","region":"done","name":"Do the same"},{"id":"carry","region":"done","name":"Same rule, new things"},{"id":"roles","region":"done","name":null},{"id":"sort","region":"rule","name":"In or out"},{"id":"guess","region":"rule","name":"Guess my rule"},{"id":"probe","region":"rule","name":"Probe the box"},{"id":"teach","region":"rule","name":"Teach the sorter"},{"id":"kinds","region":"rule","name":"Every jar its rule"},{"id":"moving","region":"rule","name":"Three cups"},{"id":"lineup","region":"true","name":"The queue"},{"id":"who","region":"true","name":"Who has what"},{"id":"constraint","region":"true","name":null},{"id":"truth","region":"true","name":"Truth-tellers"},{"id":"switch","region":"true","name":null},{"id":"knows","region":"true","name":"Who knows?"},{"id":"enough","region":"true","name":"Enough?"},{"id":"spark","region":"cause","name":"What lights it?"},{"id":"fault","region":"cause","name":"What broke?"},{"id":"setseen","region":"cause","name":null},{"id":"barter","region":"much","name":"Swap your way"},{"id":"mix","region":"much","name":null},{"id":"evidence","region":"much","name":"How sure?"},{"id":"works","region":"much","name":null},{"id":"routes","region":"move","name":"The cheapest way"},{"id":"crates","region":"move","name":"Moving day"},{"id":"last","region":"move","name":"Last move"},{"id":"rival","region":"move","name":null},{"id":"code","region":"move","name":"Crack the lock"},{"id":"impossible","region":"assume","name":"Impossible?"},{"id":"twoways","region":"assume","name":"Two ways"},{"id":"unspoken","region":"assume","name":null},{"id":"objection","region":"assume","name":null}];
+globalThis.TR.landmarks = [{"id":"sequence","region":"next","name":"Keep it going"},{"id":"missing","region":"next","name":"Missing piece"},{"id":"flaw","region":"next","name":"One is wrong"},{"id":"hidden","region":"next","name":null},{"id":"transform","region":"done","name":"Draw the after"},{"id":"order","region":"done","name":"Do the same"},{"id":"carry","region":"done","name":"Same rule, new things"},{"id":"roles","region":"done","name":null},{"id":"sort","region":"rule","name":"In or out"},{"id":"guess","region":"rule","name":"Guess my rule"},{"id":"probe","region":"rule","name":"Probe the box"},{"id":"teach","region":"rule","name":"Teach the sorter"},{"id":"kinds","region":"rule","name":"Every jar its rule"},{"id":"moving","region":"rule","name":"Three cups"},{"id":"lineup","region":"true","name":"The queue"},{"id":"who","region":"true","name":"Who has what"},{"id":"constraint","region":"true","name":null},{"id":"truth","region":"true","name":"Truth-tellers"},{"id":"switch","region":"true","name":null},{"id":"knows","region":"true","name":"Who knows?"},{"id":"enough","region":"true","name":"Enough?"},{"id":"spark","region":"cause","name":"What lights it?"},{"id":"fault","region":"cause","name":"What broke?"},{"id":"setseen","region":"cause","name":null},{"id":"barter","region":"much","name":"Swap your way"},{"id":"mix","region":"much","name":null},{"id":"evidence","region":"much","name":"How sure?"},{"id":"works","region":"much","name":null},{"id":"routes","region":"move","name":"The cheapest way"},{"id":"crates","region":"move","name":"Moving day"},{"id":"hands","region":"move","name":null},{"id":"last","region":"move","name":"Last move"},{"id":"rival","region":"move","name":null},{"id":"code","region":"move","name":"Crack the lock"},{"id":"impossible","region":"assume","name":"Impossible?"},{"id":"twoways","region":"assume","name":"Two ways"},{"id":"unspoken","region":"assume","name":null},{"id":"objection","region":"assume","name":null}];
 globalThis.TR.traps = {"teach.figures":{"settle":[100,100,100,100,100,100,100,100,100,100,100,100]},"order.grids":{"fits":[19,4,0,40,60,80,100,100,100,100,100,100]},"probe.machines":{"fits":[0,0,0,0,0,0,0,0,0,17,20,0],"settle":[100,100,100,100,100,100,83,83,100,83,80,100],"else":[0,0,0,0,0,0,17,17,0,0,0,0]},"missing.figures":{"fits":[13,6,56,56,100,100,100,79,79,92,100,100]},"last":{"fits":[100,100,100,100,100,100,100,100,100,100,100,100]},"impossible":{},"truth":{"fits":[58,50,54,88,69,63,56,50,56,69,75,50]},"transform.grids":{"fits":[100,92,97,100,100,100,100,100,100,100,100,100]},"twoways.grids":{"fits":[100,100,100,100,100,100,0,0,0,0,0,0],"settle":[0,0,0,0,0,0,100,100,100,100,100,100]},"flaw.figures":{"fits":[83,69,81,65,84,90,92,67,56,100,88,79]},"sort.figures":{"fits":[100,100,100,100,100,100,100,100,100,100,100,100]},"guess.figures":{"settle":[69,60,73,83,81,68,72,75,67,92,83,84]},"carry.figures":{"fits":[100,100,100,100,100,100,100,100,100,100,100,100]},"sequence.numbers":{"fits":[100,63,75,80,100,100,100,100,100,100,100,100]},"kinds":{"fits":[100,97,100,100,100,100,100,100,100,100,100,100]},"lineup":{"fits":[88,88,100,100,100,98,100,92,98,95,97,88]},"who":{"fits":[88,100,100,98,100,97,100,92,100,100,97,100]},"knows":{"fits":[75,100,100,100,100,100,100,100,100,100,100,100]},"enough":{"else":[69,63,88,72,80,78,85,85,72,73,75,88]},"spark":{"settle":[50,67,67,67,75,83,100,100,100,89,90,85]},"fault":{"fits":[100,100,100,100,100,100,100,100,80,60,25,33],"settle":[0,0,0,0,0,0,0,0,20,40,75,67]},"barter":{},"evidence":{"else":[69,92,97,98,100,98,96,95,96,98,100,96]},"routes":{},"crates":{},"code":{"fits":[100,100,100,100,0,0,0,20,60,75,75,75],"settle":[0,0,0,0,100,100,100,80,40,25,25,25]},"moving":{"fits":[81,88,68,69,67,63,54,66,65,66,78,56],"else":[0,0,20,27,23,30,32,23,23,25,16,28]},"box":{"fits":[100,100,100,100,100,100,100,100,100,100,100,100]}};
 globalThis.TR.unseen = ["teach.figures","probe.machines","truth","lineup","who","knows","code","sequence.numbers","barter","evidence","spark","box","vcopy","vgrain","vbang","vcases","vtongues","vkin"];
