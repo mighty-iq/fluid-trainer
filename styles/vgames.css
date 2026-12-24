@@ -29,3 +29,6 @@
 .item:has(.vgames) [data-ui=undo]{visibility:hidden}
 /* on the first page the crab and the twin blink now and then */
 .visitor-art .vgames-white,.visitor-art .vgames-pupil{transform-box:fill-box;transform-origin:center;animation:vgames-blink 4.6s linear infinite}@keyframes vgames-blink{0%,94%,100%{transform:none}97%{transform:scaleY(.1)}}
+/* after three taps for nothing: the pieces that can do something stir once; with calm movement a thin ring stands on them until the next tap */
+.vgames-stir{transform-box:fill-box;transform-origin:center;animation:vgames-stir .55s ease-in-out .1s}@keyframes vgames-stir{25%{transform:rotate(-13deg) scale(1.1)}60%{transform:rotate(11deg) scale(1.1)}}
+.vgames-here{display:none;fill:none;stroke:var(--ink);stroke-width:1.6;stroke-dasharray:3 4}:root[data-calm] .vgames-here{display:inline}@media(prefers-reduced-motion:reduce){.vgames-here{display:inline}}

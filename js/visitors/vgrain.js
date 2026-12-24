@@ -27,7 +27,7 @@
   /* ---------- the eight slopes, the same for everybody ---------- */
   const task = (map, flag, answer, why) => () => ({ ask: ASK, retry: false, data: { grid: map.split(' ').map(r => [...r].map(x => x === '#' ? -1 : +x)), flag, why }, answer });
   const TASKS = {
-    v1: task('20101 00210 10201', [2, 2], [1, 2], 'A third grain tips a shelf, and one grain rolls down each of its lines. So the shelf above gives the flag’s shelf its third.'),
+    v1: task('020 020', [1, 1], [0, 1], 'A third grain tips a shelf, and one grain rolls down each of its lines. So the shelf above gives the flag’s shelf its third.'),
     v2: task('10200 02020 10101', [2, 2], [0, 2], 'The flag’s shelf needs two more grains, so two shelves above it must tip. One grain at the top tips both.'),
     v3: task('02000 22202 00022 10010', [3, 3], [1, 4], 'The flag needs two grains, but the longest slide sends only one. The short slide down the right edge sends two.'),
     v4: task('01120 02222 2#200 01000', [3, 1], [1, 1], 'The rock shuts the way straight down. But the shelf above it tips one shelf on each side, and the flag needs just two grains.'),

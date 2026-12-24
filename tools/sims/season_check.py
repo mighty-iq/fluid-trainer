@@ -36,10 +36,10 @@ TEXT_ONLY = {
     'case.words_max': 'text test', 'case.bets_where_the_first_impulse_is_right': 'bank test', 'case.claims_that_stand': 'bank test', 'case.bank_per_month': 'bank test',
     'ideas.in_': 'bank test', 'ideas.per_place_with_own_engine': 'bank test', 'ideas.held_back': 'register test',
     'puzzle.': 'generator tests', 'questions.per_puzzle': 'screen test',
-    'moves.order': 'text', 'moves.recheck_days': 'screen test', 'moves.back_a_step': 'app composer', 'moves.counts_if_untaught_fail': 'pool file',
+    'moves.order': 'text', 'moves.recheck_days': 'tests/loop.test.mjs', 'moves.counts_if_untaught_fail': 'pool file',
     'lines.turned_share': 'bank test', 'lines.none_of_them_share': 'screen test', 'depth.down_after_misses': 'screen test', 'level.gauge_at': 'screen test',
     'stuck.change_for_rounds': 'app composer', 'stuck.overall_check_after': 'app composer', 'visitors.offer_to_stop_after_misses': 'screen test',
-    'draw.list': 'catalogue, tests/loop.test.mjs', 'draw.at': 'register test', 'draw.band_after_puzzles': 'tests/loop.test.mjs', 'draw.band_when_surprise_below': 'tests/loop.test.mjs', 'loop.': 'tests/loop.test.mjs and the screens', 'draw.bands': 'register test', 'draw.per_band': 'register test', 'draw.kinds': 'catalogue', 'up.': 'tools/sims/measure_check.py', 'wall.': 'screen test', 'climb.': 'bank test', 'install.': 'screen test',
+    'draw.list': 'catalogue, tests/loop.test.mjs', 'draw.at': 'register test', 'draw.band_': 'tests/loop.test.mjs', 'case.again_after_rounds': 'tests/loop.test.mjs', 'visitors.counts_as': 'tests/loop.test.mjs, the pool file', 'loop.': 'tests/loop.test.mjs and the screens', 'draw.bands': 'register test', 'draw.per_band': 'register test', 'draw.kinds': 'catalogue', 'up.': 'tools/sims/measure_check.py', 'wall.': 'screen test', 'climb.': 'bank test', 'install.': 'screen test',
 }
 
 TYPES = [t for t in CAT['types'] if t['wave'] != 'dated']; BY = {t['id']: t for t in CAT['types']}
@@ -58,7 +58,8 @@ SPEED = (.75, 1, 1.4)
 GRID = [-6.5 + .15 * i for i in range(81)]                                     # the levels the start chooses between, as in js/engine/level.js
 
 # What people learn and how often they slip is assumed, not known. 1 SD between people = 1.2 logits. slips: the share of known puzzles that go wrong all the same, different from player to player.
-LEARN = dict(overall=.0010, kind=.018, kind_max=1.2, law_known_before=.30, law_after_naming=.55, notice_with_law=.80, habit=(.60, .35, .20), slips=(0, .12))
+# habit: how often a chance for one of the three questions is answered with the quick answer, by players who keep that habit and by the others when the lesson has just been. quick: how many of all wrong answers are the quick one.
+LEARN = dict(overall=.0010, kind=.018, kind_max=1.2, law_known_before=.30, law_after_naming=.55, notice_with_law=.80, habit=(.30, .08), quick=.25, slips=(0, .12))
 
 class Player:
     def __init__(s, goal, speed, seed, ability=None, learn=1.0, laws='learns', moves='learns', harder=False, faint=None):
@@ -70,10 +71,10 @@ class Player:
         s.open, s.active, s.un, s.kn = [], [], Counter(), Counter(); s.kindmet, s.typemet = {}, {}; s.sincenew = 0; s.woke = Counter(); s.newat = []
         s.rd = 0; s.puz = 0; s.cases = 0; s.t = Counter(); s.secs_round = []; s.log = []; s.case_day = Counter(); s.day = 0; s.visit = 0
         k = DRAW[:]; r.shuffle(k); n = A['draw']['early']; s.early, s.late = k[:n], k[n:]; s.seal = deque(); s.sealed = Counter(); s.lastseal = -9; s.band = None; s.sealdone = Counter(); s.lateopen = {}
-        s.visitors = []; s.visit_lessons = {}; s.lessons = []; s.heldpieces = 0; s.visits = []; s.early_practice = 0; s.weekmeas = defaultdict(lambda: [0, 0]); s.named_at = []
+        s.visitors = []; s.visit_lessons = {}; s.lessons = []; s.waited = 0; s.heldpieces = 0; s.visits = []; s.early_practice = 0; s.weekmeas = defaultdict(lambda: [0, 0]); s.named_at = []
         s.has = {x: (laws == 'has') or (laws == 'learns' and r.random() < LEARN['law_known_before']) for x in LAWS}; s.lawmode = laws; s.movemode = moves
         s.found = defaultdict(dict); s.pairs, s.dotted, s.third_at, s.named, s.stops, s.yours = set(), {}, {}, {}, defaultdict(dict), {}; s.lawmet = Counter(); s.chances = defaultdict(list); s.lastq = -99
-        s.mv = {m: dict(step=0, n=0, cue=None, last=deque(maxlen=A['moves']['yours_of_last'][1]), yours=None) for m in A['moves']['order']}; s.mvi = 0
+        Y = A['loop']['yours']; s.mv = {m: dict(step=0, n=0, cue=None, last=deque(maxlen=Y['chances']), miss=deque(maxlen=Y['misses']), silent=0, yours=None) for m in A['moves']['order']}; s.mvi = 0; s.haste = random.Random(seed + .25)
         s.miss = 0; s.last5 = deque(maxlen=5); s.lastn = defaultdict(lambda: deque(maxlen=A['stuck']['of_last'])); s.stuck = []; s.stuckat = {}; s.held = Counter(); s.hist = defaultdict(list); s.ups = []
         s.hit = defaultdict(list); s.snap = {}; s.maxrun = 0
 
@@ -102,8 +103,9 @@ class Player:
         s.puz += 1; s.sincenew += 1; s.kindmet.setdefault(k, s.rd); s.typemet.setdefault(t['id'], s.rd); s.today.add(t['id'])
         s.rk.append(k); s.rr.append(t['role']); s.rt.append(t['id'])
         if scored:
-            kstep = lambda u, share: L['k0'] * (L['sure'] + L['unsure'] * u) * share * (ok - exp)
-            if s.start: s.read(b - s.K[k] - s.W[w], ok, door)
+            Z = A['recovery']; part = 1 - (1 - Z['quick_counts']) * Z['quick_by_luck'] if ok else Z['quick_counts'] if s.haste.random() < LEARN['quick'] else 1      # a wrong answer that was the quick one weighs a part of a miss for the level, and a right one as much less as keeps the level of careful players where it belongs
+            kstep = lambda u, share: L['k0'] * (L['sure'] + L['unsure'] * u) * share * (ok - exp) * part
+            if s.start: s.read(b - s.K[k] - s.W[w], ok, door, part)
             else: s.G += kstep(s.uG, L['shares']['overall']); s.care = [s.care[0], s.care[1] - 1] if s.care and s.care[1] > 1 else None
             s.uG = max(0, s.uG - L['overall']['fall_per_answer'])
             s.K[k] += kstep(s.uK[k], L['shares']['kind']); s.W[w] += kstep(s.uW[w], L['shares']['world']); s.K[k] *= .995; s.W[w] *= .995
@@ -127,13 +129,13 @@ class Player:
     def expected(s, x):
         """Right first time: what is known can go wrong by a slip, what isn't can be right by luck."""
         luck = A['start']['luck']; return luck + (1 - s.slip - luck) * sig(x)
-    def read(s, b, ok, hides):
+    def read(s, b, ok, hides, part=1):
         """One more first try. Every level is weighed by how well it explains the tries, for players who slip seldom and for players who slip often; older tries count less and less."""
         Q = A['start']; luck = Q['luck']; hidden = A['lines']['right_first_time_expected']['before_the_name']
         for (_, slip), w, first in zip(s.groups, s.weights, s.before):
             top = (hidden if hides else 1 - slip) - luck
-            for j, g in enumerate(GRID): c = luck + top * sig(g - b); w[j] = first[j] + Q['fades'] * (w[j] - first[j]) + math.log(c if ok else 1 - c)
-        s.sure = min((Q['careful_at_most'] - Q['careful']) / Q['bolder_per_right'], s.sure + 1) if ok else s.sure if hides else max(0, s.sure - Q['miss_takes_back'])
+            for j, g in enumerate(GRID): c = luck + top * sig(g - b); w[j] = first[j] + Q['fades'] * (w[j] - first[j]) + part * math.log(c if ok else 1 - c)
+        s.sure = min((Q['careful_at_most'] - Q['careful']) / Q['bolder_per_right'], s.sure + 1) if ok else s.sure if hides else max(0, s.sure - Q['miss_takes_back'] * part)
         s.tries += 1; s.solved = max(s.solved, b) if ok else s.solved; s.weigh()
     def weigh(s):
         """G: the middle of the levels. low: the careful level, with only a share of the weight below it; right answers let that share grow, and who reads as weak is spared some more. slip: how often this player gets a known puzzle wrong."""
@@ -188,13 +190,14 @@ class Player:
     def move_step(s):
         M = A['moves']; act = [m for m in M['order'] if s.mv[m]['step'] > 0]
         if not act or s.r.random() > len(act) / M['silent_chance_every_puzzles']: return
-        m = act[s.mvi % len(act)]; s.mvi += 1; v = s.mv[m]; v['n'] += 1; h = LEARN['habit']
+        m = act[s.mvi % len(act)]; s.mvi += 1; v = s.mv[m]; v['n'] += 1; Y = A['loop']['yours']
         if v['step'] < 3: v['cue'] = s.day
         if v['step'] == 1 and v['n'] >= M['cued']: v.update(step=2, n=0)
         elif v['step'] == 2 and v['n'] >= M['asked_after']: v.update(step=3, n=0)
-        elif v['step'] == 3 and s.day - v['cue'] >= M['days_after_cue']:
-            p = h[0] if s.movemode == 'habit' else max(.08, h[1] - .02 * v['n']); v['last'].append(s.r.random() > p); need, of = M['yours_of_last']
-            if v['yours'] is None and len(v['last']) == of and sum(v['last']) >= need: v['yours'] = s.day
+        elif v['step'] == 3:                                                                                # silent: the quick answer, another miss (one in seven), or right; asked at every fifth chance
+            quick = s.r.random() < (LEARN['habit'][0] if s.movemode == 'habit' else max(.04, LEARN['habit'][1] - .004 * v['n'])); v['silent'] += 1; v['last'].append(quick)
+            if quick or s.haste.random() < 1 / 7: v['miss'].append(quick)
+            if v['yours'] is None and v['silent'] % Y['look_every'] == 0 and len(v['last']) == Y['chances'] and sum(v['last']) <= Y['quick_share'] * Y['chances'] and len(v['miss']) == Y['misses'] and sum(v['miss']) <= Y['quick_misses'] and s.day - v['cue'] >= M['days_after_cue']: v['yours'] = s.day
 
     # ---------- the composer ----------
     def hard(s): n, of = A['recovery']['hard_run']; return len(s.last5) == of and sum(1 for z in s.last5 if not z) >= n
@@ -273,13 +276,18 @@ class Player:
     def one_round(s, first_in_visit):
         s.rd += 1; s.cur = 0.0; s.asked = 0; s.lawdone = 0; s.where = None; s.case_now = None; s.rk, s.rr, s.rt, s.sealkinds = [], [], [], []
         V, M, D = A['visitors'], A['moves'], A['draw']; week = s.day / 7; budget = A['round']['seconds']; lesson_due = len(s.lessons) < 3 and s.rd > M['lesson_after_round'][len(s.lessons)]
-        # a visitor takes the place of a round: never first in a visit, never in a visit with a lesson
+        # a visitor takes the place of a round: never first in a visit, never soon after a lesson
         n = len(s.visitors); due = (n < 3 and s.rd >= V['first_set'][n]) or (3 <= n < 6 and s.rd >= V['second_set']['round'] and week >= V['second_set']['week']) or (6 <= n < 9 and s.rd >= V['third_set']['round'] and week >= V['third_set']['week'])
         single = len(s.visits) > V['unless_the_last_visits_had_one_round'] and all(n == 1 for n in s.visits[-1 - V['unless_the_last_visits_had_one_round']:-1])
-        if due and not (first_in_visit and V['never_first_in_a_visit'] and not single) and not (s.visit_lessons.get(s.visit) and V['never_with_a_lesson']) and (not s.visitors or s.rd - s.visitors[-1][0] >= V['rounds_apart']):
+        if due and not (first_in_visit and V['never_first_in_a_visit'] and not single) and not (s.lessons and s.rd - s.lessons[-1] < V['rounds_from_a_lesson']) and (not s.visitors or s.rd - s.visitors[-1][0] >= V['rounds_apart']):
             s.visitors.append((s.rd, first_in_visit, s.visit)); s.add('measured', V['items'] * (28, 36, 50)[s.sp] * s.pace + 25); return s.close('visitor')
         script = A['first_session']['rounds'].get(str(s.rd)); T = s.T
+        # a lesson: not soon after a visitor, not after two misses in a row, not after a hard round unless it has waited for some rounds. Round 4 is the only free one before round 9; who missed it gets it in a round of the script without a new kind
+        lesson = lesson_due and not (s.visitors and s.rd - s.visitors[-1][0] < V['rounds_from_a_lesson']) and s.miss < A['recovery']['after_misses_in_a_row'] and (not s.hard() or s.waited >= M['lesson_waits_rounds']) and not any('new' in e for e in (script.d if isinstance(script, Node) else script or []))
+        s.waited = 0 if lesson else s.waited + lesson_due
+        def give(): s.lessons.append(s.rd); s.visit_lessons[s.visit] = True; s.add('lesson', M['lesson_seconds'] * SPEED[s.sp]); s.mv[M['order'][len(s.lessons) - 1]].update(step=1, n=0, cue=s.day)
         if script is not None:
+            if lesson: give()
             sc = script.d if isinstance(script, Node) else script
             for e in sc:
                 if e[0] == 'case': s.case(e[1])
@@ -292,14 +300,13 @@ class Player:
         else:
             ready = [x for x in LAWS if x not in s.named and len(s.found[x]) >= A['lines']['places_to_find'] and len({region(p) for p in s.found[x]}) >= A['lines']['regions_min']]
             every = A['novelty']['new_type_every_puzzles_until_all_kinds_met'] if len(s.kindmet) < len(KINDS) - (3 if s.rd < D['late_open_from_round'] else 0) else A['novelty']['then_every']
-            lesson_ok = not (s.visitors and s.visitors[-1][2] == s.visit)
-            sealed = s.seal and s.seal[0][1] <= s.rd and s.rd - s.lastseal >= (D['window_every'] if s.rd >= D['window'][0] else 2)
-            claimed = (lesson_due and lesson_ok) or (ready and s.rd - s.lastq >= A['lines']['rounds_between_questions']) or s.third() or sealed
-            new = s.next_type() if s.sincenew >= every and not s.hard() else None
+            sealed = s.seal and s.seal[0][1] <= s.rd and s.rd - s.lastseal >= (D['window_every'] if D['window'][0] <= s.rd < D['late_again_from_round'] else D['early_every'])
+            claimed = lesson or (ready and s.rd - s.lastq >= A['lines']['rounds_between_questions']) or s.third() or sealed
+            new = s.next_type() if s.sincenew >= every and s.miss < A['recovery']['after_misses_in_a_row'] and (not s.hard() or s.sincenew >= 2 * every) else None      # what a hard run puts off doesn't wait for ever
+            if lesson: new = None                                                                         # one explanation a round: the new kind waits
             if claimed and new: s.first_look(new, T); new = None                                          # a new kind may open the round when the second place is taken
             else: s.practice('first', T['first'])
-            if lesson_due and lesson_ok:
-                s.lessons.append(s.rd); s.visit_lessons[s.visit] = True; s.add('lesson', (M['lesson_seconds'] + M['test_out'] * 40) * SPEED[s.sp]); s.mv[M['order'][len(s.lessons) - 1]].update(step=1, n=0, cue=s.day)
+            if lesson: give()
             elif ready and s.rd - s.lastq >= A['lines']['rounds_between_questions']: s.line_question(min(ready, key=lambda x: max(s.found[x].values())))
             elif s.third(): s.practice('second', T['second'], s.third())
             elif sealed and s.miss < 2: s.sealed_pair()
@@ -419,8 +426,9 @@ def main():
     print(f'         stops in twelve weeks, players who never see a law / who have them all: {sp(hab[12]):.1f} / {sp(has[12]):.1f} at 12 rounds a week, {sp(hab[24]):.1f} / {sp(has[24]):.1f} at 24')
     check('lines "yours" for players who never see a law', f'{y(hab[12]):.2f} and {y(hab[24]):.2f}', y(hab[24]) <= .3, 'at most 0.3 at 24 rounds a week'); check('lines "yours" for players who have them all', f'{y(has[12]):.1f} and {y(has[24]):.1f}', y(has[24]) >= 3, 'at least 3 at 24 rounds a week')
     # moves
-    ym = lambda ps, d=84: sum(sum(v['yours'] is not None and v['yours'] < d for v in p.mv.values()) for p in ps) / N; mh = [Player(12, 1, 12000 + 10 * i + 1, moves='habit').play(144) for i in range(N)]
-    check('moves "yours" after twelve weeks (12 rounds a week), habit dropped', f'{ym(mid[12]):.1f} of 3', ym(mid[12]) >= 1.5, 'at least 1.5'); check('the same, habit kept', f'{ym(mh):.1f} of 3', ym(mh) <= 1.0, 'at most 1')
+    ym = lambda ps, d=84: sum(sum(p.mv[m]['yours'] is not None and p.mv[m]['yours'] < d for m in A['moves']['order'][:2]) for p in ps) / N; mh = [Player(12, 1, 12000 + 10 * i + 1, moves='habit').play(144) for i in range(N)]
+    # the third question gets counts only. Here every question has one chance in six puzzles, the fewest the app promises; the app itself gives two to three times as many (tests/loop.test.mjs has the limits for that)
+    check('moves "yours" after twelve weeks (12 rounds a week), habit dropped', f'{ym(mid[12]):.1f} of 2', ym(mid[12]) >= .6, 'at least 0.6, with the fewest chances the app promises'); check('the same, habit kept', f'{ym(mh):.1f} of 2', ym(mh) <= .3, 'at most 0.3')
     # success against targets
     for goal in (12, 24):
         for slot, tol in (('first', .04), ('second', .04), ('peak', .06), ('last', .04)):
@@ -441,7 +449,7 @@ def main():
         check(f'four rounds with more than three of one kind, {goal} a week', pc(k3), k3 <= .05, 'at most 5 %'); check(f'four rounds with fewer than three roles, {goal} a week', pc(r3), r3 <= .10, 'at most 10 %')
     # stuck
     for goal, most in ((12, .05), (24, .10)): sh = sum(p.snap[12]['stuck'] > 0 for p in mid[goal]) / N; check(f'players with a "stuck" note though nothing is wrong, {goal} a week', pc(sh), sh <= most, f'at most {pc(most)} in twelve weeks')
-    br = [Player(12, 1, 9000 + i, faint=(1, 60)).play(144) for i in range(N)]; c = sum(any(k == 1 for _, k in p.stuck) for p in br) / N; check('a kind that really breaks down is noticed', pc(c), c >= .15, 'at least 15 % within 84 rounds; it was 30 % until the expectation counted slips, and 0.73 instead of 0.75 for stuck.expected would bring most of that back')
+    br = [Player(12, 1, 9000 + i, faint=(1, 60)).play(144) for i in range(N)]; c = sum(any(k == 1 for _, k in p.stuck) for p in br) / N; check('a kind that really breaks down is noticed', pc(c), c >= .15, 'at least 15 % within 84 rounds; the app itself notices more, because its levels are whole ones: tests/loop.test.mjs')
     # novelty, draw, visitors, cases
     met = [max(v for k, v in p.kindmet.items() if k not in p.late) for p in mid[12]]; check('all 19 open kinds met', f'by round {med(met)}', med(met) <= 50, 'by round 50')
     gap = [max([b - a for a, b in zip([12] + [x for x in p.newat if x > 12], [x for x in p.newat if x > 12]) if a < 200] or [0]) for p in mid[12]]; check('longest stretch without a new type (rounds 12 to 200)', f'{med(gap)} rounds, one player in ten {q(gap, .9)}', q(gap, .9) <= 20, 'at most 20 for nine in ten')
@@ -454,7 +462,8 @@ def main():
     print(f"         held-back pieces met in 300 rounds, median: {med([p.heldpieces for p in mid[24]])} of {A['held_pieces']['count']}")
     ok = all(not f for p in al for _, f, _ in p.visitors) and all(b[0] - a[0] >= 5 for p in al for a, b in zip(p.visitors, p.visitors[1:])); check('visitors: never first in a visit, five rounds apart', f'rounds {[med([p.visitors[i][0] for p in mid[6]]) for i in range(3)]} at 6 a week, {[med([p.visitors[i][0] for p in mid[24] if len(p.visitors) > i]) for i in range(9)]} at 24', ok, 'always')
     check('cases on one day', max(max(p.case_day.values()) for p in al), max(max(p.case_day.values()) for p in al) <= A['case']['per_day'], 'at most 2'); cs = med([p.snap[12]['cases'] for p in mid[24]]); check('the case bank lasts', f"{cs} of {A['case']['bank_at_release']} used in twelve weeks at 24 a week", cs <= A['case']['bank_at_release'], 'at least twelve weeks')
-    use = [sum(o for v in p.hit.values() for rd, _, _, o in v if rd <= 288) / A['ideas']['retire_after_first_time'] for p in mid[24]]; I = A['ideas']; have = I['trained_at_release'] + 2 * I['per_month']; check('written ideas last', f"{med(use):.0f} of {have} used up in twelve weeks at 24 a week (two monthly openings included)", med(use) <= have, 'at least twelve weeks')
+    I = A['ideas']; use = [sum(max(sum(ok for _, ok, d in h if d < 84) / I['retire_after_first_time'], sum(d < 84 for _, _, d in h) / I['retire_after_meetings']) for h in p.hist.values()) for p in mid[24]]      # an idea is used up after three first-time solutions, and after five meetings however they went
+    have = I['trained_at_release'] + 2 * I['per_month']; check('written ideas last', f"{med(use):.0f} of {have} used up in twelve weeks at 24 a week (two monthly openings included)", med(use) <= have, 'at least twelve weeks')
     ws = {g: med([sum(p.weekmeas[w][0] for w in (2, 3, 4)) / sum(p.weekmeas[w][1] for w in (2, 3, 4)) for p in mid[g]]) for g in mid}; check('measuring in weeks 2 to 4', ', '.join(f'{pc(v)} at {k} a week' for k, v in ws.items()), max(ws.values()) <= .22, 'at most 22 %')
     check('early weeks are not a test', f"measured in week 1: {pc(med([p.snap[1]['measured'] for p in mid[6]]))} at 6 a week, {pc(med([p.snap[1]['measured'] for p in mid[12]]))} at 12, {pc(med([p.snap[1]['measured'] for p in mid[24]]))} at 24", med([p.snap[1]['measured'] for p in mid[6]]) <= .02, 'nothing in the first week at 6 a week')
     br = [Player(12, 1, 1000 * 12 + 10 * i + 1).play(200, pause_after_week=6) for i in range(N)]; z = [o for p in br for v in p.hit.values() for rd, _, _, o in v if 73 <= rd <= 84]; check('right first time in the twelve rounds after a break of two weeks', pc(sum(z) / len(z)), sum(z) / len(z) >= .68, 'at least 68 %')

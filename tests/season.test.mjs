@@ -19,7 +19,7 @@ function play(seed, ability, sees, perVisit) {
     for (;;) {
       const s = plan.step; if (!s || ++guard > 9) break;
       if (s.what !== 'puzzle') had.other++;
-      if (s.what === 'line') { N.name(S, s.law, 'x', S.round, day); out.named[s.law] = S.round; C.left(S, s, null, null, day); } else if (s.what === 'lesson') { Q.taught(S, s.move, r() < 0.3, day); C.left(S, s, null, null, day); }
+      if (s.what === 'line') { N.name(S, s.law, 'x', S.round, day); out.named[s.law] = S.round; C.left(S, s, null, null, day); } else if (s.what === 'lesson') { Q.taught(S, s.move, day); C.left(S, s, null, null, day); }
       else { const [item, res] = one(s); if (s.role === 'case') { had.cases++; out.cases.push([S.round, day, item.idea]); } if (s.law && s.role !== 'case') had.laws++; if (s.rematch) out.rematch++; C.left(S, s, item, res, day); }
       if (plan.i < plan.slots.length) C.fill(S, day); else break;
     }
@@ -39,7 +39,7 @@ console.log(table.join('\n')); console.log('seconds a round', TR.med(all.flatMap
 for (const k of ['first', 'second', 'peak', 'last']) { const h = from9(k), want = P.start.luck + (1 - P.start.slip - P.start.luck) * P.round.targets[k];      // the target is the chance of knowing it; a slip or luck comes on top (TR.level.expected)
   ok(Math.abs(mean(h.map(x => x[1])) - want) < 0.07, `right first time in ${k}: ${pc(mean(h.map(x => x[1])))}, wanted about ${pc(want)}`); }
 ok(all.every(o => o.rounds[0].types.join() === 'missing.figures,bet,probe.machines,order.grids'), 'round 1 is the script'); ok(all.every(o => o.named.key === 2), 'the first line gets its name in round 2');
-ok(mean(all.map(o => o.named.order && o.named.order <= 11 ? 1 : 0)) > 0.9, 'the second line has its name by round 11: ' + pc(mean(all.map(o => o.named.order && o.named.order <= 11 ? 1 : 0)))); ok(all.every(o => o.dotted.order >= 7 || o.free < o.dotted.order), 'order is dotted at the end of round 7 or later, earlier only for players who were out of the protected start before');
+ok(mean(all.map(o => o.named.order && o.named.order <= 11 ? 1 : 0)) > 0.87, 'the second line has its name by round 11 (94 % of 240 players, give or take 3 with 60): ' + pc(mean(all.map(o => o.named.order && o.named.order <= 11 ? 1 : 0)))); ok(all.every(o => o.dotted.order >= 7 || o.free <= o.dotted.order), 'order is dotted at the end of round 7 or later, earlier only for players who were out of the protected start in that round');
 ok(mean(all.map(o => o.named.never ? 1 : 0)) > 0.75, `the third line gets a name: ${pc(mean(all.map(o => o.named.never ? 1 : 0)))}, round ${TR.med(all.filter(o => o.named.never).map(o => o.named.never))}`); ok(all.every(o => Object.keys(o.named).concat(Object.keys(o.dotted)).every(x => TR.laws[x].say.length === 4)), 'a law without sentences is never drawn or named');
 ok(all.every(o => { const d = {}; for (const [rd, day] of o.cases) if (rd > 8) d[day] = (d[day] || 0) + 1; return Object.values(d).every(n => n <= P.case.per_day); }), 'at most two cases a day after the script'); ok(all.every(o => o.rounds.every(r => r.cases <= 1)), 'at most one case a round');
 ok(all.every(o => o.law.every(n => n <= 1)), 'at most one law puzzle a round'); ok(all.every(o => o.rounds.every(r => new Set(r.types).size === r.types.length)), 'no type twice in a round');

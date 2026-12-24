@@ -86,6 +86,13 @@ const ends = {}; { const r = TR.rng(5); let n = 0;
   console.log('\nrun of ' + n + ' wrong answers: ' + JSON.stringify(ends)); }
 
 /* ---------- an answer from before is replaced, never made longer ---------- */
+/* after a solve with more tests than `good`: how many would have done, and only then */
+let pars = 0; for (const i of P.ideas) for (let l = i.lv[0]; l <= i.lv[1]; l++) for (let s = 1; s <= 6; s++) {
+  const it = TR.make(TYPE, i.id, l, s); if (!it) continue; const d = it.data, few = d.good.filter(f => f !== 'r').length, w = P.fill(it, it.answer), more = d.pad.map(x => d.kind === 'tray' || !d.y ? [x] : null).filter(f => f && !d.good.concat(d.shown).some(g => TR.same(g, f)));
+  P.plate(it, w, { w: 366, h: 480 }); ok(P.run(it, it.answer, w).say === d.win, `${i.id} ${l}: with the fewest tests it says only its sentence`); if (!more.length || d.reset || d.kind === 'beat' || few >= d.tests) continue;
+  const w2 = Object.assign({}, w, { fed: w.fed.concat([more[0]]) }), x = P.run(it, it.answer, w2).say, m = /^(.*?)(?: (One|Two|Three|Four|Five) tests? would have done\.)?$/.exec(x); ok(m[1] === d.win && (!m[2] || ['', 'One', 'Two', 'Three', 'Four', 'Five'].indexOf(m[2]) === few) && x.length <= 90, `${i.id} ${l}: ${x}`); if (m[2]) pars++;
+}
+ok(pars > 20, `the par is said (${pars} times)`);
 { const T = (it, w, ...ids) => ids.reduce((q, id) => P.tap(it, q, id), w); let it = TR.scripted(TYPE, 'lamp'), w = T(it, P.start(it), 'main', 'd2');
   w = P.run(it, P.value(it, w), w).work; ok(w.mode === 'test' && w.a[0] === 2 && w.old[0] === 1, 'the old answer stands there pale'); w = T(it, w, 'main', 'd8'); ok(same(P.value(it, w), [8]), 'after a miss 8 replaces 2, it is ' + P.value(it, w)); w = T(it, w, 'd1'); ok(P.value(it, w)[0] === 81, 'the second digit is added'); w = T(it, w, 'back', 'main', 'd5'); ok(P.value(it, w)[0] === 5, 'after more tests, too');
   it = TR.make(TYPE, 'tempers', 7, 1); w = T(it, P.start(it), 'main', 'd1', 'd2', 'main', 'd7'); ok(same(P.value(it, w), [12, 7]) && P.main(it, w).final, 'two numbers'); w = T(it, w, 'q0', 'd3'); ok(P.value(it, w)[0] === 3, 'coming back to a field replaces it'); w = P.run(it, [3, 7], w).work; w = T(it, w, 'main', 'q1', 'd4'); ok(same(P.value(it, w), [3, 4]) && same(w.old, [1, 0]), 'only the changed one is new');

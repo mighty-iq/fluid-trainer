@@ -99,6 +99,8 @@
     if (d.habit === 'deaf') return `${said} It fits all that went in.`;
     return w < own ? `${said} It was the simplest that fits.` : `${said} It fits too, and it is as simple as yours.`;
   }
+  /** After a solve: how many cards it took, and whether fewer would have done. */
+  function enough(d, n) { const p = S.par(d), few = p ? p.par : n, cards = k => k === 1 ? 'One card' : cap(W.nums(k)) + ' cards'; return n > few ? `It has your rule. ${cards(few)} would have done.` : `${cards(n)} ${n === 1 ? 'was' : 'were'} enough. It has your rule.`; }
   const add = t => `<span>${t}</span>`, talk = r => `<b>${Y.tell(r)}</b> ${add('I’m sure.')}`;
 
   const P = TR.place({
@@ -148,7 +150,7 @@
       show({ mood: 'think', says: 'Hmm …' }, true); show({ mood: 'sure', says: sure }, true); show({ mood: 'sure', says: sure }, true);
       for (const i of q.order) { (Y.fits(q.b, d.cards[i]) ? v.ins : v.outs).push(i); show({ mood: 'sure', says: sure }, true); }
       const rule = Y.tell(q.b), long = rule.split(' ').length > 8;
-      if (right) { show({ mood: 'glad', says: `<b>${rule}</b> ${add('I knew it.')}` }, true); return { end: 'right', say: `${a.length === 1 ? 'One card was' : cap(W.nums(a.length)) + ' cards were'} enough. It has your rule.`, steps, work: { given: a.slice(), done: true } }; }
+      if (right) { show({ mood: 'glad', says: `<b>${rule}</b> ${add('I knew it.')}` }, true); return { end: 'right', say: enough(d, a.length), steps, work: { given: a.slice(), done: true } }; }
       show({ mood: 'oops', says: `<b>${rule}</b> ${add('I’m … oh.')}`, wrong: q.wrong }, false);
       return { end: 'breaks', say: `“${rule}” But this one ${goes(d, q.wrong) ? (long ? 'goes in.' : 'goes in too.') : 'stays out.'}`, steps, work: { given: w && w.given ? w.given.slice() : a.slice(), said: because(d, q) } };
     },

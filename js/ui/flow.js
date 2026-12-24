@@ -10,6 +10,7 @@
        report(ok, passed)   told once, at Check or at Skip, and saved at once
        leaving()            right before the record hears of it
        screen    options for TR.itemScreen as they are; title, dots, note, cue, sealed, single, unlimited, noSkip, onLabel too
+   S.here: where the player is: 'now' (S.now), a mode of S.side, 'daily', or null between puzzles. F.resume() goes back there, F.beside() is the puzzle beside the round that *Continue* opens.
    The doors: F.climb() · F.lesson(move, test) · F.visitor(id, test) · F.sealedShow(kind, back, test) · F.pairTest() · F.renew(core): what stays open after an update */
 (function () {
   'use strict';
@@ -28,24 +29,24 @@
   /* ---------- one puzzle ---------- */
   const SIDE = ['stay', 'rematch', 'wall', 'sent', 'try', 'climb'];      // puzzles beside the round: they never touch the open one
   const LEARN = ['round', 'stay', 'rematch'], HELP = LEARN.concat('sent');
-  const fresh = () => ({ lit: [], marks: [], rose: [], second: 0, rematch: false, named: null, joined: [], wrong: 0, n: 0, ms: 0, pace: 0 }), tally = () => S.tally = Object.assign(fresh(), S.tally);
+  const fresh = () => ({ lit: [], marks: [], rose: [], second: 0, rematch: false, named: null, joined: [], wrong: 0, n: 0, ms: 0, pace: 0, seq: [], dry: null }), tally = () => S.tally = Object.assign(fresh(), S.tally);
   function puzzle(step, o) {
     const mode = o.mode || 'round', side = SIDE.includes(mode), item = o.item || TR.remake(step.recipe); if (!item) { TR.playtest.errors.push('cannot rebuild ' + step.recipe); return o.then(null); }
     if (!step.shown) item.guide = /^_(controls|first_)/.test(item.idea) ? item.guide : null;
     const day = F.day(), counts = step.role === 'practice' && !step.shown, asks = LEARN.includes(mode) ? Q.mode(S, step, item) : null, sum = side || o.test ? fresh() : tally(); let info = o.before || null;
     const report = (ok, passed) => { if (!o.report || (info && info.told)) return; info = Object.assign({}, info, { told: true }); o.report(ok, passed); };
-    show(); document.body.dataset.at = 'item';
+    show(); document.body.dataset.at = 'item'; if (!o.test) S.here = side ? mode : 'now';
     F.screen = TR.itemScreen(root, item, Object.assign({
       dots: o.dots, title: o.title, note: o.note, role: step.role, state: o.state, unlimited: o.unlimited, sealed: o.sealed, single: o.single, noSkip: o.noSkip, onLabel: o.onLabel, count: counts, left: !!S.settings.left,
-      cue: asks && asks.stage === 'cued' ? Q.name[asks.move] : o.cue ? Q.name[o.cue] : null, after: !!(asks && asks.ask), help: HELP.includes(mode) && !step.shown && step.role !== 'lesson', helpKnown: !!S.seen.help, onHelpKnown: () => { S.seen.help = 1; save(); },
+      cue: asks && asks.stage === 'cued' ? Q.name[asks.move] : o.cue ? Q.name[o.cue] : null, after: !!(asks && asks.ask), help: HELP.includes(mode) && !step.shown && step.role !== 'lesson', helpKnown: !!S.seen.help, onHelpKnown: () => { S.seen.help = 1; save(); }, quick: HELP.includes(mode) && !step.shown && step.role !== 'lesson',
       onState: st => {
-        F.touch(); if (o.save) o.save(st); else if (!o.test) { const x = Object.assign({ mode, step: mode === 'controls' ? S.plan.step : o.keep || step, state: st, before: info }, o.extra); if (side) (S.side = S.side || {})[mode] = x; else S.now = x; }
+        F.touch(); if (o.save) o.save(st); else if (!o.test) { const x = Object.assign({ mode, step: mode === 'controls' ? S.plan.step : o.keep || step, state: st, before: info }, o.extra); x.t = Date.now(); if (side) (S.side = S.side || {})[mode] = x; else S.now = x; }
         save();
       },
       onFirst: (ok, answer) => {
         if (o.report) { report(TR.places[item.place].judge(item, answer).right, false); return { expected: null }; }
         if (!counts || !LEARN.concat('intro').includes(mode)) return { expected: null };
-        const a = R.first(S, step, item, ok, day); info = { before: a.before, expected: a.expected, marks: a.marks, rose: a.rose };
+        const a = R.first(S, step, item, ok, day, !ok && R.quick(item, answer)); info = { before: a.before, expected: a.expected, marks: a.marks, rose: a.rose };
         sum.n++; if (!ok) sum.wrong++; for (const x of a.marks) sum.marks.push({ place: item.place, level: x }); if (a.rose && !sum.rose.includes(item.place)) sum.rose.push(item.place);
         return { expected: a.expected };
       },
@@ -53,12 +54,12 @@
       onUndoFirst: () => { if (info && info.before) { R.undo(S, item, info.before); sum.marks = sum.marks.filter(x => x.place !== item.place); info = null; } save(); },
       onPause: () => pause(step, item, o),
       onDone: r => {
-        F.screen = null; document.body.dataset.at = ''; if (side) { if (S.side) delete S.side[mode]; } else if (!o.save && !o.test) S.now = null;
+        F.screen = null; document.body.dataset.at = ''; if (!o.test) S.here = null; if (side) { if (S.side) delete S.side[mode]; } else if (!o.save && !o.test) S.now = null;
         if (o.report) report(r.solved && !r.passed, r.passed); if (!o.test) row(step, item, r, info, o, asks); if (o.leaving) o.leaving();
         const learn = LEARN.concat('intro').includes(mode) && !step.shown && (counts || step.role === 'case'), out = learn || mode === 'wall' ? R.left(S, step, item, r, day) : { lit: false };
         if (learn && mode !== 'intro') { Q.first(S, step, item, r, day); helped(step, r); }
         if (learn && counts) { sisters(step, item, r); if (r.first !== null && !r.fits) { const t = TR.type(step.type); sum.ms += r.ms; sum.pace += t.secs[1] * (S.speed || 1) * 1000; R.pace(S, step, r.ms); } }
-        if (r.solved && r.first === false) sum.second++; if (step.rematch && r.solved && !r.helped) sum.rematch = true;
+        if (mode === 'round') sum.seq.push(r.skipped ? 'skip' : r.first ? 2 : r.solved ? 1 : 0); if (step.dry && !S.seen['dry:' + item.place]) sum.dry = item.place; if (r.solved && r.first === false) sum.second++; if (step.rematch && r.solved && !r.helped) sum.rematch = true;
         if (out.lit) { sum.lit.push(item.place); TR.sound.play('place'); }
         if (step.role === 'case' && !r.skipped) { S.seenSettings = S.seenSettings || {}; S.seenSettings[item.setting] = (S.seenSettings[item.setting] || 0) + 1; }
         o.then(r, item); save(); if (out.askFewer) fewer(TR.type(step.type));
@@ -78,7 +79,7 @@
   function pause(step, item, o) {
     const pace = ['round', 'intro', 'controls', 'stay'].includes(o.mode || 'round'), send = step.role === 'practice' && M.free(item);
     U.sheet(`<h2>Paused</h2><p class="sm mute">${esc(nameOf(item.place))}. Everything stays as it is.</p><button class="btn go" data-act="close" data-first>Go on</button>${pace ? `<div class="row paces" role="group" aria-label="How hard">${paces('btn', 'data-act')}</div>` : ''}${send ? '<button class="btn" data-act="send">Send this puzzle</button>' : ''}<button class="btn" data-act="home">Leave for now</button>`, {
-      label: 'Paused', on: (a, b, close) => {
+      label: 'Paused', onClose: () => { if (F.screen && F.screen.wake) F.screen.wake(); }, on: (a, b, close) => {
         if (a === 'home') { close(); leave(); }
         else if (a === 'send') F.send(item.recipe);
         else { close(); F.pace(a); }
@@ -86,6 +87,29 @@
     });
   }
   const leave = () => { show(); document.body.dataset.at = ''; save(); home(); };
+  /* ---------- back again ---------- */
+  const OPEN = ['rematch', 'stay', 'sent'];
+  /** The puzzle beside the round that was open last, if it is younger than the open one of the round: its mode, or null. The Climb, the wall and the Daily Machine have a tile of their own. */
+  F.beside = () => { const s = S.side || {}, t = x => x && x.t || 0, m = OPEN.filter(k => s[k] && s[k].t).sort((a, b) => t(s[b]) - t(s[a]))[0]; return m && t(s[m]) > t(S.now) ? m : null; };
+  F.dropBeside = () => { const m = F.beside(); if (m) { delete S.side[m]; save(); } };
+  /** Opens what lies beside the round. */
+  F.side = m => {
+    const x = S.side && S.side[m]; if (!x) return home(); if (m === 'stay') return F.stay(x.step.type); if (m === 'sent') return F.sent(x.step.recipe); if (m === 'climb') return F.climb(); if (m === 'wall') return F.wall();
+    const i = S.rematch.findIndex(q => q.type === x.step.type && q.idea === x.step.recipe.split('~')[2]); if (i >= 0) return F.rematch(i); delete S.side[m]; home();
+  };
+  /** The app was closed a moment ago, in the middle of something: the same screen again, paused. False if there is nothing to go back to. */
+  F.resume = () => {
+    const h = S.here; if (!h || Date.now() - S.visit.at > VISIT() || !(h === 'now' ? S.now : h === 'daily' ? S.daily[TR.daily.number(F.time())] && S.daily[TR.daily.number(F.time())].now : S.side && S.side[h])) return false;
+    if (h === 'now') F.on(true); else if (h === 'daily') F.daily(); else F.side(h);
+    const f = F.screen; if (f && f.pause && ['answer', 'second'].includes(f.state.phase)) f.pause(); return true;
+  };
+  /** One line on Play after "Enough for now": what waits, and that it waits. */
+  F.bye = () => {
+    const n = TR.daily.number(F.time()), d = S.daily[n], day = F.day(), w = S.wall && day - S.wall.since, c = S.climb && S.climb.over && !S.climb.test, l = [];
+    if (TR.dailyDays && TR.dailyDays.length && S.rounds) l.push(d && d.done ? 'Tomorrow: a new Daily Machine.' : 'Today’s Daily Machine is still there.');
+    if (S.wall && w >= 1) l.push(`The wall has stood for ${w === 1 ? 'a day' : w + ' days'}.`); else if (c) l.push('On Monday: a new Climb.'); else if (S.wall) l.push('The wall stands.');
+    return l.length ? 'See you. ' + l.join(' ') : 'See you. Everything stays where it is.';
+  };
   /* ---------- easier, usual, harder ---------- */
   const PACE = { easier: 'Easier', normal: 'Usual', harder: 'Harder' };
   /** The choices, with the one that is on; "Usual" is there while one of the others is on. For the card and for Play: a tap on [data-go] calls F.pace. */
@@ -102,8 +126,8 @@
 
   /* ---------- on ---------- */
   /** Goes to whatever is due: what is open, a card that wasn't read to its end, the opening, a visitor, the round. */
-  F.on = function () {
-    F.touch(); const n = S.now;
+  F.on = function (round) {
+    F.touch(); const n = S.now, b = round ? null : F.beside(); if (b) return F.side(b);
     if (n && n.mode === 'intro') return intro(n); if (n && n.mode === 'lesson' && n.move) return lesson({ what: 'lesson', move: n.move }, n); if (n && n.mode === 'visitor') return visitor(n.id, n); if (n && n.mode === 'where') return where(n); if (n && n.mode === 'line' && S.plan.step) return step(n);
     if (n && n.step && n.mode !== 'lesson') return step(n); S.now = null;
     if (S.card && S.card.notice && ['opens', 'solutions'].includes(S.card.notice.what)) return F.card();
@@ -124,7 +148,7 @@
   }
   const dots = () => S.plan ? [S.plan.slots.length, S.plan.i] : null;
   /** The step is over and nothing was tried in it: a line, a lesson, the controls, a sealed pair. */
-  const over = s => { S.now = null; C.left(S, s, null, null, F.day()); save(); };
+  const over = s => { S.now = null; tally().seq.push('other'); C.left(S, s, null, null, F.day()); save(); };
   /** The step the plan is at. n: what S.now holds of it. */
   function step(n) {
     const p = S.plan, s = p.step; if (!s) return next();
@@ -137,7 +161,7 @@
   /** Easy puzzles that show how a screen works, each once: list = [[script name, its key in S.seen]]. They come before the step s, which is kept. */
   function guided(s, list, n, then) {
     const g = list.find(x => !S.seen[x[1]]), it = g && TR.scripted(s.type, g[0]); if (g && !it) { S.seen[g[1]] = 1; return guided(s, list, null, then); } if (!g) return then();
-    puzzle({ what: 'puzzle', type: s.type, recipe: it.recipe, role: 'lesson', slot: 'controls' }, { mode: 'controls', keep: s, extra: { name: g[0] }, state: n && n.name === g[0] ? n.state : null, title: 'New: ' + nameOf(it.place), then: () => { S.seen[g[1]] = 1; save(); guided(s, list, null, then); } });
+    puzzle({ what: 'puzzle', type: s.type, recipe: it.recipe, role: 'lesson', slot: 'controls' }, { mode: 'controls', keep: s, extra: { name: g[0] }, state: n && n.name === g[0] ? n.state : null, title: (S.places[it.place] && S.places[it.place].n ? '' : 'New: ') + nameOf(it.place), then: () => { S.seen[g[1]] = 1; save(); guided(s, list, null, then); } });
   }
   function next() {
     const wasHard = S.hardSaid, hard = L.hard(S.level); if (hard && !wasHard) { S.hardSaid = true; if (S.settings.pace !== 'harder') U.toast('The next ones are a little easier. You can tap Harder any time.'); } if (!hard) S.hardSaid = false;
@@ -145,16 +169,16 @@
     if (s) return step(); finish();
   }
   function line(s, n) {
-    show(); TR.lineScreen(root, S, s.law, n && n.mode === 'line' ? n : null, first => { S.now = { mode: 'line', first }; F.touch(); save(); }, x => { N.name(S, s.law, x.name, S.round, F.day()); tally().named = s.law; S.shownLine = s.law; TR.store.addEvent({ what: 'line', law: s.law, name: x.name, firstTap: x.first, round: S.round }); over(s); next(); });
+    show(); TR.lineScreen(root, S, s.law, n && n.mode === 'line' ? n : null, first => { S.now = { mode: 'line', first, t: Date.now() }; S.here = 'now'; F.touch(); save(); }, x => { N.name(S, s.law, x.name, S.round, F.day()); tally().named = s.law; S.shownLine = s.law; TR.store.addEvent({ what: 'line', law: s.law, name: x.name, firstTap: x.first, round: S.round }); over(s); next(); });
   }
   /** Three taps after a lesson, a visitor or a ladder while playtest mode is on (js/ui/playtest.js). */
   const rate = (what, then) => S.settings.playtest && TR.playtest.after ? TR.playtest.after(S, what, save, then) : then();
   function lesson(s, n, test) {
-    show(); let now = n || null; const keep = x => { now = Object.assign({ mode: 'lesson', move: s.move }, now, x); if (!test) { S.now = now; F.touch(); save(); } };
+    show(); let now = n || null; const keep = x => { now = Object.assign({ mode: 'lesson', move: s.move }, now, x, { t: Date.now() }); if (!test) { S.now = now; S.here = 'now'; F.touch(); save(); } };
     const play = (p, o) => new Promise(ok => puzzle(p, { mode: 'lesson', dots: test ? null : dots(), title: 'Lesson', cue: o.cue ? s.move : null, state: o.state, save: st => keep({ step: p, state: st }), test, then: r => { show(); ok(r); } }));
-    TR.lessonScreen(root, S, s.move, { play, save: keep, state: n }, known => {
-      show(); if (test) return rate({ what: 'lesson', move: s.move, test }, home);
-      Q.taught(S, s.move, known, F.day()); over(s); rate({ what: 'lesson', move: s.move }, next);
+    TR.lessonScreen(root, S, s.move, { play, save: keep, state: n }, () => {
+      show(); if (!test) S.here = null; if (test) return rate({ what: 'lesson', move: s.move, test }, home);
+      Q.taught(S, s.move, F.day()); over(s); rate({ what: 'lesson', move: s.move }, next);
     });
   }
 
@@ -170,12 +194,13 @@
     const x = s.list[k], item = M.item(S, s, k); if (!item) { if (s.test) return leave(); over(s); return next(); }
     puzzle({ what: 'puzzle', type: x.type, recipe: x.recipe, role: 'sealed', slot: 'sealed', part: s.part }, {
       mode: 'sealed', item, keep: s, extra: { at: k }, test: s.test, sealed: true, dots: s.test ? null : dots(), note: s.list.length > 1 ? `${k + 1} of ${s.list.length}` : '', state: st && st.state, before: st && st.before,
-      report: (ok, passed) => M.sealed(S, s, k, ok, F.day(), passed), then: () => sealed(s, null, k + 1)
+      report: (ok, passed) => M.sealed(S, s, k, ok, F.day(), passed), then: r => { if (r && r.passed) U.toast('Noted.'); sealed(s, null, k + 1); }
     });
   }
-  F.pairTest = function () { F.touch(); const s = M.testPair(S); if (!s) return U.toast('No sealed puzzles in this build.'); sealed(s, null, 0); };
+  F.pairTest = function () { if (S.sealed.on) return; F.touch(); const s = M.testPair(S); if (!s) return U.toast('No sealed puzzles in this build.'); sealed(s, null, 0); };
   /** The twelve solutions of a finished kind. back(): where to go afterwards. test: also when the set isn't done. */
   F.sealedShow = function (kind, back, test) {
+    if (test && S.sealed.on) return;
     let list = M.set(S, kind); if (!list && test) { const k = TR.sealed && TR.sealed.kinds[kind]; list = k ? k.bands[S.sealed.band === null ? 1 : S.sealed.band].slice(0, 12).map(x => ({ item: TR.clone(x.part), ok: 0 })) : null; }
     if (!list) return U.toast('They open when the set is done.'); show(); document.body.dataset.at = 'page'; TR.setPage(root, nameOf(list[0].item.place), list, () => { show(); (back || home)(); });
   };
@@ -185,13 +210,13 @@
     const recipe = x => { const it = TR.scripted(id, 'v' + Math.min(P().visitors.items, (x.got || []).length + 1)); return it && it.recipe; };
     TR.visitorScreen(root, S, id, {
       test, state: n || null, pause: () => { back(); home(); },
-      save: x => { if (!test) S.now = x ? Object.assign({ mode: 'visitor', id, step: { what: 'visitor', type: id, recipe: recipe(x) } }, x) : null; F.touch(); save(); },
+      save: x => { if (!test) S.here = x ? 'now' : null; if (!test) S.now = x ? Object.assign({ mode: 'visitor', id, step: { what: 'visitor', type: id, recipe: recipe(x) } }, x, { t: Date.now() }) : null; F.touch(); save(); },
       play: (rec, screen) => new Promise(ok => puzzle({ what: 'puzzle', type: id, recipe: rec, role: 'visitor', slot: 'visitor' }, { mode: 'visitor', sealed: true, state: screen.state, save: screen.onState, test, screen: Object.assign({}, screen, { onState: st => { F.touch(); screen.onState(st); } }), then: ok }))
     }, x => {
-      back(); if (test) return rate({ what: 'visitor', id, test }, home);
+      back(); if (!test) S.here = null; if (test) return rate({ what: 'visitor', id, test }, home);
       if (x.later) { M.notToday(S); save(); return step(); }
       S.now = null; const goal = C.notice(S, F.day());
-      S.card = { round: S.round, visitor: id, sentence: { kind: 'visitor', text: 'A visitor came by: ' + nameOf(id) + '.' }, types: [], marks: [], wrong: 0, n: 0, hard: false, items: [], notice: goal && goal.what === 'goal' ? goal : null }; if (S.card.notice) C.told(S, S.card.notice);
+      S.card = { round: S.round, visitor: id, sentence: { kind: 'visitor', text: 'A visitor came by: ' + nameOf(id) + '.' }, types: [], marks: [], wrong: 0, n: 0, hard: false, items: [], notice: goal && goal.what === 'goal' ? goal : null, many: stopHere() }; if (S.card.notice) C.told(S, S.card.notice);
       save(); rate({ what: 'visitor', id }, F.card);
     });
   }
@@ -199,7 +224,7 @@
   /* ---------- the end of a round ---------- */
   function finish() {
     const plan = S.plan, fin = C.finish(S, F.day()), t = tally(); t.joined = fin.joined; if (fin.joined.length) { S.shownLine = fin.joined[0]; TR.sound.play('line'); }
-    S.visit.rounds++; if (S.visit.rounds === 1) S.visits = (S.visits || 0) + 1; S.now = { mode: 'where', where: fin.where, told: !fin.where }; save(); where(S.now);
+    S.visit.rounds++; if (S.visit.rounds === 1) S.visits = (S.visits || 0) + 1; S.now = { mode: 'where', where: fin.where, told: !fin.where, t: Date.now() }; S.here = 'now'; save(); where(S.now);
   }
   /** "Where?", if it is asked. What was told is told; closing the app here ends the round once. */
   function where(n) {
@@ -210,12 +235,17 @@
     }, close);
   }
   function close() {
-    const plan = S.plan, t = tally(), hard = L.hard(S.level), day = F.day(), notice = C.notice(S, day) || (hard ? null : wallDates(day) || quick()); if (notice) C.told(S, notice);
-    S.card = { sentence: R.sentence(S, t), round: S.round, types: [...new Set(plan.types)], marks: plan.items.filter(i => !i.skipped).map(i => i.one ? 2 : i.solved ? 1 : 0), wrong: t.wrong, n: t.n, hard, items: plan.items.map(i => i.recipe), notice };
+    const plan = S.plan, t = tally(), hard = L.hard(S.level), day = F.day(), notice = C.notice(S, day) || (hard ? null : wallDates(day) || quick() || dry(t)); if (notice) C.told(S, notice);
+    S.here = null; S.card = { many: stopHere(), sentence: R.sentence(S, t), round: S.round, types: [...new Set(plan.types)], marks: t.seq.length ? t.seq : plan.items.map(i => i.skipped ? 'skip' : i.one ? 2 : i.solved ? 1 : 0), wrong: t.wrong, n: t.n, hard, items: plan.items.map(i => i.recipe), notice };
     S.now = null; S.tally = null; C.start(S, day); save(); if (notice && notice.what === 'yours') TR.sound.play('place'); F.card();
   }
 
+  /** After four rounds in a row, once a visit: how many it were. */
+  function stopHere() { if (S.visit.said || S.visit.rounds < P().round.suggest_stop_after) return 0; S.visit.said = true; return S.visit.rounds; }
+
   /* ---------- the one notice of a card ---------- */
+  /** Every idea this place has for the player's height was solved three times: said once. */
+  const dry = t => { if (!t.dry || S.seen['dry:' + t.dry]) return null; S.seen['dry:' + t.dry] = 1; return { what: 'dry', place: t.dry }; };
   /** Most of the last first tries were right and took next to no time (TR.record.tooEasy), also during the start. */
   function quick() {
     if (!R.tooEasy(S) || S.round - (S.askedHarder === undefined ? -99 : S.askedHarder) < P().loop.quick_round.every_rounds) return null;
@@ -232,16 +262,17 @@
   const WORDS = {
     opens: n => ({ text: n.kinds.length > 1 ? `New in your rounds from now on: ${stop(list(n.kinds.map(kindName)))}` : `New in your rounds from now on: ${stop(kindName(n.kinds[0]))}` }),
     solutions: n => ({ text: `${kindName(n.kind)}: the twelve sealed ones are done. Their solutions are open.`, go: ['set', 'Look at them'] }),
-    yours: n => { const m = Q.mine(S).find(x => x.move === n.move); return { text: `“${Q.name[n.move]}” is yours now. ${m && m.misses.of ? `Of your last ${NUM[m.misses.of]} misses, ${m.misses.quick ? NUM[m.misses.quick] + (m.misses.quick > 1 ? ' were' : ' was') : 'none was'} the quick answer.` : ''}`, invite: true }; },
+    yours: n => { const m = Q.mine(S).find(x => x.move === n.move); return { text: `“${Q.name[n.move]}” is yours now. ${m ? TR.pool.misses(m.misses) : ''}`, invite: true }; },
     goal: n => ({ text: `${n.rounds} rounds this week. That was your goal.` }),
-    stuck: n => ({ text: n.end ? `${kindName(n.kind)}, counted again: ${n.after[0]} of ${n.after[1]} right first time. Before: ${n.before[0]} of ${n.before[1]}.` : `${kindName(n.kind)} has been tough lately. For the next rounds ${n.change === 'cue' ? `“${Q.name[n.move]}” stands there with you again.` : 'it comes one step lower.'}`, invite: !n.end }),
+    stuck: n => ({ text: n.end ? `${kindName(n.kind)}, counted again: ${n.after[0]} of ${n.after[1]} right first time. Before: ${n.before[0]} of ${n.before[1]}.` : `${kindName(n.kind)} has been tough lately. For the next rounds ${n.change === 'cue' ? `“${Q.name[n.move]}” stands there with you again.` : 'it comes one step lower.'}`, invite: !n.end, lead: 'Ask how others see it:' }),
+    dry: n => ({ text: `You’ve seen what ${stop(nameOf(n.place)).replace(/[.]$/, '')} holds for now. More comes with the next build.` }),
     wall: n => ({ text: `The wall of ${date(n.since)}: by ${date(n.day)} you had solved ${NUM[n.right]} of the last four with the same idea, first try.${n.fell ? '' : ' It still stands.'}` }),
     harder: () => ({ text: 'That was quick. Harder?', go: ['harder', 'Harder'] })
   }, NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
   const Up = x => x[0].toUpperCase() + x.slice(1), chimera = `<a class="link sm" href="${TR.brand.chimera}" target="_blank" rel="noopener">Chimera on Discord</a>`;
   /** The next puzzle, small, with an empty answer. Whatever is open shows the player's own work and never a solution. */
-  F.peek = function (w, h) {
-    const n = S.now && S.now.step ? S.now : null, s = n ? n.step : S.now && S.now.mode ? S.now : S.plan && S.plan.step, words = x => `<p class="loop-say">${x}</p>`; if (!s) return '';
+  F.peek = function (w, h, home) {
+    const m = home && F.beside(), n = m ? S.side[m] : S.now && S.now.step ? S.now : null, s = n ? n.step : S.now && S.now.mode ? S.now : S.plan && S.plan.step, words = x => `<p class="loop-say">${x}</p>`; if (!s) return '';
     if (s.mode === 'where') return words('One of your lines may run through this round. Where?');
     if (s.what === 'line' || s.mode === 'line') return words('Three puzzles, one thought.<br>Which one?'); if (s.what === 'lesson' || s.mode === 'lesson') return `<div class="voice" style="max-width:300px">${U.voice}<p>I’ll show you how it’s done. I’m sure.</p></div>`;
     if (s.what === 'visitor') { const p = TR.places[n.id]; return `<div class="loop-cover">${p.cover ? p.cover() : ''}${words(esc(p.name))}</div>`; }
@@ -253,20 +284,20 @@
   F.card = function () {
     show(); const c = S.card, s = c.sentence, no = c.notice;
     if (no && no.what === 'opens' && no.first && !no.seen) return TR.latePage(root, S, no.kinds, () => { no.seen = true; c.notice = null; save(); F.card(); });
-    document.body.dataset.at = 'card'; const w = Math.min(innerWidth, 560) - 66, crop = cropFor(s), many = S.visit.rounds >= P().round.suggest_stop_after, say = no && WORDS[no.what] ? WORDS[no.what](no) : null, share = !c.hard && (s.kind === 'named' || s.kind === 'mark');
+    document.body.dataset.at = 'card'; const w = U.view().wide ? Math.min(innerWidth, 620) / 2 - 44 : Math.min(innerWidth, 560) - 66, crop = cropFor(s), many = c.many, say = no && WORDS[no.what] ? WORDS[no.what](no) : null, share = !c.hard && (s.kind === 'named' || s.kind === 'mark');
     const invite = share ? `<div class="invite"><button class="link sm" data-go="tell">Copy it to share</button>${say && say.invite ? '' : chimera}</div>` : '';
-    const word = say ? `<div class="word" role="status"><span>${esc(say.text)}</span>${say.go || say.invite ? `<div class="row">${say.go ? `<button class="link sm" data-go="${say.go[0]}">${say.go[1]}</button>` : ''}${say.invite ? chimera : ''}</div>` : ''}</div>` : '', goal = TR.goal ? TR.goal.line(S) : '';
-    const row = (c.marks || []).map(m => `<i class="m${m}"></i>`).join(''), got = (c.marks || []).filter(m => m > 0).length;
-    root.innerHTML = `<div class="full"><div class="in" style="align-content:safe center"><div class="card come"><div class="see">${TR.map.svg(S, { crop, line: S.shownLine, grow: ['lit', 'gauge', 'mark'].includes(s.kind) })}</div><div class="txt"><p class="done"><span>${c.visitor ? 'It counts as a round' : `Round ${c.round} is done`}</span>${row ? `<span class="tries" role="img" aria-label="${got} of ${c.marks.length} solved">${row}</span>` : ''}</p><p class="big">${esc(s.text)}</p>${many ? `<p class="mute sm">${Up(NUM[S.visit.rounds] || String(S.visit.rounds))} rounds in a row. A good place to stop.</p>` : ''}${word}${goal ? `<div class="goal">${goal}</div>` : ''}${invite}</div>
-      <div class="next"><span class="sm mute">Next</span><div class="peek" aria-hidden="true"><div>${F.peek(w - 18, 168)}</div></div></div></div></div>
+    const word = say ? `<div class="word" role="status"><span>${esc(say.text)}</span>${say.go || say.invite ? `<div class="row">${say.go ? `<button class="link sm" data-go="${say.go[0]}">${say.go[1]}</button>` : ''}${say.invite ? (say.lead ? `<span class="ask-them">${say.lead} ${chimera}</span>` : chimera) : ''}</div>` : ''}</div>` : '', goal = TR.goal ? TR.goal.line(S) : '';
+    const marks = c.marks || [], row = marks.map(m => `<i class="m${m}"></i>`).join(''), of = marks.filter(m => m !== 'other').length, got = marks.filter(m => m > 0).length;
+    root.innerHTML = `<div class="full"><div class="in" style="align-content:safe center"><div class="card come"><div class="see">${TR.map.svg(S, { crop, line: S.shownLine, label: s.kind === 'named', grow: s.kind === 'named' || s.kind === 'dotted' || ['lit', 'gauge', 'mark'].includes(s.kind) })}</div><div class="txt"><p class="done"><span>${c.visitor ? 'It counts as a round' : `Round ${c.round} is done`}</span>${row ? `<span class="tries" role="img" aria-label="${got} of ${of} puzzles solved">${row}</span>` : ''}</p><p class="big">${esc(s.text)}</p>${many ? `<p class="mute sm">${Up(NUM[many] || String(many))} rounds in a row. A good place to stop.</p>` : ''}${word}${goal ? `<div class="goal">${goal}</div>` : ''}${invite}</div>
+      <div class="next"><span class="sm mute">Next</span><div class="peek" aria-hidden="true" inert><div>${F.peek(w - 18, 168)}</div></div></div></div></div>
       <div class="foot"><div class="two"><button class="btn" data-go="stop">Enough for now</button><button class="btn go" data-go="on">Continue</button></div>${F.paceRow()}</div></div>`;
     fit(); F.demo(); const on = U.$('[data-go=on]', root); on.focus({ preventScroll: true });
-    if (S.settings.playtest) TR.playtest.send(S, true);
+    if (S.settings.playtest) TR.playtest.send(S, true); if (s.kind === 'named' && !c.heard) { c.heard = true; TR.sound.play('line'); }
     root.onclick = e => { const b = e.target.closest('[data-go]'); if (b) act(b.dataset.go); };
     const act = a => {
       if (S.settings.playtest && !c.visitor && (a === 'on' || a === 'stop') && !c.asked) { c.asked = true; save(); return TR.playtest.rate(S, c.round, c.types, save, () => { if (S.card === c) act(a); }); }
       if (a === 'on') { document.body.dataset.at = ''; F.touch(); return go(); }
-      if (a === 'stop') { S.card = null; document.body.dataset.at = ''; if (!S.wall) makeWall(); save(); return TR.app.go('play', true); }
+      if (a === 'stop') { S.card = null; document.body.dataset.at = ''; if (!S.wall) makeWall(); save(); return TR.app.go('play', true, F.bye()); }
       if (a === 'set') { const k = no.kind; c.notice = null; save(); return F.sealedShow(k, F.card); }
       if (a === 'tell') return U.give(s.kind === 'named' ? TR.shareLine(S, s.law) : `${s.text.replace(/\.$/, '')} in ${TR.brand.name}, height ${S.places[s.place].gauge} of 12.\n${TR.brand.chimera}`, 'Copied. Paste it anywhere.');
       if (no && no.what === 'harder') c.notice = null; F.pace(a);
@@ -274,7 +305,8 @@
   };
   /** Everything on the card fits the screen: first the map gets smaller, then it goes, then the next puzzle gets smaller; the link to share (it stands on the map too) and the week's goal (under You) go last. */
   function fit() {
-    const box = U.$('.full .in', root), card = U.$('.card', root), map = U.$('.see svg', card), peek = U.$('.peek', card), tight = () => box.scrollHeight > box.clientHeight + 1; F.fitPeek(168); if (map) map.setAttribute('preserveAspectRatio', 'xMidYMid slice'); let k = 0;
+    const box = U.$('.full .in', root), card = U.$('.card', root), map = U.$('.see svg', card), peek = U.$('.peek', card), tight = () => box.scrollHeight > box.clientHeight + 1; F.fitPeek(168); let k = 0;
+    if (map && tight()) { const h = map.clientHeight - (box.scrollHeight - box.clientHeight), line = !!U.$('.line', map); if (h >= (line ? 150 : 124)) { map.style.height = Math.floor(h) + 'px'; map.style.width = '100%'; } if (!line) map.setAttribute('preserveAspectRatio', 'xMidYMid slice'); if (tight()) map.style.height = map.style.width = ''; }
     while (k < 5 && tight()) { card.classList.add('t' + ++k); F.fitPeek([126, 126, 88, 68, 50][k - 1]); } if (k < 2) return;
     const h = Math.min(188, U.view().wide ? card.clientHeight - 48 : peek.offsetHeight + box.clientHeight - card.offsetHeight - 16); if (h > peek.offsetHeight) { peek.style.height = h + 'px'; F.fitPeek(h - 16); }      // what is left over goes to the next puzzle
   }
@@ -297,7 +329,7 @@
     return c;
   }
   function cropAt(s) {
-    const H = TR.map.H, half = 96; if (s.law && S.lines[s.law]) { const p = TR.map.lineOf(S, s.law).map(TR.map.point).filter(Boolean), y = p.map(q => q[1]), a = Math.max(0, Math.min(...y) - 50), b = Math.min(H, Math.max(...y) + (S.lines[s.law].named ? 60 : 110)); const h = Math.max(170, b - a), w = Math.max(360, h * 1.15); return [(360 - w) / 2, a, w, h]; }
+    const H = TR.map.H, half = 96; if (s.law && S.lines[s.law]) { const p = TR.map.lineOf(S, s.law).map(TR.map.point).filter(Boolean), y = p.map(q => q[1]), a = Math.max(0, Math.min(...y) - 50), b = Math.min(H, Math.max(...y) + (S.lines[s.law].named ? 60 : 110)); if (b - a > 330) { const m = TR.clamp((p[0][1] + p[1][1]) / 2 - 165, 0, Math.max(0, H - 330)); return [0, m, 360, 330]; } const h = Math.max(170, b - a), w = Math.max(360, h * 1.15), top = TR.clamp((a + b - h) / 2, 0, Math.max(0, H - h)); return [(360 - w) / 2, top, w, h]; }
     const at = s.place && TR.map.point(s.place), y = at ? TR.clamp(at[1] - half, 0, H - 2 * half) : 20; return [0, y, 360, 2 * half];
   }
 
@@ -307,7 +339,7 @@
     const again = () => { if (!S.open.includes(type)) C.open(S, type); const s = C.puzzle(S, type, 'stay', P().round.targets.second); if (!s) return back(); save(); const item = TR.remake(s.recipe); show1(s, C.guides(S, type, item.idea, item)); };
     /* the guided puzzles this one needs, beside the round: they never touch its open puzzle */
     const show1 = (s, list) => { if (!list.length) return run(s); const [name, seen] = list[0], it = TR.scripted(type, name); if (!it) return show1(s, list.slice(1)); puzzle({ what: 'puzzle', type, recipe: it.recipe, role: 'lesson', slot: 'controls' }, { mode: 'stay', title: 'New: ' + nameOf(p), then: r => { if (!r) return back(); S.seen[seen] = 1; save(); show1(s, list.slice(1)); } }); };
-    const run = (s, n) => puzzle(s, { mode: 'stay', title: nameOf(p), state: n && n.state, before: n && n.before, then: r => { U.full(root, `<h1>${r && r.solved ? 'Another one?' : 'One more?'}</h1><p>${esc(nameOf(p))}, height ${S.places[p].gauge}: ${esc(TR.places[p].levels[(Math.max(1, S.places[p].gauge) - 1) >> 1])}.</p>${s.dry ? '<p class="mute">You know every idea in here by now. They come back with new pictures. Other places have fresh ones.</p>' : ''}<button class="btn" data-back>Back to the map</button>`, 'One more', again); also('[data-back]', () => { root.onclick = null; back(); }); } });
+    const run = (s, n) => puzzle(s, { mode: 'stay', title: nameOf(p), state: n && n.state, before: n && n.before, then: r => { U.full(root, `<h1>${r && r.solved ? 'Another one?' : 'One more?'}</h1><p>${esc(nameOf(p))}, height ${S.places[p].gauge}: ${esc(TR.places[p].levels[(Math.max(1, S.places[p].gauge) - 1) >> 1])}.</p>${s.dry && !S.seen['dryp:' + p] ? `<p>${S.seen['dryp:' + p] = 1, WORDS.dry({ place: p }).text}</p>` : ''}<button class="btn" data-back>Back to the map</button>`, 'One more', again); also('[data-back]', () => { root.onclick = null; back(); }); } });
     const now = S.side && S.side.stay; if (now && now.step.type === type && now.step.role === 'practice') return run(now.step, now); if (!S.plan) C.start(S, F.day()); again();
   };
   /** One more thing to tap on a page of U.full. */
@@ -317,7 +349,8 @@
   F.rematch = function (i) {
     F.touch(); const x = S.rematch[i]; if (!x) return; if (!S.plan) C.start(S, F.day()); const t = TR.type(x.type), idea = t && !M.closed(S, t.kind) && TR.trained(t.place).find(q => q.id === x.idea), now = S.side && S.side.rematch, open = now && now.step.type === x.type && now.step.recipe.split('~')[2] === x.idea ? now : null;
     const it = idea && (open ? TR.remake(open.step.recipe) : TR.make(x.type, x.idea, x.level, TR.hash(S.player + S.puzzles + Date.now()))); if (!it) return U.toast('This one can’t come back right now.');
-    puzzle({ what: 'puzzle', type: x.type, recipe: it.recipe, role: 'practice', slot: 'rematch', p: null, law: null, expected: null, rematch: true }, { mode: 'rematch', title: 'Rematch', state: open && open.state, before: open && open.before, leaving: () => { S.rematch = S.rematch.filter(q => q !== x); }, then: r => { save(); U.full(root, r && r.solved ? '<h1>Got it this time.</h1>' : '<h1>It stays on the shelf.</h1><p>Another sister comes back in a later round.</p>', 'Next', home); } });
+    puzzle({ what: 'puzzle', type: x.type, recipe: it.recipe, role: 'practice', slot: 'rematch', p: null, law: null, expected: null, rematch: true }, { mode: 'rematch', title: 'Rematch', state: open && open.state, before: open && open.before, leaving: () => { S.rematch = S.rematch.filter(q => q !== x); }, then: r => { save(); const id = t.place, won = r && r.solved && !r.helped, h = S.places[id]; TR.map.fit(S); const y = TR.clamp((TR.map.point(id) || [0, 0])[1] - 92, 0, TR.map.H - 184);
+      if (won) TR.sound.play('place'); U.full(root, `<h1>${won ? 'Got it this time.' : r && r.solved ? 'Solved, with a hint.' : 'It stays on the shelf.'}</h1><div class="hill-view come">${TR.map.svg(S, { crop: [0, y, 360, 184], glow: won ? id : null, grow: won })}</div><p>${won ? `${stop(nameOf(id))} Height ${h.gauge}: ${esc(TR.places[id].levels[(Math.max(1, h.gauge) - 1) >> 1])}.` : 'Another sister comes back in a later round.'}</p>`, 'Next', home); } });
   };
 
   /* ---------- Climb: the ladder of the week (js/ui/climb.js) ---------- */
@@ -327,13 +360,20 @@
     if (n.page && !open) { show(); document.body.dataset.at = 'page'; return U.full(root, TR.climb.page(S), n.button, () => { TR.climb.turn(S); save(); F.climb(); }); }      // the road up: at the start, after a slip, at a camp
     if (n.over && !open) { show(); document.body.dataset.at = 'page'; U.full(root, TR.climb.card(S), 'Done', () => rate({ what: 'climb', week: n.week }, home)); return also('[data-go=share-climb]', () => U.give(TR.climb.text(S), 'Card copied.')); }
     const rung = (s, i, st) => puzzle(s, { mode: 'climb', extra: { i }, single: true, title: 'Climb', note: `${i + 1} of ${n.of || 15}`, state: st && st.state, before: st && st.before, report: ok => TR.climb.set(S, ok, TR.remake(s.recipe)), then: () => { save(); F.climb(); } });
-    if (open && open.step.role === 'climb') return rung(open.step, open.i, open);
+    const show1 = (it, key, i, st) => { if (!S.climb.said) { S.climb.said = true; U.toast('A new kind. It is shown first and doesn’t count.'); } puzzle({ what: 'puzzle', type: it.type, recipe: it.recipe, role: 'lesson', slot: 'controls' }, { mode: 'climb', extra: { i, key }, title: 'New: ' + nameOf(it.place), note: 'not counted', state: st && st.state, then: () => { S.seen[key] = 1; save(); F.climb(); } }); };
+    if (open && open.step.role === 'climb') return rung(open.step, open.i, open); if (open && open.key && !S.seen[open.key] && TR.remake(open.step.recipe)) return show1(TR.remake(open.step.recipe), open.key, open.i, open);
     const s = { what: 'puzzle', type: n.type, recipe: n.recipe, role: 'climb', slot: 'climb' }, item = TR.remake(n.recipe); if (!item || !M.free(item)) { TR.climb.set(S, true, item); save(); return F.climb(); }
     const g = n.controls === false ? [] : C.guides(S, n.type, item.idea, item).filter(x => x[0] === 'controls'), it = g.length && TR.scripted(n.type, 'controls'); if (!it) return rung(s, n.i);
-    puzzle({ what: 'puzzle', type: n.type, recipe: it.recipe, role: 'lesson', slot: 'controls' }, { mode: 'climb', title: 'New: ' + nameOf(it.place), then: () => { S.seen[g[0][1]] = 1; save(); rung(s, n.i); } });
+    show1(it, g[0][1], n.i);
   };
-  F.lesson = (move, test) => { F.touch(); lesson({ what: 'lesson', move }, null, test !== false); };
-  F.visitor = (id, test) => { F.touch(); visitor(id, null, test !== false); };
+  /* the doors of the test tools: shut for everybody who is in the draw */
+  F.lesson = (move, test) => { if (S.sealed.on && test !== false) return; F.touch(); lesson({ what: 'lesson', move }, null, test !== false); };
+  /** "What decided it?" on an easy puzzle whose quick answer hangs on one thing. */
+  F.decidedTest = function () {
+    let it = null; for (const type of ['moving', 'probe.machines']) for (let lv = 2; lv < 9 && !it; lv++) for (const i of TR.trained(TR.type(type).place).filter(i => lv >= i.lv[0] && lv <= i.lv[1])) { const x = !it && TR.make(type, i.id, lv, 7 + S.puzzles), P = x && TR.places[x.place], w = x && P.fill(x, x.answer); if (x && TR.helps[x.place].decided(x, w)) it = x; }
+    if (!it) return U.toast('No such puzzle came out.'); F.touch(); puzzle({ what: 'puzzle', type: it.type, recipe: it.recipe, role: 'lesson', slot: 'test' }, { mode: 'lesson', title: 'What decided it?', test: true, screen: { after: true }, then: () => { document.body.dataset.at = ''; home(); } });
+  };
+  F.visitor = (id, test) => { if (S.sealed.on && test !== false) return; F.touch(); visitor(id, null, test !== false); };
   /** After an update. A recipe builds the same puzzle only within one build: what was open is dealt anew, except what is met only once. js/ui/app.js calls it with the save before anything is shown. */
   F.renew = function (core) {
     const n = core.now, stay = M.renew(core), can = x => !!(x && x.step && TR.remake(x.step.recipe)); let now = null;
@@ -358,11 +398,11 @@
   /* ---------- the daily machine and sent puzzles ---------- */
   F.daily = function () {
     F.touch(); const n = TR.daily.number(F.time()), st = TR.daily.state(S, n); show(); if (st.done) return dailyCard(n, st); document.body.dataset.at = 'item';
-    const run = () => { F.screen = TR.daily.play(root, S, n, { save, onPause: () => { show(); document.body.dataset.at = ''; TR.app.go('play'); }, row: (item, r, stage) => row({ type: item.type, role: 'daily' }, item, r, null, { mode: 'daily' }), onDone: end => { F.screen = null; if (end) { document.body.dataset.at = ''; return dailyCard(n, st); } run(); } }); }; run();
+    const run = () => { S.here = 'daily'; F.screen = TR.daily.play(root, S, n, { save, onPause: () => { show(); document.body.dataset.at = ''; TR.app.go('play'); }, row: (item, r, stage) => row({ type: item.type, role: 'daily' }, item, r, null, { mode: 'daily' }), onDone: end => { F.screen = null; S.here = null; if (end) { document.body.dataset.at = ''; return dailyCard(n, st); } run(); } }); }; run();
   };
   function dailyCard(n, st) { U.full(root, TR.daily.card(n, st) + `<p class="sm">Compare cards with others: <a href="${TR.brand.chimera}" target="_blank" rel="noopener">Chimera on Discord</a></p>`, 'Done', () => TR.app.go('play')); also('[data-go=share-daily]', () => U.give(TR.daily.text(n, st), 'Card copied.')); }
   F.sent = function (recipe) {
-    const it = TR.remake(recipe), t = it && TR.type(it.type); if (!it || t && t.case) return U.toast('This puzzle needs another version of the app.'); if (!t || !M.free(it)) return U.toast('This one is kept for later.');
+    const it = TR.remake(recipe), t = it && TR.type(it.type); if (!it || t && t.case) return U.toast('This puzzle needs another version of the app.'); if (!t || !M.free(it)) return U.toast('This one is kept for later.'); if (M.closed(S, t.kind)) return U.toast(`${nameOf(t.place)} opens later for you.`);
     const open = S.side && S.side.sent && S.side.sent.step.recipe === recipe ? S.side.sent : null, how = r => r.helped ? 'Solved, with a hint' : r.first ? 'Solved, first try' : 'Solved, second try';
     F.touch(); puzzle({ what: 'puzzle', type: it.type, recipe, role: 'sent', slot: 'sent' }, { mode: 'sent', title: 'Sent to you', state: open && open.state, then: r => {
       U.full(root, `<h1>${r.solved ? how(r) + '.' : 'That one kept its secret.'}</h1><button class="btn" data-back>Send it back with your result</button>`, S.intro ? 'Continue' : 'Start', () => { root.onclick = null; if (S.intro) home(); else F.on(); });

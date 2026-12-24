@@ -73,6 +73,8 @@
 
   /* ---------- the place ---------- */
   const over = (d, w) => play(d, w.row).end;
+  /** What could be seen after the last move: never why. */
+  const went = (d, w) => { const l = play(d, w.row).path, [a, b] = l.slice(-2), n = b.p - a.p; return b.turn !== null ? 'It hit the spring and came back.' : n ? `It moved ${Math.abs(n)} to the ${n > 0 ? 'right' : 'left'}.` : 'It stayed where it was.'; };
   TR.place({
     id: 'vcontrol', name: 'Control room', version: 1, visitor: true, ideas: [], script: TASKS,
     how: 'Each tap on a lever is one move, and between two moves nothing happens. The pale arrow shows where it was one move ago, the small squares how many moves are left.',
@@ -86,7 +88,7 @@
     },
     /* a try ends by itself. "Give up" asks once more before it does */
     main(item, w) { const end = !!over(item.data, w); return { label: end ? 'Done' : w.sure ? 'Yes, stop' : 'Give up', ready: true, final: end || w.sure, now: end, quit: true }; },
-    ask: (item, w) => w.sure && !over(item.data, w) ? 'Stop this one? Tap a lever to go on.' : ASK,
+    ask: (item, w) => w.sure && !over(item.data, w) ? 'Stop this one? Tap a lever to go on.' : w.row && w.row.length < 3 && !over(item.data, w) ? went(item.data, w) : ASK,
     value: (item, w) => w.row, fill: (item, row) => ({ row: play(item.data, row).row, sure: false }), judge: (item, row) => ({ right: play(item.data, row).end === 'caught' }),
     keys: () => ({ 1: 'leverL', 2: 'leverM', 3: 'leverR' }),
     run(item, row, w) {

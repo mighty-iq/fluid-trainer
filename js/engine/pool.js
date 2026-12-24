@@ -4,20 +4,24 @@
      TR.pool.mine(S)                         finished sentences for the tab You
    In the file: a code that is used nowhere else, the version, the number of rounds, the week counted from the start, and counts. Never the id of the player, a date or a time, a word the player typed, an answer, or anything about the device.
      draw       { version, band, level, kinds: { kind: { side, byHand, practised: [before the first six, before the second six, now], before, after } } }
-                before, after: { right, shown, few: [right, shown], many: [right, shown], rounds: [first, last], marks: "3+ 7- 12o" }: number in the band, + right, - wrong, o "I can’t tell"
+                before, after: { right, shown, open, few: [right, shown], many: [right, shown], rounds: [first, last], marks: "3+ 7- 12o" }: number in the band, + right, - wrong, o "I can’t tell". open: how many of those
+                practised: puzzles played in this kind, sent ones too
      visitors   in the order they came: { id, round, right, of, played, knew, stopped, quick: { question: [quick answers, chances] } }
      types      type → level → [first tries, right, how many were expected]. Without rematches and without puzzles that hide a law
      questions  { stage, yours, untaught: [shown, quick answers], silent: [chances, misses, quick answers] }
      traps      type.idea → [shown to players before the lesson, quick answers]
      tests      own tests: how good they were on average, the first ten and the last ten · claims: false claims, [shown, let through], the first ten and the last ten
-     newKinds   of the first two tries without help in the first six kinds met and in the last six: [right, of]
+     newKinds   of the first two tries without help in the first six kinds met and in the last six: [right, of, how many were expected]
      lines      law → { places, named, where: [asked, right, pictures shown], before: [first tries, right], after }: puzzles with this law, before and after it got its name
-   When days or rounds were moved with the test tools, the file says "moved": true and has no draw and no visitors: they are about time. So do saves from before the draw, for the draw. */
+   When days or rounds were moved with the test tools, the file says "moved": true and has no draw and no visitors: they are about time. So do saves from before the draw, for the draw.
+   restored: how often a backup was brought back. When the log holds a sealed puzzle or a visitor twice, or a sealed one that the save doesn't know, two devices went their own ways: "mixed": true, and no draw and no visitors either. */
 (function () {
   'use strict';
   const TR = globalThis.TR, P = () => TR.params, M = TR.measure, Q = TR.moves, X = TR.pool = {}, FORMAT = 'tr-results', VERSION = 1;
-  const SETS = 3, moved = S => !!(S.dayShift || S.skipped), sum = l => TR.sum(l), kindOf = id => { const t = TR.type(id); return t && t.kind; }, guests = S => Object.entries(S.visitors.done).filter(([, v]) => !v.test).sort((a, b) => a[1].round - b[1].round);
+  const moved = S => !!(S.dayShift || S.skipped), sum = l => TR.sum(l), kindOf = id => { const t = TR.type(id); return t && t.kind; }, guests = S => Object.entries(S.visitors.done).filter(([, v]) => !v.test).sort((a, b) => a[1].round - b[1].round);
   const tried = r => r.first === true || r.first === false, ideaOf = r => String(r.recipe).split('~')[2] || '';
+  /** Has something that is met once been met on two devices? */
+  const mixed = (S, rows) => { const l = rows.filter(r => r.role === 'sealed' || r.role === 'visitor').map(r => r.recipe), done = sum(Object.values(S.sealed.done).map(x => x.length)); return new Set(l).size < l.length || rows.filter(r => r.role === 'sealed').length > done; };
 
   /* ---------- the draw ---------- */
   /** The puzzle a mark belongs to, or undefined when this build doesn't have it. */
@@ -25,17 +29,17 @@
   const part = (S, kind, name) => (S.sealed.done[kind] || []).filter(z => z.part === name);
   function side(S, kind, name) {
     const l = part(S, kind, name), of = few => { const x = l.filter(z => { const p = puzzle(S, kind, z.n); return p && !!p.few === few; }); return [sum(x.map(z => z.ok)), x.length]; }; if (!l.length) return null;
-    return { right: sum(l.map(z => z.ok)), shown: l.length, few: of(true), many: of(false), rounds: [l[0].round, l[l.length - 1].round], marks: l.map(z => z.n + (z.passed ? 'o' : z.ok ? '+' : '-')).join(' ') };
+    return { right: sum(l.map(z => z.ok)), shown: l.length, open: l.filter(z => z.passed).length, few: of(true), many: of(false), rounds: [l[0].round, l[l.length - 1].round], marks: l.map(z => z.n + (z.passed ? 'o' : z.ok ? '+' : '-')).join(' ') };
   }
   function draw(S, rows) {
-    if (!S.sealed.on || moved(S) || S.sealed.band === null) return null; const kinds = {};
+    if (!S.sealed.on || S.sealed.band === null) return null; const kinds = {};
     for (const kind of M.kinds(S, 'early').concat(M.kinds(S, 'late'))) {
-      let n = 0; const at = { before: null, after: null }; for (const r of rows) if (kindOf(r.type) === kind) { if (r.role === 'sealed') { if (r.part in at && at[r.part] === null) at[r.part] = n; } else if (r.role === 'practice' && (tried(r) || r.solved)) n++; }
+      let n = 0; const at = { before: null, after: null }; for (const r of rows) if (kindOf(r.type) === kind) { if (r.role === 'sealed') { if (r.part in at && at[r.part] === null) at[r.part] = n; } else if (r.role === 'practice' && (tried(r) || r.solved) || r.role === 'sent') n++; }
       kinds[kind] = { side: M.side(S, kind), byHand: S.sealed.opened[kind] !== undefined, practised: [at.before, at.after, n], before: side(S, kind, 'before'), after: side(S, kind, 'after') };
     }
     return { version: TR.sealed.version, band: S.sealed.band + 1, level: S.sealed.level, kinds };
   }
-  const visitors = (S, rows) => moved(S) ? null : guests(S).map(([id, v]) => {
+  const visitors = (S, rows) => guests(S).map(([id, v]) => {
     const quick = {}; for (const r of rows) if (r.role === 'visitor' && r.type === id && r.trap && r.trap.move) { const q = quick[r.trap.move] = quick[r.trap.move] || [0, 0]; q[1]++; if (r.trap.fell) q[0]++; }
     return { id, round: v.round, right: sum(v.marks), of: v.of, played: v.played, knew: !!v.knew, stopped: !!v.stopped, quick };
   });
@@ -51,7 +55,7 @@
   function questions(S, rows) {
     const out = {}; for (const m of P().moves.order) {
       const l = rows.filter(r => chance(r) === m), un = l.filter(r => !r.stage), si = l.filter(r => r.stage === 'silent'), s = S.moves[m];
-      out[m] = { stage: ['none', 'cued', 'after', 'silent'][s.step], yours: s.own !== null, untaught: [un.length, un.filter(r => r.trap.fell).length], silent: [si.length, si.filter(r => !r.first).length, si.filter(r => r.trap.fell).length] };
+      out[m] = { stage: ['none', 'cued', 'after', 'silent'][s.step], yours: s.own !== null && !s.bad, untaught: [un.length, un.filter(r => r.trap.fell).length], silent: [si.length, si.filter(r => !r.first).length, si.filter(r => r.trap.fell).length] };
     } return out;
   }
   function traps(rows) { const out = {}; for (const r of rows) { const i = ideaOf(r); if (!chance(r) || r.stage || i[0] === '_') continue; const l = out[r.type + '.' + i] = out[r.type + '.' + i] || [0, 0]; l[0]++; if (r.trap.fell) l[1]++; } return out; }
@@ -66,8 +70,8 @@
     } return Object.assign({ shown: l.length }, ends(l, x => [x.length, sum(x)]));
   }
   function newKinds(rows) {
-    const met = new Map(); for (const r of rows) if (r.role === 'practice' && !r.rematch && tried(r)) { const k = kindOf(r.type); if (k === undefined) continue; if (!met.has(k)) met.set(k, []); if (met.get(k).length < 2) met.get(k).push(r.first ? 1 : 0); }
-    const l = [...met.values()].filter(x => x.length === 2), of = x => [sum(x.flat()), 2 * x.length]; return { met: met.size, first: l.length ? of(l.slice(0, 6)) : null, last: l.length >= 12 ? of(l.slice(-6)) : null };
+    const met = new Map(); for (const r of rows) if (r.role === 'practice' && !r.rematch && tried(r)) { const k = kindOf(r.type); if (k === undefined) continue; if (!met.has(k)) met.set(k, []); if (met.get(k).length < 2) met.get(k).push([r.first ? 1 : 0, r.expected || 0]); }
+    const l = [...met.values()].filter(x => x.length === 2), of = x => [sum(x.flat().map(z => z[0])), 2 * x.length, +sum(x.flat().map(z => z[1])).toFixed(1)]; return { met: met.size, first: l.length ? of(l.slice(0, 6)) : null, last: l.length >= 12 ? of(l.slice(-6)) : null };
   }
   function lines(S, rows, events) {
     const out = {}; for (const law of Object.keys(S.lines).sort()) {
@@ -83,36 +87,39 @@
   const text = o => '{\n' + Object.entries(o).map(([k, v]) => { const list = v && typeof v === 'object' ? k === 'draw' ? v.kinds : v : null, rows = list && Object.keys(list).length ? Array.isArray(list) ? list.map(x => '  ' + flat(x)) : Object.entries(list).map(([a, b]) => `  ${flat(a)}: ${flat(b)}`) : null; if (!rows) return `${flat(k)}: ${flat(v)}`; const [a, z] = Array.isArray(list) ? '[]' : '{}', inner = `${a}\n${rows.join(',\n')}\n${z}`; return `${flat(k)}: ${k === 'draw' ? flat(Object.assign({}, v, { kinds: 0 })).replace(/0 }$/, inner + ' }') : inner}`; }).join(',\n') + '\n}\n';
   X.make = function (S, rows, events, o) {
     rows = (rows || []).slice().sort((a, b) => a.t < b.t ? -1 : a.t > b.t ? 1 : 0); events = (events || []).slice().sort((a, b) => a.t < b.t ? -1 : a.t > b.t ? 1 : 0); if (!S || !S.rounds && !S.puzzles) return '';
-    return text({
-      format: FORMAT, v: VERSION, code: S.poolCode, app: TR.version, week: Math.max(1, 1 + Math.floor((Date.now() - Date.parse(S.created)) / 6048e5) || 1), rounds: S.rounds, puzzles: S.puzzles, helped: o && typeof o.ai === 'boolean' ? o.ai : null, moved: moved(S),
-      draw: draw(S, rows), visitors: visitors(S, rows), types: types(rows), questions: questions(S, rows), traps: traps(rows), tests: tests(rows), claims: claims(rows), newKinds: newKinds(rows), lines: lines(S, rows, events)
+    const both = !moved(S) && !mixed(S, rows); return text({
+      format: FORMAT, v: VERSION, code: S.poolCode, app: TR.version, week: Math.max(1, 1 + Math.floor((Date.now() - Date.parse(S.created)) / 6048e5) || 1), rounds: S.rounds, puzzles: S.puzzles, helped: o && typeof o.ai === 'boolean' ? o.ai : null, moved: moved(S), restored: S.restored || 0, mixed: mixed(S, rows),
+      draw: both ? draw(S, rows) : null, visitors: both ? visitors(S, rows) : null, types: types(rows), questions: questions(S, rows), traps: traps(rows), tests: tests(rows), claims: claims(rows), newKinds: newKinds(rows), lines: lines(S, rows, events)
     });
   };
   X.read = function (t) { try { const x = JSON.parse(t); return x && x.format === FORMAT && x.v === VERSION ? x : null; } catch (e) { return null; } };
 
   /* ---------- what a player can say so far ---------- */
-  const NUM = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'], num = n => NUM[n] || String(n), were = n => n > 1 ? 'were' : 'was';
-  /** Puzzles nobody trains. "Up" only at the two moments and from the limits in params.up; everything else is too early. */
+  const NUM = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'], num = n => NUM[n] || String(n), Up = x => x[0].toUpperCase() + x.slice(1);
+  /** Puzzles nobody trains. "Up" only at the two moments, from the limits in params.up, and only if it also holds without the ones that were left open ("I can’t tell"). As long as more puzzles come, everything else is too early; after the last one it says so. */
   function never(S) {
-    const d = P().draw, can = l => l.filter(k => M.sees(S, M.typeOf(k))), early = can(M.kinds(S, 'early')), late = can(M.kinds(S, 'late')), of = (list, name) => { const l = list.flatMap(k => part(S, k, name)); return { right: sum(l.map(z => z.ok)), shown: l.length, done: list.length > 0 && l.length >= list.length * d[name] }; };
-    const a = of(early, 'before'), b = of(early, 'after'), all = early.concat(late), A = of(all, 'before'), B = of(all, 'after'); if (!a.shown) return [];
-    if (!a.done) return [`Never practised: ${a.right} of ${a.shown} right so far. The first ${early.length * d.before} are your start.`];
-    if (!b.done) return [`Never practised: ${a.right} of ${a.shown} right at the start. ${B.shown || A.shown > a.shown ? 'The next ones are on their way.' : `The next ones come from round ${d.window[0]} on.`}`];
-    const [x, y] = A.done && B.done && late.length ? [A, B] : [a, b], up = y.right - x.right >= (P().up['of_' + x.shown] || Infinity); return [`Never practised: ${x.right} of ${x.shown} before, ${y.right} of ${y.shown} now. ${up ? 'Up, and by more than luck usually gives.' : 'Too early to say.'}`];
+    const d = P().draw, can = l => l.filter(k => M.sees(S, M.typeOf(k))), early = can(M.kinds(S, 'early')), late = can(M.kinds(S, 'late')), of = (list, name) => { const l = list.flatMap(k => part(S, k, name)); return { right: sum(l.map(z => z.ok)), shown: l.length, open: l.filter(z => z.passed).length, done: list.length > 0 && l.length >= list.length * d[name] }; };
+    const a = of(early, 'before'), b = of(early, 'after'), all = early.concat(late), A = of(all, 'before'), B = of(all, 'after'), open = x => x.open ? `${x.open} left open` : ''; if (!a.shown) return [];
+    if (!a.done) return [`Never practised: ${a.right} of ${a.shown} right so far${a.open ? ', ' + open(a) : ''}. The first ${early.length * d.before} are your start.`];
+    if (!b.done) return [`Never practised: ${a.right} of ${a.shown} right at the start${a.open ? ', ' + open(a) : ''}. ${B.shown || A.shown > a.shown ? 'The next ones are on their way.' : `The next ones come from round ${d.window[0]} on.`}`];
+    const limit = x => P().up['of_' + x.shown], share = x => x.shown > x.open ? x.right / (x.shown - x.open) : 0, up = (x, y) => y.right - x.right >= (limit(x) || Infinity) && share(y) - share(x) >= limit(x) / x.shown, over = !late.length || A.done && B.done, [x, y] = over ? [A, B] : [a, b], n = z => `${z.right} of ${z.shown}`, o = z => z.open ? ` (${open(z)})` : '';
+    const say = up(x, y) ? 'Up, and by more than luck usually gives.' : !over ? 'Too early to say.' : late.length && up(a, b) ? 'The first half looked like up, all of them together don’t.' : limit(x) && x.right + limit(x) > x.shown ? 'So many were right at the start that a gain has little room to show.' : 'Too few puzzles to say.'; return [`Never practised: ${n(x)} before${o(x)}, ${n(y)} now${o(y)}. ${say}`];
   }
-  /** Guests: counts only. Every guest is another puzzle, so nobody can say "better" from them. */
+  /** Guests: counts only. Every guest is another puzzle, so nobody can say "better" from them. When a guest came is told by its round (params.visitors.counts_as), the same for everybody who reads the files. */
   function guest(S) {
-    const all = guests(S), size = P().visitors.first_set.length, WHEN = ['at the start', 'after about ten hours', 'after about twenty hours'], sets = Array.from({ length: SETS }, (_, i) => all.slice(i * size, (i + 1) * size).map(x => x[1]).filter(v => !v.knew)), knew = all.filter(x => x[1].knew).length, out = [];
+    const all = guests(S), WHEN = ['at the start', 'after about ten hours', 'after about twenty hours'], at = v => { const i = P().visitors.counts_as.findIndex(([from, to]) => v.round >= from && v.round <= to); return i < 0 ? WHEN.length : i; }, sets = WHEN.concat('at other times').map((_, i) => all.map(x => x[1]).filter(v => !v.knew && at(v) === i)), knew = all.filter(x => x[1].knew).length, out = [];
     const say = l => `${sum(l.map(v => sum(v.marks)))} of ${sum(l.map(v => v.of))}`, on = l => l.length > 1 ? 'on kinds you had never seen' : 'on a kind you had never seen', met = sets.filter(l => l.length); if (!all.length) return out;
     if (met.length === 1) out.push(`Guests: ${say(met[0])} right, ${on(met[0])}.`);
-    else if (met.length > 1) out.push(`Guests, kinds you had never seen: ${sets.map((l, i) => l.length ? `${say(l)} ${WHEN[i]}` : null).filter(Boolean).join(', ')}. Each was another puzzle, so this says neither better nor worse.`);
-    if (knew) out.push(knew > 1 ? `${num(knew)[0].toUpperCase() + num(knew).slice(1)} guests were no strangers to you. They aren’t counted here.` : 'One guest was no stranger to you. It isn’t counted here.'); return out;
+    else if (met.length > 1) out.push(`Guests, kinds you had never seen: ${sets.map((l, i) => l.length ? `${say(l)} ${WHEN[i] || 'at other times'}` : null).filter(Boolean).join(', ')}. Each was another puzzle, so this says neither better nor worse.`);
+    if (knew) out.push(knew > 1 ? `${Up(num(knew))} guests were no strangers to you. They aren’t counted here.` : 'One guest was no stranger to you. It isn’t counted here.'); return out;
   }
-  /** The three questions: what the misses say. */
+  /** What the last misses were: { quick, of }, as a sentence. */
+  X.misses = ({ quick, of }) => !of ? '' : of === 1 ? `Your last miss ${quick ? 'was' : 'wasn’t'} the quick answer.` : `Of your last ${num(of)} misses, ${num(quick)} ${quick > 1 ? 'were' : 'was'} the quick answer.`;
+  /** The three questions: what the misses say, from the first one on. It takes ten of them until a question can be the player's own; the third one only has its count. */
   const question = m => {
-    if (!m.stage) return null; const n = `“${m.name}”`, five = P().loop.yours.misses, quick = `Of your last ${num(m.misses.of)} misses, ${num(m.misses.quick)} ${were(m.misses.quick)} the quick answer.`;
-    if (m.own !== null) return `${n} is yours. ${m.misses.of ? quick : ''}`.trim(); if (m.stage === 'cued') return `${n} stands beside your puzzles for now.`; if (m.stage === 'after') return `${n} comes after the puzzle now: sometimes you’re asked what decided it.`;
-    return m.misses.of >= five ? `${n} has no reminder any more. ${quick}` : `${n} has no reminder any more. Too early to say how it goes.`;
+    if (!m.stage) return null; const n = `“${m.name}”`; if (m.own !== null) return `${n} is yours. ${X.misses(m.misses)}`.trim(); if (m.stage === 'cued') return `${n} stands beside your puzzles for now.`; if (m.stage === 'after') return `${n} comes after the puzzle now: sometimes you’re asked what decided it.`;
+    const said = X.misses(m.misses), ten = P().loop.yours.misses; if (!said) return `${n}, now without a reminder: no miss yet where it matters.`;
+    return `${n}, now without a reminder: ${said[0].toLowerCase() + said.slice(1)}${m.canBeOwn && m.misses.of < ten ? ` It takes ${num(ten)} to tell.` : ''}`;
   };
   X.mine = S => S && S.rounds ? never(S).concat(guest(S), Q.mine(S).map(question).filter(Boolean)) : [];
 })();

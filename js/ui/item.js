@@ -7,12 +7,12 @@
   /* o: { role, dots: [n, i], title, note: a short text in the header ("1 of 2"), marks: [1|0 …] and of: 8 (a row of signs instead of dots), left: main button on the left,
           state, count, noSkip, onLabel, cue: a question that stands after the puzzle's own, unlimited: as many tries as it takes,
           sealed: one try, a verdict and nothing else · single: one try with the run, then on · help: true = Show me is there · helpKnown: its first page was seen, onHelpKnown()
-          after: true = "What decided it?" may be asked once it is solved
+          after: true = "What decided it?" may be asked once it is solved · quick: true = after a first try that was right, the quick answer can be watched
           onState(st), onFirst(ok, answer, st) → { expected }, onUndoFirst(), onWrong(), onFitsNote(text), onPause(), onDone(result) }
      result: { recipe, first, second, solved, skipped, end, … as below, help: 0..3, helped: solved with help, helpBefore: help was taken before the first try,
                asked: null | { at, tap: what was tapped or null }, passed: "I can’t tell" } */
   const HAND = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12.500V5a1.700 1.700 0 0 1 3.400 0v5.500l5 1.100a2.300 2.300 0 0 1 1.800 2.500l-.5 3.900a3.500 3.500 0 0 1-3.500 3h-3.700a3.500 3.500 0 0 1-2.900-1.500l-3.800-5.400a1.500 1.500 0 0 1 2.200-2z"/></svg>';
-  const FIRST = `<h2>Show me</h2><p>Help comes in three steps. You decide how far you go.</p><ol class="steps"><li><b>The question</b> that this puzzle asks.</li><li><b>Where to look.</b> One finger on one thing.</li><li><b>The whole rule.</b> That counts as a miss.</li></ol><p>Solved with help, it lights nothing, and another one of its kind comes back later.</p><button class="btn go" data-act="go" data-first>Show me the question</button><button class="btn" data-act="close">Not now</button>`;
+  const FIRST = `<h2>Show me</h2><p>Help comes in three steps. You decide how far you go.</p><ol class="help-steps"><li><b>The question</b>What this puzzle asks.</li><li><b>Where to look</b>One finger on one thing.</li><li><b>The whole rule</b>That counts as a miss.</li></ol><p>Solved with help, it lights nothing, and another one of its kind comes back later.</p><button class="btn go" data-act="go" data-first>Show me the question</button><button class="btn" data-act="close">Not now</button>`;
   /** The row in the middle of the header. */
   const middle = o => { const n = o.note ? `<span class="inote">${TR.esc(o.note)}</span>` : ''; if (o.marks) { const of = o.of || 8, k = o.marks.length; return `<div class="dots marks" role="img" aria-label="Puzzle ${Math.min(of, k + 1)} of ${of}. ${o.marks.filter(Boolean).length} solved so far.">${Array.from({ length: of }, (_, i) => `<i class="${i < k ? o.marks[i] ? 'yes' : 'not' : i === k ? 'now' : ''}">${i < k ? U.icon(o.marks[i] ? 'ok' : 'no') : ''}</i>`).join('')}${n}</div>`; }
     return `<div class="dots" aria-label="${o.dots ? 'Puzzle ' + (o.dots[1] + 1) : ''}">${o.dots ? Array.from({ length: o.dots[0] }, (_, i) => `<i class="${i < o.dots[1] ? 'on' : i === o.dots[1] ? 'now' : ''}"></i>`).join('') : `<b>${TR.esc(o.title || '')}</b>`}${n}</div>`; };
@@ -24,8 +24,8 @@
       <header class="ihead"><button class="icon" data-ui="pause" aria-label="Pause">${U.icon('pause')}</button>${middle(o)}<button class="icon" data-ui="help" aria-label="How this screen works">?</button></header>
       <main class="plate"><div class="stage" role="group"></div></main>
       <section class="slot"><div class="line"><div class="say" aria-live="polite"></div></div><div class="tools"></div></section>
-      <div class="look" hidden><i>${HAND}</i></div><footer class="bar"><button class="icon" data-ui="undo" aria-label="Undo">${U.icon('undo')}</button><button class="quiet ihelp" data-ui="show" hidden>${HAND}<span></span></button><button class="quiet" data-ui="skip">Skip</button><button class="quiet" data-ui="fits" hidden></button><span class="sp"></span><button class="go" data-ui="main"></button></footer></div>`;
-    const E = { item: U.$('.item', root), stage: U.$('.stage', root), plate: U.$('.plate', root), slot: U.$('.slot', root), line: U.$('.line', root), say: U.$('.say', root), tools: U.$('.tools', root), undo: U.$('[data-ui=undo]', root), skip: U.$('[data-ui=skip]', root), fits: U.$('[data-ui=fits]', root), show: U.$('[data-ui=show]', root), look: U.$('.look', root), bar: U.$('.bar', root), main: U.$('[data-ui=main]', root) };
+      <div class="look" hidden><i>${HAND}</i></div><footer class="bar"><button class="icon" data-ui="undo" aria-label="Undo">${U.icon('undo')}</button><button class="quiet ihelp" data-ui="show" hidden>${HAND}<span></span></button><button class="quiet" data-ui="skip">Skip</button><button class="quiet" data-ui="fits" hidden></button><button class="quiet" data-ui="quick" hidden>The quick answer?</button><span class="sp"></span><button class="go" data-ui="main"></button></footer></div>`;
+    const E = { item: U.$('.item', root), stage: U.$('.stage', root), plate: U.$('.plate', root), slot: U.$('.slot', root), line: U.$('.line', root), say: U.$('.say', root), tools: U.$('.tools', root), undo: U.$('[data-ui=undo]', root), skip: U.$('[data-ui=skip]', root), fits: U.$('[data-ui=fits]', root), quick: U.$('[data-ui=quick]', root), show: U.$('[data-ui=show]', root), look: U.$('.look', root), bar: U.$('.bar', root), main: U.$('[data-ui=main]', root) };
     let box = null, known = !!o.helpKnown, asking = 0; const helps = TR.helps && TR.helps[item.place];
     E.item.classList.toggle('left', !!o.left);
 
@@ -46,8 +46,13 @@
     function draw(ms) {
       U.swap(E.stage, p.plate(item, st.work, box.plate), ms);
       U.swap(E.tools, p.tools(item, st.work, box.tools), ms);
-      E.stage.setAttribute('aria-label', p.words(item, st.work));
+      E.stage.setAttribute('aria-label', p.words(item, st.work)); if (!busy && (st.phase === 'broke' || st.phase === 'closed' && o.single && !st.won) && !st.free) stopped();
       bar();
+    }
+    /** After a miss the screen was drawn anew (opened again, turned): the run stands where it stopped. */
+    function stopped() {
+      if (st.lastAnswer === undefined || o.sealed) return; let r = null; try { r = p.run(item, st.lastAnswer, st.work); } catch (e) { return; }
+      for (const s of r.steps) { const n = s.at && U.$('[data-at="' + CSS.escape(s.at) + '"]', root); if (!n) continue; if (s.show !== undefined && s.show !== null) U.swap(n, s.show, 0); if (s.ok === false) n.classList.add('bad', 'lit'); }
     }
     function bar() {
       const m = p.main(item, st.work), g = st.guide !== null ? item.guide[st.guide] : null;
@@ -58,11 +63,12 @@
       if (g && g.at !== 'main' && answering()) on = false;
       E.main.textContent = label; E.main.setAttribute('aria-disabled', busy ? false : !on);      // it can still be tapped: then it says what is missing
       E.undo.disabled = !undo.length || !answering() || busy; E.undo.style.visibility = answering() ? '' : 'hidden';
-      E.skip.hidden = !answering() || st.guide !== null || o.noSkip || (o.sealed && !!m.quit); E.skip.textContent = o.sealed ? 'I can’t tell' : 'Skip';
-      E.show.hidden = !canHelp(); if (!E.show.hidden) { const t = !st.hint ? 'Show me' : st.help === 1 ? 'Where?' : 'Show it'; E.show.lastElementChild.textContent = t; E.show.setAttribute('aria-label', t === 'Where?' ? 'Show me where to look' : t === 'Show it' ? 'Show the whole rule. Counts as a miss.' : t); E.show.classList.remove('tight'); E.show.classList.toggle('tight', E.bar.scrollWidth > E.bar.clientWidth + 1); }
+      E.skip.hidden = !answering() || st.guide !== null || o.noSkip || (o.sealed && !!m.quit); E.skip.textContent = o.sealed ? 'I can’t tell' : 'Skip'; E.skip.classList.remove('small'); E.skip.removeAttribute('aria-label');
+      E.show.hidden = !canHelp(); if (!E.show.hidden) { const t = !st.hint ? 'Show me' : st.help === 1 ? 'Where?' : 'Show it'; E.show.lastElementChild.textContent = t; E.show.setAttribute('aria-label', t === 'Where?' ? 'Show me where to look' : t === 'Show it' ? 'Show the whole rule. Counts as a miss.' : t); E.show.classList.remove('tight'); E.bar.classList.remove('close'); const full = () => E.bar.scrollWidth > E.bar.clientWidth + 1; if (full() && !E.skip.hidden) { E.skip.innerHTML = U.icon('skip'); E.skip.classList.add('small'); E.skip.setAttribute('aria-label', 'Skip'); } if (full()) E.bar.classList.add('close'); if (full()) E.show.classList.add('tight'); }      // little room: Skip becomes a sign first, the words of Show me stay
       const canFit = !o.sealed && !o.single && o.count !== false && !st.fits && st.tries > 0 && (st.phase === 'broke' || st.phase === 'told') && st.guide === null;
       E.fits.hidden = !canFit; E.fits.textContent = p.ruleFits ? 'My rule fits too' : 'Something is wrong here';
-      E.item.classList.toggle('off', !answering()); E.item.classList.toggle('told', st.phase === 'told');
+      E.quick.hidden = !(o.quick && st.phase === 'right' && !busy && !asking && !st.asked && st.first === true && !st.quick && quickRun());
+      E.item.classList.toggle('off', !answering() && st.phase !== 'broke'); E.item.classList.toggle('broke', st.phase === 'broke'); E.item.classList.toggle('told', st.phase === 'told');
       E.item.classList.toggle('guided', !!g && answering());
       for (const n of U.$$('.point', root)) n.classList.remove('point');
       if (g && answering()) { const n = g.at === 'main' ? E.main : U.$('[data-do="' + CSS.escape(g.at) + '"]', root); if (n) n.classList.add('point'); }
@@ -80,12 +86,12 @@
     }
     /** After a miss the old answer is still there: it has to change first. */
     const stuck = () => st.phase === 'second' && p.main(item, st.work).final && TR.same(value(), st.lastAnswer);
-    function hint() { const m = p.main(item, st.work); E.line.className = 'line'; E.say.innerHTML = `<span>${TR.esc(stuck() ? 'That is the same answer. Change it first.' : m.why || 'Give an answer first.')}</span>`; E.main.classList.remove('nudge'); void E.main.offsetWidth; E.main.classList.add('nudge'); }
+    function hint() { const m = p.main(item, st.work); E.line.className = 'line'; E.say.innerHTML = `<span>${TR.esc(stuck() ? 'That’s the answer from before. Change something.' : m.why || 'Give an answer first.')}</span>`; E.main.classList.remove('nudge'); void E.main.offsetWidth; E.main.classList.add('nudge'); }
     function talk() {
       const g = st.guide !== null ? item.guide[st.guide] : null; let kind = '', text = p.ask ? p.ask(item, st.work) : item.ask;
       if (answering() && g) text = g.say;
       else if (st.phase === 'answer' && o.cue) text += ' ' + o.cue;
-      else if (stuck()) text = 'Your answer is still there. Change it.';
+      else if (stuck()) text = 'Your answer is still there. Change something.';
       else if (!answering()) { kind = st.phase === 'right' || st.phase === 'closed' && st.won ? 'ok' : st.phase === 'broke' ? st.free ? 'eq' : 'no' : st.phase === 'closed' || st.phase === 'told' && !item.retry && !st.shown ? 'no' : ''; text = st.verdict; }
       let html = `<span>${TR.esc(text)}</span>`, sign = kind;
       if (answering() && !g && st.hint) { sign = 'hand'; html = st.hint === 1 ? `<span><b>${TR.esc(TR.moves.name[st.ask.move])}</b> ${TR.esc(st.ask.kind)}</span>` : `<span>${TR.esc(st.look.say)}</span>`; }
@@ -111,6 +117,19 @@
       clock(); st.help = 3; st.hint = 0; st.shown = true;
       if (st.first === null) { st.first = false; st.end = 'shown'; if (o.onFirst) st.count = o.onFirst(false, null, st); }
       if (o.onState) o.onState(Object.assign({}, st, { phase: 'told' })); explain();
+    }
+
+    /* ---------- the quick answer, after the puzzle was solved without it ---------- */
+    let wrong = null;
+    /** The wrong door the player walked past: its work and its run, or null when it can't be shown or speaks of the player. */
+    function quickRun() {
+      if (wrong !== null) return wrong || null; wrong = false; const a = item.trap && item.trap.answer; if (a === undefined || a === null || item.data && item.data.lesson) return null;
+      try { if (p.judge(item, a).right || !p.refuted(item, a)) return null; const work = p.fill(item, a), r = p.run(item, a, work); if (r.end === 'breaks' && r.steps.length && !/\b(you|your|yours)\b/i.test(r.say + JSON.stringify(r.steps))) wrong = { work, answer: a, say: r.say }; } catch (e) { /* then there is no button */ }
+      return wrong || null;
+    }
+    async function quick() {
+      const q = quickRun(); if (!q || busy) return; const own = st.work; st.quick = true; st.work = q.work; busy = true; E.item.classList.remove('won'); E.line.className = 'line'; E.say.innerHTML = '<span>The quick answer:</span>'; draw(); const r = p.run(item, q.answer, q.work); await play(r.steps); if (dead) return;
+      st.work = own; E.line.className = 'line'; E.say.innerHTML = `<i class="sign quick">${U.icon('no')}</i><span><b>The quick answer.</b> ${TR.esc(q.say)}</span>`; bar(); save();
     }
 
     /* ---------- what decided it? ---------- */
@@ -167,9 +186,9 @@
         if (asking) { for (let t = 0; t < 1700 && asking && !dead; t += 40) await U.wait(40); if (dead) return; asking = 0; open(); talk(); bar(); }
         return;
       }
-      if (o.unlimited) { if (o.onWrong) o.onWrong(); st.phase = 'broke'; st.next = run.work || work; talk(); bar(); return save(); }
+      if (o.unlimited) { if (o.onWrong) o.onWrong(); st.phase = 'broke'; st.next = run.work || work; slip = performance.now() + 400; talk(); bar(); return save(); }
       if (one && !free) { st.phase = 'closed'; st.won = false; talk(); bar(); return save(); }      // a rung: the run has shown where it stops, and the ladder goes on
-      if (free || (first && item.retry)) { st.phase = 'broke'; st.free = free; st.next = run.work || work; talk(); bar(); return save(); }
+      if (free || (first && item.retry)) { st.phase = 'broke'; st.free = free; st.next = run.work || work; slip = performance.now() + 400; talk(); bar(); return save(); }
       // the second miss: the right rule plays slowly
       st.phase = 'broke'; talk(); st.phase = 'told'; busy = true; bar(); stopRun = null;
       let go = false; stopRun = () => { go = true; }; for (let t = 0; t < 1300 && !go && !dead; t += 40) await U.wait(40); if (dead) return;
@@ -184,13 +203,18 @@
     }
 
     let shut = 0;      // a sealed puzzle says only its verdict: a double tap on Check must not go past it
+    let slip = 0;      // and a tap on a key right behind a miss is one that came too late
     let held = 0;      // a test that can't be taken back was just made: a second tap right behind it is a slip
     function act(id) {
       if (performance.now() < held && st.guide === null && !(p.main(item, st.work) && id === 'main')) return;
       if (busy) { if (stopRun) stopRun(); return; }
       if (asking) { asking = 0; return; }
       if (over()) return id === 'main' && performance.now() >= shut ? done(false) : undefined;
-      if (st.phase === 'broke') { st.free = false; st.phase = 'second'; st.work = st.next || st.work; E.item.classList.remove('won'); last = performance.now(); draw(); talk(); return save(); }
+      if (st.phase === 'broke') {      // Try again; a tap on a piece or a key does the same, and counts if it is still there and can be taken back
+        if (id !== 'main' && performance.now() < slip) return;
+        st.free = false; st.phase = 'second'; st.work = st.next || st.work; E.item.classList.remove('won'); last = performance.now(); draw(); talk(); save();
+        if (id === 'main' || !U.$('[data-do="' + CSS.escape(id) + '"]:not([disabled])', root)) return; const w = p.tap(item, st.work, id); return w === st.work || w.fixed || p.main(item, w).now ? undefined : act(id);
+      }
       const g = st.guide !== null ? item.guide[st.guide] : null;
       if (g && g.at !== id) { const n = U.$('.point', root); if (n) { n.classList.remove('nudge'); void n.offsetWidth; n.classList.add('nudge'); } if (!st.ring) { st.ring = 1; U.toast('Tap the one with the pink ring.'); } return; }
       if (st.tapMs === null) { clock(); st.tapMs = Math.round(st.ms); }
@@ -224,7 +248,7 @@
         const a = ui.dataset.ui;
         if (a === 'main') return act('main');
         if (a === 'undo') { if (undo.length) { [st.work, st.guide] = undo.pop(); st.hint = 0; draw(); talk(); save(); } return; }      // a guided puzzle goes back one step too
-        if (a === 'show') return show();
+        if (a === 'show') return show(); if (a === 'quick') return quick();
         if (a === 'skip') { if (st.first === null) st.end = 'skip'; if (o.sealed) { st.first = false; st.end = 'passed'; return done(false, true); } if (o.single) st.first = false; return done(true); }
         if (a === 'pause') { save(); return o.onPause && o.onPause(); }
         if (a === 'help') return U.sheet(`<h2>${TR.esc(p.name)}</h2><p>${TR.esc(p.how)}</p><button class="btn go" data-act="close">Got it</button>`, { label: 'How this screen works' });
@@ -232,7 +256,7 @@
           : `<h2>Something is wrong here</h2><p>If the puzzle itself is wrong or can’t be read, it doesn’t count for or against you.</p><label class="sm" for="fr">What is wrong, if you like</label><input id="fr" type="text" maxlength="160" autocomplete="off"><div class="row"><button class="btn" data-act="close">It’s fine</button><button class="btn go" data-act="yes">Don’t count it</button></div>`,
           { label: 'About this puzzle', on: (x, b, close, el) => { if (x !== 'yes') return; const t = U.$('#fr', el).value.trim(); st.fits = true; if (o.onUndoFirst) o.onUndoFirst(st); if (o.onFitsNote) o.onFitsNote(t); close(); U.toast('Noted. This one doesn’t count.'); bar(); save(); } });
       }
-      if (d && !d.disabled && answering()) act(d.dataset.do);
+      if (d && !d.disabled && (answering() || st.phase === 'broke' && E.tools.contains(d))) act(d.dataset.do);
     }
     function onKey(e) {
       if (U.sheetOpen() || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -256,6 +280,6 @@
     if (st.phase === 'told') { const t = p.tell(item, st.work); st.work = t.work || p.fill(item, item.answer); st.verdict = t.say; }
     measure(); draw(0); talk(); open(); save();
     if (answering() && !busy && p.main(item, st.work).now) set();      // closed while the last move was still running
-    return { destroy, state: st, item, act, refresh: onSize, get busy() { return busy; } };
+    return { destroy, state: st, item, act, pause: () => { save(); if (o.onPause) o.onPause(); }, wake: () => { last = performance.now(); }, refresh: onSize, get busy() { return busy; } };
   };
 })();

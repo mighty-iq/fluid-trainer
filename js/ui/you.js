@@ -68,17 +68,17 @@
     U.sheet('<h2>Bring back a backup</h2><p class="sm">Paste the text, or choose the file.</p><textarea id="bk" rows="5" data-first></textarea><input type="file" id="bf" accept=".json,application/json,text/plain"><p id="bw" class="sm" role="status"></p><div class="row"><button class="btn" data-act="close">Cancel</button><button class="btn go" data-act="yes" disabled>Bring it back</button></div>', {
       label: 'Bring back a backup', on: async (a, x, close) => { if (a === 'yes' && got) { const core = await TR.store.restore(got, S); close(); app.take(core); U.toast('Your progress is back.'); } }
     });
-    const box = U.$('#bk'), say = U.$('#bw'), yes = U.$('.sheet [data-act=yes]'), look = t => { got = TR.store.readBackup(t); yes.disabled = !got.ok; say.textContent = got.ok ? `This backup has ${got.core.rounds} rounds and ${got.rows.length} puzzles. On this device: ${S.rounds} rounds. The map will be the one from the backup; puzzles are joined.` : got.why; if (!got.ok) got = null; };
+    const box = U.$('#bk'), say = U.$('#bw'), yes = U.$('.sheet [data-act=yes]'), look = t => { got = TR.store.readBackup(t); yes.disabled = !got.ok; say.textContent = got.ok ? `This backup has ${got.core.rounds} rounds and ${got.rows.length} puzzles. On this device: ${S.rounds} rounds. The map will be the one from the backup; puzzles are joined, and what is met only once stays met.` : got.why; if (!got.ok) got = null; };
     box.oninput = () => look(box.value); U.$('#bf').onchange = async e => { const f = e.target.files[0]; if (f) look(await f.text()); };
   };
   /** Test tool: every type that is open in this build, the ones not met first. */
   Y.places = function (S) {
-    const list = TR.registry.filter(t => !t.case && t.status === 'live').map(t => ({ t, n: S.places[t.place] ? S.places[t.place].n : 0 })).sort((a, b) => (a.n > 0) - (b.n > 0));
+    const list = TR.registry.filter(t => !t.case && t.status === 'live' && !TR.measure.closed(S, t.kind)).map(t => ({ t, n: S.places[t.place] ? S.places[t.place].n : 0 })).sort((a, b) => (a.n > 0) - (b.n > 0));
     U.sheet(`<h2>Try any place</h2><p class="sm mute">New ones first. A new place starts with one easy puzzle that shows how it works.</p><div class="cards">${list.map(x => `<button class="card-btn" data-act="p" data-id="${x.t.id}">${esc(TR.places[x.t.place].name)}<small class="mute"> · ${x.n ? 'height ' + S.places[x.t.place].gauge : 'new'}</small></button>`).join('')}</div><button class="btn" data-act="close">Close</button>`, { label: 'Try any place', on: (a, b, close) => { if (a === 'p') { close(); TR.flow.stay(b.dataset.id); } } });
   };
   /** Test tool: any puzzle at any level. */
-  Y.open = function () {
-    const live = TR.registry, name = t => TR.places[t.place].name;
+  Y.open = function (S) {
+    const live = TR.registry.filter(t => t.case || !TR.measure.closed(S, t.kind)), name = t => TR.places[t.place].name;
     U.sheet(`<h2>Open any puzzle</h2><p class="sm mute">It moves nothing.</p><div class="cards">${live.map(t => `<button class="card-btn" data-act="t" data-id="${t.id}">${esc(name(t))}</button>`).join('')}</div><button class="btn" data-act="close">Close</button>`, {
       label: 'Open any puzzle', on: (a, b, close, el) => {
         if (a === 't') { const p = TR.places[TR.type(b.dataset.id).place]; U.$('.cards', el).innerHTML = TR.trained(p.id).map(i => `<button class="card-btn" data-act="i" data-id="${b.dataset.id}" data-idea="${esc(i.id)}">${esc(i.id)}<small class="mute"> · ${i.lv.join('–')}</small></button>`).join('') + Object.keys(p.script).filter(k => TR.measure.free({ place: p.id, idea: '_' + k })).concat('controls').map(k => `<button class="card-btn" data-act="s" data-id="${b.dataset.id}" data-idea="${k}">script: ${k}</button>`).join(''); }

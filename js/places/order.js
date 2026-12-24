@@ -207,7 +207,7 @@
     if (trap && after2(trap.answer) === want && !spec.trap) trap = null;
     const law = spec.law || null;
     return {
-      ask: spec.ask || (deep ? 'The same was done both times. Write all of it first, then run it.' : 'The same was done both times. Do it here too.'), answer: order, trap, law, d: spec.d === undefined ? 0.5 : spec.d,
+      ask: spec.ask || (ex.length < 2 ? deep ? 'Do the same here. Write all of it first, then run it.' : 'Do the same here.' : deep ? 'The same was done both times. Write all of it first, then run it.' : 'The same was done both times. Do it here too.'), answer: order, trap, law, d: spec.d === undefined ? 0.5 : spec.d,
       data: { ex: spec.ex.map((e, i) => ({ before: e[0], after: goal[i], lamp: e[1] || null })), news: spec.news.map(e => ({ before: e[0], lamp: e[1] || null })), tray, deep: !!deep, max: 4, why: spec.why, win: spec.win }
     };
   };

@@ -81,12 +81,12 @@
   "box": {"fits":[100,100,100,100,100,100,100,100,100,100,100,100]}
  },
  "_traps": {
-  "teach.figures": "cc04f52a3b",
-  "order.grids": "7b4c0e6de1",
-  "probe.machines": "87e115cf99",
+  "teach.figures": "9c2ce0835c",
+  "order.grids": "5b67ce2fe1",
+  "probe.machines": "35d18911b6",
   "missing.figures": "5fe4b796cf",
   "last": "6491fc43c6",
-  "impossible": "5ac9c7d569",
+  "impossible": "206ae42b09",
   "truth": "147a9d0083",
   "transform.grids": "fe7df8966f",
   "twoways.grids": "645c96c33d",
@@ -107,7 +107,7 @@
   "routes": "7120e6a2c5",
   "crates": "2a233a2d1c",
   "code": "53c95266e6",
-  "moving": "18a7de8040",
+  "moving": "9e327182e1",
   "box": "47e9bd2b81"
  },
  "_trapsAbout": "Written by tools/traps.mjs: per type and question the share of puzzles, level 1 to 12, whose quick answer belongs to it. _traps: a mark of the files behind each row."

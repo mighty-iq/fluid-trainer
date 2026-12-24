@@ -76,4 +76,10 @@ const spoil = (k, f) => { const c = items(); f(c[k - 1]); return c; }, swap = (n
   'the eight puzzles are the ones that were given out': () => spoil(7, it => { it.data.ticks++; })
 };
 for (const name of Object.keys(CHECK)) { const s = SPOILED[name](), undo = typeof s[1] === 'function' ? s[1] : null; let n; try { n = CHECK[name](undo ? s[0] : s).length; } catch (e) { n = 1; } if (undo) undo(); ok(n > 0, 'spoiled on purpose, and this check did not notice: ' + name); }
+/* the line after the first two moves says what can be seen on the strip, and nothing else */
+for (const it of [1, 2, 3, 4, 5, 6, 7, 8].map(i => TR.scripted('vcontrol', 'v' + i))) for (const row of ['L', 'M', 'R', 'LL', 'LM', 'LR', 'ML', 'MM', 'MR', 'RL', 'RM', 'RR', 'MMM']) {
+  const V = TR.places.vcontrol, say = V.ask(it, { row, sure: false }), x = V.rule.play(it.data, row); if (x.row.length < row.length || x.end) continue; if (row.length > 2) { ok(say === it.ask, 'after the third move the task stands there again'); continue; }
+  const [a, b] = x.path.slice(-2).map(s => s.p), m = /^It moved (\d+) to the (left|right)\.$/.exec(say), gone = b - a, straight = Math.abs(gone) === Math.abs(x.path[x.path.length - 1].v);
+  ok(m ? +m[1] === Math.abs(gone) && (m[2] === 'right') === gone > 0 && straight : say === 'It stayed where it was.' ? gone === 0 && straight : say === 'It hit the spring and came back.' && x.path[x.path.length - 1].turn !== null, `${it.recipe} ${row}: ${say}`);
+}
 end('vcontrol');

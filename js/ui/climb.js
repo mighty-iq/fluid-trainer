@@ -41,8 +41,8 @@
   /** What stands on the tile. off: it can't be tapped yet. */
   K.tile = function (S, time) {
     if (!K.open(S)) return { off: true, text: `Opens with ${P().kinds_min} kinds of puzzle. You know ${K.kinds(S)}` };
-    const c = S.climb && S.climb.week === mine(S, time) ? S.climb : null; if (!c) return { text: 'New this week' };
-    return { text: c.over ? sum(c.marks) < 3 ? 'See your card' : `${sum(c.marks)} of ${OF()}. See your card` : c.i ? `Go on: ${c.i + 1} of ${OF()}` : 'New this week' };
+    const c = S.climb && S.climb.week === mine(S, time) ? S.climb : null; if (!c) return { fresh: true, text: 'New this week' };
+    return { text: c.over ? sum(c.marks) < 3 ? 'See your card' : `${sum(c.marks)} of ${OF()}. See your card` : c.i ? `Go on: ${c.i + 1} of ${OF()}` : 'New this week', fresh: !c.i && !c.over };
   };
   /** For the test tools: a ladder that counts nowhere, with the first `from` rungs solved. The real one waits. */
   K.test = function (S, from, end) {
@@ -95,7 +95,8 @@
   K.svg = (c, grow) => `<svg class="climb-map${grow ? ' grow' : ''}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${c.marks.length ? `${sum(c.marks)} of the first ${c.marks.length} rungs solved, ${OF()} in all` : `A mountain with ${OF()} rungs`}">${K.scene(c).map(([d, s, w, f, dash, name], i) => `<path${name ? ` class="climb-${name}"` : ''}${name === 'won' ? ` pathLength="1"` : ''} style="--i:${i};stroke:var(--${s});stroke-width:${w};fill:${f ? `var(--${f})` : 'none'}${dash ? ';stroke-dasharray:' + dash.join(' ') : ''}" d="${d}"/>`).join('')}${numbers(c).map(([t, x, y]) => `<text x="${f1(x)}" y="${f1(y)}" text-anchor="middle">${t}</text>`).join('')}</svg>`;
 
   /* ---------- the pages ---------- */
-  const signs = c => `<div class="climb-signs" role="img" aria-label="${c.marks.map((m, k) => `${k + 1} ${m ? 'solved' : 'missed'}`).join(', ')}">${Array.from({ length: OF() }, (_, k) => `<i class="${k < c.marks.length ? c.marks[k] ? 'yes' : 'not' : ''}"></i>`).join('')}</div>`;
+  const KEY = [['yes', '▲', 'solved'], ['not', '✕', 'missed'], ['', '·', 'not reached']], keys = c => KEY.filter(([k]) => k === 'yes' ? sum(c.marks) : k === 'not' ? c.marks.length > sum(c.marks) : c.marks.length < OF());
+  const signs = c => `<div class="climb-signs" role="img" aria-label="${c.marks.map((m, k) => `${k + 1} ${m ? 'solved' : 'missed'}`).join(', ')}">${Array.from({ length: OF() }, (_, k) => `<i class="${k < c.marks.length ? c.marks[k] ? 'yes' : 'not' : ''}"></i>`).join('')}</div><p class="climb-key" aria-hidden="true">${keys(c).map(([k, , t]) => `<span class="climb-one"><span class="climb-signs one"><i class="${k}"></i></span>${t}</span>`).join('')}</p>`;
   const two = (c, html, grow) => `<div class="climb"><div class="climb-see">${K.svg(c, grow)}</div><div class="climb-txt">${html}</div></div>`;
   K.page = function (S) {
     const c = S.climb, what = pageOf(c), n = c.marks.length, best = K.best(S), later = '<button class="link sm" data-climb="home">Not now</button>';
@@ -112,7 +113,7 @@
 
   /* ---------- the picture to send ---------- */
   K.picture = function (S) {
-    const c = S.climb, n = sum(c.marks), z = 3, pad = 20, w = W + 2 * pad, h = H + 176, el = document.createElement('canvas'), x = el.getContext('2d'), css = getComputedStyle(document.documentElement), col = v => css.getPropertyValue('--' + v).trim(); el.width = w * z; el.height = h * z; x.scale(z, z);
+    const c = S.climb, n = sum(c.marks), z = 3, pad = 20, w = W + 2 * pad, h = H + 196, el = document.createElement('canvas'), x = el.getContext('2d'), css = getComputedStyle(document.documentElement), col = v => css.getPropertyValue('--' + v).trim(); el.width = w * z; el.height = h * z; x.scale(z, z);
     x.fillStyle = col('bg'); x.fillRect(0, 0, w, h); const say = (t, px, weight, left, y, v, align) => { x.font = `${weight} ${px}px Recursive, system-ui, sans-serif`; x.textAlign = align || 'left'; x.fillStyle = col(v || 'ink'); x.fillText(t, left, y, w - 2 * pad); };
     say(TR.brand.name, 17, 750, pad, 34); say('Climb ' + c.week, 17, 600, w - pad, 34, 'mute', 'right');
     x.save(); x.translate(pad, 46); x.beginPath(); x.rect(0, 0, W, H); x.clip(); x.lineJoin = x.lineCap = 'round';
@@ -120,6 +121,7 @@
     for (const [t, a, y] of numbers(c)) { x.font = '700 11px Recursive, system-ui, sans-serif'; x.textAlign = 'center'; x.lineWidth = 4; x.strokeStyle = col('bg'); x.strokeText(t, a, y); x.fillStyle = col('mute'); x.fillText(t, a, y); } x.restore();
     let y = 46 + H + 40; if (n < 3) say('A steep one.', 30, 800, pad, y); else say(`${n} of ${OF()}`, 36, 800, pad, y); say(stopped(c)[0].toUpperCase() + stopped(c).slice(1), 16, 600, pad, y += 25); y += 22;
     for (let k = 0; k < OF(); k++) { const a = pad + 8 + k * 24.5, m = c.marks[k]; x.beginPath(); if (m) { x.moveTo(a, y - 7); x.lineTo(a + 8, y + 7); x.lineTo(a - 8, y + 7); x.closePath(); x.fillStyle = col('ink'); x.fill(); } else if (m === 0) { x.moveTo(a - 6, y - 6); x.lineTo(a + 6, y + 6); x.moveTo(a + 6, y - 6); x.lineTo(a - 6, y + 6); x.lineWidth = 3; x.strokeStyle = col('bad'); x.stroke(); } else { x.arc(a, y, 2.5, 0, 7); x.fillStyle = col('edge'); x.fill(); } }
+    let kx = pad; y += 26; for (const [, , t] of keys(c).map((q, i) => [q, i, q[2]])) { const k = t === 'solved' ? 1 : t === 'missed' ? 0 : 2; x.beginPath(); if (k === 1) { x.moveTo(kx + 6, y - 10); x.lineTo(kx + 12, y); x.lineTo(kx, y); x.closePath(); x.fillStyle = col('ink'); x.fill(); } else if (!k) { x.moveTo(kx + 1, y - 10); x.lineTo(kx + 11, y); x.moveTo(kx + 11, y - 10); x.lineTo(kx + 1, y); x.lineWidth = 2.4; x.strokeStyle = col('bad'); x.stroke(); } else { x.arc(kx + 6, y - 5, 2.5, 0, 7); x.fillStyle = col('edge'); x.fill(); } say(t, 13, 550, kx + 18, y, 'mute'); kx += 18 + x.measureText(t).width + 18; }
     say('Built by the Chimera community · discord.gg/chmr', 12, 500, pad, h - 16, 'mute'); return el;
   };
   /** Sends the picture with whatever this device has: the share sheet, the clipboard, a file. */

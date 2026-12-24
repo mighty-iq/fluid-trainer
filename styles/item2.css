@@ -1,6 +1,7 @@
 /* The item screen: Show me, "What decided it?", the row of signs for visitors, the main button on the left. */
 .bar .ihelp,.bar [data-ui=skip],.bar .icon{flex:none;white-space:nowrap}
 .ihelp{display:inline-flex;align-items:center;gap:5px}.ihelp[hidden]{display:none}.ihelp svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.ihelp.tight{width:44px;padding:0;justify-content:center}.ihelp.tight span{display:none}
+.bar.close{padding-inline:5px!important}.bar.close .ihelp:not(.tight){padding:0 5px}.bar.close .ihelp:not(.tight) svg{display:none}.bar.close .icon{width:44px}
 .item.left .bar{flex-direction:row-reverse}
 .line.hint .say{font-weight:500;line-height:1.24}.line.hint b{font-weight:750}.line.hint .sign{background:var(--ink)}.line.hint .sign svg{width:17px;height:17px;stroke-width:2}
 /* the finger: a broken line in ink, so that nobody takes it for the pink ring of a guide */
@@ -11,4 +12,6 @@
 @media(hover:hover){.asking .stage [data-at]:hover:not(:has([data-at]:hover)){outline:2px dashed var(--edge);outline-offset:2px;border-radius:8px}}
 .marks{gap:5px}.dots.marks i{width:18px;height:18px;display:grid;place-items:center;transform:none}.dots.marks i svg{width:11px;height:11px;fill:none;stroke:var(--bg);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}.dots.marks i.yes{background:var(--ink);border-color:var(--ink)}.dots.marks i.not svg{stroke:var(--mute)}.dots.marks i.now{background:none;border-width:2.5px}
 .inote{font-size:calc(14px*var(--fs));font-weight:650;color:var(--mute);margin-left:4px;white-space:nowrap}
-.steps{margin:0;padding-left:1.3em;display:grid;gap:6px}
+.help-steps{margin:0;padding:0;list-style:none;display:grid;gap:9px;counter-reset:h}.help-steps li{counter-increment:h;display:grid;grid-template-columns:28px 1fr;column-gap:10px;line-height:1.3}.help-steps b{grid-column:2}.help-steps li::before{content:counter(h);grid-row:1/3;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;font-weight:700;font-size:14px}
+.bar [data-ui=skip].small{width:44px;padding:0;display:grid;place-items:center}.bar .small svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.item.broke .stage [data-do]{pointer-events:none}.line .sign.quick{background:var(--mute)}.bar [data-ui=quick]{color:var(--ink);text-decoration:underline;text-decoration-color:var(--mark);text-underline-offset:4px}

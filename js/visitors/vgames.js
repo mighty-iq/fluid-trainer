@@ -1,6 +1,6 @@
 /* Unknown games, a visitor: met once, never trained. Eight tiny games on one board, and nobody says what to do. Every tap that does something is a move.
    item.data   { rule, board: rows of '.' free and '#' rock, budget, and the squares of the pieces }; a square is [row, column], its name is column letter and row number
-   work        { state, used, taps, no, sure }   taps: those that did something · no: the square of a tap that did nothing (it shakes and costs no move) · sure: "Give up" was tapped once */
+   work        { state, used, taps, no, sure }   taps: those that did something · no: the square of a tap that did nothing (it shakes and costs no move) · dead: how many of these in a row · sure: "Give up" was tapped once */
 (function () {
   'use strict';
   const TR = globalThis.TR, ASK = 'Nobody says what to do here. Light every lamp before the moves run out.';
@@ -115,7 +115,8 @@
   const moveRow = (g, w) => Array.from({ length: g.budget }, (_, i) => `<i${i < g.budget - w.used ? '' : ' class="gone"'}></i>`).join('');
   /** The pieces. On a lantern the dot stands small in the corner, so that both can be seen. trail: the squares tapped so far get their numbers, the last one a ring (only in the solution). */
   function layer(g, w, trail) {
-    const all = pieces(g, w), put = ([kind, t, key, more]) => `<g${key ? ` data-k="${key}"` : ''} transform="translate(${at(t).join(' ')})">${kind === 'dot' && all.some(p => /^l/.test(p[0]) && eq(p[1], t)) ? '<circle class="vgames-a" cx="13" cy="13" r="8.5"/>' : ART[kind](more)}</g>`;
+    const all = pieces(g, w), wake = !trail && w.no && w.dead % 3 === 0, moves = p => g.rule === 'bloom' ? p[0] !== 'stalk' : p[2] && !/^w[1-9]/.test(p[2]), stir = (p, art) => wake && moves(p) ? `<g class="vgames-stir">${art}</g><circle class="vgames-here" r="22"/>` : art;      // after three taps for nothing the pieces that can do something stir once
+    const put = p => { const [kind, t, key, more] = p; return `<g${key ? ` data-k="${key}"` : ''} transform="translate(${at(t).join(' ')})">${kind === 'dot' && all.some(p => /^l/.test(p[0]) && eq(p[1], t)) ? '<circle class="vgames-a" cx="13" cy="13" r="8.5"/>' : stir(p, ART[kind](more))}</g>`; };
     return `<svg viewBox="0 0 ${g.board[0].length * 52 - 4} ${g.board.length * 52 - 4}" aria-hidden="true">${trail ? ways(g, w.taps) : ''}${all.map(put).join('')}${trail ? numbers(w.taps) : ''}</svg>`;
   }
   /** The way every moving piece has gone (of the worm only its head). */
@@ -149,11 +150,11 @@
       const g = item.data, m = /^c(\d)_(\d)$/.exec(id); if (over(g, w)) return w;
       if (id === 'main') return Object.assign({}, w, { sure: true, no: null, fixed: 'move' });
       if (!m || !g.board[+m[1]] || !g.board[+m[1]][+m[2]]) return w; const t = [+m[1], +m[2]];
-      return Object.assign(move(g, w, t) || Object.assign({}, w, { no: t, sure: false }), { fixed: 'move' });
+      return Object.assign(move(g, w, t) || Object.assign({}, w, { no: t, dead: (w.dead || 0) + 1, sure: false }), { fixed: 'move' });
     },
     /* a game ends by itself. "Give up" asks once more before it does */
     main(item, w) { const end = !!over(item.data, w); return { label: end ? 'Done' : w.sure ? 'Yes, stop' : 'Give up', ready: true, final: end || w.sure, now: end, quit: true }; },
-    ask: (item, w) => w.sure && !over(item.data, w) ? 'Stop this game? Tap a square to play on.' : ASK,
+    ask: (item, w) => w.sure && !over(item.data, w) ? 'Stop this game? Tap a square to play on.' : w.no ? 'Nothing happens there.' : ASK,
     value: (item, w) => w.taps, fill: (item, answer) => play(item.data, answer), judge: (item, answer) => ({ right: won(item.data, play(item.data, answer).state) }),
     /* arrow keys walk from square to square ('>' moves the focus and taps nothing); Enter and Space tap */
     keys(item, w, now) {

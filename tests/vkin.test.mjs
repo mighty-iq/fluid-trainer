@@ -4,7 +4,7 @@
    node tests/vkin.test.mjs           Every check also runs on a spoiled copy and has to notice it.
    node tests/vkin.test.mjs --table   prints the table NO of js/visitors/vkin.js: for every wrong person the sentence that rules them out. */
 import { load, ok, end } from './load.mjs';
-const T = load(['js/visitors/vkin.js']), P = T.places.vkin, KEYS = [1, 2, 3, 4, 5, 6, 7, 8].map(i => 'v' + i), items = KEYS.map(k => T.scripted('vkin', k)), DIGEST = 3247391447, uniq = a => [...new Set(a)], words = s => s.trim().split(/\s+/).length;
+const T = load(['js/visitors/vkin.js']), P = T.places.vkin, KEYS = [1, 2, 3, 4, 5, 6, 7, 8].map(i => 'v' + i), items = KEYS.map(k => T.scripted('vkin', k)), DIGEST = 3229593763, uniq = a => [...new Set(a)], words = s => s.trim().split(/\s+/).length;
 
 /* the family once more: kind, row, place in the drawing, parents, age, side in the couple */
 const F = { Bo: { k: 'q', g: 1, x: 142, side: 'l' }, Na: { k: 'o', g: 1, x: 194, side: 'r' }, Te: { k: 'q', g: 2, x: 24, side: 'l' }, Ka: { k: 'o', g: 2, x: 76, par: ['Bo', 'Na'], age: 1, side: 'r' }, Du: { k: 'q', g: 2, x: 142, par: ['Bo', 'Na'], age: 2, side: 'l' }, Mi: { k: 'o', g: 2, x: 194, side: 'r' }, Li: { k: 'o', g: 2, x: 260, par: ['Bo', 'Na'], age: 3, side: 'l' }, Ro: { k: 'q', g: 2, x: 312, side: 'r' },

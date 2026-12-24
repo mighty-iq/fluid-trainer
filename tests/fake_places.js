@@ -1,6 +1,6 @@
 /* Stand-ins for all places: every puzzle is "tap the right one". They let the flow and the composer be tested fast and before the real places exist. Fills only the places that are missing, or all of them with TR_FAKE_ALL.
    TR.fake.visitors()  adds the visitors that aren't built yet: eight puzzles each, "tap the right one"
-   TR.fake.sealed()    sets TR.sealed if data/sealed.js isn't there: six kinds, three bands, sixteen finished puzzles each, made from the held-back ideas
+   TR.fake.sealed()    sets TR.sealed if data/sealed.js isn't there: six kinds, three bands, sixteen finished puzzles each, made from the held-back ideas; four ideas with four puzzles each, two with few steps and two with many
    TR.fake.quick()     keeps the real places with their ideas, levels, laws and scripts, and leaves out only the drawing of the puzzles: seasons of hundreds of rounds take seconds. Nothing of it can be played on a screen */
 (function () {
   'use strict';
@@ -43,7 +43,8 @@
     if (TR.sealed) return false; const D = TR.params.draw, V = TR.params.level, kinds = {};
     for (const kind of D.list) {
       const t = TR.registry.find(x => x.kind === kind && x.status === 'live'), held = TR.places[t.place].ideas.filter(i => i.held); if (!held.length) continue;
-      kinds[kind] = { type: t.id, bands: D.at.map(at => { const lv = Math.round((at - V.zero) / V.logits_per_level + 0.5); return Array.from({ length: D.per_band }, (_, n) => { const i = held.slice().sort((a, b) => Math.abs(TR.clamp(lv, a.lv[0], a.lv[1]) - lv) - Math.abs(TR.clamp(lv, b.lv[0], b.lv[1]) - lv) || (a.id < b.id ? -1 : 1))[held.length > 2 ? n % 3 : 0], part = TR.make(t.id, i.id, TR.clamp(lv + (n >> 1) % 2 * (lv > 3 && lv < 9 ? 1 : 0), i.lv[0], i.lv[1]), 7919 * n + kind); return { part, recipe: part.recipe, idea: 'abc'[n % 3], few: n % 2 === 0 }; }); }) };
+      kinds[kind] = { type: t.id, bands: D.at.map(at => { const lv = Math.round((at - V.zero) / V.logits_per_level + 0.5); return Array.from({ length: D.per_band }, (_, n) => { const four = n % 4, i = held.slice().sort((a, b) => Math.abs(TR.clamp(lv, a.lv[0], a.lv[1]) - lv) - Math.abs(TR.clamp(lv, b.lv[0], b.lv[1]) - lv) || (a.id < b.id ? -1 : 1))[four % held.length], part = TR.make(t.id, i.id, TR.clamp(lv + (n >> 3) % 2 * (lv > 3 && lv < 9 ? 1 : 0), i.lv[0], i.lv[1]), 7919 * n + kind); return { part, recipe: part.recipe, idea: 'abcd'[four], few: (n >> 2) % 2 === 0 }; }); }) };
+      kinds[kind].bands.forEach((b, i) => { const off = b.reduce((s, x) => s + TR.level.difficulty(x.part), 0) / b.length - D.at[i]; for (const x of b) x.part.d = (x.part.d || 0) - off / V.logits_per_level; });      // as hard on average as the real ones are written to be
     }
     TR.sealed = { version: 0, kinds }; return true;
   };

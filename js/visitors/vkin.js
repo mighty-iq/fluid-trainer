@@ -44,7 +44,7 @@
     v7: { word: 'ipe', ego: 'Ve', answer: 'Na', says: [['Su', 'Na', 1], ['Bo', 'Jo', 1], ['Bo', 'Su', 0], ['Bo', 'Du', 0]], is: 'a grandparent or grandchild of the same shape', why: 'The word works both ways: grandmother and granddaughter call each other ipe, and so do grandfather and grandson. For Ve that is Na.' },
     v8: { word: 'luma', ego: 'Li', answer: 'Ro', says: [['Mi', 'Du', 1], ['Te', 'Ka', 1]], is: 'the husband or wife', why: 'A luma is the husband or wife. For Li that is Ro.' }
   };
-  const part = k => { const w = WORDS[k]; return { ask: `Who is ${w.ego}’s ${w.word}?`, retry: false, answer: w.answer, data: { word: w.word, ego: w.ego, says: w.says, is: w.is, why: w.why } }; };
+  const part = k => { const w = WORDS[k]; return { ask: `Who is ${w.ego}’s ${w.word}?${k === 'v1' ? ' Tap the person.' : ''}`, retry: false, answer: w.answer, data: { word: w.word, ego: w.ego, says: w.says, is: w.is, why: w.why } }; };
   const an = w => /^[aeiou]/.test(w) ? 'An' : 'A', sentence = (d, s) => `${s[0]} is ${s[2] ? '' : 'not '}${s[1]}’s ${d.word}.`;
 
   /* ---------- the drawing ---------- */

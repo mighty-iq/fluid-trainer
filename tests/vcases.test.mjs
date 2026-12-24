@@ -1,7 +1,7 @@
 /* Small decisions: the eight stories against the contract, against a ledger written down from the stories alone, and against players who don't think.
    node tests/vcases.test.mjs      Every check also runs on a spoiled copy and has to notice it. */
 import { load, ok, end } from './load.mjs';
-const T = load(['js/visitors/vcases.js']), P = T.places.vcases, KEYS = [1, 2, 3, 4, 5, 6, 7, 8].map(i => 'v' + i), items = KEYS.map(k => T.scripted('vcases', k)), DIGEST = 469600958;
+const T = load(['js/visitors/vcases.js']), P = T.places.vcases, KEYS = [1, 2, 3, 4, 5, 6, 7, 8].map(i => 'v' + i), items = KEYS.map(k => T.scripted('vcases', k)), DIGEST = 1424012588;
 const sum = a => a.reduce((s, x) => s + x, 0), nums = s => (s.match(/\d+/g) || []).map(Number), count = s => s.trim().split(/\s+/).length, plain = s => s.replace(/\u00a0/g, ' ');
 
 /* The ledger: what each way brings from now on, unit by unit, read from the story.

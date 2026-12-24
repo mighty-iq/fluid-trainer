@@ -227,7 +227,7 @@
       if (d.kind === 'beat') { a.forEach((v, j) => steps.push({ at: 'm', show: mach(it, { feed: d.ask.seq[d.ask.want[j]], out: v, move: true }), ok: true, t: 'q' + j }, { at: 'q' + j, show: cells(d, d.ask.seq[d.ask.want[j]], v, 'ok', d.ask.want[j] + 1), ok: true, t: 'q' + j })); }
       else d.ask.want.forEach((q, j) => { const f = d.ask.seq[q]; steps.push({ at: 'm', show: mach(it, { feed: f, yv: f[1], out: trayOut(d, f, ao[q]), move: true }), ok: true, t: 'q' + j }, { at: 'q' + j, show: cells(d, f, ao[q], d.note ? { note: d.note } : 'ok'), ok: true, t: 'q' + j }); });
       steps.push({ at: 'cap', show: cap(big(TR.esc(d.short)), 'real'), ok: true, t: 'end' });
-      return { end: 'right', say: d.win, steps, work: w };
+      return { end: 'right', say: d.win + par(it, w), steps, work: w };
     }
     const next = o => put(w, Object.assign({ mode: 'test', x: null, more: (w.more || 0) + 1, old: olden(d, a) }, o));
     const me = ownMachine(it, a, seq);
@@ -245,6 +245,10 @@
     steps.push({ at: 'm', show: mach(it, { feed: f, yv: f[1], out: trayOut(d, f, o2[last]), move: true }), ok: true, t: 'more' }, { at: 'cap', show: cap(label + (num(d) ? ', so ' + m2[last] : '') + '.', 'own') + ' ' + cap('The box: ' + boxWord(d, o2[last]) + '.', 'real'), ok: true, t: 'more' });
     steps.push({ at: 'more', show: cells(d, f, o2[last], m2[last], tick), ok: false, t: 'more' });
     return { end: 'breaks', say: `${n ? 'Your tests fit' : 'All runs fit'} both machines. This one doesn’t.`, steps, work: next({ fed: w.fed.concat(add), plus: (w.plus || []).concat([w.fed.length + add.length - 1]), more: (w.more || 0) + 1 + feeds(add).length }) };
+  }
+  /** After a solve with more tests than it takes: `good` is a set of tests that settles it. Not where the box remembers: there the order counts, too. */
+  function par(it, w) {
+    const d = D(it), few = feeds(d.good).length, s = few ? ` ${few === 1 ? 'One test' : ['', '', 'Two', 'Three', 'Four', 'Five'][few] + ' tests'} would have done.` : ''; return it.daily || d.reset || d.kind === 'beat' || few > 5 || !w || own(w) <= few || w.more || (d.win + s).length > 84 ? '' : s;
   }
   function noneSay(it, a) {
     const bad = a.filter((v, j) => v !== it.answer[j]).length, d = D(it);

@@ -21,13 +21,13 @@
   const WHO = '<path class="visitor-dark" d="M24 20q0-16 15-16t15 16v5H24zM15 25h48v5.5H15zM17 98V64q0-26 22-26t22 26v34z"/><path class="visitor-pink" d="M65 70h23v26H65zM71 70v-6h11v6"/>', STRANGER = `<svg viewBox="0 0 300 200" aria-hidden="true"><path class="visitor-line" d="M88 182V44q0-14 14-14h96q14 0 14 14v138M62 182h176"/><g transform="translate(108 78) scale(1.06)">${WHO}</g></svg>`;
 
   /** A page over the whole screen. The first 350 ms take no tap: the finger may still be on the button of the page before. */
-  function page(root, html, foot, on, focus) {
-    const from = performance.now() + (U.reduced() ? 0 : 350);
-    root.innerHTML = `<div class="full visitor"><div class="in">${html}</div><div class="foot">${foot}</div></div>`; document.body.dataset.at = 'page';
+  function page(root, html, foot, on, focus, hold) {
+    const from = performance.now() + (hold || (U.reduced() ? 0 : 350));
+    root.innerHTML = `<div class="full visitor"><div class="in">${html}</div>${foot ? `<div class="foot">${foot}</div>` : ''}</div>`; document.body.dataset.at = 'page';
     root.onclick = e => { const b = e.target.closest('[data-v]'); if (b && !b.disabled && performance.now() >= from) on(b.dataset.v, b); };
     const f = U.$(focus || '.go', root) || U.$('h1', root); if (f) { if (f.tagName !== 'BUTTON') f.setAttribute('tabindex', '-1'); f.focus({ preventScroll: true }); }
   }
-  const ask = (root, html, foot, focus) => new Promise(ok => page(root, html, foot, v => { root.onclick = null; ok(v); }, focus));
+  const ask = (root, html, foot, focus, hold) => new Promise(ok => page(root, html, foot, v => { root.onclick = null; ok(v); }, focus, hold));
   const signs = (marks, of) => `<span class="visitor-marks" role="img" aria-label="${sum(marks)} of ${of} solved">${Array.from({ length: of }, (_, i) => i < marks.length ? `<i class="${marks[i] ? 'yes' : 'nope'}">${U.icon(marks[i] ? 'ok' : 'no')}</i>` : '<i></i>').join('')}</span>`;
 
   TR.visitorScreen = async function (root, S, id, o, done) {
@@ -59,9 +59,9 @@
         const left = OF - now.got.length, v = await ask(root, `<h1>Go on, or finish here?</h1>${signs(now.got, OF)}<p>What you have done counts either way. ${NUM[left]} ${left === 1 ? 'is' : 'are'} left.</p>`, two('finish', 'Finish here', 'on', 'Go on'));
         keep(v === 'on' ? { at: now.got.length } : { at: 'ask', stopped: true });
       },
-      /* before the result can colour the answer */
+      /* before the result can colour the answer. The two buttons stand in the middle: where Next was, a second tap would answer */
       async ask() {
-        const v = await ask(root, `<div class="visitor-door"><h1>Did you know this kind of puzzle?</h1>${art('small')}<p class="visitor-text">From before today, from anywhere.</p></div>`, two('no', 'No', 'yes', 'Yes', true), 'h1');
+        const v = await ask(root, `<div class="visitor-door"><h1>Did you know this kind of puzzle?</h1>${art('small')}<p class="visitor-text">From before today, from anywhere.</p></div>${two('no', 'No', 'yes', 'Yes', true)}`, '', 'h1', 400);
         M.visited(S, id, { knew: v === 'yes', stopped: now.stopped, test: !!o.test }, TR.flow && TR.flow.day ? TR.flow.day() : Math.floor(Date.now() / 864e5)); keep({ at: 'result', knew: v === 'yes' }); TR.sound.play('place');
       },
       async result() { await result(root, S, id, now.got, now.knew, !Object.keys(S.visitors.done).some(x => x !== id && !S.visitors.done[x].test)); return true; }

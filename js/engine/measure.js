@@ -1,11 +1,12 @@
-/* The draw, the sealed puzzles, when a visitor comes, the rounds of a week (docs/dev/CONTRACTS-LOOP.md §3, PLAN §9.2 and §9.3). Nothing in here moves a level.
-     S.sealed    { on, band, level, order: { kind: [sixteen numbers: the first six, the second six, four spare ones] }, done: { kind: [{ n, ok, part, round, passed? }] }, last, seenPage, opened: { kind: round }, off }
-                 off: how far the last ten first tries were from what was expected; kept only until the band is chosen
+/* The draw, the sealed puzzles, when a visitor comes, the rounds of a week (docs/dev/CONTRACTS-LOOP.md §3 and §13, PLAN §9.2 and §9.3). Nothing in here moves a level.
+     S.sealed    { on, band, level, order: { kind: [sixteen numbers: the first six, the second six, four spare ones] }, done: { kind: [{ n, ok, part, round, passed? }] }, last, seenPage, opened: { kind: round },
+                   shown: { 'kind part': round in which its guided puzzles were shown }, tries }
+                 tries: the first tries so far, as TR.level.read takes them, for the choice of the band; kept only until then
      S.visitors  { done: { id: { round, marks, played, of, knew, stopped, test? } }, now: { id, marks } | null, last, notToday }
    Without data/sealed.js, or without a visitor, everything answers with nothing and no kind is closed. */
 (function () {
   'use strict';
-  const TR = globalThis.TR, P = () => TR.params, D = () => P().draw, V = () => P().visitors, M = TR.measure = {};
+  const TR = globalThis.TR, P = () => TR.params, D = () => P().draw, V = () => P().visitors, L = TR.level, M = TR.measure = {};
 
   /* ---------- what may be trained ---------- */
   /** The ideas of a place that may be trained. */
@@ -21,8 +22,7 @@
   /* ---------- the draw ---------- */
   /** The finished puzzles of a kind, or null: { type, bands: [[{ part, recipe, idea, few } × 16] × 3] }. */
   const set = kind => { const k = TR.sealed && TR.sealed.kinds && TR.sealed.kinds[kind]; return k && k.bands && k.bands.length === D().bands && TR.type(k.type) ? k : null; };
-  const count = (S, kind, part) => (S.sealed.done[kind] || []).filter(x => x.part === part).length;
-  const left = (S, kind, part) => D()[part] - count(S, kind, part);
+  const met = (S, kind, part) => (S.sealed.done[kind] || []).filter(x => x.part === part).length, left = (S, kind, part) => D()[part] - met(S, kind, part);
   /** The side this kind was drawn for: 'early' or 'late'; null for every other kind, and for a player who isn't in the draw. */
   M.side = (S, kind) => { if (!S.sealed.on) return null; const at = S.draws.kinds.indexOf(D().list.indexOf(kind)); return at < 0 ? null : at < D().early ? 'early' : 'late'; };
   /** The kinds of one side that this build has puzzles for, in the order of the draw. */
@@ -37,27 +37,33 @@
   /** The player opens a closed kind by hand. For the count it stays on its side. Returns the type that can be played now. */
   M.openKind = (S, kind) => { if (!M.closed(S, kind)) return null; S.sealed.opened[kind] = S.round; return set(kind).type; };
 
-  /** An order for sixteen puzzles: the first six and the second six hold three with few steps and three with many, at most three of one idea, and are about equally hard. The rest is spare. */
-  M.order = (list, r) => {
-    const d = D(), all = list.map((_, n) => n), hard = x => TR.sum(x.map(n => list[n].part ? TR.level.difficulty(list[n].part) : 0)) / x.length; let best = null;
-    const six = (pool, of) => {
-      const half = of >> 1, x = r.shuffle(pool.filter(n => list[n].few)).slice(0, half).concat(r.shuffle(pool.filter(n => !list[n].few)).slice(0, of - half)), c = {};
-      for (const n of x) c[list[n].idea] = (c[list[n].idea] || 0) + 1; return x.length === of && Object.values(c).every(v => v <= half) ? r.shuffle(x) : null;
-    };
-    for (let t = 0; t < 300; t++) {
-      const a = six(all, d.before), b = a && six(all.filter(n => !a.includes(n)), d.after); if (!b) continue;
-      const off = Math.abs(hard(a) - hard(b)); if (!best || off < best[0]) best = [off, a, b]; if (off < 0.1) break;
-    }
-    if (!best) { const x = r.shuffle(all); best = [0, x.slice(0, d.before), x.slice(d.before, d.before + d.after)]; }
-    return best[1].concat(best[2], r.shuffle(all.filter(n => !best[1].includes(n) && !best[2].includes(n))));
+  const NEAR = 0.0999;      // logits between the two sixes: one puzzle of one level more makes exactly 0.1
+  /** Two sixes from a band that doesn't hold four ideas with four puzzles each (data/sealed.js, version 1): at most three of one idea in a six. This goes when the new file is there. */
+  const uneven = (list, all, half, hard, r) => {
+    let best = null; const six = pool => { const x = r.shuffle(pool.filter(n => list[n].few)).slice(0, half).concat(r.shuffle(pool.filter(n => !list[n].few)).slice(0, half)), c = {}; for (const n of x) c[list[n].idea] = (c[list[n].idea] || 0) + 1; return x.length === 2 * half && Object.values(c).every(v => v <= half) ? x : null; };
+    for (let t = 0; t < 300; t++) { const a = six(all), b = a && six(all.filter(n => !a.includes(n))); if (!b) continue; const off = Math.abs(hard(a) - hard(b)); if (!best || off < best[0]) best = [off, a, b]; if (off < NEAR) break; } return best || [0, all.slice(0, 2 * half), all.slice(2 * half, 4 * half)];
   };
-  /** One first try of a practice puzzle that hides no law: how far off was the level? */
-  M.tried = (S, ok, expected) => { const s = S.sealed; if (s.on && s.band === null) s.off = (s.off || []).concat(+((ok ? 1 : 0) - expected).toFixed(2)).slice(-10); };
-  /** Chooses the band once, for all six kinds, before and after, as soon as the level can be trusted. Until then no sealed puzzle comes. */
+  /** An order for the sixteen puzzles of a band: four ideas with four puzzles each. Two of the ideas make the first six, the other two the second six, so that nobody meets an idea a second time; which two come first is drawn.
+      A six holds three puzzles of each of its ideas, three with few steps and three with many, and the two sixes are about equally hard. The four that are left are spare, one for each idea. */
+  M.order = (list, r) => {
+    const all = list.map((_, n) => n), half = D().before / 2, hard = l => TR.sum(l.map(n => list[n].part ? L.difficulty(list[n].part) : 0)) / l.length, ideas = r.shuffle([...new Set(list.map(x => x.idea))].sort());
+    const threes = idea => { const l = all.filter(n => list[n].idea === idea); return l.map(out => l.filter(n => n !== out)).filter(x => x.length === half); };
+    /** Every six that these two ideas can make: [how hard, the numbers]. */
+    const sixes = ([a, b]) => threes(a).flatMap(x => threes(b).map(y => x.concat(y))).filter(x => x.filter(n => list[n].few).length === half).map(x => [hard(x), x]);
+    const both = r.shuffle(sixes(ideas.slice(0, 2)).flatMap(x => sixes(ideas.slice(2)).map(y => [Math.abs(x[0] - y[0]), x[1], y[1]]))), best = both.find(x => x[0] < NEAR) || both.sort((x, y) => x[0] - y[0])[0], [, x, y] = best || uneven(list, all, half, hard, r);
+    return r.shuffle(x).concat(r.shuffle(y), r.shuffle(all.filter(n => !x.includes(n) && !y.includes(n))));
+  };
+  /** One first try of a practice puzzle that hides no law, for the choice of the band. A quick answer is left out ("not"), counts like for the level ("part") or as a whole miss ("whole"): params.draw.band_reads_quick. */
+  M.tried = (S, step, item, ok, quick) => {
+    const s = S.sealed, reads = D().band_reads_quick; if (!s.on || s.band !== null || quick && reads === 'not') return; const t = [+(L.difficulty(item) - L.ability(S.level, step.type) + S.level.G).toFixed(2), ok ? 1 : 0, 0, reads === 'whole' ? 0 : ok ? item.trap ? 4 : 0 : quick ? 3 : 0, step.slot === 'stay' || step.slot === 'rematch' ? 1 : 0];
+    while (t.length > 2 && !t[t.length - 1]) t.pop(); s.tries = (s.tries || []).concat([t]).slice(-60);
+  };
+  /** Chooses the band once, for all six kinds, before and after, as soon as the level can be trusted: the last ten first tries are about as good as it says. Until then no sealed puzzle comes. Whoever nearly always takes help or skips has few first tries: after enough puzzles the band is chosen from what there is. */
   const band = S => {
-    const s = S.sealed, d = D(); if (s.band !== null) return true;
-    if (S.round < d.early_from_round || S.puzzles < d.band_after_puzzles || (s.off || []).length < 10 || Math.abs(TR.sum(s.off)) >= d.band_when_surprise_below) return false;
-    const want = S.level.G - TR.logit(d.right_at_start), r = TR.rng(S.player + ':' + S.draws.seed + ':sealed'); s.level = +S.level.G.toFixed(2); delete s.off;
+    const s = S.sealed, d = D(), n = S.puzzles + (S.more || 0), Q = P().start; if (s.band !== null) return true; if (S.round < d.early_from_round || n < d.band_after_puzzles) return false;
+    const list = s.tries || [], now = L.read(list), last = list.slice(-10), off = TR.sum(last.map(([b, ok]) => ok - Q.luck - (1 - now.slip - Q.luck) * TR.sig(now.G - b)));
+    if (n < d.band_at_the_latest && (last.length < 10 || Math.abs(off) >= d.band_when_surprise_below)) return false;
+    const want = now.G - TR.logit(d.right_at_start), r = TR.rng(S.player + ':' + S.draws.seed + ':sealed'); s.level = +now.G.toFixed(2); delete s.tries;
     s.band = d.at.map((b, i) => [Math.abs(b - want), i]).sort((a, b) => a[0] - b[0])[0][1];
     for (const k of d.list) if (set(k)) s.order[k] = M.order(set(k).bands[s.band], r);
     return true;
@@ -76,17 +82,26 @@
   const coldRound = S => Math.max(S.sealed.last || -99, ...S.lessons.map(l => l.round || -99));
   /** Not too much without a run: at most one lesson, sealed pair or visitor in any two rounds in a row. A visitor comes before the round it is noted with. */
   M.quiet = S => S.round - Math.max(coldRound(S), (S.visitors.last || -99) - 1) >= P().loop.without_run_in_rounds;
-  /** The sealed step for the second place of this round, or null: { what: 'sealed', kind, part, list: [{ type, recipe, n }] }, one or two puzzles. */
-  M.pair = (S, day) => {
-    const d = D(), x = M.next(S); if (!x || S.level.miss >= P().recovery.after_misses_in_a_row || TR.level.hard(S.level) || !M.quiet(S) || waits(S, day) || !band(S)) return null;
-    const k = set(x.kind), here = k.bands[S.sealed.band], done = (S.sealed.done[x.kind] || []).map(z => z.n), from = x.part === 'before' ? 0 : d.before;
+  /** The player's own last five tries, true: a miss. A puzzle solved with help and a skipped one are no misses here: whoever takes help all the time would never meet anything new. */
+  const own = S => (S.level.log || []).filter(t => t[4] !== 2).slice(-P().recovery.hard_run[1]).map(t => !t[2] && t[4] !== 1);
+  /** Three misses in the last five. */
+  M.bad = S => own(S).filter(Boolean).length >= P().recovery.hard_run[0];
+  /** A bad run, in which nothing new comes: that, or two misses in a row. late: it has been put off long enough, now only two in a row keep it away. Without that, whoever misses most would wait longest for what helps most. */
+  M.rough = (S, late) => { const l = own(S); return !late && M.bad(S) || l.length > 1 && l.slice(-P().recovery.after_misses_in_a_row).every(Boolean); };
+  /** The sealed step for the second place of this round, or null: { what: 'sealed', kind, part, list: [{ type, recipe, n }] }, one or two puzzles. In the window every second round, before and after it every third; one that a bad run has put off waits for two misses in a row only. go: its guided puzzles were shown a moment ago, so it comes now. */
+  M.pair = (S, day, go) => {
+    const d = D(), x = M.next(S), from = [d.late_again_from_round, d.window[0], d.early_from_round].find(r => S.round >= r), every = from === d.window[0] ? d.window_every : d.early_every, since = S.round - Math.max(S.sealed.last || -99, from - every);
+    if (!x || !go && (since < every || M.rough(S, since > every) || !M.quiet(S) || waits(S, day)) || !band(S)) return null;
+    const k = set(x.kind), here = k.bands[S.sealed.band], done = (S.sealed.done[x.kind] || []).map(z => z.n);
     if (!S.sealed.order[x.kind]) S.sealed.order[x.kind] = M.order(here, TR.rng(S.player + ':' + S.draws.seed + ':sealed' + x.kind));      // a kind that came with a later build
-    const list = S.sealed.order[x.kind].slice(from, from + d[x.part]).filter(n => !done.includes(n)).slice(0, Math.min(d.per_round, left(S, x.kind, x.part))).map(n => ({ type: k.type, recipe: here[n].recipe, n }));
+    const list = six(S, x).filter(n => !done.includes(n)).slice(0, Math.min(d.per_round, left(S, x.kind, x.part))).map(n => ({ type: k.type, recipe: here[n].recipe, n }));
     return list.length ? { what: 'sealed', kind: x.kind, part: x.part, list } : null;
   };
+  /** The numbers of a six in their order. */
+  const six = (S, x) => { const from = x.part === 'before' ? 0 : D().before; return S.sealed.order[x.kind].slice(from, from + D()[x.part]); };
+  /** The puzzles of the six that this pair opens, or null if one of them has been played already. */
+  M.opening = (S, pair) => met(S, pair.kind, pair.part) ? null : six(S, pair).map(n => set(pair.kind).bands[S.sealed.band][n].part);
   /** The puzzle to show: a copy of the finished item. Null if this version doesn't have it. */
-  /** The twelve puzzles this player will meet in a kind, in their band. */
-  M.band = (S, kind) => { const k = set(kind), o = S.sealed.order[kind]; return k && o && S.sealed.band !== null ? o.slice(0, D().before + D().after).map(n => k.bands[S.sealed.band][n].part) : []; };
   M.item = (S, step, k) => { const s = set(step.kind), z = step.list[k], x = s && z && (s.bands[S.sealed.band] || []).concat(s.bands.flat()).find(y => y.recipe === z.recipe); return x ? TR.clone(x.part) : null; };
   /** Which puzzle of the step is open: 0 or 1; the length of the list when all are done. */
   M.at = (S, step) => { const done = step.test ? [] : (S.sealed.done[step.kind] || []).map(z => z.n), k = step.list.findIndex(x => !done.includes(x.n)); return k < 0 ? step.list.length : k; };
@@ -97,29 +112,28 @@
   };
   /** A finished set: the twelve puzzles of a kind with their marks, in the order they were met. Null as long as one is missing. */
   M.set = (S, kind) => { const k = set(kind), done = S.sealed.done[kind] || []; return k && done.length && left(S, kind, 'before') <= 0 && left(S, kind, 'after') <= 0 ? done.map(z => ({ item: TR.clone(k.bands[S.sealed.band][z.n].part), ok: z.ok, part: z.part, passed: !!z.passed })) : null; };
-  /** For the test tools: a pair of spare ones that counts nowhere. */
-  M.testPair = S => {
-    const kind = D().list.find(set); if (kind === undefined) return null; const s = S.sealed, k = set(kind), b = k.bands[s.band === null ? 1 : s.band], n = s.order[kind] ? s.order[kind].slice(D().before + D().after) : [14, 15];
-    return { what: 'sealed', kind, part: 'before', test: true, list: n.slice(0, D().per_round).map(i => ({ type: k.type, recipe: b[i].recipe, n: i })) };
-  };
+  /** For the test tools, and only as long as the draw is off: two sealed puzzles that count nowhere. With the draw on any of them could be one of the player's own twelve. */
+  M.testPair = S => { const kind = S.sealed.on ? undefined : D().list.find(set); if (kind === undefined) return null; const k = set(kind); return { what: 'sealed', kind, part: 'before', test: true, list: k.bands[1].slice(-D().per_round).map((x, i) => ({ type: k.type, recipe: x.recipe, n: D().per_band - D().per_round + i })) }; };
 
   /* ---------- visitors ---------- */
   /** The visitor whose time has come by the number of rounds, or null. One that isn't in this build is passed over and comes when it is there. */
   const coming = (S, day) => {
-    const v = V(), met = Object.values(S.visitors.done).filter(x => !x.test).length, n = v.first_set.length, week = (day - Math.floor(Date.parse(S.created) / 864e5)) / 7;
-    const [round, from] = met < n ? [v.first_set[met], 0] : met < 2 * n ? [v.second_set.round, v.second_set.week] : [v.third_set.round, v.third_set.week];
+    const v = V(), had = Object.values(S.visitors.done).filter(x => !x.test).length, n = v.first_set.length, week = (day - Math.floor(Date.parse(S.created) / 864e5)) / 7;
+    const [round, from] = had < n ? [v.first_set[had], 0] : had < 2 * n ? [v.second_set.round, v.second_set.week] : [v.third_set.round, v.third_set.week];
     if (S.round < round || week < from || (S.visitors.last && S.round - S.visitors.last < v.rounds_apart)) return null;
     return S.draws.visitors.find(id => !S.visitors.done[id] && TR.places[id] && TR.places[id].visitor && M.sees(S, id)) || null;
   };
+  /** A lesson and a visitor aren't for the same stretch of play: `at`, the round of the other one in this visit, is some rounds back. Most visits are shorter than that; who plays fifteen rounds in a row still gets both. */
+  M.apart = (S, at) => !at || S.round - at >= V().rounds_from_a_lesson;
   /** The last five visits had one round each: then a visitor may open a visit. */
   const single = S => { const n = V().unless_the_last_visits_had_one_round, p = S.visit.past || []; return p.length >= n && p.slice(-n).every(x => x <= 1); };
   /** Asked when Continue is tapped on a card, and when a visit begins: the id of the visitor that comes before the planned round, or null. */
   M.visitorDue = (S, day) => {
-    const v = S.visit, id = coming(S, day); if (!id || S.visitors.notToday === v.n || v.lesson || (S.plan && S.plan.i > 0) || (S.now && S.now.step)) return null;
+    M.clock(S, day); const v = S.visit, id = coming(S, day); if (!id || S.visitors.notToday === v.n || !M.apart(S, v.lesson) || (S.plan && S.plan.i > 0) || (S.now && S.now.step)) return null;
     return (v.rounds >= 1 || single(S)) && coldRound(S) < S.round - 1 ? id : null;
   };
   /** A visitor would come right after this round, the first of the visit. A sealed pair now would push it away every time, so the pair waits. */
-  const waits = (S, day) => S.visit.rounds < 1 && !S.visit.lesson && S.visitors.notToday !== S.visit.n && !!coming(S, day);
+  const waits = (S, day) => S.visit.rounds < 1 && M.apart(S, S.visit.lesson) && S.visitors.notToday !== S.visit.n && !!coming(S, day);
   /** *Not today*: the next offer comes in the next visit. */
   M.notToday = S => { S.visitors.notToday = S.visit.n; };
   /** One puzzle of a visitor is answered: save right after it. */
@@ -128,28 +142,35 @@
   M.visited = (S, id, r, day) => {
     const v = S.visitors, marks = Array.from(v.now && v.now.id === id ? v.now.marks : [], x => x ? 1 : 0), x = { round: S.round, marks, played: Math.max(marks.length, r.played || 0), of: V().items, knew: !!r.knew, stopped: !!r.stopped };
     if (r.test) x.test = true; if (!v.done[id] || v.done[id].test) v.done[id] = x; v.now = null; if (r.test) return;
-    v.last = S.round; S.visit.visitor = true; S.visit.rounds++; M.round(S, day);
+    v.last = S.round; S.visit.visitor = S.round; S.visit.rounds++; M.round(S, day);
   };
 
-  /* ---------- visits and weeks ---------- */
-  /** A new visit begins: the first tap after half an hour away. `now` in milliseconds. */
-  M.visit = (S, now) => { const v = S.visit; S.visit = { at: now, rounds: 0, n: v.n + 1, past: (v.past || []).concat(v.rounds ? v.rounds : []).slice(-V().unless_the_last_visits_had_one_round), lesson: false, visitor: false }; };
+  /* ---------- visits, weeks and the clock ---------- */
+  /** A new visit begins: the first tap after half an hour away. `now` in milliseconds. lesson, visitor: the round of the one that came in this visit. stay: chances for the three questions in *Play here*. */
+  M.visit = (S, now) => { const v = S.visit; S.visit = { at: now, rounds: 0, n: v.n + 1, past: (v.past || []).concat(v.rounds ? v.rounds : []).slice(-V().unless_the_last_visits_had_one_round), lesson: false, visitor: false, stay: {} }; };
   /** Whole weeks since Monday 5 January 1970, UTC. */
   M.week = day => Math.floor((day - 4) / 7);
+  /** Does the count of S.week go on in this week? In the same one, and when the clock was set back. was: the week it showed before that; if it returns within three visits, the clock was only wrong for a while. */
+  const goesOn = (S, id) => { const w = S.week; return w.id !== null && (id <= w.id || id === w.was && S.visit.n - w.visit <= 3); };
   /** The rounds of this week so far. */
-  M.rounds = (S, day) => S.week.id === M.week(day) ? S.week.rounds : 0;
+  M.rounds = (S, day) => goesOn(S, M.week(day)) ? S.week.rounds : 0;
   /** One round is played. */
-  M.round = (S, day) => { const id = M.week(day); if (S.week.id !== id) S.week = { id, rounds: 0 }; S.week.rounds++; };
+  M.round = (S, day) => { const id = M.week(day), w = S.week; S.week = Object.assign({ id, rounds: M.rounds(S, day) + 1 }, !goesOn(S, id) ? {} : id < w.id ? { was: w.id, visit: S.visit.n } : id === w.id && w.was !== undefined ? { was: w.was, visit: w.visit } : {}); };
+  /** A clock that ran ahead and was set right: whatever stands in the future becomes today. Otherwise all that waits for days would wait until the date has caught up. */
+  M.clock = (S, day) => {
+    const cut = (o, ...keys) => { for (const k of keys) if (o && typeof o[k] === 'number' && o[k] > day) o[k] = day; }; for (const m of Object.values(S.moves)) cut(m, 'cue', 'own', 'look'); for (const l of Object.values(S.lines)) cut(l.named, 'day'); cut(S.wall, 'since');
+    if (Date.parse(S.created) >= (day + 1) * 864e5) S.created = new Date(day * 864e5).toISOString();
+  };
 
   /* ---------- after an update ---------- */
   /** May the open puzzle of a sealed pair or of a visitor stay? Ask before S.now and the step of the plan are thrown away. True: leave both alone. False: throw both away.
-      A sealed puzzle that this version doesn't have any more counts as shown: a spare one of the same length takes its number. A visitor goes on at the same number, S.visitors.now has its marks. */
+      A sealed puzzle that this version doesn't have any more counts as shown: the spare one of the same idea takes its number. A visitor goes on at the same number, S.visitors.now has its marks. */
   M.renew = S => {
     const now = S.now, step = S.plan && S.plan.step;
     if (now && now.mode === 'visitor') { const it = now.step && TR.remake(now.step.recipe); return !!(it && TR.places[it.place].visitor); }
     if (!step || step.what !== 'sealed' || step.test) return false; const k = set(step.kind); if (!k || S.sealed.band === null) return false;
     const here = k.bands[S.sealed.band], o = S.sealed.order[step.kind], done = (S.sealed.done[step.kind] || []).map(z => z.n), lost = step.list.filter(x => !done.includes(x.n) && here[x.n].recipe !== x.recipe); if (!lost.length) return true;
-    for (const x of lost) { const spare = o.slice(D().before + D().after), n = spare.find(s => !!here[s].few === !!here[x.n].few), take = n === undefined ? spare[0] : n; if (take === undefined) continue; o.splice(o.indexOf(take), 1); o[o.indexOf(x.n)] = take; }
+    for (const x of lost) { const spare = o.slice(D().before + D().after), n = spare.find(s => here[s].idea === here[x.n].idea), take = n === undefined ? spare[0] : n; if (take === undefined) continue; o.splice(o.indexOf(take), 1); o[o.indexOf(x.n)] = take; }
     return false;
   };
 })();

@@ -40,21 +40,21 @@
   const card = (S, notice) => { S.card = { sentence: { kind: 'plain', text: 'A test card.' }, round: S.round, types: [], marks: [2, 1, 2, 2], wrong: 1, n: 4, hard: false, items: [], notice, asked: true }; TR.flow.card(); };
   T.tools = function (S, app) {
     const F = TR.flow, Q = TR.moves, root = U.$('#app'), D = TR.params.draw, b = (id, t) => `<button class="card-btn" data-act="${id}">${esc(t)}</button>`, pair = TR.measure.testPair(S), late = S.draws.kinds.slice(D.early).map(i => D.list[i]), rest = D.late_open_from_round - S.round;
-    const goal = S.goal || 6, seen = TR.places[S.card && S.card.place] ? S.card.place : 'order', kind = TR.registry.find(t => t.place === seen).kind;
+    const drawn = S.sealed.on, goal = S.goal || 6, seen = TR.places[S.card && S.card.place] ? S.card.place : 'order', kind = TR.registry.find(t => t.place === seen).kind;
     const DO = {
       places: () => TR.you.places(S), open: () => TR.you.open(S), pair: () => F.pairTest(), set: () => pair ? F.sealedShow(pair.kind, null, true) : U.toast('No sealed puzzles in this build.'), late: () => TR.latePage(root, S, late, () => app.go('play')),
       climb: () => { TR.climb.test(S, 0); app.save(); F.climb(); }, high: () => { TR.climb.test(S, 10); app.save(); F.climb(); }, end: () => { TR.climb.test(S, 12, true); app.save(); F.climb(); }, low: () => { TR.climb.test(S, 1, true); TR.climb.set(S, false); app.save(); F.climb(); },
-      stuck: () => card(S, { what: 'stuck', end: false, kind, place: seen, change: 'lower', move: null, before: [4, 13] }), counted: () => card(S, { what: 'stuck', end: true, kind, place: seen, change: 'lower', move: null, before: [4, 13], after: [6, 8] }), yours: () => card(S, { what: 'yours', move: 'fits' }), goal: () => card(S, { what: 'goal', rounds: goal, goal }), harder: () => card(S, { what: 'harder' }),
+      stuck: () => card(S, { what: 'stuck', end: false, kind, place: seen, change: 'lower', move: null, before: [4, 13] }), counted: () => card(S, { what: 'stuck', end: true, kind, place: seen, change: 'lower', move: null, before: [4, 13], after: [6, 8] }), yours: () => card(S, { what: 'yours', move: 'fits' }), goal: () => card(S, { what: 'goal', rounds: goal, goal }), harder: () => card(S, { what: 'harder' }), dry: () => card(S, { what: 'dry', place: seen }), decided: () => F.decidedTest(),
       d1: () => skip(S, app, 1, 0), d7: () => skip(S, app, 7, 0), r1: () => skip(S, app, 0, 1), r10: () => skip(S, app, 0, 10), r120: () => skip(S, app, 0, rest)
     };
     for (const m of TR.params.moves.order) DO['l-' + m] = () => F.lesson(m); for (const id of TR.visitors()) DO['v-' + id] = () => F.visitor(id);
     U.sheet(`<h2>Test tools</h2><p class="sm mute">What you open here counts nowhere, except “Try any place”. Days and rounds can’t be taken back.</p><div class="kit">
-      <h3>Puzzles</h3><div>${b('places', 'Try any place')}${b('open', 'Open any puzzle')}</div>
+      <h3>Puzzles</h3><div>${b('places', 'Try any place')}${b('open', 'Open any puzzle')}${b('decided', 'What decided it?')}</div>${drawn ? '' : `
       <h3>Lessons</h3><div>${TR.params.moves.order.map(m => b('l-' + m, Q.name[m])).join('')}</div>
       <h3>Visitors</h3><div>${TR.visitors().map(id => b('v-' + id, TR.places[id].name)).join('')}</div>
-      <h3>Sealed puzzles</h3><div>${b('pair', 'A pair')}${b('set', 'The solutions of a set')}${b('late', 'The scene of round 120')}</div>
+      <h3>Sealed puzzles</h3><div>${b('pair', 'A pair')}${b('set', 'The solutions of a set')}${b('late', 'The scene of round 120')}</div>`}
       <h3>Climb</h3><div>${b('climb', 'From the start')}${b('high', 'From rung 11')}${b('end', 'A good card')}${b('low', 'A short one')}</div>
-      <h3>On the card after a round</h3><div>${b('stuck', 'Tough lately')}${b('counted', 'Counted again')}${b('yours', 'A question is yours')}${b('goal', 'Goal reached')}${b('harder', 'Harder?')}</div>
+      <h3>On the card after a round</h3><div>${b('stuck', 'Tough lately')}${b('counted', 'Counted again')}${b('yours', 'A question is yours')}${b('goal', 'Goal reached')}${b('harder', 'Harder?')}${b('dry', 'Nothing new here')}</div>
       <h3>Time</h3><div>${b('d1', 'A day on')}${b('d7', 'A week on')}${b('r1', 'A round on')}${b('r10', 'Ten rounds on')}${rest > 0 ? b('r120', 'To round 120') : ''}</div></div><button class="btn" data-act="close">Close</button>`, { label: 'Test tools', on: (a, x, close) => { if (!DO[a]) return; close(); if (F.screen) return; DO[a](); } });
   };
 
@@ -66,7 +66,7 @@
     const s = S.sealed, v = S.visitors, k = S.stuck, c = S.climb, name = x => TR.places[(TR.registry.find(t => t.kind === +x && !t.case) || {}).place] ? TR.registry.find(t => t.kind === +x && !t.case).place : x;
     return {
       pace: S.settings.pace, left: !!S.settings.left, unseen: !!S.settings.unseen, calm: !!S.settings.calm, ahead: { days: S.dayShift || 0, rounds: S.skipped || 0 }, visit: S.visit,
-      lessons: S.lessons.map(l => [l.move, l.round, l.known ? 'knew it' : 'shown']), questions: Object.fromEntries(Object.entries(S.moves).map(([m, x]) => [m, { step: ['not shown', 'cued', 'asked after', 'silent'][x.step], n: x.n, silent: x.silent, miss: x.miss.map(y => y[0]).join(''), own: x.own !== null }])),
+      lessons: S.lessons.map(l => [l.move, l.round]), questions: Object.fromEntries(Object.entries(S.moves).map(([m, x]) => [m, { step: ['not shown', 'cued', 'asked after', 'silent'][x.step], n: x.n, silent: x.silent, miss: x.miss.map(y => y[0]).join(''), own: x.own !== null && !x.bad, last: (x.last || []).join('') }])),
       helpInARow: Object.fromEntries(Object.entries(S.helped).map(([x, n]) => [name(x), n])), sealed: { on: s.on, band: s.band, done: Object.fromEntries(Object.entries(s.done).map(([x, l]) => [name(x), l.map(z => z.part[0] + (z.passed ? 'p' : z.ok)).join(' ')])), opened: Object.keys(s.opened).map(name) },
       visitors: { met: Object.fromEntries(Object.entries(v.done).map(([id, x]) => [id, { round: x.round, marks: x.marks.join(''), knew: x.knew, stopped: x.stopped, test: !!x.test }])), now: v.now, notToday: v.notToday },
       climb: c && { week: c.week, marks: c.marks.join(''), over: c.over, stop: c.stop, test: !!c.test }, climbs: S.climbs, goal: S.goal, week: S.week, kinds: TR.climb.kinds(S),

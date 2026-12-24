@@ -90,6 +90,12 @@ function claims(g, s, w, it) {
   }[g.rule]();
 }
 
+/* ---------- taps for nothing ---------- */
+for (const [i, it] of items().entries()) {
+  const box = { w: 366, h: 480 }, t = [...Array(30).keys()].map(k => 'c' + Math.floor(k / 5) + '_' + k % 5).find(id => { const w = P.tap(it, P.start(it), id); return w.no; }); let w = P.start(it); if (!ok(!!t, KEYS[i] + ': a square that does nothing')) continue;
+  for (let k = 1; k <= 4; k++) { w = P.tap(it, w, t); ok(P.ask(it, w) === 'Nothing happens there.' && w.used === 0, `${KEYS[i]}: tap ${k} for nothing is said and costs nothing`); ok(/vgames-stir/.test(P.plate(it, w, box)) === (k === 3), `${KEYS[i]}: after three of them the pieces stir once (${k})`); }
+  const m = P.fill(it, it.answer.slice(0, 1)); ok(P.ask(it, m) === it.ask && !m.dead, KEYS[i] + ': a tap that does something ends it');
+}
 /* ---------- run them, then spoil something and see whether each one notices ---------- */
 const all = items(); for (const [name, f] of Object.entries(CHECK)) { const bad = f(all); ok(!bad.length, name + ': ' + bad.slice(0, 3).join(' | ')); }
 for (const [i, it] of all.entries()) { const s = study(it.data); console.log(`  ${KEYS[i]} ${it.data.rule.padEnd(8)} shortest ${s.min} of ${it.data.budget} moves, ${s.count} ways, blind play ${(100 * s.blind).toFixed(1)} %, needed after one, two, three taps at most ${s.after.join(', ')}; ${s.positions} positions, ${s.lost.length} lost`); }

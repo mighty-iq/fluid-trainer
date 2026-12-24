@@ -2,7 +2,7 @@
    The start: the first tries are kept in `tries` and always read together (E.read). That gives the level, the careful level below it from which the puzzles are aimed, and how often this player misses a puzzle all the same.
    After params.start.puzzles tries the list is closed. From there the level goes on from where it stands, every first try moves all three numbers a little, and the care goes away over the next tries.
    The state L lives in the save: { G, uG, K, uK, W, uW, tries, low, slip, care, miss, last5, off, day, n, log }
-     tries: [[difficulty, right 1|0, 1 if it hides a law, 1 help was used · 2 skipped, 1 if played beside the round], …], the difficulty less the offsets of that moment, zeros at the end left out · null when the start is over
+     tries: [[difficulty, right 1|0, 1 if it hides a law, how: 1 help was used · 2 skipped · 3 wrong with the quick answer · 4 right on a puzzle that has a quick answer, 1 if played beside the round], …], the difficulty less the offsets of that moment, zeros at the end left out · null when the start is over
      low: the careful level, as long as the start lasts · care: [how far below the level the puzzles are aimed from, tries left] after it
      n: how many tries there were · log: the last twenty of them, [type, difficulty, right, hides a law, how, beside, expectation handed in | null], so that E.undo can take one out */
 (function () {
@@ -47,10 +47,12 @@
 
   /* ---------- the start: a list of first tries, read together ---------- */
   const GRID = Array.from({ length: 81 }, (_, i) => -6.5 + 0.15 * i);
-  const part = how => how === 2 ? P().recovery.skip_counts : how ? P().recovery.help_counts : 1;
+  /** What a try weighs: help before it, a skip and the quick answer are parts of a miss. The quick answer says how somebody goes about it, and little about how much they can do: on an easy puzzle it is just as wrong.
+      Whoever always checks still hits it by luck, in about `quick_by_luck` of the misses. So that their level stays right, a right answer weighs as much less on a puzzle that has a quick answer. */
+  const part = how => { const R = P().recovery; return [1, R.help_counts, R.skip_counts, R.quick_counts, 1 - (1 - R.quick_counts) * R.quick_by_luck][how || 0]; }, aided = how => how === 1 || how === 2;
   const weight = t => part(t[3]) * (t[4] ? P().start.beside_counts : 1);
   /** How far right answers have taken the care away: each one counts one, a miss takes `miss_takes_back` of them back. A miss on a puzzle that hides a law says nothing here, and neither does a puzzle played beside the round. */
-  E.score = tries => { const S = P().start, most = (S.careful_at_most - S.careful) / S.bolder_per_right; let n = 0; for (const [, ok, law, how, beside] of tries) if (!beside) n = ok ? Math.min(most, n + 1) : law && !how ? n : Math.max(0, n - S.miss_takes_back); return n; };
+  E.score = tries => { const S = P().start, most = (S.careful_at_most - S.careful) / S.bolder_per_right; let n = 0; for (const [, ok, law, how, beside] of tries) if (!beside) n = ok ? Math.min(most, n + 1) : law && !aided(how) ? n : Math.max(0, n - S.miss_takes_back * (how === 3 ? part(3) : 1)); return n; };
   /** Reads the list: { G, low, slip }. All levels are weighed by how well they explain it.
       Before the first try that is level.start, give or take `spread`. A known puzzle can go wrong by a slip and an unknown one be right by luck, so one odd answer says little; and some players slip often, whatever their level (`slippery`), which shows in misses far below what they solve. A puzzle that hides a law goes wrong for most people, so a miss there says next to nothing. Older tries count less and less.
       G: the middle of them, half lie below it. low: the careful level, with only a share of `careful` below it; right answers move it up to the level itself and a little above it (E.score), and who reads as weak is spared a little more. slip: how often this player gets a known puzzle wrong. */
@@ -71,9 +73,9 @@
   const KEPT = 60;
 
   /* ---------- one first try ---------- */
-  /** A try: [type, difficulty, right 1|0, hides a law 1|0, how: 1 solved with help before a first try · 2 skipped without a try, beside 1|0, the expectation handed in | null]. */
+  /** A try: [type, difficulty, right 1|0, hides a law 1|0, how: 1 solved with help before a first try · 2 skipped without a try · 3 wrong with the quick answer · 4 right although there was one, beside 1|0, the expectation handed in | null]. */
   const LOG = 20, hides = item => !!(item.law && !item.law.open), a_try = (type, item, ok, how, beside, given) => [type, +E.difficulty(item).toFixed(3), ok ? 1 : 0, hides(item) ? 1 : 0, how, beside ? 1 : 0, given === undefined ? null : given];
-  const expect = (L, [type, b, , door, how, , given]) => given !== null ? given : how && door ? Math.min(E.expected(L, type, b), P().lines.right_first_time_expected.before_the_name) : E.expected(L, type, b);
+  const expect = (L, [type, b, , door, how, , given]) => given !== null ? given : aided(how) && door ? Math.min(E.expected(L, type, b), P().lines.right_first_time_expected.before_the_name) : E.expected(L, type, b);
   /** Moves the general level, the offset of the kind and that of the world. */
   function move(L, t) {
     const [type, b, ok, door, how, beside] = t, V = P().level, U = V.catch_up, { k, w } = keys(type), exp = expect(L, t), x = part(how), off = (ok - exp) * x, open = !!L.tries; let boost = 1;
@@ -92,8 +94,8 @@
     L.n = (L.n || 0) + 1; L.log = (L.log || []).concat([t]).slice(-LOG); L.miss = ok ? 0 : L.miss + 1;
     if (how !== 2) L.last5 = L.last5.concat(ok).slice(-P().recovery.hard_run[1]);
   }
-  /** One first try. Returns { expected, before }: the state before it, for E.undo. beside: played outside the round (Play here, a Rematch from the shelf). */
-  E.answer = (L, type, item, ok, expected, beside) => { const before = TR.clone(L), t = a_try(type, item, ok, 0, beside, expected), exp = expect(L, t); move(L, t); return { expected: exp, before }; };
+  /** One first try. Returns { expected, before }: the state before it, for E.undo. beside: played outside the round (Play here, a Rematch from the shelf). quick: the wrong answer was the quick one, `quick_counts` of a miss. For kindness it is a whole one. */
+  E.answer = (L, type, item, ok, expected, beside, quick) => { const before = TR.clone(L), t = a_try(type, item, ok, ok ? item.trap ? 4 : 0 : quick ? 3 : 0, beside, expected), exp = expect(L, t); move(L, t); return { expected: exp, before }; };
   /** Solved with help before a first try: `help_counts` of a miss. For kindness it is a whole one: it joins the last five and the misses in a row. */
   E.helped = (L, type, item, beside) => move(L, a_try(type, item, false, 1, beside));
   /** Skipped before a first try: `skip_counts` of a miss. It joins the misses in a row, but not the last five. */

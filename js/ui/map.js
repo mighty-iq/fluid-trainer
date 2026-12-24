@@ -77,22 +77,40 @@
     }
     return d;
   }
+  /** Banks of fog over the empty land, as old maps draw clouds: where they lie has nothing to do with what is hidden there. */
+  function banks(S) {
+    const lit = litAt(S), later = M.later(S).map(x => x.at), r = TR.rng('banks'), at = []; let s = '';
+    for (let k = 0; k < 420 && at.length < 14; k++) {
+      const x = 26 + r() * (W - 52), y = 26 + r() * (base - 82), z = 0.75 + r() * 0.55, wide = 47 * z; if (lit.some(q => Math.hypot((x - q[0]) / 1.1, y - q[1] - 4) < 62 + 24 * z) || later.some(q => Math.hypot(x - q[0], y - q[1]) < 44 + 24 * z) || at.some(q => Math.hypot(x - q[0], (y - q[1]) * 1.6) < 84) || Object.values(ASK).some(q => Math.abs(x - q[0]) < 58 + wide && Math.abs(y - q[1] + 4) < 12 + 16 * z)) continue;
+      const turn = r() < 0.5 ? -1 : 1; at.push([x, y]); s += `<g class="bank" style="--i:${at.length % 4}"><g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(z * turn).toFixed(2)} ${z.toFixed(2)})"><path class="puff" d="M-40 12a10 10 0 0 1 1-20a15 15 0 0 1 26-9a18 18 0 0 1 32 3a13 13 0 0 1 20 9a9 9 0 0 1 0 17Z"/><path d="M-27-3a9 9 0 0 1 12-5M3-9a11 11 0 0 1 14 2M-50 18h34M-6 18h52M-32 24h40"/></g></g>`;
+    }
+    return s;
+  }
   /** The kinds the draw keeps for later that lie on this player's paper: [{ kind, place, at }]. */
   M.later = S => TR.params.draw.list.filter(k => TR.measure.closed(S, k)).map(kind => { const place = TR.type(TR.measure.typeOf(kind)).place; return { kind, place, at: AT[place] }; }).filter(x => x.at && x.at[1] < base - 30);
 
-  /** o: { line: law shown, fog: the land nobody has been to can be tapped, tap: places can be tapped, crop: [x, y, w, h], bare: no names, grow: the isolines draw themselves } */
+  /** The name of a line, on the line itself, where it covers no hill. */
+  function tag(pts, name, lit, crop, esc) {
+    const w = Math.min(230, name.length * 8.4 + 22); let best = null; for (let i = 1; i < pts.length; i++) for (const t of [0.3, 0.4, 0.5, 0.6, 0.7]) {
+      const [a, b] = [pts[i - 1], pts[i]], nx = -(b[1] - a[1]) * 0.16, ny = (b[0] - a[0]) * 0.16, cx = (a[0] + b[0]) / 2 + nx, cy = (a[1] + b[1]) / 2 + ny, q = k => (1 - t) * (1 - t) * a[k] + 2 * t * (1 - t) * [cx, cy][k] + t * t * b[k], x = TR.clamp(q(0), Math.max(0, crop[0]) + w / 2 + 6, Math.min(W, crop[0] + crop[2]) - w / 2 - 6), y = q(1), out = y < crop[1] + 18 || y > crop[1] + crop[3] - 18, far = (out ? -999 : 0) + Math.min(...lit.map(h => Math.hypot(Math.max(0, Math.abs(x - h[0]) - w / 2 - 20), Math.max(0, Math.abs(y - h[1] - 8) - 34)))) - Math.abs(x - q(0)) * 0.6;
+      if (!best || far > best[0]) best = [far, x, y];
+    }
+    return best ? `<g class="tag" transform="translate(${best[1].toFixed(1)} ${best[2].toFixed(1)})"><rect x="${-w / 2}" y="-14" width="${w}" height="28" rx="14"/><text y="5" text-anchor="middle"${name.length * 8.4 + 22 > 230 ? ` textLength="${w - 18}" lengthAdjust="spacingAndGlyphs"` : ''}>${esc(name)}</text></g>` : '';
+  }
+
+  /** o: { line: law shown, fog: the land nobody has been to can be tapped, tap: places can be tapped, crop: [x, y, w, h], bare: no names, grow: the isolines and the line draw themselves, label: the name of the line stands on it, glow: this place has a ring } */
   M.svg = function (S, o) {
     o = o || {}; M.fit(S); const ROAD = road(), g = land(S), crop = o.crop || [0, 0, W, H], esc = TR.esc; let s = '';
     s += `<g class="far">${g.far.map(d => `<path d="${d}"/>`).join('')}</g>`;
     s += `<g class="near">${g.lines.map((d, i) => `<path pathLength="1" style="--i:${i}" d="${d}"${i % 4 === 3 ? ' class="fat"' : ''}/>`).join('')}</g>`;
-    if (o.fog) s += `<g class="fog" data-fog><rect x="0" y="0" width="${W}" height="${Math.round(base - 24)}"/><path d="${mist(S)}"/></g>`;
+    if (o.fog) s += `<g class="fog" data-fog><rect x="0" y="0" width="${W}" height="${Math.round(base - 24)}"/><path d="${mist(S)}"/>${banks(S)}</g>`;
     s += `<path class="road" d="${ROAD}"/><path class="road in" d="${ROAD}"/>`;
     for (const k of SETTINGS) { const [x, y] = settingAt(k), met = S.seenSettings && S.seenSettings[k]; s += `<circle class="mile${met ? ' met' : ''}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${met ? 3.6 : 2}"/>`; }
     const lit = id => S.places[id] && S.places[id].lit, regions = new Set(TR.registry.filter(t => !t.case && lit(t.place)).map(t => t.region)); if (S.seenSettings) regions.add('life');
     const law = o.line, l = law && S.lines[law], bare = o.bare;
     if (l && (l.dotted || l.named)) {
       const keys = M.lineOf(S, law), pts = keys.map(M.point).filter(Boolean);
-      s += `<path class="line${l.named ? '' : ' dotted'}" d="${curve(pts)}"/>`;
+      s += `<path class="line${l.named ? '' : ' dotted'}"${l.named ? ' pathLength="1"' : ''} d="${curve(pts)}"/>`;
       if (!l.named && pts.length === 2) { const a = pts[1], x = TR.clamp(a[0] + (180 - a[0]) * 0.55, 40, 320), y = TR.clamp(a[1] + 78, 60, H - 40); s += `<path class="line dotted open" d="M${a[0]} ${a[1]}Q${(a[0] + x) / 2 + 14} ${(a[1] + y) / 2} ${x} ${y}"/><g class="quest"><circle cx="${x}" cy="${y}" r="12"/><text x="${x}" y="${y + 6}" text-anchor="middle">?</text></g>`; }
       for (let i = 0; i < pts.length; i++) { const st = l.stops[keys[i]]; s += `<circle class="stop${st && !st.first ? ' ring' : ''}" cx="${pts[i][0]}" cy="${pts[i][1]}" r="6.5"/>`; }
     }
@@ -104,6 +122,8 @@
       const steps = TR.places[id].levels, held = p.held;
       s += `<g class="hill" ${o.tap ? `data-place="${id}" tabindex="0" role="button" aria-label="${esc(name)}, height ${p.gauge}: ${esc(steps[(Math.max(1, p.gauge) - 1) >> 1])}"` : ''}><rect x="${x - 44}" y="${y - 30}" width="88" height="66" fill="transparent"/><path class="peak" d="M${x} ${y - 6}l6 10h-12z"/><text class="name" text-anchor="middle">${twoLines(name).map((n, i) => `<tspan x="${x}" y="${y + 18 + i * 13}">${esc(n)}</tspan>`).join('')}</text><text class="deep" x="${x + 9}" y="${y + 3}">${p.gauge}${held ? '•' : ''}</text></g>`;
     }
+    if (o.glow && AT[o.glow]) s += `<circle class="glow" cx="${AT[o.glow][0]}" cy="${AT[o.glow][1] + 4}" r="44"/>`;
+    if (o.label && l && l.named) s += tag(M.lineOf(S, law).map(M.point).filter(Boolean), l.named.name, litAt(S), crop, esc);
     return `<svg class="map${o.grow ? ' grow' : ''}" viewBox="${crop.join(' ')}" role="img" aria-label="Your map">${s}${bare ? '' : '<g class="reg"><path d="M10 4v12M4 10h12M350 4v12M344 10h12M10 ' + (H - 16) + 'v12M4 ' + (H - 10) + 'h12M350 ' + (H - 16) + 'v12M344 ' + (H - 10) + 'h12"/></g>'}</svg>`;
   };
 })();
