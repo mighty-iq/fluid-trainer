@@ -25,7 +25,7 @@ const TWO = EASY.flatMap(a => EASY.filter(b => b !== a).map(b => [`${a} | ${b}`,
 /* rules about one kind of bead, which a figure of the same name would follow */
 const SHAPES = ['o', '#', '^', 'd'], NAMED = SHAPES.slice(0, 3).flatMap(k => [[`${k} leaves`, r => r.split(k).join('')], [`${k} first`, r => k.repeat(n(r, k)) + r.split(k).join('')], [`${k} last`, r => r.split(k).join('') + k.repeat(n(r, k))], [`only ${k}`, r => k.repeat(n(r, k))], [`${k} twice`, r => r.split(k).join(k + k)]]);
 /** Runs a rule about names over a row of figures and says which cards come out; null if two cards of one name can't be told apart. */
-const byName = (f, q, D) => { const y = [...q].map(c => SHAPES[+D.figs[c][0]]), names = {}; [...q].forEach((c, i) => { (names[y[i]] = names[y[i]] || new Set()).add(c); }); const z = f(y.join('')); if (z === null || [...z].some(k => !names[k] || names[k].size > 1)) return null; return [...z].map(k => [...names[k]][0]).join(''); };
+const byName = (f, q, D) => { const y = [...q].map(c => SHAPES[+D.figs[c][0]]), names = {}; [...q].forEach((c, i) => { (names[y[i]] = names[y[i]] || new Set()).add(c); }); const z = f(y.join('')); if (z === y.join('')) return q; if (z === null || [...z].some(k => !names[k] || names[k].size > 1)) return null; return [...z].map(k => [...names[k]][0]).join(''); };
 
 /* ---------- 1 the sentence that explains it ---------- */
 const DO2 = { 'the last one comes to the front': PLAIN['the last comes to the front'], 'the first one goes to the end': PLAIN['the first goes to the end'], 'the row turns round': rev, 'the two ends change places': ends };

@@ -1,0 +1,27 @@
+/* Probe the box, with beads. Everything here starts with probe-strings; the beads come from the world Strings. */
+.probe-strings{position:relative;margin:0 auto;color:var(--ink)}
+.probe-strings-m{width:100%}.probe-strings-m.lit{filter:none}
+.probe-strings-box{fill:color-mix(in srgb,var(--mark) 12%,var(--panel));stroke:var(--ink);stroke-width:2.4;stroke-linejoin:round}
+.probe-strings-own .probe-strings-box{fill:var(--bad2);stroke:var(--bad);stroke-dasharray:6 4}
+.probe-strings-eye{fill:var(--panel);stroke:var(--ink);stroke-width:2}.probe-strings-dot{fill:var(--ink)}
+.probe-strings-ink{fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round}.probe-strings-lamp{fill:var(--lamp);stroke:var(--ink);stroke-width:1.8}
+.probe-strings-card{fill:var(--panel);stroke:var(--ink);stroke-width:1.6}.probe-strings-t{fill:var(--ink);font-size:12.5px;font-weight:650}
+.probe-strings-q{fill:var(--mark);font-size:20px;font-weight:800}
+.probe-strings-cap{text-align:center;font-size:13.5px;line-height:20px;color:var(--mute);font-weight:550;white-space:nowrap}
+.probe-strings-cap b{color:var(--ink);font-weight:750}.probe-strings-yours{color:var(--bad);font-weight:700}.probe-strings-real{color:var(--ink);font-weight:700}
+.probe-strings-tape{position:relative;border-top:1.5px solid var(--edge)}
+.probe-strings-run{position:absolute;border-bottom:1px solid var(--line)}.probe-strings-run.lit{filter:none}
+.probe-strings-run.bad{border-radius:7px;box-shadow:inset 0 0 0 2px var(--bad);background:var(--bad2)}
+.probe-strings-mine{background:var(--mark2)}.probe-strings-plus{box-shadow:inset 3px 0 0 var(--bad)}
+.probe-strings-n{fill:var(--mute);font-size:12px;font-weight:650}
+.probe-strings-to{fill:none;stroke:var(--mute);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.probe-strings-none{stroke:var(--mute);stroke-width:2.6;stroke-linecap:round}
+.probe-strings-ok{fill:none;stroke:var(--ok);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.probe-strings-no{fill:none;stroke:var(--bad);stroke-width:2.4;stroke-linecap:round}
+.probe-strings-want .strings-b{stroke:var(--bad)}
+.probe-strings-ask{margin-top:8px;border:2px solid var(--edge);border-radius:9px;background:var(--panel)}.probe-strings-ask.lit{filter:none}
+.probe-strings-now{border-color:var(--mark)}.probe-strings-won{border-color:var(--ok);background:var(--ok2)}
+.probe-strings-tools{display:grid;gap:8px;justify-items:center}.probe-strings-tools .strings-keys{width:100%}
+.probe-strings-line{display:flex;gap:8px;align-items:center;justify-content:center}
+.probe-strings-feed,.probe-strings-back{height:46px;padding:0 10px;font-size:15px;white-space:nowrap}
+.probe-strings-back{font-size:13px;padding:0 4px;width:60px;min-width:60px;line-height:1.1;white-space:normal}

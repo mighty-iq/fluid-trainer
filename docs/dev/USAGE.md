@@ -180,6 +180,9 @@ The counts of "found" are the numbered points in each report, not single puzzles
 | Table and hands: Fable's second round (old way) | reviewer | Fable | max | 368,707 (last run) | unspoken, hands | 18 (3 serious): 10 old ones not gone, 8 new | |
 | Works and setseen: round of fixes | builder | Opus | max | 250,750 (last run) | works, setseen | | |
 | Rival and constraint: the only first review (new way) | reviewer | Opus | max | 388,339 (last run) | rival, constraint | 21 (6 serious) | no second reviewer |
+| Switch and mix: Fable's check (new way) | reviewer | Fable | max | 536,876 (last run) | switch, mix | 20 (4 serious): 13 old ones not gone, 7 new | |
+| Beads: last fixes | builder | Opus | max | 174,468 (last run) | sequence.strings, sort.strings | | |
+| Networks: Fable's second round (old way) | reviewer | Fable | max | 660,191 (last run) | sequence.networks, roles.networks | 22 (6 serious): 7 old ones not gone, 15 new | |
 
 "Last run": a restart of the machine at about 18:04 UTC stopped these six builders after two to three hours. They went on from their saved state, and only the part after the restart has a number.
 

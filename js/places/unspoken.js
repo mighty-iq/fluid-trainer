@@ -23,7 +23,7 @@
 (function () {
   'use strict';
   const TR = globalThis.TR, D = it => it.data, range = n => Array.from({ length: n }, (_, i) => i), f1 = x => Math.round(x * 10) / 10, clamp = TR.clamp, esc = TR.esc;
-  const NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'], num = n => NUM[n] || String(n), cap = s => s[0].toUpperCase() + s.slice(1), list = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1];
+  const NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'], num = n => NUM[n] || String(n), sg = n => n < 0 ? '−' + -n : String(n), an = f => (/^(8|11|18)/.test(f) ? 'an ' : 'a ') + f, cap = s => s[0].toUpperCase() + s.slice(1), list = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1];
   const SIDE = 0.62, SLIT = 0.16, RIM = 0.04, SLIVER = 0.085;      // a tile, the least gap between two groups and to the end of the mat, how much of a tile may lie on the edge of a frame; one place is 1
 
   /* ---------- the hand ---------- */
@@ -117,7 +117,7 @@
     /* n: all that can be seen on the mat, added up */
     sum(d, s, g, V, look) {
       const o = total(d, s, V); let t = ''; for (const p of o.parts) look(p.ids, t += p.t); if (o.bad) { look(o.bad.ids, '?'); return { say: o.bad.bad }; } if (!o.parts.length) return { say: 'There is no number on the mat.' };
-      const right = o.sum === g.n; look(o.parts.flatMap(p => p.ids), `${t.replace(/, /g, ' + ')} = ${o.sum}`); return { right, say: o.sum < 0 ? `${t}: that is less than nothing.` : `${t}: ${o.sum} in all${right ? '' : `, not ${g.n}`}.` };
+      const right = o.sum === g.n; look(o.parts.flatMap(p => p.ids), `${t.replace(/, /g, ' + ')} = ${sg(o.sum)}`); return { right, say: o.sum < 0 ? `${t}: that is less than nothing.` : `${t}: ${o.sum} in all${right ? '' : `, not ${g.n}`}.` };
     },
     /* every tile shows the same number */
     same(d, s, g, V, look) {
@@ -141,7 +141,7 @@
     bare(d, s, g, V, look) { for (const i of range(d.f.length)) { const l = held(d, s, V, i); look([d.t.length + i], l.length ? 'a tile' : 'empty'); if (l.length) return { say: 'A tile still lies in this frame.' }; } return { right: true, say: 'No tile lies in a frame.' }; },
     /* l: only these faces can be seen, and every tile is on the mat */
     seen(d, s, g, V, look) {
-      const off = allThere(d, s), up = d.t.map((_, k) => k).filter(k => V.at[k] && V.at[k].up), l = up.map(k => d.t[k][0]), want = g.l.slice(); for (const k of up) { const i = want.indexOf(d.t[k][0]); look([k], d.t[k][0]); if (i < 0) return { say: `A ${d.t[k][0]} can still be seen.` }; want.splice(i, 1); }
+      const off = allThere(d, s), up = d.t.map((_, k) => k).filter(k => V.at[k] && V.at[k].up), l = up.map(k => d.t[k][0]), want = g.l.slice(); for (const k of up) { const i = want.indexOf(d.t[k][0]); look([k], d.t[k][0]); if (i < 0) return { say: `${cap(an(d.t[k][0]))} can still be seen.` }; want.splice(i, 1); }
       if (off >= 0) { look([off], 'beside the mat'); return { say: 'A tile lies beside the mat. Every tile has to stay on it.' }; } if (want.length) return { say: `The ${want[0]} can’t be seen.` }; return { right: true, say: `Only the ${l.join(' and the ')} can be seen. No tile is missing.` };
     },
     /* n: so many tiles in every frame. A pile counts as its tiles */
@@ -163,9 +163,11 @@
     /* n rows, and each adds up to s; or n rows of `len` tiles. Across, down or slanting */
     rows(d, s, g, V, look) {
       const P = V.at.map((p, k) => p && p.up ? Object.assign({ k }, p) : null).filter(Boolean);
-      if (g.len) { const L = threes(P, g.len); L.slice(0, g.n).forEach((l, i) => look(l.map(p => p.k), num(i + 1))); if (L.length >= g.n) return { right: true, say: `${cap(num(g.n))} rows of ${num(g.len)}. ${cap(num(twice(L.slice(0, g.n))))} tile${twice(L.slice(0, g.n)) === 1 ? ' counts' : 's count'} more than once.` }; if (!L.length) look(P.slice(0, 1).map(p => p.k), 'none'); return { say: L.length ? `Only ${num(L.length)} row${L.length > 1 ? 's' : ''} of ${num(g.len)} so far.` : `No row of ${num(g.len)} yet.` }; }
-      const U = units(d, s, V), all = lanes(d, U), good = all.filter(l => TR.sum(l.map(u => u.n)) === g.s), ways = subsets(good, g.n).find(q => new Set(q.flat().flatMap(u => u.ids)).size === P.length) || subsets(good, g.n)[0], t = l => l.map(u => u.t).join(' + ');
+      if (g.len) { const L = threes(P, g.len); L.slice(0, g.n).forEach((l, i) => look(l.map(p => p.k), num(i + 1))); if (L.length >= g.n) return { right: true, say: `${cap(num(g.n))} rows of exactly ${num(g.len)}. ${cap(num(twice(L.slice(0, g.n))))} tile${twice(L.slice(0, g.n)) === 1 ? ' counts' : 's count'} more than once.` }; if (!L.length) look(P.slice(0, 1).map(p => p.k), 'none'); const four = P.some(p => [[1, 0], [0, 1], [1, 1], [1, -1]].some(([a, b]) => range(g.len + 1).every(i => P.some(q => Math.abs(q.x - p.x - a * i) < 0.2 && Math.abs(q.y - p.y - b * i) < 0.2)))); return { say: four ? `Four in a row are no row of three. ${L.length ? `Only ${num(L.length)} row${L.length > 1 ? 's' : ''} so far.` : 'No row so far.'}` : `${L.length ? `Only ${num(L.length)} row${L.length > 1 ? 's' : ''} of exactly ${num(g.len)} so far.` : `No row of exactly ${num(g.len)} yet.`}` }; }
+      const off = V.at.findIndex(p => !p), under = V.at.findIndex(p => p && !p.up); if (off >= 0) { look([off], 'beside the mat'); return { say: `The ${d.t[off][0]} lies beside the mat.` }; } if (under >= 0) { look([under], '?'); return { say: 'One tile is covered.' }; }
+      const U = units(d, s, V), all = lanes(d, U), good = all.filter(l => TR.sum(l.map(u => u.n)) === g.s), ids = q => new Set(q.flat().flatMap(u => u.ids)), ways = subsets(good, g.n).find(q => ids(q).size === P.length), some = !ways && subsets(good, g.n)[0], t = l => l.map(u => u.t).join(' + ');
       if (U.bad) { look(U.bad.ids, '?'); return { say: U.bad.bad }; } if (ways) { ways.forEach(l => look(l.flatMap(u => u.ids), `${t(l)} = ${g.s}`)); const two = ways.flat().find((u, i, z) => z.indexOf(u) !== i); return { right: true, say: `${ways.map(l => l.map(u => u.t).join(', ')).join(' and ')}: each makes ${g.s}.${two ? '' : ''}` }; }
+      if (some) { some.forEach(l => look(l.flatMap(u => u.ids), `${t(l)} = ${g.s}`)); const alone = P.find(p => !ids(some).has(p.k)); look([alone.k], 'in no row'); return { say: `Two rows make ${g.s}, but the ${sayOf(d, s, alone.k)} stands in neither of them.` }; }
       if (good.length) { look(good[0].flatMap(u => u.ids), `${t(good[0])} = ${g.s}`); const rest = all.filter(l => l !== good[0] && !l.every(u => good[0].includes(u))).sort((a, b) => b.length - a.length)[0], sum = rest && TR.sum(rest.map(u => u.n)); if (rest) look(rest.flatMap(u => u.ids), `${t(rest)} = ${sum}`); return { say: rest ? `One row makes ${g.s}. The other one makes ${sum}.` : `One row makes ${g.s}. There is no other row.` }; }
       const l = all.filter(x => x.length > 1).sort((a, b) => b.length - a.length)[0]; if (l) look(l.flatMap(u => u.ids), `${t(l)} = ${TR.sum(l.map(u => u.n))}`); else look(P.slice(0, 1).map(p => p.k), '…'); return { say: l ? `This row makes ${TR.sum(l.map(u => u.n))}, not ${g.s}.` : 'There is no row yet.' };
     },
@@ -181,13 +183,8 @@
     },
     /* s: the first frame makes s[0], the second one s[1], and every tile lies in a frame */
     two(d, s, g, V, look) {
-      const own = [0, 1].map(i => held(d, s, V, i)), N = row1(d).map(cap); for (const i of [0, 1]) { const o = total(d, s, V, k => own[i].includes(k)), x = o.parts.map(p => p.t).join('').replace(/, /g, ' + '); if (o.bad) { look(o.bad.ids, '?'); return { say: o.bad.bad }; } look([d.t.length + i].concat(own[i]), own[i].length ? `${x} = ${o.sum}` : 'nothing'); if (o.sum !== g.s[i]) return { say: own[i].length ? `${N[i]} makes ${o.sum}, not ${g.s[i]}.` : `Nothing lies in ${N[i].toLowerCase()}.` }; }
+      const own = [0, 1].map(i => held(d, s, V, i)), N = row1(d).map(cap); for (const i of [0, 1]) { const o = total(d, s, V, k => own[i].includes(k)), x = o.parts.map(p => p.t).join('').replace(/, /g, ' + '); if (o.bad) { look(o.bad.ids, '?'); return { say: o.bad.bad }; } look([d.t.length + i].concat(own[i]), own[i].length ? `${x} = ${sg(o.sum)}` : 'nothing'); if (o.sum !== g.s[i]) return { say: own[i].length ? `${N[i]} makes ${sg(o.sum)}, not ${g.s[i]}.` : `Nothing lies in ${N[i].toLowerCase()}.` }; }
       const out = d.t.findIndex((_, k) => !own[0].includes(k) && !own[1].includes(k)); if (out >= 0) { look([out], 'in no frame'); return { say: V.at[out] ? `The ${sayOf(d, s, out) || d.t[out][0]} lies in no frame.` : 'A tile lies beside the mat, in no frame.' }; } const both = own[0].filter(k => own[1].includes(k)); return { right: true, say: `${g.s[0]} and ${g.s[1]}.${both.length === 1 ? ` The ${sayOf(d, s, both[0]) || d.t[both[0]][0]} counts in both.` : ''}` };
-    },
-    /* by: all tiles in one row, and neighbours differ by so much or more */
-    gaps(d, s, g, V, look) {
-      const off = allThere(d, s), W = words1(d, s, V).filter(r => r.length), w = W.flat(); if (off >= 0) { look([off], 'beside the mat'); return { say: 'A tile lies beside the mat.' }; } if (V.at.some(p => !p.up)) { look([V.at.findIndex(p => !p.up)], '?'); return { say: 'One tile is covered.' }; } if (W.length > 1) { look(W[1][0].ids, '?'); return { say: 'The tiles don’t lie in one row.' }; } let t = '';
-      for (let i = 0; i < w.length; i++) { look(w[i].ids, t += (i ? ', ' : '') + (w[i].t || '?')); if (w[i].n === undefined) return { say: w[i].bad || 'That is no number.' }; if (w[i].ids.length > 1) return { say: `${w[i].t}: tiles that touch are one number. Each has to stand on its own.` }; if (i && Math.abs(w[i].n - w[i - 1].n) < g.by) return { say: `${w[i - 1].t} and ${w[i].t}: only ${Math.abs(w[i].n - w[i - 1].n)} apart.` }; } return { right: true, say: `${t}: every step is ${g.by} or more.` };
     },
     /* the first puzzle of all: the first tile lies in the frame, and the arrow points at it */
     fetch(d, s, g, V, look) {
@@ -196,7 +193,7 @@
     /* s: what can be seen in every frame adds up to this, and every tile lies in a frame. left: the rest lies beside the mat */
     each(d, s, g, V, look) {
       const F = range(d.f.length), own = F.map(i => held(d, s, V, i)); let t = '';
-      for (const i of F) { const o = total(d, s, V, k => own[i].includes(k)), x = o.parts.map(p => p.t).join('').replace(/, /g, ' + '); if (o.bad) { look(o.bad.ids, '?'); return { say: o.bad.bad }; } look([d.t.length + i].concat(own[i]), own[i].length ? `${x} = ${o.sum}` : 'nothing'); if (o.sum !== g.s) return { say: own[i].length ? `This frame makes ${o.sum}, not ${g.s}.` : 'Nothing lies in this frame.' }; }
+      for (const i of F) { const o = total(d, s, V, k => own[i].includes(k)), x = o.parts.map(p => p.t).join('').replace(/, /g, ' + '); if (o.bad) { look(o.bad.ids, '?'); return { say: o.bad.bad }; } look([d.t.length + i].concat(own[i]), own[i].length ? `${x} = ${sg(o.sum)}` : 'nothing'); if (o.sum !== g.s) return { say: own[i].length ? `This frame makes ${sg(o.sum)}, not ${g.s}.` : 'Nothing lies in this frame.' }; }
       const out = d.t.findIndex((_, k) => !own.some(l => l.includes(k)) && (V.at[k] || !g.left)); if (out >= 0) { look([out], 'in no frame'); return { say: V.at[out] ? `The ${sayOf(d, s, out) || d.t[out][0]} lies in no frame.` : 'A tile lies beside the mat, in no frame.' }; }
       const n = own.flat().length - new Set(own.flat()).size, one = own.flat().find((k, i, l) => l.indexOf(k) !== i); return { right: true, say: `${g.s} in every frame.${n === 1 ? ` The ${sayOf(d, s, one)} counts for two.` : ''}` };
     },
@@ -241,7 +238,7 @@
     /* n: so many tiles can be seen, they add up to s, and a tile lies only on a smaller one */
     piles(d, s, g, V, look) {
       const off = allThere(d, s), up = d.t.map((_, k) => k).filter(k => V.at[k] && V.at[k].up), on = s.p.flatMap(t => t[2]).flatMap(p => p.slice(1).map((k, i) => [k, p[i]])).find(([k, j]) => +sayOf(d, s, k) <= +sayOf(d, s, j)); if (off >= 0) { look([off], 'beside the mat'); return { say: 'A tile lies beside the mat. All of them have to stay on it.' }; } if (on) { look([on[0]], '?'); return { say: `The ${d.t[on[0]][0]} lies on a tile that is not smaller.` }; }
-      const o = total(d, s, V); let t = ''; for (const p of o.parts) look(p.ids, t += p.t); if (o.bad) { look(o.bad.ids, '?'); return { say: o.bad.bad }; } if (up.length !== g.n) return { say: `${cap(num(up.length))} tiles can be seen, not ${num(g.n)}.` }; if (o.parts.length !== up.length) return { say: `${t}: tiles that touch are one number.` }; look(up, `${t.replace(/, /g, ' + ')} = ${o.sum}`); return { right: o.sum === g.s, say: o.sum < 0 ? `${t}: that is less than nothing.` : `${t}: ${o.sum} in all${o.sum === g.s ? '' : `, not ${g.s}`}.` };
+      const o = total(d, s, V); let t = ''; for (const p of o.parts) look(p.ids, t += p.t); if (o.bad) { look(o.bad.ids, '?'); return { say: o.bad.bad }; } if (up.length !== g.n) return { say: `${cap(num(up.length))} tiles can be seen, not ${num(g.n)}.` }; if (o.parts.length !== up.length) return { say: `${t}: tiles that touch are one number.` }; look(up, `${t.replace(/, /g, ' + ')} = ${sg(o.sum)}`); return { right: o.sum === g.s, say: o.sum < 0 ? `${t}: that is less than nothing.` : `${t}: ${o.sum} in all${o.sum === g.s ? '' : `, not ${g.s}`}.` };
     }
   };
   /** All rows of `n` tiles that can be seen, across, down or slanting. */
@@ -319,7 +316,7 @@
     const tops = d.t.map((_, k) => k).filter(k => !V.at[k] || V.at[k].up); let mine = null;
     if (free) { if (d.on) board(things(d) - 1); tops.filter(k => k !== c).forEach(k => block(k)); range(d.f.length).sort((p, q) => d.f[q][0] * d.f[q][1] - d.f[p][0] * d.f[p][1] || p - q).forEach(i => band(d.t.length + i)); if (c !== null && c !== undefined && isTile(d, c)) block(c); last = { spots, L }; return `<g class="unspoken-hits">${o.join('')}</g>`; }
     add('m', 1, L.up + 1, L.W - 2, L.H - L.up - 2, 'beside the mat'); add('n', L.x, L.y, d.w * P, d.h * P, 'the mat');
-    for (const j of range(d.w * d.h)) if (!isTile(d, c) || !s.p.some(t => t[0] === j)) { const [x, y] = mid(L, j % d.w, Math.floor(j / d.w)); add('p' + j, x - P / 2, y - P / 2, P, P, `row ${Math.floor(j / d.w) + 1}, place ${j % d.w + 1}`); }
+    const under = o.length, wider = {};
     if (isTile(d, c)) {
       const t = tops.filter(k => k !== c && V.at[k] && !carried(d, k)); for (const k of t) { const [x, y] = mid(L, V.at[k].x, V.at[k].y); add('i' + k, x - T / 2, y - P / 2, T, P, `on top of ${name(k)}, ${whereIs(k)}`); }
       /* The edge of a tile: the gap beside it and a little of the tile. Where the gap to the next one is wide enough for two fingers, its nearer half belongs to each of the two; else it belongs to the left one. */
@@ -327,10 +324,15 @@
         const k = side === 'r' ? l[l.length - 1] : l[0], dir = side === 'r' ? 1 : -1; if (k === c || carried(d, k) || !put(d, s, c, side, k)) continue; const a = V.at[k], n = side === 'r' ? g[i + 1] : g[i - 1], edge = a.x + dir * SIDE / 2, next = n ? V.at[side === 'r' ? n[0] : n[n.length - 1]].x - dir * SIDE / 2 : null, gap = n ? Math.abs(next - edge) : 9, end = (side === 'r' ? d.w - 0.5 + 5 / P : -0.5 - 5 / P);
         let to; if (gap < SIDE) { const two = (gap / 2 + 0.12) * P >= 35.5; if (!two && side === 'l') continue; to = two ? edge + dir * gap / 2 : next + dir * IN; } else to = dir * Math.min(dir * (edge + dir * 0.38), dir * end); let from = edge - dir * (gap < SIDE && (gap / 2 + 0.12) * P >= 35.5 ? 0.12 : IN); if (Math.abs(to - from) * P < 36) from = to - dir * 36 / P;
         edges.push([side + k, Math.min(from, to), Math.max(from, to), y, `at the ${side === 'r' ? 'right' : 'left'} edge of ${name(k)}, ${whereIs(k)}`]); } }); });
+      /* A free place beside a number that sticks out of its own: edge and place share what is left, and the place borrows from the next free one. */
+      const isFree = q => q >= 0 && q < d.w * d.h && !s.p.some(t => t[0] === q);
+      for (const e of edges) { const right = e[0][0] === 'r', y = e[3], x = Math.round(right ? e[2] - 0.01 : e[1] + 0.01), q = y * d.w + x; if (x < 0 || x >= d.w || !isFree(q)) continue; const wall = x + (right ? 0.5 : -0.5), left = Math.abs(wall - (right ? e[2] : e[1])) * P; if (left >= 36) continue;
+        const room = Math.abs(wall - (right ? e[1] : e[2])) * P, own = room >= 72 ? room - 36 : room / 2; if (right) e[2] = e[1] + own / P; else e[1] = e[2] - own / P; const next = right ? x + 1 : x - 1, more = Math.max(0, 36 - (room - own)) / P; if (more && next >= 0 && next < d.w && isFree(y * d.w + next)) wider[q] = right ? [0, more] : [more, 0]; }
       for (const [id, a, b, y, say] of edges) { const [x, yy] = mid(L, a, y); add(id, x, yy - P / 2, (b - a) * P, P, say); }
       /* the tile in the hand gives way to the edges beside it, but keeps a finger's width */
       const p = V.at[c]; if (p) { const [x, y] = mid(L, p.x, p.y), near = edges.filter(e => e[3] === p.y).map(e => [mid(L, e[1], 0)[0], mid(L, e[2], 0)[0]]), W = Math.max(36, T); let lo = x - W / 2, hi = x + W / 2; for (const [a, b] of near) { if ((a + b) / 2 < x) lo = Math.max(lo, Math.min(b, x - 18)); else hi = Math.min(hi, Math.max(a, x + 18)); } mine = [lo, hi - lo]; }
     }
+    { const above = o.splice(under), all = range(d.w * d.h).filter(j => !isTile(d, c) || !s.p.some(t => t[0] === j)); for (const j of all.filter(j => !wider[j]).concat(all.filter(j => wider[j]))) { const [x, y] = mid(L, j % d.w, Math.floor(j / d.w)), [l, r] = wider[j] || [0, 0]; add('p' + j, x - P / 2 - l * P, y - P / 2, P * (1 + l + r), P, `row ${Math.floor(j / d.w) + 1}, place ${j % d.w + 1}`); } o.push(...above); }
     (isTray(d, c) ? board : isTile(d, c) ? block : band)(c, ' unspoken-mine'); last = { spots, L }; return `<g class="unspoken-hits">${o.join('')}</g>`;
   }
   /** What a tile looks like, never what it means: a lying 1 is "a 1, lying". */
@@ -373,7 +375,7 @@
     id: 'unspoken', name: 'The table', version: 1,
     how: 'Tap a thing, then tap where it goes: a free place, the edge of a tile, the top of a thing, or the table beside the mat. Tap a thing twice and it turns. A pin holds a thing in its place. The sentence says what must be so in the end. Check reads what lies on the mat, as anybody would who comes to the table.',
     levels: ['Two or three things', 'Pins and frames', 'Rows and signs', 'Several frames', 'The whole table', 'Everything you know'],
-    ideas: [], script: {}, things, begin, clone, put, turn, see, says, look, total, words1, fits, middleOf, pinned, isTile, keyOf, scene, geo, SIDE, num, cap, list, range,
+    ideas: [], script: {}, things, begin, clone, put, turn, see, says, look, total, words1, fits, middleOf, pinned, isTile, keyOf, scene, geo, SIDE, num, cap, list, range, an,
     start: it => ({ s: begin(D(it)), c: null }), plate, tools, plateAgain: true, toolsHeight: (it, v) => (v.wide || v.h < 600 ? 46 : 70) + (it.guide ? 6 : 0), tap,
     main: (it, w) => ({ label: 'Check', ready: keyOf(w.s) !== keyOf(begin(D(it))), final: true, why: 'Nothing on the table has changed yet.' }),
     value: (it, w) => w.s, fill: (it, a) => ({ s: a, c: null }), judge, run, tell, words, keys, why: it => D(it).why,

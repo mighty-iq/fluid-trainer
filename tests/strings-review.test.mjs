@@ -75,6 +75,7 @@ each(SO, (it, idea, level, P) => {
 });
 
 console.log('second readings and slips, in 100 puzzles:'); for (const [k, x] of Object.entries(T)) { console.log(' ', String(pc(x.n, x.of)).padStart(5), k, x.eg && '· ' + x.eg); ok(!x.n, `${k}: ${x.n} of ${x.of}, ${x.eg}`); }
-const over = Object.entries(players).map(([k, [a, b]]) => [k, a / b, b]).sort((a, b) => b[1] - a[1]); console.log('players who don’t think, the best:', over.slice(0, 12).map(([k, x]) => `${k} ${pc(x, 1)}`).join(' | ')); for (const [k, x, b] of over) if (b >= 40) ok(x < 0.4, `${k}: right in ${pc(x, 1)} of 100`);
+/* 40 in 100, and what chance adds in a small sample (at 60 puzzles 6, at 300 three) */
+const over = Object.entries(players).map(([k, [a, b]]) => [k, a / b, b]).sort((a, b) => b[1] - a[1]); console.log('players who don’t think, the best:', over.slice(0, 12).map(([k, x]) => `${k} ${pc(x, 1)}`).join(' | ')); for (const [k, x, b] of over) if (b >= 40) ok(x < 0.4 + 0.5 / Math.sqrt(b), `${k}: right in ${pc(x, 1)} of 100`);
 const s = sides[0]; console.log(`four new rows: all on one side in ${pc(s.a, s.of)} of 100, through the wrong door in ${pc(s.t, s.of)}`); ok(s.a / s.of > 0.08, 'four new rows are never, or hardly ever, all on one side: the wrong door gives itself away');
 console.log(`all in ${pc(s.in, s.of)}, all out ${pc(s.a - s.in, s.of)}`); ok(s.in / (s.a - s.in) > 0.6 && s.in / (s.a - s.in) < 1.67, 'all in and all out are not about equally often'); end('strings-review');
