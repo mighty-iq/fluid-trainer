@@ -14,7 +14,7 @@
   /** The first try. Only here do level and depth move. Returns { expected, before, marks } */
   R.first = function (S, step, item, ok, day) {
     if (step.role !== 'practice') return { expected: null, before: null, marks: [] };
-    const p = C.place(S, item.place), before = { level: TR.clone(S.level), place: TR.clone(p), opened: p.held };
+    L.renew(S); const p = C.place(S, item.place), before = { level: TR.clone(S.level), place: TR.clone(p), opened: p.held };
     const a = L.answer(S.level, step.type, item, ok, step.expected), D = P().depth, marks = [];
     p.n++; S.puzzles++; S.sinceNew++; p.hist = p.hist.concat([[item.level, ok ? 1 : 0, day]]).slice(-40);
     const g = L.gauge(S.level, step.type), last = p.hist.slice(-D.down_after_misses[1]).filter(h => !h[1]).length;
@@ -31,7 +31,7 @@
   /** The puzzle is left. Returns { lit } */
   R.left = function (S, step, item, r, day) {
     if (!['practice', 'wall', 'sent', 'stay'].includes(step.role)) return { lit: false };      // cases, lessons, sealed puzzles, visitors and Climb leave no trace on the map or the shelf
-    if (r.helped && r.first === null && step.role === 'practice' && L.helped) L.helped(S.level, step.type, item);      // help used: half a miss for the level, nothing for the hill
+    if (r.helped && r.first === null && step.role === 'practice') { L.renew(S); L.helped(S.level, step.type, item); }      // help used: half a miss for the level, nothing for the hill
     const p = C.place(S, item.place), out = { lit: false }, idea = item.idea[0] === '_' ? item.sister : item.idea;
     if (r.solved && !r.helped && !p.lit) { p.lit = day; out.lit = true; }
     if (idea && !r.fits) {

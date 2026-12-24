@@ -15,7 +15,7 @@ function play(seed, ability, sees, perVisit) {
   for (const p of ['teach', 'order']) { const x = C.place(S, p); x.lit = x.lit || day; }
   C.start(S, day);
   for (let n = 0; n < rounds; n++) {
-    const plan = S.plan, had = { cases: 0, laws: 0, other: 0 }; let guard = 0; out.steps.push(plan.slots.map(x => x.what).join());
+    if (!out.free && !L.protectedNow(S.level, S.settings.pace)) out.free = S.round; const plan = S.plan, had = { cases: 0, laws: 0, other: 0 }; let guard = 0; out.steps.push(plan.slots.map(x => x.what).join());
     for (;;) {
       const s = plan.step; if (!s || ++guard > 9) break;
       if (s.what !== 'puzzle') had.other++;
@@ -38,7 +38,7 @@ for (const k of ['first', 'second', 'peak', 'last', 'second law', 'peak law']) {
 console.log(table.join('\n')); console.log('seconds a round', TR.med(all.flatMap(o => o.rounds.filter(r => r.round > 3).map(r => r.secs))));
 for (const [k, want] of [['first', 0.88], ['second', 0.77], ['peak', 0.66], ['last', 0.85]]) { const h = from9(k); ok(Math.abs(mean(h.map(x => x[1])) - want) < 0.07, `right first time in ${k}: ${pc(mean(h.map(x => x[1])))}, wanted about ${pc(want)}`); }
 ok(all.every(o => o.rounds[0].types.join() === 'missing.figures,bet,probe.machines,order.grids'), 'round 1 is the script'); ok(all.every(o => o.named.key === 2), 'the first line gets its name in round 2');
-ok(mean(all.map(o => o.named.order && o.named.order <= 11 ? 1 : 0)) > 0.9, 'the second line has its name by round 11: ' + pc(mean(all.map(o => o.named.order && o.named.order <= 11 ? 1 : 0)))); ok(all.every(o => o.dotted.order >= 7), 'order is dotted at the end of round 7 or later');
+ok(mean(all.map(o => o.named.order && o.named.order <= 11 ? 1 : 0)) > 0.9, 'the second line has its name by round 11: ' + pc(mean(all.map(o => o.named.order && o.named.order <= 11 ? 1 : 0)))); ok(all.every(o => o.dotted.order >= 7 || o.free < o.dotted.order), 'order is dotted at the end of round 7 or later, earlier only for players who were out of the protected start before');
 ok(mean(all.map(o => o.named.never ? 1 : 0)) > 0.75, `the third line gets a name: ${pc(mean(all.map(o => o.named.never ? 1 : 0)))}, round ${TR.med(all.filter(o => o.named.never).map(o => o.named.never))}`); ok(all.every(o => Object.keys(o.named).concat(Object.keys(o.dotted)).every(x => TR.laws[x].say.length === 4)), 'a law without sentences is never drawn or named');
 ok(all.every(o => { const d = {}; for (const [rd, day] of o.cases) if (rd > 8) d[day] = (d[day] || 0) + 1; return Object.values(d).every(n => n <= P.case.per_day); }), 'at most two cases a day after the script'); ok(all.every(o => o.rounds.every(r => r.cases <= 1)), 'at most one case a round');
 ok(all.every(o => o.law.every(n => n <= 1)), 'at most one law puzzle a round'); ok(all.every(o => o.rounds.every(r => new Set(r.types).size === r.types.length)), 'no type twice in a round');

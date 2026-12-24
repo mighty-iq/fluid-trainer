@@ -37,4 +37,11 @@ says(f"({A['ideas']['in_impossible']} in *Impossible?*, {A['ideas']['in_unspoken
 no, yes = map(int, re.search(r'mark held after twelve weeks: (\d+) for players who learn nothing, (\d+) for the others', S).groups())
 if abs(no - yes) <= 1: says('players who learn nothing hold as many marks after twelve weeks as the others', 'marks')
 else: bad.append(f'marks: {no} against {yes}, the plan says as many')
+import math
+B, F, K = A['start'], A['level'], rd('receipts/start_level.txt'); aim = lambda up, row: round(100 / (1 + math.exp(-(math.log(B['kind_target'] / (1 - B['kind_target'])) - B['kind_falls_per_logit'] * up - B['kind_falls_per_right_in_a_row'] * row))))
+says(f"The first {B['puzzles']} counted tries", 'start'); says(f"aimed at {aim(0, 0)} % or more. The aim falls with the level ({aim(1, 0)} % one logit above the start, {aim(2, 0)} % two logits above) and with every right answer in a row ({aim(0, 5)} % after five at the start value, {aim(0, 10)} % after ten)", 'aim of the start'); says(f"the hardest puzzle solved so far a {B['hardest_solved_counts_as']:.0%} one".replace('%', ' %'), 'limit of the start')
+says(f"stands at −{-F['start']}, give or take {B['spread']:g} logits. For the first {B['puzzles']} counted tries", 'level at the start'); says(f"by a slip ({100 * B['slip']:.0f} %) and a hard one right by luck ({100 * B['luck']:.0f} %)", 'slips'); says('level is {} logits off on average; with the rule of the first two builds it was {}'.format(*re.search(r'level after 25 puzzles, all players: ([\d.]+) off, before ([\d.]+)', K).groups()), 'start check')
+says(f"at {A['recovery']['next_target']:.0%} or more (in *Harder* at {A['round']['harder']['first']:.0%})".replace('%', ' %'), 'after two misses'); says(f"at least {100 * A['floors_per_12_rounds']['share_built_or_acted']:.0f} % of all answers built or acted ({g(r'answers built or acted, 12 a week: .*?average (\d+)', S)} % on average)", 'built floor')
+if A['recovery']['help_counts'] != .5: bad.append('help: the plan says half a miss')
+if 'All limits hold.' not in K: bad.append('the start check has failed lines')
 print('\n'.join(bad) if bad else 'Every number checked in PLAN.md agrees with the data.'); sys.exit(1 if bad else 0)

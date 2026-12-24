@@ -13,7 +13,7 @@ out('data/params.js', '/* Made by tools/build.mjs from docs/dev/params.json. Do 
 const cat = JSON.parse(read('docs/dev/catalogue.json')), live = JSON.parse(read('data/live.json'));
 const line = id => { const t = cat.types.find(x => x.id === id); if (!t) throw new Error('not in the catalogue: ' + id); return { id, place: t.place, world: t.world.toLowerCase(), region: t.region, kind: t.kind, role: t.role, laws: t.laws, secs: t.secs, status: 'live' }; }, reg = live.types.map(line);
 const places = Object.values(cat.places).map(p => ({ id: p.id, region: p.region, name: live.types.some(i => cat.types.find(t => t.id === i).place === p.id) ? p.name : null }));
-out('data/registry.js', '/* Made by tools/build.mjs from docs/dev/catalogue.json and data/live.json. Do not edit. */\nglobalThis.TR.registry = ' + JSON.stringify(reg, null, 1) + ';\nglobalThis.TR.regions = ' + JSON.stringify(cat.regions) + ';\nglobalThis.TR.landmarks = ' + JSON.stringify(places) + ';\n');
+out('data/registry.js', '/* Made by tools/build.mjs from docs/dev/catalogue.json and data/live.json. Do not edit. */\nglobalThis.TR.registry = ' + JSON.stringify(reg, null, 1) + ';\nglobalThis.TR.regions = ' + JSON.stringify(cat.regions) + ';\nglobalThis.TR.landmarks = ' + JSON.stringify(places) + ';\n' + 'globalThis.TR.traps = ' + JSON.stringify(live.traps || {}) + ';\nglobalThis.TR.unseen = ' + JSON.stringify(live.unseen || []) + ';\n');
 
 /* ---------- the pages ---------- */
 const man = JSON.parse(read('tools/manifest.json')), css = man.css.filter(has), js = [...man.engine, ...man.ui].filter(has), miss = [...man.css, ...man.engine, ...man.ui].filter(f => !has(f));

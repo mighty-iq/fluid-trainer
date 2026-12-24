@@ -66,7 +66,7 @@
       }
     });
   }
-  F.pace = a => { S.settings.pace = S.settings.pace === a ? 'normal' : a; save(); U.toast(S.settings.pace === 'normal' ? 'Back to the usual.' : a === 'easier' ? 'Easier from the next puzzle on.' : 'Harder from the next puzzle on.'); };
+  F.pace = a => { S.settings.pace = S.settings.pace === a ? 'normal' : a; const card = document.body.dataset.at === 'card'; if ((card || document.body.dataset.at === 'page') && !S.now && C.again && C.again(S)) { save(); if (card) F.card(); else TR.app.redraw(); } else save(); U.toast(S.settings.pace === 'normal' ? 'Back to the usual.' : a === 'easier' ? 'Easier from the next puzzle on.' : 'Harder from the next puzzle on.'); };
   F.send = recipe => { const b = TR.brand; U.give(`Can you crack this one?\n${b.address ? b.address + '#p=' + recipe : 'Code: ' + recipe}\nMade by the Chimera community: <${b.chimera}>`, 'Copied. Send it to a friend.'); };
 
   /* ---------- on ---------- */

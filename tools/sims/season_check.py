@@ -32,7 +32,7 @@ def leaves(d, path=''):
 TEXT_ONLY = {
     'level.catch_up.': 'played by the app, tests/season.test.mjs', 'level.law_counts': 'played by the app, tests/season.test.mjs', 'round.visit_ends_after_minutes': 'screen test', 'round.suggest_stop_after': 'screen test', 'round.puzzles_min': 'reported, not steered',
     'round.harder.': 'played by check "harder"', 'round.easier.': 'screen test', 'goal_rounds_per_week': 'the three cells',
-    'recovery.skips_of_a_kind_before_asking': 'screen test', 'novelty.own_tries_before_told': 'coin, pool file',
+    'recovery.skips_of_a_kind_before_asking': 'screen test', 'recovery.help_counts': 'tools/sims/start_check.mjs', 'novelty.own_tries_before_told': 'coin, pool file',
     'case.words_max': 'text test', 'case.bets_where_the_first_impulse_is_right': 'bank test', 'case.claims_that_stand': 'bank test', 'case.bank_per_month': 'bank test',
     'ideas.in_': 'bank test', 'ideas.per_place_with_own_engine': 'bank test', 'ideas.held_back': 'register test',
     'puzzle.': 'generator tests', 'questions.per_puzzle': 'screen test',
@@ -55,6 +55,7 @@ S = A['answer_seconds']
 sig = lambda x: 1 / (1 + math.exp(-x)); logit = lambda p: math.log(p / (1 - p))
 DAYS = {6: ([0, 2, 4], 2), 12: ([0, 1, 3, 5], 3), 24: ([0, 1, 2, 3, 4, 5], 4), 'one': ([0, 1, 2, 3, 4, 5], 1)}      # days of the week, rounds per visit
 SPEED = (.75, 1, 1.4)
+GRID = [-6.5 + .15 * i for i in range(81)]                                     # the levels the start chooses between, as in js/engine/level.js
 
 # What people learn is assumed, not known. 1 SD between people = 1.2 logits.
 LEARN = dict(overall=.0010, kind=.018, kind_max=1.2, law_known_before=.30, law_after_naming=.55, notice_with_law=.80, habit=(.60, .35, .20))
@@ -64,7 +65,7 @@ class Player:
         r = s.r = random.Random(seed); s.goal, s.sp, s.learn = goal, speed, learn; s.pace = r.lognormvariate(0, .22); s.faint = faint
         s.g0 = s.g = r.gauss(0, 1.2) if ability is None else ability; s.kd = {k: r.gauss(0, .5) for k in KINDS}; s.gain = defaultdict(float)
         s.G = A['level']['start']; s.K = defaultdict(float); s.W = defaultdict(float); s.uG = 1.0; s.uK = defaultdict(lambda: 1.0); s.uW = defaultdict(lambda: 1.0)
-        s.steps = 0; s.climbing = True; s.settle = 0; s.T = A['round']['harder' if harder else 'targets']
+        s.post = [math.exp(-.5 * ((g - s.G) / A['start']['spread']) ** 2) for g in GRID]; s.tries = 0; s.row = 0; s.solved = A['level']['zero']; s.harder = harder; s.T = A['round']['harder' if harder else 'targets']
         s.open, s.active, s.un, s.kn = [], [], Counter(), Counter(); s.kindmet, s.typemet = {}, {}; s.sincenew = 0; s.woke = Counter(); s.newat = []
         s.rd = 0; s.puz = 0; s.cases = 0; s.t = Counter(); s.secs_round = []; s.log = []; s.case_day = Counter(); s.day = 0; s.visit = 0
         k = DRAW[:]; r.shuffle(k); n = A['draw']['early']; s.early, s.late = k[:n], k[n:]; s.seal = deque(); s.sealed = Counter(); s.lastseal = -9; s.band = None; s.sealdone = Counter(); s.lateopen = {}
@@ -81,10 +82,11 @@ class Player:
     def truth(s, t, b): return s.g + s.kd[t['kind']] + s.gain[t['kind']] - b + s.r.gauss(0, .6)
 
     def puzzle(s, t, p, slot, law=None, scored=True, level=None):
-        r, k, w = s.r, t['kind'], t['world'] or t['place']; L = A['level']; top = L['zero'] + L['levels'] * L['logits_per_level']
-        b = min(top, max(L['zero'], s.G + s.K[k] + s.W[w] - logit(p))) if level is None else L['zero'] + (level - .5) * L['logits_per_level']   # a puzzle of the opening script is the same for everybody
+        r, k, w = s.r, t['kind'], t['world'] or t['place']; L = A['level']
+        if level is None: level = min(L['levels'], max(1, math.floor((s.aim(p) + s.K[k] + s.W[w] - L['zero']) / L['logits_per_level']) + 1))      # whole levels, as the app deals them; a puzzle of the opening script has its own and is the same for everybody
+        b = L['zero'] + (level - .5) * L['logits_per_level']
         exp = sig(s.G + s.K[k] + s.W[w] - b)
-        q = sig(s.truth(t, b)); door = law and slot != 'script'                                          # the three puzzles of the opening script show the law openly: no wrong door
+        q = sig(s.truth(t, b)); door = law and (slot != 'script' or law not in PREPARED)                 # the puzzles of the two lines that the script prepares show the law openly: no wrong door
         if door: exp = A['lines']['right_first_time_expected']['after' if law in s.named else 'before_the_name']
         if s.faint and k == s.faint[0] and s.rd >= s.faint[1]: q = min(q, .4)                        # a kind that really breaks down, for the stuck rule
         if door: q = max(q, .85) if s.has[law] else min(q, A['lines']['wrong_door_avoided_by_luck_max'])
@@ -99,21 +101,14 @@ class Player:
         s.rk.append(k); s.rr.append(t['role']); s.rt.append(t['id'])
         if scored:
             kstep = lambda u, share: L['k0'] * (L['sure'] + L['unsure'] * u) * share * (ok - exp)
-            s.G += kstep(s.uG, L['shares']['overall']); s.K[k] += kstep(s.uK[k], L['shares']['kind']); s.W[w] += kstep(s.uW[w], L['shares']['world']); s.K[k] *= .995; s.W[w] *= .995
-            s.uG = max(0, s.uG - L['overall']['fall_per_answer'])
+            if s.post: s.read(b - s.K[k] - s.W[w], ok, door)
+            else: s.G += kstep(s.uG, L['shares']['overall']); s.uG = max(0, s.uG - L['overall']['fall_per_answer'])
+            s.K[k] += kstep(s.uK[k], L['shares']['kind']); s.W[w] += kstep(s.uW[w], L['shares']['world']); s.K[k] *= .995; s.W[w] *= .995
+            if s.post and s.tries >= A['start']['puzzles']: s.post = None; s.found_at = s.G - s.g      # the start is over; from here the level goes on from where it stands
             for u, i in ((s.uK, k), (s.uW, w)): u[i] = max(0, u[i] - L['offset']['fall_per_answer'])
-            if s.climbing:
-                if ok and exp > A['start']['climb_counts_if_expected_at_most'] + 1e-9: pass                    # too easy for this player to say anything
-                elif ok and s.steps < A['start']['climb_steps_max']: s.G += A['start']['climb_per_first_try']; s.steps += 1
-                else:
-                    s.climbing = False
-                    if not ok: s.G -= A['start']['first_miss_takes_back']; s.settle = A['start']['second_miss_within_puzzles']
-            elif s.settle:
-                s.settle -= 1
-                if not ok: s.G -= A['start']['second_miss_takes_back']; s.settle = 0
             if k in s.late and (s.rd < D_WINDOW or any(z[0] == k and z[2] == 'late before' for z in s.seal)): s.early_practice += 1
             s.un[t['id']] += 1; s.kn[k] += 1; s.g += LEARN['overall'] * s.learn; s.gain[k] += LEARN['kind'] * s.learn * (1 - s.gain[k] / LEARN['kind_max'])
-            s.hit[slot].append((s.rd, exp if p is None else p, exp, ok)); lv = math.floor((b - L['zero']) / L['logits_per_level']); h = s.hist[t['place']]; h.append((lv, ok, s.day)); need, of = A['depth']['held']
+            s.hit[slot].append((s.rd, exp if p is None else p, exp, ok)); lv = level; h = s.hist[t['place']]; h.append((lv, ok, s.day)); need, of = A['depth']['held']
             for c in range(s.held[t['place']] + 1, lv + 1):
                 w5 = [z for z in h if z[0] >= c][-of:]
                 if len(w5) == of and sum(z[1] for z in w5) >= need and len({z[2] for z in w5}) >= A['depth']['days']: s.held[t['place']] = c; s.ups.append((s.day, t['place'], c))
@@ -124,6 +119,19 @@ class Player:
         s.last5.append(ok); s.miss = 0 if ok else s.miss + 1; s.maxrun = max(s.maxrun, s.miss)
         if law: s.law_result(law, t['place'], ok, solved)
         return ok
+
+    # ---------- the start: the first tries are read together ----------
+    def read(s, b, ok, hides):
+        """One more first try. The level is the average of all levels, each weighed by how well it explains the tries so far; an easy puzzle can go wrong by a slip, a hard one right by luck."""
+        Q = A['start']; luck = Q['luck']; top = A['lines']['right_first_time_expected']['before_the_name'] if hides else 1 - Q['slip']
+        s.post = [w * (q if ok else 1 - q) for w, q in ((w, luck + (top - luck) * sig(g - b)) for g, w in zip(GRID, s.post))]; m = sum(s.post); s.post = [w / m for w in s.post]
+        s.G = sum(g * w for g, w in zip(GRID, s.post)); s.tries += 1; s.solved = max(s.solved, b) if ok else s.solved; s.row = s.row + 1 if ok else s.row if hides else 0
+    def aim(s, p):
+        """The difficulty with chance p, before the offsets of kind and world. During the start nobody is taken to be better than what makes the hardest puzzle solved so far a sure one."""
+        return (s.G if not s.post or s.harder else min(s.G, s.solved + logit(A['start']['hardest_solved_counts_as']))) - logit(p)
+    def kind(s):
+        """The least chance aimed at during the start: high at the start value and below, less the further the level has climbed and with every right answer in a row."""
+        Q = A['start']; return sig(logit(Q['kind_target']) - Q['kind_falls_per_logit'] * max(0, s.G - A['level']['start']) - Q['kind_falls_per_right_in_a_row'] * s.row) if s.post else 0
 
     # ---------- laws: found in three places, named, then stops ----------
     def pick_law(s, laws, place):
@@ -174,13 +182,11 @@ class Player:
 
     # ---------- the composer ----------
     def hard(s): n, of = A['recovery']['hard_run']; return len(s.last5) == of and sum(1 for z in s.last5 if not z) >= n
-    def protected(s): Q = A['start']; return s.climbing or s.rd <= (Q['short_until_round'] if s.steps >= Q['short_if_climbed_steps'] else Q['kind_until_round'])
+    def protected(s): return not s.harder and s.kind() > A['round']['targets']['second']
     def target(s, slot, p):
-        if s.climbing: p = max(p, A['start']['first_target'])
-        elif s.protected(): p = max(p, A['start']['kind_target'])
-        if s.miss >= A['recovery']['after_misses_in_a_row']: p = A['recovery']['next_target']
-        elif s.hard(): p = max(p, s.T['last'])
-        return p
+        if not s.harder: p = max(p, s.kind())
+        if s.miss >= A['recovery']['after_misses_in_a_row']: return max(p, s.T['first'] if s.harder else A['recovery']['next_target'])
+        return max(p, s.T['last']) if s.hard() else p
     def window(s, n): return s.log[-n:]
     def need(s, pool=None):
         """The floor this player is furthest behind on, seen over the last eleven rounds and this one."""
@@ -261,7 +267,9 @@ class Player:
                 elif e[0] == 'line': s.line_question(e[1])
                 else:
                     if 'new' in e: s.open_type(e[0])
-                    s.puzzle(BY[e[0]], None, 'script', next((x for x in e[1:] if x in LAWS), None), level=e[-1])
+                    x = next((x for x in e[1:] if x in LAWS), None); new = 'new' in e
+                    if s.harder and x not in PREPARED: s.puzzle(BY[e[0]], s.target('last' if new else 'second', T['last' if new else 'second']), 'script', x)      # who asks for harder puzzles gets them here too, except where the script prepares a line
+                    else: s.puzzle(BY[e[0]], None, 'script', x, level=e[-1])
         else:
             ready = [x for x in LAWS if x not in s.named and len(s.found[x]) >= A['lines']['places_to_find'] and len({region(p) for p in s.found[x]}) >= A['lines']['regions_min']]
             every = A['novelty']['new_type_every_puzzles_until_all_kinds_met'] if len(s.kindmet) < len(KINDS) - (3 if s.rd < D['late_open_from_round'] else 0) else A['novelty']['then_every']
@@ -350,6 +358,7 @@ class Player:
                                 measured=s.t['measured'] / sum(s.t.values()), held=sum(1 for v in s.held.values() if v > 0), stuck=len(s.stuck), g=s.g)
         return s
 
+PREPARED = {x for x, n in Counter(e[i] for v in [RAW['first_session']['before_the_map'], *RAW['first_session']['rounds'].values()] for e in v for i in (1, 2) if len(e) > i and e[i] in LAWS).items() if n >= 3}      # the lines whose three places come by script
 SCRIPTED = {e[0] for v in RAW['first_session']['rounds'].values() for e in v if e[0] in BY} | {e[0] for e in RAW['first_session']['before_the_map']}
 def med(x): x = sorted(x); return x[len(x) // 2] if x else float('nan')
 def q(x, p): x = sorted(x); return x[min(len(x) - 1, int(p * len(x)))] if x else float('nan')
@@ -400,13 +409,14 @@ def main():
     for nm, f, least in (('weak', lambda g: g < -1.2, .72), ('middle', lambda g: -1.2 <= g <= 1.2, .80), ('strong', lambda g: g > 1.2, .80)):
         z = [o for p in al if f(p.g0) for v in p.hit.values() for rd, _, _, o in v if rd <= 8]; check(f'right first time in the first eight rounds, {nm} players', pc(sum(z) / max(1, len(z))), sum(z) / max(1, len(z)) >= least, f'at least {pc(least)}')
     sharp = [o for p in al if p.g0 > 1.2 for v in p.hit.values() for rd, tg, _, o in v if 3 <= rd <= 8 and tg <= .75]; tot = [o for p in al if p.g0 > 1.2 for v in p.hit.values() for rd, tg, _, o in v if 3 <= rd <= 8]; check('strong players get real work in rounds 3 to 8', pc(len(sharp) / max(1, len(tot))) + ' of their puzzles aimed at 75 % or lower', len(sharp) / max(1, len(tot)) >= .25, 'at least 25 %')
+    off = [abs(p.found_at) for p in al]; check('level when the start is over, against the truth', f'middle {med(off):.2f} logits off, nine in ten within {q(off, .9):.2f}', med(off) <= .6 and q(off, .9) <= 1.4, 'half within one level of 0.6, nine in ten within 1.4')
     # floors and mix, blocks after round 12
     for goal in (12, 24):
         bl = [p.log[i:i + 12] for p in mid[goal] for i in range(12, min(288, len(p.log)) - 11, 12)]; T = lambda b: [BY[i] for z in b for i in z['types']]
         for g, f in GROUP.items():
             sh = sum(sum(map(f, T(b))) < A['floors_per_12_rounds'][g] for b in bl) / len(bl); check(f'blocks of twelve rounds below the floor "{g}", {goal} a week', pc(sh), sh <= .12, 'at most 12 %')
         sh = sum(sum(z['case'] for z in b) < A['floors_per_12_rounds']['everyday_cases'] for b in bl) / len(bl); check(f'the same for everyday cases, {goal} a week', pc(sh), sh <= .12, 'at most 12 %')
-        sh = sum(sum(t['place'] in BUILT for t in T(b)) / max(1, len(T(b))) < A['floors_per_12_rounds']['share_built_or_acted'] for b in bl) / len(bl); check(f'the same for answers built or acted, {goal} a week', pc(sh), sh <= .15, 'at most 15 %')
+        sh = sum(sum(t['place'] in BUILT for t in T(b)) / max(1, len(T(b))) < A['floors_per_12_rounds']['share_built_or_acted'] for b in bl) / len(bl); av = sum(t['place'] in BUILT for b in bl for t in T(b)) / sum(len(T(b)) for b in bl); check(f'the same for answers built or acted, {goal} a week', f'{pc(sh)} (average {pc(av)})', sh <= .15, 'at most 15 %')
         sh = sum(sum(t['role'] == 'solver' for t in T(b)) / max(1, len(T(b))) > A['mix']['solver_share_max_in_12_rounds'] for b in bl) / len(bl); av = sum(t['role'] == 'solver' for b in bl for t in T(b)) / sum(len(T(b)) for b in bl); check(f'blocks with too much plain solving, {goal} a week', f'{pc(sh)} (average {pc(av)})', sh <= .15, 'at most 15 %')
         w4 = [p.log[i:i + 4] for p in mid[goal] for i in range(12, min(288, len(p.log)) - 3)]; k3 = sum(max(Counter(k for z in w for k in z['kinds']).values() or [0]) > A['mix']['same_kind_max_in_4_rounds'] for w in w4) / len(w4); r3 = sum(len({r for z in w for r in z['roles']}) < A['mix']['roles_min_in_4_rounds'] for w in w4) / len(w4)
         check(f'four rounds with more than three of one kind, {goal} a week', pc(k3), k3 <= .05, 'at most 5 %'); check(f'four rounds with fewer than three roles, {goal} a week', pc(r3), r3 <= .10, 'at most 10 %')

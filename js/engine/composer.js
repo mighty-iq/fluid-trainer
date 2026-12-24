@@ -43,7 +43,7 @@
   };
   /** One puzzle of this type, aimed at a chance p of being right first time. */
   C.puzzle = function (S, type, slot, p, law, role) {
-    const r = rnd(S, slot + type), target = L.target(S.level, S.round, p, targets(S).last), level = L.levelFor(S.level, type, target);
+    L.renew(S); const r = rnd(S, slot + type), pace = S.settings.pace, target = L.target(S.level, p, targets(S), pace), level = L.levelFor(S.level, type, target, pace === 'harder');
     for (let k = 0; k < 6; k++) {
       const x = C.idea(S, type, level, law, r, slot === 'peak'), item = make(S, type, x.idea, x.level, r);
       if (!item) continue;
@@ -57,6 +57,7 @@
   const scripted = (S, e) => {
     const NAME = { 'missing.figures': { new: 'darker', again: 'full' }, 'order.grids': { again: S.round === 1 ? 'mirror' : 'fall' }, 'probe.machines': { new: 'lamp', again: 'plusdouble' }, last: { new: 'win' }, impossible: { new: 'home' }, truth: { new: 'other' } };
     const item = TR.scripted(e[0], NAME[e[0]][e[1]]); if (!item) return null;
+    if (S.settings.pace === 'harder' && !(item.law && item.law.open)) { const T = targets(S), own = C.puzzle(S, e[0], e[1] === 'new' ? 'new' : 'second', e[1] === 'new' ? T.last : T.second); if (own) return own; }      // who asks for harder ones gets them here too, except where the script prepares a line
     C.note(S, 'script ' + item.recipe); if (item.law) S.plan.lawDone++;
     return { what: 'puzzle', type: e[0], recipe: item.recipe, role: 'practice', slot: 'script', p: null, law: item.law ? item.law.id : null, expected: null, controls: e[1] === 'new' };
   };
@@ -114,7 +115,7 @@
     const last = S.plan.types.length ? null : (windowOf(S, 1)[0] || { types: [] }).types.slice(-1)[0];
     let c = all.filter(t => (count[t.kind] || 0) < P().mix.same_kind_max_in_4_rounds && !S.plan.kinds.includes(t.kind) && t.id !== last);
     if (!c.length) c = all.filter(t => !S.plan.kinds.includes(t.kind)); if (!c.length) c = all;
-    if (S.plan.lawDone) { const x = c.filter(t => !allLaw(t)); if (x.length) c = x; }
+    if (S.plan.lawDone || L.protectedNow(S.level, S.settings.pace)) { const x = c.filter(t => !allLaw(t)); if (x.length) c = x; }
     const g = need(S), narrowed = g ? c.filter(GROUP[g]) : []; if (narrowed.length) c = narrowed;
     const asked = (S.fewer || {}), w = c.map(t => 1 / Math.pow(1 + place(S, t.place).n, 0.7) / (asked[t.kind] ? 3 : 1)); let x = r() * TR.sum(w);
     for (let i = 0; i < c.length; i++) { x -= w[i]; if (x <= 0) return c[i]; } return c[c.length - 1];
@@ -122,7 +123,7 @@
   /** An ordinary puzzle for a slot. In the second place and the peak it may carry a law. */
   C.practice = function (S, slot, p, day, type, law) {
     const r = rnd(S, slot), t = type ? TR.type(type) : C.pickType(S, slot, r);
-    if (law === undefined && (slot === 'second' || slot === 'peak') && !S.plan.lawDone && !L.protectedNow(S.level, S.round) && S.level.miss < 2 && !L.hard(S.level)) {
+    if (law === undefined && (slot === 'second' || slot === 'peak') && !S.plan.lawDone && !L.protectedNow(S.level, S.settings.pace) && S.level.miss < 2 && !L.hard(S.level)) {
       const has = t.laws.filter(x => TR.places[t.place].ideas.some(i => i.law && i.law.id === x && !i.law.open)); law = N.pick(S, has, t.place, day, r);
     }
     return C.puzzle(S, t.id, slot, p, law || null);
@@ -163,9 +164,9 @@
   };
   /** Fills the slot that is due. A slot with nothing to give, or no time left, is dropped with its dot. */
   C.fill = function (S, day) {
-    const A = P(), plan = S.plan, T = targets(S);
+    L.renew(S); const A = P(), plan = S.plan, T = targets(S);
     while (plan.i < plan.slots.length) {
-      const s = plan.slots[plan.i]; let step = null;
+      const s = plan.slots[plan.i]; let step = null; plan.laws = plan.lawDone;
       if (s.what === 'script') step = scripted(S, s.e);
       else if (s.what === 'script-case') step = scriptCase(S, s.law);
       else if (s.what === 'line') { const l = S.lines[s.law]; if (l && !l.named && Object.keys(l.found).length >= A.lines.places_to_find) step = { what: 'line', law: s.law }; }
@@ -180,6 +181,12 @@
     }
     plan.step = null; return null;
   };
+  /** Harder or Easier was tapped while the next puzzle waits on the card: the same place gives another one for the new pace. What has been begun, a rematch and a case stay as they are. Returns true if the puzzle is another one now. */
+  C.again = function (S) {
+    const plan = S.plan, s = plan && plan.step, T = targets(S); if (!s || S.now || s.what !== 'puzzle' || s.role !== 'practice' || s.rematch) return false;
+    const slot = plan.slots[plan.i], laws = plan.lawDone; plan.lawDone = plan.laws || 0; const step = slot.what === 'script' ? scripted(S, slot.e) : C.puzzle(S, s.type, s.slot, s.slot === 'new' ? T.last : T[s.slot], s.law, s.role);
+    if (!step) { plan.lawDone = laws; return false; } plan.step = step; return step.recipe !== s.recipe;
+  };
   C.first = function (S, T, day) {
     if (taken(S)) { const step = firstLook(S, T, day); if (step) return step; }
     const i = S.rematch.findIndex(x => S.round - x.round >= 2 && !S.plan.kinds.includes(TR.type(x.type).kind) && L.expected(S.level, x.type, L.difficulty({ level: x.level })) >= 0.8);
@@ -193,7 +200,7 @@
     const M = P().moves, due = S.lessons.length < C.lessonsBuilt && S.round > M.lesson_after_round[S.lessons.length];
     if (due) return { what: 'lesson', move: M.order[S.lessons.length] };
     const ready = N.ready(S, S.round); if (ready.length) return { what: 'line', law: ready[0] };
-    if (!S.plan.lawDone && !L.protectedNow(S.level, S.round) && !L.hard(S.level) && S.level.miss < 2) for (const law of N.waiting(S)) {
+    if (!S.plan.lawDone && !L.protectedNow(S.level, S.settings.pace) && !L.hard(S.level) && S.level.miss < 2) for (const law of N.waiting(S)) {
       const c = live().filter(t => S.open.includes(t.id) && t.laws.includes(law) && !S.lines[law].found[t.place] && !S.plan.kinds.includes(t.kind) && TR.places[t.place].ideas.some(i => i.law && i.law.id === law && !i.law.open));
       if (c.length) { const t = c.sort((a, b) => place(S, a.place).n - place(S, b.place).n)[0], step = C.practice(S, 'second', T.second, day, t.id, law); if (step) { C.note(S, 'third place of ' + law); return step; } }
     }
