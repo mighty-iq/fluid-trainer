@@ -256,7 +256,7 @@
           : `<h2>Something is wrong here</h2><p>If the puzzle itself is wrong or can’t be read, it doesn’t count for or against you.</p><label class="sm" for="fr">What is wrong, if you like</label><input id="fr" type="text" maxlength="160" autocomplete="off"><div class="row"><button class="btn" data-act="close">It’s fine</button><button class="btn go" data-act="yes">Don’t count it</button></div>`,
           { label: 'About this puzzle', on: (x, b, close, el) => { if (x !== 'yes') return; const t = U.$('#fr', el).value.trim(); st.fits = true; if (o.onUndoFirst) o.onUndoFirst(st); if (o.onFitsNote) o.onFitsNote(t); close(); U.toast('Noted. This one doesn’t count.'); bar(); save(); } });
       }
-      if (d && !d.disabled && (answering() || st.phase === 'broke' && E.tools.contains(d))) act(d.dataset.do);
+      if (d && !d.disabled && (answering() || st.phase === 'broke' && (p.plateAgain || E.tools.contains(d)))      /* plateAgain: a place whose hand works on the plate */) act(d.dataset.do);
     }
     function onKey(e) {
       if (U.sheetOpen() || e.ctrlKey || e.metaKey || e.altKey) return;
