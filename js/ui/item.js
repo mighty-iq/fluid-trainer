@@ -182,12 +182,12 @@
       st.phase = 'run'; busy = true; E.say.innerHTML = ''; E.line.className = 'line'; bar(); if (o.onState) o.onState(Object.assign({}, st, { phase: right ? 'right' : free || (first && item.retry && g === null && !o.single) ? 'broke' : o.single ? 'closed' : 'told', work: o.single && !right && !free ? work : run.work || work }));
       await play(run.steps); if (dead) return;
       if (right) {
-        st.work = run.work || work; st.phase = 'right'; st.won = true; TR.sound.play('right'); decide(); asking = st.asked ? 1 : 0; talk(); bar(); E.item.classList.add('won'); save();
+        st.work = run.work || work; st.phase = 'right'; st.won = true; shut = performance.now() + 600; TR.sound.play('right'); decide(); asking = st.asked ? 1 : 0; talk(); bar(); E.item.classList.add('won'); save();
         if (asking) { for (let t = 0; t < 1700 && asking && !dead; t += 40) await U.wait(40); if (dead) return; asking = 0; open(); talk(); bar(); }
         return;
       }
       if (o.unlimited) { if (o.onWrong) o.onWrong(); st.phase = 'broke'; st.next = run.work || work; slip = performance.now() + 400; talk(); bar(); return save(); }
-      if (one && !free) { st.phase = 'closed'; st.won = false; talk(); bar(); return save(); }      // a rung: the run has shown where it stops, and the ladder goes on
+      if (one && !free) { st.phase = 'closed'; st.won = false; shut = performance.now() + 600; talk(); bar(); return save(); }      // a rung: the run has shown where it stops, and the ladder goes on
       if (free || (first && item.retry)) { st.phase = 'broke'; st.free = free; st.next = run.work || work; slip = performance.now() + 400; talk(); bar(); return save(); }
       // the second miss: the right rule plays slowly
       st.phase = 'broke'; talk(); st.phase = 'told'; busy = true; bar(); stopRun = null;
@@ -199,10 +199,10 @@
       st.phase = 'told'; busy = true; bar();
       const t = p.tell(item, st.work); st.work = t.work || p.fill(item, item.answer); st.verdict = t.say; talk(); draw(300);
       await play(t.steps, true); if (dead) return;
-      talk(); bar(); save();
+      shut = performance.now() + 600; talk(); bar(); save();
     }
 
-    let shut = 0;      // a sealed puzzle says only its verdict: a double tap on Check must not go past it
+    let shut = 0;      // the result has just appeared: a tap that was meant for the run, or a double tap on Check, must not go past it
     let slip = 0;      // and a tap on a key right behind a miss is one that came too late
     let held = 0;      // a test that can't be taken back was just made: a second tap right behind it is a slip
     function act(id) {
