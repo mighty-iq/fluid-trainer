@@ -86,8 +86,8 @@
     const id = type.split('.')[0], name = 'first_' + idea, f = TR.places[id].script[name], out = []; if (!S.seen['c:' + type] && !(S.places[id] && S.places[id].n)) out.push(['controls', 'c:' + type]);
     if (f && !S.seen[C.seenKey(type, name)] && (!f.when || f.when(item))) out.push([name, C.seenKey(type, name)]); return out;
   };
-  /** The same for a sealed pair, each once. */
-  const guidesOf = (S, pair) => { const out = [], keys = []; pair.list.forEach((x, k) => { const item = M.item(S, pair, k); if (item) for (const [name, key] of C.guides(S, x.type, item.idea, item)) if (!keys.includes(key)) { keys.push(key); out.push(name); } }); return out; };
+  /** What the whole sealed set of a kind needs, each once, before its first pair. Not pair by pair: "sometimes it can't be known" right before a puzzle of that sort would give it away. */
+  const guidesOf = (S, pair) => { const out = [], keys = []; for (const item of M.band(S, pair.kind).concat(pair.list.map((x, k) => M.item(S, pair, k)))) if (item) for (const [name, key] of C.guides(S, pair.list[0].type, item.idea, item)) if (!keys.includes(key)) { keys.push(key); out.push(name); } return out; };
 
   /* ---------- which types are in play ---------- */
   /* S.open: every type this player has met. S.active: the ones that come by themselves now (PLAN §7: at most 12, 7 of them plain solving, 2 of one kind; at least 2 each of planning and of second readings).

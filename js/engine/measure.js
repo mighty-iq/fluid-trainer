@@ -85,6 +85,8 @@
     return list.length ? { what: 'sealed', kind: x.kind, part: x.part, list } : null;
   };
   /** The puzzle to show: a copy of the finished item. Null if this version doesn't have it. */
+  /** The twelve puzzles this player will meet in a kind, in their band. */
+  M.band = (S, kind) => { const k = set(kind), o = S.sealed.order[kind]; return k && o && S.sealed.band !== null ? o.slice(0, D().before + D().after).map(n => k.bands[S.sealed.band][n].part) : []; };
   M.item = (S, step, k) => { const s = set(step.kind), z = step.list[k], x = s && z && (s.bands[S.sealed.band] || []).concat(s.bands.flat()).find(y => y.recipe === z.recipe); return x ? TR.clone(x.part) : null; };
   /** Which puzzle of the step is open: 0 or 1; the length of the list when all are done. */
   M.at = (S, step) => { const done = step.test ? [] : (S.sealed.done[step.kind] || []).map(z => z.n), k = step.list.findIndex(x => !done.includes(x.n)); return k < 0 ? step.list.length : k; };
