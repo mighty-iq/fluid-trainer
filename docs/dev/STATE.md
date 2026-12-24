@@ -1,6 +1,6 @@
 # STATE (rewrite at every milestone; under 100 lines)
 
-Phase 2, build. PLAN v4 is approved; the owner said go on (23 December 2026, 23:05 UTC). The rest of the second build is being repaired after its reviews, the third build is being prepared. 24 December 2026, 20:50 UTC.
+Phase 2, build. PLAN v4 is approved; the owner said go on (23 December 2026, 23:05 UTC). The rest of the second build is being repaired after its reviews, the third build is being prepared. 24 December 2026, 23:00 UTC.
 
 ## What stands
 - Go and repository name: 22 December 2026. The board had no answers, so its recommendations stand: name Isoline, Field map look, World maker later, the draw for everyone. The name lives in `data/brand.js` only.
@@ -12,9 +12,11 @@ Phase 2, build. PLAN v4 is approved; the owner said go on (23 December 2026, 23:
 
 ## In progress (agents; after a restart SendMessage to the id: they go on from their transcript)
 - Sealed puzzles, version 3 (184597b): all points of the second look repaired. Still open: a last look by two reviewers at what is new (ideas candle, stuck, relay, fair; vote band 2), because it is measurement.
-- Third build, brief `scratch/build/BUILD3.md` (its last section: lessons from the first six pairs). Twelve new types are built, none is open. `b3-strings` a70466773cc9bf63d builds carry, probe, teach with beads. Not started: C1, C2, C3.
-- Old way: Fable's second round found in Strings 12 points (6 serious), in Table 18 (3 serious); last fixes by `b1-strings` ad4c8470388de1872 and `a3-table-hands` a67bb71b0875e7522, then a new player each. Networks: `rev2-net-fable` ac08db98aec12deb5 at work (`review3-networks-fable.md`; builder ae4786e0f5eadb02f).
-- New way: pair 1 switch and mix with Fable's check a4ac2541f3d0ed8c3 (`review3-switch-fable.md`, copy `switch2`; builder a565019fb542f87c0); pair 2 works and setseen with Fable's check acda632137f443faa (`review3-works-fable.md`, copy `works2`; builder a83e3c80bfa00c6ad); pair 3 rival and constraint in the round of fixes (21 points, 6 serious; builder ae863d858c6a50754).
+- Third build, brief `scratch/build/BUILD3.md` (its last section: lessons from the first six pairs). None is open yet.
+- **Through everything, old way:** sequence.strings, sort.strings. Networks (79f483f) are through but for their new player (`newplayer5-ne5.md`). unspoken and hands had their player; a short batch of words and first meetings by a67bb71b0875e7522, then open.
+- **New way:** pairs 1 and 2 (switch, mix, works, setseen) after their last fixes (82a0d1c): short check by Opus on high (`review4-short.md`) and one new player, then open. Pair 3 rival and constraint: Fable's check a19a6aee2785a69fc (`review3-rival-fable.md`, copy `m3e`; builder ae863d858c6a50754). Pair 4 carry.strings and probe.strings: first review 28 points, 8 serious; round of fixes by a70466773cc9bf63d. Pair 5 teach.strings and missing.grids: `rev-teach-opus` aef7c4f63b590c147 and a new player (`review-teach3-opus.md`, `newplayer5-te5.md`, copies `m3e`, `m3ep`).
+- For the comparison, Fable's second look with and without wishes: Strings 12 / 11, Table 18 / 13, Networks 22 / 15 (old way); switch and mix 20 / 14, works and setseen 23 / 13 (new way); serious ones 6, 3, 6 against 4, 2.
+- Builders: `c1-grids` a8e29f4f5ee6a56bd (sequence, sort with pictures), `c2-numbers` a7398363cf90d7cc6 (guess, flaw, teach, twoways). Not started: C3.
 - Frozen copies in the private folder beside the repository, `frozen/`: `strings` (6514b36), `m3b` (7c67899), `np3` (the same with the eight new types open, for players), `works-rev` and `works` (aa79b32; the second open for players). `strings2` (6d69a9b). Lists of puzzles for players: `nplist.py`, reviewers' programs: `revprog/`, both in the private folder.
 All working files: `scratch/build/` (git-ignored, only in this container).
 
