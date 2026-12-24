@@ -1,6 +1,6 @@
 # STATE (rewrite at every milestone; under 100 lines)
 
-Phase 2, build. PLAN v4 is approved; the owner said go on (23 December 2026, 23:05 UTC). The rest of the second build is being repaired after its reviews, the third build is being prepared. 24 December 2026, 17:20 UTC.
+Phase 2, build. PLAN v4 is approved; the owner said go on (23 December 2026, 23:05 UTC). The rest of the second build is being repaired after its reviews, the third build is being prepared. 24 December 2026, 19:00 UTC.
 
 ## What stands
 - Go and repository name: 22 December 2026. The board had no answers, so its recommendations stand: name Isoline, Field map look, World maker later, the draw for everyone. The name lives in `data/brand.js` only.
@@ -8,14 +8,14 @@ Phase 2, build. PLAN v4 is approved; the owner said go on (23 December 2026, 23:
 - **28 of 65 kinds of puzzles** and 75 everyday cases are open (`data/live.json`). Every place had two item reviewers, repairs, a second round, one new player.
 - **The loop is complete:** three lessons, *Show me*, Climb, weekly goal, new land, nine visitors, sealed puzzles and the draw (off in test builds), pool file, playtest tools. Contract: `docs/dev/CONTRACTS-LOOP.md` (§13 holds what changed after the reviews).
 - The start of the level is rebuilt twice (`receipts/start_level.txt`); quick, careless strong players still need *Harder*, which the app now offers.
-- Test page and the single file for the owner's friend: state of 24 December, 17:15 UTC (aa79b32: loop repaired after four reviews, sealed puzzles version 2, clearer words).
+- Test page and the single file for the owner's friend: state of 24 December, 17:20 UTC (637ea17: loop repaired after four reviews, sealed puzzles version 2, clearer words).
 
 ## In progress (agents; after a restart SendMessage to the id: they go on from their transcript)
 - `sealed-2` ae9a6e6782bd6cfec (Opus max) repairs the sealed puzzles after the second look (17 findings, `sealed-review2-fable.md`; two held ideas were one thought): `sealed-3-notes.md`.
 - Third build, brief `scratch/build/BUILD3.md`. `a4-rival-constraint` ae863d858c6a50754 still builds.
-- Old way: Strings, Networks, Table have both reviews; the builders do the round of fixes: `b1-strings` ad4c8470388de1872, `b2-networks` ae4786e0f5eadb02f, `a3-table-hands` a67bb71b0875e7522 (lists `review-<strings|networks|table>-*.md`). Then Fable's second round.
-- New way, pair 1, switch and mix: new player done (`newplayer5-sw.md`, `-sx.md`: Mixtures 9 of 9 and too easy, Switchboard 7 of 9), `rev-switch-opus` a46ff2eaaa2614d5d at work. Pair 2, works and setseen: new player done (`newplayer5-wo.md`: Set and seen 1 of 8, not understood), `rev-works-opus` a625b786da3aad1af at work. Builders for the fixes: a565019fb542f87c0, a83e3c80bfa00c6ad.
-- Frozen copies in the private folder beside the repository, `frozen/`: `strings` (6514b36), `m3b` (7c67899), `np3` (the same with the eight new types open, for players), `works-rev` and `works` (aa79b32; the second open for players). Lists of puzzles for players: `nplist.py` in the private folder.
+- Old way: Strings repaired after both reviews (6d69a9b), now with Fable's second round `rev2-strings-fable` (`review3-strings-fable.md`; then last fixes by `b1-strings` ad4c8470388de1872, then a new player). In their round of fixes: `b2-networks` ae4786e0f5eadb02f, `a3-table-hands` a67bb71b0875e7522.
+- New way, pair 1 switch and mix (30 points, 7 serious) and pair 2 works and setseen (22 points, 6 serious; new player 1 of 8 in Set and seen): round of fixes by a565019fb542f87c0 and a83e3c80bfa00c6ad; then Fable's check. Pair 3 rival and constraint when built.
+- Frozen copies in the private folder beside the repository, `frozen/`: `strings` (6514b36), `m3b` (7c67899), `np3` (the same with the eight new types open, for players), `works-rev` and `works` (aa79b32; the second open for players). `strings2` (6d69a9b). Lists of puzzles for players: `nplist.py`, reviewers' programs: `revprog/`, both in the private folder.
 All working files: `scratch/build/` (git-ignored, only in this container).
 
 ## How types are reviewed (switched on 24 December 2026, 15:52 UTC; the rules changed because of USAGE.md)
