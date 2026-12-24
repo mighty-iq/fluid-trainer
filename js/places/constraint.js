@@ -172,13 +172,13 @@
 
   /* ---------- the tools: what the signs of this board mean ---------- */
   const MEANS = {
-    n: ['n3', 'exactly so many are lit'], e: ['e2', 'the number of the first lit lamp, seen from here'], b: ['b', 'the lit ones stand together, without a gap'], a: ['a', 'no two lit ones side by side'], m: ['m', 'the same from both ends'], d: ['d2', 'the longest row of dark ones'],
-    '=': ['=', 'both lines are lit alike'], '!': ['!', 'lit in one line, dark in the other'], '>': ['>', 'more are lit on the wide side'], i: ['i', 'what is lit here is also lit there'], '+': ['+', 'exactly one more, where the arrow points'], g: ['g', 'so many are lit on the slanted line']
+    n: ['n3', 'exactly so many are lit'], e: ['e2', 'from here, lamp 2 is the first lit one'], b: ['b', 'the lit ones stand together'], a: ['a', 'no two lit ones side by side'], m: ['m', 'the same from both ends'], d: ['d2', 'the longest row of dark ones'],
+    '=': ['=', 'both lines are lit alike'], '!': ['!', 'lit in one line, dark in the other'], '>': ['>', 'more are lit on the wide side'], i: ['i', 'what is lit here is also lit there'], '+': ['+', 'one more where the arrow points'], g: ['g', 'so many are lit on the slanted line']
   };
   /** The kinds of signs on this board, in a fixed order. */
   const kinds = d => { const s = new Set(d.rows.concat(d.cols).flat().filter(Boolean).map(x => x[0])); for (const t of d.rt.concat(d.ct)) if (t) s.add({ '<': '>', j: 'i', '-': '+' }[t] || t); if (d.dg) s.add('g'); return Object.keys(MEANS).filter(k => s.has(k)); };
-  const icon = k => `<svg viewBox="-15 -15 30 30" width="26" height="26" aria-hidden="true">${k === 'g' ? '<text class="constraint-n constraint-big" x="-4" y="3" text-anchor="middle">2</text><path class="constraint-slope" d="M3 4 12 13"/>' : k === 'n' ? '<text class="constraint-n constraint-big" x="0" y="7" text-anchor="middle">3</text>' : 'ebamd'.includes(k) ? sign(MEANS[k][0], k === 'e', 0) : tie(MEANS[k][0], false)}</svg>`;
-  const tools = it => `<div class="constraint-tools">${kinds(D(it)).map(k => `<p class="constraint-mean">${icon(k)}<span>${MEANS[k][1]}</span></p>`).join('')}</div>`;
+  const icon = (k, across) => `<svg viewBox="-15 -15 30 30" width="26" height="26" aria-hidden="true">${k === 'g' ? '<text class="constraint-n constraint-big" x="-4" y="3" text-anchor="middle">2</text><path class="constraint-slope" d="M3 4 12 13"/>' : k === 'n' ? '<text class="constraint-n constraint-big" x="0" y="7" text-anchor="middle">3</text>' : 'ebamd'.includes(k) ? sign(MEANS[k][0], k === 'e', 0) : tie(MEANS[k][0], across)}</svg>`;
+  const tools = it => `<div class="constraint-tools">${kinds(D(it)).map(k => `<p class="constraint-mean">${icon(k, !D(it).rt.some(t => t && ({ '<': '>', j: 'i', '-': '+' }[t] || t) === k))}<span>${MEANS[k][1]}</span></p>`).join('')}</div>`;
 
   /* ---------- playing ---------- */
   const start = it => { const d = D(it); return { on: seq(d.R).map(r => seq(d.C).map(c => { const g = given(d, r, c); return g ? g[2] ? '#' : 'o' : '.'; }).join('')) }; };
@@ -221,6 +221,6 @@
     run, tell, why: it => D(it).why, words, refuted: (it, a) => { if (!full(D(it), a)) return null; const o = broken(D(it), a); return o && { at: o.at }; }, thumb,
     looks(it) { const w = fill(it, it.answer), n = seq(D(it).R); return [{ on: w.on.map((s, r) => r % 2 ? s.replace(/\./g, 'o') : start(it).on[r]) }, { on: w.on.map(s => s.replace(/\./g, 'o')) }, { on: n.map(r => start(it).on[r].replace(/\./g, '#')) }]; },
     /* for the ideas, the helps and the test */
-    M: { solve, way, follow, start0, fix, copy, holds, tied, pop, low, high, rev, toRows, toCols, text, order, fault, broken, kinds, num, cap, list, seq, slant, darkRun, given }
+    M: { lines, solve, way, follow, start0, fix, copy, holds, tied, pop, low, high, rev, toRows, toCols, text, order, fault, broken, kinds, num, cap, list, seq, slant, darkRun, given }
   });
 })();

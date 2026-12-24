@@ -9,7 +9,7 @@
 (function () {
   'use strict';
   const TR = globalThis.TR, W = TR.worlds.networks, LAT = [3, 5], GAP = 22, SIGNS = 4, all = n => Array.from({ length: n }, (_, i) => i), uniq = l => [...new Set(l)];
-  const NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen'], cap = s => s[0].toUpperCase() + s.slice(1), many = (n, one, more) => `${NUM[n]} ${n === 1 ? one : more || one + 's'}`, lines = n => many(n, 'line');
+  const NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen'], cap = s => s[0].toUpperCase() + s.slice(1), many = (n, one, more) => `${NUM[n]} ${n === 1 ? one : more || one + 's'}`, lines = n => many(n, 'line');
   let last = { w: 336, h: 330 };                                         // the box the plate was last drawn for: the run draws into the same places
 
   /* ---------- a network as bits, for quick counting. Point p is bit p ---------- */
@@ -80,7 +80,7 @@
         : a.e.some(e => e[2]) && (!arrows || plain) ? n === 1 && lone(deg) && (last_ === 1 ? `${you} sends an arrow to such a point. ${Him} doesn’t.` : last_ === -1 ? `${you} gets an arrow from such a point. ${Him} doesn’t.` : `${you} has a ${last_ === 2 ? 'thick' : arrows ? 'plain' : 'thin'} line to such a point. ${Him} doesn’t.`)      // its number of lines stands in the picture
         : !arrows ? n === 1 && lone(deg) && `${you} has a neighbour with ${L_}. ${Him} has none.`
         : way && turn ? `${n === 1 ? cap(way) : cap(many(n, 'arrow')) + ' ' + way} ${mine ? me : t} ${turn[1]}. ${cap(way)} ${mine ? t : him} ${turn[2]}.` : '';
-      if (!say && n > 2) break; r.say = say || (n === 1 ? `The next points around ${t} are others than around the star.` : 'The next points match. The ones behind them don’t.'); r.far = n; return r;
+      if (!say && n > 2) break; r.way = way; r.say = say || (n === 1 ? `The next points around ${t} are others than around the star.` : 'The next points match. The ones behind them don’t.'); r.far = n; return r;
     }
     /* the difference is far out, or every way has a partner and still nothing fits: the best that can be laid on top of each other */
     r.id = 'match'; const m = best(D, q), E = a.e, M = W.map(a), O = W.map(b), odd_ = f => all(E.length).find(i => f(E[i][0], E[i][1])), gone = odd_((x, y) => O.kind(m[x], m[y]) === undefined), k = gone === undefined ? odd_((x, y) => O.kind(m[x], m[y]) !== M.kind(x, y)) : gone, p = k === undefined ? all(a.n).find(x => a.look && a.look[x] !== b.look[m[x]]) : null, l = k === undefined ? [p] : E[k].slice(0, 2);
@@ -113,7 +113,8 @@
   /** One of the two drawings. i: 0 the first, 1 the second. o: what the run shows: { lab, ink, hot, ok: all of it is right, bad: a point, part: lists of points, star: false, f: other places for the points, from: where they come from } */
   function side(D, w, i, f, o) {
     const g = i ? D.b : D.a, star = i ? w.a : D.s, live = !o, dim = o && o.dim; o = o || { ink: star === null ? [] : own(g, star) }; const F = o.f || f[i], ink = new Set(o.ink || []), hot = new Set(o.hot || []), part = p => o.part ? o.part.findIndex(l => l.includes(p)) : -1;
-    const cls = (k, a, b) => ink.has(k) ? o.ok ? 'ok' : i && !o.even ? 'on' : 'ink' : o.part && (a === star || b === star) ? 'roles-networks-off' : o.ok === 2 ? 'ok' : dim ? 'dim' : '';
+    const flat = g.e.some(e => e[2] === 2) ? ' roles-networks-flat' : '';      // where thick lines count, nothing else may make a line look thicker
+    const cls = (k, a, b) => ink.has(k) ? (o.ok ? 'ok' : i && !o.even ? 'on' : 'ink') + flat : o.part && (a === star || b === star) ? 'roles-networks-off' : o.ok === 2 ? 'ok' : dim ? 'dim' : '';
     const points = all(g.n).map(p => {
       const lab = o.lab && o.lab[p] !== undefined && o.lab[p] !== null ? o.lab[p] : '', mark = w.m && w.m[i][p], me = p === star, c = me ? i ? w.old && live ? 'old' : 'mine' : 'roles-networks-me' : '', look = g.look ? g.look[p] ? ' roles-networks-lit' : ' roles-networks-dark' : '';
       const inner = me && !(lab !== '' && o.count) ? STAR : lab !== '' ? lab : mark !== undefined && !o.lab ? sign(mark) : g.look && g.look[p] ? '' : '', state = o.ok === 2 || (o.ok && (me || hot.has(p))) ? ' ok' : o.bad === p ? ' bad' : hot.has(p) ? ' roles-networks-hot' : part(p) >= 0 ? ' roles-networks-p' + Math.min(2, part(p)) : '', can = live && (i || D.notes) && !(!i && w.pen === null);
@@ -148,7 +149,7 @@
   const none = [{}, {}];
   const P = TR.place({
     id: 'roles.networks', name: 'Same roles', version: 1,
-    how: 'Both drawings show the same network: the same points, the same lines. The second one is shaken up, so the points lie somewhere else. Tap the point that the star is now. The four signs are notes: tap a sign, then points that you think belong together.',
+    how: 'Both drawings show the same network: the same points, the same lines. The second one is shaken up, so the points lie somewhere else. Tap the point that the star is now. The four signs are notes: tap a sign, then one point in each drawing that you think belong together.',
     levels: ['Count the lines', 'Look at the neighbours', 'Ways and arrows', 'Triangles and gates', 'Rings and long ways', 'Two and three steps out'],
     ideas: [], script: {}, controls: () => null, CUES, apart, four, triangles, toEnd, sizes, bits, own, walks, TURNS,
 
@@ -163,10 +164,10 @@
       const D = it.data, i = +id.slice(1); if (id === 'main') return w;
       if (id[0] === 'n') return Object.assign({}, w, { pen: w.pen === i ? null : i });
       const k = id[0] === 'b' ? 1 : 0; if (!(i >= 0 && i < D.a.n)) return w;
-      if (w.pen !== null && w.pen !== undefined) { const m = w.m.map(x => Object.assign({}, x)), had = m[k][i] === w.pen; for (const p in m[k]) if (m[k][p] === w.pen) delete m[k][p]; if (!had) m[k][i] = w.pen; return Object.assign({}, w, { m }); }
+      if (w.pen !== null && w.pen !== undefined) { const m = w.m.map(x => Object.assign({}, x)), had = m[k][i] === w.pen; for (const p in m[k]) if (m[k][p] === w.pen) delete m[k][p]; if (!had) m[k][i] = w.pen; const both = [0, 1].every(j => Object.values(m[j]).includes(w.pen)); return Object.assign({}, w, { m }, !had && both ? { pen: null } : {}); }      // it lies in both drawings: put away by itself
       if (!k || (i === w.a && !w.old)) return w; const v = Object.assign({}, w, { a: i }); delete v.old; return v;
     },
-    main: (it, w) => ({ label: 'Check', ready: w.a !== null, final: true, why: 'Tap a point in the second drawing.' }),
+    main: (it, w) => ({ label: 'Check', ready: w.a !== null, final: true, why: w.pen !== null && w.pen !== undefined ? 'The note sign is still in your hand. Tap it again to put it away.' : 'Tap a point in the second drawing.' }),
     value: (it, w) => w.a,
     fill: (it, a) => Object.assign({ a }, it.data.notes ? { pen: null, m: none } : {}),
     judge: (it, a) => ({ right: Number.isInteger(a) && a >= 0 && !apart(it.data, a) }),

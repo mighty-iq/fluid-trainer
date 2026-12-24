@@ -12,10 +12,10 @@ const DUMB = [
   ['his last sign twice', R => twice(at(R.r))], ['the first key twice', () => ['R', 'R']], ['the keys in a row', () => ['R', 'P']], ['the same two signs as last time', R => R.y.slice(-2)], ['beats his commonest sign of the last three rounds', R => twice(up(most(R.r.slice(-3)), 1))], ['believes what he says, or that he stays', R => R.m.length ? R.m.slice(R.y.length, R.y.length + 2).map(x => up(x, 1)) : twice(up(at(R.r), 1))],
   ['looks up the last round after the same sign of yours', R => { const see = y => { for (let j = R.y.length - 2; j >= 0; j--) if (R.y[j] === y) return R.r[j + 1]; return at(R.r); }; return after(see(at(R.y)), see); }], ['any two signs', (R, r) => [r.pick(SIG), r.pick(SIG)]]
 ];
-/** The answer of such a player: a sign that is gone is replaced by the next one, at two tables the longer record counts, with counts only the favourite of the row. */
+/** The answer of such a player: instead of a sign that is gone he takes the one that would at least draw, at two tables the longer record counts, with counts only the favourite of the row. */
 function play(it, S, f, r) {
   if (S.odds) { const fav = x => SIG.slice().sort((a, b) => (Object.fromEntries(S.odds[x])[b] || 0) - (Object.fromEntries(S.odds[x])[a] || 0))[0], all = SIG.map(s => sum(SIG.map(x => Object.fromEntries(S.odds[x])[s] || 0))), R = { y: [S.last], r: [fav(S.last)], m: [] }; return (f === DUMB[0][1] ? twice(up(SIG[all.indexOf(Math.max(...all))], 1)) : f(R, r)).map(s => SIG.indexOf(s || 'R')); }
-  const k = S.tables.length > 1 && S.tables[1].y.length > S.tables[0].y.length ? 1 : 0, R = S.tables[k], p = f(R, r).map(s => s === S.no ? up(s, 1) : s).map(s => SIG.indexOf(s)); return S.tables.length > 1 ? p.concat(k) : p;
+  const k = S.tables.length > 1 && S.tables[1].y.length > S.tables[0].y.length ? 1 : 0, R = S.tables[k], p = f(R, r).map(s => s === S.no ? up(s, 2) : s).map(s => SIG.indexOf(s)); return S.tables.length > 1 ? p.concat(k) : p;
 }
 
 /* ---------- the fixed puzzle ---------- */
@@ -25,7 +25,8 @@ const plain = h => P.ideas.filter(i => !i.held && !i.law && i.lv[0] <= h && i.lv
 
 /* ---------- through all ideas ---------- */
 const ms = [], right = {}, looks = {}, pairs = {}, survive = { one: 0, two: 0, more: 0, talk: 0, n: 0 }, turned = {}, lead = {}, first = [0, 0], hints = [0, 0], traps = {}, breaksAt = []; let sentences = 0;
-for (const i of P.ideas) for (let lv = i.lv[0]; lv <= i.lv[1]; lv++) for (let n = 1; n <= N; n++) {
+const FROM = +(process.argv.find(a => a.startsWith('--from=')) || '').slice(7) || 0;
+for (const i of P.ideas) for (let lv = i.lv[0]; lv <= i.lv[1]; lv++) for (let n = FROM + 1; n <= FROM + N; n++) {
   const t = cpu(), it = TR.make('rival', i.id, lv, 104729 * n + lv); ms.push([cpu() - t, i.id + ' ' + lv]); if (!ok(it, `${i.id} level ${lv} seed ${n}: no puzzle`)) continue; const what = `${i.id} ${lv} ${it.recipe}`, l = lintOf(it), d = it.data, pair = Math.ceil(lv / 2), a = it.answer[0]; ok(!l.length, `${what}: ${l.join(' · ')}`); ok(TR.same(TR.remake(it.recipe), it), what + ': not the same when it is made again');
   (looks[i.id] = looks[i.id] || new Set()).add(J([d.y, d.r, d.t, d.odds, d.s])); (pairs[i.id] = pairs[i.id] || {})[a.join('')] = (pairs[i.id][a.join('')] || 0) + 1;
   const c = check(TR, it, { count: (F, R) => { survive.n++; for (const k of ['one', 'two', 'more', 'talk']) if (F[k].length) survive[k]++; } }); ok(!c.length, `${what}: ${c.slice(0, 3).join(' · ')}`); sentences += d.odds ? 9 : 10;
@@ -51,7 +52,11 @@ for (const i of P.ideas) for (let lv = i.lv[0]; lv <= i.lv[1]; lv++) for (let n 
 /* whoever looks up what he played after the same sign of yours has the right thought for heights 1 to 4: it only counts as a habit from height 5 on */
 const PAIR = range(6).map(i => i + 1), share = (q, p) => { const l = q[p] ? Object.values(q[p]).map(x => sum(x) / x.length) : []; return l.length ? Math.round(100 * sum(l) / l.length) : null; }, sorted = ms.map(x => x[0]).sort((a, b) => a - b), pc = (a, b) => Math.round(100 * a / b) + ' %';
 for (const [name, q] of Object.entries(right)) for (const p of PAIR) if (p > 2 || !/^looks up/.test(name)) ok((share(q, p) || 0) < (p < 2 ? 75 : p === 2 ? 50 : 40), `“${name}” is right in ${share(q, p)} % at heights ${2 * p - 1} and ${2 * p}`); ok(sorted[sorted.length >> 1] < 4, 'median time ' + sorted[sorted.length >> 1].toFixed(1)); ok(sorted[sorted.length - 1] < 250, `worst time ${sorted[sorted.length - 1].toFixed(0)} (${ms.find(x => x[0] === sorted[sorted.length - 1])[1]})`);
-if (N >= 20) for (const [k, v] of Object.entries(pairs)) ok(Math.max(...Object.values(v)) / sum(Object.values(v)) < 0.3, `${k}: one pair of signs is right in ${pc(Math.max(...Object.values(v)), sum(Object.values(v)))}`);
+/* several habits leave only three possible pairs (the signs on the record decide), so a third is chance here */
+/* no habit that isn't his gets through an idea by luck: from height 5 on, for ideas in which it can't be his own */
+const OWN = ['copies', 'bows', 'beats', 'says', 'keeps', 'whom', 'delay'];
+if (N >= 20) for (const i of P.ideas) if (!OWN.includes(i.id)) for (const [name, q] of Object.entries(right)) { const x = Object.values(q).flatMap(z => z[i.id] || []); ok(sum(x) / x.length < (name.startsWith('looks up') ? 0.65 : 0.5), `${i.id}: “${name}” is right in ${pc(sum(x), x.length)}`); }
+if (N >= 20) for (const [k, v] of Object.entries(pairs)) ok(Math.max(...Object.values(v)) / sum(Object.values(v)) < 0.55, `${k}: one pair of signs is right in ${pc(Math.max(...Object.values(v)), sum(Object.values(v)))}`);
 if (report) {
   console.log('ideas per height (with a law): ' + range(12).map(h => { const l = P.ideas.filter(i => !i.held && i.lv[0] <= h + 1 && i.lv[1] >= h + 1); return `${h + 1}: ${l.length} (${l.filter(i => i.law).length})`; }).join(' · ')); console.log('time: middle ' + sorted[sorted.length >> 1].toFixed(2) + ' ms, 95 % under ' + sorted[Math.floor(sorted.length * 0.95)].toFixed(1) + ' ms, worst ' + sorted[sorted.length - 1].toFixed(0) + ' ms (' + ms.find(x => x[0] === sorted[sorted.length - 1])[1] + ')');
   console.log(`records in which habits of the libraries fit: ONE ${pc(survive.one, survive.n)}, TWO ${pc(survive.two, survive.n)}, MORE ${pc(survive.more, survive.n)}, TALK ${pc(survive.talk, survive.n)}; none of them says anything else (or a complaint stands above)`); console.log('sentences held against the second check: ' + sentences + ' of runs, ' + hints[0] + ' of hints');

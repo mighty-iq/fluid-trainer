@@ -30,5 +30,6 @@
 .hands-card{container-type:inline-size;font-size:calc(14.500px*var(--fs))}@container (max-width:6.600em){.hands-in .hands-name .hands-pic{display:none}.hands-card em{font-size:calc(11px*var(--fs))}}
 .hands-card em{font-style:normal;font-size:calc(12px*var(--fs));font-weight:650;color:var(--mute);white-space:nowrap}.hands-card em.hands-good{color:var(--bad)}
 .hands-card.hands-in{border-color:var(--mark);background:var(--mark2)}.hands-card.hands-in .hands-times,.hands-card.hands-in em{opacity:.62}.hands-card.hands-later{border-style:dashed}.hands-card:disabled{opacity:1}.hands-card.hands-later em{color:var(--ink)}
+.hands-card.hands-both{gap:0;line-height:1.04}.hands-both em{font-size:calc(11px*var(--fs))}
 @media (max-width:380px),(max-height:400px){.hands-card{padding:3px 6px}}
 .item.off .hands-chip{cursor:default}

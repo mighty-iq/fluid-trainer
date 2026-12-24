@@ -16,7 +16,7 @@
                 lines(g, f, cls)     svg with all lines; cls(k) → classes of line k: on, ok, bad, dim, new, gone, a, b. Where two lines cross, one of them has a gap. Arrow heads stand near the middle
                 tags(g, f, text, cls)   a small sign on every line
                 flow(g, from, to, cls)   the same lines on their way from one drawing to another, .9 s, together with point({ from })          point(f, i, o)   one point: { id, at, do, label, cls, in, tag, from }
-                mover(f, i, key, html, o)   a thing that stands on point i and glides when the html changes
+                mover(f, i, key, html, o)   a thing that stands on point i and glides when the html changes          perch(g, f, p, z, taken)   where it covers no arrow head          heads(g, f)   where the arrow heads are
                 ways(g, f)           how well it can be read, in px and degrees: { line, disc, angle, cross, knot, n }
                 thing(name, s)       cat, train, hare, bubble … or one of the things of world Numbers          thumb(g, f, cls)   small svg
    Taps, keys   next(f, i, key)      the point an arrow key goes to: the nearest one that way          keys(f, id, on, may)   a map for the place: arrows move the focus, 1 to 9 tap in reading order
@@ -121,7 +121,7 @@
     for (let i = 0; i < E.length; i++) {
       const p = E[i][0], q = E[i][1], a = at[p], b = at[q];
       for (let c = 0; c < n; c++) if (c !== p && c !== q && passes(T, a, b, at[c]) === 2) bad += 2;
-      for (let j = i + 1; j < E.length; j++) { const u = E[j][0], v = E[j][1]; if (p === u) bad += beside(T, a, b, at[v]) - 1; else if (p === v) bad += beside(T, a, b, at[u]) - 1; else if (q === u) bad += beside(T, b, a, at[v]) - 1; else if (q === v) bad += beside(T, b, a, at[u]) - 1; else { const y = crosses(T, a, b, at[u], at[v]); if (y > 1) { x++; if (y === 3) bad += 2; } } }
+      for (let j = i + 1; j < E.length; j++) { const u = E[j][0], v = E[j][1]; if (p === u) bad += beside(T, a, b, at[v]) - 1; else if (p === v) bad += beside(T, a, b, at[u]) - 1; else if (q === u) bad += beside(T, b, a, at[v]) - 1; else if (q === v) bad += beside(T, b, a, at[u]) - 1; else { const y = crosses(T, a, b, at[u], at[v]); if (y > 1) { x++; if (y === 3 || (E[i][2] === 3 && E[j][2] === 3)) bad += 2; } } }      // two waves that cross can't be followed
     }
     if (x > o.cross) bad += x - o.cross;
     if (o.full) { const [C, R] = o.s; let l = 1, r = 1, t = 1, u = 1; for (let c = 0; c < n; c++) { const f = at[c], y = Math.floor(f / C), z = f - y * C; if (z === 0) l = 0; if (z === C - 1) r = 0; if (y === 0) t = 0; if (y === R - 1) u = 0; } bad += l + r + t + u; }
@@ -129,6 +129,8 @@
   }
   /** Two crossings on top of each other, or on one line side by side, can't be read either. */
   function knots(T, g, at) { for (const Q of T.Q) { const l = []; for (let i = 0; i < g.e.length; i++) for (let j = i + 1; j < g.e.length; j++) { const [a, b] = g.e[i], [c, d] = g.e[j]; if (a === c || a === d || b === c || b === d) continue; const m = meet(Q[at[a]], Q[at[b]], Q[at[c]], Q[at[d]]); if (m) l.push(m); } for (let i = 0; i < l.length; i++) for (let j = i + 1; j < l.length; j++) if (hyp(l[i].x - l[j].x, l[i].y - l[j].y) < LIMIT.two) return true; } return false; }
+  /** An arrow head that has no room beside a crossing on the smallest plate reads as an arrow that ends there. */
+  function blunt(T, g, at) { if (!g.e.some(e => e[2] === 1)) return false; for (const Q of T.Q) { const f = { x: at.map(k => Q[k][0] * 46), y: at.map(k => Q[k][1] * 46), u: 21 }; if (heads(g, f).some(h => h && h.room < 12)) return true; } return false; }
   W.lay = function (r, g, o) {
     const [C, R] = o.s, F = C * R; o = Object.assign({ cross: 0 }, o);
     for (let k = 0; k < (o.starts || 14); k++) {
@@ -137,7 +139,7 @@
         const p = r.int(g.n), j = r.int(F - 1), was = at[p]; let q = -1; if (j < free.length) { at[p] = free[j]; free[j] = was; } else { q = (p + 1 + r.int(g.n - 1)) % g.n; at[p] = at[q]; at[q] = was; }
         const d = faults(T, g, at, o); if (d <= c) c = d; else if (q < 0) { free[j] = at[p]; at[p] = was; } else { at[q] = at[p]; at[p] = was; }
       }
-      if (c === 0 && !(o.cross > 1 && knots(T, g, at))) return { s: [C, R, b], at };
+      if (c === 0 && !(o.cross > 1 && knots(T, g, at)) && !(o.cross && blunt(T, g, at))) return { s: [C, R, b], at };
     } return null;
   };
   /** Can this drawing be read? For drawings that are made by hand. */
@@ -161,19 +163,21 @@
   };
 
   /* ---------- drawing ---------- */
-  const cut = (f, g, i) => { const l = [], [a, b] = g.e[i], A = [f.x[a], f.y[a]], B = [f.x[b], f.y[b]]; g.e.forEach(([c, d], j) => { if (j === i || c === a || c === b || d === a || d === b) return; const m = meet(A, B, [f.x[c], f.y[c]], [f.x[d], f.y[d]]); if (m) l.push({ s: m.s, sin: m.sin, under: j > i, wide: g.e[j][2] === 2 ? 3 : 0 }); }); return l.sort((p, q) => p.s - q.s); };
+  const cut = (f, g, i) => { const l = [], [a, b] = g.e[i], A = [f.x[a], f.y[a]], B = [f.x[b], f.y[b]]; g.e.forEach(([c, d], j) => { if (j === i || c === a || c === b || d === a || d === b) return; const m = meet(A, B, [f.x[c], f.y[c]], [f.x[d], f.y[d]]); if (m) l.push({ s: m.s, sin: m.sin, under: j > i, wide: g.e[j][2] === 2 ? 3 : g.e[j][2] === 3 ? 6 : 0 }); }); return l.sort((p, q) => p.s - q.s); };
   /** A wavy piece from A to B. */
   const wave = (ax, ay, bx, by) => { const L = hyp(bx - ax, by - ay), n = Math.max(2, 2 * Math.round(L / 19)), px = -(by - ay) / L * 9.5, py = (bx - ax) / L * 9.5; let s = `M${f1(ax)} ${f1(ay)}`; for (let i = 0; i < n; i++) { const t = (i + 0.5) / n, e = (i + 1) / n, k = i % 2 ? -1 : 1; s += `Q${f1(ax + (bx - ax) * t + px * k)} ${f1(ay + (by - ay) * t + py * k)} ${f1(ax + (bx - ax) * e)} ${f1(ay + (by - ay) * e)}`; } return s; };
   const head = (x, y, a, z) => `<path class="net-h" d="M${z * 0.62} 0L${-z * 0.5} ${-z * 0.5}L${f1(-z * 0.26)} 0L${-z * 0.5} ${z * 0.5}Z" transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(a)})"/>`;
   /** Where on a one-way line its head stands: near the middle, away from crossings, from both ends and from the heads that are there already. */
-  const spot = (cuts, L, u, put, heads) => [0.5, 0.56, 0.44, 0.63, 0.37, 0.7, 0.3, 0.77, 0.23].map(t => { const [x, y] = put(t); return [t, Math.min(...cuts.map(c => Math.abs(c.s - t) * L), ...heads.map(h => hyp(h[0] - x, h[1] - y)), t * L - u / 2 - 1, (1 - t) * L - u / 2 - 1)]; }).sort((p, q) => Math.min(q[1], 21) - Math.min(p[1], 21))[0][0];
+  const place = (cuts, L, u, put, heads) => [0.5, 0.56, 0.44, 0.63, 0.37, 0.7, 0.3, 0.77, 0.23].map(t => { const [x, y] = put(t); return [t, Math.min(...cuts.map(c => Math.abs(c.s - t) * L), ...heads.map(h => hyp(h[0] - x, h[1] - y)), t * L - u / 2 - 1, (1 - t) * L - u / 2 - 1)]; }).sort((p, q) => Math.min(q[1], 21) - Math.min(p[1], 21))[0], spot = (...a) => place(...a)[0];
+  /** The arrow heads of a drawing, null for lines without one: { t: where on the line, x, y, room: px to the nearest crossing on the line }. */
+  const heads = W.heads = (g, f) => { const put = []; return g.e.map(([a, b, k], i) => { if (k !== 1) return null; const ax = f.x[a], ay = f.y[a], dx = f.x[b] - ax, dy = f.y[b] - ay, L = hyp(dx, dy), c = cut(f, g, i), t = spot(c, L, f.u, s => [ax + s * dx, ay + s * dy], put), h = { t, x: ax + t * dx, y: ay + t * dy, room: Math.min(999, ...c.map(q => Math.abs(q.s - t) * L)) }; put.push([h.x, h.y]); return h; }); };
   const svg = (f, inner, more) => `<svg class="net-s" width="${f.w}" height="${f.h}" viewBox="0 0 ${f.w} ${f.h}" aria-hidden="true"${more || ''}>${inner}</svg>`;
   W.lines = function (g, f, cls) {
-    const heads = [];
+    const H = heads(g, f);
     return svg(f, g.e.map(([a, b, kind], i) => {
       const ax = f.x[a], ay = f.y[a], dx = f.x[b] - ax, dy = f.y[b] - ay, L = hyp(dx, dy), cuts = cut(f, g, i), c = cls ? cls(i, a, b) || '' : '', parts = []; let from = 0;
       for (const q of cuts) if (q.under) { const k = (5.5 + q.wide) / q.sin / L; parts.push([from, q.s - k]); from = q.s + k; } parts.push([from, 1]);
-      const at = s => `${f1(ax + s * dx)} ${f1(ay + s * dy)}`, d = parts.map(([p, q]) => kind === 3 ? wave(ax + p * dx, ay + p * dy, ax + q * dx, ay + q * dy) : `M${at(p)}L${at(q)}`).join(''), t = kind === 1 ? spot(cuts, L, f.u, s => [ax + s * dx, ay + s * dy], heads) : 0; if (kind === 1) heads.push([ax + t * dx, ay + t * dy]);
+      const at = s => `${f1(ax + s * dx)} ${f1(ay + s * dy)}`, d = parts.map(([p, q]) => kind === 3 ? wave(ax + p * dx, ay + p * dy, ax + q * dx, ay + q * dy) : `M${at(p)}L${at(q)}`).join(''), t = kind === 1 ? H[i].t : 0;
       return `<g class="net-e${kind === 2 ? ' thick' : ''}${c ? ' ' + c : ''}"><path d="${d}"/>${kind === 1 ? head(ax + t * dx, ay + t * dy, Math.atan2(dy, dx) * 360 / TAU, TR.clamp(f.u * 0.6, 13, 20)) : ''}</g>`;
     }).join(''));
   };
@@ -201,6 +205,12 @@
   /** What stands in a point: a round thing with something in it. */
   W.disc = (inner, cls) => `<i class="net-d${cls ? ' ' + cls : ''}">${inner === undefined || inner === null ? '' : inner}</i>`;
   /** A thing that stands on a point; the same key glides it from its old place. o: { s: size, dx, dy: from the middle of the point, cls } */
+  /** Where a thing of size z stands at point p so that it covers no arrow head, no strange line and no other point: above it if that is free, else beside it. → { dx, dy } for mover. taken: what stands there already */
+  W.perch = function (g, f, p, z, taken) {
+    const H = heads(g, f).filter(Boolean), d = f.u * 0.45 + z * 0.42, x = f.x[p], y = f.y[p], off = (cx, cy, a, b) => { const dx = f.x[b] - f.x[a], dy = f.y[b] - f.y[a], t = Math.max(0, Math.min(1, ((cx - f.x[a]) * dx + (cy - f.y[a]) * dy) / (dx * dx + dy * dy))); return hyp(cx - f.x[a] - t * dx, cy - f.y[a] - t * dy); };
+    const free = ([sx, sy]) => { const dx = sx * d, dy = sy * d, cx = x + dx, cy = y + dy; return { dx, dy, free: Math.min(6, ...H.map(h => hyp(h.x - cx, h.y - cy) - z * 0.62), ...g.e.map(([a, b]) => a === p || b === p ? 99 : off(cx, cy, a, b) - z * 0.5), ...f.x.map((q, i) => i === p ? 99 : hyp(q - cx, f.y[i] - cy) - f.u / 2 - z * 0.46), ...(taken || []).map(q => hyp(q.dx - dx, q.dy - dy) - z * 0.9), cx - z * 0.4, f.w - cx - z * 0.4, cy - z * 0.5 + 20, f.h - cy - z * 0.5) }; };
+    return [[0, -1], [0.7, -0.72], [-0.7, -0.72], [1, 0], [-1, 0], [0.72, 0.7], [-0.72, 0.7], [0, 1]].map(free).sort((a, b) => b.free - a.free)[0];
+  };
   W.mover = (f, i, key, html, o) => { const s = o && o.s || f.u, x = f.x[i] + (o && o.dx || 0) - s / 2, y = f.y[i] + (o && o.dy || 0) - s / 2; return `<div class="net-go${o && o.cls ? ' ' + o.cls : ''}" data-k="${key}" style="left:${f1(x)}px;top:${f1(y)}px;width:${s}px;height:${s}px">${html}</div>`; };
   W.thumb = (g, f, cls) => `<g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">${g.e.map(([a, b, k], i) => `<path d="M${f.x[a]} ${f.y[a]}L${f.x[b]} ${f.y[b]}"${k === 2 ? ' stroke-width="3.6"' : ''}${k === 3 ? ' stroke-dasharray="2 3"' : ''}/>`).join('')}</g>${f.x.map((x, i) => `<circle cx="${x}" cy="${f.y[i]}" r="${cls && cls(i) ? 5 : 3.6}" fill="${cls && cls(i) || 'var(--panel)'}" stroke="currentColor" stroke-width="1.4"/>`).join('')}`;
 

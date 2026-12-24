@@ -3,7 +3,7 @@
    The hand, in every puzzle alike: tap a thing, then tap where it goes. Tap it twice and it turns a quarter.
      Where it goes: a free place of the mat · the edge of a tile (the two read as one number then) · the top of a thing · the table beside the mat.
      A thing with a pin stays in its place. A tile has its pin in the middle and still turns round it; a frame has two pins and doesn't.
-   The reader sees what a stranger would see from above: faces that are not covered; tiles pushed together are one number; a 1 lying down between two numbers is a minus;
+   The reader sees what a stranger would see from above: faces that are not covered; tiles pushed together are one number; a 1 lying down in front of a number is a minus;
    what lies beside the mat is not on the mat. A 7 on its side is nothing that can be read.
 
    item.data = {
@@ -90,7 +90,8 @@
   function words1(d, s, V, over) {
     return V.rows.map(row => { const l = [];
       for (const g of row) { let open = null; for (const k of g) { const c = sayOf(d, s, k, over); if (c !== null && /\d/.test(c)) { if (open) { open.t += c; open.n = +open.t; open.ids.push(k); } else l.push(open = { t: c, n: +c, ids: [k] }); continue; } open = null; l.push(c === null ? { bad: lying(d, s, k, over), ids: [k] } : /[−<>]/.test(c) ? { op: c, ids: [k] } : { is: c, ids: [k] }); } }
-      return l.map((x, i) => x.op && !(l[i - 1] && l[i - 1].n !== undefined && l[i + 1] && l[i + 1].n !== undefined) ? { bad: x.op === '−' ? 'The 1 lies down there and says nothing.' : 'The sign has no number on both sides.', ids: x.ids } : x); });
+      const num1 = i => l[i] && l[i].n !== undefined, bad1 = i => l[i] && l[i].bad;
+      return l.map((x, i) => !x.op || (num1(i + 1) && (x.op === '−' || num1(i - 1))) || bad1(i - 1) || bad1(i + 1) ? x : { bad: x.op === '−' ? 'The 1 lies down there, and no number comes after it.' : 'The sign needs a number on each side.', ids: x.ids }); });
   }
   const lying = (d, s, k, over) => { const f = d.t[k][0], q = turnOf(d, s, k) + (over ? 2 : 0); return f === '<' ? 'The sign points up or down. That says nothing.' : `The ${f} ${q & 1 ? 'lies on its side' : 'stands on its head'}. Nobody can read that.`; };
   /** What the mat shows in all: { parts: [{ t: text, ids }], sum, bad }. ok: only these tiles count. */
@@ -99,7 +100,7 @@
     for (const row of words1(d, s, V, over)) for (let i = 0; i < row.length && !o.bad; i++) {
       const x = row[i], here = !ok || x.ids.every(ok); if (ok && !here) { if (x.ids.some(ok)) o.bad = { bad: `The edge of the frame cuts through ${x.t || 'it'}.`, ids: x.ids }; continue; }
       if (x.bad) { o.bad = x; break; } if (x.op === '−') continue; if (x.n === undefined) continue;
-      const minus = i > 0 && row[i - 1].op === '−' && (!ok || row[i - 1].ids.every(ok)); o.sum += minus ? -x.n : x.n; o.parts.push({ t: (minus ? ' − ' : o.parts.length ? ', ' : '') + x.t, ids: (minus ? row[i - 1].ids : []).concat(x.ids) });
+      const minus = i > 0 && row[i - 1].op === '−' && (!ok || row[i - 1].ids.every(ok)); o.sum += minus ? -x.n : x.n; o.parts.push({ t: (minus ? o.parts.length ? ' − ' : '−' : o.parts.length ? ', ' : '') + x.t, ids: (minus ? row[i - 1].ids : []).concat(x.ids) });
     }
     return o;
   }
@@ -120,14 +121,14 @@
     },
     /* every tile shows the same number */
     same(d, s, g, V, look) {
-      const up = d.t.map((_, k) => k).filter(k => V.at[k] && V.at[k].up), l = up.map(k => sayOf(d, s, k)); if (up.length < d.t.length) { look(up, up.length ? 'only one' : '…'); return { say: up.length ? 'Only one tile shows its number.' : 'No tile lies on the mat.' }; }
-      let bad = null; up.forEach((k, i) => { if (bad === null) { look([k], l.slice(0, i + 1).map(x => x || '?').join(', ')); if (!/\d/.test(l[i] || '')) bad = k; } }); if (bad !== null) return { say: sayOf(d, s, bad) ? 'The 1 lies down there and says nothing.' : lying(d, s, bad) };
+      const up = d.t.map((_, k) => k).filter(k => V.at[k] && V.at[k].up), l = up.map(k => sayOf(d, s, k)); if (up.length < d.t.length) { look(up, up.length ? 'only one' : '…'); return { say: up.length ? V.at.every(p => p) ? 'One tile is covered.' : 'Only one tile lies on the mat.' : 'No tile lies on the mat.' }; }
+      let bad = null; up.forEach((k, i) => { if (bad === null) { look([k], l.slice(0, i + 1).map(x => x || '?').join(', ')); if (!/\d/.test(l[i] || '')) bad = k; } }); if (bad !== null) return { say: sayOf(d, s, bad) ? 'The 1 lies down there and shows no number.' : lying(d, s, bad) };
       const right = new Set(l).size === 1; return { right, say: right ? `${l.join(' and ')}: the same number.` : `${l.join(' and ')}: not the same number.` };
     },
     /* n: all tiles in one number, and no bigger one can be built */
     big(d, s, g, V, look) {
       const w = words1(d, s, V).flat(), off = allThere(d, s), t = w.map(x => x.t || x.op || '?').join(', '); for (const x of w) look(x.ids, x.t || '?'); const b = w.find(x => x.n === undefined); if (b) return { say: b.bad || 'There is a line in it.' };
-      if (off >= 0) return { say: `${cap(num(s.o.filter(k => isTile(d, k)).length))} ${s.o.length > 1 ? 'tiles are' : 'tile is'} missing: ${t || 'nothing there'}.` }; if (V.at.some(p => !p.up)) return { say: `One tile lies on another: ${t}.` }; if (w.length > 1) return { say: `${t}: that is more than one number.` };
+      if (off >= 0) return { say: s.o.length > 1 ? `${cap(num(s.o.length))} tiles lie beside the mat.` : 'One tile lies beside the mat.' }; if (V.at.some(p => !p.up)) return { say: `One tile lies on another: ${t}.` }; if (w.length > 1) return { say: `${t}: that is more than one number.` };
       const right = w[0].n === g.n; if (!right) { const G = String(g.n), j = [...w[0].t].findIndex((c, i) => c !== G[i]); look([w[0].ids[j]], w[0].t); } return { right, say: right ? `${w[0].t}. No bigger one can be built.` : `${w[0].t}. A bigger number can be built.` };
     },
     /* odd, even, over or under: the number in the frame */
@@ -151,7 +152,7 @@
     /* n: "Three in the frame." So many tiles, or numbers that make it */
     count(d, s, g, V, look) {
       const l = held(d, s, V, 0), o = total(d, s, V, k => l.includes(k)), F = d.t.length; if (!l.length) { look([F], '0'); return { say: 'Nothing lies in the frame.' }; } l.forEach((k, i) => look([k], String(i + 1))); const right = l.length === g.n || (!o.bad && o.parts.length > 0 && (o.sum === g.n || o.parts.some(p => p.t.replace(/\D/g, '') === String(g.n)))), t = o.parts.map(p => p.t).join('');
-      return { right, say: right && l.length === g.n ? `${cap(range(g.n).map(i => num(i + 1)).join(', '))}: ${num(g.n)} tiles in the frame.` : right ? `${t}: that makes ${g.n}.` : `${t || cap(num(l.length)) + ' tiles'} in the frame. That is not ${num(g.n)}.` };
+      return { right, say: right && l.length === g.n ? `${cap(range(g.n).map(i => num(i + 1)).join(', '))}: ${num(g.n)} tiles in the frame.` : right ? `${t}: that makes ${g.n}.` : `${t || cap(num(l.length)) + (l.length === 1 ? ' tile' : ' tiles')} in the frame. That is not ${num(g.n)}.` };
     },
     /* one row that rises (or falls) from left to right, with every tile in it */
     rise(d, s, g, V, look) {
@@ -162,7 +163,7 @@
     /* n rows, and each adds up to s; or n rows of `len` tiles. Across, down or slanting */
     rows(d, s, g, V, look) {
       const P = V.at.map((p, k) => p && p.up ? Object.assign({ k }, p) : null).filter(Boolean);
-      if (g.len) { const L = threes(P, g.len); L.slice(0, g.n).forEach((l, i) => look(l.map(p => p.k), num(i + 1))); if (L.length >= g.n) return { right: true, say: `${cap(num(g.n))} rows of ${num(g.len)}. ${cap(num(twice(L.slice(0, g.n))))} tile${twice(L.slice(0, g.n)) === 1 ? ' counts' : 's count'} twice.` }; if (!L.length) look(P.slice(0, 1).map(p => p.k), 'none'); return { say: L.length ? `${cap(num(L.length))} row${L.length > 1 ? 's' : ''} of ${num(g.len)}, not ${num(g.n)}.` : `No row of ${num(g.len)} yet.` }; }
+      if (g.len) { const L = threes(P, g.len); L.slice(0, g.n).forEach((l, i) => look(l.map(p => p.k), num(i + 1))); if (L.length >= g.n) return { right: true, say: `${cap(num(g.n))} rows of ${num(g.len)}. ${cap(num(twice(L.slice(0, g.n))))} tile${twice(L.slice(0, g.n)) === 1 ? ' counts' : 's count'} more than once.` }; if (!L.length) look(P.slice(0, 1).map(p => p.k), 'none'); return { say: L.length ? `Only ${num(L.length)} row${L.length > 1 ? 's' : ''} of ${num(g.len)} so far.` : `No row of ${num(g.len)} yet.` }; }
       const U = units(d, s, V), all = lanes(d, U), good = all.filter(l => TR.sum(l.map(u => u.n)) === g.s), ways = subsets(good, g.n).find(q => new Set(q.flat().flatMap(u => u.ids)).size === P.length) || subsets(good, g.n)[0], t = l => l.map(u => u.t).join(' + ');
       if (U.bad) { look(U.bad.ids, '?'); return { say: U.bad.bad }; } if (ways) { ways.forEach(l => look(l.flatMap(u => u.ids), `${t(l)} = ${g.s}`)); const two = ways.flat().find((u, i, z) => z.indexOf(u) !== i); return { right: true, say: `${ways.map(l => l.map(u => u.t).join(', ')).join(' and ')}: each makes ${g.s}.${two ? '' : ''}` }; }
       if (good.length) { look(good[0].flatMap(u => u.ids), `${t(good[0])} = ${g.s}`); const rest = all.filter(l => l !== good[0] && !l.every(u => good[0].includes(u))).sort((a, b) => b.length - a.length)[0], sum = rest && TR.sum(rest.map(u => u.n)); if (rest) look(rest.flatMap(u => u.ids), `${t(rest)} = ${sum}`); return { say: rest ? `One row makes ${g.s}. The other one makes ${sum}.` : `One row makes ${g.s}. There is no other row.` }; }
@@ -186,7 +187,7 @@
     /* by: all tiles in one row, and neighbours differ by so much or more */
     gaps(d, s, g, V, look) {
       const off = allThere(d, s), W = words1(d, s, V).filter(r => r.length), w = W.flat(); if (off >= 0) { look([off], 'beside the mat'); return { say: 'A tile lies beside the mat.' }; } if (V.at.some(p => !p.up)) { look([V.at.findIndex(p => !p.up)], '?'); return { say: 'One tile is covered.' }; } if (W.length > 1) { look(W[1][0].ids, '?'); return { say: 'The tiles don’t lie in one row.' }; } let t = '';
-      for (let i = 0; i < w.length; i++) { look(w[i].ids, t += (i ? ', ' : '') + (w[i].t || '?')); if (w[i].n === undefined) return { say: w[i].bad || 'That is no number.' }; if (i && Math.abs(w[i].n - w[i - 1].n) < g.by) return { say: `${w[i - 1].t} and ${w[i].t}: only ${Math.abs(w[i].n - w[i - 1].n)} apart.` }; } return { right: w.length > 1, say: w.length > 1 ? `${t}: every step is ${g.by} or more.` : 'That is one number, not a row.' };
+      for (let i = 0; i < w.length; i++) { look(w[i].ids, t += (i ? ', ' : '') + (w[i].t || '?')); if (w[i].n === undefined) return { say: w[i].bad || 'That is no number.' }; if (w[i].ids.length > 1) return { say: `${w[i].t}: tiles that touch are one number. Each has to stand on its own.` }; if (i && Math.abs(w[i].n - w[i - 1].n) < g.by) return { say: `${w[i - 1].t} and ${w[i].t}: only ${Math.abs(w[i].n - w[i - 1].n)} apart.` }; } return { right: true, say: `${t}: every step is ${g.by} or more.` };
     },
     /* the first puzzle of all: the first tile lies in the frame, and the arrow points at it */
     fetch(d, s, g, V, look) {
@@ -201,7 +202,7 @@
     },
     /* n: the big frame (the first one) holds n times as many tiles as the small one, and every tile lies in a frame */
     times(d, s, g, V, look) {
-      const a = held(d, s, V, 0), b = held(d, s, V, 1), T = d.t.length; look([T].concat(a), num(a.length)); look([T + 1].concat(b), `${num(a.length)} and ${num(b.length)}`); const t = `${cap(num(a.length))} in the big frame, ${num(b.length)} in the small one`; if (a.length !== g.n * b.length || !b.length) return { say: t + '.' };
+      const a = held(d, s, V, 0), b = held(d, s, V, 1), T = d.t.length; look([T].concat(a), num(a.length)); look([T + 1].concat(b), `${num(a.length)} and ${num(b.length)}`); const m = n => n ? num(n) : 'none', t = `${cap(m(a.length))} in the big frame, ${m(b.length)} in the small one`; if (a.length !== g.n * b.length || !b.length) return { say: t + '.' };
       const out = d.t.findIndex((_, k) => !a.includes(k) && !b.includes(k)); if (out >= 0) { look([out], 'in no frame'); return { say: 'One tile lies in no frame.' }; } return { right: true, say: t + `: ${['', '', 'twice', 'three times', 'four times', 'five times'][g.n]} as many.` };
     },
     /* the tiles themselves lie as a +, or with x as an X */
@@ -214,7 +215,7 @@
     /* every arrow points at a tile next to it, no two at the same one. at: only numbers count (plain); s: what they point at adds up to it, and nothing was moved */
     arrows(d, s, g, V, look) {
       const A = d.t.map((_, k) => k).filter(k => d.t[k][0] === '^'), hit = []; let sum = 0, t = ''; const off = A.find(k => !V.at[k]); if (off !== undefined) { look([off], 'beside the mat'); return { say: 'An arrow lies beside the mat.' }; } const under = A.find(k => !V.at[k].up); if (under !== undefined) { look([under], '?'); return { say: 'An arrow is covered.' }; }
-      if (g.s !== undefined) { const a = begin(d), moved = d.t.findIndex((_, k) => middleOf(d, a, k) !== middleOf(d, s, k) || (V.at[k] && (V.at[k].n > 1 || groupOf(s, k)[2].length > 1))); if (moved >= 0) { look([moved], 'moved'); return { say: 'Something was moved. Only the arrows may turn.' }; } }
+      if (g.s !== undefined) { const a = begin(d), moved = d.t.findIndex((_, k) => middleOf(d, a, k) !== middleOf(d, s, k) || (V.at[k] && (V.at[k].n > 1 || groupOf(s, k)[2].length > 1))); if (moved >= 0) { look([moved], 'moved'); return { say: 'Something was moved. Only the arrows may turn.' }; } const spun = d.t.findIndex((x, k) => x[0] !== '^' && (s.r[k] & 3) !== (a.r[k] & 3)); if (spun >= 0) { look([spun], 'turned'); return { say: 'A number was turned. Only the arrows may turn.' }; } }
       for (const k of A) { const p = V.at[k], [dx, dy] = [[0, -1], [1, 0], [0, 1], [-1, 0]][s.r[k] & 3], to = d.t.map((_, j) => j).find(j => j !== k && V.at[j] && V.at[j].up && Math.abs(V.at[j].x - p.x - dx) < 0.45 && Math.abs(V.at[j].y - p.y - dy) < 0.1); if (to === undefined) { look([k], 'nothing'); return { say: 'This arrow points at nothing.' }; }
         if (g.s !== undefined) { const v = sayOf(d, s, to); if (!/^\d$/.test(v || '')) { look([k], '?'); return { say: d.t[to][0] === '^' ? 'This arrow points at an arrow, not at a number.' : 'This arrow points at no number.' }; } sum += +v; look([k, to], t += (t ? ' + ' : '') + v); continue; }
         look([k, to], num(hit.length + 1)); if (hit.includes(to)) return { say: 'Two arrows point at the same tile.' }; hit.push(to); }
@@ -234,12 +235,12 @@
     },
     /* n: how many numbers all the tiles are pushed into; s: what they make together; by: how far two of them lie apart */
     push(d, s, g, V, look) {
-      const w = words1(d, s, V).flat(), off = allThere(d, s); let t = ''; if (off >= 0) { look([off], 'beside the mat'); return { say: 'A tile lies beside the mat.' }; } if (V.at.some(p => !p.up)) { look([V.at.findIndex(p => !p.up)], '?'); return { say: 'One tile is covered.' }; } for (const x of w) look(x.ids, t += (t ? ', ' : '') + (x.t || '?')); const b = w.find(x => x.n === undefined); if (b) return { say: b.bad || 'There is a line between them.' }; if (w.length !== g.n) return { say: `${t}: ${w.length === 1 ? 'that is one number' : `that are ${num(w.length)} numbers`}, not ${num(g.n)}.` };
+      const w = words1(d, s, V).flat(), off = allThere(d, s); let t = ''; if (off >= 0) { look([off], 'beside the mat'); return { say: 'A tile lies beside the mat.' }; } if (V.at.some(p => !p.up)) { look([V.at.findIndex(p => !p.up)], '?'); return { say: 'One tile is covered.' }; } for (const x of w) look(x.ids, t += (t ? ', ' : '') + (x.t || '?')); const b = w.find(x => x.n === undefined); if (b) return { say: b.bad || 'There is a line between them.' }; if (w.length !== g.n) return { say: `${t}: ${num(w.length)} number${w.length === 1 ? '' : 's'}, not ${num(g.n)}.` };
       const v = w.map(x => x.n), z = g.s !== undefined ? TR.sum(v) : Math.abs(v[0] - v[1]), right = z === (g.s !== undefined ? g.s : g.by); look(w.flatMap(x => x.ids), g.s !== undefined ? `${v.join(' + ')} = ${z}` : `${Math.max(...v)} − ${Math.min(...v)} = ${z}`); return { right, say: g.s !== undefined ? `${v.join(' and ')} make ${z}${right ? '' : `, not ${g.s}`}.` : `${v.join(' and ')}: ${z} apart${right ? '' : `, not ${g.by}`}.` };
     },
     /* n: so many tiles can be seen, they add up to s, and a tile lies only on a smaller one */
     piles(d, s, g, V, look) {
-      const off = allThere(d, s), up = d.t.map((_, k) => k).filter(k => V.at[k] && V.at[k].up), on = s.p.flatMap(t => t[2]).flatMap(p => p.slice(1).map((k, i) => [k, p[i]])).find(([k, j]) => +sayOf(d, s, k) <= +sayOf(d, s, j)); if (off >= 0) { look([off], 'beside the mat'); return { say: 'A tile lies beside the mat.' }; } if (on) { look([on[0]], '?'); return { say: `The ${d.t[on[0]][0]} lies on a tile that is not smaller.` }; }
+      const off = allThere(d, s), up = d.t.map((_, k) => k).filter(k => V.at[k] && V.at[k].up), on = s.p.flatMap(t => t[2]).flatMap(p => p.slice(1).map((k, i) => [k, p[i]])).find(([k, j]) => +sayOf(d, s, k) <= +sayOf(d, s, j)); if (off >= 0) { look([off], 'beside the mat'); return { say: 'A tile lies beside the mat. All of them have to stay on it.' }; } if (on) { look([on[0]], '?'); return { say: `The ${d.t[on[0]][0]} lies on a tile that is not smaller.` }; }
       const o = total(d, s, V); let t = ''; for (const p of o.parts) look(p.ids, t += p.t); if (o.bad) { look(o.bad.ids, '?'); return { say: o.bad.bad }; } if (up.length !== g.n) return { say: `${cap(num(up.length))} tiles can be seen, not ${num(g.n)}.` }; if (o.parts.length !== up.length) return { say: `${t}: tiles that touch are one number.` }; look(up, `${t.replace(/, /g, ' + ')} = ${o.sum}`); return { right: o.sum === g.s, say: o.sum < 0 ? `${t}: that is less than nothing.` : `${t}: ${o.sum} in all${o.sum === g.s ? '' : `, not ${g.s}`}.` };
     }
   };
@@ -269,12 +270,16 @@
 
   /* ---------- drawing. The middle of a place is (x + 0.5) · P, one unit is P px ---------- */
   const GLYPH = { 0: 'M-15-17Q-15-25-7-25H7Q15-25 15-17V17Q15 25 7 25H-7Q-15 25-15 17Z', 1: 'M0-25V25', 2: 'M-15-25H7Q15-25 15-17V-8Q15 0 7 0H-7Q-15 0-15 8V17Q-15 25-7 25H15', 3: 'M-15-25H7Q15-25 15-17V17Q15 25 7 25H-15M-8 0H15', 4: 'M-14-25V0H14M14-25V25', 5: 'M15-25H-7Q-15-25-15-17V-8Q-15 0-7 0H7Q15 0 15 8V17Q15 25 7 25H-15', 6: 'M13-25H-7Q-15-25-15-17V17Q-15 25-7 25H7Q15 25 15 17V8Q15 0 7 0H-15', 7: 'M-15-25H7Q15-25 15-17V25', 8: 'M-15-17Q-15-25-7-25H7Q15-25 15-17V17Q15 25 7 25H-7Q-15 25-15 17ZM-15 0H15', 9: 'M-13 25H7Q15 25 15 17V-17Q15-25 7-25H-7Q-15-25-15-17V-8Q-15 0-7 0H15', '<': 'M13-18-14 0 13 18', '^': 'M0 25V-22M-16-7 0-24 16-7' };
-  let seen = { key: '', r: [] }, last = null;      // how everything lay when it was drawn last, so that a turn can be seen; and the places of the last picture, for the keys
+  let seen = { key: '', r: [] }, margin = { key: '', n: 3, at: {} }, last = null;      // how everything lay when it was drawn last, so that a turn can be seen; and the places of the last picture, for the keys
   /** o.small: only a picture */
   function geo(d, box) { const up = d.who ? 30 : 0, P = Math.max(20, Math.min((box.w - 12) / d.w, (box.h - up - 12) / (d.h + 0.7), 116)); return { P, up, x: 6, y: up + 6, W: d.w * P + 12, H: up + 12 + (d.h + 0.7) * P }; }
   const mid = (L, x, y) => [L.x + (x + 0.5) * L.P, L.y + (y + 0.5) * L.P];
   /** Things beside the mat lie in a row under it; frames are drawn smaller there. */
-  function beside(d, s, L) { const l = s.o, n = l.length, w = L.W - 12, step = Math.min(L.P * 0.72, n > 1 ? (w - L.P * SIDE) / (n - 1) : 0); return Object.fromEntries(l.map((k, i) => [k, [L.W / 2 + (i - (n - 1) / 2) * step, L.y + (d.h + 0.35) * L.P]])); }
+  function beside(d, s, L, key) {
+    const l = s.o, w = L.W - 12, old = key && margin.key === key ? margin : { n: 3, at: {} }, at = {}, taken = new Set(); for (const k of l) if (old.at[k] !== undefined) taken.add(at[k] = old.at[k]);
+    for (const k of l) if (at[k] === undefined) { let i = 0; while (taken.has(i)) i++; taken.add(at[k] = i); } const n = Math.max(key ? old.n : 1, ...Object.values(at).map(i => i + 1)); if (key) margin = { key, n: l.length ? n : 3, at };      // whoever lies there stays where it is when another one leaves
+    const step = Math.min(L.P * 0.72, n > 1 ? (w - L.P * SIDE) / (n - 1) : 0); return Object.fromEntries(l.map(k => [k, [L.W / 2 + (at[k] - (n - 1) / 2) * step, L.y + (d.h + 0.35) * L.P]]));
+  }
   const PIN = r => `<circle class="unspoken-pin" r="${f1(r)}"/><circle class="unspoken-shine" cx="${f1(-r * 0.3)}" cy="${f1(-r * 0.35)}" r="${f1(r * 0.3)}"/>`;
   function tile(d, k, T, turns, from) { const f = d.t[k][0], h = T / 2, r = f1(T * 0.17); return `<rect class="unspoken-side" x="${f1(-h)}" y="${f1(-h + T * 0.05)}" width="${f1(T)}" height="${f1(T)}" rx="${r}"/><g${from ? ` class="unspoken-spin" style="--a:${from * 90}deg"` : ''}><g transform="rotate(${turns * 90})"><rect class="unspoken-face" x="${f1(-h)}" y="${f1(-h)}" width="${f1(T)}" height="${f1(T)}" rx="${r}"/>${GLYPH[f] ? `<path class="unspoken-glyph${/\d/.test(f) ? '' : ' unspoken-mark'}" transform="scale(${Math.round(T * 11.6) / 1000})" d="${GLYPH[f]}"/>` : ''}${d.t[k][3] ? PIN(Math.max(3, T * 0.062)) : ''}</g></g>`; }
   /** A frame of w × h px round its middle. The second one has a line in it, the third one dots. */
@@ -286,7 +291,7 @@
   const guest = L => { const x = L.W / 2, y = L.up; return `<g data-at="who" class="unspoken-who"><path class="unspoken-coat" d="M${f1(x - 34)} ${f1(y + 1)}q2-19 34-19t34 19Z"/><circle class="unspoken-hat" cx="${f1(x)}" cy="${f1(y - 13)}" r="13"/><circle class="unspoken-knob" cx="${f1(x)}" cy="${f1(y - 13)}" r="6.500"/></g>`; };
   const wood = L => { const o = []; for (let i = 1; i < 6; i++) { const y = L.up + (L.H - L.up) * i / 6; o.push(`<path class="unspoken-grain" d="M4 ${f1(y)}q${f1(L.W * 0.25)} ${i % 2 ? 5 : -5} ${f1(L.W / 2 - 4)} 0t${f1(L.W / 2 - 4)} 0"/>`); } return o.join(''); };
   function scene(d, w, L, o) {
-    o = o || {}; const s = w.s, P = L.P, T = P * SIDE, V = see(d, s), out = beside(d, s, L), key = o.key || '', spin = (k, q) => { if (!key || seen.key !== key) return 0; let a = seen.r[k] - q; if (!a) return 0; a = ((a % 4) + 4) % 4; return a === 3 ? -1 : a === 1 ? 1 : a === 2 ? -2 : 0; };
+    o = o || {}; const s = w.s, P = L.P, T = P * SIDE, V = see(d, s), key = o.key || '', out = beside(d, s, L, key), spin = (k, q) => { if (!key || seen.key !== key) return 0; let a = seen.r[k] - q; if (!a) return 0; a = ((a % 4) + 4) % 4; return a === 3 ? -1 : a === 1 ? 1 : a === 2 ? -2 : 0; };
     const put = (k, x, y, inner, on) => `<g data-k="i${k}" transform="translate(${f1(x)} ${f1(y)})"><g data-at="i${k}" class="unspoken-thing${on ? ' unspoken-on' : ''}${on && (pinned(d, k) || w.no) ? ' unspoken-no' : ''}">${on ? `<g class="unspoken-lift">${inner}</g>` : inner}</g></g>`;
     const marks = range(d.w * d.h).map(c => { const [x, y] = mid(L, c % d.w, Math.floor(c / d.w)); return `<rect class="unspoken-spot" x="${f1(x - T / 2)}" y="${f1(y - T / 2)}" width="${f1(T)}" height="${f1(T)}" rx="${f1(T * 0.17)}"/>`; }).join('');
     const draw = k => { const on = w.c === k; if (isTray(d, k)) { const [x, y] = mid(L, s.y % d.w, Math.floor(s.y / d.w)); return put(k, x, y, tray(d, T, s.r[k], spin(k, s.r[k])), on); }
@@ -298,19 +303,33 @@
   }
   /** Where a finger can go now. With nothing in the hand: the things. With a thing in the hand: the table, the mat, the free places, the tops, the edges, and the thing itself. Everything is always there, whatever the puzzle is about. */
   function hits(d, w, L, V, out) {
-    const s = w.s, P = L.P, T = P * SIDE, o = [], spots = {}, c = w.c, free = c === null || c === undefined || (pinned(d, c)), wide = Math.max(36, P * (1 - SIDE)), add = (id, x, y, W, H, say, more) => { spots[id] = [x + W / 2, y + H / 2]; o.push(`<g data-do="${id}" aria-label="${esc(say)}" class="unspoken-h${more || ''}"><rect class="unspoken-hit" x="${f1(x)}" y="${f1(y)}" width="${f1(W)}" height="${f1(H)}" rx="8"/></g>`); };
+    const s = w.s, P = L.P, T = P * SIDE, o = [], spots = {}, c = w.c, free = c === null || c === undefined || (pinned(d, c)), add = (id, x, y, W, H, say, more) => { spots[id] = [x + W / 2, y + H / 2]; o.push(`<g data-do="${id}" aria-label="${esc(say)}" class="unspoken-h${more || ''}"><rect class="unspoken-hit" x="${f1(x)}" y="${f1(y)}" width="${f1(W)}" height="${f1(H)}" rx="8"/></g>`); };
     const name = k => isTray(d, k) ? 'the tray' : !isTile(d, k) ? row1(d) ? row1(d)[k - d.t.length] : 'a frame' : faceName(d, s, k), whereIs = k => { const m = middleOf(d, s, k); return m === null || carried(d, k) ? carried(d, k) ? 'on the tray' : 'beside the mat' : `row ${Math.floor(m / d.w) + 1}, place ${m % d.w + 1}`; };
-    const band = (k, more) => { const i = k - d.t.length, b = frameAt(d, s, L, i), at = 'i' + k; if (!b) { const [x, y] = out[k], z = Math.max(36, P * 0.66); return add(at, x - z / 2, y - z / 2, z, z, `${name(k)}, beside the mat`, more); } spots[at] = [b.x, b.y - b.h / 2]; const [a, h] = sizeOf(d, s, i), t = Math.max(P * 0.3, 26), W = a * P - t, H = h * P - t;      // from the border of its places inwards, so that two frames side by side don't take each other's touches
-      o.push(`<g data-do="${at}" aria-label="${esc(`${name(k)}${pinned(d, k) ? ', pinned' : ''}, ${whereIs(k)}`)}" class="unspoken-h${more || ''}"><rect class="unspoken-band" x="${f1(b.x - W / 2)}" y="${f1(b.y - H / 2)}" width="${f1(W)}" height="${f1(H)}" rx="${f1(Math.min(W, H) * 0.15)}" stroke-width="${f1(t)}"/><rect x="${f1(b.x - W / 2 - t / 2)}" y="${f1(b.y - H / 2 - t / 2)}" width="${f1(W + t)}" height="${f1(H + t)}" fill="none" pointer-events="none"/></g>`); };      // the second one is never seen: it says how big the target is, stroke and all
-    const block = (k, more) => { const p = V.at[k], [x, y] = p ? mid(L, p.x, p.y) : out[k], h = p ? P * 0.86 : P * 0.68, W = Math.max(36, T); add('i' + k, x - W / 2, y - h / 2, W, h, `${name(k)}${pinned(d, k) ? ', pinned' : ''}, ${whereIs(k)}${p && p.n > 1 ? `, on ${num(p.n - 1)} other${p.n > 2 ? 's' : ''}` : ''}`, more); };
+    const visible = d.t.map((_, k) => V.at[k]).filter(p => p && p.up), clear = x => Math.abs(x) < 1e-6;
+    /* A frame: its border, a finger wide, and every place in it on which nothing lies. A tile that lies in it keeps a middle of 34 px. Outwards the border goes on over the gap, where no other frame runs. The frame in the hand is only its border: a tap into it means the place, so that it can go one place further. */
+    const band = (k, more) => {
+      const i = k - d.t.length, b = frameAt(d, s, L, i), at = 'i' + k; if (!b) { const [x, y] = out[k], z = Math.max(36, P * 0.66); return add(at, x - z / 2, y - z / 2, z, z, `${name(k)}, beside the mat`, more); }
+      const [a, h] = sizeOf(d, s, i), C = s.f[i], x0 = C % d.w, y0 = Math.floor(C / d.w), box = [x0 - 0.5, y0 - 0.5, x0 + a - 0.5, y0 + h - 0.5], others = s.f.flatMap((c, j) => { if (j === i || c < 0) return []; const [p, q] = sizeOf(d, s, j), X = c % d.w, Y = Math.floor(c / d.w); return [[X - 0.5, Y - 0.5, X + p - 0.5, Y + q - 0.5]]; });
+      const side = z => { const across = z & 1, v = box[z]; return others.some(o => (clear(o[across] - v) || clear(o[across + 2] - v)) && o[1 - across] < box[3 - across] - 1e-6 && o[3 - across] > box[1 - across] + 1e-6) ? 0 : 0.15 * P; }, mineNow = c === k, e = [0, 1, 2, 3].map(z => mineNow ? 0 : side(z)), [mx, my] = mid(L, box[0], box[1]), X = mx, Y = my, W = a * P, H = h * P, t = Math.max(8, Math.min(Math.max(0.3 * P, 28 - Math.min(...e)), P / 2 - 17));
+      const r = (x, y, w, h) => `M${f1(x)} ${f1(y)}h${f1(w)}v${f1(h)}h${f1(-w)}z`, empty = (mineNow ? [] : range(a * h)).map(n => [x0 + n % a, y0 + Math.floor(n / a)]).filter(([x, y]) => !visible.some(p => Math.abs(p.x - x) < 0.5 + SIDE / 2 - 0.05 && Math.abs(p.y - y) < 0.5));
+      spots[at] = [b.x, b.y - b.h / 2]; o.push(`<g data-do="${at}" aria-label="${esc(`${name(k)}${pinned(d, k) ? ', pinned' : ''}, ${whereIs(k)}`)}" class="unspoken-h${more || ''}"><path class="unspoken-hit" fill-rule="evenodd" d="${r(X - e[0], Y - e[1], W + e[0] + e[2], H + e[1] + e[3])}${r(X + t, Y + t, W - 2 * t, H - 2 * t)}"/>${empty.length ? `<path class="unspoken-hit unspoken-in" d="${empty.map(([x, y]) => { const [u, v] = mid(L, x, y); return r(u - P / 2, v - P / 2, P, P); }).join('')}"/>` : ''}</g>`);
+    };
+    const block = (k, more) => { const p = V.at[k], [x, y] = p ? mid(L, p.x, p.y) : out[k], h = p ? P * 0.86 : P * 0.68, W = Math.max(36, T), [X, B] = mine && k === c ? mine : [x - W / 2, W]; add('i' + k, X, y - h / 2, B, h, `${name(k)}${pinned(d, k) ? ', pinned' : ''}, ${whereIs(k)}${p && p.n > 1 ? `, on ${num(p.n - 1)} other${p.n > 2 ? 's' : ''}` : ''}`, more); };
     const board = (k, more) => { const [x, y] = mid(L, s.y % d.w, Math.floor(s.y / d.w)), n = reach(d) * P, flat = !(s.r[k] & 1); spots['i' + k] = flat ? [x - n + 18, y] : [x, y - n + 18]; const [a, b] = flat ? [n, T * 0.62] : [T * 0.62, n]; o.push(`<g data-do="i${k}" aria-label="the tray" class="unspoken-h${more || ''}"><rect class="unspoken-hit" x="${f1(x - a)}" y="${f1(y - b)}" width="${f1(2 * a)}" height="${f1(2 * b)}" rx="8"/></g>`); };
-    const tops = d.t.map((_, k) => k).filter(k => !V.at[k] || V.at[k].up);
-    if (free) { if (d.on) board(things(d) - 1); tops.filter(k => k !== c).forEach(k => block(k)); d.f.forEach((_, i) => band(d.t.length + i)); if (c !== null && c !== undefined && isTile(d, c)) block(c); last = { spots, L }; return `<g class="unspoken-hits">${o.join('')}</g>`; }
+    const tops = d.t.map((_, k) => k).filter(k => !V.at[k] || V.at[k].up); let mine = null;
+    if (free) { if (d.on) board(things(d) - 1); tops.filter(k => k !== c).forEach(k => block(k)); range(d.f.length).sort((p, q) => d.f[q][0] * d.f[q][1] - d.f[p][0] * d.f[p][1] || p - q).forEach(i => band(d.t.length + i)); if (c !== null && c !== undefined && isTile(d, c)) block(c); last = { spots, L }; return `<g class="unspoken-hits">${o.join('')}</g>`; }
     add('m', 1, L.up + 1, L.W - 2, L.H - L.up - 2, 'beside the mat'); add('n', L.x, L.y, d.w * P, d.h * P, 'the mat');
     for (const j of range(d.w * d.h)) if (!isTile(d, c) || !s.p.some(t => t[0] === j)) { const [x, y] = mid(L, j % d.w, Math.floor(j / d.w)); add('p' + j, x - P / 2, y - P / 2, P, P, `row ${Math.floor(j / d.w) + 1}, place ${j % d.w + 1}`); }
     if (isTile(d, c)) {
       const t = tops.filter(k => k !== c && V.at[k] && !carried(d, k)); for (const k of t) { const [x, y] = mid(L, V.at[k].x, V.at[k].y); add('i' + k, x - T / 2, y - P / 2, T, P, `on top of ${name(k)}, ${whereIs(k)}`); }
-      const rest = clone(s); if (V.at[c]) lift(d, rest, c); V.rows.forEach((row, y) => { const g = row.map(l => l.filter(k => k !== c || V.at[c].n > 1)).filter(l => l.length); g.forEach((l, i) => { for (const side of ['l', 'r']) { const k = side === 'r' ? l[l.length - 1] : l[0]; if (k === c || carried(d, k)) continue; const a = V.at[k], n = side === 'r' ? g[i + 1] : g[i - 1], gap = n ? Math.abs(V.at[side === 'r' ? n[0] : n[n.length - 1]].x - a.x) - SIDE : 9; if (side === 'l' && gap < SIDE) continue; const ex = a.x + (side === 'r' ? 1 : -1) * (SIDE / 2 + Math.min(0.19, gap / 2)); if (ex < -0.42 || ex > d.w - 0.58 || !put(d, s, c, side, k)) continue; const [x, yy] = mid(L, ex, y); add(side + k, x - wide / 2, yy - P / 2, wide, P, `at the ${side === 'r' ? 'right' : 'left'} edge of ${name(k)}, ${whereIs(k)}`); } }); });
+      /* The edge of a tile: the gap beside it and a little of the tile. Where the gap to the next one is wide enough for two fingers, its nearer half belongs to each of the two; else it belongs to the left one. */
+      const IN = 0.08, edges = []; V.rows.forEach((row, y) => { const g = row.map(l => l.filter(k => k !== c || V.at[c].n > 1)).filter(l => l.length); g.forEach((l, i) => { for (const side of ['l', 'r']) {
+        const k = side === 'r' ? l[l.length - 1] : l[0], dir = side === 'r' ? 1 : -1; if (k === c || carried(d, k) || !put(d, s, c, side, k)) continue; const a = V.at[k], n = side === 'r' ? g[i + 1] : g[i - 1], edge = a.x + dir * SIDE / 2, next = n ? V.at[side === 'r' ? n[0] : n[n.length - 1]].x - dir * SIDE / 2 : null, gap = n ? Math.abs(next - edge) : 9, end = (side === 'r' ? d.w - 0.5 + 5 / P : -0.5 - 5 / P);
+        let to; if (gap < SIDE) { const two = (gap / 2 + 0.12) * P >= 35.5; if (!two && side === 'l') continue; to = two ? edge + dir * gap / 2 : next + dir * IN; } else to = dir * Math.min(dir * (edge + dir * 0.38), dir * end); let from = edge - dir * (gap < SIDE && (gap / 2 + 0.12) * P >= 35.5 ? 0.12 : IN); if (Math.abs(to - from) * P < 36) from = to - dir * 36 / P;
+        edges.push([side + k, Math.min(from, to), Math.max(from, to), y, `at the ${side === 'r' ? 'right' : 'left'} edge of ${name(k)}, ${whereIs(k)}`]); } }); });
+      for (const [id, a, b, y, say] of edges) { const [x, yy] = mid(L, a, y); add(id, x, yy - P / 2, (b - a) * P, P, say); }
+      /* the tile in the hand gives way to the edges beside it, but keeps a finger's width */
+      const p = V.at[c]; if (p) { const [x, y] = mid(L, p.x, p.y), near = edges.filter(e => e[3] === p.y).map(e => [mid(L, e[1], 0)[0], mid(L, e[2], 0)[0]]), W = Math.max(36, T); let lo = x - W / 2, hi = x + W / 2; for (const [a, b] of near) { if ((a + b) / 2 < x) lo = Math.max(lo, Math.min(b, x - 18)); else hi = Math.min(hi, Math.max(a, x + 18)); } mine = [lo, hi - lo]; }
     }
     (isTray(d, c) ? board : isTile(d, c) ? block : band)(c, ' unspoken-mine'); last = { spots, L }; return `<g class="unspoken-hits">${o.join('')}</g>`;
   }
@@ -355,7 +374,7 @@
     how: 'Tap a thing, then tap where it goes: a free place, the edge of a tile, the top of a thing, or the table beside the mat. Tap a thing twice and it turns. A pin holds a thing in its place. The sentence says what must be so in the end. Check reads what lies on the mat, as anybody would who comes to the table.',
     levels: ['Two or three things', 'Pins and frames', 'Rows and signs', 'Several frames', 'The whole table', 'Everything you know'],
     ideas: [], script: {}, things, begin, clone, put, turn, see, says, look, total, words1, fits, middleOf, pinned, isTile, keyOf, scene, geo, SIDE, num, cap, list, range,
-    start: it => ({ s: begin(D(it)), c: null }), plate, tools, toolsHeight: (it, v) => (v.wide || v.h < 600 ? 46 : 70) + (it.guide ? 6 : 0), tap,
+    start: it => ({ s: begin(D(it)), c: null }), plate, tools, plateAgain: true, toolsHeight: (it, v) => (v.wide || v.h < 600 ? 46 : 70) + (it.guide ? 6 : 0), tap,
     main: (it, w) => ({ label: 'Check', ready: keyOf(w.s) !== keyOf(begin(D(it))), final: true, why: 'Nothing on the table has changed yet.' }),
     value: (it, w) => w.s, fill: (it, a) => ({ s: a, c: null }), judge, run, tell, words, keys, why: it => D(it).why,
     same: (it, a, b) => { if (keyOf(a) === keyOf(b)) return true; const x = look(D(it), a), y = look(D(it), b); return x.right && y.right || (!x.right && !y.right && x.say === y.say); },

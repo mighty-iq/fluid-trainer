@@ -18,3 +18,5 @@
 .roles-networks-note{margin:0;color:var(--mute);font-weight:600;font-size:calc(14px*var(--fs));line-height:1.2}
 p.roles-networks-note{text-align:center;padding-top:8px}
 .roles-networks-tray{display:grid;grid-template-columns:auto repeat(4,minmax(44px,64px));gap:8px;align-items:center;justify-content:center;padding-top:2px}.roles-networks-tray .key{height:46px}.roles-networks-tray svg{width:24px;height:24px}
+/* Thick and thin lines as they are, also when they light up. */
+.net-e.roles-networks-flat{stroke-width:2.400}.net-e.thick.roles-networks-flat{stroke-width:7}

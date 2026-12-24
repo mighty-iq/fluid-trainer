@@ -1,5 +1,5 @@
 /* In or out, with beads. Some rows of beads are in, some are out; one rule about where the beads stand decides. The board, the two ways to answer, the run and the second try are those of the hill's first world (js/places/sort.js).
-   Two ways to answer. Up to height 6 four new rows get a side. From height 7 on the player builds a row that goes in (its length is given, and two or three different beads on it are fixed, `lock`:
+   Two ways to answer. Up to height 6 four new rows get a side. From height 7 on the player builds a row that goes in (its length is given, and two or three beads on it are fixed, `lock`:
    with one fixed bead, “all like that one, then change one” would do for many rules), then changes one bead on a copy of it so that this one stays out. One judgement at the end.
 
    data: { rule: a yes-or-no rule of the world Strings (W.yes), ins, outs: the rows on the board, n: beads on the longest row, keys: the kinds in this puzzle, door: the lazy rule behind the wrong door,
@@ -165,8 +165,8 @@
       const off = build ? !goes(d, a[0]) ? 0 : 1 : -1, back = build && off === 0 ? { work: { a: a[0], b: w && w.b || between(a[0], a[1]), step: 1, at: w && w.at !== undefined ? w.at : P.start(it).at } } : {};
       const wrong = build ? [] : a.map((x, i) => !!x !== goes(d, d.news[i]) ? i : -1).filter(i => i >= 0), part = off ? 'The second one still goes in.' : 'The first one stays out.';
       if (q.end === 'none') {
-        if (build) return Object.assign({ end: 'none', say: `${part} No simple rule that fits says otherwise.`, steps: [{ at: 'cap', show: caption(part, 'real'), ok: false }, { at: off ? 'b' : 'a', show: null, ok: false }] }, back);
-        const n = wrong.length; return { end: 'none', say: `No simple rule that fits the rows above says that. ${Num[n]} ${isare(n)} off.`, steps: [{ at: 'cap', show: caption(n > 1 ? `${Num[n]} new rows are on the wrong side.` : 'This one is on the wrong side.', 'real'), ok: false }].concat(n > 1 ? [] : [{ at: 'n' + wrong[0], show: null, ok: false }]) };
+        if (build) return Object.assign({ end: 'none', say: `${part} I know no simple rule that says otherwise.`, steps: [{ at: 'cap', show: caption(part, 'real'), ok: false }, { at: off ? 'b' : 'a', show: null, ok: false }] }, back);
+        const n = wrong.length; return { end: 'none', say: `I know no simple rule that says that. ${Num[n]} ${isare(n)} off.`, steps: [{ at: 'cap', show: caption(n > 1 ? `${Num[n]} new rows are on the wrong side.` : 'This one is on the wrong side.', 'real'), ok: false }].concat(n > 1 ? [] : [{ at: 'n' + wrong[0], show: null, ok: false }]) };
       }
       const name = q.end === 'heavier' && !q.talk ? '' : Y.tell(q.r), upto = q.end === 'heavier' ? L.length : q.stop, from = Math.max(0, upto - 6);
       if (name) { steps.push({ at: 'cap', show: caption(`${q.end === 'heavier' ? 'This fits, too' : 'One rule that says so'}: <b>${name}</b>.`, 'own'), ok: true, t: 'cap' }); L.slice(from, upto).forEach((x, i) => steps.push({ at: x.id, show: show(x, Object.assign(own(x), { ok: true })), ok: true, t: 's' + i })); }
