@@ -135,6 +135,10 @@ The counts of "found" are the numbered points in each report, not single puzzles
 | Review of engine, draw and sealed puzzles, A | reviewer | Fable | max | 615,746 (last run after a restart) | sort, lineup, who, barter, evidence, fault; engine | 22 | 11 of 22 (missed by Opus) |
 | Review of engine, draw and sealed puzzles, B | reviewer | Opus | max | 703,205 (last run after a restart) | the same | 20 | 10 of 20 (missed by Fable) |
 | Nine visitors: repairs after both reviews | builder | Opus | max | 477,205 (last run after a restart) | nine visitors | | |
+| New player: three lessons, Show me, Climb | tester | Haiku | default | 221,489 | the loop | 9 | |
+| New player: Family words, Copycats, One grain, The bang | tester | Haiku | default | 245,244 | four visitors | 3 (One grain and Family words not understood) | |
+| New player: Unknown games, Control room, Puppet, Small decisions, Strange languages | tester | Haiku | default | 250,054 | five visitors | 4 (0, 0, 1, 7 and 4 of 8 right) | |
+| Play-through of the loop (6 of 20 rounds, lessons, visitors, cards) | reviewer | Fable | max | 389,090 | the loop | 29 | no second reader |
 | Show me, What decided it?, item screen | builder | Opus | high | 712,630 | all 28 places and the cases | | |
 | 214 ideas for 19 kinds in new worlds (strings, networks, numbers) | ideas | Fable | high | 447,422 | sequence, missing, flaw, transform, order, carry, sort, guess, probe, teach, twoways, objection.claims | | |
 | 95 ideas for five new places | ideas | Fable | high | 333,636 | switch, mix, works, rival, unspoken | | |
