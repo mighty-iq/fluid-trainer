@@ -297,8 +297,8 @@
     }
     return null;
   }
-  /** The radio says sun, and everybody hands on what they heard; whoever mishears hands on the opposite. So a second one further down turns it back. Two of them among five or six people · three among seven or eight · four among eight or nine. */
-  const RADIO = [null, { w: [4, 6], p: [5, 6], deep: 3, own: 0.5, top: 0.55, k: [2, 2] }, { w: [5, 6], p: [7, 8], deep: 4, own: 0.6, top: 0.6, k: [3, 3] }, { w: [5, 6], p: [8, 9], deep: 4, own: 0.75, top: 0.7, k: [4, 4] }];
+  /** The radio says sun, and everybody hands on what they heard; whoever mishears hands on the opposite. So a second one further down turns it back. Two or three of them among five or six people · two to four among seven or eight, further down · three to five among nine. */
+  const RADIO = [null, { w: [4, 6], p: [5, 6], deep: 3, own: 0.5, top: 0.55, k: [2, 3] }, { w: [5, 6], p: [7, 8], deep: 4, own: 0.6, top: 0.6, k: [2, 4] }, { w: [5, 6], p: [9, 9], deep: 4, own: 0.75, top: 0.7, k: [3, 5] }];
   function turned(r, lv) {
     const g = stage(lv), K = RADIO[g], t = tree(r, K); if (!t) return null; const d = put(r, 'radio', t, { net: 'flip' }), N = net(d), n = N.P.length, up = N.P.map(q => { const e = d.e.find(x => x[1] === q); return N.P.indexOf(e[0]); }), above = i => { const l = []; for (let a = up[i]; a >= 0; a = up[a]) l.push(a); return l; };
     for (const [x, m] of pictures(r, N, K.k[0], K.k[1], 0).slice(0, 10)) {
@@ -306,6 +306,40 @@
       const back = bits(m).map(v => [above(v).filter(a => m >> a & 1), v]).filter(q => q[0].length === 1); if (!back.length) continue; const [[u], v] = r.pick(back), door = ['p' + u]; d.seen = seen(N, m); if (!P.trace(d, 1 << u).bad) continue;
       const own = mask(bits(x).map(w => N.P.indexOf(N.near[N.W[w]][0][0]))); if (own === m) continue;      // not simply everybody right above somebody who heard rain
       return done(d, m, door, `${u + 1} turned sun into rain, and further down ${v + 1} turned it back into sun. It takes ${nums(m)}.`, 0.5 + (d.e.length - [0, 10.5, 13, 14][g]) * 0.1 + 0.05 * (back.length - 1.5));
+    }
+    return null;
+  }
+
+  /** Tree maps for the two ideas below, one for each stage. */
+  const GROWN = [null, { w: [4, 5], p: [5, 6], deep: 3, own: 0.5, top: 0.4 }, { w: [5, 6], p: [7, 8], deep: 3, own: 0.65, top: 0.5 }, { w: [6, 6], p: [9, 9], deep: 4, own: 0.75, top: 0.6 }];
+  /** All windows behind a part, by the map alone. */
+  const under = d => { const N = net(Object.assign({}, d, { off: undefined, candle: undefined })); return i => N.dark(1 << i); };
+  /** The fewest parts that stand before every dark window and before no lit one: what is practised everywhere else in this place. */
+  const cover = (d, N) => { const D = under(d), x = mask(range(N.W.length).filter(i => !d.seen[i])), may = range(N.P.length).filter(i => D(i) && !(D(i) & ~x)); let m = 0, left = x; while (left) { const i = may.slice().sort((a, b) => size(D(b) & left) - size(D(a) & left))[0]; if (i === undefined || !(D(i) & left)) return 0; m |= 1 << i; left &= ~D(i); } return m; };
+  /** One lit window has no light, only a candle: one witness is not to be trusted. Four or five windows · five or six · six, and the breaks lie deeper; one or two of them, then two or three. */
+  function candle(r, lv) {
+    const g = stage(lv), t = tree(r, GROWN[g]); if (!t) return null; const d = put(r, 'night', t, { candle: true }), N = net(d), n = N.P.length, full = all(N), first = new Map(), most = g < 3 ? 2 : 3, want = r.chance(0.5) ? 1 : 2;
+    for (let k = 1; k <= 3; k++) for (const m of P.sets(n, k)) for (const w of bits(N.dark(m))) { const x = N.dark(m) & ~(1 << w), q = first.get(x); if (!q) first.set(x, [k, m, 1]); else if (q[0] === k) q[2]++; }
+    for (const [x, [k, m, c]] of r.shuffle([...first])) {
+      if (c > 1 || k > most || k < (g > 2 ? 2 : 1) || g < 3 && k !== want || size(x) < 2 || size(full & ~x) < (g > 1 ? 3 : 2)) continue; d.seen = range(N.W.length).map(i => x >> i & 1 ? 0 : 1); if (!only(d, m)) continue;
+      const w = P.candles(d, m)[0], c0 = cover(d, N), door = c0 && size(c0) < 5 && P.trace(d, c0).bad ? c0 : 1 << range(n).filter(i => !(m >> i & 1) && under(d)(i) & x).sort((a, b) => size(under(d)(b) & x) - size(under(d)(a) & x))[0]; if (!P.trace(d, door).bad) continue;
+      const why = k > 1 ? `Believe every light but ${LET(w)}, and ${nums(m)} are enough.` : `Every window behind ${nums(m)} is dark but ${LET(w)}. So the candle is in ${LET(w)}.`;
+      return done(d, m, ids(door), why, 0.5 + (d.e.length + size(full & ~x) - [0, 13.5, 17, 18.5][g]) * 0.07 + 0.08 * (k - (g < 3 ? 1.5 : 2.3)));
+    }
+    return null;
+  }
+  /** Every part is a switch, and some do the opposite of what they show: so what counts is not where it is dark, but where it is not as it should be. One or two of them among five or six · among seven or eight · two or three among nine. */
+  function stuck(r, lv) {
+    const g = stage(lv), t = tree(r, GROWN[g]); if (!t) return null; const n = t.p.filter(q => q[2] === 'p').length, d = put(r, 'levers', t, { off: r.sample(range(n), [0, 2, 3, 3][g]).sort((a, b) => a - b) }), N = net(d), D = under(d), W = N.W.length, full = all(N), first = new Map(), want = r.chance(0.5) ? 1 : 2, light = r.chance(0.85);
+    for (let k = 1; k <= 3; k++) for (const m of P.sets(n, k)) { const x = N.dark(m), q = first.get(x); if (!q) first.set(x, [k, m, 1]); else if (q[0] === k) q[2]++; }
+    const should = N.dark(0);
+    for (const [x, [k, m, c]] of r.shuffle([...first])) {
+      if (c > 1 || k > (g < 3 ? 2 : 3) || k < (g > 2 ? 2 : 1) || g < 3 && k !== want || !x || x === full || x === should || light !== !!(should & ~x)) continue;      // light where there should be none: a rule about dark windows alone doesn't find that
+      const loose = bits(m).filter(i => d.off.includes(i)); d.seen = range(W).map(i => x >> i & 1 ? 0 : 1); if (!only(d, m) || size(x) < 2) continue;
+      const c0 = cover(d, N), other = range(n).filter(i => !(m >> i & 1) && D(i) & x).sort((a, b) => size(D(b) & x) - size(D(a) & x))[0], door = c0 && c0 !== m && P.trace(d, c0).bad ? c0 : other === undefined ? 0 : 1 << other; if (!door || !P.trace(d, door).bad) continue;
+      const i = bits(should & ~x)[0], j = bits(x & ~should)[0], one = loose.length ? `Window ${LET(i === undefined ? 0 : i)} is lit, though it stands behind a switch that is off.` : `Window ${LET(j === undefined ? 0 : j)} should be lit, and it is dark.`;
+      if (loose.length ? i === undefined : j === undefined) continue; const lone = loose.length ? d.off.filter(q => D(q) >> i & 1).length : 1; if (loose.length && lone > 1) continue;
+      return done(d, m, ids(door), `${one} ${k > 1 ? `It takes ${nums(m)}.` : `Only ${nums(m)} explains it all.`}`, 0.5 + (d.e.length + W - [0, 15.5, 18.5, 19.5][g]) * 0.07 + 0.08 * (k - (g < 3 ? 1.5 : 2.3)));
     }
     return null;
   }
@@ -325,10 +359,13 @@
   I('circle', [11, 12], 'With light from both sides the telling curtain can be far from the dark ones.', look('ring'));
   I('suspect', [3, 6], 'What is new is blamed first. Look at the dark window it can’t have reached.', (r, lv) => { const turned = r.chance(0.28), more = r.chance(lv < 5 ? 0.75 : 0.92); return many(r, 80, () => suspect(r, lv, turned, more)); }, { law: { id: 'other' } });
   I('calls', [3, 8], 'Who has a phone and does not call has light.', both(0.33, calls), { law: { id: 'silence' } });
-  I('kitchen', [3, 9], 'Whatever came out clears everything it needed.', (r, lv) => many(r, 60, () => kitchen(r, lv)), { held: true });
-  I('hole', [3, 9], 'Look for the place where the cut lines meet.', (r, lv) => many(r, 60, () => streets(r, lv)), { held: true });
+  I('kitchen', [3, 9], 'Whatever came out clears everything it needed.', (r, lv) => many(r, 60, () => kitchen(r, lv)), { held: true, spare: true });      // spare: held back, but not used for the draw. Its thought is practised (shared, floors)
+  I('hole', [3, 9], 'Look for the place where the cut lines meet.', (r, lv) => many(r, 60, () => streets(r, lv)), { held: true, spare: true });
   I('gossip', [3, 9], 'The first one is not the one with most friends, but the one from whom all are near enough.', (r, lv) => many(r, 60, () => friends(r, lv)), { held: true });
   I('turned', [3, 9], 'Two who turn it round cancel out: right at the end doesn’t mean that all went right.', (r, lv) => many(r, 60, () => turned(r, lv)), { held: true });
+
+  I('candle', [3, 9], 'One of them can’t be trusted. Look for the cause that all the others agree on.', (r, lv) => many(r, 80, () => candle(r, lv)), { held: true });
+  I('stuck', [3, 9], 'Don’t ask where it is dark. Ask where it isn’t as it should be.', (r, lv) => many(r, 80, () => stuck(r, lv)), { held: true });
 
   /* ---------- fixed puzzles: how the screen works, and one before every idea that shows something new ---------- */
   const small = (set, g, m, more, o) => { const d = put(null, set, Object.assign({ top: 0.62, shape: 'tree', route: 'bus', byRow: false }, g), Object.assign({ rule: P.SET[set].rule }, more)), N = net(d); if (!d.seen.length) d.seen = seen(N, m); d.tries.forEach(t => { t.seen = seen(N, P.after(t, m)); }); return Object.assign({ ask: P.SET[set].ask, answer: ids(m), level: 1, d: 0.1, data: d }, o); };

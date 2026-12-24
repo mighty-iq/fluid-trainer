@@ -196,8 +196,9 @@
       else if (w.k === 'if') { w.f.forEach(([i], k) => { const u = unit(at[i], at[w.j]), a = rim(i, u); line('ab'[k], at[i], at[w.j], a, J); put('st'[k], dot(go(at[i], u, a + g), z)); }); const u = unit(at[w.j], at[w.t]), b = rim(w.t, u); line('c', at[w.j], at[w.t], J, b + (w.v ? 13 : 7)); put('n', dot(at[w.j], J)); put('p', `M${xy(go(at[w.j], [-1, 0], J * 0.55))}h${f1(J * 1.1)}M${xy(go(at[w.j], [0, -1], J * 0.55))}v${f1(J * 1.1)}`); end('e', at[w.t], u, w.v, b); }
       else if (w.k === 'two') { const u = unit(at[w.a], at[w.b]), a = rim(w.a, u), b = rim(w.b, u); line('a', at[w.a], at[w.b], a + 13, b + 13); end('f', at[w.a], [-u[0], -u[1]], 1, a); end('e', at[w.b], u, 1, b); }
       else if (w.k === 'gate') {
-        const u = unit(at[w.a], at[w.g]), v = unit(at[w.g], at[w.b]), n = [-v[1], v[0]], I = edge(u), O = edge(v), h = 7, r0 = rim(w.a, u); line('a', at[w.a], at[w.g], r0, I); put('s', dot(go(at[w.a], u, r0 + g), z));
-        [1, -1].forEach((s, k) => { const P = go(at[w.g], n, s * h), Q = go(at[w.b], n, s * h), back = R - Math.sqrt(R * R - h * h); line('bc'[k], P, Q, O, R - back + (k ? 7 : 13)); put('tu'[k], dot(go(P, v, O + 5), z - 0.6)); if (k) put('f', bar(go(Q, v, back - R - 6), v, 5.6)); else put('e', arrow(go(Q, v, back - R - 2), v, A, 5.6)); });
+        /* up to the box a plain wire; from there one double line with “=” in it, and none of the signs of other wires */
+        const u = unit(at[w.a], at[w.g]), v = unit(at[w.g], at[w.b]), I = edge(u), O = edge(v), r0 = rim(w.a, u), r1 = rim(w.b, v); line('a', at[w.a], at[w.g], r0, I); put('s', dot(go(at[w.a], u, r0 + g), z)); line('b', at[w.g], at[w.b], O, r1);
+        const m = go(at[w.g], v, (O + v[2] - r1) / 2); put('m', dot(m, 7.8)); put('i', `M${f1(m[0] - 3.6)} ${f1(m[1] - 2.3)}h7.2M${f1(m[0] - 3.6)} ${f1(m[1] + 2.3)}h7.2`);
       } else if (w.k === 'twist') { /* two strands that change places in the middle */
         const u = unit(at[w.a], at[w.b]), n = [-u[1], u[0]], P = at[w.a], Q = at[w.b], h = 5.5, m = u[2] / 2; for (const [k, s] of [[0, 1], [1, -1]]) { const a = go(go(P, u, R + 3), n, s * h), b = go(go(Q, u, -R - 3), n, -s * h), c1 = go(go(P, u, m), n, s * h), c2 = go(go(P, u, m), n, -s * h); put('ab'[k], `M${xy(a)}C${xy(c1)} ${xy(c2)} ${xy(b)}`, u[2] - 2 * R); put('st'[k], dot(go(a, u, 4), z - 0.6)); put('ef'[k], dot(go(b, u, -4), z - 0.6)); }
       } else if (w.k === 'one') { w.l.forEach((i, k) => { line('abc'[k], at[i], at[w.j], R, J); }); put('n', dot(at[w.j], J)); put('p', `M${xy(go(at[w.j], [-0.3, -0.45], J))}l${f1(J * 0.35)} ${f1(-J * 0.2)}v${f1(J * 1.25)}`); }
@@ -213,10 +214,10 @@
     if (w.k === 'if' && w.f.length === 1) { const [i, s] = w.f[0]; L.a = is(i, s); S.push(['s', 's' + s], ['e', w.v ? 'ar' : 'stop']); }
     else if (w.k === 'if') { w.f.forEach(([i, s], j) => { L['ab'[j]] = is(i, s); S.push(['st'[j], 's' + s]); }); L.c = L.a === 'off' || L.b === 'off' ? 'off' : L.a && L.b ? 'live' : ''; S.push(['n', 'nd' + (L.c === 'live' ? ' on' : '')], ['p', 'np'], ['e', w.v ? 'ar' : 'stop']); }
     else if (w.k === 'two') { L.a = K[w.a] === 1 || K[w.b] === 1 ? 'live' : K[w.a] === 0 || K[w.b] === 0 ? 'off' : ''; S.push(['f', 'ar'], ['e', 'ar']); }
-    else if (w.k === 'gate') { L.a = is(w.a, 1); for (const [n, s] of [['b', 1], ['c', 0]]) L[n] = L.a === 'live' ? is(w.g, s) : L.a; S.push(['s', 's1'], ['t', 's1'], ['u', 's0'], ['e', 'ar'], ['f', 'stop']); }
+    else if (w.k === 'gate') { L.a = is(w.a, 1); L.b = L.a === 'off' ? 'off' : L.a && K[w.g] !== null ? K[w.g] ? 'live' : 'hush' : 'twin'; S.push(['s', 's1'], ['m', 'eq'], ['i', 'eqs']); }
     else if (w.k === 'twist') { const v = K[w.a] === 1 || K[w.b] === 0 ? 1 : K[w.a] === 0 || K[w.b] === 1 ? 0 : null; L.a = v === null ? '' : v ? 'live' : 'off'; L.b = v === null ? '' : v ? 'off' : 'live'; S.push(['s', 's1'], ['t', 's0'], ['e', 's0'], ['f', 's1']); }
     else { w.l.forEach((i, j) => { L['abc'[j]] = is(i, 1); }); S.push(['n', 'nd'], ['p', 'np']); }
-    const N = Object.keys(L), c = n => no ? 'no' : L[n]; return (w.via || w.f && w.f.length < 2 && w.f[0][0] === w.t ? '' : N.map(n => use(n.toUpperCase(), 'case')).join('')) + N.map(n => c(n) === 'live' || c(n) === 'no' ? use(n, 'rim ' + c(n)) + use(n, 'core ' + c(n)) + (c(n) === 'live' ? use(n, 'run') : '') : use(n, 'cord ' + c(n))).join('') + S.map(([n, q]) => use(n, q + (no ? ' no' : ''))).join('') + Object.keys(pulse || {}).map(n => use(n, 'pulse ' + (pulse[n] > 0 ? 'fw' : 'bw'))).join('') + N.map(n => use(n, 'hit')).join('');
+    const N = Object.keys(L), c = n => no ? 'no' : L[n]; return (w.via || w.f && w.f.length < 2 && w.f[0][0] === w.t ? '' : N.map(n => use(n.toUpperCase(), 'case')).join('')) + N.map(n => ['live', 'no', 'twin', 'hush'].includes(c(n)) ? use(n, 'rim ' + c(n)) + use(n, 'core ' + c(n)) + (c(n) === 'live' ? use(n, 'run') : '') : use(n, 'cord ' + c(n))).join('') + S.map(([n, q]) => use(n, q + (no ? ' no' : ''))).join('') + Object.keys(pulse || {}).map(n => use(n, 'pulse ' + (pulse[n] > 0 ? 'fw' : 'bw'))).join('') + N.map(n => use(n, 'hit')).join('');
   }
   const RAYS = range(8).map(k => { const a = Math.PI * (k + 0.5) / 4, c = Math.cos(a), s = Math.sin(a); return `M${f1(c * 23)} ${f1(s * 23)}L${f1(c * 28)} ${f1(s * 28)}`; }).join('');
   const SIGN = { ok: 'M-4.500 .5-1.200 4 5-4', no: 'M-4-4 4 4M4-4-4 4' };
@@ -224,12 +225,12 @@
   const lamp = (v, letter, s, cls) => `<svg class="switch-b ${v === 1 ? 'lit1' : v === 0 ? 'dark0' : v === '?' ? 'open' : ''} ${cls || ''}" viewBox="-30 -30 60 60" aria-hidden="true">${v === 1 && cls !== 'own' ? `<circle class="halo" r="27"/><path class="rays" d="${RAYS}"/>` : ''}<circle class="glass" r="19"/>${v === '?' ? `<path class="half" d="M0-19a19 19 0 0 0 0 38Z"/><path class="split" d="M0-19V19"/>${cls === 'flick' ? '<circle class="off" r="18"/>' : ''}` : ''}${letter ? `<text y="${v === 0 ? 4.6 : 6.6}" text-anchor="middle">${letter}</text>` : v === '?' ? '<text y="6.600" text-anchor="middle">?</text>' : ''}${v === 0 ? `<path class="lid" d="M-7 ${letter ? 10.5 : 0}H7"/>` : ''}</svg>${s ? `<i class="switch-s ${s === '?' ? 'open' : s}">${s === '?' ? '?' : `<svg viewBox="-8 -8 16 16" aria-hidden="true"><path d="${SIGN[s]}"/></svg>`}</i>` : ''}`;
 
   /* ---------- the signs in words, for the wires of this board ---------- */
-  const KINDS = [['if11', 'If on, then on'], ['if10', 'If on, then dark'], ['if01', 'If dark, then on'], ['if00', 'If dark, then dark'], ['two', 'Always alike'], ['joint', 'If both on, then on'], ['gate', 'If on, then like the boxed lamp'], ['twist', 'Never alike'], ['one', 'Exactly one is on']];
+  const KINDS = [['if11', 'If on, then on'], ['if10', 'If on, then dark'], ['if01', 'If dark, then on'], ['if00', 'If dark, then dark'], ['two', 'Always alike'], ['joint', 'If both on, then on'], ['gate', 'If on, the lamps at “=” are alike'], ['twist', 'Never alike'], ['one', 'Exactly one is on']];
   function kinds(d) { const s = new Set(); for (const w of d.w) { if (w.k === 'if') { for (const [, x] of w.f.length > 1 ? [] : w.f) s.add('if' + x + w.v); if (w.f.length > 1) s.add('joint'); } else s.add(w.k); } return KINDS.filter(k => s.has(k[0])); }
   function glyph(k) {
     const A = [4, 9], B = [40, 9], u = [1, 0], S = (z, s) => `<path class="s${s}" d="${dot(z, 3.6)}"/>`, E = v => v ? `<path class="ar" d="${arrow(B, u, 9, 5)}"/>` : `<path class="stop" d="${bar([37, 9], u, 6)}"/>`, L = (a, b, y) => `<path class="cord" d="M${a} ${y || 9}H${b}"/>`;
     const m = /^if(\d)(\d)$/.exec(k), g = m ? L(4, m[2] === '1' ? 32 : 37) + S(A, +m[1]) + E(+m[2]) : k === 'two' ? L(12, 32) + `<path class="ar" d="${arrow([4, 9], [-1, 0], 9, 5)}"/>` + E(1) : k === 'joint' ? '<path class="cord" d="M4 4 17 9 4 14M17 9H32"/>' + S([4, 4], 1) + S([4, 14], 1) + `<path class="nd" d="${dot([17, 9], 4.8)}"/><path class="np" d="M14.200 9h5.600M17 6.200v5.600"/>` + E(1)
-      : k === 'gate' ? L(4, 14) + S(A, 1) + '<rect class="box" x="13" y="2.500" width="13" height="13" rx="3"/>' + `<path class="cord" d="M26 5.500H36M26 12.500H37"/><path class="ar" d="${arrow([41, 5.500], u, 7, 3.6)}"/><path class="stop" d="${bar([38, 12.500], u, 3.4)}"/>` : k === 'twist' ? '<path class="cord" d="M4 5C20 5 24 13 40 13M4 13C20 13 24 5 40 5"/>' + S([5, 5], 1) + S([5, 13], 0) + S([39, 13], 0) + S([39, 5], 1) : '<path class="cord" d="M4 9H40M22 9V1"/>' + `<path class="nd" d="${dot([22, 9], 5)}"/><path class="np" d="M20.500 7.800 22.300 6.600V12"/>`;
+      : k === 'gate' ? L(4, 14) + S(A, 1) + '<rect class="box" x="13" y="2.500" width="13" height="13" rx="3"/>' + '<path class="cord" d="M26 6.800H43M26 11.200H43"/>' + `<path class="eq" d="${dot([35, 9], 5.4)}"/><path class="eqs" d="M32.500 7.300h5M32.500 10.700h5"/>` : k === 'twist' ? '<path class="cord" d="M4 5C20 5 24 13 40 13M4 13C20 13 24 5 40 5"/>' + S([5, 5], 1) + S([5, 13], 0) + S([39, 13], 0) + S([39, 5], 1) : '<path class="cord" d="M4 9H40M22 9V1"/>' + `<path class="nd" d="${dot([22, 9], 5)}"/><path class="np" d="M20.500 7.800 22.300 6.600V12"/>`;
     return `<svg class="switch-g" viewBox="0 0 44 18" aria-hidden="true">${g}</svg>`;
   }
   const RULE = 'Every wire holds. Nothing else is known.';
@@ -240,7 +241,7 @@
   /* ---------- the board ---------- */
   const won = (d, w) => { const N = net(d); return w.won ? N.marks : null; }, off = d => d.set.map(() => null);
   /** One lamp before Check, or after it was solved. */
-  const inner = (d, i, w) => { const k = d.ask.indexOf(i), T = won(d, w), v = T ? T[i] : k >= 0 ? w.m[k] : d.set[i]; return lamp(v, LET[i], T ? k >= 0 ? 'ok' : null : k >= 0 && v === '?' ? '?' : null, T && v === '?' ? 'flick' : k >= 0 && !T ? 'own' : ''); };
+  const inner = (d, i, w) => { const k = d.ask.indexOf(i), T = won(d, w), v = T ? T[i] : k >= 0 ? w.m[k] : d.set[i]; return lamp(v, LET[i], T ? k >= 0 ? 'ok' : null : w.bad === i ? 'no' : k >= 0 && v === '?' ? '?' : null, T && v === '?' ? 'flick' : k >= 0 && !T ? 'own' : ''); };
   const foot = (d, w, fs) => rowsOf(d, w, fs).length * 20 * big(fs) + 12 + 18 * big(fs);
   function plate(item, w, box) {
     const d = item.data, id = tag(item), fs = TR.ui && TR.ui.fs || 1, M = measure(d, Math.min(box.w, 560), box.h - (box.wide ? 0 : foot(d, box.w, fs))), V = wiring(M.d || d, M), K = won(d, w) || off(d), gates = new Set(d.w.filter(x => x.k === 'gate').map(x => x.g));
@@ -268,7 +269,7 @@
   function news(d, k, i, K) {
     const w = d.w[k];
     if (w.k === 'if') return w.f.length === 1 ? { a: i === w.t ? 1 : -1 } : i === w.t ? {} : { c: -1, ['ab'[w.f.findIndex(q => q[0] === i)]]: -1 };
-    if (w.k === 'gate') { const n = K[w.b] === 1 ? 'b' : 'c'; return i === w.b ? {} : i === w.g ? { [n]: -1 } : { [n]: -1, a: -1 }; }
+    if (w.k === 'gate') { return i === w.b ? {} : i === w.g ? { b: -1 } : { b: -1, a: -1 }; }
     if (w.k === 'one') return Object.fromEntries(w.l.map((j, q) => ['abc'[q], j === i ? -1 : 1]));
     return w.k === 'two' ? { a: i === w.b ? 1 : -1 } : { a: i === w.b ? 1 : -1, b: i === w.b ? 1 : -1 };
   }
@@ -316,7 +317,7 @@
   const judge = (item, a) => ({ right: TR.same(a, item.answer) });
   /** “B is dark, C and D are on. A can’t be known.” */
   const sum = (d, a) => { const g = v => d.ask.filter((_, k) => a[k] === v), be = (l, w) => l.length ? `${lamps(l)} ${l.length > 1 ? 'are' : 'is'} ${w}` : '', sure = [be(g(1), 'on'), be(g(0), 'dark')].filter(Boolean).join(', '); return (sure ? sure + '. ' : '') + (g('?').length ? `${lamps(g('?'))} can’t be known.` : 'Every wire holds.'); };
-  function run(item, a) { const d = item.data, f = film(item, a); return f.end ? { end: 'breaks', say: f.end.say, steps: f.steps, work: { m: a.slice(), s: f.end.i } } : { end: 'right', say: sum(d, a), steps: f.steps, work: { m: a.slice(), s: null, won: 1 } }; }
+  function run(item, a) { const d = item.data, f = film(item, a); return f.end ? { end: 'breaks', say: f.end.say, steps: f.steps, work: { m: a.slice(), s: f.end.i, bad: f.end.i } } : { end: 'right', say: sum(d, a), steps: f.steps, work: { m: a.slice(), s: null, won: 1 } }; }
   const tell = item => ({ say: item.data.why, steps: film(item, item.answer, true).steps, work: { m: item.answer.slice(), s: null } });
 
   /* ---------- for ears, and small ---------- */
@@ -338,20 +339,21 @@
 
   const ASK = 'Which ringed lamps are on, which dark? Which can’t be known?';
   const next = (d, m, s) => { const n = d.ask.length, k = d.ask.indexOf(s); for (let q = 1; q <= n; q++) { const j = (k + q) % n; if (m[j] === null) return d.ask[j]; } return s; };
+  const keep = (w, n) => { if (w.bad !== undefined) n.bad = w.bad; return n; };
   TR.place({
     id: 'switch', name: 'Switchboard', version: 1,
-    how: 'The start of a wire shows when it speaks: while its lamp is on, or while it is dark. The end shows what it says. The signs under the board say the same in words. Tap a ringed lamp, then On, Dark or Can’t be known. Check sends the current through the wires.',
+    how: 'The start of a wire shows when it speaks: while its lamp is on, or while it is dark. The end shows what it says. A wire through a box says that the lamps on both sides of the “=” are alike. The signs under the board say the same in words. Tap a ringed lamp, then On, Dark or Can’t be known. Check sends the current through the wires.',
     levels: ['Follow the light', 'Dark tells you, too', 'Joints, rings, boxes', 'What if it were on?', 'One tells on another', 'Both ways at once'],
     ideas: [], script: {}, ASK,
     start: item => ({ m: item.data.ask.map(() => null), s: item.data.ask[0] }),
     plate, tools, toolsHeight: (item, v) => v.wide ? 148 : 58,
     tap(item, w, id) {
-      const d = item.data, L = /^l(\d)$/.exec(id); if (w.won) return w; if (L) return d.ask.includes(+L[1]) && w.s !== +L[1] ? { m: w.m, s: +L[1] } : w;
+      const d = item.data, L = /^l(\d)$/.exec(id); if (w.won) return w; if (L) return d.ask.includes(+L[1]) && w.s !== +L[1] ? keep(w, { m: w.m, s: +L[1] }) : w;
       const key = KEYS.find(k => k[0] === id), k = d.ask.indexOf(w.s); if (!key || k < 0) return w;
-      const m = w.m.slice(); if (m[k] === key[1]) { m[k] = null; return { m, s: w.s }; } const fresh = m[k] === null; m[k] = key[1]; return { m, s: fresh ? next(d, m, w.s) : w.s };
+      const m = w.m.slice(); const left = w.s === w.bad ? {} : w; if (m[k] === key[1]) { m[k] = null; return keep(left, { m, s: w.s }); } const fresh = m[k] === null; m[k] = key[1]; return keep(left, { m, s: fresh ? next(d, m, w.s) : w.s });
     },
     main: (item, w) => { const k = w.m.indexOf(null); return { label: 'Check', ready: k < 0, final: true, why: k < 0 ? '' : `${LET[item.data.ask[k]]} has no mark yet.` }; },
-    ask: (item, w) => w.won ? ASK : w.m.every(x => x !== null) ? 'All marked. Check, or change one.' : `${w.m.every(x => x === null) ? 'Every ringed lamp needs a mark. First ' : ''}${LET[w.s === null ? item.data.ask[w.m.indexOf(null)] : w.s]}: on, dark, or can’t it be known?`,
+    ask: (item, w) => w.won ? ASK : w.bad !== undefined ? `${LET[w.bad]} was wrong, the other marks are still there. On, dark, or can’t be known?` : w.m.every(x => x !== null) ? 'All marked. Check, or change one.' : `${w.m.every(x => x === null) ? 'Every ringed lamp needs a mark. First ' : ''}${LET[w.s === null ? item.data.ask[w.m.indexOf(null)] : w.s]}: on, dark, or can’t it be known?`,
     value: (item, w) => w.m.slice(), fill: (item, a) => ({ m: a.slice(), s: null }), judge, run, tell,
     refuted: (item, a) => { if (judge(item, a).right || a.some(x => x === null)) return null; const e = film(item, a).end; return e && { at: e.at }; },
     why: item => item.data.why, words, thumb,

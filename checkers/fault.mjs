@@ -1,6 +1,7 @@
 /* Second check of What broke? (fault). Shares no code with the app: it reads the question and the map as it is drawn (points, lines, what every window shows, the rows of tries, the phones), and has a network of its own. Answers go in by tapping.
 
    THE NETWORK. Light, water or news run along the lines from the source, never through a broken part. In a kitchen a part or a dish needs every line that comes down into it. In a street every line has a source and an end of its own, and a hole cuts all lines through that place. In a town the news walks one line a day.
+   With one candle a single lit window gets no light. A switch that is off holds back what comes, and those that are looked for do the opposite of what they show.
    With the radio everybody hands on what they were told, and whoever mishears hands on the opposite of it: an even number of them on the way up to the radio, and it is sun again.
    In a row of tries new parts work, and of two that changed places each takes its fault along; every row starts from the first picture. A ringing phone means dark, a drawn curtain says nothing.
    Right is the smallest set of parts that explains everything shown (if several are as small, all of them are) · the one curtain behind which the two stories differ · the one person (or the two) from whom exactly those who know are near enough.
@@ -11,6 +12,7 @@ const flood = (edges, from, dead) => { const nb = new Map(), put = (a, b) => (nb
 /** Which windows have light when these points are dead. */
 function lights(w, dead) {
   const d = w.d; if (d.net === 'all') { const into = d.n.map(() => []), memo = new Map(); for (const [a, b] of d.e) into[b].push(a); const works = i => { if (!memo.has(i)) { memo.set(i, false); memo.set(i, !dead.has(i) && into[i].every(works)); } return memo.get(i); }; return w.wins.map(i => works(i) ? 1 : 0); }
+  if (d.off) dead = new Set(w.parts.filter((x, i) => d.off.includes(i) !== dead.has(x)));      // a switch that is off holds everything back, one that does the opposite of what it shows is the other way round
   if (d.net === 'flip') { const told = i => { const e = d.e.filter(q => q[1] === i); if (!e.length) return true; if (e.length > 1) throw new Error('told by two'); return told(e[0][0]) !== dead.has(e[0][0]); }; return w.wins.map(i => told(i) ? 1 : 0); }      // what the one above hands on: what came there, or the opposite
   if (d.net === 'two') return w.wins.map(i => { const line = d.n[i][3]; return flood(d.e.filter(e => e[2] === line), w.src.filter(x => d.n[x][3] === line), dead).has(i) ? 1 : 0; });
   const got = flood(d.e, w.src, dead); return w.wins.map(i => got.has(i) ? 1 : 0);
@@ -19,6 +21,7 @@ const world = d => { const w = { d, parts: [], wins: [], src: [] }; d.n.forEach(
 const shows = d => d.phone ? d.phone.map(v => v === 2 ? 2 : 1 - v) : d.seen, agrees = (shown, now) => shown.every((v, i) => v === 2 || v === undefined || v === now[i]);
 /** Does this set of broken parts explain the first picture and every row? */
 function explains(w, set) {
+  if (w.d.candle) { const now = lights(w, new Set(set.map(p => w.parts[p]))), odd = now.map((v, i) => v !== w.d.seen[i] ? i : -1).filter(i => i >= 0); return odd.length === 1 && !now[odd[0]]; }      // exactly one window shows light where none comes
   if (!agrees(shows(w.d), lights(w, new Set(set.map(p => w.parts[p]))))) return false;
   return (w.d.tries || []).every(t => { const at = w.parts.map((_, i) => i), bad = new Set(set); for (const p of t.f || []) bad.delete(p); if (t.x) { const [i, j] = t.x; [at[i], at[j]] = [at[j], at[i]]; } return agrees(t.seen, lights(w, new Set(at.map((part, place) => bad.has(part) ? w.parts[place] : -1)))); });
 }

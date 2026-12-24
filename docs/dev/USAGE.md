@@ -167,6 +167,8 @@ The counts of "found" are the numbered points in each report, not single puzzles
 | The works and Set and seen | builder | Opus | max | 534,138 (last run) | works, setseen | | |
 | New player, list of 16 | tester | Haiku | default | 200,889 | works, setseen | | |
 | Switch and mix: the only first review (new way) | reviewer | Opus | max | 672,667 | switch, mix | 30 (7 serious) | no second reviewer |
+| Works and setseen: the only first review (new way) | reviewer | Opus | max | 675,495 | works, setseen | 22 (6 serious) | no second reviewer |
+| Beads: round of fixes from both lists | builder | Opus | max | 723,541 (last run) | sequence.strings, sort.strings | | |
 
 "Last run": a restart of the machine at about 18:04 UTC stopped these six builders after two to three hours. They went on from their saved state, and only the part after the restart has a number.
 

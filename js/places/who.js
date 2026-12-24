@@ -56,6 +56,7 @@
   const SHELLS = [[[16, 16]], [[9, 16], [23, 16]], [[16, 9], [8.5, 22], [23.5, 22]], [[9, 9], [23, 9], [9, 23], [23, 23]], [[8, 8], [24, 8], [16, 16.5], [8, 25], [24, 25]]];
   /* Things with two marks a and b (0 or 1), for the traces people leave. */
   const DRAW = {
+    present: () => g('<path d="M4 11h24v17H4Z"/><path d="M2.500 7.500h27V12h-27Z"/><path d="M16 7.500c-9 0-8-6.500-4.500-5.500 2.500.7 4.500 3.500 4.500 5.500 0-2 2-4.800 4.500-5.500C24 1 25 7.500 16 7.500Z"/>'),
     umbrella: c => g(`<path d="M3 16a13 13 0 0 1 26 0c-2-2.200-4.500-2.200-6.500 0-2-2.200-4.500-2.200-6.500 0-2-2.200-4.500-2.200-6.500 0C7.500 13.800 5 13.800 3 16Z" ${C(+c + 1)}/>${PAT[c]}<path d="M16 3V1.500M16 16v9.500a3.500 3.500 0 0 1-7 0"/>`),
     hat: c => g(`<path d="M8 19C8 8 11 5 16 5s8 3 8 14Z" ${HUE(c)}/><path d="M2 21c6-3 22-3 28 0-4 4-24 4-28 0Z" ${HUE(c)}/><g transform="translate(4 5.500) scale(.75)">${PAT[c]}</g>`),
     cup2: c => g(cup.replace(P0, HUE(c)) + `<g transform="translate(1.500 10) scale(.75)">${PAT[c]}</g>`),
@@ -94,15 +95,17 @@
     hat: Object.assign({ label: 'hat', things: ['hat:0', 'hat:1', 'hat:2', 'hat:3', 'hat:4'], tint: true }, has),
     cup2: Object.assign({ label: 'cup', things: ['cup2:0', 'cup2:1', 'cup2:2', 'cup2:3', 'cup2:4'], tint: true }, has),
     parcel: Object.assign({ label: 'is at', many: true }, has),
+    present: Object.assign({ label: 'has', noun: 'present', owned: true, named: true }, has),
     cup: trace('cup', 'has', [['no tea bag', 'a tea bag'], ['no spoon', 'a spoon']], [['doesn’t drink tea', 'drinks tea', 'drink tea'], ['takes no sugar', 'takes sugar', 'take sugar']]),
     plate: trace('plate', 'has', [['no cherry stones', 'cherry stones'], ['no crumbs', 'crumbs']], [['ate no cherries', 'ate cherries', 'ate cherries'], ['ate no bread', 'ate bread', 'ate bread']]),
     glass: trace('glass', 'has', [['no straw', 'a straw'], ['no lemon slice', 'a lemon slice']], [['never uses a straw', 'always uses a straw', 'use a straw'], ['doesn’t like lemon', 'likes lemon', 'like lemon']]),
     boots: trace('boots', 'are', [['clean', 'full of mud'], ['small', 'big']], [['came by bus', 'walked through mud', 'walked through mud'], ['has small feet', 'has big feet', 'have big feet']])
   };
   const TINT = ['blue', 'orange', 'green', 'purple', 'yellow'], own = (d, x) => d.people[x] ? d.people[x].name : '';
+  const noun = K => ' ' + (K.noun || 'umbrella');
   /** The word for a thing, without "the". */
   const word = W.word = (d, k, x) => { const K = KIND[d.kinds[k].id], key = d.kinds[k].things[x]; return K.many ? own(d, x) : K.owned ? own(d, x) + '’s' : K.tint ? TINT[key.split(':')[1]] : K.word ? K.word(key) : key; };
-  const spoken = (d, k, x) => { const K = KIND[d.kinds[k].id], w = word(d, k, x); if (K.wordless) { const [a, b] = d.kinds[k].things[x].split(':')[1]; return `${K.label}: ${K.shows[0][+a]}, ${K.shows[1][+b]}`; } return K.many ? 'at ' + w + '’s' : K.owned ? w + ' umbrella' : K.tint ? `${w} ${K.label}` : w; };
+  const spoken = (d, k, x) => { const K = KIND[d.kinds[k].id], w = word(d, k, x); if (K.wordless) { const [a, b] = d.kinds[k].things[x].split(':')[1]; return `${K.label}: ${K.shows[0][+a]}, ${K.shows[1][+b]}`; } return K.many ? 'at ' + w + '’s' : K.owned ? w + noun(K) : K.tint ? `${w} ${K.label}` : w; };
 
   /* ---------- the clue types ---------- */
   const owner = (T, k, x) => T[k].indexOf(x), feat = (d, T, k, p, f) => +d.kinds[k].things[T[k][p]].split(':')[1][f];
@@ -122,6 +125,7 @@
     while (left.size) { const p = [...left].find(q => d.likes[q].find(x => there.has(x)) === row[q]); if (p === undefined) { const q = [...left][0]; return { order: out, stop: q, better: d.likes[q].find(x => there.has(x)) }; } out.push(p); left.delete(p); there.delete(row[p]); }
     return { order: out, stop: null };
   };
+  const several = (d, z) => /ies$/.test(d.kinds[z.k].things[z.x]);      // the cherries are
   const T0 = W.table = {
     has: { say: (c, w) => w.have(c.k, w.p(c.p), c.x), is: (c, T) => T[c.k][c.p] === c.x, miss: (c, T, d, w) => { const q = owner(T, c.k, c.x); return q < 0 ? w.have(c.k, w.p(c.p), T[c.k][c.p]) : w.have(c.k, w.p(q), c.x); }, who: c => [c.p] },
     not: { say: (c, w) => w.not(c.k, w.p(c.p), c.x), is: (c, T) => T[c.k][c.p] !== c.x, miss: (c, T, d, w) => w.have(c.k, w.p(c.p), c.x), who: c => [c.p] },
@@ -146,7 +150,7 @@
     fans: { say: (c, w) => `${list(c.ps.map(w.p))} love ${w.x(0, c.x)}`, is: (c, T) => !c.ps.includes(owner(T, 0, c.x)), miss: (c, T, d, w) => `${w.p(owner(T, 0, c.x))} loves ${w.x(0, c.x)} and left them`, who: (c, T) => [owner(T, 0, c.x)] },
     /* rules for everybody */
     leftover: { say: () => 'everybody left the one thing they don’t like', is: () => true, miss: () => '', who: () => [] },
-    noown: { say: () => 'nobody has their own umbrella', is: (c, T) => T[0].every((x, p) => x !== p), miss: (c, T, d, w) => { const p = T[0].findIndex((x, q) => x === q); return `${w.p(p)} has ${w.p(p)}’s own umbrella`; }, who: (c, T) => T[0].map((x, p) => x === p ? p : -1).filter(p => p >= 0).slice(0, 1) },
+    noown: { say: (c, w, d) => 'nobody has their own' + noun(KIND[d.kinds[0].id]), is: (c, T) => T[0].every((x, p) => x !== p), miss: (c, T, d, w) => { const p = T[0].findIndex((x, q) => x === q); return `${w.p(p)} has ${w.p(p)}’s own${noun(KIND[d.kinds[0].id])}`; }, who: (c, T) => T[0].map((x, p) => x === p ? p : -1).filter(p => p >= 0).slice(0, 1) },
     doors: { say: () => 'they go one by one, from left to right. Each tries the closed doors in order. Open doors stay open', is: () => true, miss: () => '', who: () => [] },
     try: { say: (c, w) => `${w.p(c.p)}’s key fits at the ${ORD[c.n]} try`, is: (c, T) => tries(T, c.p) === c.n, miss: (c, T, d, w) => `${w.p(c.p)}’s key fits at the ${ORD[tries(T, c.p)]} try`, who: c => [c.p] },
     /* straight strings from the people to the kites 1 to 4 (or 5) above them: two cross if left and right change places */
@@ -170,15 +174,17 @@
     half: { say: (c, w, d) => `${say(d, c.a, w)}, ${w.p(c.b.p)} ${w.x(c.b.k, c.b.x)}`, is: (c, T, d) => val(d, c.a, T) !== val(d, c.b, T), miss: (c, T, d) => `both halves of this sentence are ${val(d, c.a, T) ? 'right' : 'wrong'}`, who: (c, T, d) => [c.a.p, c.b.p] },
     if: { say: (c, w, d) => `if ${say(d, c.a, w)}, ${say(d, c.b, w)}`, is: (c, T, d) => !val(d, c.a, T) || val(d, c.b, T), miss: (c, T, d, w) => `${say(d, c.a, w)}, but ${T0[c.b.t].miss(c.b, T, d, w)}`, who: (c, T, d) => [c.a.p, c.b.p] },
     /* held back for the measurement: no idea that trains uses these */
-    move: { say: (c, w, d) => { const n = d.people.length - 1, [a, b] = d.kinds.map(k => KIND[k.id].label); return b ? `every ${a} moved one place right, ${w.p(n)}’s to ${w.p(0)}. The ${b} ${d.go[1] ? 'moved the other way' : 'stayed'}` : `every ${a} has moved one place to the right, and from ${w.p(n)} to ${w.p(0)}`; }, is: () => true, miss: () => '', who: () => [] },
+    move: { say: (c, w, d) => { const n = d.people.length - 1, [a, b] = d.kinds.map(k => KIND[k.id].label); return `every ${a} moved one place right, ${w.p(n)}’s to ${w.p(0)}` + (!b ? '' : d.go[1] ? `. The ${b} moved left, ${w.p(0)}’s to ${w.p(n)}` : `. The ${b} stayed`); }, is: () => true, miss: () => '', who: () => [] },
     was: { say: (c, w) => `at first ${w.p(c.p)} had ${w.x(c.k, c.x)}`, is: (c, T) => T[c.k][c.p] === c.x, miss: (c, T, d, w) => `at first ${w.p(c.p)} had ${w.x(c.k, T[c.k][c.p])}`, who: c => [c.p] },
     wasnot: { say: (c, w) => `at first ${w.p(c.p)} didn’t have ${w.x(c.k, c.x)}`, is: (c, T) => T[c.k][c.p] !== c.x, miss: (c, T, d, w) => `at first ${w.p(c.p)} had ${w.x(c.k, c.x)}`, who: c => [c.p] },
     wastie: { say: (c, w) => `at first ${w.x(c.k, c.x)} was with ${w.x(c.k2, c.x2)}`, is: (c, T) => owner(T, c.k, c.x) === owner(T, c.k2, c.x2), miss: (c, T, d, w) => `at first ${w.p(owner(T, c.k, c.x))} had ${w.x(c.k, c.x)}, but ${w.p(owner(T, c.k2, c.x2))} ${w.x(c.k2, c.x2)}`, who: (c, T) => [owner(T, c.k, c.x), owner(T, c.k2, c.x2)] },
     now: { say: (c, w) => `now ${w.p(c.p)} has ${w.x(c.k, c.x)}`, is: (c, T, d) => T[c.k][before(d, c.k, c.p)] === c.x, miss: (c, T, d, w) => `now ${w.p(c.p)} has ${w.x(c.k, T[c.k][before(d, c.k, c.p)])}`, who: c => [c.p] },
     nownot: { say: (c, w) => `now ${w.p(c.p)} doesn’t have ${w.x(c.k, c.x)}`, is: (c, T, d) => T[c.k][before(d, c.k, c.p)] !== c.x, miss: (c, T, d, w) => `now ${w.p(c.p)} has ${w.x(c.k, c.x)}`, who: c => [c.p] },
     nowtie: { say: (c, w) => `now ${w.x(c.k, c.x)} is with ${w.x(c.k2, c.x2)}`, is: (c, T, d) => holder(T, d, c.k, c.x) === holder(T, d, c.k2, c.x2), miss: (c, T, d, w) => `now ${w.p(holder(T, d, c.k, c.x))} has ${w.x(c.k, c.x)}, but ${w.p(holder(T, d, c.k2, c.x2))} ${w.x(c.k2, c.x2)}`, who: (c, T, d) => [holder(T, d, c.k, c.x), holder(T, d, c.k2, c.x2)] },
+    /* whose present p has: that of whoever has q's. From hand to hand */
+    via: { say: (c, w) => `${w.p(c.p)} got a present from whoever has ${w.x(0, c.q).replace(/ present$/, '')}`, is: (c, T) => T[0][c.p] === owner(T, 0, c.q), miss: (c, T, d, w) => `${w.have(0, w.p(c.p), T[0][c.p])}, but ${w.have(0, w.p(owner(T, 0, c.q)), c.q)}`, who: (c, T) => [c.p, owner(T, 0, c.q)] },
     twocolours: { say: () => 'nobody has two things of the same colour', is: (c, T, d) => { const [a, b] = d.kinds; return T[0].every((x, p) => a.things[x].slice(-1) !== b.things[T[1][p]].slice(-1)); }, miss: (c, T, d, w) => { const p = T[0].findIndex((x, q) => tint(d, 0, x) === tint(d, 1, T[1][q])); return `${w.p(p)} has two things in ${TINT[tint(d, 0, T[0][p])]}`; }, who: (c, T, d) => T[0].map((x, p) => tint(d, 0, x) === tint(d, 1, T[1][p]) ? p : -1).filter(p => p >= 0).slice(0, 1) },
-    across: { say: (c, w) => { const o = z => z.p === undefined ? w.x(z.k, z.x) : w.p(z.p); return `${o(c.a)} is opposite ${o(c.b)}`; }, is: (c, T, d) => ref(c.b, T) === across(d, ref(c.a, T)), miss: (c, T, d, w) => { const a = ref(c.a, T), b = ref(c.b, T); return a === b ? `both of them are ${w.p(a)}` : `${c.a.x === undefined ? w.p(a) + ' sits' : w.have(c.a.k, w.p(a), c.a.x) + ' and sits'} opposite ${w.p(across(d, a))}`; }, who: (c, T) => [ref(c.a, T), ref(c.b, T)] },
+    across: { say: (c, w, d) => { const o = z => z.p === undefined ? w.x(z.k, z.x) : w.p(z.p); return `${o(c.a)} ${c.a.k !== undefined && c.a.p === undefined && several(d, c.a) ? 'are' : 'is'} opposite ${o(c.b)}`; }, is: (c, T, d) => ref(c.b, T) === across(d, ref(c.a, T)), miss: (c, T, d, w) => { const a = ref(c.a, T), b = ref(c.b, T); return a === b ? `both of them are ${w.p(a)}` : `${c.a.x === undefined ? w.p(a) + ' sits' : w.have(c.a.k, w.p(a), c.a.x) + ' and sits'} opposite ${w.p(across(d, a))}`; }, who: (c, T) => [ref(c.a, T), ref(c.b, T)] },
     paid: { say: (c, w) => `${w.p(c.p)} paid ${c.n}`, is: (c, T, d) => price(d, T, c.p) === c.n, miss: (c, T, d, w) => `${w.p(c.p)} would pay ${price(d, T, c.p)}`, who: c => [c.p] }
   };
   const wrongFeat = (c, T, d) => d.people.findIndex((x, p) => feat(d, T, 0, p, c.f) !== (c.ps.includes(p) ? 1 : 0)), tint = (d, k, x) => number(d, k, x);
@@ -193,11 +199,11 @@
     const rows = many ? range(n ** n).map(i => range(n).map(p => Math.floor(i / n ** p) % n)) : m === n ? L.perms(n).map(x => x.at) : L.perms(m).map(x => x.line.slice(0, n)).filter((r, i, all) => !i || !TR.same(r, all[i - 1]));
     let all = [[]]; for (let i = 0; i < d.kinds.length; i++) all = all.flatMap(t => rows.map(r => t.concat([r]))); return SPACE[k] = all;
   };
-  const PLAIN = ['has', 'not', 'nor', 'or', 'tie', 'untie', 'do', 'do2', 'at', 'notat', 'piled', 'try', 'line', 'across', 'half', 'if', 'loves', 'fans', 'cross', 'uncross', 'crosses', 'move', 'was', 'wasnot', 'wastie', 'now', 'nownot', 'nowtie'], KNOWN = new Map();      // these don't look at the things themselves, only at their numbers
+  const PLAIN = ['has', 'not', 'nor', 'or', 'tie', 'untie', 'do', 'do2', 'at', 'notat', 'piled', 'try', 'line', 'across', 'half', 'if', 'loves', 'fans', 'cross', 'uncross', 'crosses', 'move', 'was', 'wasnot', 'wastie', 'now', 'nownot', 'nowtie', 'via'], KNOWN = new Map(); let kept = 0;      // these don't look at the things themselves, only at their numbers. At most 32 MB of them are kept: with five people and three things each, one alone takes 0.2
   /** One bit per table: does the clue hold there? */
   function mask(d, c) {
     const h = HELD.get(c); if (h && h.k === d.kinds) return h.m; const all = space(d), key = PLAIN.includes(c.t) ? all.length + '.' + d.people.length + (d.go || '') + JSON.stringify(c) : c.t === 'twocolours' ? d.kinds.map(k => k.things.join()).join('/') : null; let m = key && KNOWN.get(key);
-    if (!m) { m = new Int32Array((all.length + 31) >> 5); for (let i = 0; i < all.length; i++) if (val(d, c, all[i])) m[i >> 5] |= 1 << (i & 31); if (key) { if (KNOWN.size > 6000) KNOWN.clear(); KNOWN.set(key, m); } }
+    if (!m) { m = new Int32Array((all.length + 31) >> 5); for (let i = 0; i < all.length; i++) if (val(d, c, all[i])) m[i >> 5] |= 1 << (i & 31); if (key) { if ((kept += m.length) > 8e6) { KNOWN.clear(); kept = m.length; } KNOWN.set(key, m); } }
     HELD.set(c, { k: d.kinds, m }); return m;
   }
   const fitting = (d, skip, extra) => { const all = space(d), e = new Int32Array((all.length + 31) >> 5).fill(-1); if (all.length & 31) e[all.length >> 5] = (1 << (all.length & 31)) - 1; d.clues.forEach((c, i) => { if (skip === i || Array.isArray(skip) && skip.includes(i)) return; const m = mask(d, c); for (let j = 0; j < e.length; j++) e[j] &= m[j]; }); if (extra) for (let j = 0; j < e.length; j++) e[j] &= extra[j]; return e; };
@@ -212,7 +218,7 @@
   const agrees = (a, T) => a.every((r, k) => r.every((x, p) => x === '?' || x === null || x === T[k][p]));
 
   /* ---------- clues in words ---------- */
-  const writer = (d, person, thing) => { const w = { p: person, x: (k, x) => { const K = KIND[d.kinds[k].id]; return (K.bare || K.owned || K.many ? '' : 'the ') + thing(k, x) + (K.owned ? ' umbrella' : K.tint ? ' ' + K.label : ''); }, have: (k, s, x) => KIND[d.kinds[k].id].have(s, w.x(k, x)), not: (k, s, x) => KIND[d.kinds[k].id].not(s, w.x(k, x)), one: (k, x) => KIND[d.kinds[k].id].one(w.x(k, x)), r: r => r.p !== undefined ? person(r.p) : w.one(r.k, r.x) }; return w; };
+  const writer = (d, person, thing) => { const w = { p: person, x: (k, x) => { const K = KIND[d.kinds[k].id]; return (K.bare || K.owned || K.many ? '' : 'the ') + thing(k, x) + (K.owned ? noun(K) : K.tint ? ' ' + K.label : ''); }, have: (k, s, x) => KIND[d.kinds[k].id].have(s, w.x(k, x)), not: (k, s, x) => KIND[d.kinds[k].id].not(s, w.x(k, x)), one: (k, x) => KIND[d.kinds[k].id].one(w.x(k, x)), r: r => r.p !== undefined ? person(r.p) : w.one(r.k, r.x) }; return w; };
   const plainW = d => writer(d, p => d.people[p].name, (k, x) => word(d, k, x));
   W.plain = (d, c) => cap(say(d, c, plainW(d))) + '.';
   const richW = d => writer(d, p => `<span class="who-n">${L.face(d.people[p], null, true)}<b>${esc(d.people[p].name)}</b></span>`, (k, x) => `<span class="who-n">${pic(d.kinds[k].things[x])}<b>${esc(word(d, k, x))}</b></span>`);
@@ -221,7 +227,7 @@
 
   /* ---------- the picture ---------- */
   const clueHtml = (d, i, st) => { const c = d.clues[i]; return `<p class="who-clue${c.rule ? ' who-rule' : ''}${st ? ' who-' + st : ''}"><span>${cap(say(d, c, richW(d)))}.</span></p>`; };
-  const thing = (d, k, x, cls) => { const K = KIND[d.kinds[k].id]; return `<span class="who-thing${cls || ''}" data-k="t${k}.${x}" role="img" aria-label="${esc(spoken(d, k, x))}">${K.many ? `<i class="who-parcel">${pic('box')}<b>${esc(d.people[x].name)}</b></i>` : pic(d.kinds[k].things[x])}${d.prices ? `<b class="who-price">${d.prices[k][x]}</b>` : ''}</span>`; };
+  const thing = (d, k, x, cls) => { const K = KIND[d.kinds[k].id]; return `<span class="who-thing${cls || ''}" data-k="t${k}.${x}" role="img" aria-label="${esc(spoken(d, k, x))}">${K.many || K.named ? `<i class="who-parcel">${pic('box')}<b>${esc(d.people[x].name)}</b></i>` : pic(d.kinds[k].things[x])}${d.prices ? `<b class="who-price">${d.prices[k][x]}</b>` : ''}</span>`; };
   /* Where hats, cups or kites have colours, the shirts have none: the same colour on both would look like a clue. */
   const body = (d, x, mood) => { const s = L.face(x, mood); return ['hat', 'string'].includes(d.kinds[0].id) ? s.replace(/var\(--c\d\)/g, 'var(--line)') : s; };
   /** The kites in their order, and the cloud before the strings. o.open: the strings show, from everybody who holds one. */
@@ -308,7 +314,7 @@
     plate: (it, w, box) => plate(it.data, w, box),
     tools(it, w, box) {
       const d = it.data, one = d.kinds.length === 1, K = k => KIND[d.kinds[k].id];
-      return `<div class="who-table${one ? ' who-single' : d.people.length > 4 ? ' who-five' : ''}${w.hand ? ' who-wait' : ''}" style="--n:${d.people.length};--k:${d.kinds.length}">${one ? '' : '<span></span>'}${d.people.map(x => `<span class="who-head">${esc(x.name)}${K(0).many ? '’s' : ''}</span>`).join('')}` + d.kinds.map((kd, k) => (one ? '' : `<span class="who-kind">${K(k).label}</span>`) + d.people.map((x, p) => { const v = w.rows[k][p], set = typeof v === 'number'; return `<button class="key who-field${w.last === k + '.' + p ? ' who-last' : ''}" data-do="f${k}.${p}" aria-label="${esc(x.name)}, ${K(k).label}: ${v === null ? 'empty' : v === '?' ? 'can’t be known' : esc(spoken(d, k, v))}">${set ? (K(k).many ? L.face(d.people[v], null, true) : pic(kd.things[v])) + (K(k).wordless ? '' : `<b${/^\S{9,}$/.test(word(d, k, v)) ? ' class="who-long"' : ''}>${esc(word(d, k, v))}</b>`) : v === '?' ? '<b class="who-q">?</b><small>can’t be known</small>' : '<i></i>'}</button>`; }).join('')).join('') + '</div>' + (box.wide && d.clues.some(c => c.rule) ? sideRule(d) : '');      // on a phone held sideways the rule stands under the table
+      return `<div class="who-table${one ? d.people.length > 6 ? ' who-single who-seven' : ' who-single' : d.people.length > 4 ? ' who-five' : ''}${w.hand ? ' who-wait' : ''}" style="--n:${d.people.length};--k:${d.kinds.length}">${one ? '' : '<span></span>'}${d.people.map(x => `<span class="who-head">${esc(x.name)}${K(0).many ? '’s' : ''}</span>`).join('')}` + d.kinds.map((kd, k) => (one ? '' : `<span class="who-kind">${K(k).label}</span>`) + d.people.map((x, p) => { const v = w.rows[k][p], set = typeof v === 'number'; return `<button class="key who-field${w.last === k + '.' + p ? ' who-last' : ''}" data-do="f${k}.${p}" aria-label="${esc(x.name)}, ${K(k).label}: ${v === null ? 'empty' : v === '?' ? 'can’t be known' : esc(spoken(d, k, v))}">${set ? (K(k).many ? L.face(d.people[v], null, true) : pic(kd.things[v])) + (K(k).wordless ? '' : `<b${/^\S{9,}$/.test(word(d, k, v)) ? ' class="who-long"' : ''}>${esc(word(d, k, v))}</b>`) : v === '?' ? '<b class="who-q">?</b><small>can’t be known</small>' : '<i></i>'}</button>`; }).join('')).join('') + '</div>' + (box.wide && d.clues.some(c => c.rule) ? sideRule(d) : '');      // on a phone held sideways the rule stands under the table
     },
     toolsHeight(it, v) { const k = it.data.kinds.length, low = v.h < 700 || v.wide, rule = v.wide ? it.data.clues.find(c => c.rule) : null; return (k === 1 ? low ? 74 : 86 : 16 + k * (low ? 46 : 54)) + (rule ? L.lines(W.plain(it.data, rule), 21) * 19 + 14 : 0) + (v.wide && it.guide ? 7 : 0); },
     tap(it, w, id) {

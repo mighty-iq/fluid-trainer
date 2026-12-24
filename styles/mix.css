@@ -37,3 +37,5 @@
 :root[data-look=dark] .mix-pile .mix-dot,:root[data-look=dark] .mix-key .mix-dot{fill:#d987d1}:root[data-look=dark] .mix.paint .mix-key .mix-dot{fill:#5fb0ea}
 @media (prefers-color-scheme:dark){:root:not([data-look=light]) .mix-pile .mix-dot,:root:not([data-look=light]) .mix-key .mix-dot{fill:#d987d1}:root:not([data-look=light]) .mix.paint .mix-key .mix-dot{fill:#5fb0ea}}
 .mix.grid .mix-plus{align-self:center;margin-bottom:0}
+/* two jugs of one pot: a line between their numbers, so that “7 in 12” and “1 in 10” never read as one */
+.mix-n.pot span+span{border-left:1.6px solid var(--ink);padding-left:5px;margin-left:-1px}.mix.snug .mix-n.pot span+span{padding-left:4px}

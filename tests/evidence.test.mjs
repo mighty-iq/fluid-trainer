@@ -82,7 +82,7 @@ const WHY = {
   beads: (d, b) => { const q = /^What counts is each step to the next bead\. Number (\d) has (\w+) steps? to the same kind and (\w+) to the other\.$/.exec(d.why), t = d.four[b].t, s = seq(t.length - 1).filter(i => t[i] === t[i + 1]).length; return !!q && +q[1] - 1 === b && num(q[2]) === s && num(q[3]) === t.length - 1 - s; },
   eaten: (d, b) => { let q = /^There (?:was|were) only (\w+) (.+) in (.+)’s box, and (\w+) are gone from number (\d)\.$/.exec(d.why); if (q) { const t = word(d, q[2]); return srcOf(d, q[3]) === 1 && d.src[1][t] === num(q[1]) && +q[5] - 1 === b && d.four[b].n[t] === num(q[4]) && num(q[4]) > num(q[1]); } q = /^(.+)’s box had only (\w+) (.+)\. (\w+) are gone from number (\d), so it can’t be that one\.$/.exec(d.why); if (!q) return false; const t = word(d, q[3]); return srcOf(d, q[1]) === 0 && d.src[0][t] === num(q[2]) && d.four[q[5] - 1].n[t] === num(q[4]) && num(q[4]) > num(q[2]) && +q[5] - 1 !== b; },
   bridges: (d, b, it) => { const q = /^Every bridge has to be open, so each one counts\. Number (\d) gets you through on (\d+) of 100 days, number (\d) on (\d+)\.$/.exec(d.why), p = exact(d).map(pct); return !!q && +q[1] - 1 === b && it.trap && +q[3] - 1 === it.trap.answer && close(p[b], +q[2]) && close(p[q[3] - 1], +q[4]) && +q[4] < +q[2]; },
-  coach: (d, b) => { const q = /^You meet people, not coaches\. (\d+) of (\d+) people on number (\d) sit in a full coach, though only (\w+) of (\w+) coaches (?:is|are) full\.$/.exec(d.why), v = d.four[b].v; return !!q && +q[3] - 1 === b && add(v.filter(x => x >= 8)) === +q[1] && add(v) === +q[2] && v.filter(x => x >= 8).length === num(q[4]) && v.length === num(q[5]); }
+  coach: (d, b) => { const q = /^You meet people, not coaches\. (\d+) of (\d+) people on number (\d) sit in a full coach, though only (\w+) of (\w+) coaches (?:is|are) full\.$/.exec(d.why), v = d.four[b].v; return !!q && +q[3] - 1 === b && add(v.filter(x => x >= d.full)) === +q[1] && add(v) === +q[2] && v.filter(x => x >= d.full).length === num(q[4]) && v.length === num(q[5]); }
 };
 /** What is said about a wrong card that was picked, where an idea has something to say about it. */
 const PICKED = {
@@ -105,7 +105,7 @@ function said(it, a, s) {
 }
 
 /* ---------- the screens on which it has to fit: plate boxes as the item screen gives them ---------- */
-const LEAST = d => ({ crowd: 5.4, road: 5.2 })[d.c] || 9;      // the dots of coaches and bridges are at least four across: 0.8 of this
+const LEAST = d => ({ crowd: 5.4, road: 5 })[d.c] || 9;      // the dots of coaches and bridges are at least four across: 0.8 of this
 const BOX = { phone: { w: 366, h: 622 }, small: { w: 336, h: 338 }, big: { w: 336, h: 405 }, side: { w: 256, h: 284, wide: true }, desk: { w: 560, h: 546 }, full: { w: 760, h: 721 } };
 const lines = (t, n) => { let l = 1, x = 0; for (const w of t.split(' ')) { if (x && x + 1 + w.length > n) { l++; x = 0; } x += (x ? 1 : 0) + w.length; } return l; };
 

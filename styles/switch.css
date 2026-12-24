@@ -10,6 +10,7 @@
 .switch-w .rim{stroke:var(--ink);stroke-width:7.6}.switch-w .core{stroke:var(--lit);stroke-width:4.2}
 .switch-w .run{stroke:#8a5a00;stroke-width:2;stroke-dasharray:.1 11;animation:switch-run .62s linear infinite}@keyframes switch-run{from{stroke-dashoffset:11.1}to{stroke-dashoffset:0}}
 .switch-w .rim.live,.switch-w .core.live{stroke-dasharray:var(--l) 999;animation:switch-grow .26s ease-out}@keyframes switch-grow{from{stroke-dashoffset:var(--l)}to{stroke-dashoffset:0}}
+.switch-w .core.twin{stroke:var(--bg)}.switch-w .core.hush{stroke:var(--night)}.switch-w .eq,.switch-g .eq{fill:var(--bg);stroke:var(--ink);stroke-width:2}.switch-w .eqs,.switch-g .eqs{stroke:var(--ink);stroke-width:1.9}.switch-g .eq,.switch-g .eqs{stroke-width:1.4}
 .switch-w .rim.no{stroke:var(--bad)}.switch-w .core.no{stroke:var(--bad2)}
 .switch-w .s1,.switch-g .s1{fill:var(--lit);stroke:var(--ink);stroke-width:1.7}.switch-w .s0,.switch-g .s0{fill:var(--night);stroke:var(--ink);stroke-width:1.7}
 .switch-w .ar,.switch-g .ar{fill:var(--ink);stroke:var(--ink);stroke-width:1.2}.switch-w .stop,.switch-g .stop{stroke:var(--ink);stroke-width:4.6}

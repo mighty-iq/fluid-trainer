@@ -2,7 +2,8 @@
    and works out which fields are the same in all of them. Where they differ, the answer is "can't be known".
 
    THE WORDS. Everybody has exactly one thing of each kind. "The one with the fish" is somebody else than a person named in the same sentence, if the sentence is about two people. At the table two rows of two or three face each other: of four the first sits opposite the third, the second opposite the fourth; of six the first opposite the fourth. "The tea is with the cake": one person has both. "The tea is opposite the cake": whoever has one sits opposite whoever has the other.
-   "Every drink has moved one place to the right": what stands with somebody NOW stood with their left neighbour AT FIRST, and with the last one if they are the first. The answer is the table of the beginning.
+   "Ada got a present from whoever has Bo's": she has the one with the name of the person who has Bo's.
+   "Every drink moved one place right": what stands with somebody NOW stood with their left neighbour AT FIRST, and with the last one if they are the first. The answer is the table of the beginning.
    "Paid 7": the drink and the thing to eat cost 7 together. "If A, B" says nothing when A isn't so. Right is that table and no other.
 
    node checkers/who.mjs [--n 60] [--ideas a,b] [--sealed] [--spoil]     --spoil exchanges two people behind the place's back */
@@ -33,9 +34,15 @@ export function readClue(page, text) {
     if ((m = /^the (\w+) (?:is|was) with the (\w+)$/.exec(s))) { x = th(m[1]); y = th(m[2]); return T => spot(w(T), x) === spot(w(T), y); } throw new Error('no such sentence: ' + text);
   }
   if ((m = /^The ([\w ]+) (is|isn’t) with the ([\w ]+)\.$/.exec(text))) { x = th(m[1]); k = m[2] === 'is'; y = th(m[3]); return T => (spot(T, x) === spot(T, y)) === k; }
-  if ((m = /^The (\w+) is opposite the (\w+)\.$/.exec(text))) { x = th(m[1]); y = th(m[2]); return T => Math.abs(spot(T, x) - spot(T, y)) === P.length / 2; }
-  if (only('The (\\w+) is opposite @\\.')) { x = th(m[1]); a = who(m[2]); return T => Math.abs(spot(T, x) - a) === P.length / 2; }
+  if ((m = /^The (\w+) (?:is|are) opposite the (\w+)\.$/.exec(text))) { x = th(m[1]); y = th(m[2]); return T => Math.abs(spot(T, x) - spot(T, y)) === P.length / 2; }
+  if (only('The (\\w+) (?:is|are) opposite @\\.')) { x = th(m[1]); a = who(m[2]); return T => Math.abs(spot(T, x) - a) === P.length / 2; }
   if (only('@ loves ([\\w, ]+)\\.')) return a = who(m[1]), x = m[2].split(/, | and /).map(th), T => x.every(q => T[q[1]][a] !== q[2]); if (only('@ and @ love (\\w+)\\.')) return a = [who(m[1]), who(m[2])], x = th(m[3]), T => a.every(i => T[x[1]][i] !== x[2]);
+  if (/ present\.$|^\w+ got a present from whoever has \w+’s\.$/.test(text)) {      // everybody's present carries the name of whoever brought it
+    const gift = n => { const i = page.things[0].indexOf(n + '’s present'); if (i < 0) throw new Error('no such present: ' + n); return i; };
+    if (only('@ got a present from whoever has @’s\\.')) return a = who(m[1]), x = gift(m[2]), T => page.things[0][T[0][a]] === P[T[0].indexOf(x)] + '’s present';
+    if (only('@ (has|doesn’t have) @’s present\\.')) return a = who(m[1]), y = m[2] === 'has', x = gift(m[3]), T => (T[0][a] === x) === y;
+    if (only('@ has @’s present or @’s present\\.')) return a = who(m[1]), x = [gift(m[2]), gift(m[3])], T => x.includes(T[0][a]); if (only('@ has neither @’s present nor @’s present\\.')) return a = who(m[1]), x = [gift(m[2]), gift(m[3])], T => !x.includes(T[0][a]);
+  }
   if (only('@ (has|doesn’t have) @’s umbrella\\.')) return a = who(m[1]), y = m[2] === 'has', x = page.things[0].indexOf(m[3] + '’s umbrella'), T => (T[0][a] === x) === y;
   if (only('@’s parcel (is|isn’t) at @’s\\.')) return a = who(m[1]), y = m[2] === 'is', x = who(m[3]), T => (T[0][a] === x) === y; if (only('Exactly (two|three) parcels are at @’s\\.')) return k = NUM[m[1]], x = who(m[2]), T => T[0].filter(q => q === x).length === k;
   if (only('@ (opens|doesn’t open) door (\\d)\\.')) return a = who(m[1]), y = m[2] === 'opens', x = +m[3] - 1, T => (T[0][a] === x) === y; if (only('@’s key fits at the (\\w+) try\\.')) return a = who(m[1]), k = NUM[m[2]], T => page.things[0].map((_, i) => i).filter(i => !T[0].slice(0, a).includes(i))[k - 1] === T[0][a];
@@ -57,10 +64,11 @@ const pick = (n, k) => { const out = [], go = l => { if (l.length === k) return 
 /** Every table that fits the page, and every table there is. */
 export function solve(page) {
   const n = page.people.length, rules = [];
-  for (const r of page.rules) { const m = /^Every (?:drink|fruit) (?:has moved one place to the right, and from|moved one place right,) (\w+)(?:’s)? to (\w+)\.(?: The food (stayed|moved the other way)\.)?$/.exec(r); if (m) { if (m[1] !== page.people[n - 1] || m[2] !== page.people[0]) throw new Error('from which end?'); page.go = [1, m[3] === 'moved the other way' ? -1 : 0]; if (!m[3] !== page.things.length < 2) throw new Error('and the food?'); } }
+  for (const r of page.rules) { const m = /^Every (?:drink|fruit) moved one place right, (\w+)’s to (\w+)\.(?: The food (stayed|moved left, (\w+)’s to (\w+))\.)?$/.exec(r); if (m) { if (m[1] !== page.people[n - 1] || m[2] !== page.people[0]) throw new Error('from which end?'); if (m[4] && (m[4] !== page.people[0] || m[5] !== page.people[n - 1])) throw new Error('and the food, from which end?'); page.go = [1, m[4] ? -1 : 0]; if (!m[3] !== page.things.length < 2) throw new Error('and the food?'); } }
   for (const r of page.rules) {
     if (/^Every (drink|fruit) (has )?moved /.test(r) || /^(Everybody left the one thing they don’t like|Each sentence: one half is right, one half is wrong|They go one by one, from left to right\. Each tries the closed doors in order\. Open doors stay open)\.$/.test(r)) continue;      // used by the sentences
     if (r === 'Nobody has their own umbrella.') rules.push(T => T[0].every((x, i) => page.things[0][x] !== page.people[i] + '’s umbrella'));
+    else if (r === 'Nobody has their own present.') rules.push(T => T[0].every((x, i) => page.things[0][x] !== page.people[i] + '’s present'));
     else if (r === 'Nobody has two things of the same colour.') { const c = (k, x) => page.things[k][x].split(' ')[0]; rules.push(T => T[0].every((x, i) => c(0, x) !== c(1, T[1][i]))); }
     else if (r === 'They come one after another, and each takes the best that is left.') { const seq = pick(n, n); rules.push(T => seq.some(o => { const left = new Set(page.things[0]); return o.every(i => { const x = page.likes[page.people[i]].find(y => left.has(y)); left.delete(x); return page.things[0][T[0][i]] === x; }); })); }
     else if (r === 'Nobody home? Then one of the others who is home keeps the parcel.') rules.push(T => T[0].every(x => T[0][x] === x)); else throw new Error('no such rule: ' + r);
@@ -73,7 +81,7 @@ export const certain = all => all[0].map((row, k) => row.map((x, i) => all.every
 export function check(TR, it) {
   const P = TR.places.who, page = readPage(P, it), s = solve(page), out = [], r = TR.rng('second table ' + it.recipe); if (!s.all.length) return ['no table fits'];
   const c = certain(s.all), text = JSON.stringify(c); if (JSON.stringify(it.answer) !== text) out.push(`I find ${text}, its answer is ${JSON.stringify(it.answer)}`); if (!P.judge(it, c).right) out.push('my table is called wrong');
-  let wrong = 0; const one = a => { if (P.judge(it, a).right !== (JSON.stringify(a) === text)) wrong++; }; for (const t of s.space.length > 2000 ? Array.from({ length: 1500 }, () => r.pick(s.space)) : s.space) one(t); if (page.things.length === 1) for (const t of any(page.things[0].length + 1, page.people.length)) one([t.map(x => x === page.things[0].length ? '?' : x)]); else for (let i = 0; i < 200; i++) one(r.pick(s.space).map(q => q.map(x => r.chance(0.3) ? '?' : x)));
+  let wrong = 0; const one = a => { if (P.judge(it, a).right !== (JSON.stringify(a) === text)) wrong++; }; for (const t of s.space.length > 2000 ? Array.from({ length: 1500 }, () => r.pick(s.space)) : s.space) one(t); if (page.things.length === 1 && (page.things[0].length + 1) ** page.people.length < 1e5) for (const t of any(page.things[0].length + 1, page.people.length)) one([t.map(x => x === page.things[0].length ? '?' : x)]); else for (let i = 0; i < 200; i++) one(r.pick(s.space).map(q => q.map(x => r.chance(0.3) ? '?' : x)));
   c.forEach((q, a) => q.forEach((_, i) => { for (const x of ['?', ...page.things[a].keys()]) if (x !== c[a][i]) one(c.map((z, d) => z.map((y, e) => d === a && e === i ? x : y))); })); if (wrong) out.push(`the judge says something else about ${wrong} tables`);      // the last ones: one field off
   if (it.trap && s.all.some(t => JSON.stringify(t) === JSON.stringify(it.trap.answer))) out.push('the quick answer fits everything'); return out;
 }

@@ -289,13 +289,13 @@
   }
   /** Nobody wants what the other one has, but a whole circle can swap. */
   function ring(r, lv) {
-    const s = stage(lv), n = at(s, 5, 6, 7), size = at(s, 3, 4, 5), who = r.shuffle(range(n)), wants = range(n).map(() => new Set()), two = s < 2 ? 3 : n; for (let i = 0; i < size; i++) wants[who[(i + 1) % size]].add(who[i]);
+    const s = stage(lv), n = at(s, 5, 6, 7), size = r.pick(at(s, [3, 4], [4, 5], [5, 6])), who = r.shuffle(range(n)), wants = range(n).map(() => new Set()), two = s < 2 ? 3 : n; for (let i = 0; i < size; i++) wants[who[(i + 1) % size]].add(who[i]);
     const a = r.pick(who.slice(0, size)), b = who[size]; wants[a].add(b); wants[b].add(a); for (let t = 0; t < 60 && (wants.some(x => !x.size) || sum(wants.map(x => x.size > 1 ? 1 : 0)) < two); t++) { const l = range(n).filter(i => !wants[i].size), i = l.length ? l[0] : r.int(n), j = r.int(n); if (i !== j && wants[i].size < 2) wants[i].add(j); } if (wants.some(x => !x.size)) return null;
     const kind = r.shuffle(range(n)), d = { kinds: [], have: range(n).map(() => 0), goal: 'ring', wish: 0, stalls: range(n).map(i => ({ i: range(n).map(() => 0), o: range(n).map(q => q === kind[i] ? 1 : 0), w: r.shuffle([...wants[i]].map(j => kind[j])) })) }, best = P.circle(d); if (best.length !== size) return null;
     const pair = []; let rings = 0; const go = way => { const l = way[way.length - 1]; if (way.length > 1 && P.likes(d, way[0], P.gives(d, l))) { if (way.length === size) rings++; if (way.length === 2) pair.push(way); } for (let k = way[0] + 1; k < n; k++) if (!way.includes(k) && P.likes(d, k, P.gives(d, l))) go(way.concat(k)); }; for (let k = 0; k < n; k++) go([k]); if (!pair.length || rings > 1) return null; const blind = way => { const l = way[way.length - 1]; if (way.length > 1 && P.likes(d, way[0], P.gives(d, l))) return way.length === size ? 1 : 0; const c = range(n).filter(k => !way.includes(k) && P.likes(d, k, P.gives(d, l))); return c.length ? sum(c.map(k => blind(way.concat(k)))) / c.length : 0; }; if (sum(range(n).map(k => blind([k]))) / n > 0.19) return null;
-    d.best = size; d.kinds = things(r, n); crowd(r, n).forEach((p, k) => { d.stalls[k].p = p; }); d.rule = 'Bring each one’s thing to somebody who wants it. The last thing goes to the first one.'; d.why = `${best.map((k, i) => `${LET(k)}’s ${one(d.kinds[P.gives(d, k)])} to ${LET(best[(i + 1) % size])}`).join(', ')}. No circle is bigger.`;
+    d.best = size; d.kinds = things(r, n); crowd(r, n).forEach((p, k) => { d.stalls[k].p = p; }); d.rule = 'Bring each one’s thing to somebody who wants it. The last thing goes to the first one.'; d.why = size > 5 ? `${best.slice(0, -1).map(LET).join(', ')} and ${LET(best[size - 1])}: everybody’s thing goes to the next one, and the last thing to the first. No circle is bigger.` : `${best.map((k, i) => `${LET(k)}’s ${one(d.kinds[P.gives(d, k)])} to ${LET(best[(i + 1) % size])}`).join(', ')}. No circle is bigger.`;
     const looks = sum(best.map(k => range(n).filter(j => j !== k && P.likes(d, j, P.gives(d, k))).length));      // whoever wants the thing of somebody in the circle has to be looked at
-    return { ask: 'Who can swap in one circle? Make it as big as you can.', data: d, answer: best, trap: { move: 'plan', answer: r.pick(pair) }, d: TR.clamp(0.5 + 0.05 * (looks - at(s, 6.4, 10.3, 12.4)), 0.05, 0.95) };
+    return { ask: 'Who can swap in one circle? Make it as big as you can.', data: d, answer: best, trap: { move: 'plan', answer: r.pick(pair) }, d: TR.clamp(0.5 + 0.05 * (looks - at(s, 6.4, 10.3, 12.4) - 2.2 * (size - at(s, 3, 4, 5) - 0.4)), 0.05, 0.95) };
   }
 
   const I = (id, lv, say, draw, o) => P.ideas.push(Object.assign({ id, lv, say, draw }, o)), again = (n, f) => (r, lv) => many(n, () => f(r, lv)), both = (share, n, f) => (r, lv) => { const turned = r.chance(share); return (turned && many(n >> 1, () => f(r, lv, true))) || many(n, () => f(r, lv, false)); };
@@ -313,11 +313,11 @@
   I('fair', [4, 11], 'However much you swap, one thing stays: how many there are, what they are worth, odd or even.', again(300, fair), { law: { id: 'never' } });
   I('parts', [4, 10], 'Count back from the end: what does it take, and what does that take?', both(0.33, 900, parts), { law: { id: 'back' } });
   I('short', [5, 9], 'What runs out first need not be what there is least of.', both(0.38, 900, short), { law: { id: 'narrow' } });
-  const later = f => (r, lv, turned) => f(r, lv, turned && stage(lv) > 1);      // on the first stage there are too few stalls for a lure
-  I('pot', [3, 9], 'What you get back pays again and again.', both(0.3, 6000, later(pot)), { held: true });
+  /* pot and warm: whoever leaves the special stall or the mark alone always misses the best. The turned kind, where it is a lure, isn't dealt for them: it can be won without the thought. */
+  I('pot', [3, 9], 'What you get back pays again and again.', again(6000, pot), { held: true });
   I('dear', [3, 9], 'The good price gets worse with every visit. Share out.', again(3000, dear), { held: true });
   I('ring', [3, 9], 'No two want each other’s thing, but a whole circle does.', again(400, ring), { held: true });
-  I('warm', [3, 9], 'A stall can be worth a visit for where it leads, not for what it gives.', both(0.3, 6000, later(warm)), { held: true });
+  I('warm', [3, 9], 'A stall can be worth a visit for where it leads, not for what it gives.', again(6000, warm), { held: true });
   I('round', [8, 12], 'A round of swaps can bring you back with more than you had.', again(900, round));
 
   /* ---------- fixed puzzles: how the screen works, and one before every idea that brings a rule of its own ---------- */

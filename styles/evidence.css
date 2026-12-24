@@ -24,7 +24,7 @@
 .evidence-of-n{font-size:12.500px;font-weight:750;fill:var(--ink)}.evidence-nil{stroke:var(--edge);stroke-width:2;fill:none;stroke-linecap:round}.evidence-fold{stroke:var(--line);stroke-width:1.500;fill:none}
 .evidence-rope{stroke:var(--ink);stroke-width:1.800;fill:none;stroke-linecap:round}.evidence-voice{fill:var(--panel);stroke:var(--ink);stroke-width:1.800}.evidence-voice.evidence-yes{fill:var(--ink)}.evidence-mark{fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.evidence-mark.evidence-yes{stroke:var(--panel)}
 .evidence-bead{stroke:var(--ink);stroke-width:1.600}.evidence-bead.evidence-w{fill:#fffefa}.evidence-bead.evidence-k{fill:#17191c}.evidence-link{stroke:var(--mark);stroke-width:3.4;stroke-linecap:round}
-.evidence-day{fill:var(--panel);stroke:var(--edge);stroke-width:1}.evidence-day.evidence-k{fill:var(--ink);stroke:none}.evidence-deck{fill:none;stroke:var(--ink);stroke-width:1.600}
+.evidence-day{fill:var(--panel);stroke:var(--edge);stroke-width:1}.evidence-day.evidence-k{fill:var(--ink);stroke:none}.evidence-shut{stroke:var(--edge);stroke-width:1.800;stroke-linecap:round}.evidence-deck{fill:none;stroke:var(--ink);stroke-width:1.600}
 .evidence-coach{fill:var(--panel);stroke:var(--ink);stroke-width:1.600}.evidence-packed{stroke-width:2.400}.evidence-coaches{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;align-content:start}.evidence-coaches svg,.evidence-name svg{display:block}
 /* a hundred of each */
 .evidence-field{display:grid;grid-template-rows:auto 19px;justify-items:center;align-items:center;position:relative}.evidence-field b{font-size:15px;line-height:1;font-weight:800;min-height:15px}

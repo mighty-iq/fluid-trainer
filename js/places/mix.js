@@ -37,16 +37,16 @@
 
   /* ---------- words of each dress ---------- */
   const DRESS = {
-    syrup: { up: 'Strongest', down: 'Weakest', more: 'stronger', less: 'weaker', dot: ['scoop', 'scoops'], cell: ['cup', 'cups'], sign: ['syrup', 'water'], in: 'in', ask: 'Which mix is strongest, which is weakest?' },
-    paint: { up: 'Darkest', down: 'Lightest', more: 'darker', less: 'lighter', dot: ['spoon', 'spoons'], cell: ['cup', 'cups'], sign: ['blue', 'white'], in: 'in', ask: 'Which paint gets darkest, which lightest?' },
-    juice: { up: 'Cheapest', down: 'Dearest', more: 'cheaper', less: 'dearer', dot: ['glass', 'glasses'], cell: ['coin', 'coins'], sign: ['glasses', 'coins'], in: 'for', ask: 'Which offer is cheapest, which dearest?' },
+    syrup: { up: 'Strongest', down: 'Weakest', more: 'stronger', less: 'weaker', hi: 'strong', lo: 'weak', dot: ['scoop', 'scoops'], cell: ['cup', 'cups'], sign: ['syrup', 'water'], in: 'in', ask: 'Which mix is strongest, which is weakest?' },
+    paint: { up: 'Darkest', down: 'Lightest', more: 'darker', less: 'lighter', hi: 'dark', lo: 'pale', dot: ['spoon', 'spoons'], cell: ['cup', 'cups'], sign: ['blue', 'white'], in: 'in', ask: 'Which paint gets darkest, which lightest?' },
+    juice: { up: 'Costs least', down: 'Costs most', more: 'cheaper', less: 'more expensive', dot: ['glass', 'glasses'], cell: ['coin', 'coins'], sign: ['glasses', 'coins'], in: 'for', ask: 'Where does one glass cost least, where does it cost most?' },
     laps: { up: 'Fastest', down: 'Slowest', more: 'faster', less: 'slower', dot: ['lap', 'laps'], cell: ['minute', 'minutes'], sign: ['laps', 'minutes'], in: 'in', ask: 'Who is fastest, who is slowest?' },
     store: { up: 'Most', down: 'Fewest', more: 'more', less: 'fewer', dot: ['glass', 'glasses'], cell: ['', ''], sign: ['scoops', 'cups'], in: 'and', ask: 'Which store fills most glasses, which fewest?' }
   };
   const COINS = Object.assign({}, DRESS.syrup, { up: 'Most', down: 'Least' }), W = d => d.by === 'coins' ? COINS : DRESS[d.dress], count = (n, w) => `${n} ${w[n === 1 ? 0 : 1]}`;
   /** A thing by its numbers: “3 in 5”, “the pot”. */
   function name(d, i) {
-    const x = d.t[i]; if (d.flow) return i ? `after ${x.p[0].join(` ${W(d).in} `)}` : 'at the start'; if (x.veil) return 'the unseen jug'; if (x.p.length > 1) { const l = range(d.t.length).filter(j => d.t[j].p.length > 1); return l.length < 2 ? 'the pot' : l.length > 2 ? `with ${x.p[1].join(` ${W(d).in} `)}` : i === l[0] ? 'the first pot' : 'the second pot'; }
+    const x = d.t[i]; if (d.flow) return ['at the start', 'after jug 1', 'after jug 2', 'after jug 3'][i]; if (x.veil) return 'the unseen jug'; if (x.p.length > 1) { const l = range(d.t.length).filter(j => d.t[j].p.length > 1); return l.length < 2 ? 'the pot' : l.length > 2 ? `with ${x.p[1].join(` ${W(d).in} `)}` : i === l[0] ? 'the first pot' : 'the second pot'; }
     if (d.need) return x.p[0].join(', ').replace(/, (\d+)$/, ' and $1'); return x.torn ? 'the torn one' : `${x.p[0][0]} ${W(d).in} ${x.p[0][1]}`;
   }
 
@@ -76,6 +76,8 @@
   /* ---------- the shelf ---------- */
   const UP = '<svg viewBox="0 0 24 20" aria-hidden="true"><path d="M12 2 22 18H2Z"/></svg>', DOWN = '<svg viewBox="0 0 24 20" aria-hidden="true"><path d="M12 18 2 2h20Z"/></svg>', SIGN = { ok: 'M-4.500 .5-1.200 4 5-4', no: 'M-4-4 4 4M4-4-4 4' };
   const label = (d, p, torn) => d.need ? p.map((n, k) => `<b style="--w:${d.need[k]}">${n}</b>`).join('') : `<b>${p[0]}</b><i>${W(d).in}</i><b>${p[1]}${torn ? '–' + (p[1] + torn) : ''}</b>`;
+  /** The short name of a pot, under what became of it. */
+  const tag = (d, i) => { const l = range(d.t.length).filter(j => d.t[j].p.length > 1); return l.length > 2 ? '+ ' + d.t[i].p[1].join(` ${W(d).in} `) : name(d, i).replace(/^the (first|second) /, '$1 '); };
   /** One thing. how: undefined as it stands · 'sum' everything poured together · 'stir' the same, stirred · 'pour' into a glass, all with the same water · 'glass' as it stands there then. m: 0 or 1 = the mark on it; s: a sign. */
   function thing(d, i, m, how, s, part) {
     const fresh = how === 'pour'; if (fresh) how = 'glass';
@@ -85,7 +87,7 @@
     else if (how === 'glass') { see = `<span class="mix-row">${glass(d, part, fresh)}</span>`; say = `<span class="mix-n">${d.by === 'coins' ? `<b>${v[0]}</b><i>for</i><b>${v[1]}</b>` : x.veil || x.p.length > 1 || d.base || d.flow ? label(d, v) : label(d, x.p[0])}</span>`; }
     else if (how) { see = `<span class="mix-row">${jug(v[0], v[1], { dress: d.dress, stir: how === 'stir' ? deep(part) : undefined })}</span>`; say = `<span class="mix-n">${label(d, v)}</span>`; }
     else { see = `<span class="mix-row">${d.flow && i ? '<i class="mix-in">+</i>' : ''}${x.p.map(p => jug(p[0], p[1], { dress: d.dress, veil: x.veil, big: x.big, torn: x.torn, pot: x.p.length > 1 })).join('')}</span>`; say = x.veil ? '<span class="mix-n"><b>?</b></span>' : `<span class="mix-n${x.p.length > 1 ? ' pot' : ''}">${x.p.map(p => `<span>${label(d, p, x.torn)}</span>`).join('')}</span>`; }
-    return `${mark}${see}<span class="mix-foot">${say}${x.p.length > 1 && !how ? '<small class="pour"><i>poured </i>together</small>' : x.coins && !how ? `<small class="price">${range(x.coins).map(() => '<i></i>').join('')}</small>` : x.note ? `<small>${TR.esc(x.note)}</small>` : ''}</span>`;
+    return `${mark}${see}<span class="mix-foot">${say}${x.p.length > 1 && !how ? '<small class="pour"><i>poured </i>together</small>' : x.coins && !how ? `<small class="price">${range(x.coins).map(() => '<i></i>').join('')}</small>` : x.note ? `<small>${TR.esc(x.note)}</small>` : how && x.p.length > 1 ? `<small>${tag(d, i)}</small>` : ''}</span>`;
   }
   const markOf = (a, i) => a[0] === i ? 0 : a[1] === i ? 1 : undefined;
   const one = (d, i, a, how, s, part) => `<button class="mix-t" data-do="t${i}" data-at="t${i}" data-k="t${i}" aria-label="${cap(name(d, i))}${a[0] === i ? ', ' + W(d).up.toLowerCase() : a[1] === i ? ', ' + W(d).down.toLowerCase() : ''}">${thing(d, i, markOf(a, i), how, s, part)}</button>`;
@@ -93,7 +95,7 @@
   const chars = p => String(p[0]).length + String(p[1]).length, line2 = d => d.t.some(x => x.note || x.p.length > 1 || x.coins) || !!d.base;
   const LEAST = 12;      // no letters smaller than this, in px
   /** How wide the words under a thing are, in px. lf, nf: size of the numbers and of the note. */
-  const wordy = (d, x, lf, nf) => d.need ? 0 : Math.max(sum(x.p.map(p => (chars(p) + (x.torn ? String(p[1] + x.torn).length + 1 : 0)) * 0.63 * lf + lf + 5)) + (x.p.length - 1) * 5, x.p.length > 1 ? 8 * 0.56 * nf : x.note ? x.note.length * 0.57 * nf : 0);
+  const wordy = (d, x, lf, nf) => d.need ? 0 : Math.max(sum(x.p.map(p => (chars(p) + (x.torn ? String(p[1] + x.torn).length + 1 : 0)) * 0.63 * lf + lf + 5)) + (x.p.length - 1) * 10, x.p.length > 1 ? 8 * 0.56 * nf : x.note ? x.note.length * 0.57 * nf : 0);
   /** One shelf, or two with two things each: whatever makes the jugs and the words bigger. u: one cup in px · g: the same for the glasses · lf, nf, lg: letters · high: the height of the shelf, the same from the first look to the last */
   function plan(d, box, fs) {
     const n = d.t.length, gap = d.flow ? 0.95 : 0.4, most = box.w >= 500 ? 44 : 40, w = d.t.map(x => tubes(d, x)), h = range(n).map(i => tall(d, i) + 1), base = d.base ? 4.6 : 0, bh = d.base ? Math.max(2, Math.ceil(d.base[1] / 2)) + 1 : 0, W = box.w - 6;
@@ -117,15 +119,15 @@
   }
   const tools = (item, w) => { const d = item.data, D = W(d); return `<div class="mix-tools">${[[UP, D.up, 'up'], [DOWN, D.down, 'down']].map(([g, t, id], k) => `<button class="key" data-do="${id}" aria-pressed="${w.s === k}">${g}<span><b>${t}</b><small>${w.a[k] === null ? w.s === k ? 'tap it above' : 'not yet' : name(d, w.a[k])}</small></span></button>`).join('')}</div>`; };
 
-  /* ---------- the run: poured together, stirred, everything into equal glasses, then in a row from weak to strong ---------- */
+  /* ---------- the run: poured together, stirred, into equal glasses, and if both ends are right in a row from weak to strong ---------- */
   function film(item, a, blank) {
     const d = item.data, l = order(d), v = d.t.map((_, i) => all(d, i)), best = v[l[l.length - 1]], part = i => v[i][0] * best[1] / (v[i][1] * best[0]), marks = blank ? [null, null] : a, steps = [], step = (at, show, t, ok) => steps.push({ at, show, ok: ok !== false, t });
-    const mixed = !d.need && (d.base || d.t.some(x => x.p.length > 1 || x.veil)); if (mixed) d.t.forEach((x, i) => { if (d.base || x.p.length > 1 || x.veil) step('t' + i, thing(d, i, markOf(marks, i), 'sum'), 'sum'); });
-    if ((d.dress === 'syrup' || d.dress === 'paint') && !d.flow && d.by !== 'coins') d.t.forEach((_, i) => step('t' + i, thing(d, i, markOf(marks, i), 'stir', null, part(i)), 'stir'));
-    d.t.forEach((_, i) => step('t' + i, thing(d, i, markOf(marks, i), 'pour', null, part(i)), d.flow ? 'pour' + i : 'pour'));
-    step('row', `<div class="mix-sorted">${l.map(i => one(d, i, marks, 'glass', null, part(i))).join('')}</div>`, 'sort');
-    const right = item.answer, k = a[0] !== right[0] ? 0 : a[1] !== right[1] ? 1 : -1; if (k < 0) { right.forEach((i, j) => step('t' + i, thing(d, i, j, 'glass', 'ok', part(i)), 'end' + j)); return { steps, bad: null }; }
-    if (k) step('t' + right[0], thing(d, right[0], 0, 'glass', 'ok', part(right[0])), 'top'); step('t' + right[k], thing(d, right[k], markOf(marks, right[k]), 'glass', 'no', part(right[k])), 'end', false); return { steps, bad: { k, i: right[k], j: a[k] } };
+    const right = item.answer, k = a[0] !== right[0] ? 0 : a[1] !== right[1] ? 1 : -1, pair = k < 0 ? null : [a[k], right[k]], seen = d.t.map((_, i) => i).filter(i => !pair || pair.includes(i));      // after a miss only the two are poured that prove it; the rest keeps its secret for the second try
+    const mixed = !d.need && (d.base || d.t.some(x => x.p.length > 1 || x.veil)); if (mixed) seen.forEach(i => { const x = d.t[i]; if (d.base || x.p.length > 1 || x.veil) step('t' + i, thing(d, i, markOf(marks, i), 'sum'), 'sum'); });
+    if ((d.dress === 'syrup' || d.dress === 'paint') && !d.flow && d.by !== 'coins') seen.forEach(i => step('t' + i, thing(d, i, markOf(marks, i), 'stir', null, part(i)), 'stir'));
+    seen.forEach(i => step('t' + i, thing(d, i, markOf(marks, i), 'pour', null, part(i)), d.flow ? 'pour' + i : 'pour'));
+    if (pair) { step('t' + right[k], thing(d, right[k], markOf(marks, right[k]), 'glass', 'no', part(right[k])), 'end', false); return { steps, bad: { k, i: right[k], j: a[k] } }; }
+    step('row', `<div class="mix-sorted">${l.map(i => one(d, i, marks, 'glass', null, part(i))).join('')}</div>`, 'sort'); right.forEach((i, j) => step('t' + i, thing(d, i, j, 'glass', 'ok', part(i)), 'end' + j)); return { steps, bad: null };
   }
   /** Why thing i goes beyond thing j, which was marked: by the plainest step there is. k: 0 = it is stronger, 1 = weaker. A pot goes by what it comes to; that stands under its glass by then. */
   function beyond(d, k, i, j) {
@@ -144,6 +146,8 @@
   function run(item, a) { const d = item.data, f = film(item, a), D = W(d); return f.bad ? { end: 'breaks', say: beyond(d, f.bad.k, f.bad.i, f.bad.j), steps: f.steps } : { end: 'right', say: `${D.up}: ${name(d, a[0])}. ${D.down}: ${name(d, a[1])}.`, steps: f.steps }; }
   const tell = item => ({ say: item.data.why, steps: film(item, item.answer, true).steps, work: { a: item.answer.slice(), s: 0 } });
 
+  /** “the strongest one”, “the one that costs most”. */
+  const whose = (d, k) => { const t = low(k ? W(d).down : W(d).up); return d.need ? `the store that fills ${t}` : /^costs /.test(t) ? `the one that ${t}` : `the ${t} one`; };
   function words(item, w) {
     const d = item.data, D = W(d), full = p => d.need ? `${count(p[0], ['scoop', 'scoops'])}, ${count(p[1], ['cup', 'cups'])}${p.length > 2 ? `, ${count(p[2], ['slice', 'slices'])}` : ''}` : `${count(p[0], D.dot)} ${D.in} ${count(p[1], D.cell)}`;
     return `${d.line ? d.line + ' ' : ''}${d.need ? `One glass takes ${full(d.need)}. ` : ''}${d.base ? `The pot holds ${full(d.base)}. Each jug would be poured into it. ` : ''}${d.flow ? 'Number 1 is the pot. The others go into it one after the other. ' : ''}On the shelf: ${d.t.map((x, i) => `${i + 1}, ${x.veil ? 'a jug nobody saw' : x.p.length > 1 ? `a pot of two poured together, ${x.p.map(full).join(' and ')}` : x.torn ? `${count(x.p[0][0], D.dot)} in ${x.p[0][1]} to ${x.p[0][1] + x.torn} cups, the label is torn` : full(x.p[0])}${x.big ? ', big scoops that hold two small ones each' : ''}${x.coins ? `, ${count(x.coins, ['coin', 'coins'])}` : ''}${x.note ? `, ${x.note}` : ''}`).join('; ')}.${w.a[0] !== null ? ` ${D.up}: number ${w.a[0] + 1}.` : ''}${w.a[1] !== null ? ` ${D.down}: number ${w.a[1] + 1}.` : ''}`;
@@ -163,7 +167,7 @@
       if (id === 'up' || id === 'down') { const s = id === 'up' ? 0 : 1; return w.s === s ? w : { a: w.a, s }; } const m = /^t(\d)$/.exec(id); if (!m || !item.data.t[+m[1]]) return w;
       const i = +m[1], a = w.a.slice(), s = w.s; if (a[s] === i) { a[s] = null; return { a, s }; } a[s] = i; if (a[1 - s] === i) a[1 - s] = null; return { a, s: a[1 - s] === null ? 1 - s : s };
     },
-    main: (item, w) => ({ label: 'Check', ready: w.a[0] !== null && w.a[1] !== null, final: true, why: w.a[0] === null && w.a[1] === null ? `Tap ${item.data.need ? 'the store that fills most' : 'the ' + low(W(item.data).up) + ' one'} first.` : `Now tap ${item.data.need ? 'the store that fills ' + low(w.a[0] === null ? W(item.data).up : W(item.data).down) : 'the ' + low(w.a[0] === null ? W(item.data).up : W(item.data).down) + ' one'}, too.` }),
+    main: (item, w) => ({ label: 'Check', ready: w.a[0] !== null && w.a[1] !== null, final: true, why: `${w.a[0] === null && w.a[1] === null ? 'First' : 'Now'} tap ${whose(item.data, w.a[0] === null ? 0 : 1)}.` }),
     value: (item, w) => w.a.slice(), fill: (item, a) => ({ a: a.slice(), s: 0 }), judge, run, tell,
     refuted: (item, a) => { if (judge(item, a).right || a.includes(null)) return null; const f = film(item, a); return { at: 't' + f.bad.i }; },
     why: item => item.data.why, words, thumb,

@@ -74,7 +74,7 @@
     const sure = a.flatMap((q, k) => q.map((x, p) => x === '?' ? null : d.kinds[k].id === 'parcel' ? `${name(d, p)}’s parcel is at ${name(d, x)}’s` : W.plain(d, { t: 'has', k, p, x }).replace(/\.$/, '')).filter(Boolean));
     return sure.join(' and ').split(' ').length > 10 ? 'More than one table fits everything. Where they differ, nothing can be known. The rest is the same in all of them.' : `More than one table fits everything. Only this is the same in all of them: ${list(sure)}.`;
   }
-  const add = (id, lv, saying, o) => P.ideas.push(Object.assign({ id, lv, say: saying, draw: deal(o) }, o.held ? { held: true } : {}));
+  const add = (id, lv, saying, o) => P.ideas.push(Object.assign({ id, lv, say: saying, draw: deal(o) }, o.held ? o.spare ? { held: true, spare: true } : { held: true } : {}));
   const pick = (r, id, n) => ({ id, things: r.sample(W.kinds[id].things, n) }), first = (id, n) => ({ id, things: W.kinds[id].things.slice(0, n) });
   /** A full row in which some places are already set (null: free). The rest is filled from the left. */
   const fill = (q, m) => { const out = q.slice(), left = range(m || q.length).filter(x => !out.includes(x)); return out.map(x => x === null ? left.shift() : x); };
@@ -161,7 +161,7 @@
   });
   maybe.once = 'maybe'; maybe.when = it => it.answer.some(r => r.includes('?'));
   for (const id of ['breakfast', 'row', 'pair', 'strings', 'shells', 'half', 'ifs']) P.script['first_' + id] = maybe;
-  const always = () => maybe(); always.once = 'maybe'; for (const id of ['twocolours', 'across', 'paid', 'passed']) P.script['first_' + id] = always;      // held back: “?” is explained whether or not one is needed, or the guide would give it away
+  const always = () => maybe(); always.once = 'maybe'; for (const id of ['twocolours', 'across', 'paid', 'passed', 'relay']) P.script['first_' + id] = always;      // held back: “?” is explained whether or not one is needed, or the guide would give it away
 
   /* ---------- people and things ---------- */
   const VERBS = ['is waiting for', 'phones', 'is older than', 'waves at', 'is talking to', 'is looking for'], SMALL = ['pet', 'luggage', 'toy', 'fruit', 'wear'];
@@ -342,7 +342,7 @@
   }
   const ways = (d, c) => range(d.people.length).flatMap(x => range(d.people.length).filter(y => d.prices[0][x] + d.prices[1][y] === c.n).map(y => [x, y]));
   add('paid', [3, 9], 'A total names two things at once.', {
-    n: many, held: true, mid: [[1.4, 2.4], [5, 3.2], [56, 4.2]], kinds: (r, l) => [pick(r, 'drink', many(l)), pick(r, 'snack', many(l))], ask: 'Everybody bought one drink and one thing to eat. Who has what?',
+    n: many, held: true, spare: true, mid: [[1.4, 2.4], [5, 3.2], [56, 4.2]], kinds: (r, l) => [pick(r, 'drink', many(l)), pick(r, 'snack', many(l))], ask: 'Everybody bought one drink and one thing to eat. Who has what?',
     make(r, b) {
       const { T, n, level } = b, says = r.sample(range(n), n - r.int(2)), k = r.int(2), p = r.int(n), more = r.chance(0.5); let prices, pay;
       for (let i = 0; i < 60; i++) { prices = [r.sample([1, 2, 3, 4, 5, 6].slice(0, Math.max(5, n + 1)), n), r.sample([2, 3, 4, 5, 6, 7], n)]; pay = range(n).map(q => says.includes(q) ? prices[0][T[0][q]] + prices[1][T[1][q]] : null); if (n < 5 || b.open || more || totals(prices, pay) === 1) break; }
@@ -351,6 +351,22 @@
     check: (d, a, m, level) => d.clues.filter(c => c.t === 'paid' && ways(d, c).length < 2).length <= at(level, 2, 1, 0),
     trap(d) { const n = d.people.length, pay = p => { const c = d.clues.find(x => x.t === 'paid' && x.p === p); return c ? c.n : 0; }, rank = range(n).sort((p, q) => pay(q) - pay(p) || p - q); return d.kinds.map((_, k) => { const x = range(n).sort((i, j) => d.prices[k][j] - d.prices[k][i]), q = []; rank.forEach((p, i) => { q[p] = x[i]; }); return q; }); },
     why(d, a) { const c = d.clues.filter(x => x.t === 'paid').sort((x, y) => ways(d, x).length - ways(d, y).length)[0], [x, y] = [a[0][c.p], a[1][c.p]], w = ways(d, c).length; return w === 1 ? `${name(d, c.p)} paid ${c.n}. Only one pair costs that much: ${the(d, 0, x)} for ${d.prices[0][x]} and ${the(d, 1, y)} for ${d.prices[1][y]}.` : `${name(d, c.p)} paid ${c.n}, and there are ${NUM[w]} ways to do that. What the others paid leaves one of them.`; }
+  });
+  /* Presents: everybody brought one and got one. A sentence can lead from hand to hand: Ada has the present of whoever has Bo's. */
+  add('relay', [3, 9], 'Go from hand to hand: where one sentence ends, the next one begins.', {
+    n: l => at(l, 5, 6, 7), held: true, rule: true, need: 1, open: 0, mid: [[5, 2.7], [18, 3.4], [60, 4.5]], kinds: (r, l, folk) => [{ id: 'present', things: folk.map((x, p) => 'present:' + p) }], ask: 'Everybody brought a present and got one. Who has whose?',
+    make(r, b) {
+      const { d, T, n, level } = b; if (T[0].some((x, p) => x === p)) return null; const all = r.shuffle(range(n).map(q => ({ t: 'via', p: T[0].indexOf(T[0].indexOf(q)), q })).filter(c => c.p !== c.q)), vias = c => c.filter(x => x.t === 'via').length;
+      const clues = grow(r, d, [{ t: 'noown', rule: true }], (i, l) => {
+        const p = r.int(n), x = T[0][p], u = r(); if (all.length && (!i || vias(l) < at(level, level - 2, 2, 3) && u < 0.6)) return all.pop();
+        return u < at(level, 0.3, 0.12, 0.08) ? { t: 'has', k: 0, p, x } : u < at(level, 0.6, 0.45, 0.35) ? { t: 'not', k: 0, p, x: wrong(r, n, x, p) } : u < 0.75 ? { t: 'or', k: 0, p, xs: r.shuffle([x, wrong(r, n, x, p)]) } : { t: 'nor', k: 0, p, xs: r.sample(range(n).filter(y => y !== x && y !== p), 2) };
+      }, at(level, 4, 6, 7), b.open, 40);
+      return clues && Object.assign({ clues, r: {} }, close(level));
+    },
+    check: (d, a, m, level) => count(d, 'via') >= at(level, level - 2, 2, 3) && count(d, 'has') < at(level, 3, 2, 2),
+    extra: (r, b) => { const p = r.int(b.n); return { t: 'not', k: 0, p, x: wrong(r, b.n, b.T[0][p], p) }; },
+    trap(d, a, m, r) { const l = W.space(d).filter(T => d.clues.every(c => c.t === 'via' ? T[0][c.p] === c.q : W.val(d, c, T))); return l.length ? r.pick(l) : r.pick(W.space(d).filter(T => T[0].every((x, p) => x !== p)).filter(T => d.clues.filter(c => c.t !== 'via').every(c => W.val(d, c, T)) && !d.clues.every(c => W.val(d, c, T)))) || null; },      // as if whoever is in the middle weren't there
+    why(d, a) { const c = d.clues.find(x => x.t === 'via'), o = a[0].indexOf(c.q); return `${name(d, o)} has ${name(d, c.q)}’s present, and ${name(d, c.p)} has ${name(d, o)}’s. Every sentence leads to the next pair of hands.`; }
   });
   /* What was said about now, taken as if it had been so at first: the habit of the idea below. */
   const early = c => { const t = { now: 'was', nownot: 'wasnot', nowtie: 'wastie' }[c.t]; return t ? Object.assign({}, c, { t }) : c; };

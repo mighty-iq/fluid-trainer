@@ -1,6 +1,6 @@
 /* Ideas for Switchboard. An idea hangs a few wires around one thought. `deal` then chooses the ringed lamps so that every pattern of marks comes up, looks the answer up by trying every way the lamps
    can stand, and lets a quick player run over the board, somebody who reads one kind of wire in a wrong or lazy way: what that player says is the trap.
-   Never used by an idea that trains: a wire from dark to dark, a twist, exactly one of three (the three held-back ideas at the end). */
+   Never used by an idea that trains: a wire from dark to dark, exactly one of three (the two held-back ideas at the end). */
 (function () {
   'use strict';
   const TR = globalThis.TR, P = TR.places.switch, S = P.S, range = n => Array.from({ length: n }, (_, i) => i), last = l => l[l.length - 1], cap = s => s[0].toUpperCase() + s.slice(1);
@@ -63,20 +63,24 @@
   /** How much there is to do: every lamp that follows, more if it is read backwards, most if it takes a "what if". */
   const work = d => { const p = S.path(d); if (!p) return null; let s = 0; for (const x of p.steps) if (x.flow) for (const [k, i] of x.flow) s += d.w[k].k === 'if' && i === d.w[k].t ? 0.7 : 1.3; else s += 2 + x.try.size; return s + d.ask.filter(i => S.net(d).marks[i] === '?').length * 0.9 + d.w.length * 0.15; };
   /** o: mix(lv, turned) → lists of [on, dark, can’t be known] among the ringed lamps, all equally often · turn: how often the turned form is dealt · build(r, lv, B, turned) → x: { must: lamps that have to be ringed, … } or null
+      foil: how often the same look comes with another answer: build(…, foil) → x.look = [lamp, what the look says], open(letter, x, T) the reason · not: a player in H who must not get it right
       quick: a name in H, or (x, T, turned) → a name or one mark per lamp · move, law · why(letter, x, T, turned) · check(d, T, x) */
+  /* A foil: the lamp the look is about can’t be known, and something else on the board can. */
+  const FOIL = [[1, 0, 1], [0, 1, 1], [1, 0, 2], [0, 1, 2]], sure = (r, B) => r.chance(0.5) ? B.chain(B.lamp(1), 1) : B.feed(B.lamp(0), 1);
   function deal(o) {
     return (r, lv) => {
-      const turned = !!o.turn && r.chance(o.turn), mix = r.pick(o.mix(lv, turned)), size = mix[0] + mix[1] + mix[2];
-      for (let go = 0; go < 40; go++) {
-        const B = kit(), x = o.build(r, lv, B, turned, mix); if (!x || B.n > 9) continue;
-        const raw = { n: B.n, w: B.w, set: B.set, ask: [] }, N = S.net(raw), T = N.marks; if (!N.ways.length || o.check && !o.check(raw, T, x)) continue;
+      const foil = !!o.foil && r.chance(o.foil), turned = !foil && !!o.turn && r.chance(o.turn), mix = r.pick(foil ? o.pattern || FOIL : o.mix(lv, turned)), size = mix[0] + mix[1] + mix[2];
+      for (let go = 0; go < 120; go++) {
+        const B = kit(), x = o.build(r, lv, B, turned, mix, foil); if (!x || B.n > 9) continue;
+        const raw = { n: B.n, w: B.w, set: B.set, ask: [] }, N = S.net(raw), T = N.marks; if (!N.ways.length || (foil ? T[x.look[0]] !== '?' : o.check && !o.check(raw, T, x))) continue;
         const must = x.must.filter((i, k) => x.must.indexOf(i) === k), left = mix.slice(), slot = i => T[i] === 1 ? 0 : T[i] === 0 ? 1 : 2; if (must.some(i => B.set[i] !== null || --left[slot(i)] < 0)) continue;
         const ask = must.slice(); for (const i of r.shuffle(range(B.n))) if (B.set[i] === null && !ask.includes(i) && !(x.not || []).includes(i) && left[slot(i)] > 0) { left[slot(i)]--; ask.push(i); } if (ask.length < size) continue;
-        const full = Object.assign({}, raw, { ask }), quick = typeof o.quick === 'function' ? o.quick(x, T, turned) : o.quick, q = typeof quick === 'string' ? H[quick](full) : quick, wrong = ask.filter(i => q[i] !== T[i]), move = typeof o.move === 'function' ? o.move(turned, x) : o.move || 'fits';
+        const full = Object.assign({}, raw, { ask }), quick = foil ? T.map((v, i) => i === x.look[0] ? x.look[1] : v) : typeof o.quick === 'function' ? o.quick(x, T, turned) : o.quick, q = typeof quick === 'string' ? H[quick](full) : quick, wrong = ask.filter(i => q[i] !== T[i]), move = foil ? 'else' : typeof o.move === 'function' ? o.move(turned, x) : o.move || 'fits';
         if (!wrong.length || move === 'else' && !wrong.some(i => T[i] === '?')) continue;
+        if (o.not) { const f = H[o.not](full); if (ask.every(i => f[i] === T[i])) continue; }
         const hard = work(full); if (hard === null) continue;
         const L = o.lay ? o.lay(r, full, x, lv) : S.lay(r, full); if (!L || !SMALL.every(b => S.measure(L.d, ...b).fine)) continue; const d = L.d, back = range(B.n).map(i => L.to[i]), n = i => S.LET[back[i]];
-        d.why = o.why(n, x, T, turned); const answer = S.marks(d), trap = d.ask.map(i => q[back.indexOf(i)]);
+        d.why = foil ? o.open(n, x, T) : o.why(n, x, T, turned); const answer = S.marks(d), trap = d.ask.map(i => q[back.indexOf(i)]);
         const item = { ask: P.ASK, data: d, answer, trap: { move, answer: trap }, d: TR.clamp(0.5 + (hard - o.mid[0] - (o.mid[1] - o.mid[0]) * o.at(lv)) / (3 + 0.45 * o.mid[0]), 0.05, 0.95) };
         if (o.law) item.law = Object.assign({ without: trap.slice() }, turned || o.law.turned ? { turned: true } : {}); return item;
       }
@@ -210,8 +214,8 @@
 
   /* ---------- a wire through a lamp ---------- */
   /** Lets lamp k stand as s: given, or worked out in one step or two. */
-  function settle(r, B, k, s, steps) {
-    if (!steps) { B.set[k] = s; return; } const way = r.pick(s ? ['go', 'night'] : ['back', 'bar']), M = B.lamp(); if (way === 'go') B.if(M, k); else if (way === 'night') B.if(M, k, 0); else if (way === 'back') B.if(k, M); else B.if(M, k, 1, 0); settle(r, B, M, way === 'go' || way === 'bar' ? 1 : 0, steps - 1);
+  function settle(r, B, k, s, steps, back) {
+    if (!steps) { B.set[k] = s; return; } const way = back ? s ? 'm' : 'back' : r.pick(s ? ['go', 'night'] : ['back', 'bar']), M = B.lamp(); if (way === 'go') B.if(M, k); else if (way === 'night') B.if(M, k, 0); else if (way === 'back') B.if(k, M); else if (way === 'm') B.if(k, M, 0); else B.if(M, k, 1, 0); settle(r, B, M, way === 'go' || way === 'bar' ? 1 : 0, steps - 1);
   }
   const KEY = { id: 'key', holds: [1, 0, 0, 1], breaks: { 1: 'A gate keeps still. It stands one way all the time.', 2: 'Nothing is counted here. A lamp is on or dark.' } };
   add('gate', [5, 8], 'Two wires that look the same can do opposite things. First find how their gates stand.', {
@@ -222,11 +226,12 @@
     quick: 'wire', why: (n, x, T, t) => t ? `${list([n(x.K), n(x.L)].sort())} are both dark, so both wires keep their ends dark: ${list([n(x.Q), n(x.D)].sort())} are dark.` : `${n(x.L)} is dark, so the wire from ${n(x.C)} keeps ${n(x.D)} dark. ${n(x.K)} is on, so the wire from ${n(x.A)} lights ${n(x.Q)}.`
   });
   add('blindgate', [7, 9], 'A wire through a lamp that nobody knows says nothing about its end.', {
-    turn: 0.3, mix: (lv, t) => t ? [[2, 0, 0], [3, 0, 0], [2, 0, 1], [2, 1, 0], [3, 0, 1]] : [[1, 0, 2], [0, 1, 2], [1, 0, 1], [0, 1, 1], [2, 0, 2], [1, 1, 2]],
+    turn: 0.3, not: 'forward', mix: (lv, t) => t ? [[2, 0, 0], [3, 0, 0], [2, 0, 1], [2, 1, 0], [3, 0, 1]] : [[1, 0, 2], [0, 1, 2], [1, 0, 1], [0, 1, 1], [2, 0, 2], [1, 1, 2]],
     build(r, lv, B, turned) {
-      const A = B.lamp(1), K = B.lamp(), Q = B.gate(A, K, B.lamp()), C = B.lamp(1), L = B.lamp(), D = B.gate(C, L, B.lamp()); settle(r, B, L, turned || r.chance(0.5) ? 1 : 0, turned ? 1 : lv - 6 > 2 ? 2 : r.pick([1, lv - 6])); if (turned) settle(r, B, K, 1, 1); else if (B.n < 9 && r.chance(0.5 + 0.15 * (lv - 7))) { if (r.chance(0.5)) B.if(K, B.lamp()); else B.if(B.lamp(0), K); } if (B.n < 9 && lv > 7 && r.chance(0.5)) B.if(D, B.lamp(), r.pick([0, 1])); return { must: turned ? [Q, D] : [Q], A, K, Q, C, L, D };
+      const mute = !turned && r.chance(0.4), A = B.lamp(mute ? 0 : 1), K = B.lamp(mute ? r.int(2) : undefined), Q = B.gate(A, K, B.lamp()), C = B.lamp(1), L = B.lamp(), D = B.gate(C, L, B.lamp());      // mute: the box is known, but the start is dark
+      settle(r, B, L, turned || r.chance(0.5) ? 1 : 0, turned ? 1 : lv - 6 > 2 ? 2 : r.pick([1, lv - 6]), true); if (turned) settle(r, B, K, 1, 1); else if (!mute && B.n < 9 && r.chance(0.5 + 0.15 * (lv - 7))) { if (r.chance(0.5)) B.if(K, B.lamp()); else B.if(B.lamp(0), K); } if (B.n < 9 && lv > 7 && r.chance(0.5)) B.if(D, B.lamp(), r.pick([0, 1])); return { must: turned ? [Q, D] : [Q], A, K, Q, C, L, D, mute };
     },
-    quick: (x, T, t) => t ? 'shy' : 'wire', move: t => t ? 'fits' : 'else', why: (n, x, T, t) => t ? `${list([n(x.K), n(x.L)].sort())} aren’t given, but both can be worked out: both are on. So the wires light ${list([n(x.Q), n(x.D)].sort())}.` : `Nobody knows ${n(x.K)}, so the wire from ${n(x.A)} may light ${n(x.Q)} or keep it dark. ${n(x.L)} is ${S.st(T[x.L])}, and so is ${n(x.D)}.`
+    quick: (x, T, t) => t ? 'shy' : x.mute ? T.map((v, i) => i === x.Q ? T[x.K] : v) : 'wire', move: t => t ? 'fits' : 'else', why: (n, x, T, t) => t ? `${list([n(x.K), n(x.L)].sort())} aren’t given, but both can be worked out: both are on. So the wires light ${list([n(x.Q), n(x.D)].sort())}.` : x.mute ? `${n(x.A)} is dark, so its wire says nothing, and ${n(x.Q)} stays open. ${n(x.C)} is on: ${n(x.D)} is ${S.st(T[x.D])}, like ${n(x.L)}.` : `Nobody knows ${n(x.K)}, so the wire from ${n(x.A)} may light ${n(x.Q)} or keep it dark. ${n(x.L)} is ${S.st(T[x.L])}, and so is ${n(x.D)}.`
   });
   add('telltale', [8, 10], 'The wire tells on its gate: what it did shows how the gate stands.', {
     law: KEY, turn: 0.35, mix: (lv, t) => t ? [[0, 1, 1], [1, 1, 0], [1, 1, 1], [0, 2, 1], [1, 2, 0], [1, 2, 1]] : [[2, 0, 1], [1, 0, 1], [2, 0, 2], [3, 0, 0], [2, 1, 0], [2, 1, 1]],
@@ -243,7 +248,7 @@
       const A = B.lamp(), K = B.lamp(), Q = B.gate(A, K, B.lamp(1)), C = B.lamp(), L = B.lamp(), D = B.gate(C, L, B.lamp(turned || r.chance(0.6) ? 1 : 0)), n = lv - 10, which = r.chance(0.5); settle(r, B, A, turned ? 1 : 0, n > 1 || n && which ? 1 : 0); settle(r, B, C, 1, n > 1 || n && !which ? 1 : 0);
       if (B.n < 9 && (n < 2 || r.chance(0.5))) B.if(K, B.lamp(), r.pick([0, 1])); if (B.n < 9) B.if(L, B.lamp(), r.pick([0, 1]), r.pick([0, 1]) || 1); return { must: [K, L], A, K, Q, C, L, D };
     },
-    quick: (x, T, t) => t ? 'shy' : 'tale', move: t => t ? 'fits' : 'else', why: (n, x, T, t) => t ? `${list([n(x.A), n(x.C)].sort())} are on, so both wires tell on their gates: ${list([n(x.Q), n(x.D)].sort())} are lit, so ${list([n(x.K), n(x.L)].sort())} are on.` : `${n(x.A)} is dark, so its wire says nothing, and ${n(x.K)} stays open. ${n(x.C)} is on and ${n(x.D)} is ${T[x.D] ? 'lit' : 'dark'}, so ${n(x.L)} is ${S.st(T[x.L])}.`
+    quick: (x, T, t) => t ? 'shy' : 'tale', move: t => t ? 'fits' : 'else', why: (n, x, T, t) => t ? `${list([n(x.A), n(x.C)].sort())} are on, so both wires show how their boxed lamps stand: ${list([n(x.Q), n(x.D)].sort())} are lit, so ${list([n(x.K), n(x.L)].sort())} are on.` : `${n(x.A)} is dark, so its wire says nothing, and ${n(x.K)} stays open. ${n(x.C)} is on and ${n(x.D)} is ${T[x.D] ? 'lit' : 'dark'}, so ${n(x.L)} is ${S.st(T[x.L])}.`
   });
 
   /* ---------- one fact, many wires ---------- */
@@ -287,55 +292,56 @@
 
   /* ---------- what if? ---------- */
   add('cases', [6, 8], 'You can know how it ends without knowing which way it went.', {
-    mix: lv => [[1, 0, 1], [1, 0, 2], [2, 0, 1], [2, 0, 2], [0, 1, 1], [1, 1, 1], [1, 1, 2], [0, 1, 2]].filter(m => lv > 6 || m[0] + m[1] + m[2] < 4),
-    build(r, lv, B) {
-      const A = B.lamp(), Q = B.if(A, B.lamp(), 0), bar = r.chance(0.35), D = B.lamp(), a = lv > 6 && r.chance(0.6) ? B.chain(A, 1)[0] : A, b = lv > 7 && r.chance(0.6) ? B.chain(Q, 1)[0] : Q; B.if(a, D, 1, bar ? 0 : 1); B.if(b, D, 1, bar ? 0 : 1); const E = r.chance(0.7) ? bar ? B.if(D, B.lamp(), 0) : B.if(D, B.lamp()) : null; if (B.n < 8 && r.chance(0.5)) B.if(D, B.lamp(), bar ? 0 : 1, bar ? 1 : 0);
-      return { must: [E !== null && r.chance(0.4) ? E : D], A, Q, D, bar };
+    foil: 0.36, mix: lv => [[1, 0, 1], [1, 0, 2], [2, 0, 1], [2, 0, 2], [0, 1, 1], [1, 1, 1], [1, 1, 2], [0, 1, 2]].filter(m => lv > 6 || m[0] + m[1] + m[2] < 4),
+    build(r, lv, B, turned, mix, foil) {
+      const A = B.lamp(), Q = foil ? B.if(A, B.lamp(), 1, 0) : B.if(A, B.lamp(), 0), bar = r.chance(0.35), D = B.lamp(), a = lv > 6 && r.chance(0.6) ? B.chain(A, 1)[0] : A, b = lv > 7 && r.chance(0.6) ? B.chain(Q, 1)[0] : Q; B.if(a, D, 1, bar ? 0 : 1); B.if(b, D, 1, bar ? 0 : 1); const E = r.chance(0.7) ? bar ? B.if(D, B.lamp(), 0) : B.if(D, B.lamp()) : null; if (B.n < 8 && r.chance(0.5)) B.if(D, B.lamp(), bar ? 0 : 1, bar ? 1 : 0);
+      if (foil || r.chance(0.5)) sure(r, B); return { must: [E !== null && !foil && r.chance(0.4) ? E : D], A, Q, D, bar, look: [D, bar ? 0 : 1] };
     },
-    check: (d, T, x) => H.careful(d)[x.D] === '?', quick: 'nothing', why: (n, x) => x.bar ? `With ${n(x.A)} on, ${n(x.D)} is kept dark. With ${n(x.A)} dark, ${n(x.Q)} is on and keeps it dark, too. So ${n(x.D)} is dark either way.` : `With ${n(x.A)} on, the light gets to ${n(x.D)}. With ${n(x.A)} dark, ${n(x.Q)} is on, and it gets there from ${n(x.Q)}. So ${n(x.D)} is on.`
+    open: (n, x) => `${list([n(x.A), n(x.Q)].sort())} can both be dark, for ${n(x.A)} only keeps ${n(x.Q)} dark. Then nothing ${x.bar ? `keeps ${n(x.D)} dark` : `lights ${n(x.D)}`}, so ${n(x.D)} stays open.`, check: (d, T, x) => H.careful(d)[x.D] === '?', quick: 'nothing', why: (n, x) => x.bar ? `With ${n(x.A)} on, ${n(x.D)} is kept dark. With ${n(x.A)} dark, ${n(x.Q)} is on and keeps it dark, too. So ${n(x.D)} is dark either way.` : `With ${n(x.A)} on, the light gets to ${n(x.D)}. With ${n(x.A)} dark, ${n(x.Q)} is on, and it gets there from ${n(x.Q)}. So ${n(x.D)} is on.`
   });
   add('short', [7, 9], 'Two starts of a joint that hang on one lamp: that lamp is known, though neither start is.', {
-    mix: lv => [[0, 1, 1], [0, 1, 2], [0, 2, 1], [0, 2, 2], [1, 1, 2], [1, 1, 1]],
-    build(r, lv, B) {
-      const K = B.lamp(), A = B.chain(K, lv > 8 && r.chance(0.6) ? 2 : 1), Q = B.chain(K, 1), deep = r.chance(0.5), C = B.joint(last(A), last(Q), B.lamp(deep ? undefined : 0)); if (deep) B.if(C, B.lamp(0)); if (r.chance(0.6)) B.feed(K, 1); if (B.n < 8 && r.chance(0.6)) { if (r.chance(0.5)) B.if(K, B.lamp(), 0); else B.chain(B.lamp(1), 1); } return { must: [K], K, A, Q, C, deep };
+    foil: 0.36, mix: lv => [[0, 1, 1], [0, 1, 2], [0, 2, 1], [0, 2, 2], [1, 1, 2], [1, 1, 1]],
+    build(r, lv, B, turned, mix, foil) {
+      const K = B.lamp(), A = B.chain(K, lv > 8 && r.chance(0.6) ? 2 : 1), Q = B.chain(K, 1), deep = r.chance(0.5), C = B.joint(last(A), last(Q), B.lamp(deep ? undefined : foil ? 1 : 0)); if (deep) B.if(C, B.lamp(foil ? 1 : 0)); if (foil) sure(r, B); if (r.chance(0.6)) B.feed(K, 1); if (!foil && B.n < 8 && r.chance(0.6)) { if (r.chance(0.5)) B.if(K, B.lamp(), 0); else B.chain(B.lamp(1), 1); } return { must: [K], K, A, Q, C, deep, look: [K, 0] };
     },
-    check: (d, T, x) => H.careful(d)[x.K] === '?', quick: 'careful', why: (n, x) => `With ${n(x.K)} on, ${list([n(last(x.A)), n(last(x.Q))].sort())} would light, and their joint would light ${n(x.C)}. But ${n(x.C)} ${x.deep ? 'must be' : 'is'} dark.`
+    open: (n, x) => `With ${n(x.K)} on, ${list([n(last(x.A)), n(last(x.Q))].sort())} light, and so does ${n(x.C)}. Nothing says that ${n(x.C)} is dark, so ${n(x.K)} stays open.`, check: (d, T, x) => H.careful(d)[x.K] === '?', quick: 'careful', why: (n, x) => `With ${n(x.K)} on, ${list([n(last(x.A)), n(last(x.Q))].sort())} would light, and their joint would light ${n(x.C)}. But ${n(x.C)} ${x.deep ? 'must be' : 'is'} dark.`
   });
   add('tailbite', [7, 10], 'A ring with one “no” in it bites its own tail: whoever starts it puts himself out.', {
-    turn: 0.45, mix: (lv, t) => t ? [[1, 0, 1], [1, 0, 2], [2, 0, 1], [2, 0, 2], [1, 1, 1]] : [[0, 1, 1], [0, 1, 2], [1, 1, 1], [1, 1, 2], [0, 2, 1]],
-    build(r, lv, B, on) {
-      const n = lv < 9 ? r.pick([2, 3]) : r.pick([3, 4]), l = range(n).map(() => B.lamp()), A = l[0]; for (let i = 0; i < n; i++) { const z = l[(i + 1) % n]; if (on && i === 0) B.if(A, z, 0); else B.if(l[i], z, 1, !on && i === n - 1 ? 0 : 1); }
-      r.shuffle([() => on ? B.chain(A, 1) : B.if(A, B.lamp(), 0), () => on ? B.if(A, B.lamp(), 1, 0) : B.feed(A, 1), () => B.chain(l[1], 1), () => on ? B.feed(A, 1) : B.chain(A, 1)]).slice(0, lv < 9 ? 1 : 2).forEach(f => f()); return { must: [A], A, l, on };
+    foil: 0.36, turn: 0.45, mix: (lv, t) => t ? [[1, 0, 1], [1, 0, 2], [2, 0, 1], [2, 0, 2], [1, 1, 1]] : [[0, 1, 1], [0, 1, 2], [1, 1, 1], [1, 1, 2], [0, 2, 1]],
+    build(r, lv, B, on, mix, foil) {
+      if (foil) on = r.chance(0.5); const cancel = foil && r.chance(0.5), n = lv < 9 ? r.pick([2, 3]) : r.pick([3, 4]), l = range(n).map(() => B.lamp()), A = l[0]; for (let i = 0; i < n; i++) { const z = l[(i + 1) % n]; if (on && (i === 0 || cancel && i === 1)) B.if(l[i], z, 0); else B.if(l[i], z, 1, !on && (i === n - 1 || cancel && i === 0) ? 0 : 1); }
+      r.shuffle([() => on ? B.chain(A, 1) : B.if(A, B.lamp(), 0), () => on ? B.if(A, B.lamp(), 1, 0) : B.feed(A, 1), () => B.chain(l[1], 1), () => on ? B.feed(A, 1) : B.chain(A, 1)]).slice(0, lv < 9 || foil ? 1 : 2).forEach(f => f()); if (foil && cancel || r.chance(0.3)) sure(r, B); return { must: [foil && !cancel ? l[1] : A], A, l, on, cancel, look: [cancel ? A : l[1], on ? 1 : 0] };
     },
-    check: (d, T, x) => H.careful(d)[x.A] === '?', quick: 'nothing', why: (n, x, T, t) => t ? `With ${n(x.A)} dark, ${list(x.l.slice(1).map(n))} would light, and ${n(last(x.l))} would light ${n(x.A)}. So ${n(x.A)} can’t be dark.` : `With ${n(x.A)} on, ${list(x.l.slice(1).map(n))} would light, and ${n(last(x.l))} would make ${n(x.A)} dark. So ${n(x.A)} can’t be on.`
+    open: (n, x) => x.cancel ? `The two ${x.on ? 'black starts' : 'bars'} in the ring cancel each other: with ${n(x.A)} on every wire holds, and with ${n(x.A)} dark as well.` : `${n(x.A)} works on itself and must be ${x.on ? 'on' : 'dark'}. But then its wire to ${n(x.l[1])} says nothing, so ${n(x.l[1])} stays open.`, check: (d, T, x) => H.careful(d)[x.A] === '?', quick: 'nothing', why: (n, x, T, t) => t ? `With ${n(x.A)} dark, ${list(x.l.slice(1).map(n))} would light, and ${n(last(x.l))} would light ${n(x.A)}. So ${n(x.A)} can’t be dark.` : `With ${n(x.A)} on, ${list(x.l.slice(1).map(n))} would light, and ${n(last(x.l))} would make ${n(x.A)} dark. So ${n(x.A)} can’t be on.`
   });
   add('whichever', [9, 12], 'One of two is dark, and nobody knows which. If either will do, that is enough.', {
-    mix: lv => [[1, 0, 1], [1, 0, 2], [2, 0, 1], [2, 0, 2], [1, 1, 1], [1, 1, 2]],
-    build(r, lv, B) {
-      const A = B.lamp(), Q = B.lamp(), deep = lv > 10 && r.chance(0.5), C = B.joint(A, Q, B.lamp(deep ? undefined : 0)), D = B.lamp(); if (deep) B.if(C, B.lamp(0)); const a = lv > 9 && r.chance(0.5) ? B.if(A, B.lamp(), 0) : null; if (a !== null) B.if(a, D); else B.if(A, D, 0); B.if(Q, D, 0);
-      const E = r.chance(0.7) ? B.if(D, B.lamp()) : null; if (B.n < 9 && r.chance(0.6)) B.if(E === null ? D : E, B.lamp(), 1, 0); return { must: [E !== null && lv > 10 && r.chance(0.5) ? E : D], A, Q, C, D, a, deep };
+    foil: 0.36, mix: lv => [[1, 0, 1], [1, 0, 2], [2, 0, 1], [2, 0, 2], [1, 1, 1], [1, 1, 2]],
+    build(r, lv, B, turned, mix, foil) {
+      const A = B.lamp(), Q = B.lamp(), deep = lv > 10 && r.chance(0.5), C = B.joint(A, Q, B.lamp(deep ? undefined : foil ? 1 : 0)), D = B.lamp(); if (deep) B.if(C, B.lamp(foil ? 1 : 0)); if (foil) sure(r, B); const a = lv > 9 && r.chance(0.5) ? B.if(A, B.lamp(), 0) : null; if (a !== null) B.if(a, D); else B.if(A, D, 0); B.if(Q, D, 0);
+      const E = r.chance(0.7) ? B.if(D, B.lamp()) : null; if (B.n < 9 && r.chance(0.6)) B.if(E === null ? D : E, B.lamp(), 1, 0); return { must: [E !== null && !foil && lv > 10 && r.chance(0.5) ? E : D], A, Q, C, D, a, deep, look: [D, 1] };
     },
-    check: (d, T, x) => H.careful(d)[x.D] === '?', quick: 'careful', why: (n, x) => `${n(x.C)} ${x.deep ? 'must be' : 'is'} dark, so ${list([n(x.A), n(x.Q)].sort())} aren’t both on. One of them is dark, and whichever it is, that lights ${n(x.D)}.`
+    open: (n, x) => `${n(x.C)} doesn’t have to be dark, so ${list([n(x.A), n(x.Q)].sort())} can both be on. Then nothing lights ${n(x.D)}, and ${n(x.D)} stays open.`, check: (d, T, x) => H.careful(d)[x.D] === '?', quick: 'careful', why: (n, x) => `${n(x.C)} ${x.deep ? 'must be' : 'is'} dark, so ${list([n(x.A), n(x.Q)].sort())} aren’t both on. At least one is dark, and whichever it is, that lights ${n(x.D)}.`
   });
   add('selfgate', [10, 12], 'A wire that works its own gate: try both ways, and one of them undoes itself.', {
-    turn: 0.5, mix: (lv, t) => t ? [[2, 0, 0], [2, 0, 1], [2, 1, 0], [3, 0, 0], [2, 1, 1]] : [[0, 2, 0], [1, 2, 0], [0, 2, 1], [1, 2, 1], [0, 3, 0]],
-    build(r, lv, B, on) {
+    foil: 0.5, turn: 0.5, mix: (lv, t) => t ? [[2, 0, 0], [2, 0, 1], [2, 1, 0], [3, 0, 0], [2, 1, 1]] : [[0, 2, 0], [1, 2, 0], [0, 2, 1], [1, 2, 1], [0, 3, 0]],
+    build(r, lv, B, on, mix, foil) {
+      if (foil) on = r.chance(0.5); const behind = foil && r.chance(0.85);      // behind: the box is settled, but not the lamp after it. Else the start is dark
       const A = B.lamp(), K = B.lamp(), Q = B.gate(A, K, B.lamp()), far = [B.lamp()]; if (lv > 11 || lv > 10 && r.chance(0.5)) far.push(B.lamp());
       B.if(Q, far[0], on ? 0 : 1); if (far.length > 1) B.if(far[0], far[1]); B.if(last(far), K, 1, on ? 1 : 0);
-      settle(r, B, A, 1, lv > 10 && r.chance(0.6) ? 1 : 0); r.shuffle([() => B.if(K, B.lamp(), on ? 1 : 0), () => B.if(Q, B.lamp(), on ? 1 : 0, on ? 0 : 1), () => B.if(B.lamp(), K, 1, 1), () => B.if(Q, B.lamp(), on ? 0 : 1)]).slice(0, 2).forEach(f => B.n < 9 && f()); return { must: [K, Q], A, K, Q, on, far };
+      settle(r, B, A, foil && !behind ? 0 : 1, lv > 10 && r.chance(0.6) ? 1 : 0); r.shuffle([() => B.if(K, B.lamp(), on ? 1 : 0), () => B.if(Q, B.lamp(), on ? 1 : 0, on ? 0 : 1), () => B.if(B.lamp(), K, 1, 1), () => B.if(Q, B.lamp(), on ? 0 : 1)]).slice(0, foil ? 1 : 2).forEach(f => B.n < 9 && f()); if (B.n < 8 && (foil && !behind || !foil && r.chance(0.3))) sure(r, B); return { must: foil ? [behind ? far[0] : K] : [K, Q], A, K, Q, on, far, behind, look: [behind ? far[0] : K, on ? 1 : 0] };
     },
-    check: (d, T, x) => H.careful(d)[x.K] === '?', quick: 'careful', why: (n, x, T, t) => t ? `With ${n(x.K)} dark, ${n(x.Q)} would be dark and ${list(x.far.map(n))} on, and that lights ${n(x.K)}. So ${n(x.K)} is on, and ${n(x.Q)} with it.` : `With ${n(x.K)} on, ${list([x.Q].concat(x.far).map(n))} would light, and that makes ${n(x.K)} dark. So ${n(x.K)} is dark, and ${n(x.Q)} with it.`
+    open: (n, x) => x.behind ? `${n(x.K)} must be ${x.on ? 'on' : 'dark'}, and ${n(x.Q)} with it. Then the wire from ${n(x.Q)} to ${n(x.far[0])} says nothing, so ${n(x.far[0])} stays open.` : `${n(x.A)} is dark, so its wire says nothing, and the ring has a gap. ${n(x.K)} can be on or dark, and every wire holds.`, check: (d, T, x) => H.careful(d)[x.K] === '?', quick: 'careful', why: (n, x, T, t) => t ? `With ${n(x.K)} dark, ${n(x.Q)} would be dark and ${list(x.far.map(n))} on, and that lights ${n(x.K)}. So ${n(x.K)} is on, and ${n(x.Q)} with it.` : `With ${n(x.K)} on, ${list([x.Q].concat(x.far).map(n))} would light, and that makes ${n(x.K)} dark. So ${n(x.K)} is dark, and ${n(x.Q)} with it.`
   });
   add('fork', [10, 12], 'Suppose a lamp on, suppose it dark, and follow both. What comes out the same both times is known.', {
-    mix: lv => [[1, 0, 1], [1, 0, 2], [2, 0, 1], [2, 0, 2], [1, 1, 1], [1, 1, 2]],
-    build(r, lv, B) {
-      const A = B.lamp(), M = B.if(A, B.lamp(), 0), X = B.lamp(), far = lv > 10 ? r.pick(['a', 'm']) : ''; B.if(far === 'a' ? B.if(A, B.lamp()) : A, X); B.if(far === 'm' ? B.if(M, B.lamp()) : M, X); const Y = B.if(A, B.lamp()), N = B.if(A, B.lamp(), 0); B.if(N, Y, 1, 0);
-      const E = r.chance(lv > 11 ? 1 : 0.4) ? B.if(X, B.lamp()) : null; if (B.n < 9 && r.chance(0.7)) B.if(E === null ? X : E, B.lamp(), 1, 0); else if (B.n < 9 && r.chance(0.5)) B.chain(Y, 1); return { must: [Y, E !== null && lv > 11 ? E : X], A, M, X, Y, N };
+    foil: 0.36, pattern: [[1, 0, 1], [1, 0, 2], [2, 0, 1]], mix: lv => [[1, 0, 1], [1, 0, 2], [2, 0, 1], [2, 0, 2], [1, 1, 1], [1, 1, 2]],
+    build(r, lv, B, turned, mix, foil) {
+      const A = B.lamp(), M = B.if(A, B.lamp(), 0), X = B.lamp(), far = lv > 10 ? r.pick(['a', 'm']) : ''; B.if(far === 'a' ? B.if(A, B.lamp()) : A, X); B.if(far === 'm' ? B.if(M, B.lamp()) : M, X); const Y = B.if(A, B.lamp()), N = foil ? B.if(A, B.lamp(), 1, 0) : B.if(A, B.lamp(), 0); B.if(N, Y, 1, foil ? 1 : 0);
+      const E = r.chance(lv > 11 ? 1 : 0.4) ? B.if(X, B.lamp()) : null; if (B.n < 9 && r.chance(0.7)) B.if(E === null ? X : E, B.lamp(), 1, 0); else if (B.n < 9 && r.chance(0.5)) B.chain(Y, 1); return { must: [Y, E !== null && lv > 11 ? E : X], A, M, X, Y, N, look: [Y, 1] };
     },
-    quick: (x, T) => T.map((v, i) => i === x.Y ? 1 : v), move: 'else', why: (n, x) => `With ${n(x.A)} on, ${list([n(x.X), n(x.Y)].sort())} light. With ${n(x.A)} dark, ${n(x.M)} still lights ${n(x.X)}, but ${n(x.N)} keeps ${n(x.Y)} dark.`
+    open: (n, x) => `With ${n(x.A)} on, ${list([n(x.X), n(x.Y)].sort())} light. With ${n(x.A)} dark, ${n(x.M)} still lights ${n(x.X)}, but ${n(x.N)} may be dark, too, so ${n(x.Y)} stays open.`, quick: (x, T) => T.map((v, i) => i === x.Y ? 1 : v), move: 'else', why: (n, x) => `With ${n(x.A)} on, ${list([n(x.X), n(x.Y)].sort())} light. With ${n(x.A)} dark, ${n(x.M)} still lights ${n(x.X)}, but ${n(x.N)} keeps ${n(x.Y)} dark.`
   });
 
-  /* ---------- held back for the measurement: three wires, and what they ask for, that no idea above uses ---------- */
+  /* ---------- held back for the measurement: two wires, mirror and oneof, and what they ask for, that no idea above uses ---------- */
   add('mirror', [7, 10], 'A wire from dark to dark is a plain wire seen from behind: light runs along it against its arrow.', {
     held: true, turn: 0.4, mix: (lv, t) => t ? [[0, 2, 1], [0, 1, 1], [0, 1, 2], [0, 3, 0], [1, 1, 1]] : [[2, 0, 1], [1, 0, 1], [1, 0, 2], [2, 0, 2], [1, 1, 1]],
     build(r, lv, B, dark) {
@@ -353,10 +359,10 @@
     },
     quick: 'last', why: (n, x, T) => `${list([x.a[0], x.a[1]].map(n).sort())} are dark, so ${n(x.a[2])} is the one that is on. Then ${list([x.b[1], x.b[2]].map(n).sort())} must be dark.`
   });
-  add('twist', [7, 9], 'Count the twists. An even number between two lamps, and they stand alike. An odd number, and they differ.', {
-    held: true, mix: () => [[1, 1, 1], [2, 1, 0], [1, 2, 0], [2, 1, 1], [1, 2, 1], [1, 1, 2]],
+  add('twist', [6, 8], 'Count the twists. An even number between two lamps, and they stand alike. An odd number, and they differ.', {
+    mix: () => [[1, 1, 1], [2, 1, 0], [1, 2, 0], [2, 1, 1], [1, 2, 1], [1, 1, 2]],
     build(r, lv, B) {
-      const n = lv - 4, l = [B.lamp(r.int(2))], tw = (a, b) => { B.w.push(Object.assign({ k: 'twist' }, r.chance(0.5) ? { a, b } : { a: b, b: a })); return b; }; for (let i = 0; i < n; i++) l.push(tw(last(l), B.lamp())); if (r.chance(0.5) && B.n < 8) tw(r.pick(l.slice(1)), B.lamp()); if (B.n < 8) tw(B.lamp(), B.lamp()); if (B.n < 9 && r.chance(0.5)) B.if(last(l), B.lamp(), r.pick([0, 1])); return { must: [last(l), l[l.length - 2]], l };
+      const n = lv - 3, l = [B.lamp(r.int(2))], tw = (a, b) => { B.w.push(Object.assign({ k: 'twist' }, r.chance(0.5) ? { a, b } : { a: b, b: a })); return b; }; for (let i = 0; i < n; i++) l.push(tw(last(l), B.lamp())); if (r.chance(0.5) && B.n < 8) tw(r.pick(l.slice(1)), B.lamp()); if (B.n < 8) tw(B.lamp(), B.lamp()); if (B.n < 9 && r.chance(0.5)) B.if(last(l), B.lamp(), r.pick([0, 1])); return { must: [last(l), l[l.length - 2]], l };
     },
     quick: 'alike', why: (n, x, T) => `Every twist turns it round: ${x.l.map((i, k) => `${n(i)} ${S.st(T[i])}`).join(', ')}.`
   });
@@ -373,7 +379,7 @@
   const BLACK = once('black', guided([[0, 0], [3, 0], [0, 2], [3, 2]], [0, null, 1, null], [I(0, 1, 0), I(2, 3)], [1, 3], 'A is dark, and its wire speaks while A is dark, so B is on. C is on and lights D.', [['A new start: black. It speaks while A is dark. A is dark, so tap On for B.', 'on'], ['A yellow start, as before: it speaks while C is on. Tap On for D.', 'on']]));
   const JOINT = once('joint', guided([[0, 0], [5, 1], [0, 2], [2.4, 1]], [1, null, 1], [{ k: 'if', f: [[0, 1], [2, 1]], t: 1, v: 1, j: 3 }], [1], 'A and C are both on, so the joint lights B.', [['A joint. It speaks only if both A and C are on. They are. Tap On for B.', 'on']]));
   const TWO = once('two', guided([[0, 0], [3, 0], [0, 2], [3, 2]], [1, null, 0, null], [{ k: 'two', a: 0, b: 1 }, { k: 'two', a: 2, b: 3 }], [1, 3], 'Two arrowheads: B is on like A, and D is dark like C.', [['Two arrowheads: A and B are always alike. A is on. Tap On for B.', 'on'], ['The same here, and C is dark. Tap Dark for D.', 'dark']]));
-  const GATE = once('gate', guided([[0, 0], [2.6, 0], [5.2, 0], [0, 2], [2.6, 2], [5.2, 2]], [1, 1, null, 1, 0, null], [{ k: 'gate', a: 0, g: 1, b: 2 }, { k: 'gate', a: 3, g: 4, b: 5 }], [2, 5], 'A is on, and B in its box is lit, so C is on. D is on, but E is dark, so F is dark.', [['While A is on, its wire makes C like the lamp in the box. B is lit: tap On for C.', 'on'], ['The same wire again, but the lamp in this box is dark. Tap Dark for F.', 'dark']]));
+  const GATE = once('gate', guided([[0, 0], [2.6, 0], [5.2, 0], [0, 2], [2.6, 2], [5.2, 2], [0, 4], [2.6, 4], [5.2, 4]], [1, 1, null, 1, 0, null, 0, 1, null], [{ k: 'gate', a: 0, g: 1, b: 2 }, { k: 'gate', a: 3, g: 4, b: 5 }, { k: 'gate', a: 6, g: 7, b: 8 }], [2, 5, 8], 'A is on, so C is like B: on. D is on, so F is like E: dark. G is dark, so nobody knows J.', [['A is on, so its wire speaks: the lamps at “=” are alike. B is on: tap On for C.', 'on'], ['D is on, too. The lamp in this box is dark: tap Dark for F.', 'dark'], ['G is dark, so its wire says nothing. H and J needn’t be alike: tap Can’t be known.', 'open']]));
   const MIRROR = once('mirror', guided([[0, 0], [3, 0], [0, 2], [3, 2]], [0, null, 1, null], [I(0, 1, 0, 0), I(2, 3)], [1, 3], 'A is dark, and its wire says: if dark, then dark. So B is dark. C is on and lights D.', [['A black start and a bar: if A is dark, B is dark. Tap Dark for B.', 'dark'], ['A plain wire, as before. Tap On for D.', 'on']]));
   const ONE = once('one', guided([[0, 0], [4.6, 0], [2.3, 2.6], [2.3, 0.8]], [0, 1, null], [{ k: 'one', l: [0, 1, 2], j: 3 }], [2], 'Exactly one of A, B and C is on. It is B, so C is dark.', [['The 1 in the middle says: exactly one of A, B and C is on. It is B. Tap Dark for C.', 'dark']]));
   const TWIST = once('twist', guided([[0, 0], [3.4, 0], [0, 2], [3.4, 2]], [1, null, 0, null], [{ k: 'twist', a: 0, b: 1 }, { k: 'twist', a: 2, b: 3 }], [1, 3], 'A twist: the two lamps are never alike. A is on, so B is dark. C is dark, so D is on.', [['A twist: A and B are never alike. A is on. Tap Dark for B.', 'dark'], ['The same here, but C is dark. Tap On for D.', 'on']]));
@@ -385,20 +391,16 @@
   const slip = it => { const a = it.trap && it.trap.answer, k = a ? a.findIndex((v, j) => v !== it.answer[j]) : 0; return [it.data.ask[k], it.answer[k], a ? a[k] : null]; };
   const ends = (d, i) => d.w.filter(w => single(w) && w.t === i && w.f[0][0] !== i), stateOf = (d, i) => d.set[i] === 1 ? 'lit' : d.set[i] === 0 ? 'dark' : null;
   TR.helps.switch = {
-    ask: 'else', kind: 'Could this lamp stand the other way, and every wire still hold?', kinds: { fits: 'Follow every wire that starts or ends at a lamp you know.' },
+    ask: 'else', kind: 'Could this lamp stand the other way, and every wire still hold?', kinds: { fits: 'Follow the wires both ways. Where that ends, try a lamp on, then dark.' },
+    /* The words go by the look of the board alone, the same for a lamp that is certain and for one that isn't. How a lamp stands is only said if it is given. */
     where(it) {
-      const d = it.data, [i, right] = slip(it), N = S.net(d);
-      if (right === '?') {
-        const own = d.w.find(w => w.via); if (own) return fit('l' + own.f[0][0], `Two or more lamps stand near ${L(own.f[0][0])}. Which wires leave it, and where do they end?`);
-        const g = d.w.find(w => w.k === 'gate' && (w.b === i || w.g === i)); if (g) return g.g === i ? fit('l' + g.a, `The wire through ${L(i)} starts at ${L(g.a)}, and ${L(g.a)} is ${S.st(d.set[g.a])}. Did it say anything?`) : fit('l' + g.g, `The wire to ${L(i)} runs through ${L(g.g)}. What do you know about ${L(g.g)}?`);
-        for (const w of ends(d, i)) { const [a, s] = w.f[0], v = N.marks[a]; if (v === '?') return fit('l' + a, `The wire to ${L(i)} starts at ${L(a)}. What do you know about ${L(a)}?`); if (v !== s) return d.set[a] === null ? fit('l' + a, `The wire to ${L(i)} starts at ${L(a)}. When does it speak?`) : fit('l' + a, `${L(a)} is ${stateOf(d, a)}. When does its wire to ${L(i)} speak?`); }
-        const j = d.w.find(w => both(w) && w.f.some(q => q[0] === i)); if (j) return N.marks[j.t] === 1 ? fit('l' + j.t, `${L(j.t)} is on. Does it need the joint for that?`) : fit('l' + j.t, `${L(j.t)} is dark. What does that say about the two starts of the joint, taken together?`);
-        const out = d.w.find(w => single(w) && w.f[0][0] === i && w.t !== i); if (out) return fit('l' + out.t, N.marks[out.t] === '?' ? `${L(i)} leads to ${L(out.t)}. What do you know about ${L(out.t)}?` : `${L(out.t)} is ${S.st(N.marks[out.t])}. Would it be, with ${L(i)} on? And with ${L(i)} dark?`);
-        return fit('l' + i, `Which wires end at ${L(i)}?`);
-      }
-      const p = S.path(d).steps, t = p.find(x => x.try); if (t && !p.some(x => x.flow && x.flow.some(q => q[1] === i))) return fit('l' + i, `Try ${L(i)} both ways: once on, once dark. Follow every wire each time.`);
-      const root = back(d, i, N); if (root === null) return fit('l' + i, `Try ${L(i)} both ways: once on, once dark. Follow every wire each time.`);
-      return fit('l' + root, `${L(root)} is ${stateOf(d, root)}. What does that tell about the lamps its wires come from?`, `Start at ${L(root)}.`);
+      const d = it.data, [i, right] = slip(it), again = fit('l' + i, `Try ${L(i)} both ways: once on, once dark. Follow every wire each time.`);
+      const own = d.w.find(w => w.via); if (own) return fit('l' + own.f[0][0], `Two or more lamps stand near ${L(own.f[0][0])}. Which wires leave it, and where do they end?`);
+      const g = d.w.find(w => w.k === 'gate' && (w.b === i || w.g === i)); if (g) return fit('l' + g.a, `A wire runs from ${L(g.a)} through the box to ${L(g.b)}. When does it speak?`);
+      if (d.w.filter(w => S.lampsOf(w).includes(i)).length > 2) return again;
+      const near = d.w.find(w => single(w) && w.f[0][0] !== w.t && (w.t === i && d.set[w.f[0][0]] !== null || w.f[0][0] === i && d.set[w.t] !== null)); if (near) { const k = near.t === i ? near.f[0][0] : near.t; return near.t === i ? fit('l' + k, `${L(k)} is ${stateOf(d, k)}. When does its wire to ${L(i)} speak?`) : fit('l' + k, `${L(i)} leads to ${L(k)}, and ${L(k)} is ${stateOf(d, k)}. What if ${L(i)} were on? What if dark?`); }
+      const seen = new Set([i]); let q = [i], got = null; while (q.length && got === null) { q = q.flatMap(x => d.w.filter(w => S.lampsOf(w).includes(x)).flatMap(S.lampsOf)).filter(x => !seen.has(x) && seen.add(x)); const l = q.filter(x => d.set[x] !== null); if (l.length) got = l[0]; }
+      return got === null ? again : fit('l' + got, `${L(got)} is ${stateOf(d, got)}. Go from ${L(got)} to ${L(i)}, wire by wire. What does each one say?`);
     },
     decided(it) {
       const d = it.data, [i, right, said] = slip(it), N = S.net(d); if (!it.trap) return null;
