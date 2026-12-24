@@ -1,6 +1,6 @@
 # STATE (rewrite at every milestone; under 100 lines)
 
-Phase 2, build. PLAN v4 is approved; the owner said go on (23 December 2026, 23:05 UTC). The rest of the second build is being repaired after its reviews, the third build is being prepared. 24 December 2026, 09:30 UTC.
+Phase 2, build. PLAN v4 is approved; the owner said go on (23 December 2026, 23:05 UTC). The rest of the second build is being repaired after its reviews, the third build is being prepared. 24 December 2026, 10:35 UTC.
 
 ## What stands
 - Go and repository name: 22 December 2026. The board had no answers, so its recommendations stand: name Isoline, Field map look, World maker later, the draw for everyone. The name lives in `data/brand.js` only.
@@ -11,15 +11,16 @@ Phase 2, build. PLAN v4 is approved; the owner said go on (23 December 2026, 23:
 - Test page and the single file for the owner's friend: state of 24 December, 06:40 UTC (first complete loop, before the repairs below).
 
 ## In progress (agents; after a restart they resume, otherwise SendMessage to the id or a new agent with the notes)
-- `engine-fixes` ae874e7d7e4c582d5 (Opus max): engine and measurement after `engine-review-fable.md`, `-opus.md`. Notes `engine-fixes-notes.md`.
-- `sealed-2` ae9a6e6782bd6cfec (Opus max): four held ideas per band, real levels, `data/sealed.js` anew. Notes `sealed-2-notes.md`.
-- `loop-screens` abbd9cf107684a756 (Opus high): screens after `play-review-fable.md` and `fix-loop-ui.md`. Notes `loop-screens-notes.md`.
-- `ideas-m3-six` af46d7524af4d2029 and `ideas-m3-fill` a3194100aecf32ec0 (Fable high): idea lists for the third build (`ideas-m3-six.md`, `ideas-m3-places-v2.md`, `ideas-m3-worlds-v2.md`).
-All working files: `scratch/build/` (git-ignored, only in this container). Their changes in the tree aren't committed until they hand in.
+- Engine and screens after four reviews: committed (24 December, 10:12 UTC). `engine-fixes` ae874e7d7e4c582d5 only waits for the new sealed sets.
+- `sealed-2` ae9a6e6782bd6cfec (Opus max): lands four held ideas per band from its copy `/tmp/s2/tree`; then the numbers of PLAN §9 and WHAT-WE-WILL-SAY follow.
+- `m3-ground` a4e3a2044f2569e02 (Opus max): one hill, several worlds; notes `m3-ground-notes.md`.
+- Third build, common brief `scratch/build/BUILD3.md`: `b1-strings` ad4c8470388de1872, `b2-networks` ae4786e0f5eadb02f, `a1-switch-mix` a565019fb542f87c0, `a3-table-hands` a67bb71b0875e7522 (all Opus max). Still to start: A2 (works, setseen), A4 (rival, constraint), then B3, C1, C2, C3.
+- New players (Haiku) on the repaired loop: `newplayer4-st.md`, `newplayer4-vi.md`.
+All working files: `scratch/build/` (git-ignored, only in this container).
 
 ## Next steps
-1. Take in the three repairs, run everything (`node tests/run.mjs --browser`), a second look by a reviewer who didn't build (engine: does "yours" hold; sealed: all 288 pictures), two new players for lessons and visitors, new test page.
-2. Third build, `docs/dev/CONTRACTS-M3.md` v2: groundwork by the lead (§2: `hill` in the registry, helps, golive, map spots, three puzzles in a new type's first six rounds; worklist by file and line in `scratch/build/m3-contract-review-fable.md` finding 4, design B; patched copies in `/tmp/m3rev.G3qWwe/nowB`), then builders A1 to A4, B1, B2, then B3, C1 to C3.
+1. When sealed-2 and m3-ground have landed: run everything (`node tests/run.mjs --browser`), a second look by a reviewer who didn't build (engine: does "yours" hold; sealed: all 288 pictures), new test page.
+2. Third build, `docs/dev/CONTRACTS-M3.md` v2: builders A1 to A4, B1, B2, then B3, C1 to C3; per pair of types two reviewers (Fable, Opus), repairs, second round, one new player; then `tools/golive.py`.
 3. 165 more everyday cases. Held ideas for heights 10 to 12. Larger differences between kinds in the level (start reviews, O17/F9).
 4. Install on a real phone needs a web address (GitHub Pages, with the owner's yes).
 
