@@ -18,7 +18,7 @@
 .setseen-wire path{fill:none;stroke:var(--edge);stroke-width:2;stroke-linecap:round}.setseen-wire .setseen-tip{fill:var(--edge);stroke:none}.setseen-wire circle{fill:var(--bg);stroke:var(--edge);stroke-width:1.500}.setseen-wire circle+path{stroke:var(--ink);stroke-width:1.600}
 .setseen-live path{stroke:var(--mark);stroke-width:3}.setseen-live .setseen-tip{fill:var(--mark)}.setseen-live circle{stroke:var(--mark)}
 .setseen-crown{fill:var(--lamp);stroke:var(--ink);stroke-width:1.300;stroke-linejoin:round}
-.setseen-rule{position:absolute;left:0;right:0;top:0;margin:0;display:grid;align-content:center;text-align:center;text-wrap:balance;font-size:calc(12.500px*min(var(--fs),1.180));line-height:1.18;font-weight:600;color:var(--mute)}
+.setseen-rule{position:absolute;left:0;right:0;top:0;margin:0;display:grid;align-content:center;text-align:center;text-wrap:balance;line-height:1.18;font-weight:600;color:var(--mute)}.setseen-rule b{font-weight:750;color:var(--ink)}
 .setseen-hit{position:absolute;background:none;border:0;padding:0;border-radius:12px;cursor:pointer}.setseen-hit.bad{animation:none}
 .setseen-cap{margin:0;display:grid;place-items:center;font-size:calc(13px*min(var(--fs),1.200));line-height:1;font-weight:700;white-space:nowrap}
 /* the tape */

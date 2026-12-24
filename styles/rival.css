@@ -1,0 +1,30 @@
+/* Read the rival: the record as cards, the Rival, the three signs. Yours is colour 1, the Rival's colour 2, as in Three cups. Classes start with rival-. */
+.rival{display:grid;justify-items:center;gap:2px}
+.rival-top{display:grid;gap:12px;align-items:center;width:100%;max-width:440px}
+.rival-him{display:block;overflow:visible}.rival-head{fill:var(--line);stroke:var(--ink);stroke-width:2}.rival-hat{fill:#17191c;stroke:var(--ink);stroke-width:1.500;stroke-linejoin:round}.rival-tie{fill:var(--c2);stroke:var(--ink);stroke-width:1.400;stroke-linejoin:round}
+.rival-white{fill:var(--panel);stroke:var(--ink);stroke-width:1.600}.rival-ink{fill:var(--ink)}.rival-ln2{fill:none;stroke:var(--ink);stroke-width:2.200;stroke-linecap:round}
+.rival-bubble{position:relative;margin:0;justify-self:start;background:var(--bg);border:1.500px solid var(--edge);border-radius:12px;padding:6px 11px;font-size:min(calc(14.500px*var(--fs)),17px);line-height:1.25;font-weight:500}.rival-bubble::before{content:"";position:absolute;left:-7px;top:50%;width:11px;height:11px;background:var(--bg);border:solid var(--edge);border-width:0 0 1.500px 1.500px;transform:translateY(-50%) rotate(45deg)}.rival-bubble.rival-talk{font-weight:650}
+.rival-label{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;align-items:center;gap:1px 16px;width:100%;font-size:min(calc(12.500px*var(--fs)),14px);line-height:1.25;font-weight:600;color:var(--mute);text-align:center}.rival-label span{display:inline-flex;align-items:center;gap:4px}.rival-label svg{display:block;overflow:visible;flex:none}.rival-label.lit{filter:none}
+.rival-rule{color:var(--ink);font-size:min(calc(14.500px*var(--fs)),16px);font-weight:700}.rival-two{display:grid;justify-items:start;color:var(--ink)}.rival-two span{gap:7px}
+.rival-tape{display:block;overflow:visible}
+.rival-card{color:var(--ink);--cut:var(--panel)}.rival-face{fill:var(--panel);stroke:var(--edge);stroke-width:1.500}
+.rival-fill{fill:currentColor;stroke:currentColor;stroke-width:1;stroke-linejoin:round}.rival-cut{fill:none;stroke:var(--cut,var(--panel));stroke-width:1.700;stroke-linecap:round;stroke-linejoin:round}.rival-ln{fill:none;stroke:currentColor;stroke-width:2.700;stroke-linecap:round}
+.rival-win{color:var(--panel)}.rival-win.rival-yo{--cut:var(--c1)}.rival-win.rival-rv{--cut:var(--c2)}.rival-win.rival-yo .rival-face{fill:var(--c1);stroke:var(--c1)}.rival-win.rival-rv .rival-face{fill:var(--c2);stroke:var(--c2)}
+.rival-back .rival-face{fill:var(--line);stroke:var(--edge)}.rival-hatlet{fill:var(--mute)}
+.rival-empty .rival-face{fill:none;stroke-dasharray:4 4}.rival-own{--cut:var(--mark2)}.rival-own .rival-face{fill:var(--mark2);stroke:var(--mark)}.rival-sel .rival-face{stroke:var(--mark);stroke-width:2.600}.rival-empty.rival-sel .rival-face{fill:var(--mark2);stroke-dasharray:5 4}
+.rival-nr{font-size:10.500px;font-weight:600;fill:var(--mute)}.rival-even{fill:none;stroke:var(--mute);stroke-width:2;stroke-linecap:round}
+.rival-name{font-size:12px;font-weight:750;fill:var(--mute)}.rival-name.rival-rv,.rival-score.rival-rv{fill:var(--c2)}.rival-name.rival-yo,.rival-score.rival-yo{fill:var(--c1)}.rival-score{font-size:16px;font-weight:800}.rival-title{font-size:12.500px;font-weight:750;fill:var(--ink)}
+.rival-say{fill:var(--panel);stroke:var(--c2);stroke-width:1.400;stroke-linejoin:round}.rival-word{color:var(--c2)}
+.rival-dot{stroke:none}.rival-dot.rival-yo{fill:var(--c1)}.rival-dot.rival-rv{fill:var(--c2)}
+.rival-way{fill:none;stroke-width:2.800;stroke-linecap:round}.rival-way.rival-a{stroke:var(--c3)}.rival-tip.rival-a{fill:var(--c3)}.rival-way.rival-b{stroke:var(--c4);stroke-dasharray:1 5}.rival-tip.rival-b{fill:var(--c4)}.rival-way.rival-ok{stroke:var(--ok)}.rival-tip.rival-ok{fill:var(--ok)}.rival-way.rival-bad{stroke:var(--bad)}.rival-tip.rival-bad{fill:var(--bad)}
+.rival-ring{fill:none;stroke-width:2.800}.rival-ring.rival-a{stroke:var(--c3)}.rival-ring.rival-b{stroke:var(--c4)}.rival-ring.rival-ok{stroke:var(--ok)}.rival-ring.rival-bad{stroke:var(--bad)}.rival-ring.rival-src{stroke:var(--ink);stroke-width:1.800;stroke-dasharray:3 3}
+.rival-over{pointer-events:none}.rival-hit{fill:transparent;pointer-events:all}[data-do]:focus-visible>.rival-hit{stroke:var(--mark);stroke-width:2}
+.rival-table{fill:none;stroke:var(--line);stroke-width:1.500}.rival-table.rival-on{stroke:var(--mark);stroke-width:2.200}
+.rival-band{fill:var(--panel);stroke:var(--line)}.rival-hot .rival-band{stroke:var(--mark);stroke-width:2}.rival-then{fill:none;stroke:var(--edge);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.rival-row{color:var(--ink)}.rival-was .rival-face{stroke:var(--c1);stroke-width:2}
+.rival-row.lit .rival-band{stroke:var(--ink);stroke-width:2}.rival-row.bad .rival-band{stroke:var(--bad);stroke-width:2.500}
+.rival-flip{transform-box:fill-box;transform-origin:50% 50%;animation:rival-flip .3s ease-out}@keyframes rival-flip{0%{transform:scaleX(.05)}100%{transform:none}}
+.rival-tape .lit{filter:none}
+/* the tools */
+.rival-tools{display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px;align-items:center;justify-content:center;height:100%;max-width:440px;margin:0 auto}
+.rival-wheel{display:block;color:var(--ink)}.rival-arc{fill:none;stroke:var(--edge);stroke-width:1.800;stroke-linecap:round}.rival-tip2{fill:var(--edge)}.rival-beats{font-size:10.500px;font-weight:650;fill:var(--mute)}
+.rival-keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;height:100%;align-items:center}.rival-sign{width:100%;height:min(100%,76px);min-height:56px;border-color:var(--ink)}.rival-sign svg{display:block}.rival-off{opacity:.45}.rival-sign.rival-gone{position:relative;opacity:.4;border-style:dashed;border-color:var(--edge)}.rival-gone::after{content:"";position:absolute;left:14%;right:14%;top:50%;border-top:3px solid var(--bad);transform:rotate(-24deg)}

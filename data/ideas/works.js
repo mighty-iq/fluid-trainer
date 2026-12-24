@@ -33,7 +33,7 @@
     const it = { data: d }, fair = S.fair.filter(p => d.views.includes(viewOf(p[0]))), answer = { p: fair.length ? (o.best ? fair.find(p => viewOf(p[0]) === o.best) || fair[0] : fair[0]).slice().sort() : null, say: S.say }, fix = a => a ? { p: a.p ? a.p.slice().sort() : null, say: a.say } : null, trap = fix(o.trap), without = o.law ? fix(o.law.without) : null;
     if (trap && P.judge(it, trap).right || without && P.judge(it, without).right) return null;
     d.why = o.why(d, answer); const ask = o.ask || question(d);
-    return { ask, data: d, answer, retry: false, trap: trap ? { move: o.move || 'fits', answer: trap } : null, law: without ? { without, turned: !!o.law.turned } : null, d: TR.clamp(o.d === undefined ? 0.5 : o.d, 0.05, 0.95) };
+    return { ask, data: d, answer, retry: !P.W.given(d), trap: trap ? { move: o.move || 'fits', answer: trap } : null, law: without ? { without, turned: !!o.law.turned } : null, d: TR.clamp(o.d === undefined ? 0.5 : o.d, 0.05, 0.95) };
   }
   const question = d => d.who ? `Would ${THING[d.x]} help ${named(d)}?` : `Did ${THING[d.x]} help?`;
   /** What somebody says who only looks at how many full ones there are. */
@@ -65,14 +65,14 @@
     });
   });
   add('none', [1, 3], 'One row alone says nothing, however good it looks: how is it without?', (r, l) => {
-    const s = r.pick(ONE), kind = r.pick(['?', '?', 'same', 'other']), good = r.chance(0.7), n = r.pick(l < 2 ? [10, 12, 15, 16, 18, 20] : [20, 24, 25, 28, 30, 32, 35, 36, 40]), m = r.pick([10, 12, 15, 16, 20]), few = Math.round(m * r.pick([0.1, 0.2, 0.3])), row = (k, full) => good ? [full, k - full] : [k - full, full], d = board(r, s), quick = good ? 'helps' : 'harms';
+    const s = r.pick(ONE), kind = r.pick(['?', '?', '?', 'same', 'other']), good = r.chance(0.7), n = r.pick(l < 2 ? [10, 12, 15, 16, 18, 20] : [20, 24, 25, 28, 30, 32, 35, 36, 40]), m = r.pick([10, 12, 15, 16, 20]), few = Math.round(m * r.pick([0.1, 0.2, 0.3])), row = (k, full) => good ? [full, k - full] : [k - full, full], d = board(r, s), quick = good ? 'helps' : 'harms';
     const claim = `“${good ? 'All' : 'None of the'} ${n} ${word(d, 0)} with ${it(d)}!” Did ${they(d.x)} help?`;
     if (kind === '?') { Object.assign(d, { veil: 'row', cells: [[0, 0, 0, row(n, n)]], order: { all: ['a0'], alt: r.shuffle(ALL) }, say: 'Nobody looked at any without it. It could be either.', alt: r.shuffle([[[0, 0, 0, row(n, n)], [1, 0, 0, row(m, m)]], [[0, 0, 0, row(n, n)], [1, 0, 0, row(m, few)]]]) }); return build(r, l, d, { want: '?', ask: claim, trap: { p: null, say: quick }, move: 'else', d: 0.45, why: d => `Nobody looked at any without ${it(d)}. ${good ? 'They could have done just as well' : 'They could have done just as badly'}.` }); }
     d.cells = [[0, 0, 0, row(n, n)], [1, 0, 0, row(m, kind === 'same' ? m : Math.round(m * r.pick([0.1, 0.2, 0.3, 0.4])))]];
     return build(r, l, d, { want: kind === 'same' ? 'same' : quick, ask: claim, trap: kind === 'same' ? { p: ALL, say: quick } : null, move: 'else', d: 0.3, why: d => kind === 'same' ? `${good ? 'All' : 'None'} ${word(d, 0)} with it. But ${good ? 'all' : 'none'} ${word(d, 0)} without it, ${good ? 'too' : 'either'}.` : `With it ${good ? 'all' : 'none'} ${word(d, 0)}, without it ${part(count(d, 'a1'))}.` });
   });
   add('winners', [3, 5], 'Only the ones that made it were asked. The others may have had it just as often.', (r, l) => {
-    const s = r.pick(ONE), open = r.chance(0.6), n = r.pick([10, 15, 20, 25, 30, 40]), rare = r.chance(0.25), m = r.pick([10, 15, 20, 25, 30]), few = seq(Math.floor(n * (l < 4 ? 0.2 : 0.3))).map(x => x + 1).filter(x => (m * x) % n === 0), d = board(r, s, { views: ['end'], v0: 'end' }), quick = rare ? 'harms' : 'helps'; if (!few.length) return null; const b = r.pick(few), a = n - b, [p, q] = rare ? [b, a] : [a, b];
+    const s = r.pick(ONE), open = r.chance(0.5), n = r.pick([10, 15, 20, 25, 30, 40]), rare = r.chance(0.25), m = r.pick([10, 15, 20, 25, 30]), few = seq(Math.floor(n * (l < 4 ? 0.2 : 0.3))).map(x => x + 1).filter(x => (m * x) % n === 0), d = board(r, s, { views: ['end'], v0: 'end' }), quick = rare ? 'harms' : 'helps'; if (!few.length) return null; const b = r.pick(few), a = n - b, [p, q] = rare ? [b, a] : [a, b];
     const ask = `Of the ${n} that ${word(d, 0)}, ${p} had ${it(d)}. Did ${they(d.x)} help?`, cells = (c, e) => [[0, 0, 0, [p, c]], [1, 0, 0, [q, e]]], same = [m * p / n, m * q / n], turn = [m * q / n, m * p / n]; if (same.some(x => x % 1)) return null;
     if (open) return build(r, l, Object.assign(d, { veil: 'ends', ends: [0], cells: cells(0, 0), order: { all: r.shuffle(ALL) }, alt: r.shuffle([cells(...same), cells(...turn)]), say: 'Nobody asked the others. It could be either.' }), { want: '?', ask, trap: { p: null, say: quick }, move: 'else', d: 0.5, why: d => `Only the ones that ${word(d, 0)} were asked. ${rare ? 'Perhaps hardly anybody had it' : 'Perhaps nearly everybody had it'}, the others, too.` });
     const want = lot(r, { same: 5, turn: 2, plain: 2 }), [c, e] = want === 'same' ? same : want === 'plain' ? turn : [Math.min(m, m * p / n + Math.max(1, Math.round(m * 0.1))), Math.max(0, m * q / n - Math.max(1, Math.round(m * 0.1)))]; if ((c + e) !== m || c % 1 || e % 1 || !e && !q) return null;
@@ -155,11 +155,11 @@
     return build(r, l, d, { want, trap: { p: ALL, say: quick }, best: 'all', d: want === 'same' ? 0.55 : 0.45, why: d => `Same mix in both rows, only the lengths differ. ${told(d, 'a0', 'a1')}` });
   });
   add('apart', [6, 11], 'The two rows have nobody of the same kind. Then it could be the kind just as well.', (r, l) => {
-    const x = kinds(r, l), d = twoKinds(r, x), good = r.chance(0.55), k = x.easy, open = r.chance(0.6), n = r.pick([20, 30]), m = r.pick([20, 30]), hi = r.pick([0.7, 0.8, 0.9]), lo = r.pick([0.2, 0.3, 0.4]), A = good ? k : 1 - k, cell = (a, z, p, q) => [a, z, 0, [Math.round(p * q), q - Math.round(p * q)]];
+    const x = kinds(r, l), d = twoKinds(r, x), good = r.chance(0.55), k = x.easy, open = r.chance(0.55), n = r.pick([20, 30]), m = r.pick([20, 30]), hi = r.pick([0.7, 0.8, 0.9]), lo = r.pick([0.2, 0.3, 0.4]), A = good ? k : 1 - k, cell = (a, z, p, q) => [a, z, 0, [Math.round(p * q), q - Math.round(p * q)]];
     d.cells = [cell(0, A, good ? hi : lo, n), cell(1, 1 - A, good ? lo : hi, m)]; const quick = says(d, 'a0', 'a1'); if (open) { d.say = `It could just as well be ${DIM[x.dim].it}.`; return build(r, l, d, { want: '?', trap: { p: ALL, say: quick }, move: 'else', d: 0.5, why: d => `${makeup(d, ALL, 'k', 0)} So ${DIM[x.dim].it} alone could have done it.` }); }
     /* a few of the same kind on the other side: with them it can be told */
     const want = lot(r, { same: 3, turn: 3, plain: 2 }), p = good ? hi : lo, q = want === 'same' ? p : want === 'turn' ? (good ? 1 : 0) : good ? p - 0.4 : p + 0.4; if (want !== 'same' && Math.abs(q - p) < 0.2 - 1e-9) return null; d.cells = d.cells.concat([cell(1, A, q, 10)]);
-    return build(r, l, d, { trap: { p: ALL, say: says(d, 'a0', 'a1') }, move: 'fits', best: 'by', d: 0.65, why: d => `Only one kind sits in both rows: ${DIM[x.dim].n[A]}. There ${low(told(d, 'a0k' + A, 'a1k' + A))}` });
+    return build(r, l, d, { trap: { p: ALL, say: says(d, 'a0', 'a1') }, move: 'fits', best: 'by', d: 0.65, why: d => `All with it ${DIM[x.dim].were[A]}. Of that kind, ${low(told(d, 'a0k' + A, 'a1k' + A))}` });
   });
   add('which', [9, 12], 'Two ways to cut it. Only one of them shows that the rows were not alike.', (r, l) => {
     const s = r.pick(Object.keys(STORY).filter(z => STORY[z].dims.length > 1 && z !== 'chains')), dims = STORY[s].dims, i = r.int(2), real = dims[i], other = dims[1 - i], dir = r.pick([1, -1]), want = lot(r, { same: 3, turn: 5 });
@@ -171,7 +171,7 @@
 
   /* ---------- somebody is asked about ---------- */
   add('forwhom', [6, 8], 'It helps one kind and harms the other. Look at the rows of the one who is asked about.', (r, l) => {
-    const x = kinds(r, l), d = twoKinds(r, x), k = r.int(2), dir = r.pick([1, -1]), gone = r.chance(0.16), level = r.chance(0.6), f = fourfold(r, 'whom' + k + dir + level, l > 6 ? [[20, 20, 20, 20], [20, 20, 10, 10], [10, 10, 20, 20]] : [[20, 20, 20, 20]], (p, z) => dir * (p[k] - p[2 + k]) >= 0.3 - 1e-9 && dir * (p[1 - k] - p[3 - k]) <= -0.2 + 1e-9 && (level ? Math.abs(z) < 1e-9 : -dir * z >= LEAST)); if (!f) return null;
+    const x = kinds(r, l), d = twoKinds(r, x), k = r.int(2), dir = r.pick([1, -1]), gone = r.chance(0.3), level = r.chance(0.6), f = fourfold(r, 'whom' + k + dir + level, l > 6 ? [[20, 20, 20, 20], [20, 20, 10, 10], [10, 10, 20, 20]] : [[20, 20, 20, 20]], (p, z) => dir * (p[k] - p[2 + k]) >= 0.3 - 1e-9 && dir * (p[1 - k] - p[3 - k]) <= -0.2 + 1e-9 && (level ? Math.abs(z) < 1e-9 : -dir * z >= LEAST)); if (!f) return null;
     d.cells = cellsOf(f); d.who = person(r, k); const quick = says(d, 'a0', 'a1'), S = dir > 0 ? 'helps' : 'harms';
     if (gone) { const a = r.int(2); d.cells = d.cells.filter(c => !(c[0] === a && c[1] === k)); d.say = `No row shows that kind ${a ? 'without' : 'with'} it.`; return build(r, l, d, { want: '?', trap: { p: ALL, say: says(d, 'a0', 'a1') }, move: 'else', d: 0.6, why: d => `${about(d)} There is no row of that kind ${a ? 'without' : 'with'} it, so nothing to compare.` }); }
     return build(r, l, d, { want: S, trap: { p: ALL, say: quick }, move: 'else', d: 0.45, why: d => `${about(d)} For that kind: ${low(told(d, 'a0k' + k, 'a1k' + k))}` });
@@ -184,7 +184,7 @@
     return build(r, l, d, { want, ask: PLURAL.has(d.x) ? ask.replace('Does ', 'Do ') : ask, trap: { p: ALL, say: x.quick, other: true }, d: 0.55, why: d => `The question counts all that ${W3[safe ? 3 : 0]}: ${low(told(d, 'a0', 'a1'))}` });
   });
   add('already', [9, 12], 'Somebody has one of the two already. Compare the rows that have that in common.', (r, l) => {
-    const s = r.pick(PAIR), x = r.shuffle(STORY[s].x), y = x[1], d = board(r, s, { x: x[0], arms: [[x[0], y], [y], [x[0]], []], views: ['all', 'end'] }), bare = r.chance(0.3), n = l > 10 ? () => r.pick([10, 20, 30]) : () => 20, gone = !bare && r.chance(0.18);
+    const s = r.pick(PAIR), x = r.shuffle(STORY[s].x), y = x[1], d = board(r, s, { x: x[0], arms: [[x[0], y], [y], [x[0]], []], views: ['all', 'end'] }), bare = r.chance(0.3), n = l > 10 ? () => r.pick([10, 20, 30]) : () => 20, gone = !bare && r.chance(0.36);
     const p = tries(400, () => { const q = seq(4).map(() => r.range(1, 9) / 10), [both, only, mine, no] = q, a = bare ? mine - no : both - only, b = bare ? both - only : mine - no, ok = z => Math.abs(z) < 1e-9 || Math.abs(z) >= 0.3 - 1e-9; return ok(a) && ok(b) && Math.sign(Math.round(a * 10)) !== Math.sign(Math.round(b * 10)) && (Math.abs(a) > 0.01 || r.chance(0.35)) ? q : null; }); if (!p) return null;
     d.cells = p.map((q, a) => { const z = n(); return [a, 0, 0, [Math.round(q * z), z - Math.round(q * z)]]; }).filter(c => !(gone && c[0] === 0)); d.who = { n: r.pick(NAMES), has: bare ? [] : [y] }; if (gone) { d.order.all = r.shuffle(['a1', 'a2', 'a3']); d.say = 'No row had both. Nobody knows how they go together.'; }
     const wrong = bare ? ['a0', 'a1'] : ['a2', 'a3'], right = bare ? ['a2', 'a3'] : ['a0', 'a1'];
@@ -197,7 +197,7 @@
     return build(r, l, d, { want: S, trap: { p: ALL, say: quick }, move: 'fits', best: 'by', d: l < 10 ? 0.45 : 0.6, why: d => `Take the ${DIM[x.dim].n[1 - k]} ones out of all: ${a.on} of ${a.n} are left with it, ${c.on} of ${c.n} without it.` });
   });
   add('mixed', [10, 12], 'The sum says one thing, and so does the bigger group. Only the rows of this one kind say another.', (r, l) => {
-    const x = kinds(r, l), d = twoKinds(r, x), k = r.int(2), dir = r.pick([1, -1, 1, -1, 0]), gone = r.chance(0.14);
+    const x = kinds(r, l), d = twoKinds(r, x), k = r.int(2), dir = r.pick([1, -1, 1, -1, 0]), gone = r.chance(0.3);
     const f = fourfold(r, 'mixed' + k + dir, HARD, (p, z) => (dir ? dir * (p[k] - p[2 + k]) >= 0.2 - 1e-9 && dir * (p[1 - k] - p[3 - k]) <= -0.2 + 1e-9 && -dir * z >= LEAST : p[k] === p[2 + k] && Math.abs(p[1 - k] - p[3 - k]) >= 0.2 - 1e-9 && Math.abs(z) >= LEAST) && p[k] > 0); if (!f) return null;
     d.cells = cellsOf(f); d.who = person(r, k); const quick = says(d, 'a0', 'a1'), S = dir ? dir > 0 ? 'helps' : 'harms' : 'same';
     if (gone) { const a = f.n[k] < f.n[2 + k] ? 0 : 1; d.cells = d.cells.filter(c => !(c[0] === a && c[1] === k)); d.say = `No row shows that kind ${a ? 'without' : 'with'} it.`; return build(r, l, d, { want: '?', trap: { p: ALL, say: says(d, 'a0', 'a1') }, move: 'else', d: 0.5, why: d => `${about(d)} There is no row of that kind ${a ? 'without' : 'with'} it, so nothing to compare.` }); }
@@ -248,21 +248,22 @@
   const fit = (at, ...l) => { const say = l.find(x => x && x.split(/\s+/).length <= 16); return say ? { at, say } : null; };
   TR.helps.works = {
     ask: 'fits', kind: 'Which two rows differ in this one thing, and in nothing else?', kinds: { else: 'Would these rows look different if it did nothing at all?' },
-    where(it_) {
-      const d = it_.data, all = rowsOf(d, d.v0), top = all[0], c = count(d, top), x = THING[d.x], id = it_.idea; void id;
+    where(it_, w) {      // w: the player may have cut the crowd another way by now; the finger only points at what is there
+      const d = it_.data, all = rowsOf(d, d.v0), top = all[0], c = count(d, top), x = THING[d.x], v = w && w.v || d.v0;
       if (d.veil === 'row') return fit(top, `${c.n} in this row, all with ${x}. How did the others do?`);
       if (d.veil === 'curtain') return d.told ? fit(top, `${c.on} of ${c.n} here. How much of the row is that?`) : fit(top, `${c.on} full ones here. How many could stand behind the curtain?`);
       if (d.veil === 'ends') return fit(top, `Everybody in this row ${word(d, 0)}. Who is not in the picture?`);
       if (d.left) return fit('a0', `${count(d, 'a0').gone} left early here. Where would they belong?`);
       if (d.who) return fit('who', d.who.has ? d.who.has.length ? `${about(d)} Which rows have that, too?` : `${about(d)} Which rows are like that?` : `${about(d)} Which rows are about that kind?`);
-      if (d.dims[0] && d.dims[0].id === 'town') return fit(top, 'This is one town of six. What do the others say?');
+      if (d.dims[0] && d.dims[0].id === 'town') return v === d.v0 ? fit(top, 'This is one town of six. What do the others say?') : fit('vby', 'Six towns. Do they all say the same?');
       if (d.mid) return fit('key', `Three endings here. Which of them does the question ask about?`);
-      if (d.v0 === 'end') return fit('e1', `Here are the ones that ${word(d, 1)}. How many of them had ${x}?`);
+      if (d.v0 === 'end' && v === 'end') return fit('e1', `Here are the ones that ${word(d, 1)}. How many of them had ${x}?`);
+      if ((d.arms.length > 2 || d.arms.some(a => a.length > 1)) && v !== 'all') return fit('vall', d.x === 'lots' ? 'Sort them by what they got. Which row had a lot?' : 'Sort them by what they got. Did anybody get only one of the two?');
       if (d.arms.length > 2 && d.arms.some(a => a.includes('few'))) return fit('a' + d.arms.findIndex(a => a.includes('lots')), 'The question is about a lot. Which row do you hold against this one?');
       if (d.arms.some(a => a.length > 1)) { const y = d.arms[0].find(z => z !== d.x); return fit('a0', `This row got two things. What if it was only ${THING[y]}?`); }
       if (d.dims.length > 1) return fit('vby', `Two ways to cut it. In which one do the rows get unequal?`);
       if (d.dims.length) return fit('vby', `Cut them ${DIM[d.dims[0].id].by.replace(/^By/, 'by')}. Is one kind mostly in one of the rows?`);
-      const long = all.slice().sort((a, b) => count(d, b).n - count(d, a).n)[0], z = count(d, long); return fit(long, `${z.on} full ones here, in a row of ${z.n}. How much of it is that?`);
+      const long = rowsOf(d, v).slice().sort((a, b) => count(d, b).n - count(d, a).n)[0], z = count(d, long); return fit(long, `${z.on} full ones here, in a row of ${z.n}. How much of it is that?`);
     },
     decided(it_, w) { const d = it_.data; void w; if (!it_.trap) return null; return d.who ? fit('who', `${about(d)} That says which rows count.`) : null; }
   };

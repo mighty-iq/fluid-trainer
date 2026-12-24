@@ -7,7 +7,7 @@
                  ends: null | [endings that have a row in "By ending"] }
    rows     a0 = all of arm 0 · a0k1 = those of kind 1 · a0m1 = those of the second cut · e0 = all who ended like that
    answer = { p: [row, row] | null, say: 'helps' | 'harms' | 'same' | '?' }      p: null for "can't be known"
-   work   = { v: view, p: [rows], say, won: true = the answer has been run and was right }
+   work   = { v: view, p: [rows], say, won: true = the answer has been run and was right, told: true = it was shown }
 
    Which two rows can be compared: they differ in the thing asked about and in nothing else that the board shows. So: one got what the other got and this thing on top; in both there is the same share of every kind;
    if somebody is named, both rows are of that one's kind and have what that one has. If the cuts disagree and nobody is named, the two rows of all of them count.
@@ -217,7 +217,7 @@
     notIt: (d, p) => `${has(d, read(p[0]).a, d.x) ? 'Both' : 'Neither'} of these rows had ${it_(d)}.`,
     two: (d, p) => { const [x, y] = p.map(id => d.arms[read(id).a]), t = x.concat(y).find(z => z !== d.x && x.includes(z) !== y.includes(z)); return t === 'few' ? 'One of these rows had a little. The question is about a lot.' : `These rows differ in ${THING[t]}, too.`; },
     kinds: (d, p) => { const c = read(p[0]).m !== null ? 1 : 0, [x, y] = p.map(id => read(id)[c ? 'm' : 'k']), W = DIM[d.dims[c].id]; return d.dims[c].id === 'town' ? `One row is from town ${W.n[x]}, the other from town ${W.n[y]}.` : `One row ${W.who[x]}, the other ${W.who[y]}.`; },
-    hasNot: d => { const W = d.who; return W.has.length ? `These rows are without ${THING[W.has[0]]}. ${named(d)} has it already.` : `These rows had ${THING[d.arms.flat().find(x => x !== d.x)]}, and ${named(d)} has nothing yet.`; },
+    hasNot: d => { const W = d.who; return W.has.length ? `These rows are without ${THING[W.has[0]]}. ${named(d)} has ${PLURAL.has(W.has[0]) ? 'them' : 'it'} already.` : `These rows had ${THING[d.arms.flat().find(x => x !== d.x)]}, and ${named(d)} has nothing yet.`; },
     person: d => `${about(d)} These rows mix ${kind(d, 0, 0)} and ${kind(d, 0, 1)}.`,
     others: (d, p) => `${about(d)} These rows ${were(d, 0, read(p[0]).k)}.`,
     after: d => `${cap(DIM[d.dims[0].id].it)} came after it. It may be part of what it did.`,
@@ -236,9 +236,11 @@
   const WHAT = { row: 'And without it?', curtain: 'What is behind the curtain?', ends: 'And all the others?', left: 'And the ones that left early?' };
   /** The two rows of "By ending" stand for the two rows of all. */
   const plain = p => p[0][0] === 'e' ? ['a0', 'a1'] : p;
+  /** The verdict stands right below the picture: what it says needn't stand below the crowd as well. A question before it stays. */
+  const once = (l, say) => { const n = l.length - 1, z = l[n], q = n && /\?$/.test(l[n - 1].cap) ? l[n - 1].cap : ''; if (z.cap && say.includes(z.cap)) l[n] = Object.assign({}, z, { cap: q }); return l; };
   /** What an answer sets going: { end, say, l: scenes }. A scene: { v, alt, mark, off: the others go pale, tint: 'k' | 'm', caps: how many of each kind, open, bars: [row, row], lab: the shares are written on them, cap, ok, t } */
   function film(it, a) {
-    const d = D(it), S = solve(d), right = judge(it, a).right, l = [], add = (sc, text, ok) => l.push(Object.assign(sc, { cap: text || '', ok: ok !== false, t: l.length })), done = say => ({ end: right ? 'right' : 'breaks', say, l });
+    const d = D(it), S = solve(d), right = judge(it, a).right, l = [], add = (sc, text, ok) => l.push(Object.assign(sc, { cap: text || '', ok: ok !== false, t: l.length })), done = say => ({ end: right ? 'right' : 'breaks', say, l: once(l, say) });
     const bars = (p, ok, alt, tone) => { add({ v: viewOf(p[0]), bars: p, alt }, 'Both rows, made equally long.'); add({ v: viewOf(p[0]), bars: p, alt, lab: tone || (ok ? 'ok' : 'bad') }, border(d, p, alt), ok); };
     if (d.alt) {      // something is missing: what could it be?
       add({ v: d.v0 }, WHAT[d.veil]);
@@ -319,13 +321,14 @@
       const num = veil || shut && !d.told ? `<b>${veil ? '?' : c.on}</b>` : v === 'end' ? `<b>${c.n}</b>` : two ? `<b>${c.on}</b>` : d.mid ? [0, 1, 2].map(e => `<u>${c.e[e]}${figure(d, e, '', 8)}</u>`).join('') : `<b>${c.on}</b><i>of ${c.n - c.gone}</i>`;
       rows.push(`<div class="works-row${on ? ' works-mine' : ''}${off ? ' works-dim' : ''}${two ? ' works-half' : ''}" ${live ? `data-do="${id}" aria-pressed="${on}" ` : ''}data-at="${id}" aria-label="${TR.esc(aria(d, id, sc.alt, veil))}" style="left:${f1(x)}px;top:${f1(y)}px;width:${f1(w)}px;height:${f1(rh)}px;--lw:${lw}px">${two && i % 2 === 0 ? `<b class="works-town" style="height:${f1(2 * rh + SPACE)}px"><span>${kind(d, 0, read(id).k)}</span></b>` : ''}${label(d, id, L)}<span class="works-count">${num}</span></div>`);
       if (veil) { more.push(curtain(id, x + lw + 2, y + 4, w - lw - L.cw - 8, rh - 9)); return; }
-      const cl = clusters(d, v, id, sc.alt, sc.caps ? sc.tint : null), head = v === 'end' || sc.caps ? 12 : 0, y0 = y + (rh - lines * L.py + 1.6 + head) / 2; let x0 = x + lw + 4;
+      const cl = clusters(d, v, id, sc.alt, sc.caps ? sc.tint : null), head = v === 'end' || sc.caps ? 12 : 0, y0 = y + (rh - lines * L.py + 1.6 + head) / 2, cols = g => Math.ceil(g.length / lines) * L.px, words = g => sc.caps ? `${g.length} ${kind(d, sc.tint === 'm' ? 1 : 0, g[0][sc.tint])}`.length * 6.4 : 0; let x0 = x + lw + 4;
+      const roomy = cl.reduce((t, g) => t + Math.max(cols(g), words(g)) + GAP, -GAP) <= w - lw - L.cw - 6, wide = g => roomy ? Math.max(cols(g), words(g)) : cols(g); let end = 0;      // two short labels need more room than a few small figures; without it the second one moves on
       for (const g of cl) {
         const by = sc.tint || tone(d, v), list = g.slice().sort((p, q) => p.e - q.e || p.k - q.k || p.m - q.m);
         list.forEach((p, j) => { if (shut && p.e) return; const q = by ? HUE[by][p[by]] : null; figs.push(`<g data-k="${p.key}" transform="translate(${f1(x0 + Math.floor(j / lines) * L.px)} ${f1(y0 + (j % lines) * L.py)}) scale(${(L.s / 12).toFixed(3)})" class="works-${fill(d, p.e)}${q ? ' works-' + q : ''}${off ? ' works-away' : ''}">${shape(d, p.e)}${both(d) && by && p[by] ? '<path class="works-l" d="M2 16.300h8"/>' : ''}</g>`); });
         if (v === 'end') { const a = g[0].a, t = d.arms[a]; more.push(`<g class="works-tag" transform="translate(${f1(x0)} ${f1(y0 - 13)})">${(t.length ? t : [d.x]).map((z, i) => `<svg x="${i * 12}" width="11" height="11" viewBox="0 0 24 24" class="works-pic${t.length ? '' : ' works-not'}">${PIC[z]}</svg>`).join('')}<text x="${(t.length || 1) * 12 + 2}" y="9.500">${g.length}</text></g>`); }
-        else if (sc.caps) { const c = sc.tint === 'm' ? 1 : 0, z = g[0][sc.tint]; more.push(`<text class="works-tagt works-${HUE[sc.tint][z]}" x="${f1(x0)}" y="${f1(y0 - 3.500)}">${g.length} ${kind(d, c, z)}</text>`); }
-        x0 += Math.ceil(g.length / lines) * L.px + GAP;
+        else if (sc.caps) { const c = sc.tint === 'm' ? 1 : 0, z = g[0][sc.tint], tx = Math.max(x0, end + 6); end = tx + words(g); more.push(`<text class="works-tagt works-${HUE[sc.tint][z]}" x="${f1(tx)}" y="${f1(y0 - 3.500)}">${g.length} ${kind(d, c, z)}</text>`); }
+        x0 += wide(g) + GAP;
       }
       if (shut) { const k = Math.ceil(c.on / lines) * L.px, a = x + lw + 6 + k; more.push(curtain(id, a, y + 4, x + w - L.cw - 6 - a, rh - 9)); }
     });
@@ -350,7 +353,7 @@
   /** What the colours say, where they say something the rows don't. */
   const colours = (d, v) => { const c = both(d) && tone(d, v); if (!c) return ''; const i = c === 'm' ? 1 : 0; return ` <span class="works-hues">${[0, 1].map(z => `<b class="works-${HUE[c][z]}">${kind(d, i, z)}</b>`).join('')}</span>`; };
   /** What the work looks like. Rows that nobody had to choose aren't marked. */
-  const scene = (it, w) => { if (!w.won) return { v: w.v, mark: given(D(it)) ? [] : w.p, cap: caption(D(it), w.v) }; const l = film(it, value(it, w)).l; return l[l.length - 1]; };
+  const scene = (it, w) => { if (!w.won) return { v: w.v, mark: given(D(it)) ? [] : w.p, cap: caption(D(it), w.v) }; const l = film(it, value(it, w)).l; if (w.told) once(l, D(it).why); return l[l.length - 1]; };
   const legend = (d, L) => (d.mid ? [0, 1, 2] : [0, 1]).map(e => `<span>${figure(d, e, '', L.small ? 11 : 14)}${word(d, e)}</span>`).join('') + (d.left ? `<span>${figure(d, 3, '', L.small ? 11 : 14)}left early</span>` : '');
   /** The line below the crowd. Where there is room for one line only, a long one gets smaller letters. */
   const below = (d, sc, L) => { const t = sc.cap || '', full = 13 * Math.min(L.fs, 1.2), px = L.long ? full : (L.W - 6) / (t.length * 0.53 || 1); return `<span${px < full ? ` style="font-size:${f1(Math.max(10.5, px))}px"` : ''}>${TR.esc(t)}${sc.bars || sc.tint ? '' : colours(d, sc.v)}</span>`; };
@@ -390,7 +393,7 @@
   /** The right way, slowly. Where the two rows of all mislead, first who is in them. */
   function tell(it) {
     const d = D(it), x = film(it, it.answer), p = it.answer.p, all = d.order.all, q = p && viewOf(p[0]) !== 'all' && all.length === 2 && !(d.who && d.who.has) ? cuts(d).find(q => !evenOn(d, all[0], all[1], q.c)) : null, first = q ? [{ v: 'all', tint: q.c, caps: true, cap: makeup(d, all, q.c, q.i), ok: true }] : [];
-    return { say: d.why, steps: steps(it, first.concat(x.l).map((s, i) => Object.assign({}, s, { ok: true, t: i }))), work: Object.assign(fillIn(it, it.answer), { won: true }) };
+    return { say: d.why, steps: steps(it, first.concat(once(x.l, d.why)).map((s, i) => Object.assign({}, s, { ok: true, t: i }))), work: Object.assign(fillIn(it, it.answer), { won: true, told: true }) };
   }
   /** The first thing on the screen that says no: the row that isn't like the other, the row whose border lies elsewhere, or the rows that could be compared. */
   function refuted(it, a) {
@@ -403,8 +406,8 @@
     const d = D(it), ids = rowsOf(d, w.v); return `${d.who ? about(d) + ' ' : ''}${d.views.length > 1 ? caption(d, w.v) + ' ' : ''}Rows: ${ids.map(id => aria(d, id, null, true)).join('; ')}.${w.p.length && !given(d) ? ` Marked: ${w.p.map(id => aria(d, id, null, true).split(':')[0]).join('; ')}.` : ''}${w.say ? ` Said: ${SAY.find(x => x[0] === w.say)[2]}.` : ''}`;
   }
   function thumb(it, box) {
-    const d = D(it), S = solve(d), p = S.fair.length ? plain(S.fair[0]) : null, bar = (id, y, alt) => { const q = count(d, id, alt); return `<svg x="8" y="${y}" width="20" height="20" viewBox="0 0 24 24" class="works-pic${has(d, read(id).a, d.x) ? '' : ' works-not'}">${PIC[d.x]}</svg><rect class="works-thumb-o" x="34" y="${y + 2}" width="118" height="16" rx="3"/><rect class="works-thumb-i" x="34" y="${y + 2}" width="${f1(118 * (q.on + q.gone / 2) / q.n)}" height="16" rx="3"/>`; };
-    return `<svg viewBox="0 0 160 72" width="${box.w}" height="${box.h}" class="works-thumb">${p ? bar(p[0], 12) + bar(p[1], 40) : bar('a0', 12, d.alt ? 0 : null) + '<text x="93" y="59" text-anchor="middle" font-size="24" font-weight="800">?</text>'}</svg>`;
+    const d = D(it), S = solve(d), p = S.fair.length ? plain(S.fair[0]) : null, bar = (id, y, alt) => { const q = count(d, id, alt); return `<g transform="translate(8 ${y}) scale(.83)" class="works-pic${has(d, read(id).a, d.x) ? '' : ' works-not'}">${PIC[d.x]}</g><rect class="works-thumb-o" x="34" y="${y + 2}" width="118" height="16" rx="3"/><rect class="works-thumb-i" x="34" y="${y + 2}" width="${f1(118 * (q.on + q.gone / 2) / q.n)}" height="16" rx="3"/>`; };
+    return `<svg viewBox="0 0 160 72" width="${box.w}" height="${box.h}" class="works-thumb">${p ? bar(p[0], 12) + bar(p[1], 40) : bar('a0', 12, d.alt ? 0 : null) + '<text class="works-thumb-i" x="93" y="59" text-anchor="middle" font-size="24" font-weight="800">?</text>'}</svg>`;
   }
   /** On the card at the end of a round: the crowd is cut once more. */
   const demo = it => { const d = D(it); return d.views.length < 2 ? [] : steps(it, d.views.filter(v => v !== 'end').concat(['all']).map((v, i) => ({ v, cap: caption(d, v), ok: true, t: i }))); };
@@ -413,7 +416,7 @@
 
   TR.place({
     id: 'works', name: 'Does it work?', version: 1,
-    how: 'Every little figure is one of them. On top you see how the full ones and the hollow ones ended. The buttons put the same figures into other rows. Tap the two rows that answer the question, say what they show, then Check. If nobody is named, the question is about all of them.',
+    how: 'Every little figure is one of them. On top you see how the full ones and the hollow ones ended. The buttons put the same figures into other rows. Tap the two rows that answer the question, say what they show, then Check. Where no two rows can tell, it can’t be known. If nobody is named, the question is about all that had it. Chance is left out: what the rows show counts.',
     levels: ['With it and without it', 'Rows of other lengths', 'Cut another way', 'Who is in which row?', 'Like and unlike rows', 'One kind, one question'],
     ideas: [], script: {}, controls: () => null,
     start, plate, tools, tap, main, value, fill: fillIn, judge, keys, run, tell, refuted, words, thumb, demo, looks,

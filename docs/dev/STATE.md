@@ -1,6 +1,6 @@
 # STATE (rewrite at every milestone; under 100 lines)
 
-Phase 2, build. PLAN v4 is approved; the owner said go on (23 December 2026, 23:05 UTC). The rest of the second build is being repaired after its reviews, the third build is being prepared. 24 December 2026, 14:30 UTC.
+Phase 2, build. PLAN v4 is approved; the owner said go on (23 December 2026, 23:05 UTC). The rest of the second build is being repaired after its reviews, the third build is being prepared. 24 December 2026, 15:52 UTC.
 
 ## What stands
 - Go and repository name: 22 December 2026. The board had no answers, so its recommendations stand: name Isoline, Field map look, World maker later, the draw for everyone. The name lives in `data/brand.js` only.
@@ -13,14 +13,22 @@ Phase 2, build. PLAN v4 is approved; the owner said go on (23 December 2026, 23:
 ## In progress (agents; after a restart SendMessage to the id: they go on from their transcript)
 - `sealed-2` ae9a6e6782bd6cfec (Opus max) repairs the sealed puzzles after the second look (17 findings, `sealed-review2-fable.md`; two held ideas were one thought): `sealed-3-notes.md`.
 - Third build, brief `scratch/build/BUILD3.md`. Built and in the repository (7c67899), not open: Strings (sequence, sort), Networks (sequence, roles), switch, mix, unspoken, hands. In work: `a2-works-setseen` a83e3c80bfa00c6ad, `a4-rival-constraint` ae863d858c6a50754.
-- Reviewers, two for each pair (Fable, Opus), brief `REVIEW4.md`, notes `review-<strings|networks|table>-<fable|opus>.md`: strings afd198d80de535473 and a8797a1a70f36f921, networks a3b872d685222b9ee and a7d94758bc6cc27e9, table a0a8aa27439857a20 and a29fa1653a2e6924c. Still to start: the pair for switch and mix.
+- Reviewers, two for each pair (Fable, Opus), brief `REVIEW4.md`, notes `review-<strings|networks|table>-<fable|opus>.md`: strings afd198d80de535473 and a8797a1a70f36f921, networks a3b872d685222b9ee and a7d94758bc6cc27e9, table a0a8aa27439857a20 and a29fa1653a2e6924c.
 - Frozen copies in the private folder beside the repository, `frozen/`: `strings` (6514b36), `m3b` (7c67899).
 All working files: `scratch/build/` (git-ignored, only in this container).
+
+## How types are reviewed (switched on 24 December 2026, 15:52 UTC; the rules changed because of USAGE.md)
+- **Old way** (two reviewers, fixes, Fable's second round, new player): Strings, Networks, Table (unspoken, hands). They had reviewers already.
+- **New way** (one Opus review and one new player on the same commit, fixes, Fable's check, last fixes, a short check by Opus high for several pairs, one new player): first switch and mix, then works and setseen, then rival and constraint; everything after that too. Sealed puzzles, engine, scoring and measurement keep two reviewers.
+- **Comparison after these three pairs** with the three old ones: problems that Fable's check still finds, and how many are serious. About 9 a pair in the second build; up to 15 is fine. More, or serious ones left in the short check at the end: back to two reviewers and tell the owner.
+- **Only if that looks good:** every second Opus review of puzzles on high instead of max, compared the same way.
+- Every fix of a serious problem comes with a test that fails without it. A fix round changes only what the lists name.
+- **From 26 December at most four subagents at once.** Before that everything finished is pushed and the owner has a zip of `scratch/build`.
 
 ## Next steps
 1. Run everything (`node tests/run.mjs --browser`; also flow small/desk, visitor, install, `fit` of all types), a second look at the engine by a reviewer who didn't build it (does "yours" hold), new test page.
    New players (Haiku, 24 December) got stuck at the second tap of a move card, at the lamp box and in the visitors Unknown games, Control room and One grain (none of eight). The words are clearer now; whether those three visitors are too hard for people needs a person.
-2. Third build, `docs/dev/CONTRACTS-M3.md` v2: builders A1 to A4, B1, B2, then B3, C1 to C3; per pair of types two reviewers (Fable, Opus), repairs, second round, one new player; then `tools/golive.py`, and `then_every` 14 to 9 with new season receipts. The law *many* needs one more idea in What lights it?.
+2. Third build, `docs/dev/CONTRACTS-M3.md` v2: builders A1 to A4, B1, B2, then B3, C1 to C3; reviewed as said above; then `tools/golive.py`, and `then_every` 14 to 9 with new season receipts. The law *many* needs one more idea in What lights it?.
 3. 165 more everyday cases. Held ideas for heights 10 to 12. Larger differences between kinds in the level (start reviews, O17/F9).
 4. Install on a real phone needs a web address (GitHub Pages, with the owner's yes).
 

@@ -156,6 +156,7 @@ The counts of "found" are the numbered points in each report, not single puzzles
 | Switchboard and Mixtures | builder | Opus | max | 596,129 (last run) | switch, mix | | |
 | The table and Two hands | builder | Opus | max | 303,178 (last run) | unspoken, hands | | |
 | World Networks and two types | builder | Opus | max | 506,263 (last run) | sequence.networks, roles.networks | | |
+| Beads: first review, one of two | reviewer | Fable | max | 629,460 | sequence.strings, sort.strings | 18 (3 stop) | open until the other list is in |
 
 "Last run": a restart of the machine at about 18:04 UTC stopped these six builders after two to three hours. They went on from their saved state, and only the part after the restart has a number.
 
