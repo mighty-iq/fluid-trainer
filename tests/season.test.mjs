@@ -1,6 +1,6 @@
 /* Plays the app's own composer with simulated players: node tests/season.test.mjs [players] [rounds]. Uses stand-in places, so only the choosing is tested; REAL=1 plays with the real ones (slow). Exit 1 if a rule does not hold. */
 import { load, ok, end } from './load.mjs';
-const real = !!process.env.REAL; if (!real) globalThis.TR_FAKE_ALL = true; const TR = load(real ? [] : ['tests/fake_places.js']), C = TR.composer, R = TR.record, L = TR.level, N = TR.lines, P = TR.params;
+const real = !!process.env.REAL; if (!real) globalThis.TR_FAKE_ALL = true; const TR = load(real ? [] : ['tests/fake_places.js']), C = TR.composer, R = TR.record, L = TR.level, N = TR.lines, M = TR.measure, Q = TR.moves, P = TR.params; C.lessonsBuilt = 3;
 const players = +(process.argv[2] || 60), rounds = +(process.argv[3] || 60), sum = TR.sum, mean = a => a.length ? sum(a) / a.length : 0, pc = x => Math.round(100 * x) + ' %';
 function play(seed, ability, sees, perVisit) {
   const r = TR.rng('p' + seed), S = TR.store.fresh(); S.player = 'sim' + seed; S.draws.seed = seed; const out = { S, hits: {}, first: [], runs: 0, maxrun: 0, named: {}, dotted: {}, third: {}, cases: [], law: [], types: [], rounds: [], where: [0, 0], skips: 0, rematch: 0, steps: [] };
@@ -9,7 +9,7 @@ function play(seed, ability, sees, perVisit) {
     const item = TR.remake(step.recipe), t = TR.type(step.type), door = item.law && !item.law.open; let q = TR.sig(truth(t) - L.difficulty(item) + (r() + r() - 1) * 0.8); if (door) q = sees ? Math.max(q, 0.85) : Math.min(q, 0.25); if (step.shown) q = 1;
     const first = r() < q, second = !first && (step.type === 'bet' ? false : r() < 0.6), res = { first, solved: first || second, tries: first ? 1 : 2, skipped: false, fits: false, ms: t.secs[1] * 1000 * (0.7 + r() * 0.6) };
     const a = R.first(S, step, item, first, day); if (step.role === 'practice') { out.first.push(first); const k = step.slot + (step.law ? ' law' : ''); (out.hits[k] = out.hits[k] || []).push([a.expected, first ? 1 : 0, S.round]); out.runs = first ? 0 : out.runs + 1; out.maxrun = Math.max(out.maxrun, out.runs); }
-    R.left(S, step, item, res, day); if (step.role === 'practice') R.pace(S, step, res.ms); return [item, res];
+    R.left(S, step, item, res, day); if (step.role === 'practice') R.pace(S, step, res.ms); res.count = { expected: a.expected }; Q.first(S, step, item, res, day); return [item, res];
   };
   for (let s; (s = R.intro(S));) { const [item, res] = one(s); if (item.law && res.tries) N.met(S, item, item.place, 0, true, res.first); S.intro++; }
   for (const p of ['teach', 'order']) { const x = C.place(S, p); x.lit = x.lit || day; }
@@ -19,15 +19,15 @@ function play(seed, ability, sees, perVisit) {
     for (;;) {
       const s = plan.step; if (!s || ++guard > 9) break;
       if (s.what !== 'puzzle') had.other++;
-      if (s.what === 'line') { N.name(S, s.law, 'x', S.round, day); out.named[s.law] = S.round; C.left(S, s, null, null, day); } else if (s.what === 'lesson') { S.lessons.push({}); C.left(S, s, null, null, day); }
+      if (s.what === 'line') { N.name(S, s.law, 'x', S.round, day); out.named[s.law] = S.round; C.left(S, s, null, null, day); } else if (s.what === 'lesson') { Q.taught(S, s.move, r() < 0.3, day); C.left(S, s, null, null, day); }
       else { const [item, res] = one(s); if (s.role === 'case') { had.cases++; out.cases.push([S.round, day, item.idea]); } if (s.law && s.role !== 'case') had.laws++; if (s.rematch) out.rematch++; C.left(S, s, item, res, day); }
       if (plan.i < plan.slots.length) C.fill(S, day); else break;
     }
     out.law.push(had.laws); out.rounds.push({ types: plan.types.slice(), secs: plan.secs, cases: had.cases, n: plan.types.length + had.other, round: S.round });
-    const fin = C.finish(S); for (const x of fin.joined) out.dotted[x] = S.round;
+    const fin = C.finish(S, day); for (const x of fin.joined) out.dotted[x] = S.round;
     for (const x in S.lines) if (Object.keys(S.lines[x].found).length >= 3 && !out.third[x]) out.third[x] = S.round;
     if (fin.where) { const it = plan.items.find(i => i.recipe === fin.where.recipe), seen = fin.where.key ? r() < (sees ? 0.8 : 0.25) : r() < 0.5; if (fin.where.key) { out.where[0]++; out.where[1] += seen; N.where(S, fin.where.law, fin.where.key, seen, it.first, day); } }
-    if ((n + 1) % perVisit === 0) { day += perVisit > 2 ? 1 : 2; L.rest(S.level, day); }
+    S.visit.rounds++; if ((n + 1) % perVisit === 0) { day += perVisit > 2 ? 1 : 2; L.rest(S.level, day); M.visit(S, day * 864e5); }
     S.saved = JSON.parse(JSON.stringify(S.plan)); C.start(S, day);
   }
   return out;

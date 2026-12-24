@@ -1,0 +1,24 @@
+/* Control room: a needle on a scale between two springs, a paper strip that writes down where it stood, three levers without a name. */
+.vcontrol{display:block}
+.vcontrol-rail{stroke:var(--ink);stroke-width:2.4;stroke-linecap:round}.vcontrol-tick{stroke:var(--ink);stroke-width:1.8;stroke-linecap:round}.vcontrol-num{font-size:13px;font-weight:650;fill:var(--mute);font-variation-settings:"MONO" 1}
+.vcontrol-wall{stroke:var(--ink);stroke-width:4;stroke-linecap:round}.vcontrol-spring{fill:none;stroke:var(--ink);stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round;transform-origin:3px 60px}
+.vcontrol-spring.hit{animation:vcontrol-hit .2s ease-out calc(var(--f)*.46s - .07s)}@keyframes vcontrol-hit{50%{transform:scaleX(.55)}}
+.vcontrol-mark{fill:none;stroke:var(--c2);stroke-width:4;stroke-linejoin:round;stroke-linecap:round}.vcontrol-mark.shut{stroke:var(--ok)}
+.vcontrol-slope{fill:none;stroke:var(--c3);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
+.vcontrol-needle{transform:translateX(var(--b));fill:var(--c1)}.vcontrol-needle.pale{fill:var(--bg);stroke:var(--edge);stroke-width:1.8;stroke-linejoin:round}
+.vcontrol-needle.go{animation:vcontrol-go .46s cubic-bezier(.35,.15,.5,1) both}@keyframes vcontrol-go{from{transform:translateX(var(--a))}to{transform:translateX(var(--b))}}
+.vcontrol-needle.back{animation:vcontrol-in calc(var(--f)*.46s) linear both,vcontrol-out calc((1 - var(--f))*.46s) ease-out calc(var(--f)*.46s) forwards}@keyframes vcontrol-in{from{transform:translateX(var(--a))}to{transform:translateX(var(--w))}}@keyframes vcontrol-out{from{transform:translateX(var(--w))}to{transform:translateX(var(--b))}}
+.vcontrol-paper{fill:var(--panel);stroke:var(--edge);stroke-width:1.4}.vcontrol-rule{stroke:var(--line);stroke-width:1.2}.vcontrol-grid{stroke:var(--line);stroke-width:1;stroke-dasharray:1 5}.vcontrol-hole{fill:var(--bg);stroke:var(--line);stroke-width:1.2}
+.vcontrol-col{opacity:.16}.vcontrol-col.mark{fill:var(--c2)}.vcontrol-col.slope{fill:var(--c3)}
+.vcontrol-path{fill:none;stroke:var(--c1);stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}.vcontrol-path.old{stroke:var(--edge);stroke-dasharray:.13 .13}.vcontrol-path.new{stroke-dasharray:1;animation:vcontrol-draw .46s linear}@keyframes vcontrol-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.vcontrol-dot{fill:var(--c1)}.vcontrol-dot.old{fill:var(--panel);stroke:var(--edge);stroke-width:1.8}.vcontrol-dot.last{stroke:var(--panel);stroke-width:1.6;animation:vcontrol-dot .5s linear}@keyframes vcontrol-dot{0%,80%{opacity:0}}
+.vcontrol-pip{fill:var(--ink);stroke:var(--ink);stroke-width:1.5}.vcontrol-pip.gone{fill:none;stroke:var(--edge)}
+.vcontrol-push{fill:var(--mark)}.vcontrol-speed{font-size:12px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:5px;stroke-linejoin:round}.vcontrol-path.fat{stroke-width:9}.vcontrol .lit,.vcontrol.lit{filter:none}
+.vcontrol-slot{stroke:var(--line);stroke-width:9;stroke-linecap:round;fill:none}.vcontrol-knob{fill:var(--ink)}.vcontrol-knob.down{fill:var(--mark)}
+.vcontrol-levers{display:grid;grid-template-columns:repeat(3,minmax(0,124px));justify-content:center;gap:10px;height:100%;padding-top:2px}
+.vcontrol-lever{background:var(--panel);border:1.5px solid var(--edge);border-radius:14px;padding:4px;display:grid;place-items:center;overflow:hidden}.vcontrol-lever svg{height:100%;max-height:92px;width:auto;overflow:visible}
+.vcontrol-arm path{stroke:var(--ink);stroke-width:6;stroke-linecap:round;fill:none}.vcontrol-arm circle{fill:var(--ink)}
+.vcontrol-lever.last{border-color:var(--mark)}.vcontrol-lever.last .vcontrol-arm circle{stroke:var(--mark);stroke-width:4}.vcontrol-lever.last .vcontrol-arm{animation:vcontrol-pull .42s ease-in-out}@keyframes vcontrol-pull{35%,55%{transform:scaleY(-1)}}
+.vcontrol-lever:active .vcontrol-arm{transform:scaleY(.4)}
+/* "Give up" is a way out, not the way on: it stays quiet while the try runs */
+.item:not(.off):has(.vcontrol) .bar .go{background:none;border-color:var(--edge);color:var(--mute);font-weight:650}

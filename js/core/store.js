@@ -13,7 +13,7 @@
   S.newId = id;
   /* The nine kinds that are met once, in a fixed list: also the ones a build doesn't have yet. */
   const VISITORS = ['vbang', 'vcases', 'vcontrol', 'vcopy', 'vgames', 'vgrain', 'vkin', 'vpuppet', 'vtongues'];
-  const move = () => ({ step: 0, n: 0, cue: null, miss: [], silent: 0, own: null, look: null });      // step: 0 not shown, 1 cued, 2 asked after, 3 silent
+  const move = () => ({ step: 0, n: 0, cue: null, miss: [], silent: 0, own: null, look: null, gap: 0 });      // step: 0 not shown, 1 cued, 2 asked after, 3 silent (js/engine/moves.js)
 
   /** A new player. Every one-time draw is made here, never on installing. */
   S.fresh = function () {
@@ -26,7 +26,7 @@
       open: [], places: {}, sinceNew: 0, lines: {}, rematch: [], wall: null, met: {}, skips: {}, log: [], moves: { fits: move(), settle: move(), else: move() }, lessons: [], helped: {},
       goal: null, week: { id: null, rounds: 0 }, sealed: { on: !!(TR.brand && TR.brand.draw), band: null, level: null, order: {}, done: {}, last: 0, seenPage: false, opened: {} },
       visitors: { done: {}, now: null, last: 0, notToday: null }, climb: null, climbs: [], stuck: { on: null, past: [], quiet: {}, tries: {} }, poolCode: id(),
-      plan: null, now: null, next: null, seen: {}, daily: {}, visit: { at: 0, rounds: 0, n: 0, past: [], lesson: false }, caseDay: { day: null, n: 0 }, casesMet: {}, lit: {}
+      plan: null, now: null, next: null, seen: {}, told: {}, daily: {}, visit: { at: 0, rounds: 0, n: 0, past: [], lesson: false, visitor: false }, caseDay: { day: null, n: 0 }, casesMet: {}, lit: {}
     };
   };
   /** Old saves are brought up to date here. A save from a newer version is left alone. */

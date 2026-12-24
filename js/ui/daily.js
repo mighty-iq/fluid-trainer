@@ -14,6 +14,7 @@
     let crosses = done;
     const signs = work => { const s = p.signs ? p.signs(item, work) : []; return s.concat(Array(crosses).fill('cross')); };
     return TR.itemScreen(root, item, {
+      left: S.settings.left,
       title: `Daily Machine ${n} · ${st.stage + 1} of 3`, unlimited: true, noSkip: true, count: false, state: st.now && st.now.recipe === recipe ? st.now : null, onLabel: st.stage < 2 ? 'Next' : 'Done',
       onState: s => { st.now = s; st.signs[st.stage] = signs(s.work); o.save(); },
       onWrong: () => { crosses++; }, onPause: o.onPause,

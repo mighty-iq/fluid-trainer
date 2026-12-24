@@ -1,0 +1,20 @@
+/* Puppet: handles above, strings, the puppet on the left, its hatched shadow on the right. An arrow tag on a part says which handle pulls there, and which way. */
+.vpuppet{position:relative}.vpuppet svg{display:block;width:100%;height:100%;overflow:visible}
+.vpuppet-btn{position:absolute;top:0;background:none;border:0;padding:0;border-radius:12px}
+.vpuppet-limb{fill:none;stroke:var(--ink);stroke-width:15;stroke-linecap:round}.vpuppet-sleeve{fill:none;stroke:var(--c1);stroke-width:10;stroke-linecap:round}.vpuppet-pants{fill:none;stroke:var(--panel);stroke-width:10;stroke-linecap:round}
+.vpuppet-skin{fill:color-mix(in srgb,var(--c2) 24%,var(--panel));stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round}.vpuppet-body{fill:var(--c1);stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round}.vpuppet-shoe{fill:var(--ink);stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round}
+.vpuppet-hat{fill:var(--c2);stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round}.vpuppet-ink{fill:var(--ink)}.vpuppet-line{fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round}.vpuppet-cheek{fill:var(--c2);opacity:.4}
+.vpuppet-turn{transform:rotate(var(--b));animation:vpuppet-turn .55s cubic-bezier(.3,1.3,.5,1)}@keyframes vpuppet-turn{from{transform:rotate(var(--a))}}
+.vpuppet-arcs path{fill:none;stroke:var(--line);stroke-width:1.4}.vpuppet-arcs circle{fill:var(--edge)}
+.vpuppet-h0{fill:var(--bg)}.vpuppet-h1{stroke:var(--edge);stroke-width:5}
+.vpuppet-shadow .vpuppet-limb{stroke:var(--edge)}.vpuppet-shadow .vpuppet-sleeve,.vpuppet-shadow .vpuppet-pants{stroke:url(#vpuppet-h)}.vpuppet-shadow :is(.vpuppet-skin,.vpuppet-body,.vpuppet-hat,.vpuppet-shoe){fill:url(#vpuppet-h);stroke:var(--edge)}
+.vpuppet-shadow.ok .vpuppet-limb{stroke:var(--ok);stroke-width:23}.vpuppet-shadow.ok :is(.vpuppet-skin,.vpuppet-body,.vpuppet-hat,.vpuppet-shoe){stroke:var(--ok);stroke-width:10}
+.vpuppet-string{fill:none;stroke:var(--edge);stroke-width:1.4;vector-effect:non-scaling-stroke;transform:translate(var(--x),var(--y)) rotate(var(--b)) scaleX(var(--q));animation:vpuppet-string .55s cubic-bezier(.3,1.3,.5,1)}@keyframes vpuppet-string{from{transform:translate(var(--x),var(--y)) rotate(var(--a)) scaleX(var(--p))}}
+.vpuppet-string.on{stroke:var(--mark);stroke-width:3}.vpuppet-string.jam{stroke:var(--bad);stroke-width:4}.vpuppet-knot{fill:none;stroke:var(--bad);stroke-width:3;stroke-linejoin:round;stroke-linecap:round}.vpuppet-string.bare{transform:none;animation:none;stroke-width:2}
+.vpuppet-move{transform:translate(var(--bx),var(--by));animation:vpuppet-move .55s cubic-bezier(.3,1.3,.5,1)}@keyframes vpuppet-move{from{transform:translate(var(--ax),var(--ay))}}
+.vpuppet-tag path{fill:var(--panel);stroke:var(--ink);stroke-width:2;stroke-linejoin:round}.vpuppet-tag text{font-size:13.5px;font-weight:750;fill:var(--ink)}.vpuppet-tag.down path{fill:var(--ink)}.vpuppet-tag.down text{fill:var(--bg)}
+.vpuppet-tag.on path{fill:var(--mark);stroke:var(--mark)}.vpuppet-tag.on text{fill:var(--onmark)}.vpuppet-tag.jam{animation:vpuppet-jam .09s linear 8 alternate}@keyframes vpuppet-jam{from{transform:translateX(-2px)}to{transform:translateX(2px)}}
+.vpuppet-grip rect{fill:var(--panel);stroke:var(--ink);stroke-width:2}.vpuppet-grip text{font-size:21px;font-weight:750;fill:var(--ink)}.vpuppet-grip.on rect{fill:var(--mark2);stroke:var(--mark);stroke-width:3.5}
+.vpuppet-wood{fill:none;stroke:var(--ink);stroke-width:9;stroke-linecap:round}.vpuppet .lit{filter:none}
+/* on the first page it dangles a little */
+.visitor-art .vpuppet-turn{animation:vpuppet-dangle 1.9s ease-in-out infinite alternate}@keyframes vpuppet-dangle{from{transform:rotate(calc(var(--b) - 3.5deg))}to{transform:rotate(calc(var(--b) + 3.5deg))}}

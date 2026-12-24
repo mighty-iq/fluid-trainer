@@ -1,10 +1,12 @@
 /* The composer: what comes next. The same code runs in the app and in the season test (tests/season.test.mjs).
-   A round is a plan { round, slots, i, kinds, types, secs, lawDone, asked, items }. A slot is planned at the start and filled when it is reached,
+   A round is a plan { round, day, slots, i, kinds, types, sealed, secs, lawDone, asked, items }. A slot is planned at the start and filled when it is reached,
    because the level may have moved. A filled slot is a step:
-     { what: 'puzzle', type, recipe, role, slot, p, law, controls } · { what: 'line', law } · { what: 'lesson', move } */
+     { what: 'puzzle', type, recipe, role, slot, p, exp, law, controls } · { what: 'line', law } · { what: 'lesson', move }
+     { what: 'controls', type, guides: [script names] } · { what: 'sealed', kind, part, list: [{ type, recipe, n }] }
+   A visitor is no step: it comes between two rounds (TR.measure.visitorDue). What may come when: docs/dev/CONTRACTS-LOOP.md §3. */
 (function () {
   'use strict';
-  const TR = globalThis.TR, P = () => TR.params, L = TR.level, N = TR.lines, C = TR.composer = {};
+  const TR = globalThis.TR, P = () => TR.params, L = TR.level, N = TR.lines, M = TR.measure, Q = TR.moves, K = TR.stuck, C = TR.composer = {};
   const live = () => TR.registry.filter(t => t.status === 'live' && !t.case);
   const forms = () => TR.registry.filter(t => t.case);
   const GROUP = {
@@ -18,12 +20,15 @@
   C.place = place;
   const targets = S => P().round[S.settings.pace === 'harder' ? 'harder' : S.settings.pace === 'easier' ? 'easier' : 'targets'];
   const secs = (S, t) => t.secs[1] * (S.speed || 1);
+  /** May this type be dealt? Not while its kind is closed by the draw; without sight only what stands in that list. */
+  const may = (S, t) => !!t && !M.closed(S, t.kind) && M.sees(S, t.id);
+  const blind = S => S.settings.unseen && !!(TR.unseen && TR.unseen.length);
 
   /* ---------- which idea, which seed ---------- */
   /** The idea of this place that fits the level and was met least. With a law: one that carries it, at the nearest level that has one. */
   C.idea = function (S, type, level, law, r, up) {
     const id = type.split('.')[0], m = place(S, id).met, retire = P().ideas.retire_after_first_time, top = P().level.levels;
-    const fits = (i, lv) => lv >= i.lv[0] && lv <= i.lv[1], pool = TR.places[id].ideas.filter(i => !i.held);
+    const fits = (i, lv) => lv >= i.lv[0] && lv <= i.lv[1], pool = TR.trained(id);
     let c = [], at = level;
     if (law) for (let d = 0; d <= 3 && !c.length; d++) for (const lv of [level - d, level + d]) if (!c.length && lv >= 1 && lv <= top) { c = pool.filter(i => i.law && i.law.id === law && !i.law.open && fits(i, lv)); at = lv; }
     if (!c.length) { law = null; for (const plain of [true, false]) for (let d = 0; d < (plain ? 3 : top) && !c.length; d++) for (const lv of up ? [level + d, level - d] : [level - d, level + d]) if (!c.length && lv >= 1 && lv <= top) { c = pool.filter(i => !(plain && i.law) && fits(i, lv)); at = lv; } }
@@ -41,16 +46,27 @@
     }
     return spare;
   };
-  /** One puzzle of this type, aimed at a chance p of being right first time. */
-  C.puzzle = function (S, type, slot, p, law, role) {
-    L.renew(S); const r = rnd(S, slot + type), pace = S.settings.pace, target = L.target(S.level, p, targets(S), pace), level = L.levelFor(S.level, type, target, pace === 'harder');
+  /** A puzzle of this type whose quick answer belongs to the question `move`: the ideas met least first, one level up or down at most. Null if there is none. */
+  function withTrap(S, type, level, move, r) {
+    const id = type.split('.')[0], m = place(S, id).met, seen = i => m[i.id] || { n: 0, won: 0, at: -99 }; let tried = 0;
+    for (const lv of [level, level - 1, level + 1].filter(x => Q.share(type, move, x) > 0)) {
+      const list = TR.trained(id).filter(i => !(i.law && !i.law.open) && lv >= i.lv[0] && lv <= i.lv[1]).map(i => [seen(i).won * 1.5 + seen(i).n + (S.puzzles - seen(i).at < 12 ? 3 : 0) + r() * 0.9, i]).sort((a, b) => a[0] - b[0]);
+      for (const [, i] of list) for (let k = 0; k < 4; k++) { if (++tried > 40) return null; const item = TR.make(type, i.id, lv, r.int(2 ** 31)); if (item && item.trap && item.trap.move === move && !(S.recent || []).includes(lookOf(item))) return { item, idea: i.id, dry: false }; }
+    }
+    return null;
+  }
+  const chanceOf = (S, type, item) => { const law = item.law && !item.law.open && S.lines[item.law.id], E = P().lines.right_first_time_expected, x = L.expected(S.level, type, L.difficulty(item)); return item.law && !item.law.open ? Math.min(E[law && law.named ? 'after' : 'before_the_name'], x) : x; };
+  /** One puzzle of this type, aimed at a chance p of being right first time. With `want`: one that is a chance for this question, if there is one. */
+  C.puzzle = function (S, type, slot, p, law, role, want) {
+    L.renew(S); const r = rnd(S, slot + type), pace = S.settings.pace, target = L.target(S.level, p, targets(S), pace), level = Math.max(1, L.levelFor(S.level, type, target, pace === 'harder') - K.lower(S, TR.type(type).kind));
     for (let k = 0; k < 6; k++) {
-      const x = C.idea(S, type, level, law, r, slot === 'peak'), item = make(S, type, x.idea, x.level, r);
+      let x = want && !k && withTrap(S, type, level, want, r), item = x && x.item;
+      if (!item) { x = C.idea(S, type, level, law, r, slot === 'peak'); item = make(S, type, x.idea, x.level, r); }
       if (!item) continue;
       S.recent = (S.recent || []).concat(lookOf(item)).slice(-400);
-      const door = !!(item.law && !item.law.open), E = P().lines.right_first_time_expected; if (door && slot !== 'stay') S.plan.lawDone++;
-      C.note(S, `${slot} ${type} ${x.idea} level ${item.level} p ${target.toFixed(2)}${door ? ' law ' + item.law.id : ''}`);
-      return { what: 'puzzle', type, recipe: item.recipe, role: role || 'practice', slot, p: +target.toFixed(3), law: door ? item.law.id : null, expected: door ? Math.min(E[S.lines[item.law.id] && S.lines[item.law.id].named ? 'after' : 'before_the_name'], L.expected(S.level, type, L.difficulty(item))) : null, dry: x.dry, controls: slot !== 'stay' && !place(S, item.place).n && !S.seen['c:' + type] };
+      const door = !!(item.law && !item.law.open), exp = +chanceOf(S, type, item).toFixed(3); if (door && slot !== 'stay') S.plan.lawDone++;
+      C.note(S, `${slot} ${type} ${x.idea} level ${item.level} p ${target.toFixed(2)}${door ? ' law ' + item.law.id : ''}${want ? ' chance ' + want : ''}`);
+      return Object.assign({ what: 'puzzle', type, recipe: item.recipe, role: role || 'practice', slot, p: +target.toFixed(3), exp, law: door ? item.law.id : null, expected: door ? exp : null, dry: x.dry, controls: slot !== 'stay' && !place(S, item.place).n && !S.seen['c:' + type] }, want ? { want } : {});
     }
     return null;
   };
@@ -59,8 +75,19 @@
     const item = TR.scripted(e[0], NAME[e[0]][e[1]]); if (!item) return null;
     if (S.settings.pace === 'harder' && !(item.law && item.law.open)) { const T = targets(S), own = C.puzzle(S, e[0], e[1] === 'new' ? 'new' : 'second', e[1] === 'new' ? T.last : T.second); if (own) return own; }      // who asks for harder ones gets them here too, except where the script prepares a line
     C.note(S, 'script ' + item.recipe); if (item.law) S.plan.lawDone++;
-    return { what: 'puzzle', type: e[0], recipe: item.recipe, role: 'practice', slot: 'script', p: null, law: item.law ? item.law.id : null, expected: null, controls: e[1] === 'new' };
+    return { what: 'puzzle', type: e[0], recipe: item.recipe, role: 'practice', slot: 'script', p: null, exp: +chanceOf(S, e[0], item).toFixed(3), law: item.law ? item.law.id : null, expected: null, controls: e[1] === 'new' };
   };
+
+  /* ---------- guided puzzles ---------- */
+  /** The key in S.seen of a guided puzzle of a type: 'controls' or 'first_<idea>'. */
+  C.seenKey = (type, name) => { const id = type.split('.')[0], f = TR.places[id].script[name]; return name === 'controls' ? 'c:' + type : 'f:' + id + (f && f.once || name.slice(6)); };
+  /** The guided puzzles this player has to see before a puzzle of this idea: [[script name, its key in S.seen]]. */
+  C.guides = function (S, type, idea, item) {
+    const id = type.split('.')[0], name = 'first_' + idea, f = TR.places[id].script[name], out = []; if (!S.seen['c:' + type] && !(S.places[id] && S.places[id].n)) out.push(['controls', 'c:' + type]);
+    if (f && !S.seen[C.seenKey(type, name)] && (!f.when || f.when(item))) out.push([name, C.seenKey(type, name)]); return out;
+  };
+  /** The same for a sealed pair, each once. */
+  const guidesOf = (S, pair) => { const out = [], keys = []; pair.list.forEach((x, k) => { const item = M.item(S, pair, k); if (item) for (const [name, key] of C.guides(S, x.type, item.idea, item)) if (!keys.includes(key)) { keys.push(key); out.push(name); } }); return out; };
 
   /* ---------- which types are in play ---------- */
   /* S.open: every type this player has met. S.active: the ones that come by themselves now (PLAN §7: at most 12, 7 of them plain solving, 2 of one kind; at least 2 each of planning and of second readings).
@@ -68,65 +95,95 @@
   const NEW = () => P().novelty, tries = (S, id) => place(S, id.split('.')[0]).n, KEEP = [['plans_or_plays_the_rival', 'active_planning_min'], ['second_reading_or_not_enough', 'active_second_reading_min']];
   const active = S => { const known = id => TR.type(id) && TR.type(id).status === 'live'; if (!S.active) S.active = S.open.slice(); if (!S.active.every(known)) S.active = S.active.filter(known); if (!S.active.length) S.active = S.open.filter(known); return S.active; };
   C.active = active;
-  const scarce = (S, id) => KEEP.some(([g, m]) => GROUP[g](TR.type(id)) && active(S).filter(x => GROUP[g](TR.type(x))).length <= NEW()[m]);
+  /** The last ones in play of a group that must not dry up, or of a question that needs its chances. */
+  const scarce = (S, id) => KEEP.some(([g, m]) => GROUP[g](TR.type(id)) && active(S).filter(x => GROUP[g](TR.type(x))).length <= NEW()[m]) || P().moves.order.some(m => S.moves[m].step > 0 && feeds(S, id, m) && active(S).filter(x => feeds(S, x, m)).length <= 1);
+  /** Has this type puzzles at the level aimed at (chance p) whose quick answer belongs to the question? */
+  const gives = (S, id, move, p) => Q.best(id, move, L.levelFor(S.level, id, p), 1) > 0;
+  /** The same at the level of an ordinary puzzle. */
+  const feeds = (S, id, move) => gives(S, id, move, P().round.targets.second);
+  /** An early kind of the draw stays in play until it has been counted again. */
+  const stays = (S, id) => S.round <= P().draw.early_until_round && M.side(S, TR.type(id).kind) === 'early';
   const solver = id => TR.type(id).role === 'solver';
   /** A type is met for the first time (or comes back): it joins the ones in play, and the one played most makes room. */
   C.open = function (S, id) {
-    const A = active(S), N = NEW(); if (!S.open.includes(id)) S.open.push(id); if (A.includes(id)) return; A.push(id);
-    const drop = list => { const c = list.filter(x => x !== id), free = c.filter(x => !scarce(S, x)), x = (free.length ? free : c).sort((a, b) => tries(S, b) - tries(S, a))[0]; A.splice(A.indexOf(x), 1); };
+    const A = active(S), N = NEW(); if (!S.open.includes(id)) { S.open.push(id); S.sinceNew = 0; } if (A.includes(id)) return; A.push(id);
+    const drop = list => { const c = list.filter(x => x !== id), move = c.filter(x => !stays(S, x)), free = move.filter(x => !scarce(S, x)), x = (free.length ? free : move.length ? move : c).sort((a, b) => tries(S, b) - tries(S, a))[0]; A.splice(A.indexOf(x), 1); };
     for (let same; (same = A.filter(x => TR.type(x).kind === TR.type(id).kind)).length > N.active_of_one_kind_max;) drop(same);
     for (const s of [true, false]) for (let g; (g = A.filter(x => solver(x) === s)).length > (s ? N.active_solver_max : N.active_max - N.active_solver_max);) drop(g);
   };
   /** At the end of a round: a type with many tries changes places with one that was met before and played least. */
   C.rest = function (S) {
     const A = active(S), N = NEW(); S.woke = S.woke || {};
-    for (const id of A.slice()) if (tries(S, id) >= N.rest_after_unaided * (1 + (S.woke[id] || 0))) {
-      const full = k => A.filter(x => x !== id && TR.type(x).kind === k).length; let c = S.open.filter(x => TR.type(x) && TR.type(x).status === 'live' && !A.includes(x) && solver(x) === solver(id) && full(TR.type(x).kind) < N.active_of_one_kind_max);
-      if (scarce(S, id)) c = c.filter(x => KEEP.some(([g]) => GROUP[g](TR.type(id)) && GROUP[g](TR.type(x))));
+    for (const id of A.slice()) if (tries(S, id) >= N.rest_after_unaided * (1 + (S.woke[id] || 0)) && !stays(S, id)) {
+      const full = k => A.filter(x => x !== id && TR.type(x).kind === k).length; let c = S.open.filter(x => TR.type(x) && TR.type(x).status === 'live' && may(S, TR.type(x)) && !A.includes(x) && solver(x) === solver(id) && full(TR.type(x).kind) < N.active_of_one_kind_max);
+      if (scarce(S, id)) c = c.filter(x => KEEP.some(([g]) => GROUP[g](TR.type(id)) && GROUP[g](TR.type(x))) || P().moves.order.some(m => S.moves[m].step > 0 && feeds(S, id, m) && feeds(S, x, m)));
       if (!c.length) { S.woke[id] = (S.woke[id] || 0) + 1; continue; }
       const x = c.sort((a, b) => tries(S, a) - tries(S, b))[0]; A.splice(A.indexOf(id), 1); A.push(x); if (tries(S, x) >= N.rest_after_unaided) S.woke[x] = (S.woke[x] || 0) + 1; C.note(S, id + ' rests, ' + x + ' is back');
     }
+    for (const m of P().moves.order) if (S.moves[m].step && !A.some(x => feeds(S, x, m))) {      // a question whose types all rest (the level has moved): one comes back
+      const c = S.open.filter(x => TR.type(x) && TR.type(x).status === 'live' && may(S, TR.type(x)) && feeds(S, x, m)).sort((a, b) => tries(S, a) - tries(S, b)); if (c.length) { C.open(S, c[0]); C.note(S, c[0] + ' is back for ' + m); }
+    }
   };
-  /** The next new type if one is due: a kind this player hasn't met comes first, then the one met least. */
+  /** Which of these types comes next: a late kind of the draw that has just opened, then what a waiting lesson needs, then a kind this player hasn't met, then the one met least. */
+  function nextOf(S, c, tag) {
+    const met = new Set(S.open.map(TR.type).filter(Boolean).map(t => t.kind)), unmet = c.filter(t => !met.has(t.kind)), r = rnd(S, tag), late = unmet.filter(t => M.side(S, t.kind)); if (late.length) return r.pick(late);
+    const want = Q.wants(S, c.map(t => t.id)); if (want.length) return TR.type(want[0]);
+    const thin = S.open.length % 2 ? P().moves.order.find(m => S.moves[m].step > 0 && active(S).filter(x => feeds(S, x, m)).length < 3 && c.some(t => feeds(S, t.id, m))) : null; if (thin) return r.pick(c.filter(t => feeds(S, t.id, thin)));      // a question lives from few types: every second new one is for it, so that its chances don't always look the same
+    const per = k => TR.sum(S.open.map(TR.type).filter(t => t && t.kind === k).map(t => tries(S, t.id))), pool = unmet.length ? unmet : c, least = Math.min(...pool.map(t => per(t.kind))); return r.pick(pool.filter(t => per(t.kind) <= least + 6));
+  }
+  const unopened = S => live().filter(t => !S.open.includes(t.id) && may(S, t));
+  /** The next new type if one is due. */
   C.newType = function (S) {
     if (S.round <= Math.max(...Object.keys(P().first_session.rounds)) || L.hard(S.level) || S.level.miss >= 2) return null;
-    const c = live().filter(t => !S.open.includes(t.id)); if (!c.length) return null;
-    const met = new Set(S.open.map(TR.type).filter(Boolean).map(t => t.kind)), unmet = c.filter(t => !met.has(t.kind));
-    if (S.sinceNew < (unmet.length ? NEW().new_type_every_puzzles_until_all_kinds_met : NEW().then_every)) return null;
-    const per = k => TR.sum(S.open.map(TR.type).filter(t => t && t.kind === k).map(t => tries(S, t.id))), pool = (unmet.length ? unmet : c).filter(t => !S.plan.kinds.includes(t.kind)); if (!pool.length) return null;
-    const least = Math.min(...pool.map(t => per(t.kind))); return rnd(S, 'new').pick(pool.filter(t => per(t.kind) <= least + 6));
+    const all = unopened(S), met = new Set(S.open.map(TR.type).filter(Boolean).map(t => t.kind)), c = all.filter(t => !S.plan.kinds.includes(t.kind) && t.kind !== S.plan.sealed); if (!c.length) return null;
+    return S.sinceNew < (all.some(t => !met.has(t.kind)) ? NEW().new_type_every_puzzles_until_all_kinds_met : NEW().then_every) ? null : nextOf(S, c, 'new');
   };
+  /** *New land*: a type this player has never met, or null if nothing is left. Play it with F.stay, which opens it. */
+  C.newLand = function (S) { const c = unopened(S); return c.length ? nextOf(S, c, 'land').id : null; };
+  /** An early kind of the draw joins the types in play as soon as its first six are done. */
+  const joinDraw = S => { for (const k of M.kinds(S, 'early')) if (!M.closed(S, k) && S.sealed.opened[k] === undefined && !S.open.includes(M.typeOf(k))) { C.open(S, M.typeOf(k)); C.note(S, M.typeOf(k) + ' opens (draw)'); } };
   const firstLook = (S, T, day) => { const t = C.newType(S), step = t && C.puzzle(S, t.id, 'new', T.last, null); if (step) C.note(S, 'new type ' + t.id); return step; };
 
   /* ---------- which type ---------- */
   const windowOf = (S, n) => S.log.slice(-n);
-  function need(S) {
+  function need(S, types) {
+    if (blind(S)) return null;
     const w = windowOf(S, 11).flatMap(z => z.types).concat(S.plan.types).map(TR.type).filter(Boolean), n = Math.min(12, S.round); let best = null;
     for (const g in GROUP) {
       const fl = P().floors_per_12_rounds[g] * 1.4 * n / 12, have = w.filter(GROUP[g]).length;
-      if (have < fl && live().some(t => active(S).includes(t.id) && GROUP[g](t))) { const d = (fl - have) / fl; if (!best || d > best[0]) best = [d, g]; }
+      if (have < fl && types.some(GROUP[g])) { const d = (fl - have) / fl; if (!best || d > best[0]) best = [d, g]; }
     }
     return best && best[1];
   }
   /** A place in which every idea carries a law (Impossible?) is itself the law puzzle of a round. */
   const allLaw = t => TR.places[t.place].ideas.every(i => i.law && !i.law.open);
-  C.pickType = function (S, slot, r) {
-    const all = live().filter(t => active(S).includes(t.id)), count = {}; for (const k of windowOf(S, 3).flatMap(z => z.kinds).concat(S.plan.kinds)) count[k] = (count[k] || 0) + 1;
+  /** The types to choose from now. Without sight: every type of that list that was met; as long as there are fewer than five, the next one opens. */
+  function inPlay(S) {
+    if (!blind(S)) return active(S).map(TR.type).filter(t => may(S, t));
+    const all = live().filter(t => may(S, t)), c = all.filter(t => S.open.includes(t.id)); for (const t of all) if (c.length < 5 && !c.includes(t)) { C.open(S, t.id); c.push(t); } return c;
+  }
+  const AHEAD = [2, 1];      // so many puzzles before the last moment a chance is looked for: at the ends of a round, and in the middle, where the laws are
+  /** Returns [type, question]: the question if this puzzle has to be a chance for one. */
+  C.pickType = function (S, slot, r, p) {
+    const all = inPlay(S), count = {}; for (const k of windowOf(S, 3).flatMap(z => z.kinds).concat(S.plan.kinds)) count[k] = (count[k] || 0) + 1;
     const last = S.plan.types.length ? null : (windowOf(S, 1)[0] || { types: [] }).types.slice(-1)[0];
-    let c = all.filter(t => (count[t.kind] || 0) < P().mix.same_kind_max_in_4_rounds && !S.plan.kinds.includes(t.kind) && t.id !== last);
-    if (!c.length) c = all.filter(t => !S.plan.kinds.includes(t.kind)); if (!c.length) c = all;
+    const here = t => S.plan.kinds.includes(t.kind) || t.kind === S.plan.sealed, due = Q.owed(S, 0); let c = all.filter(t => (count[t.kind] || 0) < P().mix.same_kind_max_in_4_rounds && !here(t) && (t.id !== last || due.some(m => gives(S, t.id, m, p)))), want = null;
+    if (!c.length) c = all.filter(t => !here(t)); if (!c.length) c = all;
     if (S.plan.lawDone || L.protectedNow(S.level, S.settings.pace)) { const x = c.filter(t => !allLaw(t)); if (x.length) c = x; }
-    const g = need(S), narrowed = g ? c.filter(GROUP[g]) : []; if (narrowed.length) c = narrowed;
-    const asked = (S.fewer || {}), w = c.map(t => 1 / Math.pow(1 + place(S, t.place).n, 0.7) / (asked[t.kind] ? 3 : 1)); let x = r() * TR.sum(w);
-    for (let i = 0; i < c.length; i++) { x -= w[i]; if (x <= 0) return c[i]; } return c[c.length - 1];
+    const turn = K.turn(S), own = turn === null ? [] : S.open.map(TR.type).filter(t => t && !t.case && t.kind === turn && may(S, t));      // a kind that is being helped comes every second round, in any place of it
+    if (own.length && r.chance(slot === 'last' ? 1 : slot === 'first' ? 0.33 : 0.5)) return [own.sort((a, b) => place(S, a.place).n - place(S, b.place).n)[0], null];
+    for (const m of Q.owed(S, slot === 'first' || slot === 'last' ? AHEAD[0] : AHEAD[1])) { const x = c.filter(t => gives(S, t.id, m, p)); if (x.length) { c = x; want = m; break; } }
+    const g = need(S, all), narrowed = g ? c.filter(GROUP[g]) : []; if (narrowed.length) c = narrowed;
+    const asked = (S.fewer || {}), late = windowOf(S, 3).flatMap(z => z.types), w = c.map(t => 1 / Math.pow(1 + place(S, t.place).n, 0.7) / (asked[t.kind] ? 3 : 1) * Math.pow(0.5, late.filter(x => x === t.id).length)); let x = r() * TR.sum(w);
+    for (let i = 0; i < c.length; i++) { x -= w[i]; if (x <= 0) return [c[i], want]; } return [c[c.length - 1], want];
   };
   /** An ordinary puzzle for a slot. In the second place and the peak it may carry a law. */
   C.practice = function (S, slot, p, day, type, law) {
-    const r = rnd(S, slot), t = type ? TR.type(type) : C.pickType(S, slot, r);
-    if (law === undefined && (slot === 'second' || slot === 'peak') && !S.plan.lawDone && !L.protectedNow(S.level, S.settings.pace) && S.level.miss < 2 && !L.hard(S.level)) {
+    const r = rnd(S, slot), [t, want] = type ? [TR.type(type), null] : C.pickType(S, slot, r, p);
+    if (law === undefined && !want && (slot === 'second' || slot === 'peak') && !S.plan.lawDone && !L.protectedNow(S.level, S.settings.pace) && S.level.miss < 2 && !L.hard(S.level)) {
       const has = t.laws.filter(x => TR.places[t.place].ideas.some(i => i.law && i.law.id === x && !i.law.open)); law = N.pick(S, has, t.place, day, r);
     }
-    return C.puzzle(S, t.id, slot, p, law || null);
+    return C.puzzle(S, t.id, slot, p, law || null, null, want);
   };
 
   /* ---------- everyday cases ---------- */
@@ -134,7 +191,7 @@
     if (S.caseDay.day !== day) S.caseDay = { day, n: 0 };
     const all = forms().flatMap(t => TR.places[t.place].ideas.map(i => ({ t, i }))); if (!all.length) return null;
     const r = rnd(S, 'case'), seen = x => S.casesMet[x.i.id] || { n: 0, at: -99 }, share = P().case ? { bet: 0.4, objection: 0.4, settle: 0.2 } : {};
-    const wait = N.waiting(S).find(x => N.needsCase(S, x)), named = Object.keys(S.lines).filter(x => S.lines[x].named && S.lines[x].named.day !== day);
+    const wait = N.waiting(S).find(x => N.needsCase(S, x) || (!Object.keys(S.lines[x].found).some(k => k.startsWith('life:')) && !thirdPlaces(S, x).length)), named = Object.keys(S.lines).filter(x => S.lines[x].named && S.lines[x].named.day !== day);
     law = law || wait || (named.length && r.chance(P().lines.cases_for_named_lines) ? N.pick(S, named.filter(x => all.some(c => c.i.law && c.i.law.id === x && !S.lines[x].stops['life:' + c.i.setting] && !S.lines[x].found['life:' + c.i.setting])), 'life:', day, r) : null);
     let c = law ? all.filter(x => x.i.law && x.i.law.id === law && !x.i.law.open && !(S.lines[law] && (S.lines[law].stops['life:' + x.i.setting] || S.lines[law].found['life:' + x.i.setting]))) : []; if (!c.length) c = all.filter(x => !(x.i.law && x.i.law.open));
     const recent = windowOf(S, 4).flatMap(z => z.types), low = Math.min(...c.map(x => seen(x).n)); c = c.filter(x => seen(x).n === low);
@@ -150,10 +207,10 @@
   /* ---------- a round ---------- */
   /** Plans the next round and fills its first slot. */
   C.start = function (S, day) {
-    S.round++; const A = P(), script = A.first_session.rounds[S.round];
-    S.plan = { round: S.round, slots: [], i: 0, kinds: [], types: [], secs: 0, lawDone: 0, asked: 0, items: [], step: null };
-    const slots = S.plan.slots;
-    if (script) for (const e of script) slots.push(e[0] === 'case' ? { what: 'script-case', law: e[1] } : e[0] === 'line' ? { what: 'line', law: e[1] } : { what: 'script', e });
+    S.round++; joinDraw(S); const A = P(), script = A.first_session.rounds[S.round];
+    S.plan = { round: S.round, day, slots: [], i: 0, kinds: [], types: [], sealed: null, pair: false, secs: 0, lawDone: 0, asked: 0, items: [], step: null };
+    const slots = S.plan.slots, pair = script ? null : M.pair(S, day); if (pair) S.plan.sealed = pair.kind;      // its kind isn't practised in the same round, not before the pair either
+    if (script) for (const e of script) slots.push(e[0] === 'case' ? { what: 'script-case', law: e[1] } : e[0] === 'line' ? { what: 'line', law: e[1] } : M.sees(S, e[0]) ? { what: 'script', e } : { what: 'more' });
     else { slots.push({ what: 'first' }, { what: 'second' }); if (S.round >= A.first_session.own_cases_from_round && !(S.caseDay.day === day && S.caseDay.n >= A.case.per_day)) slots.push({ what: 'case' }); }
     if (S.round > 2 && slots.length < 2) slots.push({ what: 'more' });
     const n = slots.filter(s => ['script', 'first', 'second', 'more'].includes(s.what)).length;
@@ -164,7 +221,7 @@
   };
   /** Fills the slot that is due. A slot with nothing to give, or no time left, is dropped with its dot. */
   C.fill = function (S, day) {
-    L.renew(S); const A = P(), plan = S.plan, T = targets(S);
+    L.renew(S); const A = P(), plan = S.plan, T = targets(S); plan.day = day;
     while (plan.i < plan.slots.length) {
       const s = plan.slots[plan.i]; let step = null; plan.laws = plan.lawDone;
       if (s.what === 'script') step = scripted(S, s.e);
@@ -172,11 +229,12 @@
       else if (s.what === 'line') { const l = S.lines[s.law]; if (l && !l.named && Object.keys(l.found).length >= A.lines.places_to_find) step = { what: 'line', law: s.law }; }
       else if (s.what === 'first') step = C.first(S, T, day);
       else if (s.what === 'second') step = C.second(S, T, day);
-      else if (s.what === 'case') step = C.pickCase(S, day);
+      else if (s.what === 'sealed') step = M.pair(S, day);
+      else if (s.what === 'case') { if (!plan.pair || plan.secs + 130 * (S.speed || 1) < A.round.seconds * 1.2) step = C.pickCase(S, day); }      // a sealed pair takes long: then the case waits for the next round
       else if (s.what === 'more') step = C.practice(S, 'second', L.hard(S.level) ? T.last : T.second, day);
       else if (s.what === 'peak') { const hard = L.hard(S.level); if (!hard && plan.secs + 105 * (S.speed || 1) < A.round.seconds) step = C.practice(S, 'peak', T.peak, day); }
-      else if (s.what === 'last') step = C.practice(S, 'last', T.last, day);
-      if (step) { if (step.type && step.role !== 'case') { const t = TR.type(step.type); if (!S.open.includes(t.id)) { C.open(S, t.id); S.sinceNew = 0; } } plan.step = step; return step; }
+      else if (s.what === 'last') step = C.last(S, T, day);
+      if (step) { if (step.what === 'puzzle' && step.role !== 'case' && !S.open.includes(step.type)) C.open(S, step.type); plan.step = step; return step; }
       plan.slots.splice(plan.i, 1);
     }
     plan.step = null; return null;
@@ -184,50 +242,75 @@
   /** Harder or Easier was tapped while the next puzzle waits on the card: the same place gives another one for the new pace. What has been begun, a rematch and a case stay as they are. Returns true if the puzzle is another one now. */
   C.again = function (S) {
     const plan = S.plan, s = plan && plan.step, T = targets(S); if (!s || S.now || s.what !== 'puzzle' || s.role !== 'practice' || s.rematch) return false;
-    const slot = plan.slots[plan.i], laws = plan.lawDone; plan.lawDone = plan.laws || 0; const step = slot.what === 'script' ? scripted(S, slot.e) : C.puzzle(S, s.type, s.slot, s.slot === 'new' ? T.last : T[s.slot], s.law, s.role);
+    const slot = plan.slots[plan.i], laws = plan.lawDone; plan.lawDone = plan.laws || 0; const step = slot.what === 'script' ? scripted(S, slot.e) : C.puzzle(S, s.type, s.slot, s.slot === 'new' ? T.last : T[s.slot], s.law, s.role, s.want);
     if (!step) { plan.lawDone = laws; return false; } plan.step = step; return step.recipe !== s.recipe;
   };
   C.first = function (S, T, day) {
-    if (taken(S)) { const step = firstLook(S, T, day); if (step) return step; }
-    const i = S.rematch.findIndex(x => S.round - x.round >= 2 && !S.plan.kinds.includes(TR.type(x.type).kind) && L.expected(S.level, x.type, L.difficulty({ level: x.level })) >= 0.8);
-    if (i >= 0 && !(windowOf(S, 1)[0] || {}).rematch) {
+    if (taken(S, day)) { const step = firstLook(S, T, day); if (step) return step; }
+    const i = S.rematch.findIndex(x => S.round - x.round >= 2 && TR.type(x.type) && may(S, TR.type(x.type)) && TR.trained(TR.type(x.type).place).some(q => q.id === x.idea) && !S.plan.kinds.includes(TR.type(x.type).kind) && L.expected(S.level, x.type, L.difficulty({ level: x.level })) >= 0.8);
+    if (i >= 0 && !(windowOf(S, 1)[0] || {}).rematch && !Q.owed(S, 0).length) {
       const x = S.rematch[i], item = make(S, x.type, x.idea, x.level, rnd(S, 'rematch'));
-      if (item) { S.rematch.splice(i, 1); C.note(S, 'rematch ' + x.type + ' ' + x.idea); if (item.law && !item.law.open) S.plan.lawDone++; return { what: 'puzzle', type: x.type, recipe: item.recipe, role: 'practice', slot: 'first', p: 0.8, law: item.law && !item.law.open ? item.law.id : null, expected: null, rematch: true }; }
+      if (item) { S.rematch.splice(i, 1); C.note(S, 'rematch ' + x.type + ' ' + x.idea); if (item.law && !item.law.open) S.plan.lawDone++; return { what: 'puzzle', type: x.type, recipe: item.recipe, role: 'practice', slot: 'first', p: 0.8, exp: +chanceOf(S, x.type, item).toFixed(3), law: item.law && !item.law.open ? item.law.id : null, expected: item.law && !item.law.open ? +chanceOf(S, x.type, item).toFixed(3) : null, rematch: true }; }
     }
     return C.practice(S, 'first', T.first, day);
   };
-  C.second = function (S, T, day) {
-    const M = P().moves, due = S.lessons.length < C.lessonsBuilt && S.round > M.lesson_after_round[S.lessons.length];
-    if (due) return { what: 'lesson', move: M.order[S.lessons.length] };
-    const ready = N.ready(S, S.round); if (ready.length) return { what: 'line', law: ready[0] };
-    if (!S.plan.lawDone && !L.protectedNow(S.level, S.settings.pace) && !L.hard(S.level) && S.level.miss < 2) for (const law of N.waiting(S)) {
-      const c = live().filter(t => S.open.includes(t.id) && t.laws.includes(law) && !S.lines[law].found[t.place] && !S.plan.kinds.includes(t.kind) && TR.places[t.place].ideas.some(i => i.law && i.law.id === law && !i.law.open));
-      if (c.length) { const t = c.sort((a, b) => place(S, a.place).n - place(S, b.place).n)[0], step = C.practice(S, 'second', T.second, day, t.id, law); if (step) { C.note(S, 'third place of ' + law); return step; } }
-    }
-    return firstLook(S, T, day) || C.practice(S, 'second', T.second, day);
-  };
-  /** Something else has the second place of this round: then a new type opens the round. */
-  const taken = S => (S.lessons.length < C.lessonsBuilt && S.round > P().moves.lesson_after_round[S.lessons.length]) || N.ready(S, S.round).length > 0;
+  /** The lesson that comes now. C.lessonsBuilt: how many of the three the screens can show (js/ui/lesson.js says so). */
+  const lesson = S => { const m = Q.due(S); return m && P().moves.order.indexOf(m) < C.lessonsBuilt ? m : null; };
   C.lessonsBuilt = 1;
+  /** Can this type show the law near this player's level? C.idea looks three levels up and down. */
+  const reach = (S, t, law) => { const lv = L.levelFor(S.level, t.id, L.target(S.level, targets(S).second, targets(S), S.settings.pace), S.settings.pace === 'harder'); return TR.trained(t.place).some(i => i.law && i.law.id === law && !i.law.open && lv >= i.lv[0] - 3 && lv <= i.lv[1] + 3); };
+  /** The types that can be the third place of a dotted line now. */
+  const thirdPlaces = (S, law) => live().filter(t => S.open.includes(t.id) && may(S, t) && t.laws.includes(law) && !S.lines[law].found[t.place] && reach(S, t, law));
+  /** A dotted line that waits, and a type that can be its third place: [law, type] or null. */
+  function third(S) {
+    if (S.plan.lawDone || L.protectedNow(S.level, S.settings.pace) || L.hard(S.level) || S.level.miss >= 2) return null;
+    for (const law of N.waiting(S)) {
+      if (S.round - S.lines[law].dotted > 2 * P().lines.third_place_within_rounds && S.round % 3) continue;      // one that waits long doesn't keep the others from the second place
+      const c = thirdPlaces(S, law).filter(t => !S.plan.kinds.includes(t.kind));
+      if (c.length) return [law, c.sort((a, b) => place(S, a.place).n - place(S, b.place).n)[0].id];
+    }
+    return null;
+  }
+  /** Something else has the second place of this round: then a new type opens the round. */
+  const taken = (S, day) => !!(lesson(S) || N.ready(S, S.round).length || third(S) || M.pair(S, day));
+  /** What fills the second place, in this order: a lesson, the question about a line, the third place of a dotted line, a sealed pair (the controls it needs come right before it), a new type, the floor this player is furthest behind on, what was practised least. */
+  C.second = function (S, T, day) {
+    const move = lesson(S); if (move) return { what: 'lesson', move };
+    const ready = N.ready(S, S.round); if (ready.length) return { what: 'line', law: ready[0] };
+    const x = third(S), step = x && C.practice(S, 'second', T.second, day, x[1], x[0]); if (step) { C.note(S, 'third place of ' + x[0]); return step; }
+    const pair = M.pair(S, day), guides = pair ? guidesOf(S, pair) : [], next = S.plan.slots[S.plan.i + 1];
+    if (guides.length) { if (!next || next.what !== 'sealed') S.plan.slots.splice(S.plan.i + 1, 0, { what: 'sealed' }); return { what: 'controls', type: pair.list[0].type, guides }; }
+    return pair || firstLook(S, T, day) || C.practice(S, 'second', T.second, day);
+  };
+  /** A good end. As long as the early kinds of the draw are practised, two rounds in three end with the one that has had the fewest puzzles, unless a question has waited long enough for its chance. One that falls behind fifteen puzzles by round 84 comes in any round. */
+  C.last = function (S, T, day) {
+    const D = P().draw, [n, of] = D.early_ends_a_round, had = k => tries(S, M.typeOf(k)); if (S.round > D.early_until_round || K.turn(S) !== null) return C.practice(S, 'last', T.last, day);
+    const near = windowOf(S, 3).flatMap(z => z.kinds), c = M.kinds(S, 'early').filter(k => S.open.includes(M.typeOf(k)) && may(S, TR.type(M.typeOf(k))) && !S.plan.kinds.includes(k) && k !== S.plan.sealed && !(S.fewer || {})[k] && near.filter(q => q === k).length < P().mix.same_kind_max_in_4_rounds);
+    const behind = k => { const from = (S.sealed.done[k] || []).reduce((r, x) => x.part === 'before' ? x.round : r, S.round); return had(k) + (owed ? 2 : 0) < 15 * (S.round - from) / Math.max(1, D.early_until_round - from); }, owed = Q.owed(S, 0).length > 0, take = S.round % of < n && !owed ? c : c.filter(behind);
+    return C.practice(S, 'last', T.last, day, take.length ? M.typeOf(take.sort((a, b) => had(a) - had(b))[0]) : undefined);
+  };
 
-  /** Tells the composer that the step is over. `r` is the result of the item screen (null for a line or a lesson). Returns what the first try moved. */
+  /** Tells the composer that the step is over. `r` is the result of the item screen; null for a line, a lesson, the controls and a sealed pair. Returns { found, move }: a place on a line, and what TR.moves.first said if it was called here. */
   C.left = function (S, step, item, r, day) {
-    const plan = S.plan, out = { found: null };
+    const plan = S.plan, out = { found: null, move: null }; plan.day = day;
     if (r) {
+      out.move = Q.first(S, step, item, r, day); if (r.asked) plan.asked++;
       const t = TR.type(step.type), key = t.case ? 'life:' + item.setting : t.place;
       plan.types.push(step.type); if (!t.case) plan.kinds.push(t.kind); plan.secs += secs(S, t) + 12;
-      plan.items.push({ recipe: item.recipe, type: step.type, key, solved: r.solved, first: r.first, one: r.first, skipped: r.skipped, law: item.law && item.law.id, ask: null });
+      plan.items.push({ recipe: item.recipe, type: step.type, key, solved: r.solved, first: r.first, one: r.first, skipped: r.skipped, rematch: !!step.rematch, law: item.law && item.law.id, ask: null });
       if (t.case) { const c = S.casesMet[item.idea.replace(/^_/, '')] || { n: 0 }; S.casesMet[item.idea.replace(/^_/, '')] = { n: c.n + 1, at: S.round }; }
       out.found = r.fits ? null : N.met(S, item, key, S.round, r.solved || r.tries > 1, !!r.first);
       if (step.type === 'bet') plan.items[plan.items.length - 1].first = false;      // one of two is right by luck: a bet can be a stop, but never a filled one
-      if (out.found === 'stop?' && !r.solved) out.found = null;
+      if (out.found === 'stop?' && (!r.solved || r.helped)) out.found = null;      // solved with help: met, but never a stop
       if (out.found === 'stop?') plan.items[plan.items.length - 1].ask = item.law.id;
-    } else plan.secs += step.what === 'line' ? P().lines.question_seconds : P().moves.lesson_seconds;
+    } else if (step.what === 'sealed') { plan.sealed = step.kind; plan.pair = true; plan.secs += TR.sum(step.list.map(x => secs(S, TR.type(x.type)) + 4)); }
+    else if (step.what === 'controls') { for (const name of step.guides) S.seen[C.seenKey(step.type, name)] = 1; plan.secs += P().answer_seconds.controls * step.guides.length; }
+    else plan.secs += step.what === 'line' ? P().lines.question_seconds : P().moves.lesson_seconds;
     plan.i++; plan.step = null; return out;
   };
-  /** The end of a round: the log, dotted lines. Returns { joined, where } for the card. */
-  C.finish = function (S) {
-    const plan = S.plan, joined = N.join(S, S.round), Q = P().questions; S.rounds++; C.rest(S);
+  /** The end of a round: the log, dotted lines, one more round for the goal of the week. Returns { joined, where } for the card. */
+  C.finish = function (S, day) {
+    if (day === undefined) day = S.plan.day; if (day !== undefined) M.round(S, day); const plan = S.plan, joined = N.join(S, S.round), Q = P().questions; S.rounds++; C.rest(S);
     S.log = S.log.concat({ round: S.round, kinds: plan.kinds, types: plan.types, rematch: plan.items.some(i => i.rematch) }).slice(-14);
     let where = null; const it = plan.items.find(i => i.ask), named = Object.keys(S.lines).filter(x => S.lines[x].named && S.lines[x].named.round < S.round), r = rnd(S, 'where');
     if (!L.hard(S.level) && plan.asked < Q.per_round && plan.items.length > 1) {
@@ -235,5 +318,27 @@
       else if (named.length && S.round > 9 && !plan.items.some(i => i.law) && r.chance(0.12)) where = { law: r.pick(named), key: null, recipe: null };
     }
     return { joined, where };
+  };
+
+  /* ---------- the one notice of a card ---------- */
+  /** What this card should say, or null. Ask after C.finish and before C.start, show it, then call C.told. One at a time, in this order; what doesn't get its turn comes back on the next card.
+        { what: 'opens', kinds, late, first } kinds of the draw that can be played from the next round on; first: the first late ones, a scene of its own
+        { what: 'solutions', kind }           both sixes are done, TR.measure.set(S, kind) has the twelve
+        { what: 'yours', move }               a question became the player's own
+        { what: 'goal', rounds, goal }        the goal of this week is reached
+        { what: 'stuck', … }                  as TR.stuck.look gives it
+      After a hard round only the first two. */
+  C.notice = function (S, day) {
+    const said = S.told, list = P().draw.list, stuck = K.look(S, day), hard = L.hard(S.level);
+    for (const side of ['early', 'late']) { const kinds = M.kinds(S, side).filter(k => !said['opens:' + k] && S.sealed.opened[k] === undefined && !M.closed(S, k, S.round + 1)); if (kinds.length) return { what: 'opens', kinds, late: side === 'late', first: side === 'late' && !M.kinds(S, side).some(k => said['opens:' + k]) }; }
+    const done = list.find(k => !said['solutions:' + k] && M.set(S, k)); if (done !== undefined) return { what: 'solutions', kind: done };
+    if (hard) return null; const own = P().moves.order.find(m => S.moves[m].own !== null && !said['yours:' + m]); if (own) return { what: 'yours', move: own };
+    const rounds = M.rounds(S, day); if (S.goal && rounds >= S.goal && said.goal !== S.week.id) return { what: 'goal', rounds, goal: S.goal };
+    return stuck ? Object.assign({ what: 'stuck' }, stuck) : null;
+  };
+  /** The card has shown it. */
+  C.told = function (S, n) {
+    if (!n) return; if (n.what === 'opens') for (const k of n.kinds) S.told['opens:' + k] = S.round; else if (n.what === 'solutions') S.told['solutions:' + n.kind] = S.round;
+    else if (n.what === 'yours') S.told['yours:' + n.move] = S.round; else if (n.what === 'goal') S.told.goal = S.week.id; else if (n.what === 'stuck') K.told(S);
   };
 })();

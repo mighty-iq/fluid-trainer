@@ -119,6 +119,10 @@ The counts of "found" are the numbered points in each report, not single puzzles
 | Contract of the loop, B | reviewer | Opus | max | 510,223 | none (contract) | 41 | 6 |
 | 72 puzzles for nine visitors, specification | ideas | Fable | high | 387,248 | nine kinds that are never trained | | |
 | The start of the level, help in the level | builder | Opus | max | 636,994 (last run after a restart) | all | | |
+| Review of the starting level, A | reviewer | Fable | max | 396,545 (last run after a restart) | none (learner model) | 13 | 3 |
+| Review of the starting level, B | reviewer | Opus | max | 464,217 (last run after a restart) | none (learner model) | 19 | 9 |
+| Engine of the loop: lessons, the draw, visitors' schedule, stuck | builder | Opus | max | 690,811 (last run after a restart) | all | | |
+| Visitors' screen, Unknown games, Control room, Puppet | builder | Opus | max | 620,643 (last run after a restart) | three visitors | | |
 | Show me, What decided it?, item screen | builder | Opus | high | 712,630 | all 28 places and the cases | | |
 | 214 ideas for 19 kinds in new worlds (strings, networks, numbers) | ideas | Fable | high | 447,422 | sequence, missing, flaw, transform, order, carry, sort, guess, probe, teach, twoways, objection.claims | | |
 | 95 ideas for five new places | ideas | Fable | high | 333,636 | switch, mix, works, rival, unspoken | | |

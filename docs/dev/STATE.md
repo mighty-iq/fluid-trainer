@@ -1,6 +1,6 @@
 # STATE (rewrite at every milestone; under 100 lines)
 
-Phase 2, build. PLAN v4 is approved. **The pause is over:** the owner said go on (23 December 2026, 23:05 UTC). The rest of the second build is under way. 23 December 2026, 23:15 UTC.
+Phase 2, build. PLAN v4 is approved. **The pause is over:** the owner said go on (23 December 2026, 23:05 UTC). The rest of the second build is under way. 24 December 2026, 02:25 UTC.
 
 ## What stands
 - The go came on 22 December 2026, 11:23 UTC, with the repository name. The board had no answers, so its recommendations stand: name Isoline, Field map look, World maker later, the draw for everyone. The name lives in `data/brand.js` only.
@@ -18,7 +18,9 @@ Phase 2, build. PLAN v4 is approved. **The pause is over:** the owner said go on
 
 ## In progress: the rest of the second build
 - Two playtests came in (fun 3 and 5; clear 3 to 5; difficulty 3 and 1 to 2). Two findings: Undo in a guided puzzle left the guide behind (fixed, `tests/e2e/guide_test.py`); slips on the easy script puzzles drop the level far too low, so strong players get easy puzzles for eight rounds.
-- Agent `start-level` (Opus max): new start model in `level.js`, `params.json` "start", season checks; notes `scratch/build/start-notes.md`. Then two reviewers (Fable, Opus), then the test page gets both repairs.
+- The start of the level: first version committed (8cdf776), two reviews (`scratch/build/start-review-*.md`, 13 and 19 findings), agent `start-fixes` (Opus max) repairs it; notes `scratch/build/start-fixes-notes.md`. The test page gets it together with the Undo repair **after** that.
+- Done: H (*Show me*, item screen), committed. In or out has six more held ideas, guides of Swap your way rewritten (`held-ideas-notes.md`).
+- At work: E `loop-engine`, F `loop-flow`, V1 `visitors-1` (three visitors and their screen are in the tree), V2 `visitors-2`. Still to start: V3 (vcopy, vgrain, vbang), S (sealed puzzles, pool file), C (Climb, goal, tabs, playtest). After a restart: SendMessage to the ids, or a new agent with the notes.
 - `docs/dev/CONTRACTS-LOOP.md` **v2** after two reviews: who builds which file. Step 0 (save fields, `record.js`, stubs, load order, `params.loop`) is committed. Specifications of nine visitors: `scratch/build/visitor-ideas.md`.
 - Builders run by part; their notes `scratch/build/loop-<part>-notes.md`, wishes `scratch/build/requests-loop.md`.
 - Ideas for the third build are written: `scratch/build/ideas-m3-places.md` (95), `ideas-m3-worlds.md` (214).
