@@ -267,6 +267,8 @@ The counts of "found" are the numbered points in each report, not single puzzles
 | Short check of the drawing machines | reviewer | Opus | high | 254,758 | order.drawing | 4 found, 0 serious | |
 | Sealed puzzles, version 4 | builder | Opus | max | 359,702 | six kinds of the draw | 44 new puzzles, three new held ideas, list of near neighbours | |
 | Sources for the players' guide | research | Opus | high | 545,958 | guide | 40 claims, all found in the papers, 10 corrections to the notes | |
+| Sealed puzzles, version 4, reviewer B | reviewer | Opus | max | 750,763 | six kinds of the draw | 9 found, 0 serious | wait for A |
+| New player Lena: films and the drawing pen | player | Haiku | default | 191,292 | sequence.grids, order.drawing | 10 of 12 solved; two not understood (film ball 2, a loop with hops) | |
 
 "Last run": a restart of the machine at about 18:04 UTC stopped these six builders after two to three hours. They went on from their saved state, and only the part after the restart has a number.
 
