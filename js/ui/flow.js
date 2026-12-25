@@ -405,7 +405,7 @@
     const it = TR.remake(recipe), t = it && TR.type(it.type); if (!it || t && t.case) return U.toast('This puzzle needs another version of the app.'); if (!t || !M.free(it)) return U.toast('This one is kept for later.'); if (M.closed(S, t.kind)) return U.toast(`${nameOf(t.place)} opens later for you.`);
     const open = S.side && S.side.sent && S.side.sent.step.recipe === recipe ? S.side.sent : null, how = r => r.helped ? 'Solved, with a hint' : r.first ? 'Solved, first try' : 'Solved, second try';
     F.touch(); puzzle({ what: 'puzzle', type: it.type, recipe, role: 'sent', slot: 'sent' }, { mode: 'sent', title: 'Sent to you', state: open && open.state, then: r => {
-      U.full(root, `<h1>${r.solved ? how(r) + '.' : 'That one kept its secret.'}</h1><button class="btn" data-back>Send it back with your result</button>`, S.intro ? 'Continue' : 'Start', () => { root.onclick = null; if (S.intro) home(); else F.on(); });
+      U.full(root, `<h1>${r.solved ? how(r) + '.' : 'Not solved this time.'}</h1><button class="btn" data-back>Send it back with your result</button>`, S.intro ? 'Continue' : 'Start', () => { root.onclick = null; if (S.intro) home(); else F.on(); });
       also('[data-back]', () => U.give(`${r.solved ? how(r) : 'It beat me'}. Your turn.\n${TR.brand.address ? TR.brand.address + '#p=' + recipe : 'Code: ' + recipe}\nMade by the Chimera community: <${TR.brand.chimera}>`, 'Copied.'));
     } });
   };

@@ -224,6 +224,7 @@ The counts of "found" are the numbered points in each report, not single puzzles
 | New player, Set or seen as a tree | tester | Haiku | default | 179,641 | setseen (first five right at once, then hard) | | |
 | 81 everyday cases, 27 pictures, a small world for sums | builder | Opus | high | 515,436 (last run) | bet, objection, settle | | |
 | Fixes of two types with numbers, two more built | builder | Opus | max | 495,867 (last run) | guess.numbers, flaw.numbers, teach.numbers, twoways.numbers | | |
+| New player, 16 puzzles with numbers | tester | Haiku | default | 189,302 | teach.numbers (2 of 8), twoways.numbers (8 of 8) | | |
 
 "Last run": a restart of the machine at about 18:04 UTC stopped these six builders after two to three hours. They went on from their saved state, and only the part after the restart has a number.
 
