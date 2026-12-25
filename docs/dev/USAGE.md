@@ -259,6 +259,9 @@ The counts of "found" are the numbered points in each report, not single puzzles
 | Check after fixes, the drawing pen (first review on max) | reviewer | Fable | max | 543,978 | order.drawing | 16, 0 serious | |
 | Last fixes, teach and two ways with numbers | builder | Opus | max | 772,386 (last run) | teach.numbers, twoways.numbers | | |
 | Short check, pair 7 | reviewer | Opus | high | 288,059 | sequence.grids, sort.grids | 5, **2 serious** (one made worse by the last fixes, one older that both reviews had missed) | |
+| Last fixes of the drawing pen | builder | Opus | max | 585,867 (last run) | order.drawing | | |
+| Short check, pair 9 | reviewer | Opus | high | 313,977 | teach.numbers, twoways.numbers | 5, 0 serious (one false sentence made by the last fixes) | |
+| Check of the contract for the fourth build | reviewer | Fable | max | 489,824 | CONTRACTS-M4 | 24 points, 10 must change first | |
 
 "Last run": a restart of the machine at about 18:04 UTC stopped these six builders after two to three hours. They went on from their saved state, and only the part after the restart has a number.
 
