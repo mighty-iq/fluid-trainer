@@ -248,9 +248,9 @@ Language models write rules, ideas, cases and texts; the engine admits them (§1
 
 | Rounds a week | Hours | Puzzles | Cases | Types met | Kinds met | Lines named | Stops after that | Lines of their own | Time spent measuring |
 |---|---|---|---|---|---|---|---|---|---|
-| 6 | 6.8 | 218 | 64 | 22 | 19 | 10 | 14 | 1.7 | 9 % |
-| 12 | 13.3 | 482 | 93 | 37 | 22 | 12 | 31 | 5.2 | 12 % |
-| 24 | 25.7 | 1,059 | 143 | 53 | 22 | 12 | 65 | 8.8 | 9 % |
+| 6 | 6.8 | 216 | 64 | 24 | 19 | 10 | 14 | 1.6 | 9 % |
+| 12 | 13.4 | 483 | 93 | 44 | 22 | 12 | 33 | 5.5 | 12 % |
+| 24 | 25.5 | 1,065 | 143 | 53 | 22 | 12 | 64 | 8.5 | 9 % |
 
 A round takes 5.4 minutes at middle speed, 4.0 for quick and 8.0 for slow solvers. The app's own composer, with stand-ins for the types that aren't built yet (`tests/worlds.test.mjs`), gives a type of the third build 7 to 8 puzzles a player in twelve weeks at 12 rounds a week; three players in ten don't meet it in that time, the others get about ten. At 24 rounds a week everybody has met every type by week 7. In weeks 2 to 4 measuring takes about a sixth of the time at 6 rounds a week, less at the higher paces. How fast people learn, how often they slip (0 to 12 % of the puzzles they know) and how many recognise a line is assumed (`LEARN` in the script).
 
