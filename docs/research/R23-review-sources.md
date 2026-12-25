@@ -33,7 +33,7 @@ Checked against the texts above; each says who was tested and what wasn't.
 
 **And beside them, always, the study closest to this trainer:** "11,430 adults trained online for six weeks. The 4,678 who practised reasoning and planning puzzles got much better at those puzzles. On an untrained reasoning test they gained 0.17 of a standard deviation more than people who looked up quiz answers, and people who had practised memory, attention and maths gained slightly more still. Practising more often made no difference."
 
-## Corrections (26 December 2026, every paper opened again for the players' guide)
+## Corrections (25 December 2026, every paper opened again for the players' guide)
 The claims with their places in the papers: `guide/claims.json`.
 
 | Where | What the notes said | What the paper says |

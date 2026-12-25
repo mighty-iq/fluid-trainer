@@ -1,5 +1,5 @@
 {
- "about": "Statements about research for the players' guide. text = the sentence; limits = what has to stand near it, in our own words, or a remark for the writer. check \"paper\": the passage was found in the paper itself. read.seen \"page reader\": through a tool that answers questions about a page, so the wording of the page wasn't seen; \"own eyes\": in the text of the paper. All sentences are ours; nothing is quoted. DOIs marked false or missing weren't found on a page we opened: use the link. say_beside: the other claim that has to be on the same page. Written 26 December 2026 (UTC).",
+ "about": "Statements about research for the players' guide. text = the sentence; limits = what has to stand near it, in our own words, or a remark for the writer. check \"paper\": the passage was found in the paper itself. read.seen \"page reader\": through a tool that answers questions about a page, so the wording of the page wasn't seen; \"own eyes\": in the text of the paper. All sentences are ours; nothing is quoted. DOIs marked false or missing weren't found on a page we opened: use the link. say_beside: the other claim that has to be on the same page. Written 25 December 2026 (UTC).",
  "counts": {
   "claims": 40,
   "checked_in_paper": 40
