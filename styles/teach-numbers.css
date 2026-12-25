@@ -15,7 +15,7 @@
 .teach-numbers-tools{display:grid;justify-items:center;gap:4px}
 .teach-numbers-deal{display:flex;align-items:center;gap:6px;height:32px;font-size:min(calc(14px*var(--fs)),17px);color:var(--mute);font-weight:600}.teach-numbers-deal i{width:22px;height:15px;border:2px solid var(--mark);border-radius:4px;background:var(--mark2)}.teach-numbers-deal .teach-numbers-used{border-color:var(--edge);background:none}
 .teach-numbers-was{background:color-mix(in srgb,var(--line) 45%,var(--panel));border-style:dashed}
-.teach-numbers-order{margin:0;font-size:calc(14px*var(--fs));line-height:calc(20px*var(--fs));font-weight:650;text-align:center;text-wrap:balance}.teach-numbers-order small{font-size:.93em;color:var(--mute);font-weight:500}.teach-numbers-order span{white-space:nowrap;margin:0 3px}.teach-numbers-order i{font-style:normal;color:var(--mute);font-weight:500;font-size:.86em}
+.teach-numbers-order{margin:0;font-size:calc(14px*var(--g,1));line-height:calc(20px*var(--g,1));font-weight:650;text-align:center;text-wrap:balance}.teach-numbers-order small{font-size:.93em;color:var(--mute);font-weight:500}.teach-numbers-order span{white-space:nowrap;margin:0 3px}.teach-numbers-order i{font-style:normal;color:var(--mute);font-weight:500;font-size:.86em}
 .item.wide .teach-numbers-tools{gap:2px}.item.wide .teach-numbers-deal{height:26px}.item.wide .teach-numbers-order{font-size:13px;line-height:17px}.item.wide .teach-numbers-order small{font-size:12px}
 .teach-numbers-back{position:absolute;left:-5px;top:-6px;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--mark);color:var(--onmark);font-style:normal;font-weight:700;font-size:15px;line-height:1}
 .item.off .teach-numbers-back,.item.off .teach-numbers-hint{visibility:hidden}

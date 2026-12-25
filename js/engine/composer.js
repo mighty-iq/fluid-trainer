@@ -221,7 +221,7 @@
   /* ---------- everyday cases ---------- */
   C.pickCase = function (S, day, law) {
     if (S.caseDay.day !== day) S.caseDay = { day, n: 0 };
-    const all = forms().flatMap(t => TR.places[t.place].ideas.map(i => ({ t, i }))); if (!all.length) return null;
+    const all = forms().flatMap(t => TR.places[t.place].ideas.map(i => ({ t, i }))).filter(x => !M.waits(S, (TR.sealedTwins || {})[x.i.id])); if (!all.length) return null;      // a story that tells a sealed thought waits until that kind has been counted
     const r = rnd(S, 'case'), seen = x => S.casesMet[x.i.id] || { n: 0, at: -99 }, share = P().case ? { bet: 0.4, objection: 0.4, settle: 0.2 } : {};
     const tells = x => all.filter(c => c.i.law && c.i.law.id === x && !c.i.law.open && (!seen(c).n || S.round - seen(c).at >= P().case.again_after_rounds) && !(S.lines[x] && (S.lines[x].stops['life:' + c.i.setting] || S.lines[x].found['life:' + c.i.setting])));      // the stories that could be a place of this line. One the player has met lately isn't told again, however it went: some laws have two or three stories only
     const wait = N.waiting(S).find(x => tells(x).length && (N.needsCase(S, x) || (!Object.keys(S.lines[x].found).some(k => k.startsWith('life:')) && !thirdPlaces(S, x).length))), named = Object.keys(S.lines).filter(x => S.lines[x].named && S.lines[x].named.day !== day);

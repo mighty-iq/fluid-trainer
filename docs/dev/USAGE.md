@@ -252,6 +252,10 @@ The counts of "found" are the numbered points in each report, not single puzzles
 | Last fixes, 77 everyday cases | builder | Opus | high | 677,470 (last run) | bet, objection, settle | | |
 | Last fixes of the machines, round of fixes of the drawing pen | builder | Opus | max | 523,104 (last run) | order.machines, twoways.machines, order.drawing | | |
 | Last fixes, films and cards with pictures | builder | Opus | max | 463,603 (last run) | sequence.grids, sort.grids | | |
+| New player, 15 puzzles: drawing pen and cards | tester | Haiku | default | 208,861 | order.drawing (5 of 8), sort.grids (4 of 7) | | |
+| Short check: cases, numbers, machines | reviewer | Opus | high | 345,857 | 77 cases, guess.numbers, flaw.numbers, order.machines, twoways.machines | 5, 0 serious | |
+| Check after fixes, pair 9 (first review on max) | reviewer | Fable | max | 543,715 | teach.numbers, twoways.numbers | 16, 4 serious | |
+| Last look at the sealed puzzles, B | reviewer | Opus | max | 96,608 (last run) | the six kinds of the draw | 27, 6 serious | A missed 5 of the serious ones, B missed 1 (gossip only as smaller) |
 
 "Last run": a restart of the machine at about 18:04 UTC stopped these six builders after two to three hours. They went on from their saved state, and only the part after the restart has a number.
 

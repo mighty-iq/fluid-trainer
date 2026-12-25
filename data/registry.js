@@ -787,9 +787,79 @@ globalThis.TR.registry = [
    85
   ],
   "status": "live"
+ },
+ {
+  "id": "guess.numbers",
+  "place": "guess.numbers",
+  "hill": "guess",
+  "world": "numbers",
+  "region": "rule",
+  "kind": 4,
+  "role": "tester",
+  "laws": [],
+  "secs": [
+   40,
+   74,
+   120
+  ],
+  "status": "live"
+ },
+ {
+  "id": "flaw.numbers",
+  "place": "flaw.numbers",
+  "hill": "flaw",
+  "world": "numbers",
+  "region": "next",
+  "kind": 1,
+  "role": "solver",
+  "laws": [
+   "two"
+  ],
+  "secs": [
+   20,
+   38,
+   62
+  ],
+  "status": "live"
+ },
+ {
+  "id": "order.machines",
+  "place": "order.machines",
+  "hill": "order",
+  "world": "machines",
+  "region": "done",
+  "kind": 20,
+  "role": "programmer",
+  "laws": [
+   "order",
+   "back",
+   "key"
+  ],
+  "secs": [
+   36,
+   64,
+   105
+  ],
+  "status": "live"
+ },
+ {
+  "id": "twoways.machines",
+  "place": "twoways.machines",
+  "hill": "twoways",
+  "world": "machines",
+  "region": "assume",
+  "kind": 6,
+  "role": "solver",
+  "laws": [],
+  "secs": [
+   48,
+   88,
+   145
+  ],
+  "status": "live"
  }
 ];
 globalThis.TR.regions = [{"id":"next","name":"What comes next?"},{"id":"done","name":"What was done to it?"},{"id":"rule","name":"What is the rule?"},{"id":"true","name":"What must be true?"},{"id":"cause","name":"What made it happen?"},{"id":"much","name":"How much, how sure?"},{"id":"move","name":"What is the best move?"},{"id":"assume","name":"What did I assume?"},{"id":"life","name":"Real life"}];
 globalThis.TR.landmarks = [{"id":"sequence","region":"next","name":"Keep it going"},{"id":"missing","region":"next","name":"Missing piece"},{"id":"flaw","region":"next","name":"One is wrong"},{"id":"hidden","region":"next","name":null},{"id":"transform","region":"done","name":"Draw the after"},{"id":"order","region":"done","name":"Do the same"},{"id":"carry","region":"done","name":"Same rule, new things"},{"id":"roles","region":"done","name":"Same roles"},{"id":"sort","region":"rule","name":"In or out"},{"id":"guess","region":"rule","name":"Guess my rule"},{"id":"probe","region":"rule","name":"Probe the box"},{"id":"teach","region":"rule","name":"Teach the sorter"},{"id":"kinds","region":"rule","name":"Every jar its rule"},{"id":"moving","region":"rule","name":"Three cups"},{"id":"lineup","region":"true","name":"The queue"},{"id":"who","region":"true","name":"Who has what"},{"id":"constraint","region":"true","name":"Constraint grids"},{"id":"truth","region":"true","name":"Truth-tellers"},{"id":"switch","region":"true","name":"Switchboard"},{"id":"knows","region":"true","name":"Who knows?"},{"id":"enough","region":"true","name":"Enough?"},{"id":"spark","region":"cause","name":"What lights it?"},{"id":"fault","region":"cause","name":"What broke?"},{"id":"setseen","region":"cause","name":"Set or seen"},{"id":"barter","region":"much","name":"Swap your way"},{"id":"mix","region":"much","name":"Mixtures"},{"id":"evidence","region":"much","name":"How sure?"},{"id":"works","region":"much","name":"Does it work?"},{"id":"routes","region":"move","name":"The cheapest way"},{"id":"crates","region":"move","name":"Moving day"},{"id":"hands","region":"move","name":"Two hands"},{"id":"last","region":"move","name":"Last move"},{"id":"rival","region":"move","name":"Read the rival"},{"id":"code","region":"move","name":"Crack the lock"},{"id":"impossible","region":"assume","name":"Impossible?"},{"id":"twoways","region":"assume","name":"Two ways"},{"id":"unspoken","region":"assume","name":"Unspoken rules"},{"id":"objection","region":"assume","name":null}];
-globalThis.TR.traps = {"teach.figures":{"settle":[100,100,100,100,100,100,100,100,100,100,100,100]},"order.grids":{"fits":[19,4,0,40,60,80,100,100,100,100,100,100]},"probe.machines":{"fits":[0,0,0,0,0,0,0,0,0,17,20,0],"settle":[100,100,100,100,100,100,83,83,100,83,80,100],"else":[0,0,0,0,0,0,17,17,0,0,0,0]},"missing.figures":{"fits":[13,6,56,56,100,100,100,79,79,92,100,100]},"last":{"fits":[100,100,100,100,100,100,100,100,100,100,100,100]},"impossible":{},"truth":{"fits":[58,50,54,88,69,63,56,50,56,69,75,50]},"transform.grids":{"fits":[100,92,97,100,100,100,100,100,100,100,100,100]},"twoways.grids":{"fits":[100,100,100,100,100,100,0,0,0,0,0,0],"settle":[0,0,0,0,0,0,100,100,100,100,100,100]},"flaw.figures":{"fits":[83,69,81,65,84,90,92,67,56,100,88,79]},"sort.figures":{"fits":[100,100,100,100,100,100,100,100,100,100,100,100]},"guess.figures":{"settle":[69,60,73,83,81,68,72,75,67,92,83,84]},"carry.figures":{"fits":[100,100,100,100,100,100,100,100,100,100,100,100]},"sequence.numbers":{"fits":[100,63,75,80,100,100,100,100,100,100,100,100]},"kinds":{"fits":[100,97,100,100,100,100,100,100,100,100,100,100]},"lineup":{"fits":[88,88,100,100,100,98,100,92,98,95,97,88]},"who":{"fits":[88,100,100,98,100,97,100,92,100,100,97,100]},"knows":{"fits":[75,100,100,100,100,100,100,100,100,100,100,100]},"enough":{"else":[69,63,88,72,80,78,85,85,72,73,75,88]},"spark":{"settle":[50,67,67,67,75,83,100,100,100,89,90,85]},"fault":{"fits":[100,100,100,100,100,100,100,100,80,60,25,33],"settle":[0,0,0,0,0,0,0,0,20,40,75,67]},"barter":{},"evidence":{"else":[69,92,97,98,100,98,96,95,96,98,100,96]},"routes":{},"crates":{},"code":{"fits":[100,100,100,100,0,0,0,20,60,75,75,75],"settle":[0,0,0,0,100,100,100,80,40,25,25,25]},"moving":{"fits":[81,88,68,69,67,63,54,66,65,66,78,56],"else":[0,0,20,27,23,30,32,23,23,25,16,28]},"sequence.strings":{"fits":[100,100,100,100,100,100,100,78,78,100,100,100]},"sort.strings":{"fits":[100,100,100,100,100,100,100,100,100,100,100,100]},"sequence.networks":{"fits":[100,100,100,100,100,100,100,100,100,100,100,100]},"roles.networks":{"fits":[100,100,100,100,100,100,100,100,100,100,100,100]},"switch":{"fits":[0,25,40,40,30,33,34,21,43,50,52,53],"else":[100,75,60,60,70,68,66,79,57,50,48,48]},"mix":{"fits":[100,100,100,100,100,100,100,100,100,100,100,100]},"works":{"fits":[29,25,25,0,33,25,50,40,80,80,75,75],"else":[33,21,67,96,63,63,50,60,20,20,25,25]},"unspoken":{},"hands":{},"rival":{"fits":[100,100,100,100,100,100,100,100,100,80,80,75]},"constraint":{"fits":[100,100,100,100,100,100,100,100,100,100,100,100]},"setseen":{"fits":[100,100,100,70,14,17,33,20,29,38,29,25],"settle":[0,0,0,0,43,17,0,20,29,25,29,25],"else":[0,0,0,30,43,67,67,60,43,38,43,50]},"carry.strings":{"fits":[100,100,100,100,100,100,100,100,100,100,100,100]},"probe.strings":{"settle":[100,100,100,100,100,100,100,100,100,100,100,100]},"teach.strings":{"settle":[100,100,100,100,100,100,100,100,100,100,100,100]},"missing.grids":{"fits":[100,100,100,100,100,100,100,100,100,100,100,100]},"box":{"fits":[100,100,100,100,100,100,100,100,100,100,100,100]}};
+globalThis.TR.traps = {"teach.figures":{"settle":[100,100,100,100,100,100,100,100,100,100,100,100]},"order.grids":{"fits":[19,4,0,40,60,80,100,100,100,100,100,100]},"probe.machines":{"fits":[0,0,0,0,0,0,0,0,0,17,20,0],"settle":[100,100,100,100,100,100,83,83,100,83,80,100],"else":[0,0,0,0,0,0,17,17,0,0,0,0]},"missing.figures":{"fits":[13,6,56,56,100,100,100,79,79,92,100,100]},"last":{"fits":[100,100,100,100,100,100,100,100,100,100,100,100]},"impossible":{},"truth":{"fits":[58,50,54,88,69,63,56,50,56,69,75,50]},"transform.grids":{"fits":[100,92,97,100,100,100,100,100,100,100,100,100]},"twoways.grids":{"fits":[100,100,100,100,100,100,0,0,0,0,0,0],"settle":[0,0,0,0,0,0,100,100,100,100,100,100]},"flaw.figures":{"fits":[83,69,81,65,84,90,92,67,56,100,88,79]},"sort.figures":{"fits":[100,100,100,100,100,100,100,100,100,100,100,100]},"guess.figures":{"settle":[69,60,73,83,81,68,72,75,67,92,83,84]},"carry.figures":{"fits":[100,100,100,100,100,100,100,100,100,100,100,100]},"sequence.numbers":{"fits":[100,63,75,80,100,100,100,100,100,100,100,100]},"kinds":{"fits":[100,97,100,100,100,100,100,100,100,100,100,100]},"lineup":{"fits":[88,88,100,100,100,98,100,92,98,95,97,88]},"who":{"fits":[88,100,100,98,100,97,100,92,100,100,97,100]},"knows":{"fits":[75,100,100,100,100,100,100,100,100,100,100,100]},"enough":{"else":[69,63,88,72,80,78,85,85,72,73,75,88]},"spark":{"settle":[50,67,67,67,75,83,100,100,100,89,90,85]},"fault":{"fits":[100,100,100,100,100,100,100,100,80,60,25,33],"settle":[0,0,0,0,0,0,0,0,20,40,75,67]},"barter":{},"evidence":{"else":[69,92,97,98,100,98,96,95,96,98,100,96]},"routes":{},"crates":{},"code":{"fits":[100,100,100,100,0,0,0,20,60,75,75,75],"settle":[0,0,0,0,100,100,100,80,40,25,25,25]},"moving":{"fits":[81,88,68,69,67,63,54,66,65,66,78,56],"else":[0,0,20,27,23,30,32,23,23,25,16,28]},"sequence.strings":{"fits":[100,100,100,100,100,100,100,78,78,100,100,100]},"sort.strings":{"fits":[100,100,100,100,100,100,100,100,100,100,100,100]},"sequence.networks":{"fits":[100,100,100,100,100,100,100,100,100,100,100,100]},"roles.networks":{"fits":[100,100,100,100,100,100,100,100,100,100,100,100]},"switch":{"fits":[0,25,40,40,30,33,34,21,43,50,52,53],"else":[100,75,60,60,70,68,66,79,57,50,48,48]},"mix":{"fits":[100,100,100,100,100,100,100,100,100,100,100,100]},"works":{"fits":[29,25,25,0,33,25,50,40,80,80,75,75],"else":[33,21,67,96,63,63,50,60,20,20,25,25]},"unspoken":{},"hands":{},"rival":{"fits":[100,100,100,100,100,100,100,100,100,80,80,75]},"constraint":{"fits":[100,100,100,100,100,100,100,100,100,100,100,100]},"setseen":{"fits":[100,100,100,70,14,17,33,20,29,38,29,25],"settle":[0,0,0,0,43,17,0,20,29,25,29,25],"else":[0,0,0,30,43,67,67,60,43,38,43,50]},"carry.strings":{"fits":[100,100,100,100,100,100,100,100,100,100,100,100]},"probe.strings":{"settle":[100,100,100,100,100,100,100,100,100,100,100,100]},"teach.strings":{"settle":[100,100,100,100,100,100,100,100,100,100,100,100]},"missing.grids":{"fits":[100,100,100,100,100,100,100,100,100,100,100,100]},"guess.numbers":{"settle":[75,84,79,69,54,71,71,71,69,88,78,83]},"flaw.numbers":{"fits":[44,25,0,50,75,100,100,100,75,40,50,33]},"order.machines":{"fits":[100,100,100,100,100,100,100,100,100,100,100,100]},"twoways.machines":{"fits":[100,100,100,100,100,100,0,0,0,0,0,0],"settle":[0,0,0,0,0,0,100,100,100,100,100,100]},"box":{"fits":[100,100,100,100,100,100,100,100,100,100,100,100]}};
 globalThis.TR.unseen = ["teach.figures","probe.machines","truth","lineup","who","knows","code","sequence.numbers","barter","evidence","spark","box","vcopy","vgrain","vbang","vcases","vtongues","vkin"];

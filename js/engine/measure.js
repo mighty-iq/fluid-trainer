@@ -34,6 +34,8 @@
     const side = M.side(S, kind); if (!side || S.sealed.opened[kind] !== undefined || !set(kind)) return false;
     return left(S, kind, 'before') > 0 || (side === 'late' && (round === undefined ? S.round : round) < D().late_open_from_round);
   };
+  /** True until the player's twelve sealed puzzles of this kind are done: so long nothing is told that would teach one of their thoughts. */
+  M.waits = (S, kind) => !!kind && !!M.side(S, kind) && !!set(kind) && left(S, kind, 'before') + left(S, kind, 'after') > 0;
   /** The player opens a closed kind by hand. For the count it stays on its side. Returns the type that can be played now. */
   M.openKind = (S, kind) => { if (!M.closed(S, kind)) return null; S.sealed.opened[kind] = S.round; return set(kind).type; };
 

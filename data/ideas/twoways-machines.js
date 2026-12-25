@@ -123,7 +123,7 @@
     close: d => ['mine' + only([d.his, d.mine]), 'This card and the one beside it are different. When do both of them sleep?'], three: d => ['third', 'First find numbers that part two of them. Then look at the third.']
   };
   TR.helps['twoways.machines'] = {
-    ask: 'fits', kind: 'It has to make the shown number, and still end differently with the new one.', kinds: { settle: 'Look for the number with which the machines have to end differently.' },
+    ask: 'fits', kind: 'It has to make the shown number, but end differently with the new one.', kinds: { settle: 'Look for the number with which the machines have to end differently.' },
     where(it) { const d = it.data, l = d.opts ? null : rights(d), [at, say] = d.opts ? PLACE[it.idea](d) : (ORDER[it.idea] || []).map(k => LOOK[k](d, l)).find(Boolean) || door(it, l); return { at, say }; },
     decided: () => null      // two ends side by side decide it here, never one thing alone
   };

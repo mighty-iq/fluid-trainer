@@ -214,6 +214,26 @@
   "n": 192,
   "h": "2780328664"
  },
+ "guess.numbers": {
+  "version": 1,
+  "n": 105,
+  "h": "855299490"
+ },
+ "flaw.numbers": {
+  "version": 1,
+  "n": 138,
+  "h": "1509371049"
+ },
+ "order.machines": {
+  "version": 1,
+  "n": 195,
+  "h": "355320580"
+ },
+ "twoways.machines": {
+  "version": 1,
+  "n": 102,
+  "h": "97838443"
+ },
  "bet": {
   "version": 1,
   "n": 2196,
