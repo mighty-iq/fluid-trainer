@@ -101,3 +101,6 @@
 .cw-up{fill:var(--c1);fill-opacity:.24}.cw-bag{fill:var(--mark2);stroke:var(--ink);stroke-width:1.5;stroke-linejoin:round}
 .cw-van{fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}.cw-van.cab{fill:var(--mark2)}.cw-wh{fill:var(--panel);stroke:var(--ink);stroke-width:2.4}.cw-door{stroke:var(--ink);stroke-width:2.2;stroke-linecap:round}
 .cw-pc{fill:var(--panel);stroke:var(--ink);stroke-width:1.6}.cw-pc.no{fill:var(--bad2);stroke:var(--bad);stroke-width:2.4}.cw-pc.ok{fill:var(--ok2);stroke:var(--ok)}.cw-tick{fill:none;stroke:var(--ok);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+
+/* On a phone on its side the story and the claim stand beside the facts, among the keys: they stay there when the solution is told, or it would speak of something nobody sees any more. */
+.item.told:has(.tools .vo) .slot{grid-template-rows:auto minmax(0,1fr)}.item.told:has(.tools .vo) .tools{visibility:visible;margin-top:6px}.item.told:has(.tools .vo) .line{font-size:min(calc(16px*var(--fs)),18px);padding-top:4px}.item.told:has(.tools .vo) .say{font-size:1em!important}
