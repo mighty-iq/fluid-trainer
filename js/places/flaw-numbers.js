@@ -17,7 +17,7 @@
     { id: 'times', w: 1.5, params: () => [2, 3], cons: (p, t) => chain(t.length, 1, (a, b) => b === p * a), tell: p => p === 2 ? 'always double' : 'always three times as much' },
     { id: 'half', w: 2, params: () => [2], cons: (p, t) => chain(t.length, 1, (a, b) => 2 * b === a), tell: () => 'always half' },
     { id: 'third', w: 2.2, params: () => [3], cons: (p, t) => chain(t.length, 1, (a, b) => 3 * b === a), tell: () => 'three of each make the one before' },
-    { id: 'grow', w: 2.5, params: t => uniq(span(t.length - 2).map(i => t[i + 2] - 2 * t[i + 1] + t[i])).filter(p => p && Math.abs(p) < 30), cons: (p, t) => chain(t.length, 2, (a, b, c) => c - 2 * b + a === p), tell: p => `each step ${num(Math.abs(p))} ${p > 0 ? 'more' : 'less'} than the last` },
+    { id: 'grow', w: 2.5, params: t => uniq(span(t.length - 2).map(i => t[i + 2] - 2 * t[i + 1] + t[i])).filter(p => p && Math.abs(p) < 30), cons: (p, t) => chain(t.length, 2, (a, b, c) => c - 2 * b + a === p), tell: (p, t) => { const up = t.slice(1).every((x, i) => x >= t[i]), down = t.slice(1).every((x, i) => x <= t[i]); return `each step ${num(Math.abs(p))} ${up || down ? (p > 0) === up ? 'longer' : 'shorter' : p > 0 ? 'more' : 'less'} than the last`; } },
     { id: 'turns', w: 2.5, params: () => [2, 3], cons: (p, t) => span(t.length - p - 1).map(i => [[i, i + 1, i + p, i + p + 1], x => x[i + 1] - x[i] === x[i + p + 1] - x[i + p]]), tell: p => `${num(p)} steps take turns` },
     { id: 'again', w: 2, params: () => [2, 3, 4], cons: (p, t) => span(Math.max(0, t.length - p)).map(i => [[i, i + p], x => x[i] === x[i + p]]), tell: p => `the same ${num(p)} again and again` },
     { id: 'woven', w: 3, params: t => { const a = uniq(span(t.length - 2).filter(i => i % 2 === 0).map(i => t[i + 2] - t[i])), b = uniq(span(t.length - 2).filter(i => i % 2).map(i => t[i + 2] - t[i])); return a.flatMap(x => b.map(y => [x, y])); }, cons: (p, t) => chain(t.length, 2, (a, b, c, i) => c - a === p[i % 2]), tell: () => 'two rows take turns' },
@@ -42,7 +42,11 @@
     res('mult', 1.5, () => [2, 3, 4, 5, 6, 7, 8, 9], (a, b, p) => b === p * a, p => p === 2 ? 'always double' : `always ${num(p)} times as many`),
     res('sum', 2, t => uniq(pairOf(t).map(([a, b]) => a + b)), (a, b, p) => a + b === p, p => `left and right together make ${p}`),
     res('back', 2.5, () => [1], (a, b) => b === rev(a), () => 'the digits change places'),
+    res('ending', 2.5, () => [1], (a, b) => a % 10 === b % 10, () => 'left and right end alike'),
     res('digitsum', 3, () => [1], (a, b) => b === dsum(a), () => 'the digits of the left one together'),
+    res('digitgap', 3, () => [1], (a, b) => a > 9 && b === Math.abs(Math.floor(a / 10) - a % 10), () => 'how far the two digits are apart'),
+    res('digitprod', 3.2, () => [1], (a, b) => a > 9 && b === Math.floor(a / 10) * (a % 10), () => 'the two digits times each other'),
+    res('mirror', 3.4, () => [1], (a, b) => a > 9 && b === a + rev(a), () => 'the left one and its mirror image together'),
     res('selfsum', 3.5, () => [1], (a, b) => b === a + dsum(a), () => 'the left one and its own digits'),
     res('linear', 3, t => lines(t).filter(([q, m]) => m && q !== 1 && q !== -1), (a, b, p) => b === p[0] * a + p[1], p => p[0] > 0 ? `${p[0] === 2 ? 'double' : num(p[0]) + ' times as many'} and ${num(Math.abs(p[1]))} ${p[1] > 0 ? 'more' : 'less'}` : 'it goes down evenly'),
     { id: 'down', w: 2.5, params: t => uniq(right(t).slice(1).map((x, i) => x - right(t)[i])), cons: (p, t) => span(t.length / 2 - 1).map(r => [[2 * r + 1, 2 * r + 3], x => x[2 * r + 3] - x[2 * r + 1] === p]), tell: p => p ? `down the right side always ${Math.abs(p)} ${p > 0 ? 'more' : 'less'}` : 'always the same on the right' },
@@ -70,6 +74,9 @@
     { id: 'rank', w: 4, params: () => [1], cons: (p, t) => col(t, (c, a, b) => b[c] === a.slice(0, c).filter(x => x < a[c]).length), tell: () => 'below stands how many before it are smaller' },
     { id: 'rankup', w: 4, params: () => [1], cons: (p, t) => col(t, (c, a, b) => b[c] === a.slice(0, c).filter(x => x > a[c]).length), tell: () => 'below stands how many before it are bigger' },
     { id: 'rankafter', w: 4.2, params: () => [1], cons: (p, t) => { const n = t.length / 2; return span(n).map(c => [[...span(n).slice(c), n + c], x => x[n + c] === x.slice(c + 1, n).filter(y => y < x[c]).length]); }, tell: () => 'below stands how many after it are smaller' },
+    { id: 'seen', w: 3.8, params: () => [1], cons: (p, t) => col(t, (c, a, b) => b[c] === a.slice(0, c + 1).filter(x => x === a[c]).length), tell: () => 'below stands how often it was there so far' },
+    { id: 'ago', w: 4, params: () => [1], cons: (p, t) => col(t, (c, a, b) => b[c] === (a.slice(0, c).includes(a[c]) ? c - a.slice(0, c).lastIndexOf(a[c]) : 0)), tell: () => 'below stands how many steps ago it was there' },
+    { id: 'until', w: 4.2, params: () => [1], cons: (p, t) => { const n = t.length / 2; return span(n).map(c => [[...span(n).slice(c), n + c], x => { const j = span(n).find(i => i > c && x[i] === x[c]); return x[n + c] === (j === undefined ? 0 : j - c); }]); }, tell: () => 'below stands in how many steps it comes again' },
     { id: 'left', w: 3.2, params: t => { const n = t.length / 2; return uniq(span(n).map(c => t[n + c] + TR.sum(t.slice(0, c + 1)))); }, cons: (p, t) => { const n = t.length / 2; return span(n).map(c => [c ? [c, n + c - 1, n + c] : [0, n], x => x[n + c] === (c ? x[n + c - 1] : p) - x[c]]); }, tell: () => 'below stands what is left' },
     { id: 'best', w: 3, params: () => [1], cons: (p, t) => col(t, (c, a, b) => b[c] === Math.max(...a.slice(0, c + 1))), tell: () => 'below stands the biggest so far' },
     { id: 'plus', w: 1, params: t => { const n = t.length / 2; return uniq(span(n).map(c => t[n + c] - t[c])); }, cons: (p, t) => { const n = t.length / 2; return span(n).map(c => [[c, n + c], x => x[n + c] - x[c] === p]); }, tell: p => `below always ${Math.abs(p)} ${p > 0 ? 'more' : 'less'}` },
@@ -79,7 +86,7 @@
   ];
   const FAMILIES = { row: ROW, res: RES, table: TABLE, two: TWO }, can = (d, i) => !d.only || d.only.includes(i);
   /** Every reading of these numbers: { key, id, w, p, cons, bad: the constraints that don't hold }. */
-  function readings(d, t, upto) { const out = []; for (const f of FAMILIES[d.form]) { if (upto !== undefined && f.w > upto) continue; for (const p of f.params(t, d)) { const cons = f.cons(p, t, d); if (!cons.length) continue; out.push({ key: f.id + ':' + JSON.stringify(p), id: f.id, w: f.w, p, cons, bad: cons.filter(([, ok]) => !ok(t)), tell: f.tell(p) }); } } return out; }
+  function readings(d, t, upto) { const out = []; for (const f of FAMILIES[d.form]) { if (upto !== undefined && f.w > upto) continue; for (const p of f.params(t, d)) { const cons = f.cons(p, t, d); if (!cons.length) continue; out.push({ key: f.id + ':' + JSON.stringify(p), id: f.id, w: f.w, p, cons, bad: cons.filter(([, ok]) => !ok(t)), tell: f.tell(p, t) }); } } return out; }
   /** Every single change that makes this reading true everywhere: [[cell, number] …]. */
   function mends(d, t, r) { if (!r.bad.length) return []; const cells = r.bad.reduce((l, [c]) => l.filter(i => c.includes(i)), span(t.length)).filter(i => can(d, i)), o = []; for (const i of cells) { const x = t.slice(), near = r.cons.filter(([c]) => c.includes(i)); for (let v = 0; v <= MOST; v++) { if (v === t[i]) continue; x[i] = v; if (near.every(([, ok]) => ok(x))) o.push([i, v]); } } return o; }
   /** Plain looks that all numbers but one have: whoever sees that taps the odd one out. */
@@ -88,21 +95,33 @@
   const HALF = { bill: ['rowsum', 'colsum'] };
   /** Is it fair? One change, and only one, puts the true reading right; nothing about as light as it is mended by another one, nothing holds as it stands, and no other number is the only one with or without a plain look. */
   function fair(d, k, v, truth) {
-    const l = readings(d, d.t), own = l.filter(r => r.id === truth); if (!own.length) return 'no truth'; const w = own[0].w; let hit = false;
-    for (const r of l) { if (!r.bad.length) { if (r.cons.length > 2 || r.id === truth || r.w < w + 1) return 'holds ' + r.id; continue; } if (r.w > w + 1.2 || (HALF[truth] || []).includes(r.id)) continue; const m = mends(d, d.t, r); for (const [i, x] of m) { if (i === k && x === v) { if (r.id === truth) hit = true; } else if (r.id === truth || r.cons.length > (d.form === 'table' ? 1 : 2)) return 'other ' + r.id; } }
+    const row = d.form === 'row', l = readings(d, d.t), own = l.filter(r => r.id === truth); if (!own.length) return 'no truth'; const w = own[0].w; let hit = false;
+    for (const r of l) { if (!r.bad.length) { if (r.cons.length > 2 || r.id === truth || r.w < w + 1) return 'holds ' + r.id; continue; } if (!row && r.w > w + 1.2 || (HALF[truth] || []).includes(r.id)) continue; const m = mends(d, d.t, r); for (const [i, x] of m) { if (i === k && x === v) { if (r.id === truth) hit = true; else if (row && w >= 3 && r.w <= 2.5) return 'cheap ' + r.id; } else if (r.id === truth || r.cons.length > (d.form === 'table' || r.id === 'turns' ? 1 : 2)) return 'other ' + r.id; } }
     if (!hit) return 'not mended'; const cells = d.only || span(d.t.length); if (cells.length > 5 && d.form === 'row') for (const f of LOOKS) { const y = cells.filter(i => f(d.t[i])), n = cells.filter(i => !f(d.t[i])); if (y.length === 1 && y[0] !== k || n.length === 1 && n[0] !== k) return 'odd one'; }
-    return '';
+    return row ? odder(d, k, v) : '';
   }
+  /** Rarer ways to read a row, as a yes or no about the whole of it. Nobody has to find them; but a row is not dealt if one of them holds as it stands, or is mended by another change. */
+  const df = t => { const o = []; for (let i = 1; i < t.length; i++) o.push(t[i] - t[i - 1]); return o; }, mod = (a, m) => (a % m + m) % m, one = l => { for (let i = 1; i < l.length; i++) if (l[i] !== l[0]) return false; return true; }, back = (l, n) => { for (let i = n; i < l.length; i++) if (l[i] !== l[i - n]) return false; return true; }, ratio = (l, q) => { if (!l[0]) return false; for (let i = 1; i < l.length; i++) if (l[i] !== q * l[i - 1]) return false; return true; }, next = (t, f) => { for (let i = 1; i < t.length; i++) if (t[i] !== f(t[i - 1])) return false; return true; }, pal = l => { for (let i = 0; i < l.length >> 1; i++) if (l[i] !== l[l.length - 1 - i]) return false; return true; }, prime = n => { if (n < 2) return false; for (let i = 2; i * i <= n; i++) if (n % i === 0) return false; return true; }, hours = t => t.every(x => x > 0 && x < 13);
+  const ODD = {
+    'steps times something': t => { const s = df(t); return [3, -1, -2, 0.5].some(q => ratio(s, q)); }, 'four steps take turns': t => t.length > 7 && back(df(t), 4), 'every step twice': t => { const s = df(t); return s.length > 5 && s[0] !== s[2] && s.every((x, i) => x === s[i - i % 2]) && one(df(s.filter((x, i) => i % 2 === 0))); }, 'steps woven': t => { const s = df(t); return s.length > 5 && one(df(s.filter((x, i) => i % 2 === 0))) && one(df(s.filter((x, i) => i % 2))); },
+    'woven, one of them by times': t => t.length > 6 && [0, 1].every(o => { const l = t.filter((x, i) => i % 2 === o); return one(df(l)) || [2, 3, 0.5].some(q => ratio(l, q)); }), 'three layers of steps': t => { if (t.length < 7) return false; const s = df(df(df(t))); return s[0] !== 0 && one(s); }, 'growth takes turns': t => t.length > 6 && back(df(df(t)), 2), 'growth by times': t => t.length > 6 && [2, 0.5].some(q => ratio(df(df(t)), q)), 'halfway back': t => next(t, x => (x + t[1] * 2 - t[0]) / 2) && t[0] !== t[1],
+    'a clock with steps in turn': t => hours(t) && back(df(t).map(x => mod(x, 12)), 2), 'a clock with growing steps': t => hours(t) && one(df(df(t)).map(x => mod(x, 12))), 'another round': t => { const m = Math.max(...t), s = df(t); if (t.some(x => x < 1)) return false; for (let q = m; q < m + 4; q++) if (q !== 12 && one(s.map(x => mod(x, q)))) return true; return false; }, 'past a hundred': t => one(df(t).map(x => mod(x, 100))), 'wheels with growing steps': t => one(df(t.map(x => Math.floor(x / 10))).map(x => mod(x, 10))) && one(df(df(t)).map(x => mod(x, 10))),
+    'less its own digits': t => next(t, x => x - dsum(x)), 'and its first digit': t => next(t, x => x + Math.floor(x / 10)), 'less its last digit': t => next(t, x => x - x % 10), 'the same from both ends': t => pal(t), 'steps the same from both ends': t => { const s = df(t); return s.length > 5 && !one(s) && pal(s); }, squares: t => t.every(x => Number.isInteger(Math.sqrt(x))), primes: t => t.every((x, i) => prime(x) && (!i || x > t[i - 1] && !span(x - t[i - 1] - 1).some(j => prime(t[i - 1] + 1 + j))))
+  };
+  function odder(d, k, v) { const x = d.t.slice(), l = Object.keys(ODD); if (l.some(n => ODD[n](x))) return 'holds, odd'; for (let i = 0; i < x.length; i++) { for (let q = 0; q <= MOST; q++) { x[i] = q; if (q !== d.t[i] && !(i === k && q === v)) for (const n of l) if (ODD[n](x)) return 'other, odd: ' + n; } x[i] = d.t[i]; } return ''; }
 
   /* ---------- why this answer? ----------
-     right · heavier { r }: after the change this reading holds everywhere · breaks { r, seen, stop }: a plain rule stands behind the change, and a number says no · breaks { how: 'place' }: the right one, not right yet · breaks { how: 'was' }: it was right before */
+     right · heavier { r }: after the change this reading holds everywhere · breaks { r, seen, stop }: a plain rule stands behind the change, and a number says no · breaks { how: 'place' }: the right one, not right yet · breaks { how: 'was' }: it was right before
+     own: the rule behind the change is the board's own. It is never called wrong then: what is wrong is that a second number wouldn't fit. */
+  /** What is true of the board once it is mended, in the words of the readings. */
+  const truths = it => { const t = it.data.t.slice(); t[it.answer[0]] = it.answer[1]; return new Set(readings(it.data, t).filter(r => !r.bad.length).map(r => r.tell)); };
   function reason(it, a) {
     const d = it.data, [k, v] = it.answer, [at, x] = a; if (at === k && x === v) return { end: 'right' }; const t1 = d.t.slice(); t1[at] = x;
     const now = readings(d, t1), fit = now.filter(r => !r.bad.length && r.cons.length > 2 && r.cons.some(([c]) => c.includes(at))).sort((p, q) => p.w - q.w)[0]; if (fit && d.half && d.half.includes(fit.id)) { const c = d.C, rows = fit.id === 'rowsum', stop = rows ? (d.t.length / c - 1) * c + at % c : Math.floor(at / c) * c + c - 1; return { end: 'breaks', how: rows ? 'rows' : 'columns', stop, seen: [] }; }
     if (fit) return { end: 'heavier', r: fit };
-    if (at === k) return { end: 'breaks', how: 'place', stop: k };
-    const l = now.filter(r => { const mine = r.cons.filter(([c]) => c.includes(at)); return r.w < 4.5 && mine.some(([, ok]) => ok(t1) && !ok(d.t)) && r.cons.length - r.bad.length > 1 && !(r.id === 'woven'); }).sort((p, q) => p.bad.length - q.bad.length + (p.w - q.w) * 0.5);
-    for (const r of l) { const w = walk(r, t1, at); if (w) return Object.assign({ end: 'breaks', r }, w); }
+    if (at === k) return { end: 'breaks', how: 'place', stop: k }; const own = truths(it);
+    const l = now.filter(r => { const mine = r.cons.filter(([c]) => c.includes(at)), n = r.cons.length - r.bad.length; return r.w < 4.5 && mine.some(([, ok]) => ok(t1) && !ok(d.t)) && n > 1 && (n >= r.bad.length || own.has(r.tell)) && r.id !== 'woven'; }).sort((p, q) => p.bad.length - q.bad.length + (p.w - q.w) * 0.5);
+    for (const r of l) { const w = walk(r, t1, at); if (w) return Object.assign({ end: 'breaks', r, own: own.has(r.tell) }, w); }
     return { end: 'breaks', how: 'was', stop: at };
   }
   /** The reading goes from the changed number onwards, then backwards, and stops at the first number that doesn't go with the others. */
@@ -129,14 +148,14 @@
   const known = w => !!(w.done || w.told), moved = (d, w) => w.at !== null && w.v !== null && w.v !== d.t[w.at], pieces = (d, w) => w.at === null ? d.t : d.t.map((x, i) => i === w.at ? w.v : x);
   function draw(d, w, box) {
     const g = geometry(d, box), t = pieces(d, w), end = known(w), ch = moved(d, w), sum = d.form === 'table' && d.sums;
-    const cells = t.map((v, i) => { const on = w.at === i, tap = can(d, i), cls = `${ID}-cell${tap ? '' : ` ${ID}-given`}${on ? ` ${ID}-${ch ? 'new' : 'on'}` : ''}${sum && (i % g.C === g.C - 1 || i >= g.n - g.C) ? ` ${ID}-sum` : ''}`, st = `left:${f1(g.at[i][0])}px;top:${f1(g.at[i][1])}px;width:${g.cw}px;height:${g.ch}px`, body = inner(v, { pen: on && ch, tag: end ? d.tags && d.tags[i] : '' });
+    const cells = t.map((v, i) => { const on = w.at === i, tap = can(d, i), cls = `${ID}-cell${on && w.full ? ` ${ID}-full${w.full}` : ''}${tap ? '' : ` ${ID}-given`}${on ? ` ${ID}-${ch ? 'new' : 'on'}` : ''}${sum && (i % g.C === g.C - 1 || i >= g.n - g.C) ? ` ${ID}-sum` : ''}`, st = `left:${f1(g.at[i][0])}px;top:${f1(g.at[i][1])}px;width:${g.cw}px;height:${g.ch}px`, body = inner(v, { pen: on && ch, tag: end ? d.tags && d.tags[i] : '' });
       return tap ? `<button class="${cls}" data-do="c${i}" data-at="c${i}" aria-pressed="${on}" aria-label="${g.R > 1 ? `Row ${Math.floor(i / g.C) + 1}, ` : ''}${i % g.C + 1}: ${v === null ? 'empty' : v}${on && ch ? ', changed' : ''}" style="${st}">${body}</button>` : `<span class="${cls}" data-at="c${i}" style="${st}">${body}</span>`; }).join('');
     const under = d.form === 'row' ? svg(g.w, g.h, thread(g)) : g.arrow ? svg(g.w, g.h, span(g.R).map(r => { const x = g.at[r * g.C + g.C - 1][0] - g.arrow - g.gx / 2 + 4, y = TOP + r * (g.ch + g.gy) + g.ch / 2, e = x + g.arrow - 2; return `<path class="${ID}-arrow" d="M${f1(x)} ${f1(y)}H${f1(e)}M${f1(e - 6)} ${f1(y - 5)}l6 5l-6 5"/>`; }).join('')) : '';
     return `<div class="${ID}-board" style="width:${f1(g.w)}px;height:${f1(g.h)}px">${under}${cells}</div>`;
   }
 
   const P = TR.place({
-    HALF,
+    HALF, truths, odder,
     id: 'flaw.numbers', name: 'One is wrong', world: 'numbers', version: 1, ruleFits: true, FAMILIES, readings, mends, fair, reason, geometry, can, dsum, rev, num,
     how: 'Exactly one number breaks the pattern. Tap it, then type the right one. If you tap another number, the first one goes back to what it was. When everything fits, tap Check.',
     levels: ['From left to right', 'What the digits do', 'Look two back', 'Two things at once', 'Rows and sums', 'It counts itself'],
@@ -144,13 +163,14 @@
 
     start: () => ({ at: null, v: null }),
     plate(it, w, box) { last = box; return draw(it.data, w, box); },
-    tools: (it, w) => w.at === null ? `<p class="${ID}-hint">Tap the one that is wrong.<br>The number keys come up here.</p>` : NU.pad(w.v),
+    tools: (it, w) => w.at === null ? `<p class="${ID}-hint">Tap the one that is wrong.<br>The number keys come up here.</p>` : NU.pad(w.v).replace('class="key" data-do="del"', `class="key ${ID}-erase" data-do="del"`).replace('</svg></button>', '</svg><small>Erase</small></button>'),
     toolsHeight: (it, v) => 108 + (it.guide && v.wide ? 6 : 0),
     tap(it, w, id) {
       const d = it.data, m = /^c(\d+)$/.exec(id), other = x => moved(d, w) && x.at !== w.at ? Object.assign(x, { back: 1 }) : x, take = i => other({ at: i, v: d.t[i], old: true }); if (known(w)) return w;
       if (m) { const i = +m[1]; if (d.t[i] === undefined || !can(d, i) || w.at === i) return w; return take(i); }
       const go = { left: -1, right: 1, up: -d.C, down: d.C }[id]; if (go) { const l = d.only || span(d.t.length); if (w.at === null) return take(l[0]); const j = w.at + go; return l.includes(j) ? take(j) : w; }
-      if (w.at === null) return w; const v = NU.padTap(w.v, !!w.old, id); if (v === undefined || v === w.v && !w.old) return w; return { at: w.at, v };
+      if (w.at === null) return w; if (/^d\d$/.test(id) && !w.old && w.v > 9) return { at: w.at, v: w.v, full: w.full === 1 ? 2 : 1 };      // two digits are all there is room for: the box shakes, the number stays
+      const v = NU.padTap(w.v, !!w.old, id); if (v === undefined || v === w.v && !w.old) return w; return { at: w.at, v };
     },
     main: (it, w) => ({ label: 'Check', ready: moved(it.data, w), final: true, why: w.at === null ? 'Tap the number that is wrong first.' : w.v === null ? 'Type the right number.' : 'Now type the right number.' }),
     ask: (it, w) => w.back && !known(w) ? 'Only one is wrong, so the other one went back. Now change this one.' : it.ask,
@@ -161,8 +181,8 @@
       const d = it.data, q = reason(it, a), t = d.t.map((x, i) => i === a[0] ? a[1] : x), show = (i, o) => inner(t[i], Object.assign({ pen: i === a[0] }, o)), steps = [], tick = (i, n) => steps.push({ at: 'c' + i, show: show(i, { tick: true }), ok: true, t: n }), stop = () => steps.push({ at: 'c' + q.stop, show: show(q.stop, { cross: true }), ok: false, t: 'stop' });
       if (q.end === 'right') return { end: 'right', say: d.right, steps: P.read(it, a), work: { at: a[0], v: a[1], done: true } };
       if (q.end === 'heavier') { uniq(q.r.cons.flatMap(c => c[0])).forEach(tick); return { end: 'heavier', say: 'That fits too. Another rule changes another number.', steps }; }
-      if (q.r) { q.seen.forEach(tick); stop(); return { end: 'breaks', say: `“${cap(q.r.tell)}”? The ${t[q.stop]} says no.`, steps }; }
-      stop(); return { end: 'breaks', say: q.how === 'place' ? 'This is the wrong one, yes. But the new number doesn’t fit.' : `The ${d.t[a[0]]} was right before. Now it breaks the pattern.`.replace(/^.*$/, x => q.how === 'rows' ? 'Every row adds up now. But this column doesn’t.' : q.how === 'columns' ? 'Every column adds up now. But this row doesn’t.' : x), steps };
+      const work = { at: a[0], v: a[1], old: true }; if (q.r) { q.seen.forEach(tick); stop(); return { end: 'breaks', say: q.own ? `With your ${a[1]}, the ${t[q.stop]} would be wrong, too. Only one is.` : `“${cap(q.r.tell)}”? The ${t[q.stop]} says no.`, steps, work }; }
+      stop(); return { end: 'breaks', say: q.how === 'place' ? 'This is the wrong one, yes. But the new number doesn’t fit.' : `The ${d.t[a[0]]} was right before. Now it breaks the pattern.`.replace(/^.*$/, x => q.how === 'rows' ? 'Every row adds up now. But this column doesn’t.' : q.how === 'columns' ? 'Every column adds up now. But this row doesn’t.' : x), steps, work };
     },
     /** The pattern, read from start to end, with its signs. */
     read(it, a) { const d = it.data, t = d.t.map((x, i) => i === a[0] ? a[1] : x), steps = []; d.waves.forEach((l, n) => { for (const i of l) steps.push({ at: 'c' + i, show: inner(t[i], { pen: i === a[0], tag: d.tags && d.tags[i] }), ok: true, t: n }); }); return steps; },

@@ -8,7 +8,7 @@
 
 /* the places and the cards that lie on them */
 .cards-slot{position:absolute;display:flex;align-items:center;gap:7px;padding:2px 0 2px 8px;border-radius:8px;border:1.6px solid var(--ink);background:var(--bg);font:inherit;text-align:left;color:var(--ink);margin:0;overflow:hidden}
-.slim .cards-slot{padding-left:6px}.slim .cards-slot .cards-i:not(.stay){display:none}.slim .cards-slot b{font-size:calc(13px*min(1.15,var(--fs)));line-height:1.02}
+.slim .cards-slot{padding-left:6px}.slim .cards-slot .cards-i:not(.stay){display:none}.slim .cards-slot .stay{width:18px;height:18px}.slim .cards-slot{gap:4px}.slim .cards-slot b{font-size:calc(13px*min(1.15,var(--fs)));line-height:1.02}
 .cards-slot b{font-weight:680;font-size:calc(14px*min(1.2,var(--fs)));line-height:1.08;flex:1;overflow:hidden;padding:1px 0}.cards-slot b.cards-big{font-size:calc(21px*min(1.15,var(--fs)))}
 .cards-slot .cards-i{width:24px;height:24px;flex:none}
 .cards-slot.mine{border-color:var(--mark);background:var(--mark2)}
@@ -46,3 +46,8 @@
 
 /* it works: a wave runs down the tower */
 .won .cards-slot{animation:cards-wave .5s ease-in-out both}.won .cards-slot:nth-of-type(2){animation-delay:.07s}.won .cards-slot:nth-of-type(3){animation-delay:.14s}.won .cards-slot:nth-of-type(4){animation-delay:.21s}@keyframes cards-wave{40%{transform:translateX(5px)}70%{transform:translateX(-2px)}}
+
+.cards-roof{position:absolute;left:8px;top:2px;display:flex;align-items:flex-end}.cards-roof svg{height:100%;width:auto;display:block}
+.cards-name{position:absolute;display:grid;align-items:center;font-weight:650;font-size:calc(13px*min(1.2,var(--fs)));line-height:1;color:var(--mute);white-space:nowrap}
+
+.cards-name.up{align-items:end;white-space:normal;font-size:12.5px}.bare .cards-slot{padding-left:4px}.bare .cards-slot b{font-size:12px}

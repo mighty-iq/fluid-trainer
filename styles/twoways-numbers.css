@@ -1,0 +1,28 @@
+/* Two ways, with numbers. Classes start with twoways-numbers-. */
+.twoways-numbers{display:grid;gap:16px;justify-items:center;align-content:center;width:100%}
+.twoways-numbers [data-at]{transition:opacity .2s}
+.twoways-numbers-say{display:flex;align-items:center;gap:8px;max-width:400px}.twoways-numbers-say svg{width:calc(44px + 8px*var(--fs));flex:none}
+.twoways-numbers-say p{margin:0;border:1.5px solid var(--ink);border-radius:12px;padding:7px 11px;background:var(--panel);font-weight:600;font-size:calc(15px*var(--fs));line-height:1.3}
+.twoways-numbers-row{display:flex;justify-content:center}
+.twoways-numbers-cell{position:relative;display:grid;place-items:center;width:var(--cw);height:var(--ch);background:var(--panel);border:1.5px solid var(--edge);border-radius:9px}
+.twoways-numbers-cell>b{font-size:21px;line-height:1;font-weight:700}
+.twoways-numbers-mine{border:2.5px dashed var(--mark);background:var(--mark2)}
+.twoways-numbers-cell.bad{border-color:var(--bad);box-shadow:0 0 0 2px var(--bad)}
+.twoways-numbers-tag{position:absolute;top:-10px;left:50%;transform:translateX(-50%);min-width:16px;height:15px;padding:0 3px;border-radius:7px;background:var(--ok);color:var(--bg);font-size:11.5px;line-height:15px;font-weight:700;white-space:nowrap;text-align:center;z-index:2}
+.twoways-numbers-tick,.twoways-numbers-cross{position:absolute;right:-5px;bottom:-5px;display:grid;place-items:center;width:17px;height:17px;border-radius:50%;z-index:2}
+.twoways-numbers-tick{background:var(--ok2);border:1px solid var(--ok)}.twoways-numbers-tick svg{width:11px;height:11px;fill:none;stroke:var(--ok);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.twoways-numbers-cross{background:var(--bad);width:20px;height:20px}.twoways-numbers-cross svg{width:13px;height:13px;fill:none;stroke:var(--bg);stroke-width:3.6;stroke-linecap:round}
+.twoways-numbers-note{margin:0;color:var(--mute);font-weight:600;font-size:calc(14px*var(--fs));min-height:calc(19px*var(--fs))}
+.twoways-numbers-build{display:grid;gap:6px;align-content:start}.twoways-numbers-law{margin:0;text-align:center;color:var(--mute);font-size:calc(13px*var(--fs));line-height:1.2;font-weight:600}
+
+/* one step, two rules */
+.twoways-numbers-top{display:flex;align-items:center;gap:12px}.twoways-numbers-top>svg{width:calc(44px + 8px*var(--fs));flex:none}
+.twoways-numbers-ex{display:flex;align-items:center;gap:10px;border:1.5px solid var(--ink);border-radius:12px;padding:8px 14px;background:var(--panel)}.twoways-numbers-ex b{font-size:24px;line-height:1.1}
+.twoways-numbers-arrow{fill:none;stroke:var(--mute);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.twoways-numbers-ways{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:440px}
+.twoways-numbers-way{position:relative;display:grid;grid-template-rows:auto 1fr auto;gap:4px;border:1.5px solid var(--edge);border-radius:12px;padding:8px 10px;background:var(--panel);text-align:center}.twoways-numbers-other{border-color:var(--mark)}
+.twoways-numbers-way small{color:var(--mute);font-weight:600;font-size:calc(12px*var(--fs))}.twoways-numbers-other small{color:var(--mark)}
+.twoways-numbers-way p{margin:0;font-weight:650;font-size:calc(14.5px*var(--fs));line-height:1.25;align-self:center}
+.twoways-numbers-way.bad{border-color:var(--bad);box-shadow:0 0 0 2px var(--bad)}
+.twoways-numbers-out{display:flex;align-items:center;justify-content:center;gap:7px;min-height:28px}.twoways-numbers-out>b{font-size:20px;line-height:1.2}.twoways-numbers-res{color:var(--mark)}.twoways-numbers-out i{position:static}
+.twoways-numbers-opts{height:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-items:center}.twoways-numbers-opts .key{height:52px;font-size:21px}.twoways-numbers-opts .on{border:2.5px solid var(--mark);background:var(--mark2)}

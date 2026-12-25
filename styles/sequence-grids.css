@@ -1,0 +1,27 @@
+/* Keep it going, with pictures. Everything here starts with sequence-grids-; the pieces come from world Grids. */
+.sequence-grids{display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;height:100%;gap:6px;position:relative}
+.sequence-grids-row{display:grid;gap:4px 8px;justify-content:center}
+.sequence-grids-one{display:flex;flex-direction:column;align-items:center;position:relative}.sequence-grids-one>b,.sequence-grids-next>b{font-size:11px;line-height:13px;font-weight:650;color:var(--ink2,var(--ink));font-variant-numeric:tabular-nums;white-space:nowrap}
+.sequence-grids-one>div{display:block;border-radius:3px;line-height:0}.sequence-grids-pic{display:block;overflow:visible}
+.sequence-grids-jump::before{content:'…';position:absolute;left:-9px;top:42%;font-weight:800;line-height:1;font-size:13px}
+/* the picture that is asked for */
+.sequence-grids-next{display:flex;flex-direction:column;align-items:center}.sequence-grids-next>b{font-size:13px;display:grid;place-items:center;color:var(--ink)}
+.sequence-grids-big{position:relative;padding:var(--m);box-sizing:border-box}
+.sequence-grids-sheet{display:grid;grid-auto-rows:var(--c);position:relative;box-shadow:0 0 0 2.5px var(--mark);border-radius:3px}.sequence-grids-old .sequence-grids-sheet{box-shadow:0 0 0 2px var(--edge)}
+.sequence-grids-c{width:var(--c);height:var(--c);padding:0;border:0;margin:0;background:none;box-shadow:inset -1px -1px 0 var(--line);display:grid;place-items:center;border-radius:0;color:var(--ink);min-width:0}
+.sequence-grids-big::before{content:'';position:absolute;inset:var(--m);background:var(--panel);border-radius:3px}.sequence-grids-c svg{width:100%;height:100%;display:block}
+.sequence-grids-won .sequence-grids-sheet{box-shadow:0 0 0 3px var(--ok);background:var(--ok2)}
+.sequence-grids-under{position:absolute;inset:0;pointer-events:none;opacity:.75}.sequence-grids-under .gr-sheet,.sequence-grids-under .gr-lines{display:none}.sequence-grids-ghost{fill:none;stroke:var(--p);stroke-width:1.300;stroke-dasharray:2.6 2.4}
+/* the film: in the run, and when the player lets it play */
+.sequence-grids-lay{position:absolute;inset:0;pointer-events:none;z-index:3}.sequence-grids-lay.lit,.sequence-grids-next>b.lit{outline:none;box-shadow:none;background:none}
+.sequence-grids-yes .gr-sheet{stroke:var(--ok);stroke-width:2.4}.sequence-grids-film{position:absolute;inset:0;pointer-events:none;z-index:2}.sequence-grids-film>div{position:absolute;inset:0;opacity:0;animation:sequence-grids-film .44s linear}
+@keyframes sequence-grids-film{0%,99%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.sequence-grids-film{display:none}}
+.running .sequence-grids-one{opacity:.55;transition:opacity .2s}.running .sequence-grids-one:has(.lit){opacity:1}
+.sequence-grids-one>div.lit{outline:2.5px solid var(--mark);outline-offset:1px}.sequence-grids-one>div.bad{outline:3px solid var(--bad);outline-offset:1px}
+.sequence-grids-odd{fill:var(--bad2);stroke:var(--bad);stroke-width:1.6}.sequence-grids-cross{fill:none;stroke:var(--bad);stroke-width:2.4;stroke-linecap:round}.sequence-grids-none{fill:none;stroke:var(--edge);stroke-width:1.600;stroke-dasharray:3 2.4}
+.sequence-grids-sun circle{fill:var(--lamp)}.sequence-grids-sun path{stroke:var(--lamp);stroke-width:1.700;stroke-linecap:round;fill:none}
+.sequence-grids-pop{animation:sequence-grids-pop .3s cubic-bezier(.2,.75,.25,1)}@keyframes sequence-grids-pop{0%{transform:scale(.2)}}
+/* the keys */
+.sequence-grids-keys{display:flex;gap:8px;justify-content:center;height:100%}.sequence-grids-keys .key{height:48px;display:flex;align-items:center;justify-content:center;gap:4px;padding:0 4px}
+.sequence-grids-ink{flex:1 1 0;max-width:84px;min-width:44px}.sequence-grids-ink svg{width:30px;height:30px}.sequence-grids-word{flex:1.2 1 0;max-width:104px;font-size:min(calc(13px*var(--fs)),15px);font-weight:650;line-height:1.05;white-space:nowrap}.sequence-grids-word svg{width:18px;height:18px;flex:none;fill:currentColor}

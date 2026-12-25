@@ -1,0 +1,29 @@
+/* In or out, with pictures: two grounds. IN has a fence around it, OUT is open. The same look as the hill's first world (styles/sort.css); classes start with sort-grids-. */
+.sort-grids-board{position:relative;color:var(--ink)}
+.sort-grids-pen{position:absolute;left:0;top:0;box-sizing:border-box;border:2px solid var(--ink);border-radius:14px;background:var(--panel)}
+.sort-grids-won .sort-grids-pen{border-color:var(--ok)}
+.sort-grids-head{position:absolute;top:0;display:grid;place-items:center;font-size:12px;letter-spacing:.09em;font-weight:750;line-height:1}
+.sort-grids-hin{left:0}.sort-grids-hout{right:0;color:var(--mute)}
+.sort-grids-card{position:absolute;box-sizing:border-box;display:grid;place-items:center;margin:0;padding:0;border:1.5px solid var(--edge);border-radius:7px;background:var(--bg);color:var(--ink);z-index:1}
+.sort-grids-pic{display:block;overflow:visible;pointer-events:none}.sort-grids-lines{fill:none;stroke:var(--line);stroke-width:1}
+.sort-grids-new{z-index:3}.sort-grids-now{border:2px solid var(--mark);box-shadow:0 0 0 3px var(--mark2)}.sort-grids-set{background:var(--mark2);border-color:var(--mark)}
+.sort-grids-spot{position:absolute;box-sizing:border-box;border:1.5px dashed var(--line);border-radius:7px}
+.sort-grids-count{fill:var(--ok2);stroke:var(--ok);stroke-width:2.2}.sort-grids-dim{fill:none;stroke:var(--mute);stroke-dasharray:3 2.4;stroke-width:1.6}
+.sort-grids-ring{fill:none;stroke:var(--mark);stroke-width:2.2;stroke-dasharray:3.500 2.4}
+.sort-grids-ok{position:absolute;right:-6px;top:-6px;width:18px;height:18px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 1.5px var(--bg);display:grid;place-items:center;z-index:2}.sort-grids-ok svg{width:12px;height:12px;fill:none;stroke:var(--bg);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.sort-grids-card.lit{filter:none;border-color:var(--ink)}.sort-grids-card.bad,.sort-grids-frame.bad{border-color:var(--bad);box-shadow:0 0 0 2px var(--bad);background:var(--bad2);z-index:4}.sort-grids-card.bad .sort-grids-count{stroke:var(--bad);fill:none}
+/* the player's own cards */
+.sort-grids-lab{position:absolute;display:flex;align-items:center;gap:5px;font-size:12px;line-height:1;font-weight:600;color:var(--mute);white-space:nowrap}.sort-grids-lab b{width:14px;height:14px;border-radius:50%;border:1.5px solid currentColor;display:grid;place-items:center;font-size:10px;font-weight:800;flex:none}
+.sort-grids-lab.sort-grids-on{color:var(--ink)}.sort-grids-lab.sort-grids-on b{background:var(--mark);border-color:var(--mark);color:var(--onmark)}
+.sort-grids-wait{position:absolute;box-sizing:border-box;border:1.5px dashed var(--line);border-radius:9px}
+.sort-grids-frame{position:absolute;box-sizing:border-box;border:2px solid var(--mark);border-radius:4px;background:var(--bg);display:grid;grid-template-columns:repeat(4,var(--c));grid-auto-rows:var(--c);z-index:3}
+.sort-grids-cell{position:relative;display:grid;place-items:center;padding:0;margin:0;border:0;border-radius:0;background:none;box-shadow:inset -1px -1px 0 var(--line);min-width:0;color:var(--ink)}.sort-grids-cell>svg{width:100%;height:100%;display:block}
+.sort-grids-lock{background:var(--line)}.sort-grids-lock i{position:absolute;left:2px;top:1px;width:11px;height:13px}.sort-grids-lock i svg{display:block;width:11px;height:13px;fill:var(--mute);stroke:none}.sort-grids-lock i path{fill:none;stroke:var(--mute);stroke-width:1.800}
+.sort-grids-turned{box-shadow:inset 0 0 0 2.5px var(--mark);background:var(--mark2)}
+/* the lower part */
+.sort-grids-tools{padding:0 5px;box-sizing:border-box;display:flex;gap:10px;align-items:center;justify-content:center;height:100%}
+.sort-grids-go{flex:1;max-width:210px;height:48px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:calc(18px*var(--fs));font-weight:750}.sort-grids-go svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.sort-grids-hint{color:var(--mute);font-size:min(calc(13.500px*var(--fs)),15.500px);line-height:1.2;font-weight:550;margin:0;text-align:center}
+.sort-grids-keys{display:grid;grid-template-rows:minmax(0,1fr) 46px;gap:3px;justify-items:stretch;align-items:center}.sort-grids-keys>div{display:flex;gap:10px;justify-content:center;height:46px}.sort-grids-keys .key{flex:1;max-width:120px;height:46px;display:grid;place-items:center}.sort-grids-keys .key svg{width:30px;height:30px}
+.sort-grids-cap{margin:0;font-size:min(calc(16px*var(--fs)),19px);line-height:1.25;font-weight:600;text-align:center;text-wrap:balance;width:100%}.sort-grids-own b{color:var(--mark)}.sort-grids-real{font-weight:700}.sort-grids-keys>.sort-grids-cap{grid-row:1/3;align-self:center}
+.sort-grids-tools.lit{filter:none}.sort-grids-tools.bad{animation:none}
