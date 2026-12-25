@@ -239,6 +239,8 @@ The counts of "found" are the numbered points in each report, not single puzzles
 | Round of fixes, three types with pictures | builder | Opus | max | 273,651 (last run) | sequence.grids, sort.grids, missing.grids | | |
 | Round of fixes, 77 cases left | builder | Opus | high | 617,230 (last run) | bet, objection, settle | | |
 | Last fixes, three types with beads | builder | Opus | max | 383,634 (last run) | carry.strings, probe.strings, teach.strings | | |
+| Set or seen, last five points | builder | Opus | max | 691,425 (last run) | setseen | | |
+| New player, 25 everyday cases | tester | Haiku | default | 226,111 | bet, objection, settle (21 of 25) | | |
 
 "Last run": a restart of the machine at about 18:04 UTC stopped these six builders after two to three hours. They went on from their saved state, and only the part after the restart has a number.
 
