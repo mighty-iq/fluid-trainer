@@ -78,7 +78,7 @@
     tell(item) {
       const d = item.data, a = item.answer, s = [];
       for (const i of a === 'stand' ? [0, 1, 2, 3] : [a]) { if (d.table) s.push({ at: 'table', show: table(d, last.w, d.opts[i]), ok: true }); if (whole(d)) s.push({ at: 'f' + i, show: null, ok: true }); s.push({ at: 'claim', show: claim(d, a === 'stand' ? 'bounce' : 'comes', i), ok: true }); }
-      s.push({ at: 'claim', show: a === 'stand' ? claim(d, 'stands') : claim(d, d.fine ? 'bounce' : 'sinks', a), ok: true }); return { say: d.why, steps: s, work: { pick: a, tried: [] } };
+      s.push({ at: 'claim', show: a === 'stand' ? claim(d, 'stands') : claim(d, d.fine ? 'bounce' : 'sinks', a), ok: true }); return { say: (a === 'stand' ? 'None of these. ' : '') + d.why, steps: s, work: { pick: a, tried: [] } };
     },
     refuted: (item, a) => a === item.answer ? null : a === 'stand' ? { at: 'f' + item.answer } : { at: 'claim' },
     why: item => item.data.why,

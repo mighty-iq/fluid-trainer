@@ -316,7 +316,7 @@
     },
     tell(item) {
       const d = item.data, a = item.answer, steps = a === 'stand' ? [0, 1, 2, 3].map(i => ({ at: 'claim', show: claim(d, 'bounce', i), ok: true })).concat({ at: 'claim', show: claim(d, 'stands'), ok: true }) : [{ at: 'claim', show: claim(d, 'comes', a), ok: true }, { at: 'claim', show: claim(d, 'sinks', a), ok: true }];
-      return { say: d.why, steps, work: { pick: a, tried: [] } };
+      return { say: (a === 'stand' ? 'None of these. ' : '') + d.why, steps, work: { pick: a, tried: [] } };
     },
     refuted: (item, a) => a === item.answer ? null : a === 'stand' ? { at: 'f' + item.answer } : { at: 'claim' },
     why: item => item.data.why,

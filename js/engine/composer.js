@@ -227,7 +227,7 @@
     const wait = N.waiting(S).find(x => tells(x).length && (N.needsCase(S, x) || (!Object.keys(S.lines[x].found).some(k => k.startsWith('life:')) && !thirdPlaces(S, x).length))), named = Object.keys(S.lines).filter(x => S.lines[x].named && S.lines[x].named.day !== day);
     law = law || wait || (named.length && r.chance(P().lines.cases_for_named_lines) ? N.pick(S, named.filter(x => tells(x).length), 'life:', day, r) : null);
     let c = law ? tells(law) : []; if (!c.length) c = all.filter(x => !(x.i.law && x.i.law.open));
-    { const near = x => ((TR.cases.twins || {})[x.i.id] || []).some(t => S.casesMet[t] && S.round - S.casesMet[t].at < P().case.again_after_rounds), far = c.filter(x => !near(x)); if (far.length) c = far; }      // the same thought in another story waits as long as the same story
+    { const near = x => ((TR.cases.twins || {})[x.i.id] || []).some(t => S.casesMet[t] && S.round - S.casesMet[t].at < P().case.again_after_rounds), plain = x => !(x.i.law && x.i.law.open), rested = x => S.round - seen(x).at >= P().case.again_after_rounds; c = [c.filter(x => !near(x) && rested(x)), all.filter(x => plain(x) && !near(x) && rested(x)), all.filter(x => plain(x) && rested(x)), c].find(l => l.length); }      // a story, and the same thought in another story, waits; a line waits rather than telling it again too soon
     const recent = windowOf(S, 4).flatMap(z => z.types), low = Math.min(...c.map(x => seen(x).n)); c = c.filter(x => seen(x).n === low);
     const pick = c.map(x => [(recent.includes(x.t.id) ? 1 : 0) - share[x.t.id] + r() * 0.8 + seen(x).at / 1e6, x]).sort((a, b) => a[0] - b[0])[0][1];
     const item = TR.make(pick.t.id, pick.i.id, 1, r.int(2 ** 31)); if (!item) return null;
