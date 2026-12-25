@@ -2,6 +2,7 @@
   node tools/build.mjs; python3 tests/e2e/visitor_test.py [--only vgames,vpuppet] [--size phone,small,big,side,desk] [--shots]"""
 import argparse, pathlib, sys
 from playwright.sync_api import sync_playwright
+import fast  # noqa: F401
 a = argparse.ArgumentParser(); a.add_argument('--only', default=''); a.add_argument('--size', default='phone,small,big,side,desk'); a.add_argument('--shots', action='store_true'); o = a.parse_args(); ROOT = pathlib.Path(__file__).resolve().parents[2]; OUT = ROOT / 'tests/out'; bad = good = 0
 SIZES = {'phone': (390, 844, 100), 'small': (360, 560, 100), 'big': (360, 640, 130), 'side': (640, 300, 100), 'desk': (1366, 768, 100)}
 def ok(c, what):

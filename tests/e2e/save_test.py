@@ -1,6 +1,7 @@
 """Saving: reload, two windows, backup and restore, deleting, saves of every earlier shape, an update while something is open, a sandboxed preview, blocked storage. Uses the stand-in places with --fake."""
 import pathlib, sys, json, http.server, threading, functools
 from playwright.sync_api import sync_playwright
+import fast  # noqa: F401
 ROOT = pathlib.Path(__file__).resolve().parents[2]; bad = 0; FAKE = '--fake' in sys.argv
 def ok(c, what):
     global bad

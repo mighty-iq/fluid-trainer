@@ -3,6 +3,7 @@
    A sealed puzzle must show no solution in any state, after a reload in any phase and in the small preview: python3 tests/e2e/item_test.py [--quick]"""
 import json, pathlib, sys
 from playwright.sync_api import sync_playwright
+import fast  # noqa: F401
 ROOT = pathlib.Path(__file__).resolve().parents[2]; bad = 0; n = 0; QUICK = '--quick' in sys.argv
 def ok(c, what):
     global bad
@@ -70,7 +71,7 @@ with sync_playwright() as pw:
     go(Q); fill('trap'); main(); idle(); k = p.evaluate("()=>{const a=S1.state.lastAnswer;return[...document.querySelectorAll('.tools [data-do]')].map(n=>n.dataset.do).find(d=>TR.places.missing.tap(item,S1.state.work,d)!==S1.state.work)}"); p.evaluate("k=>document.querySelector('.tools [data-do=\"'+k+'\"]').click()", k); ok(st('phase') == 'broke', 'a tap right behind the verdict is a slip'); p.wait_for_timeout(420); p.click(f'.tools [data-do="{k}"]'); ok(st('phase') == 'second' and not p.evaluate("()=>TR.same(TR.places.missing.value(item,S1.state.work),S1.state.lastAnswer)"), 'a key after the verdict counts at once')
     go(Q); fill('trap'); main(); idle(); main(); p.evaluate("()=>document.querySelector('[data-ui=main]').click()"); ok('answer from before' in say(), 'the pale button says what is missing')
     for q in (Q, {'type': 'last', 'idea': 'bridge', 'level': 3}):
-        go(q); fill('trap'); main(); idle(); main(); p.evaluate("()=>{S1.state.lastAnswer=null}"); fill('trap'); main(); p.wait_for_function("()=>S1.state.phase==='told'&&!S1.busy", timeout=20000); ok(say() == p.evaluate("()=>TR.places[item.place].tell(item,S1.state.work).say"), q['type'] + ': after the second miss the reason stands there without a reload')
+        go(q); fill('trap'); main(); idle(); main(); p.evaluate("()=>{S1.state.lastAnswer=null}"); fill('trap'); main(); p.wait_for_function("()=>S1.state.phase==='told'&&!S1.busy", timeout=20000); ok(say().replace('Solution. ', '', 1).strip() == p.evaluate("()=>TR.places[item.place].tell(item,S1.state.work).say"), q['type'] + ': after the second miss the reason stands there without a reload')
     # --- the quick answer (only where its run doesn't speak of the player)
     R = Q; Q = {'type': 'teach.figures', 'idea': 'twins', 'level': 3}
     go(Q, {'quick': True}); fill('right'); main(); idle(); ok(vis('[data-ui=quick]'), 'the quick answer can be watched'); w = p.evaluate('()=>JSON.stringify(S1.state.work)'); p.click('[data-ui=quick]'); idle(); ok('The quick answer.' in say() and p.locator('.stage .bad').count() > 0 and p.evaluate('()=>JSON.stringify(S1.state.work)') == w and st('phase') == 'right' and p.is_hidden('[data-ui=quick]'), 'it plays, stops where it breaks, once: ' + say()); s = p.evaluate('()=>saved'); main(); ok(res()['first'] and res()['solved'], 'and changes nothing'); go(Q, {'quick': True}, json.loads(s)); ok(p.is_hidden('[data-ui=quick]'), 'not offered again after a reload')
@@ -95,7 +96,7 @@ with sync_playwright() as pw:
     SHOWN = "()=>{return[...document.querySelectorAll('.stage,.tools')].map(e=>e.innerHTML).join('').replace(/ (aria-pressed|tabindex|role|disabled|style)=\"[^\"]*\"| (disabled)|<!--.*?-->/g,'')}"
     for q in todo:
         for w in ('trap', 'right'):
-            name = f"sealed {q['type']} {q['idea']} {q['level']} {w}"; go(q, {'sealed': True}); why, answer = p.evaluate("()=>[TR.places[item.place].why(item),JSON.stringify(item.answer)]"); ok(p.inner_text('[data-ui=skip]') == 'I can’t tell', name + ': the way out')
+            name = f"sealed {q['type']} {q['idea']} {q['level']} {w}"; go(q, {'sealed': True}); why, answer = p.evaluate("()=>[TR.places[item.place].why(item),JSON.stringify(item.answer)]"); ok(p.inner_text('[data-ui=skip]') == 'Pass', name + ': the way out')
             if w == 'trap' and not p.evaluate("()=>!!(item.trap||item.law)"): continue
             fill(w); before = p.evaluate(SHOWN); work = p.evaluate('()=>JSON.stringify(S1.state.work)'); main(); idle(); ok(st('phase') == 'closed' and say().strip() == ('That’s right.' if w == 'right' else 'Not this one.'), f'{name}: {st("phase")} {say()}')
             ok(p.evaluate(SHOWN) == before, f'{name}: the picture changed'); ok(not vis('[data-ui=fits]') and not vis('[data-ui=show]') and not vis('.look'), f'{name}: something else is offered'); s = p.evaluate('()=>saved')
@@ -105,6 +106,6 @@ with sync_playwright() as pw:
                 go(q, {'sealed': True}, d); text = p.inner_text('#app'); ok(p.evaluate('()=>JSON.stringify(S1.state.work)') == work and why not in text and p.evaluate(SHOWN) == before, f'{name}: comes back in {phase} with something new')
             ok(all(json.dumps(v, separators=(',', ':'), ensure_ascii=False) != answer or w == 'right' for k, v in json.loads(s).items() if k not in ('tries', 'ms', 'tapMs', 'count', 'hint')) and why not in s, f'{name}: the answer is in the save')
             small = p.evaluate("w=>{const P=TR.places[item.place];return P.plate(item,JSON.parse(w),{w:300,h:168})}", work); ok(why not in small and small == p.evaluate("w=>TR.places[item.place].plate(item,JSON.parse(w),{w:300,h:168})", json.dumps(json.loads(s)['work'], ensure_ascii=False)), f'{name}: the small preview'); go(q, {'sealed': True}, json.loads(s)); main(); ok(res()['solved'] == (w == 'right') and res()['first'] == (w == 'right') and not res()['passed'], f'{name}: result')
-        go(q, {'sealed': True}); p.click('[data-ui=skip]'); r = res(); ok(r['passed'] and not r['solved'] and r['first'] is False and not r['skipped'], f'{q["type"]}: I can’t tell')
+        go(q, {'sealed': True}); p.click('[data-ui=skip]'); r = res(); ok(r['passed'] and not r['solved'] and r['first'] is False and not r['skipped'], f'{q["type"]}: Pass')
     ok(not errs, 'errors: ' + ' | '.join(errs[:4])); b.close()
 print('item screen:', f'{n} checks of the options,', 'all ok' if not bad else f'{bad} failed'); sys.exit(1 if bad else 0)

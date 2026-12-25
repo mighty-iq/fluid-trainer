@@ -2,6 +2,7 @@
   python3 tests/e2e/tabs_test.py [--size phone,small,big,side,desk] [--look light|dark] [--week]     --week: pictures of the fifteen puzzles of this week's ladder in tests/out/"""
 import argparse, pathlib, sys, json
 from playwright.sync_api import sync_playwright
+import fast  # noqa: F401
 ROOT = pathlib.Path(__file__).resolve().parents[2]; OUT = ROOT / 'tests/out'; OUT.mkdir(parents=True, exist_ok=True)
 a = argparse.ArgumentParser(); a.add_argument('--size', default='phone,small,big,side,desk'); a.add_argument('--look', default='light'); a.add_argument('--week', action='store_true'); o = a.parse_args()
 SIZES = {'phone': (390, 844, 100), 'small': (360, 560, 100), 'big': (360, 640, 130), 'side': (640, 300, 100), 'desk': (1366, 768, 100)}; bad = 0; good = 0; now = ''

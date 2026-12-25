@@ -1,6 +1,7 @@
 """Every guided puzzle of every place: at each step tap what the guide points at, take it back with Undo, tap again. The guide must go back with it and the puzzle must come to its end: python3 tests/e2e/guide_test.py [--only a,b] [--file index.html]"""
 import argparse, pathlib, sys
 from playwright.sync_api import sync_playwright
+import fast  # noqa: F401
 a = argparse.ArgumentParser(); a.add_argument('--file', default='index.html'); a.add_argument('--only', default=''); o = a.parse_args(); ROOT = pathlib.Path(__file__).resolve().parents[2]; bad = 0
 def ok(c, what):
     global bad

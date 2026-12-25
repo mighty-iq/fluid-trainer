@@ -1,6 +1,7 @@
 """Opens every live place through "Try any place", with its guided puzzles, then plays one puzzle right and one wrong, on a phone: python3 tests/e2e/places_test.py [--file index.html] [--only a,b] [--size phone|small|side|desk]"""
 import argparse, pathlib, sys
 from playwright.sync_api import sync_playwright
+import fast  # noqa: F401
 a = argparse.ArgumentParser(); a.add_argument('--file', default='index.html'); a.add_argument('--only', default=''); a.add_argument('--size', default='phone'); a.add_argument('--root', default=str(pathlib.Path(__file__).resolve().parents[2])); a.add_argument('--shots', action='store_true'); o = a.parse_args()
 W, H = {'phone': (390, 844), 'small': (360, 560), 'side': (640, 300), 'desk': (1366, 768)}[o.size]; ROOT = pathlib.Path(o.root); OUT = ROOT / 'tests/out'; OUT.mkdir(parents=True, exist_ok=True); bad = 0
 def ok(c, what):
