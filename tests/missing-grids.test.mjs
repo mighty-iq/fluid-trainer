@@ -132,6 +132,10 @@ function plain(D, it) {
   for (const [name, l, full] of [['rows', R(b), R(z)], ['columns', C(b), C(z)]]) for (let i = 0; i + 2 < l.length; i++) for (let n = 3; i + n <= l.length; n++) { const g = l.slice(i, i + n), f = full.slice(i, i + n), m = g[0].map((_, k) => g.map(q => q[k]).filter(q => q !== '?')); if (g.some(open_) && m.every(q => new Set(q).size < 2) && m.reduce((a, q) => a + Math.max(0, q.length - 1), 0) >= 6 && new Set(m.flat()).size > 1 && f.some(q => q.join() !== f[0].join())) out.push(`${n} ${name} side by side are alike`); }
   /* stamps of 2 by 2: all kinds in every row or column of stamps, as many of each */
   if (b.w % 2 === 0 && b.h % 2 === 0) { const W2 = b.w / 2, H2 = b.h / 2, S = seq(H2).map(v => seq(W2).map(u => block(b, u, v))), Z = seq(H2).map(v => seq(W2).map(u => block(z, u, v))), hid = S.flat().filter(q => q.includes('?')); if (hid.length === 1 && W2 === 3 && H2 === 3) { const kinds = [...new Set(S.flat().filter(q => !q.includes('?')))], T = m => m[0].map((_, i) => m.map(q => q[i])); if (kinds.length === 3) { for (const [name, m, t] of [['row', S, Z], ['column', T(S), T(Z)]]) if (m.filter(q => !q.some(x => x.includes('?'))).every(q => new Set(q).size === 3) && m.some(q => q.some(x => x.includes('?')) && new Set(q).size === 3) && t.some(q => new Set(q).size < 3)) out.push(`every ${name} has all three stamps`); if (kinds.map(k => S.flat().filter(q => q === k).length).sort().join() === '2,3,3' && kinds.some(k => Z.flat().filter(q => q === k).length !== 3)) out.push('three of each stamp'); } } }
+  /* one colour in pairs, or never side by side */
+  for (const c of 'bog') { const at = g => cells(g).filter(q => g.at(...q) === c).map(([x, y]) => neighbours(g, x, y)), mine = l => l.filter(v => v === c).length, seen = at(b), whole = seen.filter(l => !l.includes('?')).map(mine); for (const k of [0, 1]) if (whole.length > 3 && whole.every(n => n === k) && seen.every(l => mine(l) <= k) && at(z).some(l => mine(l) !== k)) out.push(k ? `every ${c} has one ${c} beside it` : `no two ${c} side by side`); }
+  /* a path is found without the path: a slanting mirror that swaps two signs, its own line left out */
+  if (it.idea === 'snake' && b.w === b.h) for (const p of ['.obg', '.gob', '.bgo', 'b.og', 'ob.g', 'gbo.']) for (const m of [([x, y]) => [y, x], ([x, y]) => [b.w - 1 - y, b.w - 1 - x]]) { const l = cells(b).filter(q => m(q).join() !== q.join()), pair = l.filter(q => b.at(...q) !== '?' && b.at(...m(q)) !== '?'); if (pair.length > 11 && pair.every(q => turn(p, b.at(...q)) === b.at(...m(q))) && holes(D).every((q, k) => m(q).join() !== q.join() && b.at(...m(q)) !== '?' && turn(p, b.at(...m(q))) === it.answer[k])) out.push('no path needed, a slanting mirror gives it all'); }
   /* shutters: light where all are alike, where an even number is shut */
   if (it.idea === 'shutters') { const k = it.level === 12 ? 3 : 2, light = D.inks[1], f = { 'where they are alike': l => new Set(l).size === 1, 'where an even number is shut': l => l.filter(q => q === 'b').length % 2 === 0 }; for (const n in f) if (ways_(b, D, it).some(a => { if (a === it.answer) return false; const y = board(D, a); return cells(y).every(([u, v]) => v % (k + 1) !== k ? 'b.'.includes(y.at(u, v)) : y.at(u, v) === (f[n](seq(k).map(j => y.at(u, v - 1 - j))) ? light : '.')); })) out.push('light ' + n); }
   /* edges: a covered edge cell that could be empty */
@@ -150,10 +154,12 @@ const PLAY = (() => { const val = (b, x, y) => b.at(x, y) === null || b.at(x, y)
 /* ---------- the run ---------- */
 const held = TR.places.missing.ideas.filter(i => i.held); ok(!held.length, 'Missing piece holds ideas back now: look whether one of these pictures trains them: ' + held.map(i => i.id));
 const table = {}, times = [], rival = {}, share = {}, unread = {}; let puzzles = 0, sentences = 0, wrongs = 0, ends = {};
+/** Processor time of one make in ms. A slow one is made again twice and the fastest counts: the machine is shared, and a pause of others isn’t ours. */
+const cost = f => { const once = () => { const t = process.cpuUsage(); f(); const u = process.cpuUsage(t); return (u.user + u.system) / 1000; }; let c = once(); for (let k = 0; k < 2 && c > 100; k++) c = Math.min(c, once()); return c; };
 for (const idea of P.ideas) for (let level = idea.lv[0]; level <= idea.lv[1]; level++) {
   if (ONLY.length && !ONLY.includes(idea.id)) continue; const name = idea.id + ' ' + level, looks = new Set(), S = share[name] = {}, R = rival[name] = []; let n = 0; (table[level] = table[level] || []).push(idea.id + (idea.law ? ' (law)' : ''));
   for (let seed = FROM + 1; seed <= FROM + SEEDS; seed++) {
-    const c0 = process.cpuUsage(), it = TR.make(type, idea.id, level, seed), c1 = process.cpuUsage(c0); times.push((c1.user + c1.system) / 1000); if (!it) { say(false, name + ': nothing for seed ' + seed); continue; } n++; puzzles++;
+    let it = null; times.push(cost(() => { it = TR.make(type, idea.id, level, seed); })); if (!it) { say(false, name + ': nothing for seed ' + seed); continue; } n++; puzzles++;
     const D = it.data, full = board(D, it.answer), b = board(D), H = holes(D), tag = `${name} seed ${seed} ${it.recipe}`; looks.add(D.t);
     if (seed <= FROM + 25) { for (const x of TR.lint(it)) say(false, tag + ': ' + x); say(TR.same(TR.remake(it.recipe), it), tag + ': does not come back from its recipe'); }
     say(H.length === it.answer.length && H.length >= 2 && H.length <= 8, tag + ': ' + H.length + ' covered cells'); say([...it.answer].every(c => c === '.' || D.inks.includes(c)) && [...D.inks].every(c => D.t.includes(c)), tag + ': a key is missing or never seen'); say(new Set(it.answer).size > 1, tag + ': all covered cells are alike');
@@ -165,6 +171,7 @@ for (const idea of P.ideas) for (let level = idea.lv[0]; level <= idea.lv[1]; le
     for (const x of plain(D, it)) R.push(`${it.recipe}: “${x}”`);
     if (idea.id === 'films') for (const has of ['bg', 'og']) { const g = { w: b.w, h: b.h, at: (x, y) => { const c = b.at(x, y); return c === null || c === '?' ? c : has.includes(c) ? 'b' : '.'; } }, seen = cells(g).filter(q => g.at(...q) === 'b').length; for (const [id, f, need] of readings(D.w, D.h)) { if (/ [.bog]{4}$|<>/.test(id)) continue; const x = f(g); if (!x || x.n < need + 2 || seen < 4) continue; if (H.some(([u, v], k) => { const c = x.says[u + ',' + v]; return c !== undefined && c !== (has.includes(it.answer[k]) ? 'b' : '.'); })) R.push(`${it.recipe}: ${has[0]} alone: “${id}” (${x.n})`); } }
     for (const [id, c, v] of twins(b).concat(beside(b))) { const k = H.findIndex(q => q.join() === c); if (it.answer[k] !== v) R.push(`${it.recipe}: “${id}”`); }
+    if (idea.id === 'shutters' && level === 11) say(/sill/.test(P.plate(it, P.start(it), { w: 340, h: 400 })), tag + ': nothing shows where the second window begins');
     /* players without a rule */
     for (const [id, f] of Object.entries(PLAY)) { const a = H.map(([x, y]) => f(b, x, y)).join(''); S[id] = (S[id] || 0) + (a === it.answer); }
     /* wrong answers: the wrong door, every single cell changed, and some by chance */
@@ -188,6 +195,9 @@ function hint(it, D, x, q) {
   const b = board(D), [u, v] = [i % D.w, row - 1]; if (m = /^This piece touches (one other|no other|two others)\. How many can it still get\?$/.exec(x.say)) return b.at(u, v) === 'b' && neighbours(b, u, v).filter(c => c === 'b').length === { 'no other': 0, 'one other': 1, 'two others': 2 }[m[1]]; if (/^The shortest way home would touch this piece\.$/.test(x.say)) return q === 'decided' && b.at(u, v) === 'b';
   return false;
 }
+
+/* two puzzles of the third review that had a second answer */
+for (const x of ['missing.grids~1~census~9~8m', 'missing.grids~1~census~9~on3hb9']) { const it = TR.remake(x); ok(!it || !plain(it.data, it).length, `${x}: ${it && plain(it.data, it)}`); }
 
 /* ---------- what came out ---------- */
 const RULE = { card: 'upside down' };

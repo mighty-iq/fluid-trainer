@@ -19,6 +19,7 @@
 .missing-grids-cross{fill:none;stroke:var(--bad);stroke-width:2.6;stroke-linecap:round}
 .missing-grids-none{fill:none;stroke:var(--edge);stroke-width:1.6;stroke-dasharray:3 2.4}
 /* the rule, drawn over the picture */
+.missing-grids-sill{position:absolute;left:-4px;right:-4px;height:6px;margin-top:-3px;background:var(--ink);border-radius:3px;pointer-events:none;z-index:3}
 .missing-grids-lay{position:absolute;inset:0;pointer-events:none;z-index:4}.missing-grids-lay svg{width:100%;height:100%;display:block;overflow:visible;fill:none;stroke:var(--ink);stroke-linecap:round;stroke-linejoin:round}
 .missing-grids-lay .missing-grids-yes{stroke:var(--ok)}
 .missing-grids-axis{stroke-width:2.6;stroke-dasharray:6 4.5}.missing-grids-thin{stroke-width:2.2}.missing-grids-way{stroke-width:2;opacity:.85}.missing-grids-turn{stroke-width:2.6}

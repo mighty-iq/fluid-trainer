@@ -138,10 +138,11 @@
 
   /* ---------- drawing: the board ---------- */
   let lastBox = { w: 336, h: 288 };      // run() gets no box: it draws as big as the plate did
-  function geo(d, box) {
-    const W = Math.floor(Math.min(box.w, 560)), H = Math.max(box.h, 230), tight = W < 300, s = tight ? 29 : 35, t = tight ? 17 : 21, has = (l, i) => l.some(e => e[i]), dg = !!d.dg;
+  function geo(d, box, close) {
+    const W = Math.floor(Math.min(box.w, 560)), H = Math.max(box.h, 230), tight = close || W < 300, s = close ? 27 : tight ? 29 : 35, t = close ? 15 : tight ? 17 : 21, has = (l, i) => l.some(e => e[i]), dg = !!d.dg;
     const l = (d.rt.some(Boolean) ? t : 0) + (has(d.rows, 0) || dg ? s : 4), r = has(d.rows, 1) || dg ? s : 4, u = (d.ct.some(Boolean) ? t : 0) + (has(d.cols, 0) || dg ? s : 4), b = has(d.cols, 1) ? s : 4, q = Math.floor(Math.max(36, Math.min(62, (W - l - r) / d.C, (H - u - b - 2) / d.R)));
-    const w = l + r + q * d.C, h = u + b + q * d.R; return { q, s, t, x0: l, y0: u, w, h, l, r, u, b, R: d.R, C: d.C };
+    const w = l + r + q * d.C, h = u + b + q * d.R; if (h > H && !close) return geo(d, box, true);      // many signs on a low screen: the signs move closer
+    return { q, s, t, x0: l, y0: u, w, h, l, r, u, b, R: d.R, C: d.C };
   }
   const mid = (G, k, i) => (k === 'r' ? G.y0 : G.x0) + (i + 0.5) * G.q, put = (x, y, s, z) => `<g transform="translate(${f1(x)} ${f1(y)})${z ? ` scale(${z})` : ''}">${s}</g>`;
   /** A row or a column: its band and its signs. how: 'ok' it holds, 'bad' it doesn't, 'now' it is being looked at. */

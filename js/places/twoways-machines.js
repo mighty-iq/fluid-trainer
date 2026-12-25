@@ -15,7 +15,7 @@
 
   /* ---------- the plate ---------- */
   let last = { w: 336, h: 260 };
-  const ARROW = `<svg class="${ID}-to" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13.500 6.500 19 12l-5.500 5.500"/></svg>`, bulb = on => `<svg class="${ID}-bulb${on ? ' on' : ''}" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 14.200a5.500 5.500 0 1 1 7 0v2.300h-7z"/><path d="M9.500 20h5"/></svg>`;
+  const ARROW = `<svg class="${ID}-to" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13.500 6.500 19 12l-5.500 5.500"/></svg>`, bulb = on => `<svg class="${ID}-bulb${on ? ` ${ID}-lit` : ''}" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 14.200a5.500 5.500 0 1 1 7 0v2.300h-7z"/><path d="M9.500 20h5"/></svg>`;
   function layout(it, box) {
     const D = it.data, n = D.third ? 3 : 2, places = pick(it) ? Math.max(D.his.length, D.mine.length, (D.third || []).length) : Math.max(D.max, D.his.length), gap = box.w < 300 ? 6 : box.w > 420 ? 26 : 10, r = box.h < 270 ? 30 : 38, z = W.size(places, { w: Math.min(210, Math.floor((box.w - gap * (n - 1)) / n)), h: box.h - r - 8 }, { high: 70 });
     return { z, gap, r };
@@ -23,9 +23,9 @@
   /** s: null while the player thinks. While it runs { f: what falls [number, lamp?], k: how far, run: number of the shown run, or null, end: true when all lie below, bad: [numbers of machines], good, mood } */
   function board(it, w, L, s) {
     const D = it.data, { z, r } = L, me = pick(it), lamp = D.runs[0].length > 2, T = teams(it, w), now = s ? s.f : me ? w.at === null ? null : [D.opts[w.at]] : D.next, fresh = !s || s.run === null;
-    const runs = D.runs.map((q, i) => `<span class="${ID}-run${s && s.run === i ? ' now' : ''}" data-at="r${i}">${lamp ? bulb(q[2]) : ''}${W.ball(q[0], r)}${ARROW}${W.ball(q[1], r, { cls: 'out' })}</span>`).join('') + (me ? '' : `<span class="${ID}-run new" data-at="new"><small>new</small>${lamp ? bulb(D.next[1]) : ''}${W.ball(D.next[0], r, { cls: 'new' })}</span>`);
+    const runs = D.runs.map((q, i) => `<span class="${ID}-run${s && s.run === i ? ` ${ID}-now` : ''}" data-at="r${i}">${lamp ? bulb(q[2]) : ''}${W.ball(q[0], r)}${ARROW}${W.ball(q[1], r, { cls: 'out' })}</span>`).join('') + (me ? '' : `<span class="${ID}-run ${ID}-new" data-at="new"><small>new</small>${lamp ? bulb(D.next[1]) : ''}${W.ball(D.next[0], r, { cls: 'new' })}</span>`);
     const tower = ([name, cards], i) => {
-      const P = now && W.path(cards, now), busy = cards.some(Boolean), t = { z, cards, id: AT[i], ball: AT[i] + 'ball', path: P, tap: i === 1 && !me, hue: i === 1 ? 'mine' : 'his', look: (D.look + i * 2) % 5, name: i || z.w > 189 ? name : '', up: !!D.third && i > 0, fresh: fresh && i === 1, lamp: lamp ? now ? now[1] : D.next[1] : null, roof: i ? null : voice(s && s.mood || 'sure'), hint: i === 1 && !me && !busy && !s ? 'Tap a card. It comes here.' : null, cls: s && s.end ? (s.bad || []).includes(i) ? 'wrong' : s.good ? 'apart' : '' : '' };
+      const P = now && W.path(cards, now), busy = cards.some(Boolean), t = { z, cards, id: AT[i], ball: AT[i] + 'ball', path: P, tap: i === 1 && !me, hue: i === 1 ? 'mine' : 'his', look: (D.look + i * 2) % 5, name: i || z.w > 189 ? name : '', up: !!D.third && i > 0, fresh: fresh && i === 1, lamp: lamp ? now ? now[1] : D.next[1] : null, roof: i ? null : voice(s && s.mood || 'sure'), hint: i === 1 && !me && !busy && !s ? 'Tap a card. It comes here.' : null, wrong: !!(s && s.end && (s.bad || []).includes(i)), apart: !!(s && s.end && s.good) };
       if (P && s) t.k = Math.min(s.end ? 99 : s.k, P.stops.length - 1); else if (P && (me || !busy)) t.k = 0;
       return `<div class="${ID}-col" data-at="${AT[i]}">${W.tower(t)}</div>`;
     };
@@ -90,9 +90,9 @@
 
   /* ---------- making and checking ---------- */
   const plus = c => c.every(x => /^[+-]\d$/.test(x)), nearest = (tray, most, r) => { const c = [], far = l => { const v = W.out(l, feed(r)); return v === null ? 1e6 : Math.abs(v - r[1]); }; while (c.length < most) { let b = null; for (const x of W.singles(tray)) { const k = far([...c, x]); if (!b || k < b.k) b = { x, k }; } c.push(b.x); if (!b.k) break; } return c; };
-  /** Is this the Voice's machine with something put in? A card that sleeps would then always do. */
-  const within = (a, c) => { if (c.length <= a.length) return false; let i = 0; for (const x of c) if (x === a[i]) i++; return i === a.length; };
-  /** spec: { his, tray, max, run: [number, lamp?] or more of them, next: numbers that may be the new one, must: a card without which nothing is right, near: the first other row that fits has to end like the Voice's, why(answer, facts) → sentence or null, win, d, strict: 1 = neither a plain sum nor the nearest card step by step nor the Voice's cards turned round may be right (round: they may), look }
+  /** Is this the Voice's machine with something put in? A card that sleeps would then always do. Its cards count, and what they do: “+2, then −1” with a lid is “+1” with a lid. */
+  const alike = (a, b) => { const p = W.made(a, 1000), q = W.made(b, 1000); return p.every((v, x) => v === q[x]); }, lamps = c => c.some(x => / /.test(x)), within = (a, c) => { if (lamps(a) || lamps(c)) { let i = 0; for (const x of c) if (x === a[i]) i++; return c.length > a.length && i === a.length; } return c.length > 1 && c.some((_, k) => alike(c.filter((_, i) => i !== k), a)); };
+  /** spec: { his, tray, max, run: [number, lamp?] or more of them, next: numbers that may be the new one, must: a card without which nothing is right, near: the first other row that fits has to end like the Voice's, other(answer): false where the lightest right row isn’t what the idea means, one: only one row may be right, why(answer, facts) → sentence or null, win, d, strict: 1 = neither a plain sum nor the nearest card step by step nor the Voice's cards turned round may be right (round: they may), look }
       → item part, or null: another row has to fit all runs and end differently; the lightest of them is the answer. No row may be right that is the Voice's with cards put in.
       The wrong door is the lightest row that fits and ends like the Voice's, or else the lightest that misses by one */
   P.build = function (sp) {
@@ -100,7 +100,7 @@
     const book = W.book(sp.tray, sp.max), fit = book.fit(runs).map(i => book.rows[i]), other = fit.filter(c => !TR.same(c, sp.his)), clean = r => r.stops.every(s => s.x < 100);
     for (const n of sp.next) {
       const f = [].concat(n), v = W.out(sp.his, f); if (v === null || v > 99 || runs.some(r => r[0] === f[0] && r[2] === f[1])) continue; const ok = c => W.out(c, f) !== v, good = other.filter(ok); if (!good.length || sp.one && good.length > 1 || (sp.must && !good.every(c => c.some(x => x === sp.must)))) continue;
-      const answer = good[0], like = other.find(c => !ok(c)), end = W.out(answer, f); if (end === null || !clean(W.path(answer, f)) || (sp.near && (!like || !TR.same(other[0], like)))) continue;
+      const answer = good[0], like = other.find(c => !ok(c)), end = W.out(answer, f); if (sp.other && !sp.other(answer) || end === null || !clean(W.path(answer, f)) || (sp.near && (!like || !TR.same(other[0], like)))) continue;
       const right = c => c && c.length && runs.every(r => W.out(c, feed(r)) === r[1]) && ok(c); if (good.some(c => within(sp.his, c))) continue; if (sp.strict && (right(fit.find(plus)) || right(nearest(sp.tray, sp.max, runs[0])) || !sp.round && right(sp.his.slice().reverse()))) continue;
       const trap = like || book.rows.filter(c => !right(c) && ok(c) && W.out(c, feed(runs[0])) !== null).map((c, i) => [Math.abs(W.out(c, feed(runs[0])) - runs[0][1]), i, c]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(l => l[2])[0]; if (!trap) continue;
       const why = sp.why(answer, { a: runs[0][0], b: runs[0][1], n: f[0], v, end }); if (!why) continue;
@@ -113,7 +113,29 @@
     const T = [sp.his, sp.mine].concat(sp.third ? [sp.third] : []), shown = sp.runs.map(r => Array.isArray(r) ? r[0] : r), end = x => T.map(c => W.out(c, [x])), runs = shown.map(x => [x, W.out(sp.his, [x])]); if (runs.some(r => r[1] === null || end(r[0]).some(v => v !== r[1])) || new Set(sp.opts.concat(shown)).size < 4 + shown.length) return null;
     const parts = sp.opts.map(x => new Set(end(x)).size), all = sp.opts.map(end); if (all.some(l => l.some(v => v === null || v >= (sp.top || 100))) || parts.some((n, i) => (n === T.length) !== (i === sp.right))) return null;
     const wrong = sp.opts.map((x, i) => i).filter(i => i !== sp.right).sort((a, b) => parts[b] - parts[a] || Math.abs(sp.opts[b] - shown[0]) - Math.abs(sp.opts[a] - shown[0]));
-    return { ask: sp.third ? 'All three make the shown number. With which one do they all end differently?' : 'Both make the shown number. With which one do they end differently?', answer: sp.right, trap: { move: 'settle', answer: wrong[0] }, d: sp.d === undefined ? 0.5 : sp.d, data: { runs, his: sp.his, mine: sp.mine, third: sp.third || null, opts: sp.opts, look: sp.look || 0, why: sp.why, win: sp.win } };
+    const made = 'make the shown number' + (shown.length > 1 ? 's' : '');
+    return { ask: sp.third ? `All three ${made}. With which one do they all end differently?` : `Both ${made}. With which one do they end differently?`, answer: sp.right, trap: { move: 'settle', answer: wrong[0] }, d: sp.d === undefined ? 0.5 : sp.d, data: { runs, his: sp.his, mine: sp.mine, third: sp.third || null, opts: sp.opts, look: sp.look || 0, why: sp.why, win: sp.win } };
+  };
+  /* ---------- four numbers that give nothing away ---------- */
+  /* If the machines were drawn first, their numbers would tell: three that a card leaves alone look alike (18, 28, 38), and the right one is the odd one out. So the numbers are drawn first, four that stand for four puzzles:
+     with some machines of the pool the first of them is the right one, with others the second … Which one it is, and then with which machines, is drawn after that, evenly. */
+  const has = (v, x) => x > 30 ? v[1] >> x - 30 & 1 : v[0] >> x & 1, put = (v, x) => { if (x > 30) v[1] |= 1 << x - 30; else v[0] |= 1 << x; }, numbers = v => { const l = []; for (let x = 2; x < 61; x++) if (has(v, x)) l.push(x); return l; };
+  /** What each set of machines does to 2 … 60, as bits: part (all end differently), some (some of them do), same (all end alike), run (alike, and something happened on the way: good for showing).
+      o: { top: numbers stay below it (100), alike(machines) → x → false where they end alike for another reason than the idea’s, such a number isn’t used } */
+  P.pool = (list, o) => list.map(ms => {
+    const [A, B, C] = ms.map(c => W.made(c, o && o.top)), alike = o && o.alike && o.alike(ms), p = { ms, part: [0, 0], some: [0, 0], same: [0, 0], run: [0, 0] };
+    for (let x = 2; x < 61; x++) { const a = A[x], b = B[x], c = C ? C[x] : -2; if (a < 0 || b < 0 || c === -1) continue; if (a !== b && a !== c && b !== c) put(p.part, x); else if (a !== b || C && a !== c) put(p.some, x); else if (!alike || alike(x)) { put(p.same, x); if (a !== x) put(p.run, x); } } return p;
+  }).filter(p => numbers(p.part).length > 2 && numbers(p.run).length > 1 && numbers(p.same).concat(numbers(p.some)).length > 4);
+  /** → { opts: four numbers, right: the place of the right one, runs: the shown numbers, ms: the machines } or null */
+  P.even = function (r, pool, shown) {
+    const all = 0x7fffffff, fits = (p, O, i, s) => has(p.part, O[i]) && s.every(x => has(p.run, x)) && O.every((x, j) => j === i || has(p.same, x) || has(p.some, x)) && (p.ms.length < 3 || O.filter((x, j) => j !== i && has(p.some, x)).length > 1);
+    for (let t = 0; t < 20000; t++) {
+      const k = [r.int(pool.length), r.int(pool.length), r.int(pool.length), r.int(pool.length)]; if (k.some((a, i) => k.indexOf(a) !== i)) continue; const e = k.map(i => pool[i]), O = [];
+      for (let i = 0; i < 4; i++) { let a = all, b = all; for (let j = 0; j < 4; j++) { const p = e[j]; a &= j === i ? p.part[0] : p.same[0] | p.some[0]; b &= j === i ? p.part[1] : p.same[1] | p.some[1]; } if (!(a | b)) break; O.push(r.pick(numbers([a, b]))); }
+      if (O.length < 4) continue; const S = numbers([0, 1].map(w => e.reduce((q, p) => q & p.run[w], all))).filter(x => !O.includes(x)); if (S.length < shown) continue; const s = r.sample(S, shown).sort((a, b) => a - b);
+      const by = O.map((_, i) => pool.filter(p => fits(p, O, i, s))); if (by.some(l => !l.length)) continue; const i = r.int(4), p = r.pick(by[i]), order = r.shuffle([0, 1, 2, 3]); return { opts: order.map(j => O[j]), right: order.indexOf(i), runs: s, ms: p.ms };
+    }
+    return null;
   };
   Object.assign(P, { ends, teams, missRun });
 })();

@@ -1,11 +1,11 @@
 /* Two ways, with machines. Everything here starts with twoways-machines-; the towers, the balls and the cards come from world Cards. */
 .twoways-machines{display:grid;justify-items:center;gap:8px}.twoways-machines.lit,.twoways-machines .lit{filter:none}
 .twoways-machines-top{display:flex;align-items:center;justify-content:center;gap:20px}.twoways-machines-run{display:flex;align-items:center;border-radius:20px}.twoways-machines-run small{font-size:calc(13px*min(1.2,var(--fs)));font-weight:650;color:var(--mark);margin-right:6px}
-.twoways-machines-run.now{box-shadow:0 0 0 2.5px var(--edge)}
+.twoways-machines-run.twoways-machines-now{box-shadow:0 0 0 2.5px var(--edge)}
 .twoways-machines-to{width:22px;height:22px;flex:none;fill:none;stroke:var(--mute);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.twoways-machines-bulb{width:21px;height:21px;margin-right:2px;fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.twoways-machines-bulb.on path:first-child{fill:var(--lamp);stroke:var(--lamp)}
+.twoways-machines-bulb{width:21px;height:21px;margin-right:2px;fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.twoways-machines-bulb.twoways-machines-lit path:first-child{fill:var(--lamp);stroke:var(--lamp)}
 .twoways-machines-low{display:flex;align-items:flex-end;justify-content:center}
-.twoways-machines .cards-tower.apart .cards-ball:not(.copy){border-color:var(--ok);color:var(--ok)}
+.twoways-machines .cards-tower.cards-apart .cards-ball:not(.cards-copy){border-color:var(--ok);color:var(--ok)}
 .twoways-machines .cards-name{font-weight:680}.twoways-machines-col[data-at=mine] .cards-name{color:var(--mark)}
 .twoways-machines-opts{height:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
 .twoways-machines-opt{display:grid;place-items:center;text-align:center;font-size:calc(25px*min(1.15,var(--fs)));font-weight:720;font-variation-settings:"MONO" .5;padding:0}

@@ -1,5 +1,5 @@
 /* Keep it going, with pictures. A film of small pictures, at most 6 x 6 cells (or strips of 7); the player draws the next one, big, by tapping its cells, or marks where somebody stands after many steps.
-   item.data { w, h, f: the shown pictures ('b.o/…'), steps: the step of every shown picture and, last, of the asked one ([0,1,2,3] …), far: the pictures carry their step instead of a number, lamp: [side of the lamp or null, one per shown picture],
+   item.data { w, h, f: the shown pictures ('b.o/…'), steps: the step of every shown picture and, last, of the asked one ([0,1,2,3] …), far: the pictures carry their step instead of a number, lamp: [side of the lamp, one per shown picture, and one more if it is given in the asked picture, too],
                inks: the colours on the keys, one: 'each' (every colour stands there once) | 'single' (one piece, whatever its colour) | null, keep: the asked picture begins as a copy of the last one, only: colours that are asked for (far questions), rule: [family, settings], door: id of the reading behind the wrong door, why, win }
    answer     the asked picture as text        work  { a: the same, ink: the colour in the hand, old: 1 = from the last try, won: 1, film: the shown pictures play once more }
    P.rules    families of readings { name: (settings, data) → [{ id, w, say, next(s, i, h), first? }] }. The first one is the rule, the others are what else one may think in this story.
@@ -101,7 +101,7 @@
     const diff = (a, b) => { let n = 0; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) n++; return n; }; let best = -1, top = 1e9; for (let j = 0; j < D.n - 1; j++) { const n = diff(D.F[j], L); if (n <= top) { top = n; best = j; } } if (best >= 0) put('what came after the one most alike', D.F[best + 1]);
     /* the change once more: what came is there, and comes once more the same way */
     for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { put(`all one on ${dx}.${dy}`, paint(pieces(L, w).map(q => q.c === '#' ? q : Object.assign({}, q, { x: q.x + dx, y: q.y + dy })), w, h)); }
-    const way1 = pieces(L, w).map(q => { const a = pieces(P2, w).filter(x => x.c === q.c), b = pieces(L, w).filter(x => x.c === q.c); if (a.length !== 1 || b.length !== 1) return q; const x = 2 * q.x - a[0].x, y = 2 * q.y - a[0].y; return Object.assign({}, q, { x: Math.max(0, Math.min(w - 1, x)), y: Math.max(0, Math.min(h - 1, y)) }); }); put('everyone the last step once more', paint(way1, w, h));
+    const way1 = pieces(L, w).map(q => { const a = pieces(P2, w).filter(x => x.c === q.c), b = pieces(L, w).filter(x => x.c === q.c); if (a.length !== 1 || b.length !== 1) return q; const x = 2 * q.x - a[0].x, y = 2 * q.y - a[0].y; return Object.assign({}, q, { x: Math.max(0, Math.min(w - 1, x)), y: Math.max(0, Math.min(h - 1, y)) }); }); put('everyone the last step once more', paint(way1, w, h)); const back1 = (a, b, m) => { const c = 2 * a - b; return c < 0 || c >= m ? b : c; }; put('everyone on, back at the walls', paint(pieces(L, w).map(q => { const a = pieces(P2, w).filter(x => x.c === q.c), b = pieces(L, w).filter(x => x.c === q.c); return a.length !== 1 || b.length !== 1 ? q : Object.assign({}, q, { x: back1(q.x, a[0].x, w), y: back1(q.y, a[0].y, h) }); }), w, h));
     const f = new Int8Array(L); for (let i = 0; i < f.length; i++) if (!f[i]) for (const [a, b] of DIR) { const x = i % w + a, y = Math.floor(i / w) + b; if (x >= 0 && y >= 0 && x < w && y < h && L[y * w + x] && L[y * w + x] < 4) { f[i] = L[y * w + x]; break; } } put('it grows on all sides', f);
     if (D.only) for (const k in z) z[k] = text(paint(strip(D, pieces(code(z[k]), w)), w, h), w); return z;
   }
@@ -121,7 +121,7 @@
   /* ---------- where everything stands ---------- */
   const margin = D => D.lamp ? 0.72 : 0.06;
   function layout(D, box) {
-    const W0 = Math.floor(Math.min(box.w, 460)), H0 = box.h, n = D.n, m = 0.06, z = 2 * margin(D), gw = D.w + 2 * m, gh = D.h + 2 * m, lab = 13, gap = 8, big = D.far || D.T !== D.n ? 17 : 15; let best = null;
+    const W0 = Math.floor(Math.min(box.w, 460)), H0 = box.h, n = D.n, m = D.lamp && D.lamp.length > D.n ? 0.72 : 0.06, z = 2 * margin(D), gw = D.w + 2 * m, gh = D.h + 2 * m, lab = 13, gap = 8, big = D.far || D.T !== D.n ? 17 : 15; let best = null;
     for (let cols = 1; cols <= n; cols++) { const rows = Math.ceil(n / cols); for (let c = Math.min(58, Math.floor(W0 / gw)); c >= 36; c--) { const s = Math.min(c * 0.62, 26, (W0 - gap * (cols - 1)) / cols / (D.w + z), (H0 - 10 - big - c * gh - rows * (lab + 4)) / rows / (D.h + z)); if (s < 4) continue; const score = Math.min(s, 20) * 2.4 + Math.min(c, 50) - (cols * rows - n) * 1.2 - (rows > 1 && D.w <= 5 && cols < 3 && D.h > 2 ? 3 : 0); if (!best || score > best.score) best = { score, cols, rows, c, s: Math.floor(s * 4) / 4 }; } }
     if (!best) best = { cols: n, rows: 1, c: 36, s: Math.min(6, Math.floor((W0 - gap * (n - 1)) / n / (D.w + z) * 4) / 4) };      // a phone on its side
     return Object.assign(best, { w: W0, m, gw, gh, lab, gap, big });
@@ -131,24 +131,23 @@
   /* ---------- drawing ---------- */
   const none = `<rect class="${ID}-none" x="-7.500" y="-7.500" width="15" height="15" rx="3"/>`, tile = c => W.tile(c === '#' ? 'n' : c);
   const sun = (D, side) => { const w = D.w * U, h = D.h * U, [a, b] = SIDE[side], x = w / 2 + a * (w / 2 + 7.500), y = h / 2 + b * (h / 2 + 7.500); return `<g class="${ID}-sun" transform="translate(${x} ${y})"><path d="M0-6.800V6.800M-6.800 0H6.800M-4.800-4.800 4.800 4.800M4.800-4.800-4.800 4.800"/><circle r="4"/></g>`; };
-  /** One picture. o: { px: cell size, k: true = the pieces glide, no: what somebody expected (numbers), ghost: only pale outlines, big: without room for the lamp, lamp, cls } */
+  /** One picture. o: { px: cell size, k: true = the pieces glide, no: what somebody expected (numbers), big: without room for the lamp, lamp, cls } */
   function draw(D, s, o) {
-    const w = D.w * U, h = D.h * U, mg = o.big ? 0.06 : margin(D), m = mg * U, out = [], list = o.k ? s : pieces(paint(s, D.w, D.h), D.w); let lines = ''; for (let x = 1; x < D.w; x++) lines += `M${x * U} 0V${h}`; for (let y = 1; y < D.h; y++) lines += `M0 ${y * U}H${w}`;
+    const w = D.w * U, h = D.h * U, mg = o.big ? D.lamp && D.lamp.length > D.n ? 0.72 : 0.06 : margin(D), m = mg * U, out = [], list = o.k ? s : pieces(paint(s, D.w, D.h), D.w); let lines = ''; for (let x = 1; x < D.w; x++) lines += `M${x * U} 0V${h}`; for (let y = 1; y < D.h; y++) lines += `M0 ${y * U}H${w}`;
     const now = o.no ? paint(s, D.w, D.h) : null;
-    for (const q of list) { if (q.x < 0 || q.y < 0 || q.x >= D.w || q.y >= D.h) continue; const i = q.y * D.w + q.x; if (now && now[i] !== o.no[i]) continue; out.push(`<g${o.k ? ` data-k="s${q.k}"` : ''} transform="translate(${q.x * U + 10} ${q.y * U + 10})">${o.ghost ? `<rect class="${ID}-ghost gr-${q.c === '#' ? 'n' : q.c}" x="-7.200" y="-7.200" width="14.400" height="14.400" rx="3.500"/>` : `<g class="${q.fresh ? ID + '-pop' : ''}">${tile(q.c)}</g>`}</g>`); }
+    for (const q of list) { if (q.x < 0 || q.y < 0 || q.x >= D.w || q.y >= D.h) continue; const i = q.y * D.w + q.x; if (now && now[i] !== o.no[i]) continue; out.push(`<g${o.k ? ` data-k="s${q.k}"` : ''} transform="translate(${q.x * U + 10} ${q.y * U + 10})">${`<g class="${q.fresh ? ID + '-pop' : ''}">${tile(q.c)}</g>`}</g>`); }
     if (now) for (let i = 0; i < now.length; i++) if (now[i] !== o.no[i]) { const put = (v, x, y) => `<g transform="translate(${x} ${y}) scale(.56)">${v ? tile(V[v]) : none}</g>`; out.push(`<g transform="translate(${i % D.w * U + 10} ${Math.floor(i / D.w) * U + 10})"><rect class="${ID}-odd" x="-9.500" y="-9.500" width="19" height="19" rx="3"/>${put(o.no[i], -4, -4)}<path class="${ID}-cross" d="M-9 1 1-9"/>${put(now[i], 4.300, 4.300)}</g>`); }
     return `<svg class="${ID}-pic ${o.cls || ''}" viewBox="${f1(-m)} ${f1(-m)} ${f1(w + 2 * m)} ${f1(h + 2 * m)}" width="${f1((D.w + 2 * mg) * o.px)}" height="${f1((D.h + 2 * mg) * o.px)}" aria-hidden="true"><rect class="gr-sheet" x="0" y="0" width="${w}" height="${h}" rx="2"/><path class="gr-lines" d="${lines}"/>${o.lamp ? sun(D, o.lamp) : ''}${out.join('')}</svg>`;
   }
   const small = (D, g, j, o) => draw(D, pieces(D.F[j], D.w), Object.assign({ px: g.s, lamp: D.lamp && D.lamp[j] }, o));
   function plate(it, w, box) {
     const D = data(it), g = layout(D, box), a = code(w.a), blank = !a.some((v, i) => v && !D.fixed.includes(i)), step = D.steps[D.n]; last = box;
-    const row = range(D.n).map(j => { const jump = j && D.steps[j] - D.steps[j - 1] > 1; return `<div class="${ID}-one${jump ? ' ' + ID + '-jump' : ''}"><b>${label(D, j)}</b><div data-at="f${j}">${small(D, g, j)}</div></div>`; }).join('');
+    const row = range(D.n).map(j => { const jump = j && D.steps[j] - D.steps[j - 1] > 1; return `<div class="${ID}-one${jump ? ' ' + ID + '-jump' : ''}"><b>${label(D, j)}</b><div data-at="f${j}"${w.film && !w.won ? ` class="${ID}-shows" style="animation-delay:${(j * 0.9).toFixed(1)}s"` : ''}>${small(D, g, j)}</div></div>`; }).join('');
     const cells = range(D.w * D.h).map(i => { const v = a[i], say = `Row ${Math.floor(i / D.w) + 1}, cell ${i % D.w + 1}: ${WORD[V[v]]}`, face = v ? `<svg viewBox="-10 -10 20 20" aria-hidden="true">${tile(V[v])}</svg>` : ''; return D.fixed.includes(i) || w.won ? `<span class="${ID}-c">${face}</span>` : `<button class="${ID}-c" data-do="c${i}" aria-label="${say}">${face}</button>`; }).join('');
-    const ghost = !w.won && !D.far && !D.keep && D.T === D.n && !D.lamp ? `<div class="${ID}-under">${draw(D, pieces(D.F[D.n - 1], D.w).filter(q => q.c !== '#'), { px: g.c, big: 1, ghost: true })}</div>` : '';
-    const film = w.film && !w.won ? `<div class="${ID}-film" style="--n:${D.n}">${range(D.n).map(j => `<div style="animation-delay:${(j * 0.42).toFixed(2)}s">${small(D, { s: g.c }, j, { big: 1 })}</div>`).join('')}</div>` : '';
-    return `<div class="${ID}" style="width:${g.w}px;--c:${g.c}px;--m:${f1(g.m * g.c)}px"><div class="${ID}-row" style="grid-template-columns:repeat(${g.cols},auto)">${row}</div><div class="${ID}-next${w.won ? ' ' + ID + '-won' : ''}${w.old ? ' ' + ID + '-old' : ''}"><b data-at="n" style="height:${g.big}px">${D.far ? `after ${step} steps` : `picture ${step + 1}`}</b><div class="${ID}-big" style="width:${f1(g.gw * g.c)}px;height:${f1(g.gh * g.c)}px">${ghost}<div class="${ID}-sheet" style="grid-template-columns:repeat(${D.w},var(--c))">${cells}</div>${film}<div class="${ID}-lay" data-at="big"></div></div></div></div>`;
+const film = w.film && !w.won ? `<div class="${ID}-film" style="--n:${D.n}">${range(D.n).map(j => `<div style="animation-delay:${(j * 0.9).toFixed(1)}s">${small(D, { s: g.c }, j, { big: 1 })}<b>${label(D, j)}</b></div>`).join('')}</div>` : '';
+    return `<div class="${ID}" style="width:${g.w}px;--c:${g.c}px;--m:${f1(g.m * g.c)}px"><div class="${ID}-row" style="grid-template-columns:repeat(${g.cols},auto)">${row}</div><div class="${ID}-next${w.won ? ' ' + ID + '-won' : ''}${w.old ? ' ' + ID + '-old' : ''}"><b data-at="n" style="height:${g.big}px">${D.far ? `after ${step} steps` : `picture ${step + 1}`}</b><div class="${ID}-big" style="width:${f1(g.gw * g.c)}px;height:${f1(g.gh * g.c)}px">${D.lamp && D.lamp[D.n] ? `<div class="${ID}-under">${draw(D, [], { px: g.c, big: 1, lamp: D.lamp[D.n] })}</div>` : ''}<div class="${ID}-sheet" style="grid-template-columns:repeat(${D.w},var(--c))">${cells}</div>${film}<div class="${ID}-lay" data-at="big"></div></div></div></div>`;
   }
-  const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.500v13l11-6.500z"/></svg>';
+  const SIDES_ = { top: 'above', bottom: 'below', left: 'on the left', right: 'on the right' }, PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.500v13l11-6.500z"/></svg>';
   const plays = D => !D.far && D.T === D.n && D.n > 2, bare = (D, w) => text(D.F[0].map((v, i) => D.fixed.includes(i) ? 4 : 0), D.w), ending = D => text(D.F[D.n - 1], D.w);
   const tools = (it, w) => { const D = data(it), k = [...D.inks].map(c => `<button class="key ${ID}-ink" data-do="i${c}" aria-label="${WORD[c]}" aria-pressed="${w.ink === c}"><svg viewBox="-10 -10 20 20" aria-hidden="true">${tile(c)}</svg></button>`), empty = w.a === bare(D);
     if (!D.one) k.push(`<button class="key ${ID}-word" data-do="${empty ? 'copy' : 'clear'}">${empty ? 'copy' : 'clear'}</button>`); if (plays(D)) k.push(`<button class="key ${ID}-word" data-do="film" aria-label="Play the pictures">${PLAY}<span>play</span></button>`); return `<div class="${ID}-keys">${k.join('')}</div>`; };
@@ -164,18 +163,18 @@
   function walk(it, q) {
     const D = data(it), g = layout(D, last), steps = [], stop = q.stop, right = q.own === 0, lit = right ? ID + '-yes' : '';
     for (const i of stations(D, q)) {
-      const s = q.all[i], j = D.at[i], t = 't' + i; if (!s) continue; const asked = i === D.T, lamp = D.lamp && j !== undefined ? D.lamp[j] : null; if (stop && i > stop.i) break;
+      const s = q.all[i], j = D.at[i], t = 't' + i; if (!s) continue; const asked = i === D.T, lamp = D.lamp ? asked ? D.lamp[D.n] : j !== undefined ? D.lamp[j] : null : null; if (stop && i > stop.i) break;
       if (stop && i === stop.i) { const no = paint(s, D.w, D.h); steps.push({ at: 'n', show: caption(D, i, q.r.lap), ok: true, t }, { at: 'big', show: draw(D, s, { px: g.c, big: 1, k: true, lamp }), ok: true, t }, { at: 'big', show: draw(D, pieces(D.F[j], D.w), { px: g.c, big: 1, no, lamp }), ok: true, t: 'x' }, { at: 'f' + j, show: small(D, g, j, { no }), ok: false, t: 'x' }); break; }
       steps.push({ at: 'n', show: caption(D, i, q.r.lap), ok: true, t }, { at: 'big', show: draw(D, asked ? strip(D, s) : s, { px: g.c, big: 1, k: true, lamp, cls: asked ? lit : '' }), ok: true, t }); if (j !== undefined) steps.push({ at: 'f' + j, show: small(D, g, j, { cls: lit }), ok: true, t });
     }
     return steps;
   }
   const broken = (D, q) => `“${cap(q.r.say)}”? ${named(D, q.stop.j)} says no.`;
-  const NONE = (D, q) => q.at !== undefined ? D.far ? `That is step ${q.at}, not step ${D.T}.` : q.at > D.T ? 'That comes one picture later.' : 'That comes one picture earlier.' : D.one && D.far ? 'I know no way to count that ends there.' : `I know no rule that gives this. ${cap(num(q.off))} ${q.off === 1 ? 'cell doesn’t' : 'cells don’t'} fit.`;
+  const NONE = (D, q) => q.at !== undefined ? D.far ? `That is step ${q.at}, not step ${D.T}.` : q.at > D.T ? 'That comes one picture later.' : 'That comes one picture earlier.' : D.one && D.far ? 'Counting on ends somewhere else.' : `It looks different. ${cap(num(q.off))} ${q.off === 1 ? 'cell is' : 'cells are'} off.`;
 
   const P = TR.place({
     id: 'sequence.grids', name: 'Keep it going', world: 'pictures', version: 1, ruleFits: true, plateAgain: true,
-    how: 'The small pictures are a film. Draw the picture that is asked for: pick a colour, tap a cell; a second tap empties it. Sometimes it begins as a copy of the last picture, sometimes empty, with pale outlines of the last one. Black cells stay. Play shows the film.',
+    how: 'The small pictures are a film. Draw the picture that is asked for: pick a colour, tap a cell; a second tap empties it. Sometimes it begins as a copy of the last picture, sometimes empty. Black cells stay. Play shows the film.',
     levels: ['Every step the same', 'Walls, floors and light', 'It grows, hides, turns', 'One moves the other', 'How long is a round?', 'Two things at once'],
     ideas: [], script: {}, controls: () => null, rules: {},
 
@@ -202,7 +201,7 @@
     why: it => it.data.why,
     words(it, w) {
       const D = data(it), say = o => { const l = []; for (let i = 0; i < o.length; i++) if (o[i]) l.push(`${WORD[V[o[i]]]} in row ${Math.floor(i / D.w) + 1}, cell ${i % D.w + 1}`); return l.join(', ') || 'empty'; };
-      return `${D.h} rows of ${D.w} cells. ` + D.F.map((f, j) => `${named(D, j)}: ${say(f)}${D.lamp && D.lamp[j] ? `, lamp ${D.lamp[j] === 'top' ? 'above' : D.lamp[j] === 'bottom' ? 'below' : 'on the ' + D.lamp[j]}` : ''}.`).join(' ') + ` ${D.far ? `After ${D.T} steps` : `Picture ${D.T + 1}`}, to draw: ${say(code(w.a))}.`;
+      return `${D.h} rows of ${D.w} cells. ` + D.F.map((f, j) => `${named(D, j)}: ${say(f)}${D.lamp && D.lamp[j] ? `, lamp ${SIDES_[D.lamp[j]]}` : ''}.`).join(' ') + ` ${D.far ? `After ${D.T} steps` : `Picture ${D.T + 1}`}${D.lamp && D.lamp[D.n] ? `, lamp ${SIDES_[D.lamp[D.n]]}` : ''}, to draw: ${say(code(w.a))}.`;
     },
     looks: it => [P.start(it), { a: it.answer, ink: it.data.inks[0], old: 1 }, { a: it.answer, ink: it.data.inks[0], won: 1 }],
     demo(it) { const D = data(it), g = layout(D, last), q = truth(D); return D.far ? [] : range(D.T).map(i => ({ at: 'big', show: draw(D, q.all[i], { px: g.c, big: 1, k: true, lamp: D.lamp && D.lamp[D.at[i]] }), ok: true, t: i })).concat({ at: 'big', show: '', ok: true, t: 'e' }); },
@@ -214,20 +213,20 @@
   });
 
   /* ---------- making a puzzle ---------- */
-  /** o: { level, w, h, n: how many pictures are shown, steps (0, 1, … if left out), rule, far, one, may: a piece can be out of sight, keep, inks, only, ask, why, win, trap: ids of the readings for the wrong door, best first, needs: false if there may be none, habit: true if a lazy player may be right, lazy: how the names of those begin who may be right here, most: how many taps at most, law, d } */
+  /** o: { level, w, h, n: how many pictures are shown, steps (0, 1, … if left out), rule, far, one, may: a piece can be out of sight, keep, inks, only, ask, why, win, trap: ids of the readings for the wrong door, best first, needs: false if there may be none, given: the lamp of the asked picture is shown, too, habit: true if a lazy player may be right, lazy: how the names of those begin who may be right here, most: how many taps at most, law, d } */
   P.lost = {};      // counts why pictures are thrown away (tests only)
   const no = k => { P.lost[k] = (P.lost[k] || 0) + 1; return null; };
   P.build = function (r, o) {
     const steps = o.steps || range(o.n + 1), n = steps.length - 1, T = steps[n], leak = !!r.leak, base = { w: o.w, h: o.h, steps, rule: o.rule, only: o.only || null, far: !!o.far };
     const t = P.rules[o.rule[0]](o.rule[1], base)[0], s = [t.first(base)]; for (let i = 1; i <= T; i++) { const z = t.next(s[i - 1], i, () => null); if (!z) return no('rule'); s.push(z); }
-    const f = steps.slice(0, n).map(i => text(paint(s[i], o.w, o.h), o.w)), D0 = { w: o.w, h: o.h, f, steps, far: !!o.far, inks: o.inks || [...'bog'].filter(c => f.some(x => x.includes(c))).join(''), one: o.one || null, may: !!o.may, keep: !!o.keep, only: o.only || null, lamp: o.lamp ? steps.slice(0, n).map(i => o.lamp(i)) : null, rule: o.rule, door: null, why: o.why, win: o.win };
+    const f = steps.slice(0, n).map(i => text(paint(s[i], o.w, o.h), o.w)), D0 = { w: o.w, h: o.h, f, steps, far: !!o.far, inks: o.inks || [...'bog'].filter(c => f.some(x => x.includes(c))).join(''), one: o.one || null, may: !!o.may, keep: !!o.keep, only: o.only || null, lamp: o.lamp ? steps.slice(0, n + (o.given ? 1 : 0)).map(i => o.lamp(i)) : null, rule: o.rule, door: null, why: o.why, win: o.win };
     const D = data(D0), answer = text(paint(strip(D, s[T]), o.w, o.h), o.w), end = f[n - 1]; if (answer === (D.only ? text(paint(strip(D, pieces(D.F[n - 1], o.w)), o.w, o.h), o.w) : end) || !/[bog]/.test(answer)) return no('same'); if ([...answer].some(c => /[bog]/.test(c) && !D0.inks.includes(c))) return no('ink');
     if (o.level > 8 && !o.far && o.h > 1 && f.includes(answer)) return no('seen'); if (f.some((x, i) => i && x === f[i - 1]) && !o.rest) return no('rests'); if (o.one === 'each' && !o.may && f.concat(answer).some(x => [...D0.inks].some(c => !x.includes(c)))) return no('hidden'); const taps = D0.keep ? [...answer].filter((c, i) => c !== end[i]).length : [...answer].filter(c => /[bog]/.test(c)).length; if (taps > (o.most || 9)) return no('taps');
     const L = own(D), need = NEED(D); if (L[0].stop || L[0].says !== answer) return no('truth');
     if (o.level > 3 && !o.habit && !leak) { const z = lazy(D); for (const k in z) if (z[k] === answer && !(o.lazy && k.startsWith(o.lazy))) return no('lazy ' + k); }
     for (const q of L) if (!q.stop && q.good >= need && q.says && q.says !== answer && !q.r.long) return no('rival ' + q.r.id);
     const A = code(answer); if (!o.far) for (const x of alone(D)) if (x.good >= need && x.says && A[x.says[1] * o.w + x.says[0]] !== V.indexOf(x.c) && !(o.may || o.over)) return no('way ' + x.y.id);
-    for (const q of everybody(D, true)) if (q.good >= need && q.says && q.says !== answer && q.r.w <= L[0].r.w + 1.4) return no('rival ' + q.r.id);
+    for (const q of everybody(D, true)) if (q.good >= (/^again/.test(q.r.id) ? 1 : need) && q.says && q.says !== answer && (q.r.w <= L[0].r.w + 1.4 || /^again/.test(q.r.id))) return no('rival ' + q.r.id);
     const it = { ask: o.ask || 'What does the next picture look like?', data: D0, answer, trap: null };
     if (o.trap) {
       const ok = q => q && q.own !== 0 && !q.r.long && !q.r.mute && q.stop && q.stop.j > 0 && q.says && q.says !== answer && /[bog]/.test(q.says) && q.r.say !== L[0].r.say; let all = null, door = null; for (const id of o.trap) { const q = L.find(q => q.r.id === id) || (all = all || everybody(D)).find(q => q.r.id === id); if (ok(q)) { door = q; break; } }

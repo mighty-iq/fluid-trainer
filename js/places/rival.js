@@ -4,7 +4,7 @@
    item.data = { c: his character (BOOK), y: [your signs so far], r: [his signs], s: what he says he will play, for every round and for some that come later, or none,
                  no: a sign that you can’t play any more · t: [{ c, y, r }, { c, y, r }]: two tables instead of c, y, r · odds: { last, rows: [[R, P, S] × 3] }: only counts, by the sign you had played before; dice: [his signs if it comes to that, two for each of your nine pairs]
                  loose: the table (0 | 1) whose record fits many habits · arrows: the first height shows what his sign hangs on
-                 near: [habits that are nearly right, for the run], why; good: only in the guided game: what the run says }
+                 lens: the lens that is on at the start · near: [habits that are nearly right, for the run], why; good: only in the guided game: what the run says }
    Signs: 0 rock, 1 paper, 2 scissors; x + 1 beats x. Rounds count from 0, on the screen from 1.
    answer = the games: [[sign, sign]], at two tables [[sign, sign, table]]. After a lost game its two rounds stay in the record and another two follow: [[…], […]]. The last game counts: right if nobody could do better with what lies there.
    work   = { g: [games that are over], a: [sign or null, sign or null], at: the round that gets the next sign (0 | 1), t: the table or null, sit: a sign was tapped before a table,
@@ -76,7 +76,7 @@
   /** A light habit as somebody would say it who believes it. */
   function claim(h) {
     const k = h[1]; switch (h[0]) {
-      case 'fix': return `He plays ${SIGN[k]} every time`; case 'own': return ['He always plays the same again', 'He goes round: rock, paper, scissors', 'He goes round: rock, scissors, paper'][k];
+      case 'fix': return `He plays ${SIGN[k]} every time`; case 'own': return ['He always plays the same again', 'He goes rock, paper, scissors', 'He goes rock, scissors, paper'][k];
       case 'you': return ['He copies you', 'He beats your last sign', 'He plays what your last sign beats'][k]; case 'you2': return ['He copies you two rounds late', 'He beats your sign from two rounds ago', 'He plays what your sign from two rounds ago beats'][k];
       case 'said': return ['He plays what he says', 'He plays what beats his word', 'He beats whoever believes him'][k]; case 'res': return h.join() === BOOK.mule.h.join() ? 'He keeps his sign until it loses' : 'He plays the sign that won';
       default: return 'While he leads, he changes nothing';
@@ -130,7 +130,7 @@
   /** Two tables under each other: the longer record in one line or in two, both with cards of one size. */
   function both(R, W, room) {
     const long = R[0].y.length > R[1].y.length ? 0 : 1, way = l => { const n = R.map((T, k) => k === long ? l : 1), h = (room - 46) / (l + 1), B = R.map((T, k) => block(T, k, W - 8, 0, h * n[k], n[k])), q = Math.min(B[0].q, B[1].q); return { B, q }; }, a = way(1), b = way(2), { B, q } = b.q > a.q * 1.12 ? b : a;
-    let y = 0; for (const G of B) { G.x0 -= 0; size(G, q); G.y0 = y + 20; y = G.y0 + G.h + 5; } return B;
+    let y = 0; for (const G of B) { G.table = true; size(G, q); G.y0 = y + 20; y = G.y0 + G.h + 5; } return B;
   }
   const spot = (G, t) => { const c = t - G.from, l = G.lines > 1 && c >= G.per ? 1 : 0, x = G.x0 + (c - (l ? G.per : 0)) * G.cw + (G.cw - G.q) / 2, y = G.y0 + l * G.lh + G.nh; return { l, x, y, s: y, r: y + G.sh, u: y + G.sh + G.q + G.gap, m: x + G.q / 2, first: !(c - (l ? G.per : 0)) }; };
   function geo(it, w, box) {
@@ -163,7 +163,11 @@
   }
   /** The part of an open round that takes a tap; it stays when the cards are drawn again. */
   const touch = (G, t) => { const p = spot(G, t); return G.cw >= 36 ? `<rect class="rival-hit" x="${f1(p.m - G.cw / 2)}" y="${f1(p.r)}" width="${f1(G.cw)}" height="${f1(2 * G.q + G.gap)}"/>` : ''; };
-  const names = (G, l, T, upto) => { const y = G.y0 + l * G.lh + G.nh + G.sh, mid = y + G.q / 2, low = y + G.q * 1.5 + G.gap, end = l === G.lines - 1 && upto !== null, n = w => seq(upto || 0).filter(i => won(T.y[i], T.r[i]) === w).length; return `<text class="rival-name rival-rv" x="0" y="${f1(mid + (end ? -2 : 4))}">Rival</text><text class="rival-name rival-yo" x="0" y="${f1(low + (end ? -2 : 4))}">You</text>` + (end ? `<text class="rival-score rival-rv" x="0" y="${f1(mid + 14)}">${n(-1)}</text><text class="rival-score rival-yo" x="0" y="${f1(low + 14)}">${n(1)}</text>` : ''); };
+  /** The names of the rows, and the score. Between two tables, where the cards are small, the two stand closer together, so that nothing lies on the frame. */
+  const names = (G, l, T, upto) => {
+    const y = G.y0 + l * G.lh + G.nh + G.sh, mid = y + G.q / 2, low = y + G.q * 1.5 + G.gap, end = l === G.lines - 1 && upto !== null, n = w => seq(upto || 0).filter(i => won(T.y[i], T.r[i]) === w).length, close = G.table && G.q < 32, up1 = end ? close ? -3 : -2 : 4, at = close ? 8.5 : 14, small = close ? ' rival-low' : '';
+    return (T.s ? `<text class="rival-name rival-said rival-rv" x="0" y="${f1(y - G.sh * 0.45 + 2)}">He said</text>` : '') + `<text class="rival-name rival-rv" x="0" y="${f1(mid + up1)}">Rival</text><text class="rival-name rival-yo" x="0" y="${f1(low + up1)}">You</text>` + (end ? `<text class="rival-score rival-rv${small}" x="0" y="${f1(mid + at)}">${n(-1)}</text><text class="rival-score rival-yo${small}" x="0" y="${f1(low + at)}">${n(1)}</text>` : '');
+  };
   /** From the card his next one hangs on to that card. In the next line it begins at the edge, with a small copy of the sign it comes from. */
   function arrow(G, from, t, cls) {
     const b = spot(G, t), T = G.T, a = spot(G, from[1]), q = G.q, head = (x, y, ang) => `<path class="rival-tip ${cls}" d="M0 0-7 3.800-7-3.800Z" transform="translate(${f1(x)} ${f1(y)}) rotate(${Math.round(ang)})"/>`, line = (x1, y1, x2, y2) => { const g = Math.atan2(y2 - y1, x2 - x1); return `<path class="rival-way ${cls}" d="M${f1(x1)} ${f1(y1)}L${f1(x2 - 6 * Math.cos(g))} ${f1(y2 - 6 * Math.sin(g))}"/>` + head(x2, y2, g * 180 / Math.PI); };
@@ -193,8 +197,8 @@
   const WON = [['“Rock. A classic.”', '“Rock. It never lets me down.”'], ['“Paper. Quiet, but it works.”', '“Paper covers everything.”'], ['“Scissors. I love that sound.”', '“Snip.”']], EVEN = ['“A draw. How polite.”', '“Two of a kind.”', '“Nobody wins, nobody cries.”'], AGAIN = ['“Still me. I never change.”', '“Same me, same habit. Again?”', '“You know me better now. Again?”'];
   /** What he says before a game. Everything in it can be seen on the record. */
   function hello(it, w) {
-    const d = D(it), T = records(it, w.g)[0]; if (d.good) return '“Rock again. What else?”'; if (d.arrows && !d.s && !w.g.length) return '“I watch your last sign. See the arrows?”'; if (d.t) return w.g.length ? pick(it, AGAIN) : '“Two tables. I play my own way at each.”'; if (w.g.length) return pick(it, AGAIN, w.g.length); if (d.odds) return '“I’m no machine. But I have my favourites.”'; if (d.no !== undefined) return pick(it, [`“You are out of ${SIGN[d.no]}. What a pity.”`, `“No ${SIGN[d.no]} left? How sad.”`]);
-    if (d.s) return `“${cap(SIGN[d.s[d.y.length]])} next. And then ${SIGN[d.s[d.y.length + 1]]}. My word.”`; const l = -lead(T, T.y.length); return l > 1 ? pick(it, [`“I am ${num(l)} ahead. Care to go on?”`, `“${cap(num(l))} ahead. I like this table.”`]) : l === 1 ? pick(it, ['“One ahead. I like this table.”', '“I am one ahead. Your turn.”', '“One ahead, two rounds to go.”']) : l === 0 ? '“We are level. For now.”' : '“You are ahead. Don’t get used to it.”';
+    const d = D(it), T = records(it, w.g)[0]; if (d.good) return '“Rock again. What else?”'; if (d.arrows && !d.s && !w.g.length) return w.lens === 'y' ? '“I watch your last sign. See the arrows?”' : '“I watch your last sign.”'; if (d.t) return w.g.length ? pick(it, AGAIN) : '“Two tables. I play my own way at each.”'; if (w.g.length) return pick(it, AGAIN, w.g.length); if (d.odds) return '“I’m no machine. But I have my favourites.”'; if (d.no !== undefined) return pick(it, [`“You are out of ${SIGN[d.no]}. What a pity.”`, `“No ${SIGN[d.no]} left? How sad.”`]);
+    if (d.s) return `“Next I play ${SIGN[d.s[d.y.length]]}, then ${SIGN[d.s[d.y.length + 1]]}. My word.”`; const l = -lead(T, T.y.length); return l > 1 ? pick(it, [`“I am ${num(l)} ahead. Care to go on?”`, `“${cap(num(l))} ahead. I like this table.”`]) : l === 1 ? pick(it, ['“One ahead. I like this table.”', '“I am one ahead. Your turn.”', '“One ahead, two rounds to go.”']) : l === 0 ? '“We are level. For now.”' : '“You are ahead. Don’t get used to it.”';
   }
   const bubble = (V, mood, say, loud) => `<div class="rival-top" style="grid-template-columns:${f1(V.rv * 60 / 72)}px minmax(0,1fr);height:${V.rv}px">${face(mood, V.rv)}<p class="rival-bubble${loud ? ' rival-talk' : ''}">${say}</p></div>`;
   const him = (it, w, V, mood, say, loud) => bubble(V, mood || (w.g.length ? 'sly' : 'calm'), say || hello(it, w), loud);
@@ -243,7 +247,8 @@
   }
 
   /* ---------- playing ---------- */
-  const start = it => Object.assign({ g: [], a: [null, null], at: 0, t: null }, it && D(it).arrows ? { lens: D(it).s ? 's' : 'y' } : {});      // on the first height of a habit the lens is on already
+  const first0 = it => D(it).lens ? { lens: D(it).lens } : D(it).arrows ? { lens: D(it).s ? 's' : 'y' } : {};
+  const start = it => Object.assign({ g: [], a: [null, null], at: 0, t: null }, it && first0(it));      // on the first height of a habit the lens is on already
   function tap(it, w, x) {
     const d = D(it), z = /^l([shyw])$/.exec(x); if (z) { if (d.odds || !lenses(it).includes(z[1])) return w; const q = Object.assign({}, w, { lens: z[1] }); if (w.lens === z[1]) delete q.lens; return q; } const m = /^([skt])(\d)$/.exec(x); if (!m) return w; const n = +m[2];
     if (m[1] === 't') { if (!d.t || n > 1 || w.t === n) return w; const q = Object.assign({}, w, { t: n, a: [null, null], at: 0 }); delete q.sit; return q; }
@@ -280,7 +285,7 @@
   }
   /** The record as it is without a lens: a run has its own arrows. */
   const bare = (it, V, w) => !w.lens ? [] : V.B.flatMap((G, k) => [{ at: 'lead' + k, show: '', ok: true, t: 'p0' }].concat(seq(G.T.y.length - G.from).map(i => ({ at: id(k, G.from + i), show: round(G, G.from + i, { his: G.T.r[G.from + i], mine: G.T.y[G.from + i] }), ok: true, t: 'p0' }))));
-  const later = (it, a, w) => Object.assign({ g: a.map(x => x.slice()), a: [null, null], at: 0, t: D(it).t ? a[a.length - 1][2] : null }, D(it).arrows ? { lens: D(it).s ? 's' : 'y' } : {});
+  const later = (it, a, w) => Object.assign({ g: a.map(x => x.slice()), a: [null, null], at: 0, t: D(it).t ? a[a.length - 1][2] : null }, first0(it));
   const known = (h, T, t) => next(h, T, t) >= 0, first = (G, h, t) => { let i = G.from; while (i < t && !known(h, G.T, i)) i++; return i; };
   /** A habit goes along the record from round `from` to `to`. */
   const walk = (G, k, h, from, to, cls, slow) => { const l = [], keep = deep(h) ? '' : null; let html = ''; for (let t = from; t <= to; t++) { if (!known(h, G.T, t)) continue; html = keep === '' ? trace(G, h, t, cls) : html + trace(G, h, t, cls); l.push({ at: 'over' + k, show: html, ok: true, t: (slow || 'w') + t }, { at: id(k, t), show: null, ok: true, t: (slow || 'w') + t }); } return l; };
@@ -346,7 +351,7 @@
     levels: ['He looks at your sign', 'He knows what you did', 'Who won the last one?', 'When does he do that?', 'Give one, take one', 'He expects you'],
     ideas: [], script: {},
     controls: () => ({ ask: 'He plays rock every time. Win both rounds.', level: 1, answer: [[1, 1]], data: { c: 'stone', y: [2, 0, 1, 2], r: [0, 0, 0, 0], good: 'Two rounds won. He plays rock, every time.', why: 'He plays rock every time, and paper beats rock.' },
-      guide: [{ say: 'What does he play after your sign? This key draws it. It costs nothing.', at: 'ly' }, { say: 'Whatever you played, rock came next. A filled card won its round: tap paper.', at: 'k1' }, { say: 'One round is still open. The same again.', at: 'k1' }, { say: 'Now play both rounds.', at: 'main' }] }),
+      guide: [{ say: 'A filled card won its round. What does he play after your sign? This key draws it.', at: 'ly' }, { say: 'Whatever you played, rock came next. Paper beats rock: tap it.', at: 'k1' }, { say: 'One round is still open. The same again.', at: 'k1' }, { say: 'Now play both rounds.', at: 'main' }] }),
     ask, start, plate, tools, toolsHeight: (it, v) => v.h < 600 || v.wide ? 78 : 92, tap, main, value, fill, judge, same: (it, a, b) => TR.same(a, b),
     keys(it, w) { const d = D(it), m = {}; if (d.t) Object.assign(m, { a: 't0', b: 't1' }); if (!d.odds) for (const x of lenses(it)) m[x] = 'l' + x; seq(3).forEach(i => { m[i + 1] = 'k' + i; }); if (!d.t) Object.assign(m, { ArrowLeft: 's0', ArrowRight: 's1' }); return m; },
     run, tell, why: it => D(it).why, words, refuted, thumb,

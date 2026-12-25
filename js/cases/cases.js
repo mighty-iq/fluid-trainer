@@ -5,7 +5,7 @@
      `turned` counts for a claim that stands and for a row marked turned (the cases of the first two builds have their rows in data/lawlines.js)
      names: how many people (A, B, C) · pick: [[keys], [words]] for words that change · rows: [{ w: weight, …numbers, better, impulse }]: one row is drawn
      script: { row, names, words }     the case also has a fixed form for the opening
-     hint: one sentence for Show me (at most 16 words)
+     hint: one sentence for Show me (at most 16 words) · twins: [ids] of other cases with the same thought, to be kept apart from this one (TR.cases.twins)
      text (at most 32 words together with the claim, words from school), ask, why (≤ 25 words), say (≤ 14, after a right answer). {A} puts something in, {Dish} the same with a capital.
    bet:        opts: [two], best: [how each is named when it was the better bet], better and impulse: 0 or 1, world: { model, p, view, … },
                a row may also have pic, say, why, miss, cap (under the world) and parts of its own, and holds + breaks where the law reads differently in this row (updown);
@@ -24,6 +24,7 @@
   const LAWS = ['few', 'key', 'never', 'order', 'other', 'back', 'if', 'round', 'silence', 'narrow', 'two', 'many'];
   for (const id of ['bet', 'objection', 'settle']) TR.registry.push({ id, place: id, world: '', region: 'life', kind: 0, role: 'case', laws: LAWS, secs: [32, 55, 92], status: 'live', case: true });
   C.hints = {};      // the sentence of Show me for a story that brings its own; the older ones have theirs in data/helps.js
+  C.twins = {};      // stories with the same thought, each with its own list: whoever deals keeps them apart
   C.settings = ['money', 'work', 'health', 'home', 'travel', 'food', 'sport', 'school', 'news', 'repairs', 'friends', 'shopping'];
   const NAMES = ['Ada', 'Bilal', 'Chen', 'Dina', 'Emre', 'Farah', 'Goran', 'Hana', 'Ivan', 'Jin', 'Kofi', 'Leyla', 'Mateo', 'Nia', 'Olek', 'Priya', 'Rosa', 'Samir', 'Tariq', 'Uma', 'Vera', 'Yuki', 'Zeynep'];
 
@@ -73,6 +74,7 @@
     const P = TR.places[form];
     for (const c of list) {
       if (c.hint) C.hints[c.id] = c.hint;
+      for (const t of c.twins || []) { (C.twins[c.id] = C.twins[c.id] || []).push(t); (C.twins[t] = C.twins[t] || []).push(c.id); }
       P.ideas.push({ id: c.id, lv: [1, 12], setting: c.setting, law: c.law, say: c.idea, draw: draw(form, c) });
       if (c.script) P.script[c.id] = () => { let p = null; for (let i = 0; !p; i++) p = draw(form, c, c.script)(TR.rng(c.id + ':script:' + i)); p.level = 1; p.sister = c.id; if (c.law) p.law = Object.assign({ id: c.law.id, open: !!c.law.open, turned: false }, p.law); return p; };
     }
@@ -141,7 +143,6 @@
     snowdoor: '<path d="M40 54V14h30v40Z" class="f1"/><circle cx="64" cy="35" r="2" class="f2"/><path d="M46 20h18v9H46Z" class="f0"/><path d="M6 54h108"/><path d="M8 54c5-8 12-8 16-3 4-4 10-2 12 3M78 54c3-6 9-6 12-2 5-6 15-5 18 2" class="f0"/><path d="M16 14v8M12 18h8M94 20v8M90 24h8M24 34v6M21 37h6M104 38v6M101 41h6"/>',
     bath: '<path d="M10 38h100c0 22-8 30-22 30H32C18 68 10 60 10 38Z" class="f0"/><path d="M15 48h90c-3 14-9 20-19 20H34c-10 0-16-6-19-20Z" class="f1"/><path d="M28 68l-4 7M92 68l4 7M92 38V18c0-9-15-9-15 0v4M86 22h12"/><path d="M77 26v18" class="f2" stroke-dasharray="4 4"/><path d="M44 58h10"/>',
     tower: '<path d="M44 74V32h26v42Z" class="f1"/><path d="M40 32v-9h7v5h7v-5h7v5h7v-5h6v9Z" class="f0"/><path d="M53 74V62c0-6 9-6 9 0v12M57 42v8"/><path d="M74 18C62 18 62 6 72 6c3-6 20-6 22 0 13-1 13 12 2 12Z" class="f0"/><path d="M80 18l-9 10h8l-9 10" class="lamp" /><path d="M6 74c20-6 92-6 108 0"/>',
-    stool: '<path d="M8 22h58v7H8ZM14 29v43M24 29v36M50 29v36M60 29v43" class="f1"/><path d="M78 36h30v6H78Z" class="f0"/><path d="M83 42l-6 30M103 42l6 30M93 42v24"/><path d="M4 74c10-3 16 2 26 0s18 2 28 0 18-2 28 0 18-3 28 0"/>',
     fridge: '<path d="M28 6h38v68H28Z" class="f0"/><path d="M28 28h38" /><path d="M66 6l30 7v64l-30-3Z" class="f1"/><path d="M73 28v12"/><path d="M34 40h26M34 54h26"/><circle cx="47" cy="17" r="5" class="lamp"/><path d="M38 40v-6h6v6M50 54v-8h7v8M36 54c0-6 9-6 9 0" class="f2"/>',
     tank: '<path d="M8 44h30v26H8Z" class="f0"/><path d="M8 50h30v20H8Z" class="f1"/><path d="M18 61c3-4 8-4 10 0-2 4-7 4-10 0Zm0 0-4-3v6Z" class="f2"/><path d="M50 14h62v56H50Z" class="f0"/><path d="M50 24h62v46H50Z" class="f1"/><path d="M4 72h112M58 70c0-10 5-10 3-20M64 70c0-7 4-8 2-14" /><circle cx="96" cy="36" r="2" class="f0"/><circle cx="92" cy="29" r="1.500" class="f0"/>',
     headphones: '<path d="M18 44V34C18 4 66 4 66 34v10" stroke-width="3"/><path d="M12 40h10v22H12ZM62 40h10v22H62Z" class="f1"/><path d="M94 58V22l14-4v34"/><ellipse cx="89" cy="59" rx="6" ry="4.500" class="f2"/><ellipse cx="103" cy="53" rx="6" ry="4.500" class="f2"/><path d="M66 62c0 12 10 12 18 10" class="thin"/>',
@@ -152,9 +153,17 @@
     scale: '<path d="M38 40h44l8 32H30Z" class="f1"/><circle cx="60" cy="56" r="10" class="f0"/><path d="M60 56l5-6M60 40v-6M24 34h72"/><path d="M24 34c4 6 68 6 72 0" class="f0"/><path d="M46 32c-9-2-9-16 0-14 8-2 9 12 0 14ZM64 32c-9-2-9-16 0-14 8-2 9 12 0 14ZM80 32c-7-2-7-13 0-11 7-2 7 9 0 11Z" class="f2"/><path d="M46 17v-4M64 17v-4M80 20v-4M22 74h76"/>',
     pieces: '<path d="M14 16h30v10c10-5 10 13 0 8v12H32c5 10-13 10-8 0H14Z" class="f1"/><path d="M62 10h30v12c10-5 10 13 0 8v10H80c-5 9-13 9-8 0H62V30c-10 5-10-13 0-8Z" class="f0"/><path d="M50 54h12c-5-10 13-10 8 0h12v20H50Z" class="f1"/><path d="M92 58l16-6 6 16-16 6Z" class="f2"/>',
     signpost: '<path d="M56 6h8v68h-8Z" class="f0"/><path d="M58 14h42l10 9-10 9H58Z" class="f1"/><path d="M62 38H20l-10 9 10 9h42Z" class="f0"/><path d="M68 23h24M28 47h24"/><path d="M38 75h44"/><path d="M96 48c0-8 12-8 12 0 0 5-6 5-6 10M102 64v.1" stroke-width="3"/>',
-    chess: '<path d="M10 72h100"/><path d="M16 72c2-8 6-12 6-22h-4v-6h4c-6-8 1-17 8-17s14 9 8 17h4v6h-4c0 10 4 14 6 22Z" class="f1"/><path d="M50 72c2-10 5-16 5-30h-4v-6h18v6h-4c0 14 3 20 5 30ZM52 36l-3-14 7 5 4-9 4 9 7-5-3 14Z" class="f0"/><path d="M80 72V60h3V34h-5V22h6v5h5v-5h6v5h5v-5h6v12h-5v26h3v12Z" class="f1"/>',
     pane: '<path d="M12 8h50v44H12Z" class="f0"/><path d="M16 46V28h12v18M32 46V20h12v26M48 46V32h10v14" class="f1" stroke-width="1.500"/><path d="M37 8v44M8 52h58v5H8Z" class="f0"/><path d="M92 18a7 7 0 1 1 0 .1ZM80 56V42c0-14 24-14 24 0v14M85 56v17M99 56v17" class="f0"/><path d="M8 74h104"/>',
     boxes: '<path d="M12 46h32v26H12ZM48 46h32v26H48ZM30 18h32v26H30Z" class="f1"/><path d="M24 46v8h8v-8M60 46v8h8v-8M42 18v8h8v-8" class="f0"/><path d="M88 50l14-10 10 14v18H88Z" class="f0"/><path d="M88 54h24M8 72h106"/>',
+    doorsrow: '<path d="M6 74 26 8h68l20 66Z" class="f0"/><path d="M34 74V16h52v58" class="f1"/><path d="M34 16 12 24v50M86 16l22 8v50" class="f0"/><path d="M52 60V34h16v26Z" class="f0"/><circle cx="64" cy="48" r="1.600" class="f2"/><path d="M44 74l8-14M76 74l-8-14M40 60h40" class="thin"/><path d="M60 72v-7M57 68l3-3 3 3"/>',
+    tanklow: '<path d="M10 40h30v30H10Z" class="f0"/><path d="M10 47h30v23H10Z" class="f1"/><path d="M20 59c3-4 8-4 10 0-2 4-7 4-10 0Zm0 0-4-3v6Z" class="f2"/><path d="M52 40h60v30H52Z" class="f0"/><path d="M52 47h60v23H52Z" class="f1"/><path d="M4 72h112M60 70c0-8 4-8 2-15" /><circle cx="98" cy="54" r="1.800" class="f0"/>',
+    shelf: '<path d="M14 12h92v14H14Z" class="f1"/><path d="M14 46h92v14H14Z" class="f1"/><path d="M14 26v20M106 26v20"/><g class="f2"><circle cx="22" cy="19" r="2.600"/><circle cx="98" cy="19" r="2.600"/><circle cx="22" cy="53" r="2.600"/><circle cx="98" cy="53" r="2.600"/></g><path d="M56 66h20v6H56ZM76 69h22M98 69l4-2v4Z" class="f0"/>',
+    cone: '<path d="M46 38h28L60 74Z" class="f1"/><path d="M50 48l12 20M70 48 58 68M48 43l20 8M72 43l-20 8" class="thin"/><path d="M44 38c-6-12 4-26 16-26s22 14 16 26c-4 5-9 1-11-1-3 5-8 5-11 0-3 3-7 5-10 1Z" class="f0"/><circle cx="60" cy="9" r="4" class="f2"/><path d="M22 74h76M88 74V52h18v22M92 58h10" /><path d="M84 52h26l-3-10H87Z" class="f1"/>',
+    seats: '<path d="M8 6h104v24H8Z" class="f1"/><path d="M60 6v24M8 12h10v12H8M112 12h-10v12h10" class="thin"/><circle cx="60" cy="18" r="6" class="thin"/><path d="M12 56V44c0-8 14-8 14 0v12M36 56V44c0-8 14-8 14 0v12M60 56V44c0-8 14-8 14 0v12M84 56V44c0-8 14-8 14 0v12" class="f0"/><path d="M4 56h112"/><path d="M24 76V64c0-8 14-8 14 0v12M48 76V64c0-8 14-8 14 0v12M72 76V64c0-8 14-8 14 0v12" class="f1"/><path d="M4 76h112"/>',
+    machine: '<path d="M38 6h44l4 14-6 22v32H40V42l-6-22Z" class="f1"/><path d="M42 20h36l-4 18H46Z" class="f0"/><path d="M40 48h40l5 8H35Z" class="f0"/><path d="M50 52v-5"/><circle cx="50" cy="45" r="3" class="f2"/><circle cx="64" cy="52" r="1.800" class="f2"/><circle cx="71" cy="52" r="1.800" class="f2"/><path d="M50 32h5v-5h5v5h5M44 13h32M52 64h16M24 74h72"/>',
+    windsky: '<circle cx="60" cy="24" r="13" class="lamp"/><path d="M60 2v4M38 24h-4M86 24h-4M45 9l3 3M75 9l-3 3"/><path d="M12 50h52c9 0 9-11 1-10M12 58h80c10 0 10 12 1 11M12 66h38c7 0 7 9 1 9"/>',
+    dice: '<path d="M14 28h36v36H14Z" class="f0"/><path d="M66 18h38v38H66Z" class="f1" transform="rotate(14 85 37)"/><g class="f2"><circle cx="32" cy="46" r="3.400"/><circle cx="23" cy="37" r="3.400"/><circle cx="41" cy="55" r="3.400"/><circle cx="78" cy="27" r="3.400"/><circle cx="92" cy="47" r="3.400"/><circle cx="95" cy="30.500" r="3.400"/><circle cx="75" cy="43.500" r="3.400"/></g><path d="M8 72h104"/>',
+    month: '<path d="M20 16h80v56H20Z" class="f0"/><path d="M20 16h80v13H20Z" class="f1"/><path d="M36 10v10M84 10v10"/><path d="M20 40h80M20 51h80M20 62h80M31.500 29v43M43 29v43M54.500 29v43M66 29v43M77.500 29v43M89 29v43" class="thin"/>',
     grey: '<path d="M34 50c-16 0-16-20-2-21 2-18 28-18 31-3 18-4 24 24 4 24Z" class="f1"/><path d="M76 34c12-10 28 2 20 12-2 3-5 4-9 4H72" class="f0"/><path d="M12 72h96M30 60v0M48 60v0M66 60v0"/>'
   };
   C.picture = (name, cls) => `<svg class="cs-pic ${cls || ''}" viewBox="0 0 120 80" aria-hidden="true">${PIC[name]}</svg>`;
@@ -171,6 +180,7 @@
   const isWide = box => !!box.wide;
   const frame = (cls, box, html) => `<div class="cs ${cls}" style="width:${Math.min(box.w, 620)}px;height:${box.h}px"><div class="cs-in">${html}</div></div>`;
   const story = d => `<div class="cs-text" data-at="text">${TR.esc(d.text)}</div>`;
+  const long = s => s.length > 46 ? `<span class="cs-long">${TR.esc(s)}</span>` : TR.esc(s);      // on a small phone with large text it grows less than the rest
   const button = (id, html, on, off) => `<button class="card-btn cs-b" data-do="${id}" aria-pressed="${on}"${off ? ' disabled' : ''}>${html}</button>`;
 
   /* ---------- bet: the made-up world ---------- */
@@ -281,7 +291,7 @@
 
   /* ---------- objection ---------- */
   const claim = (d, st, fact) => `<div class="vo ${st || ''}">${C.voice(st === 'sinks' ? 'sunk' : st === 'stands' ? 'proud' : 'sure')}<div class="vo-b"><p>${TR.esc(d.claim)}</p></div>${fact === undefined ? '' : `<div class="vo-f">${TR.esc(d.facts[fact])}</div>`}</div>`;
-  const facts = (d, w) => `<div class="cs-facts">${d.facts.map((x, i) => `<div data-at="f${i}">${button('f' + i, TR.esc(x), w.pick === i, w.tried.includes(i))}</div>`).join('')}<div data-at="fs">${button('fs', 'None of these', w.pick === 'stand', w.tried.includes('stand'))}</div></div>`;
+  const facts = (d, w) => `<div class="cs-facts">${d.facts.map((x, i) => `<div data-at="f${i}">${button('f' + i, long(x), w.pick === i, w.tried.includes(i))}</div>`).join('')}<div data-at="fs">${button('fs', 'None of these', w.pick === 'stand', w.tried.includes('stand'))}</div></div>`;
   const talk = (d, w) => story(d) + `<div class="cs-claim" data-at="claim">${claim(d)}</div>`;
   TR.place({
     id: 'objection', name: 'Objection', version: 1,
@@ -328,7 +338,7 @@
     controls: () => ({ ask: 'What would tell you which one is true?', level: 1, setting: 'home', caseId: 'crumbs', data: { text: 'The last cookie is gone. Ada ate it, or Bo did.', sides: ['Ada ate it.', 'Bo ate it.'], checks: [{ q: 'Is the box empty?', r: ['Yes.', 'Yes.'] }, { q: 'Who has chocolate on the shirt?', r: ['Ada.', 'Bo.'] }, { q: 'Did it taste good?', r: ['Yes.', 'Yes.'] }], pic: 'plate', say: 'Only there the two stories are different.', why: 'The box is empty in both stories. Only the chocolate is on different shirts.' }, answer: 1, guide: [{ say: 'The box is empty in both stories. The shirt tells. Tap it.', at: 'c1' }, { say: 'Now tap Check.', at: 'main' }] }),
     start: () => ({ pick: null, tried: [] }),
     plate: (item, w, box) => frame('cs-st', box, `<div class="cs-world">${C.picture(item.data.pic)}</div>` + story(item.data) + `<div class="cs-st0" data-at="both">${stories(item.data, null, 0)}</div>`),
-    tools: (item, w, box) => `<div class="cs-facts${item.data.checks.length > 3 && isWide(box) ? ' grid' : ''}">${item.data.checks.map((x, i) => `<div data-at="c${i}">${button('c' + i, TR.esc(x.q), w.pick === i, w.tried.includes(i))}</div>`).join('')}</div>`,
+    tools: (item, w, box) => `<div class="cs-facts${item.data.checks.length > 3 && isWide(box) ? ' grid' : ''}">${item.data.checks.map((x, i) => `<div data-at="c${i}">${button('c' + i, long(x.q), w.pick === i, w.tried.includes(i))}</div>`).join('')}</div>`,
     toolsHeight: (item, v) => v.wide ? 148 : item.data.checks.length * 52 + 2,
     tap(item, w, id) { const x = /^c\d$/.test(id) ? +id[1] : null; return x === null || x === w.pick || w.tried.includes(x) || !item.data.checks[x] ? w : { pick: x, tried: w.tried }; },
     main: (item, w) => ({ label: 'Check', ready: w.pick !== null, final: true, why: 'Tap one of them first.' }),

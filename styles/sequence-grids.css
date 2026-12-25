@@ -11,12 +11,14 @@
 .sequence-grids-c{width:var(--c);height:var(--c);padding:0;border:0;margin:0;background:none;box-shadow:inset -1px -1px 0 var(--line);display:grid;place-items:center;border-radius:0;color:var(--ink);min-width:0}
 .sequence-grids-big::before{content:'';position:absolute;inset:var(--m);background:var(--panel);border-radius:3px}.sequence-grids-c svg{width:100%;height:100%;display:block}
 .sequence-grids-won .sequence-grids-sheet{box-shadow:0 0 0 3px var(--ok);background:var(--ok2)}
-.sequence-grids-under{position:absolute;inset:0;pointer-events:none;opacity:.75}.sequence-grids-under .gr-sheet,.sequence-grids-under .gr-lines{display:none}.sequence-grids-ghost{fill:none;stroke:var(--p);stroke-width:1.300;stroke-dasharray:2.6 2.4}
+.sequence-grids-under{position:absolute;inset:0;pointer-events:none}
+/* a paler piece would look like another one: guided puzzles fade only the frames */
+.guided .sequence-grids-c[data-do]:not(.point),.guided .sequence-grids-keys .key[data-do]:not(.point){opacity:1}
 /* the film: in the run, and when the player lets it play */
 .sequence-grids-lay{position:absolute;inset:0;pointer-events:none;z-index:3}.sequence-grids-lay.lit,.sequence-grids-next>b.lit{outline:none;box-shadow:none;background:none}
-.sequence-grids-yes .gr-sheet{stroke:var(--ok);stroke-width:2.4}.sequence-grids-film{position:absolute;inset:0;pointer-events:none;z-index:2}.sequence-grids-film>div{position:absolute;inset:0;opacity:0;animation:sequence-grids-film .44s linear}
+.sequence-grids-yes .gr-sheet{stroke:var(--ok);stroke-width:2.4}.sequence-grids-film{position:absolute;inset:0;pointer-events:none;z-index:2}.sequence-grids-film>div{position:absolute;inset:0;opacity:0;animation:sequence-grids-film .92s linear;background:var(--bg)}
+.sequence-grids-film b{position:absolute;right:4px;top:2px;min-width:1.5em;height:1.5em;border-radius:.75em;display:grid;place-items:center;background:var(--mark);color:var(--onmark);font-size:22px;font-weight:800;line-height:1;padding:0 .3em}.sequence-grids-shows{animation:sequence-grids-shows .92s linear}@keyframes sequence-grids-shows{0%,99%{outline:3px solid var(--mark);outline-offset:1px}100%{outline:3px solid transparent}}
 @keyframes sequence-grids-film{0%,99%{opacity:1}100%{opacity:0}}
-@media (prefers-reduced-motion:reduce){.sequence-grids-film{display:none}}
 .running .sequence-grids-one{opacity:.55;transition:opacity .2s}.running .sequence-grids-one:has(.lit){opacity:1}
 .sequence-grids-one>div.lit{outline:2.5px solid var(--mark);outline-offset:1px}.sequence-grids-one>div.bad{outline:3px solid var(--bad);outline-offset:1px}
 .sequence-grids-odd{fill:var(--bad2);stroke:var(--bad);stroke-width:1.6}.sequence-grids-cross{fill:none;stroke:var(--bad);stroke-width:2.4;stroke-linecap:round}.sequence-grids-none{fill:none;stroke:var(--edge);stroke-width:1.600;stroke-dasharray:3 2.4}

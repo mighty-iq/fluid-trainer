@@ -6,7 +6,7 @@
 .sort-grids-hin{left:0}.sort-grids-hout{right:0;color:var(--mute)}
 .sort-grids-card{position:absolute;box-sizing:border-box;display:grid;place-items:center;margin:0;padding:0;border:1.5px solid var(--edge);border-radius:7px;background:var(--bg);color:var(--ink);z-index:1}
 .sort-grids-pic{display:block;overflow:visible;pointer-events:none}.sort-grids-lines{fill:none;stroke:var(--line);stroke-width:1}
-.sort-grids-new{z-index:3}.sort-grids-now{border:2px solid var(--mark);box-shadow:0 0 0 3px var(--mark2)}.sort-grids-set{background:var(--mark2);border-color:var(--mark)}
+.sort-grids-new{z-index:3}.sort-grids-now{border:2px solid var(--mark);box-shadow:0 0 0 3px var(--mark2)}.sort-grids-set{border:2px solid var(--mark)}
 .sort-grids-spot{position:absolute;box-sizing:border-box;border:1.5px dashed var(--line);border-radius:7px}
 .sort-grids-count{fill:var(--ok2);stroke:var(--ok);stroke-width:2.2}.sort-grids-dim{fill:none;stroke:var(--mute);stroke-dasharray:3 2.4;stroke-width:1.6}
 .sort-grids-ring{fill:none;stroke:var(--mark);stroke-width:2.2;stroke-dasharray:3.500 2.4}
@@ -20,6 +20,8 @@
 .sort-grids-cell{position:relative;display:grid;place-items:center;padding:0;margin:0;border:0;border-radius:0;background:none;box-shadow:inset -1px -1px 0 var(--line);min-width:0;color:var(--ink)}.sort-grids-cell>svg{width:100%;height:100%;display:block}
 .sort-grids-lock{background:var(--line)}.sort-grids-lock i{position:absolute;left:2px;top:1px;width:11px;height:13px}.sort-grids-lock i svg{display:block;width:11px;height:13px;fill:var(--mute);stroke:none}.sort-grids-lock i path{fill:none;stroke:var(--mute);stroke-width:1.800}
 .sort-grids-turned{box-shadow:inset 0 0 0 2.5px var(--mark);background:var(--mark2)}
+/* a paler piece would look like another one: guided puzzles fade only the frames */
+.guided .sort-grids-new[data-do]:not(.point),.guided .sort-grids-cell[data-do]:not(.point),.guided .sort-grids-keys .key[data-do]:not(.point){opacity:1}
 /* the lower part */
 .sort-grids-tools{padding:0 5px;box-sizing:border-box;display:flex;gap:10px;align-items:center;justify-content:center;height:100%}
 .sort-grids-go{flex:1;max-width:210px;height:48px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:calc(18px*var(--fs));font-weight:750}.sort-grids-go svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}

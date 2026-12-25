@@ -17,6 +17,7 @@
 .cs-side{height:100%;display:grid;grid-template-rows:minmax(0,1fr) 46px;gap:4px}.cs-side .cs-text{font-size:calc(14.5px*var(--fs));line-height:1.26;align-self:center}
 .cs-facts{display:grid;gap:5px;height:100%;grid-auto-rows:minmax(44px,1fr)}.cs-facts.grid{grid-template-columns:1fr 1fr}
 .cs-facts .cs-b{font-weight:550;line-height:1.18;padding-block:3px;font-size:calc(14.5px*var(--fs))}
+.cs-long{font-size:min(1em,16px)}
 .cs-facts [data-at=fs] .cs-b{text-align:center;font-weight:750;border-style:dashed}.cs-facts [data-at=fs] .cs-b:not([aria-pressed=true]){border-color:var(--ink)}
 .cs-facts .lit .cs-b{border-color:var(--ink)}
 .cs-ob.side .cs-in{justify-content:center}
@@ -37,6 +38,13 @@
 
 @container (max-height:10.5em){.vo{padding-bottom:26px;gap:10px}.vo-b{padding:5px 11px;font-size:.94em}.vo-f{bottom:0}}
 @container (max-height:8.6em){.vo{padding:1px 0 20px}.cs-text{font-size:.82em;line-height:1.22}}
+
+/* The fact stands under the claim, never on it: the face reaches over both, and on a small plate the story gives a little. */
+.cs-ob .vo:has(.vo-f){row-gap:4px;padding-bottom:3px}.cs-ob .vo:has(.vo-f) .cs-voice{grid-row:1/3}.cs-ob .vo:has(.vo-f) .vo-b{align-self:end}.cs-ob .vo .vo-f{position:relative;left:auto;bottom:auto;grid-column:2;align-self:start}
+.cs-ob .vo.sinks .vo-b{transform:rotate(2deg)}
+@container (max-height:15.5em){.cs-in:has(.vo-f) .cs-text{font-size:.88em;line-height:1.24}}
+
+@container (max-height:10.5em){.cs-in:has(.vo-f){gap:.1em}.cs-in:has(.vo-f) .cs-text{font-size:min(.77em,13.2px);line-height:1.16}.cs-ob .vo:has(.vo-f){row-gap:3px;padding:1px 0 2px}.cs-ob .vo:has(.vo-f) .vo-b{font-size:min(.94em,15.5px);padding:3px 10px}.cs-ob .vo .vo-f{font-size:min(calc(13.5px*var(--fs)),14.5px);padding:3px 8px;line-height:1.14}}
 
 /* ---------- settle it ---------- */
 .st{padding-top:.2em}

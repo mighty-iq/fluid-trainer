@@ -83,6 +83,7 @@
     },
     w: R => R[3] === 'all' ? 3.4 : 2.6, say: ([, k, , how]) => how === 'all' ? `light falls where ${k > 2 ? 'all' : 'both'} shutters are open` : how === 'last' ? 'light falls where the lowest shutter is open' : how === 'first' ? 'light falls where the first shutter is open' : how === 'alike' ? 'light falls where the shutters are alike' : how === 'even' ? 'light falls where an even number is shut' : 'light falls where one shutter is open', wave: () => x => x, sure: () => 8,
     near: ([, k, light]) => ['last', 'first', 'any', 'alike'].concat(k > 2 ? ['even'] : []).map(q => ['shut', k, light, q]),
+    sills: ([, k], h) => range(h).filter(y => y && y % (k + 1) === 0),      // between two windows: a thick line, so that one sees where the next one begins
     line: ([, k, light], w, h, v) => { let d = ''; for (let g = 0; g + k < h; g += k + 1) for (let x = 0; x < w; x++) if (range(k).every(n => v[(g + n) * w + x] === '.')) d += `M${mid(x)} ${g * U - 3}V${(g + k) * U + 5}`; return `<path class="missing-grids-beam" d="${d}"/>`; }
   };
   /* ['meet', how]: the top row and the left column are the two edges; a cell looks at what stands above it and what stands to the left of it, at the edges. how: 'same' alike → that colour, different → nothing · 'third' alike → that colour, different → the third colour · 'top', 'side': only one edge counts */
@@ -116,7 +117,7 @@
     line: (R, w, h, v) => { const l = round(v, w, h); return l ? bent(P.through(l, w) + 'Z') : ''; }
   };
   /** The cells of the ring in the order of a walk, or null if it isn't one closed ring. */
-  function round(v, w, h) { const all = range(w * h).filter(i => v[i] === 'b'); if (all.length < 8) return null; const l = [all[0]]; let from = -1; for (;;) { const i = l[l.length - 1], n = around(i, w, h).filter(j => v[j] === 'b'); if (n.length !== 2) return null; const to = n[0] === from ? n[1] : n[0]; if (to === l[0] && l.length > 2) break; if (l.includes(to)) return null; from = i; l.push(to); } return l.length === all.length ? l : null; }
+  function round(v, w, h) { const N = beside(w, h); let all = 0, i = -1, from = -1; for (let k = 0; k < v.length; k++) if (v[k] === 'b') { all++; if (i < 0) i = k; } if (all < 8) return null; const l = [i]; for (;;) { let a = -1, b = -1, n = 0; for (const j of N[i]) if (v[j] === 'b') { if (n++) b = j; else a = j; } if (n !== 2) return null; const to = a === from ? b : a; if (to === l[0]) break; if (l.length === all) return null; from = i; l.push(i = to); } return l.length === all ? l : null; }
 
   /* ================================================================== the ideas ================================================================== */
   const COL = 'bog', other = (x, y, w, h) => (h - 1 - y) * w + w - 1 - x;
@@ -215,7 +216,7 @@
         const w = 6, h = level === 7 ? 5 : 6, n = level - 1, l = road(r, w, h, level === 7 ? [14, 18] : [17, 24]); if (!l || !plain(l, w, h)) return null; const v0 = l.map(c => +(c === 'b')); let holes = null, quick = null;
         for (let go = 0; go < 60; go++) {
           const [a, b] = r.pick(level === 7 ? [[3, 3], [4, 3], [3, 4]] : [[3, 3], [4, 3], [3, 4], [3, 3]]), x0 = r.int(w - a + 1), y0 = r.int(h - b + 1), k = r.sample(many(a * b, q => (y0 + Math.floor(q / a)) * w + x0 + q % a), n).sort((x, y) => x - y), roads = k.filter(i => v0[i]).length; if (roads < 3 || n - roads < 2) continue;
-          const v = v0.slice(); for (const i of k) v[i] = -1; if (closings(v, k, w, h) !== 1) continue; const left = bySteps(v, k, w, h); if (level === 7 ? left[0] || left[1] < 2 : left[0] < (level === 8 ? 2 : 4)) continue; const q = shortcut(v, k, w, h); if (q === k.map(i => l[i]).join('')) continue; holes = k; quick = q; break;
+          const v = v0.slice(); for (const i of k) v[i] = -1; const left = bySteps(v, k, w, h); if (level === 7 ? left[0] || left[1] < 2 : left[0] < (level === 8 ? 2 : 4)) continue; if (closings(v, k, w, h) !== 1) continue; const q = shortcut(v, k, w, h); if (q === k.map(i => l[i]).join('')) continue; holes = k; quick = q; break;
         }
         return holes && P.build(r, { level, full: text(l, w), inks: 'b', rule: ['loop'], n, must: holes, tries: 1, whole: v => !!round(v, w, h), wrong: quick, why: 'The blue cells are one road without an end: every one touches exactly two others.', win: 'Once round and home again.' });
       } },
@@ -243,7 +244,7 @@
     /* 8: three colours, row by row to and fro · 9: four signs in turn, or up and down · 10: inwards, like a snail */
     { id: 'snake', lv: [8, 10], say: 'The colours follow each other along a path that isn’t read like a page.',
       draw(r, level) {
-        const [w, h] = level === 8 ? r.pick([[4, 5], [5, 5], [4, 4]]) : level === 9 ? r.pick([[5, 5], [6, 5], [5, 6]]) : [5, 5], m = level === 9 ? 4 : level === 10 ? r.pick([3, 4]) : 3, name = level === 10 ? 'snail' : 'snake', turn = level === 8 ? r.pick([0, 1]) : level === 9 ? r.pick([4, 6]) : r.int(8), seq = m === 3 ? r.pick([['b', 'o', 'g'], ['b', 'g', 'o'], ['b', 'o', '.'], ['o', 'g', '.']]) : r.pick([['b', 'o', 'g', '.'], ['b', 'b', 'o', '.'], ['b', 'o', 'o', 'g'], ['b', 'g', 'o', '.']]), R = ['way', name, m, turn], l = many(w * h, () => ''); P.way(name, turn, w, h).forEach((i, k) => { l[i] = seq[k % m]; });
+        const [w, h] = level === 8 ? r.pick([[4, 5], [5, 5], [4, 4]]) : level === 9 ? r.pick([[5, 5], [6, 5], [5, 6]]) : r.pick([[6, 5], [5, 6]]), m = level === 9 ? 4 : level === 10 ? r.pick([3, 4]) : 3, name = level === 10 ? 'snail' : 'snake', turn = level === 8 ? r.pick([0, 1]) : level === 9 ? r.pick([4, 6]) : r.int(8), seq = m === 3 ? r.pick([['b', 'o', 'g'], ['b', 'g', 'o'], ['b', 'o', '.'], ['o', 'g', '.']]) : r.pick([['b', 'o', 'g', '.'], ['b', 'b', 'o', '.'], ['b', 'o', 'o', 'g'], ['b', 'g', 'o', '.']]), R = ['way', name, m, turn], l = many(w * h, () => ''); P.way(name, turn, w, h).forEach((i, k) => { l[i] = seq[k % m]; });
         if (!plain(l, w, h)) return null; const say = seq.map(c => c === '.' ? 'nothing' : WORD[c]).join(', ');
         return P.build(r, { level, full: text(l, w), rule: R, n: level < 10 ? 3 : 4, doors: [['way', 'page', m, turn & 4]], ok: c => level < 10 || c.some(i => i % w && i % w < w - 1 && i >= w && i < w * (h - 1)), why: `Follow the path ${name === 'snail' ? 'round and round inwards, like a snail' : turn & 4 ? 'up and down, like a snake' : 'to and fro, like a snake'}: ${say}, and again from the start.`, win: name === 'snail' ? 'Round and round, like a snail shell.' : 'To and fro, like a snake.' });
       } },
@@ -281,15 +282,15 @@
         if (!plain(l, w, h)) return null; const at = i => `row ${Math.floor(i / w) + 1}, cell ${i % w + 1}`;
         return P.build(r, { level, full: text(l, w), rule: R, n: 4, must: level === 11 ? [c0] : [], ok: c => level === 11 || !c.includes(c0) && !c.includes(c1), notby: [['lr', 2 * a, SAME], ['tb', 2 * b, SAME]], doors: r.shuffle([['slide', 1, 0, SAME], ['slide', -1, 0, SAME]]).concat([['lr', w - 1, SAME]]), why: level < 12 ? `A stone fell on ${at(c0)}. Rings go out from it; steps across and steps down count together.` : `Two stones fell in, on ${at(Math.min(c0, c1))} and ${at(Math.max(c0, c1))}. Every cell belongs to the rings of the nearer one.`, win: level < 12 ? 'A stone fell in, and rings went out.' : 'Two stones, and their rings meet.' });
       } },
-    /* 10: three stamps, the first lies like the last, and so on, but none of them is turned · 11: every row of stamps moved by one · 12: one stamp, a quarter turn further with every step. A whole stamp is covered */
-    { id: 'quilt', lv: [10, 12], say: 'First see the little stamps, then the rule by which the stamps lie.',
+    /* 10: three stamps, the first lies like the last, and so on, but none of them is turned · 11: one stamp, a quarter turn further with every step. A whole stamp is covered */
+    { id: 'quilt', lv: [10, 11], say: 'First see the little stamps, then the rule by which the stamps lie.',
       draw(r, level) {
-        const w = 6, h = 6, how = level === 10 ? 'half' : level === 11 ? r.pick(['right', 'left']) : 'spin', n = level === 12 ? 1 : 3, d = dice(r, [3, 3, 3, level === 10 ? 0 : 2]), kinds = []; for (let go = 0; go < 80 && kinds.length < n; go++) { const s = many(4, () => d('.bog')).join(''); if (new Set(s).size < (n > 1 ? 2 : 3) || new Set(turns(s)).size < 4 || kinds.some(k => turns(k).includes(s))) continue; kinds.push(s); } if (kinds.length < n) return null;
-        const R = ['quilt', how], plan = many(5, () => r.int(3)), which = (a, b) => how === 'half' ? plan[Math.min(b * 3 + a, 8 - b * 3 - a)] : how === 'right' ? (a - b + 3) % 3 : (a + b) % 3, l = draw(w, h, (x, y) => { const a = x >> 1, b = y >> 1, c = (y % 2) * 2 + x % 2; return (level === 12 ? turns(kinds[0])[(a + b) % 4] : kinds[which(a, b)])[c]; });
+        const w = 6, h = 6, how = level === 10 ? 'half' : 'spin', n = level === 11 ? 1 : 3, d = dice(r, [3, 3, 3, level === 10 ? 0 : 2]), kinds = []; for (let go = 0; go < 80 && kinds.length < n; go++) { const s = many(4, () => d('.bog')).join(''); if (new Set(s).size < (n > 1 ? 2 : 3) || new Set(turns(s)).size < 4 || kinds.some(k => turns(k).includes(s))) continue; kinds.push(s); } if (kinds.length < n) return null;
+        const R = ['quilt', how], plan = many(5, () => r.int(3)), which = (a, b) => plan[Math.min(b * 3 + a, 8 - b * 3 - a)], l = draw(w, h, (x, y) => { const a = x >> 1, b = y >> 1, c = (y % 2) * 2 + x % 2; return (level === 11 ? turns(kinds[0])[(a + b) % 4] : kinds[which(a, b)])[c]; });
         if (!plain(l, w, h) || !dense(l, 0.4, 0.85) || level === 10 && new Set(plan).size < 3) return null;
         const B = r.pick(range(9).filter(i => how !== 'half' || i !== 4)), cells = [0, 1, 6, 7].map(k => (B % 3) * 2 + Math.floor(B / 3) * 12 + k);
-        return P.build(r, { level, full: text(l, w), rule: R, n: 4, must: cells, tries: 1, rivals: SIZES, doors: level === 10 ? [['half', SAME]] : level === 11 ? r.shuffle([['quilt', how === 'right' ? 'left' : 'right'], ['quilt', 'half'], ['lr', 5, SAME]]) : r.shuffle([['quilt', 'half'], ['quilt', 'right'], ['quilt', 'left'], ['half', SAME]]),
-          why: level === 12 ? 'One little stamp of 2 by 2 cells. With every step to the right or down it is turned a quarter further.' : `Stamps of 2 by 2 cells. ${how === 'half' ? 'The first is like the last, the second like the one before the last, and so on.' : `Every row of stamps is the one above, moved one stamp to the ${how}.`}`, win: level === 12 ? 'One stamp, turned on with every step.' : 'First the stamps, then how they lie.' });
+        return P.build(r, { level, full: text(l, w), rule: R, n: 4, must: cells, tries: 1, rivals: SIZES, doors: level === 10 ? [['half', SAME]] : r.shuffle([['quilt', 'half'], ['quilt', 'right'], ['quilt', 'left'], ['half', SAME]]),
+          why: level === 11 ? 'One little stamp of 2 by 2 cells. With every step to the right or down it is turned a quarter further.' : 'Stamps of 2 by 2 cells. The first is like the last, the second like the one before the last, and so on.', win: level === 11 ? 'One stamp, turned on with every step.' : 'First the stamps, then how they lie.' });
       } },
     /* 10: both edges can be seen · 11: one edge cell is covered · 12: two different ones give the third */
     { id: 'edges', lv: [10, 12], say: 'What stands on top and what stands on the left meet in every cell.',

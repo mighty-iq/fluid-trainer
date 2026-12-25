@@ -13,8 +13,8 @@
 
   /* ---------- the plate ---------- */
   let last = { w: 336, h: 260 };
-  const ARROW = `<svg class="${ID}-to" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13.500 6.500 19 12l-5.500 5.500"/></svg>`, OK = `<svg class="${ID}-sign ok" viewBox="0 0 24 24" aria-hidden="true"><path d="m4.500 12.500 5 5L20 6.500"/></svg>`;
-  const bulb = on => `<svg class="${ID}-bulb${on ? ' on' : ''}" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 14.200a5.500 5.500 0 1 1 7 0v2.300h-7z"/><path class="${ID}-ray" d="M9.500 20h5${on ? 'M3.500 9.500h-2M22.500 9.500h-2M5.800 3.800 4.300 2.300M18.200 3.800l1.500-1.500' : ''}"/></svg>`;
+  const ARROW = `<svg class="${ID}-to" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13.500 6.500 19 12l-5.500 5.500"/></svg>`, OK = `<svg class="${ID}-sign" viewBox="0 0 24 24" aria-hidden="true"><path d="m4.500 12.500 5 5L20 6.500"/></svg>`;
+  const bulb = on => `<svg class="${ID}-bulb${on ? ` ${ID}-lit` : ''}" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 14.200a5.500 5.500 0 1 1 7 0v2.300h-7z"/><path class="${ID}-ray" d="M9.500 20h5${on ? 'M3.500 9.500h-2M22.500 9.500h-2M5.800 3.800 4.300 2.300M18.200 3.800l1.500-1.500' : ''}"/></svg>`;
   function layout(it, box) {
     const D = it.data, fs = TR.ui ? TR.ui.fs : 1, n = D.runs.length + 1, places = D.pre.length + D.max + D.post.length, lamp = D.next.length > 1, side = D.tray.some(t => t[0] === 'again' || t[0] === 'keep'), gap = box.w < 300 ? 8 : box.w > 420 ? 40 : 14;
     const thin = box.w < 300, more = (thin ? 30 : 40) + (lamp ? 22 : 0), most = Math.floor(TR.clamp(box.w - gap - (2 * (thin ? lamp ? 27 : 31 : 40) + more), 132, 250)), z = W.size(places, { w: most, h: box.h }, { side, most }), room = box.w - gap - z.w, head = D.back ? Math.round((16 + 19 * D.back.length) * fs) + 8 : 0, r = Math.floor(Math.min(42, (room - more) / 2, (z.h - head - 6 * (n - 1)) / n));
@@ -23,10 +23,10 @@
   /** s: null while the player builds, and the new number falls through what lies there. While it runs { i: the number that is falling (runs.length: the new one, null: none yet), k: how far (all the way if it is left out), done: how many are through, wrong } */
   function board(it, cards, L, s) {
     const D = it.data, { z, r } = L, R = D.runs.length, lamp = D.next.length > 1, any = cards.some(Boolean) || D.pre.length + D.post.length > 0, now = !s ? R : s.i, mine = now === R, live = path(it, cards, D.next), gone = i => s && (i < s.done || i === s.i), home = i => s && i < s.done;
-    const rows = D.runs.map((q, i) => `<div class="${ID}-run${now === i ? ' now' : ''}" data-at="r${i}">${lamp ? bulb(q[2]) : ''}${W.ball(q[0], r, { cls: gone(i) ? 'gone' : '', k: gone(i) ? null : 'b' + i })}${ARROW}${W.ball(q[1], r, { cls: home(i) ? 'home' : 'out', k: home(i) ? 'b' + i : null })}<i class="${ID}-mark">${home(i) ? OK : ''}</i></div>`).join('');
-    const fresh = !s || mine, seen = fresh && (!s || s.k === undefined) && any && live.out !== null, news = `<div class="${ID}-run new${s && mine ? ' now' : ''}" data-at="new">${lamp ? bulb(D.next[1]) : ''}${W.ball(D.next[0], r, { cls: 'new', k: fresh ? null : 'bn' })}${ARROW}${W.ball(0, r, { cls: 'new ask', t: seen ? String(live.out) : '?' })}<i class="${ID}-mark"></i></div>`;
+    const rows = D.runs.map((q, i) => `<div class="${ID}-run${now === i ? ` ${ID}-now` : ''}" data-at="r${i}">${lamp ? bulb(q[2]) : ''}${W.ball(q[0], r, { cls: gone(i) ? 'gone' : '', k: gone(i) ? null : 'b' + i })}${ARROW}${W.ball(q[1], r, { cls: home(i) ? 'home' : 'out', k: home(i) ? 'b' + i : null })}<i class="${ID}-mark">${home(i) ? OK : ''}</i></div>`).join('');
+    const fresh = !s || mine, seen = fresh && (!s || s.k === undefined) && any && live.out !== null, news = `<div class="${ID}-run ${ID}-new${s && mine ? ` ${ID}-now` : ''}" data-at="new">${lamp ? bulb(D.next[1]) : ''}${W.ball(D.next[0], r, { cls: 'new', k: fresh ? null : 'bn' })}${ARROW}${W.ball(0, r, { cls: 'new ask', t: seen ? String(live.out) : '?' })}<i class="${ID}-mark"></i></div>`;
     const back = D.back ? `<div class="${ID}-back" data-at="back" style="height:${L.head - 8}px"><small>${esc(D.backSays || 'It went through')}</small>${D.back.map(c => `<span>${esc(W.name(c))}</span>`).join('')}</div>` : '';
-    const t = { z, pre: D.pre, post: D.post, cards, look: D.look, tap: true, hue: 'mine', path: now === null ? null : mine ? live : path(it, cards, feed(D.runs[now])), ball: mine ? 'bn' : 'b' + now, fresh, lamp: !lamp ? null : now === null || mine ? D.next[1] : D.runs[now][2], hint: any || s ? null : 'Tap a card. It comes here.', cls: s && s.wrong ? 'wrong' : '' };
+    const t = { z, pre: D.pre, post: D.post, cards, look: D.look, tap: true, hue: 'mine', path: now === null ? null : mine ? live : path(it, cards, feed(D.runs[now])), ball: mine ? 'bn' : 'b' + now, fresh, lamp: !lamp ? null : now === null || mine ? D.next[1] : D.runs[now][2], hint: any || s ? null : 'Tap a card. It comes here.', wrong: !!(s && s.wrong) };
     if (s && s.k !== undefined) t.k = s.k; else if (!s && !any) t.k = 0;      // nothing lies there yet: the new number waits at the top
     return `<div class="${ID}-side">${back}${rows}${news}</div>${W.tower(t)}`;
   }
@@ -44,7 +44,7 @@
     ideas: [], script: {}, controls: () => null,
 
     start: it => W.fill([], it.data.max),
-    plate(it, w, box) { last = box; const L = layout(it, box); return `<div class="${ID}${L.thin ? ' thin' : ''}" data-at="board" style="gap:${L.gap}px;--r:${L.r}px">${board(it, w.cards, L, null)}</div>`; },
+    plate(it, w, box) { last = box; const L = layout(it, box); return `<div class="${ID}${L.thin ? ` ${ID}-thin` : ''}" data-at="board" style="gap:${L.gap}px;--r:${L.r}px">${board(it, w.cards, L, null)}</div>`; },
     tools: (it, w, box) => W.tray(it.data.tray, w, box),
     toolsHeight: (it, v) => v.wide ? 146 : v.h < 600 ? 134 : v.h < 700 ? 150 : 156,
     tap: (it, w, id) => W.tap(it.data.tray, w, id),
@@ -86,16 +86,21 @@
 
   /* ---------- making and checking a puzzle ---------- */
   /** spec: { answer: a row, or want: a row that does the job, and the shortest one becomes the answer · tray, runs: [[in] or [in, lamp] …], next: the numbers that may be the new one, max (4), pre, post, back, backSays, law: 'gap': the wrong door is a row that forgets a fixed card · trap: the quick answer (if it is left out: the lightest row that does the first run, without the odder cards), law, foes: rows that must break,
-              why: a sentence, or a function that gets the answer (null: no puzzle) · strict: 2 = no run alone may lead to the answer, 1 = neither the first run nor the nearest card step by step may, 0 = all may · win, ask, d, look, high: the biggest number that may stand anywhere (99), laps: rounds at most (6), loose: a shorter row may do it, idle: a card may do nothing, still: all numbers may come out as they went in, first: strict only as far as the wrong door goes, plain: the quick answer has to do without the odder cards }
+              why: a sentence, or a function that gets the answer (null: no puzzle) · strict: 2 = no run alone may lead to the answer, 1 = neither the first run nor the nearest card step by step may, 0 = all may · win, ask, d, look, high: the biggest number that may stand anywhere (99), laps: rounds at most (6), loose: a shorter row may do it, idle: a card may do nothing, still: all numbers may come out as they went in, first: strict only as far as the wrong door goes, plain: the quick answer has to do without the odder cards, alone: how often somebody may be right who takes any of the shortest rows that make one run, on average over the runs (with all cards, and without the odder ones), needs: a card without which nothing works }
       → item part, or null if the puzzle is not good: a run jams or gets too big · a card of the answer never does anything · a shorter row does it · the wrong door is right · nobody knows what the new number does, because rows that fit make different things of it */
   const greedy = (tray, most, around, r) => { const c = [], all = W.singles(tray), far = l => { const v = W.out(around(l), feed(r)); return v === null ? 1e6 : Math.abs(v - r[1]); }; while (c.length < most) { let b = null; for (const x of all) { const k = far([...c, x]); if (!b || k < b.k) b = { x, k }; } c.push(b.x); if (!b.k) break; } return c; };
+  const ODDER = /^(turn|most|ten|odd|even)$/;
+  /** Somebody looks at one run only and takes any of the shortest rows that make it: how often is that right, on average over the runs? */
+  P.alone = function (book, runs, right, plainly) {
+    let sum = 0; for (const r of runs) { const l = book.fit([r]).map(i => book.rows[i]).filter(c => !plainly || !c.some(x => ODDER.test(x))), s = l.filter(c => c.length === l[0].length); if (s.length) sum += s.filter(right).length / s.length; } return sum / runs.length;
+  };
   P.build = function (sp) {
     const max = sp.max || 4, pre = sp.pre || [], post = sp.post || [], tray = sp.tray, high = sp.high || 99, around = c => [...pre, ...c, ...post], lamp = sp.runs[0].length > 1; if (new Set(sp.runs.map(r => r.join())).size < sp.runs.length) return null;
     const runs = sp.runs.map(f => [f[0], W.out(around(sp.want || sp.answer), f)].concat(lamp ? [f[1]] : [])); if (runs.some(r => r[1] === null) || (!sp.still && runs.every(r => r[0] === r[1]))) return null;
     const book = W.book(tray, max, pre, post), fit = book.fit(runs); if (!fit.length) return null; const par = book.rows[fit[0]].length, answer = sp.answer || (sp.want.length === par ? sp.want : book.rows[fit[0]]), all = around(answer), paths = sp.runs.map(f => W.path(all, f)); if (par !== answer.length && !sp.loose) return null;
     if (paths.some(p => p.stops.some(s => s.x > high) || p.laps > (sp.laps || 6))) return null;
     if (!sp.idle) for (let i = 0; i < all.length; i++) { const c = all[i]; if (!paths.some(p => p.stops.some((s, k) => s.at === i && (s.x !== p.stops[k - 1].x || c === 'keep') || c === 'again' && s.at === 'pipe'))) return null; }
-    const breaks = row => runs.some(r => W.out(around(row), feed(r)) !== r[1]), one = book.fit([runs[0]]).map(i => book.rows[i]), quick = one[0], odd = c => c.some(x => x === 'turn' || x === 'most');
+    const breaks = row => runs.some(r => W.out(around(row), feed(r)) !== r[1]), one = book.fit([runs[0]]).map(i => book.rows[i]), quick = one[0], odd = c => c.some(x => x === 'turn' || x === 'most'); if (sp.needs && !fit.every(i => book.rows[i].includes(sp.needs))) return null; if (sp.alone && [false, true].some(plainly => P.alone(book, runs, c => !breaks(c), plainly) > sp.alone)) return null;
     const trap = { move: 'fits', answer: sp.trap || one.find(c => !odd(c) && breaks(c)) || !sp.plain && one.find(breaks) || null }; if (sp.trap ? !breaks(sp.trap) : !trap.answer && sp.law !== 'gap') return null; if ((sp.foes || []).some(f => !breaks(f))) return null;
     if (sp.strict && !sp.first && !breaks(quick)) return null; if (sp.strict > 1 && runs.some(r => !breaks(book.rows[book.fit([r])[0]]))) return null; if (sp.strict && !breaks(greedy(tray, max, around, runs[0]))) return null; const why = typeof sp.why === 'function' ? sp.why(answer) : sp.why; if (why === null) return null;
     const next = (sp.next || []).find(f => { const g = [].concat(f); return !sp.runs.some(r => r[0] === g[0] && r[1] === g[1]) && book.agree(fit, g) !== null && W.path(all, g).stops.every(s => s.x <= high) && W.path(all, g).laps <= (sp.laps || 6); }); if (next === undefined) return null;
