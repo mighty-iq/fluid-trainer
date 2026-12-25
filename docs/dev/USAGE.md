@@ -201,6 +201,7 @@ The counts of "found" are the numbered points in each report, not single puzzles
 | Short check of the last fixes, two pairs (new way) | reviewer | Opus | high | 351,925 (last run) | switch, mix, works, setseen | 9 (0 serious) | |
 | Table and hands: words and first meetings | builder | Opus | max | 714,173 (last run) | unspoken, hands | | |
 | New player, 20 puzzles of four finished types | tester | Haiku | default | 294,281 | switch, mix, works, setseen | | |
+| Last fixes: Read the rival, One more line | builder | Opus | max | 544,410 (last run) | rival, constraint | | |
 
 "Last run": a restart of the machine at about 18:04 UTC stopped these six builders after two to three hours. They went on from their saved state, and only the part after the restart has a number.
 
