@@ -1,0 +1,1512 @@
+{
+ "about": "Statements about research for the players' guide. text = the sentence; limits = what has to stand near it, in our own words, or a remark for the writer. check \"paper\": the passage was found in the paper itself. read.seen \"page reader\": through a tool that answers questions about a page, so the wording of the page wasn't seen; \"own eyes\": in the text of the paper. All sentences are ours; nothing is quoted. DOIs marked false or missing weren't found on a page we opened: use the link. say_beside: the other claim that has to be on the same page. Written 26 December 2026 (UTC).",
+ "counts": {
+  "claims": 40,
+  "checked_in_paper": 40
+ },
+ "claims": [
+  {
+   "id": "find-rules",
+   "part": "bets",
+   "bet": "M",
+   "text": "In 74 experiments with about 3,600 children, lessons in how to find rules raised scores on intelligence tests by about half a standard deviation. In the nine experiments that also tried other extra lessons, those did nothing for the scores.",
+   "limits": "Children only, mostly compared with no extra lessons; nearly half of the studies came from the group that wrote the lessons; the tests look much like the lessons. Says nothing about adults or about playing alone.",
+   "source": {
+    "authors": "Klauer, K. J., & Phye, G. D.",
+    "year": 2008,
+    "title": "Inductive reasoning: A training approach",
+    "journal": "Review of Educational Research, 78(1), 85–123",
+    "doi": "10.3102/0034654307313402",
+    "doi_confirmed": true,
+    "link": "https://www.academia.edu/166226299/Inductive_Reasoning_A_Training_Approach"
+   },
+   "place": "Intelligence tests: Table 4 (p. 18 of the open copy); other lessons: p. 19; share of the authors' group: p. 11",
+   "numbers": {
+    "experiments": 74,
+    "children": "about 3,600 (3,595 in this analysis)",
+    "effect": "d 0.52, 95 % 0.46–0.59, 79 comparisons",
+    "other_lessons": "d 0.004, 9 experiments, 230 children"
+   },
+   "read": {
+    "notes": "main text (R1); the rest is references and appendix (R12, ACCESS)",
+    "now": "main text and appendix",
+    "seen": "page reader"
+   },
+   "check": "paper",
+   "say_beside": "closest-study"
+  },
+  {
+   "id": "still-there",
+   "part": "bets",
+   "bet": "M",
+   "text": "Did it last? In 22 of those experiments the children were tested again 3 to 15 months later, and the lead over the others hadn't shrunk.",
+   "limits": "Same limits as find-rules. Use only directly after it.",
+   "source": {
+    "authors": "Klauer, K. J., & Phye, G. D.",
+    "year": 2008,
+    "title": "Inductive reasoning: A training approach",
+    "journal": "Review of Educational Research, 78(1), 85–123",
+    "doi": "10.3102/0034654307313402",
+    "doi_confirmed": true,
+    "link": "https://www.academia.edu/166226299/Inductive_Reasoning_A_Training_Approach"
+   },
+   "place": "Follow-up, p. 19 of the open copy",
+   "numbers": {
+    "experiments": 22,
+    "children": 1094,
+    "months": "3–15"
+   },
+   "read": {
+    "notes": "main text (R1)",
+    "now": "main text and appendix",
+    "seen": "page reader"
+   },
+   "check": "paper"
+  },
+  {
+   "id": "one-thing",
+   "part": "bets",
+   "bet": "M",
+   "text": "Change one thing and leave the rest alone: that habit can be taught. Over 72 studies with 5,355 learners aged 6 to 24, those who had lessons in it were 0.6 of a standard deviation ahead of those who hadn't.",
+   "limits": "School science only; 87 % of the comparisons were tested on the last day of teaching or the day after.",
+   "source": {
+    "authors": "Schwichow, M., Croker, S., Zimmerman, C., Höffler, T., & Härtig, H.",
+    "year": 2016,
+    "title": "Teaching the control-of-variables strategy: A meta-analysis",
+    "journal": "Developmental Review, 39, 37–63",
+    "doi": "10.1016/j.dr.2015.12.001",
+    "doi_confirmed": true,
+    "link": "https://core.ac.uk/download/83642176.pdf"
+   },
+   "place": "Abstract p. 37 and results p. 50; time of the tests p. 59; limits pp. 59–60",
+   "numbers": {
+    "studies": 72,
+    "learners": 5355,
+    "effect": "g 0.61, 95 % 0.53–0.69",
+    "tested_within_a_day": "87 %"
+   },
+   "read": {
+    "notes": "first 100,000 of 127,000 characters (R9)",
+    "now": "to the end",
+    "seen": "page reader"
+   },
+   "check": "paper"
+  },
+  {
+   "id": "knowing-is-not-using",
+   "part": "three questions",
+   "bet": "M",
+   "text": "Often the hard part is noticing that a thought fits. In one experiment 27 students learned a story that held the key to a puzzle: told to use it, 11 of 12 solved the puzzle; without that hint, 3 of 15 did.",
+   "limits": "One story, one puzzle, minutes apart, 27 people. The best reason we know for asking you afterwards where a line ran.",
+   "source": {
+    "authors": "Gick, M. L., & Holyoak, K. J.",
+    "year": 1980,
+    "title": "Analogical problem solving",
+    "journal": "Cognitive Psychology, 12(3), 306–355",
+    "doi": "10.1016/0010-0285(80)90013-4",
+    "doi_confirmed": true,
+    "link": "https://deepblue.lib.umich.edu/bitstream/handle/2027.42/23210/0000139.pdf;sequence=1"
+   },
+   "place": "Experiment IV, pp. 340–343",
+   "numbers": {
+    "people": 27,
+    "with_hint": "11 of 12 (92 %)",
+    "without": "3 of 15 (20 %)"
+   },
+   "read": {
+    "notes": "full (R18)",
+    "now": "full",
+    "seen": "page reader"
+   },
+   "check": "paper"
+  },
+  {
+   "id": "hint-to-the-rule",
+   "part": "three questions",
+   "bet": "M",
+   "text": "A reminder alone may not be enough. Two groups of students (188 and 97) had a 15-minute lesson on a rule of logic; whether they later got a hint that it applies, wrote it down from memory or had it on paper made no difference on new kinds of problem.",
+   "limits": "Scores rose in every group, but everybody had the lesson, so nobody can say why. The new problems were still logic problems on the same rule. Speaks against our bet that a cue which fades will do; say so.",
+   "source": {
+    "authors": "van Peppen, L. M., van Gog, T., Verkoeijen, P. P. J. L., & Alexander, P. A.",
+    "year": 2022,
+    "title": "Identifying obstacles to transfer of critical thinking skills",
+    "journal": "Journal of Cognitive Psychology, 34(2), 261–288",
+    "doi": "10.1080/20445911.2021.1990302",
+    "doi_confirmed": true,
+    "link": "https://informahealthcare.com/doi/full/10.1080/20445911.2021.1990302"
+   },
+   "place": "Experiment 1: participants and results, Table 2; Experiment 2: Table 4",
+   "numbers": {
+    "students": [
+     188,
+     97
+    ],
+    "lesson_minutes": 15,
+    "effect_of_support": "none significant, near or far"
+   },
+   "read": {
+    "notes": "full (V3 in R23)",
+    "now": "full",
+    "seen": "page reader"
+   },
+   "check": "paper"
+  },
+  {
+   "id": "build-first",
+   "part": "bets",
+   "bet": "S",
+   "text": "Work the answer out before you look at the choices. Of 250 students, drawn by lot, those told to do so (and shown the choices only after at least 15 seconds) got about 13 of 18 pattern problems right, the others about 10.",
+   "limits": "It helped most those with a small working memory (about 9 against 12) and little the others (12 against 13). Measured in that same test while the choices were held back; nobody knows whether the habit stays. Here you mostly build the answer, so there is nothing to peek at.",
+   "source": {
+    "authors": "Gonthier, C., & Thomassin, N.",
+    "year": 2015,
+    "title": "Strategy use fully mediates the relationship between working memory capacity and performance on Raven's matrices",
+    "journal": "Journal of Experimental Psychology: General, 144(5), 916–924",
+    "doi": "10.1037/xge0000101",
+    "doi_confirmed": true,
+    "link": "https://doi.org/10.1037/xge0000101"
+   },
+   "place": "Experiment 1, method and results p. 918, Table 1 and predicted scores p. 919",
+   "numbers": {
+    "students": 250,
+    "right_of_18": {
+     "choices held back": 12.77,
+     "usual": 10.45
+    },
+    "small_memory": "8.63 → 12.13",
+    "large_memory": "12.00 → 13.32"
+   },
+   "read": {
+    "notes": "full, without the online supplement (R13b)",
+    "now": "pp. 918–919 again, in the copy the notes used",
+    "seen": "own eyes"
+   },
+   "check": "paper"
+  },
+  {
+   "id": "feedback-on-how",
+   "part": "bets",
+   "bet": "T",
+   "text": "In an online planning game some players heard how good their planning was, others only how good their move was. A day later, on a harder version, the first group reached 81 points of 100, the second 49, and players without any comment 58.",
+   "limits": "On a different planning task (a road trip) the lead was small: 52 against 49 and 44; only the difference from no comment was reliable. It was planning, not testing ideas.",
+   "source": {
+    "authors": "Callaway, F., Jain, Y. R., van Opheusden, B., Das, P., Iwama, G., Gul, S., Krueger, P. M., Becker, F., Griffiths, T. L., & Lieder, F.",
+    "year": 2022,
+    "title": "Leveraging artificial intelligence to improve people's planning strategies",
+    "journal": "PNAS, 119(12), e2117432119",
+    "doi": "10.1073/pnas.2117432119",
+    "doi_confirmed": true,
+    "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8944825"
+   },
+   "place": "Experiment 3 (Retention, Fig. 3C); Experiment 5 (Transfer to New Situations, Fig. 5)",
+   "numbers": {
+    "exp3_people": "297 recruited, about 100 a group",
+    "exp3_scores": [
+     81.2,
+     49.0,
+     57.6
+    ],
+    "exp5_scores": [
+     52.2,
+     48.8,
+     43.9
+    ],
+    "exp5_process_v_none": "d 0.18, p .023",
+    "exp5_process_v_move": "d 0.08, p .20",
+    "scale": "0 = chance, 100 = best possible"
+   },
+   "read": {
+    "notes": "first 100,000 of 115,000 characters (R9)",
+    "now": "to the end; not the supplement",
+    "seen": "page reader"
+   },
+   "check": "paper"
+  },
+  {
+   "id": "invent-first",
+   "part": "bets",
+   "bet": "R",
+   "text": "Of 128 pupils of about 14, half got a formula first; the other half had to invent a measure of their own and were told afterwards. Three weeks later, on an unrelated topic, the inventors reached 54 % of the points for using the idea, the others 23 %.",
+   "limits": "Drawn by lot inside four classes of one school. Both groups were taught. The figures are shares of the points, not of the pupils; a second study with 120 pupils found 51 against 23 %.",
+   "source": {
+    "authors": "Schwartz, D. L., Chase, C. C., Oppezzo, M. A., & Chin, D. B.",
+    "year": 2011,
+    "title": "Practicing versus inventing with contrasting cases: The effects of telling first on learning and transfer",
+    "journal": "Journal of Educational Psychology, 103(4), 759–775",
+    "doi": "10.1037/a0025140",
+    "doi_confirmed": true,
+    "link": "https://aaalab.stanford.edu/assets/papers/2011/Practicing_versus_inventing.pdf"
+   },
+   "place": "Authors' manuscript: Table 1, p. 53; scoring p. 16; delay p. 18; second study pp. 22–23",
+   "numbers": {
+    "pupils": [
+     128,
+     120
+    ],
+    "points": {
+     "study 1": [
+      53.5,
+      23.0
+     ],
+     "study 2": [
+      50.9,
+      23.3
+     ]
+    }
+   },
+   "read": {
+    "notes": "full (V3 in R23)",
+    "now": "full",
+    "seen": "page reader"
+   },
+   "check": "paper"
+  },
+  {
+   "id": "telling-a-machine",
+   "part": "bets",
+   "bet": "R",
+   "text": "Telling a machine exactly what to do seems to train more than typing. Across 102 studies, people who learned to program gained about half a standard deviation more than comparison groups on tests of other skills, reasoning among them.",
+   "limits": "Fewer than half of the studies drew the groups by lot. Compared with groups that were taught something else the lead was 0.15 or 0.59, depending on whether one counts results or studies. It was larger for skills close to programming. No study used puzzles like ours.",
+   "source": {
+    "authors": "Scherer, R., Siddiq, F., & Sánchez Viveros, B.",
+    "year": 2019,
+    "title": "The cognitive benefits of learning computer programming: A meta-analysis of transfer effects",
+    "journal": "Journal of Educational Psychology, 111(5), 764–792",
+    "doi": "10.1037/edu0000314",
+    "doi_confirmed": true,
+    "link": "https://www.gwern.net/doc/psychology/2019-scherer.pdf"
+   },
+   "place": "Far transfer pp. 776–777; Table 6, p. 778; reasoning Table 8, p. 779; random groups Table 2, p. 773; conclusion p. 784",
+   "numbers": {
+    "studies_far": 102,
+    "results_far": 520,
+    "effect": "g 0.47, 95 % 0.35–0.59",
+    "reasoning": "g 0.37, 0.23–0.52",
+    "taught_something_else": {
+     "counted by result": "0.15 (0.02–0.31)",
+     "counted by study": "0.59 (0.34–0.84), no reliable difference from untaught groups"
+    },
+    "random_groups": "47 of 105 studies"
+   },
+   "read": {
+    "notes": "first 100,000 of 183,000 characters (R23)",
+    "now": "to the end",
+    "seen": "page reader"
+   },
+   "check": "paper",
+   "say_beside": "closest-study"
+  },
+  {
+   "id": "wrong-on-purpose",
+   "part": "bets",
+   "bet": "R",
+   "text": "Getting it wrong on purpose can teach. In two experiments with 40 students each, people who wrote a believable mistake and then put it right used the ideas better in a new field than people who reworded the text correctly, or than people who corrected somebody else's mistakes.",
+   "limits": "Same session, small groups, texts and not puzzles, and the questions said which ideas to use. Correcting other people's mistakes was no better than rewording, and part of our game is exactly that: say it.",
+   "source": {
+    "authors": "Wong, S. S. H.",
+    "year": 2023,
+    "title": "Deliberate erring improves far transfer of learning more than errorless elaboration and spotting and correcting others' errors",
+    "journal": "Educational Psychology Review, 35, 16",
+    "doi": "10.1007/s10648-023-09739-z",
+    "doi_confirmed": true,
+    "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9902256"
+   },
+   "place": "Experiments 2 and 3, results; general discussion",
+   "numbers": {
+    "students": "40 and 40",
+    "exp2_of_4": [
+     2.85,
+     2.23
+    ],
+    "exp3_of_4": [
+     2.8,
+     2.03
+    ],
+    "effects": "d 0.49 and 0.61"
+   },
+   "read": {
+    "notes": "not in the notes (new)",
+    "now": "full, reference list aside",
+    "seen": "page reader"
+   },
+   "check": "paper"
+  },
+  {
+   "id": "two-cases",
+   "part": "bets",
+   "bet": "C",
+   "text": "Two cases side by side teach more than two cases one after the other. When 128 students compared two stories about bargaining, 48 % used the same idea in a new one; of those who read them separately, 19 % did.",
+   "limits": "It carried the idea that was compared, not others. Students, one session.",
+   "source": {
+    "authors": "Gentner, D., Loewenstein, J., & Thompson, L.",
+    "year": 2003,
+    "title": "Learning and transfer: A general role for analogical encoding",
+    "journal": "Journal of Educational Psychology, 95(2), 393–408",
+    "doi": "10.1037/0022-0663.95.2.393",
+    "doi_confirmed": true,
+    "link": "https://scispace.com/pdf/learning-and-transfer-a-general-role-for-analogical-encoding-1j5d5qfzya.pdf"
+   },
+   "place": "Experiment 2, p. 398 and Table 3, p. 399",
+   "numbers": {
+    "students": 128,
+    "used_the_idea": [
+     "48 %",
+     "19 %"
+    ],
+    "other_idea": "20 against 13 %, not reliable"
+   },
+   "read": {
+    "notes": "full (R12)",
+    "now": "full",
+    "seen": "page reader"
+   },
+   "check": "paper"
+  },
+  {
+   "id": "why-three",
+   "part": "lines",
+   "bet": "C",
+   "text": "A week after comparing two stories, about one student in 14 used their idea on a new problem without a hint. After three examples, pointed questions and a problem worded to match, 17 of 23 did.",
+   "limits": "The two figures come from different experiments (15 and 23 people), the second without a comparison group, and three things were changed at once. The clearer wording alone took the first figure to 23 %.",
+   "source": {
+    "authors": "Catrambone, R., & Holyoak, K. J.",
+    "year": 1989,
+    "title": "Overcoming contextual limitations on problem-solving transfer",
+    "journal": "Journal of Experimental Psychology: Learning, Memory, and Cognition, 15(6), 1147–1156",
+    "doi": null,
+    "doi_confirmed": false,
+    "link": "https://sites.lifesci.ucla.edu/psych-reasoninglab/wp-content/uploads/sites/273/2021/04/Catrambone_Holyoak1989.pdf"
+   },
+   "place": "Experiment 2: Table 2, p. 1150; Experiment 3: Table 4, pp. 1150–1151; Experiment 5: pp. 1153–1154",
+   "numbers": {
+    "two_stories_a_week_later": "7 % of 15",
+    "reworded": "23 % of 13",
+    "three_examples": "74 % of 23 (64 % of 11 and 83 % of 12)"
+   },
+   "read": {
+    "notes": "full (R18)",
+    "now": "full",
+    "seen": "page reader"
+   },
+   "check": "paper"
+  },
+  {
+   "id": "name-it-last",
+   "part": "lines",
+   "bet": "C",
+   "text": "Here the name comes last, and there is a reason. In a summary of 57 experiments on comparing cases, learners did best when the principle was told after the comparison, and when they were asked what the cases have in common.",
+   "limits": "Told after 1.18, before 0.37, never 0.47 standard deviations; but the first figure rests on three experiments from one paper. Comparing helped less on far tasks (0.34) than on near ones (0.52). In the app you give the name; nobody tells you one.",
+   "source": {
+    "authors": "Alfieri, L., Nokes-Malach, T. J., & Schunn, C. D.",
+    "year": 2013,
+    "title": "Learning through case comparisons: A meta-analytic review",
+    "journal": "Educational Psychologist, 48(2), 87–113",
+    "doi": "10.1080/00461520.2013.775712",
+    "doi_confirmed": true,
+    "link": "https://www.lrdc.pitt.edu/Schunn/papers/ContrastingCasesMeta-AlfieriEtAl2013.pdf"
+   },
+   "place": "Tables 3 and 4, p. 103; Table 7, p. 107; three experiments of one paper: p. 109",
+   "numbers": {
+    "experiments": 57,
+    "tests": 336,
+    "all": "d 0.50 (by test), 0.60 (by experiment)",
+    "principle": {
+     "after": 1.18,
+     "before": 0.37,
+     "none": 0.47
+    },
+    "look_for_what_is_the_same": 0.68
+   },
+   "read": {
+    "notes": "first 100,000 of 139,000 characters (R2)",
+    "now": "to the end",
+    "seen": "page reader"
+   },
+   "check": "paper"
+  },
+  {
+   "id": "mixed-practice",
+   "part": "bets",
+   "bet": "V",
+   "text": "Mixing pays when you have to work out which method fits. In 54 school classes, drawn by lot, pupils whose maths exercises were mixed got 61 % right in a surprise test a month later; pupils who had them sorted by type got 38 %.",
+   "limits": "787 pupils of about 13. The mixed exercises probably took longer. A summary of 59 papers finds the same direction for things that look alike, and the opposite for word lists.",
+   "source": {
+    "authors": "Rohrer, D., Dedrick, R. F., Hartwig, M. K., & Cheung, C.-N.",
+    "year": 2020,
+    "title": "A randomized controlled trial of interleaved mathematics practice",
+    "journal": "Journal of Educational Psychology, 112(1), 40–52",
+    "doi": "10.1037/edu0000367",
+    "doi_confirmed": true,
+    "link": "https://www.gwern.net/doc/psychology/spaced-repetition/2019-rohrer.pdf"
+   },
+   "also": {
+    "authors": "Brunmair, M., & Richter, T.",
+    "year": 2019,
+    "title": "Similarity matters: A meta-analysis of interleaved learning and its moderators",
+    "journal": "Psychological Bulletin, 145(11), 1029–1052",
+    "doi": "10.1037/bul0000209",
+    "doi_confirmed": true,
+    "link": "https://www.psychologie.uni-wuerzburg.de/fileadmin/06020400/2019/Brunmair_Richter_in_press__2019_META-ANALYSIS_OF_INTERLEAVED_LEARNING.pdf"
+   },
+   "place": "Advance copy: design p. 5; Table 6, p. 8; effect p. 7; limits pp. 8–9",
+   "numbers": {
+    "classes": 54,
+    "pupils": 787,
+    "right": [
+     "60.7 %",
+     "37.6 %"
+    ],
+    "effect": "d 0.83, 95 % 0.68–0.97",
+    "days": 33
+   },
+   "read": {
+    "notes": "full (R9)",
+    "now": "full",
+    "seen": "page reader"
+   },
+   "check": "paper"
+  },
+  {
+   "id": "feels-worse",
+   "part": "how to train",
+   "bet": "V",
+   "text": "Mixed practice feels worse than it is. In a repeat of a well-known study, 123 people learned painters' styles; pictures shown mixed were recognised better (75 against 66 %), yet 71 % were sure that sorted ones had taught them more.",
+   "limits": "Painters' styles, one session, online. Use it to explain why a round jumps between places.",
+   "source": {
+    "authors": "Verkoeijen, P. P. J. L., & Bouwmeester, S.",
+    "year": 2014,
+    "title": "Is spacing really the \"friend of induction\"?",
+    "journal": "Frontiers in Psychology, 5, 259",
+    "doi": "10.3389/fpsyg.2014.00259",
+    "doi_confirmed": true,
+    "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3978334"
+   },
+   "place": "Results, Confirmatory Analysis and the paragraph after it; Table 1",
+   "numbers": {
+    "people": 123,
+    "recognised": [
+     "75 %",
+     "66 %"
+    ],
+    "effect": "d 0.37",
+    "thought_sorted_better": "71 %",
+    "thought_mixed_better": "12 %"
+   },
+   "read": {
+    "notes": "full (R2)",
+    "now": "full",
+    "seen": "page reader"
+   },
+   "check": "paper"
+  },
+  {
+   "id": "slow-then-wide",
+   "part": "bets",
+   "bet": "V",
+   "text": "From tennis serves to foreign words, one pattern keeps turning up: many different examples slow you down at first and help later with new ones. Beginners do better when the variety starts small.",
+   "limits": "A review without one overall figure; mostly inside a single skill. About three studies in ten never tested new cases. Nobody has shown it for reasoning puzzles.",
+   "source": {
+    "authors": "Raviv, L., Lupyan, G., & Green, S. C.",
+    "year": 2022,
+    "title": "How variability shapes learning and generalization",
+    "journal": "Trends in Cognitive Sciences (volume and pages not on the open copy)",
+    "doi": "10.1016/j.tics.2022.03.007",
+    "doi_confirmed": true,
+    "link": "https://par.nsf.gov/servlets/purl/10349008"
+   },
+   "place": "Accepted manuscript: pp. 1–4 (Box 2 on untested generalisation), beginners pp. 15–16, open questions at the end",
+   "numbers": {
+    "studies_without_a_test_of_new_cases": "about 30 %"
+   },
+   "read": {
+    "notes": "first 100,000 of 184,000 characters (R2)",
+    "now": "to the end",
+    "seen": "page reader"
+   },
+   "check": "paper"
+  },
+  {
+   "id": "variety-alone",
+   "part": "bets",
+   "bet": "V",
+   "text": "Variety alone is no magic. In one trial 188 adults trained their memory for ten half-hours: twenty varied tasks gave a small lead on some other memory tests over one task repeated, and almost none over a general-knowledge quiz.",
+   "limits": "Memory only, no reasoning test. This is why every kind of puzzle here practises the same three questions. Lead over the quiz 0.13 of a standard deviation with weak evidence, on one group of tests.",
+   "source": {
+    "authors": "Ritakallio, L., Fellman, D., Jylkkä, J., Waris, O., Lönnroth, N., Nervander, R., Salmi, J., & Laine, M.",
+    "year": 2022,
+    "title": "The pursuit of effective working memory training: A pre-registered randomised controlled trial with a novel varied training protocol",
+    "journal": "Journal of Cognitive Enhancement, 6, 232–247",
+    "doi": "10.1007/s41465-021-00235-2",
+    "doi_confirmed": true,
+    "link": "https://www.diva-portal.org/smash/get/diva2:1630313/FULLTEXT02"
+   },
+   "place": "Methods (Procedure, Table 2); results, Tables 3 and 4; discussion pp. 242–245",
+   "numbers": {
+    "adults": 188,
+    "groups": [
+     60,
+     63,
+     65
+    ],
+    "sessions": "10 of 30 minutes",
+    "over_one_task": "0.18 (0.07–0.29)",
+    "over_quiz": "0.13 (0.02–0.24)",
+    "other_memory": "no difference"
+   },
+   "read": {
+    "notes": "full (V3 in R23)",
+    "now": "full",
+    "seen": "page reader"
+   },
+   "check": "paper"
+  },
+  {
+   "id": "planning-games",
+   "part": "bets",
+   "bet": "G",
+   "text": "Children of 7 to 9 played either puzzle and strategy games or quick reaction games, two hours a week for eight weeks. The first group solved about 4.5 more pattern problems afterwards, the second 1.7; on one test of speed it was the other way round.",
+   "limits": "28 children, drawn by lot, one school, nobody looked later; on a second test of speed both groups got better. The tested problems are close to such games.",
+   "source": {
+    "authors": "Mackey, A. P., Hill, S. S., Stone, S. I., & Bunge, S. A.",
+    "year": 2011,
+    "title": "Differential effects of reasoning and speed training in children",
+    "journal": "Developmental Science, 14(3), 582–590",
+    "doi": "10.1111/j.1467-7687.2010.01005.x",
+    "doi_confirmed": true,
+    "link": "https://www.gwern.net/doc/dual-n-back/2011-mackey.pdf"
+   },
+   "place": "Groups p. 584, Table 1; training p. 585; results Table 2, p. 586; limits pp. 587–588",
+   "numbers": {
+    "children": [
+     17,
+     11
+    ],
+    "more_problems_solved": [
+     4.5,
+     1.7
+    ],
+    "effects": "d 1.51 and 0.38 (second not reliable)",
+    "speed_test": "d 0.19 (not reliable) and 1.15"
+   },
+   "read": {
+    "notes": "abstract only (R1, R12)",
+    "now": "full: an open copy was found",
+    "seen": "page reader"
+   },
+   "check": "paper",
+   "say_beside": "closest-study"
+  },
+  {
+   "id": "misleading-looks",
+   "part": "map and height",
+   "bet": "G",
+   "text": "What makes a pattern puzzle hard is often its looks. When 313 students solved puzzles with the same rules drawn in two ways, the version with misleading groups took them 92 seconds instead of 60, and it explained difficulty better than the number of rules.",
+   "limits": "One set of 64 puzzles, students. In another set the number and kind of rules counted most. This says what is hard, not what helps.",
+   "source": {
+    "authors": "Primi, R.",
+    "year": 2001,
+    "title": "Complexity of geometric inductive reasoning tasks: Contribution to the understanding of fluid intelligence",
+    "journal": "Intelligence, 30, 41–70",
+    "doi": null,
+    "doi_confirmed": false,
+    "link": "https://bvbvf1.bib-bvb.de/vufind/PrimoRecord/cdi_proquest_miscellaneous_57203977"
+   },
+   "place": "Participants p. 55; difficulty p. 60 and Table 2; times p. 61",
+   "numbers": {
+    "students": 313,
+    "puzzles": 64,
+    "seconds": [
+     59.71,
+     91.65
+    ],
+    "share_of_difficulty": "41 % looks alone; number of rules and pieces added 11 points in a later analysis of 48 puzzles"
+   },
+   "read": {
+    "notes": "full (R13a)",
+    "now": "pp. 55, 60 and 61 again, in the copy the notes used",
+    "seen": "own eyes"
+   },
+   "check": "paper"
+  },
+  {
+   "id": "once-is-enough",
+   "part": "bets",
+   "bet": "X",
+   "text": "Some puzzles hide an assumption you don't know you have made. Of matchstick sums like that, 78 students solved 66 % in a first set; in a second set with new sums of the same kinds, 96 %.",
+   "limits": "So a trick is worth meeting once, and after that you know that trick. Other kinds of puzzle weren't tested. That's why ideas here retire.",
+   "source": {
+    "authors": "Knoblich, G., Ohlsson, S., Haider, H., & Rhenius, D.",
+    "year": 1999,
+    "title": "Constraint relaxation and chunk decomposition in insight problem solving",
+    "journal": "Journal of Experimental Psychology: Learning, Memory, and Cognition, 25(6), 1534–1555",
+    "doi": null,
+    "doi_confirmed": false,
+    "link": "https://www.kognition.uni-koeln.de/literature/Knoblich_etal_1999.pdf"
+   },
+   "place": "Experiment 2, pp. 1543–1547; limits pp. 1551–1554",
+   "numbers": {
+    "students": 78,
+    "solved": [
+     "66 %",
+     "96 %"
+    ]
+   },
+   "read": {
+    "notes": "first 100,000 of 117,000 characters (R18)",
+    "now": "from character 40,000 to the end, so all of it with the notes",
+    "seen": "page reader"
+   },
+   "check": "paper"
+  },
+  {
+   "id": "few-can-fool",
+   "part": "bets",
+   "bet": "E",
+   "text": "One everyday idea in 15 minutes: small samples jump around. Two weeks after reading three worked examples of it, students still used it better than untrained students on questions from another field, by 0.44 of a standard deviation; in the field of the examples by 1.04.",
+   "limits": "231 students, one idea. A published comment points out that most of the trained students still didn't use the idea.",
+   "source": {
+    "authors": "Fong, G. T., & Nisbett, R. E.",
+    "year": 1991,
+    "title": "Immediate and delayed transfer of training effects in statistical reasoning",
+    "journal": "Journal of Experimental Psychology: General, 120(1), 34–45",
+    "doi": null,
+    "doi_confirmed": false,
+    "link": "https://scispace.com/pdf/immediate-and-delayed-transfer-of-training-effects-in-t9zvki117g.pdf"
+   },
+   "place": "Experiment 1: pp. 36–37; results p. 39 and footnote 5; also p. 44",
+   "numbers": {
+    "students": 231,
+    "minutes": 15,
+    "other_field": 0.44,
+    "same_field": 1.04
+   },
+   "read": {
+    "notes": "full (R12, V3)",
+    "now": "full; the comment (Ploger & Wilson 1991, same volume, 213–214) as an abstract only",
+    "seen": "page reader"
+   },
+   "check": "paper"
+  },
+  {
+   "id": "claims-at-school",
+   "part": "bets",
+   "bet": "E",
+   "text": "In Kenya, Rwanda and Uganda 244 schools were drawn by lot, and half of them gave ten lessons on judging claims about treatments. A year later the taught pupils got 51 % of the questions right, the others 39 %.",
+   "limits": "The test asked only about the ideas of the lessons. The other schools had no such lessons; about 27 % of the pupils were missing after a year; several authors had made the lessons.",
+   "source": {
+    "authors": "Chesire, F., Mugisha, M., Ssenyonga, R., et al.",
+    "year": 2024,
+    "title": "Effects of the informed health choices secondary school intervention after 1 year: a prospective meta-analysis using individual participant data",
+    "journal": "Trials, 25, 733",
+    "doi": "10.1186/s13063-024-08577-w",
+    "doi_confirmed": true,
+    "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11523815/"
+   },
+   "place": "Tables 1, 2 and 3; missing pupils: footnote of Table 7; competing interests at the end",
+   "numbers": {
+    "schools": 244,
+    "pupils": 11344,
+    "right": [
+     "50.7 %",
+     "38.8 %"
+    ],
+    "difference": "12.3 points (10.2–14.4)",
+    "missing": "about 27 %"
+   },
+   "read": {
+    "notes": "full, without the supplement (V3 in R23)",
+    "now": "to the end, without the supplement",
+    "seen": "page reader"
+   },
+   "check": "paper"
+  },
+  {
+   "id": "one-game-one-decision",
+   "part": "bets",
+   "bet": "E",
+   "text": "A single game about looking for what speaks against your idea showed up in a business class weeks later: of the students who had played it, 59 % fell for the tempting plan in a case nobody had announced, of the others 72 %.",
+   "limits": "290 students of one school, one case. Who had played before the case was a matter of dates, not of a draw.",
+   "source": {
+    "authors": "Sellier, A.-L., Scopelliti, I., & Morewedge, C. K.",
+    "year": 2019,
+    "title": "Debiasing training improves decision making in the field",
+    "journal": "Psychological Science, 30(9), 1371–1379",
+    "doi": "10.1177/0956797619861429",
+    "doi_confirmed": true,
+    "link": "https://marketing.wharton.upenn.edu/wp-content/uploads/2019/12/01.06.2020-Morewedge-Carey-PAPER-DebiasingTransferstotheField.pdf"
+   },
+   "place": "Sample and results p. 1374; training pp. 1372–1373; Table 1, p. 1376",
+   "numbers": {
+    "students": [
+     182,
+     108
+    ],
+    "tempting_plan": [
+     "58.8 %",
+     "72.2 %"
+    ],
+    "odds_ratio": "0.55 (0.33–0.92)",
+    "game_minutes": "80–100",
+    "days": "6–49"
+   },
+   "read": {
+    "notes": "full (R9)",
+    "now": "full, from another copy",
+    "seen": "page reader"
+   },
+   "check": "paper"
+  },
+  {
+   "id": "closest-study",
+   "part": "earlier trainers",
+   "bet": "all",
+   "text": "The study closest to this trainer: 11,430 adults trained online for six weeks. The 4,678 who practised reasoning and planning puzzles got much better at them; on a reasoning test they hadn't practised they gained 0.17 of a standard deviation more than people who looked up quiz answers.",
+   "limits": "People who had trained memory, attention and maths gained slightly more still (0.22), practising more often made no difference, and on three memory tests the puzzle group gained nothing over the quiz group. Volunteers of a television programme. Always stands beside the hopeful studies.",
+   "source": {
+    "authors": "Owen, A. M., Hampshire, A., Grahn, J. A., Stenton, R., Dajani, S., Burns, A. S., Howard, R. J., & Ballard, C. G.",
+    "year": 2010,
+    "title": "Putting brain training to the test",
+    "journal": "Nature, 465, 775–778",
+    "doi": "10.1038/nature09042",
+    "doi_confirmed": true,
+    "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2884087"
+   },
+   "place": "Results; Table 2 (between groups), Table 1 (within groups); groups and tasks in the methods at the end",
+   "numbers": {
+    "people": 11430,
+    "reasoning_group": 4678,
+    "over_quiz": "0.17 (99 % 0.10–0.23)",
+    "other_training_over_quiz": "0.22 (0.15–0.28)",
+    "sessions": "largest correlation 0.06"
+   },
+   "read": {
+    "notes": "full (R9, V3)",
+    "now": "full",
+    "seen": "page reader"
+   },
+   "check": "paper"
+  },
+  {
+   "id": "near-not-far",
+   "part": "earlier trainers",
+   "bet": "all",
+   "text": "A look back over 14 earlier summaries (332 samples, almost 22,000 people) found that memory drills, video games, music or chess lessons moved unpractised skills by about a tenth of a standard deviation. Counting only comparisons with another activity, and allowing for unpublished results, nothing was left.",
+   "limits": "Practised skills and their close relatives did get better. In memory training the figure is 0.05 against another activity and 0.20 against doing nothing. The authors advise against looking further.",
+   "source": {
+    "authors": "Gobet, F., & Sala, G.",
+    "year": 2023,
+    "title": "Cognitive training: A field in search of a phenomenon",
+    "journal": "Perspectives on Psychological Science, 18(1), 125–141",
+    "doi": "10.1177/17456916221091830",
+    "doi_confirmed": true,
+    "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9903001/"
+   },
+   "also": {
+    "authors": "Melby-Lervåg, M., Redick, T. S., & Hulme, C.",
+    "year": 2016,
+    "title": "Working memory training does not improve performance on measures of intelligence or other measures of \"far transfer\"",
+    "journal": "Perspectives on Psychological Science, 11(4), 512–534",
+    "doi": "10.1177/1745691616635612",
+    "doi_confirmed": true,
+    "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4968033"
+   },
+   "place": "Section on the second-order meta-analysis, Tables 1 and 2; conclusion in The Broader View",
+   "numbers": {
+    "summaries": 14,
+    "samples": 332,
+    "people": 21968,
+    "before": "g 0.12",
+    "after": "g 0.00"
+   },
+   "read": {
+    "notes": "first 100,000 of 205,000 characters (R1, R2)",
+    "now": "to the end",
+    "seen": "page reader"
+   },
+   "check": "paper"
+  },
+  {
+   "id": "app-against-cards",
+   "part": "earlier trainers",
+   "bet": "all",
+   "text": "One of the newest trials set a paid brain-training app against free card games: 103 healthy adults over 60, three months, at least 15 minutes a day. The app's players got better at the app's games and no better at anything else than the card players.",
+   "limits": "Older adults; short games, not reasoning puzzles. Don't name the app.",
+   "source": {
+    "authors": "Sutton, E., Catling, J., Veldhuijzen van Zanten, J. J. C. S., & Segaert, K.",
+    "year": 2025,
+    "title": "Practice makes perfect, but to what end? Computerised brain training has limited cognitive benefits in healthy ageing",
+    "journal": "Psychological Research, 89, 75",
+    "doi": "10.1007/s00426-025-02110-7",
+    "doi_confirmed": true,
+    "link": "https://katriensegaert.com/onewebmedia/s00426-025-02110-7.pdf"
+   },
+   "place": "Sample and Table 1; practice Table 2; other tests Tables 4 and 5, pp. 7–12",
+   "numbers": {
+    "people": [
+     52,
+     51
+    ],
+    "months": 3,
+    "games_better": "all 7 kinds",
+    "other_tests": "no reliable difference after correction"
+   },
+   "read": {
+    "notes": "not in the notes (new, 2025)",
+    "now": "full",
+    "seen": "page reader"
+   },
+   "check": "paper"
+  },
+  {
+   "id": "answers-give-it-away",
+   "part": "earlier trainers",
+   "bet": "all",
+   "text": "Choices can give the answer away. On a public set of picture puzzles, a program that never saw the puzzle, only the eight answers, picked the right one 72 % of the time and a better one 94 %; guessing gives 12.5 %.",
+   "limits": "With fairly built choices the same programs fell to 12 and 14 %. Programs, not people. It is why most answers here are built, and why we test the choices we do show with players who see nothing else.",
+   "source": {
+    "authors": "Hu, S., Ma, Y., Liu, X., Wei, Y., & Bai, S.",
+    "year": 2021,
+    "title": "Stratified rule-aware network for abstract visual reasoning",
+    "journal": "AAAI Conference on Artificial Intelligence; arXiv 2002.06838",
+    "doi": null,
+    "doi_confirmed": false,
+    "link": "https://arxiv.org/pdf/2002.06838"
+   },
+   "also": {
+    "authors": "Benny, Y., Pekar, N., & Wolf, L.",
+    "year": 2021,
+    "title": "Scale-localized abstract reasoning",
+    "journal": "CVPR; arXiv 2009.09405",
+    "doi": null,
+    "doi_confirmed": false,
+    "link": "https://arxiv.org/pdf/2009.09405"
+   },
+   "place": "Table 1 and the section on the defects of the set",
+   "numbers": {
+    "only_answers": [
+     "71.9 %",
+     "94.2 %"
+    ],
+    "fair_answers": [
+     "12.2 %",
+     "14.2 %"
+    ],
+    "guessing": "12.5 %"
+   },
+   "read": {
+    "notes": "full (R3)",
+    "now": "full",
+    "seen": "page reader"
+   },
+   "check": "paper"
+  },
+  {
+   "id": "the-poster",
+   "part": "earlier trainers",
+   "bet": "all",
+   "text": "Hope alone can move a score. Students who answered a poster promising a sharper mind did better on two reasoning tests after one hour of training; students who had answered a neutral poster for the same hour didn't.",
+   "limits": "25 and 25 students who chose their poster themselves, so they may have differed from the start. It is why we promise nothing on the first page.",
+   "source": {
+    "authors": "Foroughi, C. K., Monfort, S. S., Paczynski, M., McKnight, P. E., & Greenwood, P. M.",
+    "year": 2016,
+    "title": "Placebo effects in cognitive training",
+    "journal": "PNAS, 113(27), 7470–7474",
+    "doi": "10.1073/pnas.1601243113",
+    "doi_confirmed": true,
+    "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4941515"
+   },
+   "place": "Results; materials and methods; Fig. 1 (posters); Table S4",
+   "numbers": {
+    "students": [
+     25,
+     25
+    ],
+    "hours": 1,
+    "gain_with_promise": "d 0.50 and 0.39",
+    "gain_without": "none reliable"
+   },
+   "read": {
+    "notes": "full (R1)",
+    "now": "full, with the supporting text",
+    "seen": "page reader"
+   },
+   "check": "paper"
+  },
+  {
+   "id": "help-that-does-it",
+   "part": "help",
+   "bet": "—",
+   "text": "At one school in Turkey pupils practised maths with a chat program and then sat a test without it. Practice went 48 % better than in classes without the program, and the test 17 % worse.",
+   "limits": "Nearly a thousand pupils, 2023, one school, test straight afterwards. With a careful tutor that gave hints and no answers, practice went up 127 % and the test came out the same as without it.",
+   "source": {
+    "authors": "Bastani, H., Bastani, O., Sungu, A., Ge, H., Kabakcı, Ö., & Mariman, R.",
+    "year": 2025,
+    "title": "Generative AI without guardrails can harm learning: Evidence from high school mathematics",
+    "journal": "PNAS, 122(26), e2422633122",
+    "doi": "10.1073/pnas.2422633122",
+    "doi_confirmed": true,
+    "link": "https://doi.org/10.1073/pnas.2422633122"
+   },
+   "place": "Abstract p. 1; Table 1 and text p. 4; one school, short term: discussion",
+   "numbers": {
+    "pupils": "nearly 1,000",
+    "practice": [
+     "+48 %",
+     "+127 %"
+    ],
+    "test": [
+     "−17 %",
+     "no difference"
+    ]
+   },
+   "read": {
+    "notes": "full, without the appendix (R13b); the published correction changes an affiliation only (R23)",
+    "now": "the passages again, in the copy the notes used",
+    "seen": "own eyes"
+   },
+   "check": "paper",
+   "say_beside": "help-that-teaches"
+  },
+  {
+   "id": "ten-minutes-later",
+   "part": "help",
+   "bet": "—",
+   "text": "Answers on tap can cost you at once. In three experiments, drawn by lot, people first solved fractions or reading questions with or without a chat program; then it was taken away, and those who had had it solved fewer: 57 against 74 %, 71 against 77 %, 76 against 89 %.",
+   "limits": "A preprint of 2026 with 1,058 adults, tested minutes later. In two of the three they also gave up more often. People who had asked for hints rather than answers didn't, but they had chosen that themselves.",
+   "source": {
+    "authors": "Liu, G., Christian, B., Dumbalska, T., Bakker, M. A., & Dubey, R.",
+    "year": 2026,
+    "title": "AI assistance reduces persistence and hurts independent performance",
+    "journal": "arXiv 2604.04721 (preprint)",
+    "doi": null,
+    "doi_confirmed": false,
+    "link": "https://arxiv.org/pdf/2604.04721"
+   },
+   "place": "Sections 2.2, 3.2 and 4.2; kinds of use 3.3; limits section 6",
+   "numbers": {
+    "people": [
+     305,
+     585,
+     168
+    ],
+    "solved_alone": [
+     [
+      "57 %",
+      "74 %"
+     ],
+     [
+      "71 %",
+      "77 %"
+     ],
+     [
+      "76 %",
+      "89 %"
+     ]
+    ],
+    "skipped": [
+     [
+      "20 %",
+      "11 %"
+     ],
+     [
+      "10 %",
+      "7 %, not reliable"
+     ],
+     [
+      "8 %",
+      "1 %"
+     ]
+    ]
+   },
+   "read": {
+    "notes": "not in the notes (new, 2026)",
+    "now": "full",
+    "seen": "page reader"
+   },
+   "check": "paper"
+  },
+  {
+   "id": "help-that-teaches",
+   "part": "help",
+   "bet": "—",
+   "text": "Help can also teach, when somebody who knows the subject builds it. At 19 universities, classes were drawn by lot; those whose teachers had made their own AI tool did about 0.3 of a standard deviation better in exams without any AI.",
+   "limits": "A preprint of 2026: 55 classes, about 7,200 students, mostly statistics and similar subjects, tools of very different kinds. Stands beside help-that-does-it so that the page is fair.",
+   "source": {
+    "authors": "Li, J., Bray, R., Martin, S., et al.",
+    "year": 2026,
+    "title": "Instructor-designed AI improves learning in a randomized trial across 19 universities",
+    "journal": "arXiv 2611.19099 (preprint)",
+    "doi": null,
+    "doi_confirmed": false,
+    "link": "https://arxiv.org/pdf/2611.19099"
+   },
+   "place": "Results, learning, Fig. 3; methods (Randomization, Participants, Attrition)",
+   "numbers": {
+    "classes": 55,
+    "students": "about 7,200",
+    "student_level": "0.32 (0.06–0.59)",
+    "class_level": "0.26 (0.02–0.51)"
+   },
+   "read": {
+    "notes": "named in R23, not read",
+    "now": "to the end",
+    "seen": "page reader"
+   },
+   "check": "paper"
+  },
+  {
+   "id": "hints-in-a-game",
+   "part": "help",
+   "bet": "—",
+   "text": "Hints aren't free. In a puzzle game about fractions, 40,000 young players had one of four hint systems and 10,000 had none; on the test levels those without hints won 78 %, the others between 75.5 and 77 %.",
+   "limits": "Drawn by lot; small differences. Hints that named a piece did better than hints that asked a question. The hints ignored what the player had already done. Here help comes only when you ask, and the puzzle returns without it.",
+   "source": {
+    "authors": "O'Rourke, E., Ballweber, C., & Popović, Z.",
+    "year": 2014,
+    "title": "Hint systems may negatively impact performance in educational games",
+    "journal": "ACM Conference on Learning @ Scale 2014",
+    "doi": "10.1145/2556325.2566248",
+    "doi_confirmed": true,
+    "link": "https://grail.cs.washington.edu/wp-content/uploads/2015/08/orourke2014hsm.pdf"
+   },
+   "place": "Method; Data Analysis and Results; Table 3",
+   "numbers": {
+    "players": 50000,
+    "won_without": "77.8 %",
+    "won_with": [
+     "75.5 %",
+     "76.1 %",
+     "76.6 %",
+     "77.0 %"
+    ]
+   },
+   "read": {
+    "notes": "full (R4)",
+    "now": "full",
+    "seen": "page reader"
+   },
+   "check": "paper"
+  },
+  {
+   "id": "second-try",
+   "part": "a round",
+   "bet": "—",
+   "text": "A second look is worth a lot. When 1,729 adults shared out 800 picture puzzles with rules to discover, 60 % of the easier set and 48 % of the harder one were right at the first try, 73 and 60 % by the second.",
+   "limits": "It shows how often a second try helps, not that it teaches. The puzzles are a public benchmark; ours are different.",
+   "source": {
+    "authors": "LeGris, S., Vong, W. K., Lake, B. M., & Gureckis, T. M.",
+    "year": 2024,
+    "title": "H-ARC: A robust estimate of human performance on the Abstraction and Reasoning Corpus benchmark",
+    "journal": "arXiv 2409.01374 (preprint)",
+    "doi": null,
+    "doi_confirmed": false,
+    "link": "https://arxiv.org/html/2409.01374v1"
+   },
+   "place": "Table 1; section 4.3",
+   "numbers": {
+    "adults": 1729,
+    "puzzles": 800,
+    "first": [
+     "59.9 %",
+     "47.8 %"
+    ],
+    "by_second": [
+     "72.6 %",
+     "60.2 %"
+    ],
+    "by_third": [
+     "76.2 %",
+     "64.2 %"
+    ]
+   },
+   "read": {
+    "notes": "full (R2)",
+    "now": "full",
+    "seen": "page reader"
+   },
+   "check": "paper"
+  },
+  {
+   "id": "split-for-you",
+   "part": "help",
+   "bet": "—",
+   "text": "Help that takes the puzzle apart for you may teach you nothing about taking puzzles apart. When 115 children saw pattern puzzles already split into three parts they got 89 % right instead of 56 %, and afterwards they did no better with whole ones.",
+   "limits": "61 adults showed the same: no benefit for whole puzzles from meeting the split ones first. Nobody was trained for longer.",
+   "source": {
+    "authors": "O'Brien, S., Mitchell, D. J., Duncan, J., & Holmes, J.",
+    "year": 2022,
+    "title": "Cognitive segmentation and fluid reasoning in childhood",
+    "journal": "Quarterly Journal of Experimental Psychology, 76(6), 1431–1444",
+    "doi": "10.1177/17470218221116054",
+    "doi_confirmed": true,
+    "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7614553"
+   },
+   "also": {
+    "authors": "Duncan, J., Chylinski, D., Mitchell, D. J., & Bhandari, A.",
+    "year": 2017,
+    "title": "Complexity and compositionality in fluid intelligence",
+    "journal": "PNAS, 114(20), 5295–5299",
+    "doi": "10.1073/pnas.1621147114",
+    "doi_confirmed": true,
+    "link": "https://doi.org/10.1073/pnas.1621147114"
+   },
+   "place": "Results: Cognitive segmentation and fluid intelligence; Order effects. Adults: Duncan et al., p. 5297",
+   "numbers": {
+    "children": 115,
+    "right": [
+     "89 %",
+     "56 %"
+    ],
+    "order": "F 0.01, p .94",
+    "adults": 61,
+    "adults_order": "F 0.2"
+   },
+   "read": {
+    "notes": "full (R14, R16)",
+    "now": "full; Duncan et al. p. 5297 in the copy the notes used",
+    "seen": "page reader; Duncan et al.: own eyes"
+   },
+   "check": "paper"
+  },
+  {
+   "id": "broken-streak",
+   "part": "left out",
+   "bet": "—",
+   "text": "A broken streak can put you off, even when you did the same work. About 600 people did the same exercises; those whose log showed a broken streak went on to another one less often than those whose log showed an unbroken one, 58 against 66 %.",
+   "limits": "In a language study the log helped people with a streak (92 against 65 % went on) and held back those without (45 against 61 %). People who blamed themselves were put off most. So streaks do pull; we don't want what comes with them.",
+   "source": {
+    "authors": "Silverman, J., & Barasch, A.",
+    "year": 2023,
+    "title": "On or off track: How (broken) streaks affect consumer decisions",
+    "journal": "Journal of Consumer Research, 49(6), 1095–1117",
+    "doi": "10.1093/jcr/ucac029",
+    "doi_confirmed": true,
+    "link": "https://udspace.udel.edu/items/42ce576b-8e1f-429a-8541-e29e48dbcfbb"
+   },
+   "place": "Accepted manuscript: study 2, p. 21; study 3, pp. 24–25; study 6, pp. 41–42",
+   "numbers": {
+    "study2_people": "601 recruited",
+    "study2": [
+     "66.2 %",
+     "57.9 %"
+    ],
+    "study3": {
+     "streak, log shown / not": [
+      "92.5 %",
+      "64.9 %"
+     ],
+     "no streak, log shown / not": [
+      "45.2 %",
+      "60.9 %"
+     ]
+    },
+    "study6_self_blame": "28.9 %"
+   },
+   "read": {
+    "notes": "a press summary only (R4)",
+    "now": "to the end",
+    "seen": "page reader"
+   },
+   "check": "paper",
+   "say_beside": "streaks-can-work"
+  },
+  {
+   "id": "streaks-can-work",
+   "part": "left out",
+   "bet": "—",
+   "text": "To be fair to streaks: in Peru, 60,000 pupils were drawn by lot, and weekly messages about their streak brought more of them back to a maths app, without a sign that a break discouraged anyone.",
+   "limits": "Six weeks; other reminders worked about as well, and few pupils used the app at all. We leave streaks out because we want a day off to cost nothing. That is a choice, not a finding.",
+   "source": {
+    "authors": "Aulagnon, R., Cristia, J., Cueto, S., & Malamud, O.",
+    "year": 2024,
+    "title": "Streaking to success: The effects of highlighting streaks on student effort and learning",
+    "journal": "IDB Working Paper 1566; later in Economics of Education Review (2025)",
+    "doi": null,
+    "doi_confirmed": false,
+    "link": "https://publications.iadb.org/publications/english/document/Streaking-to-Success-The-Effects-of-Highlighting-Streaks-on-Student-Effort-and-Achievement.pdf"
+   },
+   "place": "Design 2.3 and 3.2; use Table 2, section 4.1; breaks Table A.3, panel B, and p. 4; test Table 3 (1,503 pupils)",
+   "numbers": {
+    "pupils": 60000,
+    "weeks": 6,
+    "logged_in_at_least_once": "+2.8 points (own reminder +3.8)",
+    "discouragement": "none found"
+   },
+   "read": {
+    "notes": "not in the notes (new)",
+    "now": "full; the 2026 draft too",
+    "seen": "page reader"
+   },
+   "check": "paper"
+  },
+  {
+   "id": "pay-for-play",
+   "part": "left out",
+   "bet": "—",
+   "text": "Expected rewards can wear out the fun. Over 92 experiments, people who had been promised a prize for an interesting task chose it less often later, when nobody was looking, than people who had been promised nothing; honest praise worked the other way.",
+   "limits": "About a third of a standard deviation each way. Mostly children and students in laboratories, with real prizes, not points in a game: points are our reading of it.",
+   "source": {
+    "authors": "Deci, E. L., Koestner, R., & Ryan, R. M.",
+    "year": 1999,
+    "title": "A meta-analytic review of experiments examining the effects of extrinsic rewards on intrinsic motivation",
+    "journal": "Psychological Bulletin, 125(6), 627–668",
+    "doi": "10.1037/0033-2909.125.6.627",
+    "doi_confirmed": true,
+    "link": "https://depts.washington.edu/techdocs/papers/deciExtrinsicRewardsAndIntrinsicMotivation99.pdf"
+   },
+   "place": "Free choice: expected prizes and praise, pp. 16–18 of the open print (Tables 1 to 3); for finishing, p. 20",
+   "numbers": {
+    "studies_all": 128,
+    "expected_prizes": "92 studies, d −0.36",
+    "for_finishing": "20 studies, d −0.36",
+    "praise": "21 studies, d +0.33 (students 0.43, children 0.11 and not reliable)"
+   },
+   "read": {
+    "notes": "first 100,000 of 248,000 characters (R4)",
+    "now": "to the end; the tables of single studies are pictures and weren't read",
+    "seen": "page reader"
+   },
+   "check": "paper"
+  },
+  {
+   "id": "no-ranks",
+   "part": "left out",
+   "bet": "—",
+   "text": "In two online physics courses with 102 and 88 students, drawn by lot, ranks and badges changed no grade. In the four groups that saw a ranking, between one in ten and one in three found the comparison discouraging.",
+   "limits": "10, 13, 23 and 31 %. Two courses at one university, small groups, answers from a questionnaire; most didn't mind.",
+   "source": {
+    "authors": "Balci, S., Secaur, J. M., & Morris, B. J.",
+    "year": 2022,
+    "title": "Comparing the effectiveness of badges and leaderboards on academic performance and motivation of students in fully versus partially gamified online physics classes",
+    "journal": "Education and Information Technologies, 27(6), 8669–8704",
+    "doi": "10.1007/s10639-022-10983-z",
+    "doi_confirmed": true,
+    "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8916940"
+   },
+   "place": "Results of both experiments; the item on comparing ranks: Table 4 (experiment 1) and Table 6 (experiment 2)",
+   "numbers": {
+    "students": [
+     102,
+     88
+    ],
+    "grades": "no difference",
+    "discouraging": {
+     "experiment 1": [
+      "31.3 % ranking only",
+      "13.3 % ranking and badges"
+     ],
+     "experiment 2": [
+      "10 % ranking only",
+      "22.7 % ranking and badges"
+     ]
+    }
+   },
+   "read": {
+    "notes": "first 100,000 of 149,000 characters (R4)",
+    "now": "to the end; the table looked up twice",
+    "seen": "page reader"
+   },
+   "check": "paper"
+  },
+  {
+   "id": "again-is-better",
+   "part": "measuring",
+   "bet": "—",
+   "text": "Taking a test again makes you better at the test. Across 122 studies with 153,185 people, the second time brought a third of a standard deviation, the third time half of one, and after that little more.",
+   "limits": "With new questions instead of the same ones the second time brought about a quarter. That is why your never-practised puzzles are compared with kinds that open later, on the same days, and why no idea comes twice.",
+   "source": {
+    "authors": "Scharfen, J., Peters, J. M., & Holling, H.",
+    "year": 2018,
+    "title": "Retest effects in cognitive ability tests: A meta-analysis",
+    "journal": "Intelligence, 67, 44–66",
+    "doi": "10.1016/j.intell.2018.01.003",
+    "doi_confirmed": true,
+    "link": "https://www.gwern.net/doc/iq/2018-scharfen.pdf"
+   },
+   "place": "Size: section 3.1, p. 51; gains: Table 2, section 3.2; new and same questions: Table 5, section 3.3.2",
+   "numbers": {
+    "studies": 122,
+    "people": 153185,
+    "second": 0.33,
+    "third": 0.5,
+    "fourth": 0.52,
+    "second_new_questions": 0.23,
+    "second_same_questions": 0.37
+   },
+   "read": {
+    "notes": "first 100,000 of 160,000 characters (R1, R3)",
+    "now": "to the end",
+    "seen": "page reader"
+   },
+   "check": "paper"
+  },
+  {
+   "id": "knowing-the-rules",
+   "part": "measuring",
+   "bet": "—",
+   "text": "A few minutes of being told the rules can lift a score. In an online test of pattern puzzles with 287 adults, people who had just been shown the difficult kinds of rule found 95 % of the rules (the middle person), people who hadn't 88 %.",
+   "limits": "Drawn by lot; a well-educated group; showing all rules helped less (92 %) and not reliably. So getting better at a kind you know is partly knowing how it works, and the app calls it practice.",
+   "source": {
+    "authors": "Krautter, K., Lehmann, J., Kleinort, E., Koch, M., Spinath, F. M., & Becker, N.",
+    "year": 2021,
+    "title": "Test preparation in figural matrices tests: Focus on the difficult rules",
+    "journal": "Frontiers in Psychology, 12, 619440",
+    "doi": "10.3389/fpsyg.2021.619440",
+    "doi_confirmed": true,
+    "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8081851"
+   },
+   "place": "Results, Table 1; limits in the discussion",
+   "numbers": {
+    "adults": 287,
+    "middle_share": {
+     "difficult rules": 0.95,
+     "all rules": 0.92,
+     "easy rules": 0.88,
+     "none": 0.88
+    }
+   },
+   "read": {
+    "notes": "full (R1)",
+    "now": "full",
+    "seen": "page reader"
+   },
+   "check": "paper"
+  }
+ ],
+ "corrections": [
+  {
+   "claim": "no-ranks",
+   "where": "R4, B3",
+   "notes": "44 % (first experiment, ranking only) and 10 % (second) found the comparison of ranks discouraging",
+   "paper": "43.8 % is the share who did NOT find it discouraging. Discouraged: 31.3 and 13.3 % in the first experiment, 10 and 22.7 % in the second (Tables 4 and 6)"
+  },
+  {
+   "claim": "telling-a-machine",
+   "where": "PLAN §5 row R; R23, table and sentence 4",
+   "notes": "against groups that were taught something else the effect is 0.15",
+   "paper": "0.15 only when single results are counted. Counted by study it is 0.59, without a reliable difference between taught and untaught groups (Table 6, p. 778). 102 studies is right for the far tests; the paper has 105 in all"
+  },
+  {
+   "claim": "feedback-on-how",
+   "where": "PLAN §5 row T; R9, W4",
+   "notes": "in another kind of task the gain shrank and was no longer reliable",
+   "paper": "it shrank; against feedback on moves it was no longer reliable, against no feedback it still was, but small (d 0.18, p .023)"
+  },
+  {
+   "claim": "name-it-last",
+   "where": "PLAN §5 row C; R2",
+   "notes": "no effect for adolescents",
+   "paper": "0.34 (−0.01 to 0.68) from four tests; the authors call that part too small to tell (p. 106)"
+  },
+  {
+   "claim": "second-try",
+   "where": "R2, S6 and M10",
+   "notes": "a second attempt gains 21–26 %",
+   "paper": "that is relative; in points it is 12 to 13 of 100 (Table 1)"
+  },
+  {
+   "claim": "planning-games",
+   "where": "PLAN §5 row G; R12, R18, ACCESS",
+   "notes": "known from the abstract, number of children unknown",
+   "paper": "17 and 11 children, drawn by lot; an open copy exists and was read. ACCESS entry \"still wanted 2\" is done"
+  },
+  {
+   "claim": "invent-first",
+   "where": "PLAN §5 row R; R23, sentence 3",
+   "notes": "used the same idea in 54 % of cases against 23 %",
+   "paper": "54 and 23 % of the possible points; pupils were drawn by lot inside their classes"
+  },
+  {
+   "claim": "answers-give-it-away",
+   "where": "PLAN §5, table of failures",
+   "notes": "programs that saw only the options solved 72 and 80 %",
+   "paper": "both right (two papers), but the best one in the first paper reached 94 %"
+  },
+  {
+   "claim": "broken-streak",
+   "where": "R4, B8",
+   "notes": "read as a press summary; streaks harm",
+   "paper": "read in full: about as much of the effect is an unbroken streak pulling people on. Broken against no log at all was reliable in one of three studies"
+  },
+  {
+   "claim": "(not used)",
+   "where": "PLAN §5 row G; R12",
+   "notes": "the number of rules explains more than half of the differences in error rates",
+   "paper": "true (57 %, p. 8 of the report), but the errors are those of 12 students"
+  }
+ ],
+ "reserve": [
+  {
+   "source": "Hashemi & Tubau 2025, 10.3758/s13421-025-01817-7, https://pmc.ncbi.nlm.nih.gov/articles/PMC13253581/",
+   "says": "312 students; without a hint 5 to 6 % used a story they had summarised, 43 to 63 % one after which they had invented a similar problem; the three studies were separate, so the comparison isn't a draw. Fits Hide a machine",
+   "read": "full"
+  },
+  {
+   "source": "Rodrigues et al. 2022, 10.1186/s41239-021-00314-6",
+   "says": "756 students: the pull of a game layer dipped from about week 4 and partly came back; groups by year, not drawn",
+   "read": "full now, the notes had the abstract"
+  },
+  {
+   "source": "Wu et al. 2026, arXiv 2608.23543, help in logic puzzles",
+   "says": "124 adults, drawn by lot: with or without help, the same share right afterwards; people who used help were slower, but they had chosen it",
+   "read": "full"
+  },
+  {
+   "source": "MacGregor, Cunningham & Walinga 2020, 10.1515/ctra-2019-0010",
+   "says": "instruction on hidden assumptions helped when spoken, not when read; about ten people a group",
+   "read": "full"
+  },
+  {
+   "source": "An et al. 2026, 10.1145/3785022.3785040",
+   "says": "999 pupils: asking for a hint before trying goes with lower scores later; correlation only",
+   "read": "full"
+  },
+  {
+   "source": "Cherubini et al. 2013, 10.1007/s00426-012-0430-3",
+   "says": "126 students used clues that were there and overlooked missing ones; behind the thought about silence",
+   "read": "full"
+  }
+ ],
+ "not_used": [
+  {
+   "source": "Chin et al. 2010, pupils who teach a software agent",
+   "why": "only the conference abstract is open",
+   "lost": "the only study close to Teach the sorter. The page says: teaching a machine as practice is our own bet"
+  },
+  {
+   "source": "Wong 2025, J Educ Psychol 117(7), 1013–1038, 10.1037/edu0000934, teaching with deliberate mistakes",
+   "why": "abstract only; the open manuscript at the university library didn't load on three tries",
+   "lost": "the best recent support for bet R: 208 students, and those who taught weak arguments argued better. Worth another try"
+  },
+  {
+   "source": "Stine-Morrow et al. 2024, Intelligence 104, 101829",
+   "why": "abstract and news pages only",
+   "lost": "varied practice speeding up a new memory task in older adults (bet V)"
+  },
+  {
+   "source": "Sinha & Kapur 2021, 10.3102/00346543211019105",
+   "why": "abstract only",
+   "lost": "when to explain: before or after own tries. invent-first stands in for it; the coin in the app asks the same"
+  },
+  {
+   "source": "Ruitenburg et al. 2026, 10.1007/s10648-026-10225-5, mixed practice in real classrooms",
+   "why": "publisher page unreachable; known from a blog",
+   "lost": "the newest summary on mixing (said to rest on ten studies)"
+  },
+  {
+   "source": "Striking the balance, 2026, 10.1007/s10648-026-10169-w, variability and worked examples",
+   "why": "publisher page and repository unreachable",
+   "lost": "a recent test of varied practice"
+  },
+  {
+   "source": "Loesche, Wiley & Hasselhorn 2015",
+   "why": "read in full for R17, but the repository refused today; knowing-the-rules says the same from a paper that opened",
+   "lost": "larger effect in pupils (about half a standard deviation)"
+  },
+  {
+   "source": "Herrnstein et al. 1986; Klahr & Carver 1988; Habgood & Ainsworth 2011",
+   "why": "never opened, or abstract only",
+   "lost": "a school course in thinking; finding faults; learning inside the game's own rules"
+  }
+ ]
+}

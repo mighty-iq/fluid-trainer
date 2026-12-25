@@ -43,7 +43,7 @@
         <button class="tile${climb.fresh ? ' new' : ''}" data-go="climb" ${climb.off ? 'disabled' : ''}>Climb<small>${climb.text}</small></button>
         <button class="tile" data-go="rematch" ${shelf || S.wall ? '' : 'disabled'}>Rematch<small>${shelf ? (shelf === 1 ? 'One is' : shelf + ' are') + ' waiting' : S.wall ? 'The wall stands' : 'Nothing waits'}</small></button></div>`}
       ${S.settings.playtest && !early ? '<button class="btn" data-go="kit">Test tools: see anything</button>' : ''}
-      ${S.round >= TR.params.hide.from_round && (TR.hide || TR.world) ? `<div class="row">${TR.hide ? '<button class="btn" data-go="hide">Hide a machine</button>' : ''}${TR.world ? '<button class="btn" data-go="world">Make a world</button>' : ''}</div>` : ''}
+      ${S.round >= TR.params.hide.from_round && (TR.hide && TR.hide.open || TR.world) ? `<div class="row">${TR.hide && TR.hide.open ? '<button class="btn" data-go="hide">Hide a machine</button>' : ''}${TR.world ? '<button class="btn" data-go="world">Make a world</button>' : ''}</div>` : ''}
       <button class="link sm" data-go="code">Open a code from a friend</button>`;
   }
   function map() {

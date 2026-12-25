@@ -29,10 +29,7 @@
       <div><h3>Playtest</h3><div class="set">
         <div class="opt"><span>Test tools<small>Notes, ratings, any puzzle at any level</small></span>${seg('playtest', s.playtest, [[true, 'On'], [false, 'Off']])}</div>
         ${s.playtest ? `<button class="act" data-you="report"><b>Send the playtest report</b><small>Your ratings and notes, how you played, this device. Saved to this page if it can, otherwise copied.</small></button><button class="act" data-you="copyreport">Copy the playtest report</button><button class="act" data-you="kit">Test tools<small>Any puzzle, lesson, visitor or scene; days and rounds ahead. Now ${S.dayShift || 0} days ahead</small></button>` : ''}</div></div>
-      <div><h3>About</h3><p>${esc(TR.brand.name)} was built by the Chimera community on Discord. Say hi, share results, suggest puzzles: <a href="${TR.brand.chimera}" target="_blank" rel="noopener">discord.gg/chmr</a></p><p>Free, no account. Nothing leaves this device unless you copy it.</p>
-        <p class="sm mute">Most people get better at the puzzles they practise. Whether that helps with other thinking isn’t known; trainers like this have mostly not shown it. We’re trying to find out, and what we find will stand here, whatever it is.</p>
-        <p class="sm mute">If you’ll soon take a test with a psychologist, tell them that you practise puzzles like these.</p>
-        <p class="sm mute">An AI model wrote the code, the rules and most of the texts. Every puzzle is checked by a program. Version ${TR.version}. Code MIT, texts CC BY-SA 4.0, typeface Recursive (SIL Open Font License).</p></div>`;
+      <div><h3>About</h3><div class="set"><button class="act" data-you="about">About ${esc(TR.brand.name)}<small>What it is, how to train with it, how it was made</small></button></div><p>Built by the Chimera community on Discord: <a href="${TR.brand.chimera}" target="_blank" rel="noopener">discord.gg/chmr</a></p></div>`;
   };
   Y.click = async function (e, S, app) {
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
@@ -45,7 +42,7 @@
     if (d.you === 'copyreport') return U.give(JSON.stringify(await TR.playtest.report(S)), 'Playtest report copied.');
     if (d.goal !== undefined) { S.goal = +d.goal || null; app.save(); return app.go('you', true); }
     if (d.guest) { const root = U.$('#app'); return TR.visitorShow(root, S, d.guest, () => app.go('you')); }
-    if (d.you === 'pool') return Y.pool(S); if (d.you === 'kit') return TR.playtest.tools(S, app);
+    if (d.you === 'about') return TR.showAbout(U.$('#app'), () => app.go('you')); if (d.you === 'pool') return Y.pool(S); if (d.you === 'kit') return TR.playtest.tools(S, app);
     if (d.you === 'wipe') return U.sheet('<h2>Delete everything?</h2><p>Your map, your lines and every answer on this device. This can’t be undone. Save a backup first if you may want it back.</p><div class="row"><button class="btn" data-act="close" data-first>Keep it</button><button class="btn" data-act="yes" style="border-color:var(--bad);color:var(--bad)">Delete</button></div>', { label: 'Delete everything', on: async (a, x, close) => { if (a === 'yes') { await TR.store.wipe(); close(); app.fresh(); } } });
   };
   /** What needs the log: how long this player's rounds take. */

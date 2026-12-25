@@ -1,5 +1,5 @@
 """Puzzles from outside (CONTRACTS-M4 §0): python3 tests/e2e/outside_test.py [--file index.html]
-A hidden machine opens from a pasted text and from the address, shows the controls first to somebody who has never fed a box, survives a reload half played, ends with its own screen, and moves nothing that counts."""
+A hidden machine opens from a pasted text and from the address, shows the controls first to somebody who has never fed a box, survives a reload half played, ends with its own screen, and moves nothing that counts. A broken code says so."""
 import argparse, json, pathlib, sys
 from playwright.sync_api import sync_playwright
 a = argparse.ArgumentParser(); a.add_argument('--file', default='index.html'); o = a.parse_args(); ROOT = pathlib.Path(__file__).resolve().parents[2]; bad = n = 0
@@ -7,15 +7,14 @@ def ok(c, what):
     global bad, n
     n += 1
     if not c: bad += 1; print('FAIL', what)
-# a stand-in while js/engine/hide.js isn't there: the code 'm1test' is +2, then triples
-STUB = """()=>{ if(TR.hide)return; TR.hide={find:t=>(/m1test/.exec(t)||[])[0],item:c=>{const P=TR.places.probe,part=P.fromRule({s:[['+',2],['*',3]]},7,null,c,{why:'Inside: +2, then triples.',win:'27 it is.',short:'+2, then triples'});return{item:TR.custom('probe.machines',part,'hid'),title:'A machine from a friend: “Doubler”'}},end:()=>'<h1>Cracked.</h1><button class="btn" data-back>Send it back</button>',back:()=>'Cracked.',open:()=>{}} }"""
-STATE = "()=>{const c=TR.store.mem?TR.store.mem.core:null;return c}"
+MESSAGE = "()=>'Hey, look:\\n'+TR.hide.share(TR.hide.code([['+',2],['*',3]],7,null,'Doubler'),'Doubler')+'\\nGood luck'"
+COUNTS = "()=>{const S=TR.app.state;return JSON.stringify([S.intro,S.round,S.rounds,S.puzzles,S.level,S.places,S.lines,S.moves,S.week,S.rematch])}"      # nothing of this may move
 with sync_playwright() as pw:
     b = pw.chromium.launch(); c = b.new_context(viewport={'width': 390, 'height': 844}); p = c.new_page(); errs = []; p.on('pageerror', lambda e: errs.append(str(e))); url = f'file://{ROOT}/{o.file}'
-    def wait(): p.wait_for_function('()=>globalThis.TR&&TR.flow&&TR.registry&&document.querySelector("#app button")'); p.evaluate(STUB); p.evaluate('()=>{globalThis.LATE_TAP=0}')
+    def wait(): p.wait_for_function('()=>globalThis.TR&&TR.flow&&TR.registry&&document.querySelector("#app button")'); p.evaluate('()=>{globalThis.LATE_TAP=0}')
     p.goto(url); wait(); p.click('[data-ok]'); p.wait_for_timeout(400)
-    code = p.evaluate("()=>TR.hide.find('hello m1test there')||null"); ok(code, 'a code is found in a message')
-    before = p.evaluate("()=>{const S=JSON.parse(JSON.stringify(TR.flow.state?TR.flow.state():{}));return S}")
+    text = p.evaluate(MESSAGE); code = p.evaluate("t=>TR.hide.find(t)", text); ok(code and code.endswith('~Doubler') and code in text, 'a code is found in a message: ' + str(code))
+    before = p.evaluate(COUNTS)
     p.evaluate("c=>TR.flow.hidden(c)", code); p.wait_for_timeout(500); ok('how it works' in p.inner_text('#app'), 'the controls come first')
     def solve():
         for _ in range(40):                                                # a guided puzzle first gets the taps it asks for
@@ -35,6 +34,10 @@ with sync_playwright() as pw:
     p.reload(); wait(); p.wait_for_timeout(500); p.evaluate("()=>{if(!TR.flow.screen)TR.flow.side('hidden')}"); p.wait_for_timeout(500); ok(p.evaluate("()=>!!(TR.flow.screen&&TR.flow.screen.item.idea=='_hid')"), 'a reload brings the machine back')
     x = p.query_selector('.sheet [data-act=close]'); 
     if x: x.click(); p.wait_for_timeout(300)
-    solve(); ok('Cracked' in p.inner_text('#app'), 'its own last screen'); ok(p.evaluate("()=>TR.flow.beside()") is None, 'nothing is left open')
+    solve(); last = p.inner_text('#app'); ok('Cracked' in last and '“Doubler”' in last and 'Inside: +2, then triples.' in last, 'its own last screen: ' + last[:200]); ok(p.evaluate("()=>TR.flow.beside()") is None, 'nothing is left open'); ok(p.evaluate(COUNTS) == before, 'something that counts has moved')
+    ok(p.query_selector('[data-back]') and bool(p.query_selector('[data-hide]')) == p.evaluate("()=>typeof TR.hide.open==='function'"), 'the ways on from there')
+    def paste(t): p.evaluate("()=>TR.app.go('play')"); p.wait_for_timeout(200); p.click('[data-go=code]'); p.fill('#cd', t); p.click('.sheet [data-act=ok]'); p.wait_for_timeout(500)
+    paste(text); ok(p.evaluate("()=>TR.flow.screen&&TR.flow.screen.item.idea") == '_hid' and '“Doubler”' in p.inner_text('.ihead'), 'the whole message in the field opens it, now without the controls: ' + p.inner_text('#app')[:80])
+    paste('m1.a2x3.7'); ok('This code isn’t complete.' in p.inner_text('body') and p.query_selector('.page'), 'a code that was cut off says so'); p.goto('about:blank'); p.goto(url + '#m=' + code); wait(); p.wait_for_timeout(600); ok(p.evaluate("()=>TR.flow.screen&&TR.flow.screen.item.idea") == '_hid' and '#' not in p.url, 'the address opens it and is clean again: ' + p.url[-40:])
     ok(not errs, 'errors: ' + ' | '.join(errs[:3])); b.close()
 print(f'outside: {n} checks,', 'all ok' if not bad else f'{bad} failed'); sys.exit(1 if bad else 0)

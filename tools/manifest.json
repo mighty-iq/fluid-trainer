@@ -80,6 +80,7 @@
     "data/params.js",
     "data/registry.js",
     "data/brand.js",
+    "data/about.js",
     "js/core/place.js",
     "js/engine/level.js",
     "js/engine/lines.js",
@@ -222,7 +223,9 @@
     "js/engine/stuck.js",
     "js/engine/composer.js",
     "js/engine/record.js",
-    "js/engine/pool.js"
+    "js/engine/pool.js",
+    "data/unshown.js",
+    "js/engine/hide.js"
   ],
   "ui": [
     "js/core/sound.js",
@@ -234,6 +237,7 @@
     "js/ui/visitor.js",
     "js/ui/climb.js",
     "js/ui/daily.js",
+    "js/ui/about.js",
     "js/ui/you.js",
     "js/ui/playtest.js",
     "js/ui/install.js",

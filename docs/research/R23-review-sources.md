@@ -32,3 +32,19 @@ Checked against the texts above; each says who was tested and what wasn't.
 5. "In 74 experiments with about 3,600 children, lessons in how to find rules raised scores on intelligence tests by about half a standard deviation, mostly compared with children who got no extra lessons. The tests looked much like the lessons. Adults weren't studied."
 
 **And beside them, always, the study closest to this trainer:** "11,430 adults trained online for six weeks. The 4,678 who practised reasoning and planning puzzles got much better at those puzzles. On an untrained reasoning test they gained 0.17 of a standard deviation more than people who looked up quiz answers, and people who had practised memory, attention and maths gained slightly more still. Practising more often made no difference."
+
+## Corrections (26 December 2026, every paper opened again for the players' guide)
+The claims with their places in the papers: `guide/claims.json`.
+
+| Where | What the notes said | What the paper says |
+|---|---|---|
+| R4, B3 | 44 % (first experiment, ranking only) and 10 % (second) found the comparison of ranks discouraging | 43.8 % is the share who did NOT find it discouraging. Discouraged: 31.3 and 13.3 % in the first experiment, 10 and 22.7 % in the second (Tables 4 and 6) |
+| PLAN §5 row R; R23, table and sentence 4 | against groups that were taught something else the effect is 0.15 | 0.15 only when single results are counted. Counted by study it is 0.59, without a reliable difference between taught and untaught groups (Table 6, p. 778). 102 studies is right for the far tests; the paper has 105 in all |
+| PLAN §5 row T; R9, W4 | in another kind of task the gain shrank and was no longer reliable | it shrank; against feedback on moves it was no longer reliable, against no feedback it still was, but small (d 0.18, p .023) |
+| PLAN §5 row C; R2 | no effect for adolescents | 0.34 (−0.01 to 0.68) from four tests; the authors call that part too small to tell (p. 106) |
+| R2, S6 and M10 | a second attempt gains 21–26 % | that is relative; in points it is 12 to 13 of 100 (Table 1) |
+| PLAN §5 row G; R12, R18, ACCESS | known from the abstract, number of children unknown | 17 and 11 children, drawn by lot; an open copy exists and was read. ACCESS entry "still wanted 2" is done |
+| PLAN §5 row R; R23, sentence 3 | used the same idea in 54 % of cases against 23 % | 54 and 23 % of the possible points; pupils were drawn by lot inside their classes |
+| PLAN §5, table of failures | programs that saw only the options solved 72 and 80 % | both right (two papers), but the best one in the first paper reached 94 % |
+| R4, B8 | read as a press summary; streaks harm | read in full: about as much of the effect is an unbroken streak pulling people on. Broken against no log at all was reliable in one of three studies |
+| PLAN §5 row G; R12 | the number of rules explains more than half of the differences in error rates | true (57 %, p. 8 of the report), but the errors are those of 12 students |

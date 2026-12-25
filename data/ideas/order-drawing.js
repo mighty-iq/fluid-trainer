@@ -217,5 +217,5 @@
   };
   /** A straight line with the pen in its middle has no corner to look at. */
   const look = (id, a) => id === 'walk' && !/s[rl]s/.test(a) ? ['pen', 'The other half lies behind the pen. How does the pen come to look back?'] : LOOK[id];
-  TR.helps['order.drawing'] = { ask: 'fits', kind: 'Be the pen: go along the picture with your finger and say what you do.', where: it => { if (!LOOK[it.idea]) return null; const [at, say] = look(it.idea, it.answer); return { at, say }; }, decided: () => null };
+  TR.helps['order.drawing'] = { ask: 'fits', kind: 'Be the pen: follow the picture with a finger, and say each move.', where: it => { if (!LOOK[it.idea]) return null; const [at, say] = look(it.idea, it.answer); return { at, say }; }, decided: () => null };
 })();

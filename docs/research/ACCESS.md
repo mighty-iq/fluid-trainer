@@ -85,7 +85,7 @@ The sources the reviewers opened, with links and how much of each was read: R23.
 
 **Still wanted, best first; none blocks the build**
 1. Klahr, D., & Carver, S. M. (1988). Cognitive objectives in a LOGO debugging curriculum: Instruction, learning, and transfer. *Cognitive Psychology 20*(3), 362–404 | 10.1016/0010-0285(88)90004-7 | how teaching one way of finding faults carried to other material (*Fault finder*, *Give the order*) | nothing read
-2. Mackey, A. P., Hill, S. S., Stone, S. I., & Bunge, S. A. (2011). Differential effects of reasoning and speed training in children. *Developmental Science 14*(3), 582–590 | 10.1111/j.1467-7687.2010.01005.x | number of children per group (bet G) | abstract
+2. Mackey, A. P., Hill, S. S., Stone, S. I., & Bunge, S. A. (2011). Differential effects of reasoning and speed training in children. *Developmental Science 14*(3), 582–590 | 10.1111/j.1467-7687.2010.01005.x | number of children per group (bet G): 17 and 11, drawn by lot; read in full on 26 December 2026, no longer wanted | read
 3. Chin, D. B., et al. (2010). Preparing students for future learning with teachable agents. Journal article; journal, pages and DOI not confirmed | the full study behind *Teach the sorter* | conference abstract
 4. Sinha & Kapur (2021) | 10.3102/00346543211019105 | explain before or after own tries: the coin | abstract
 5. Stine-Morrow et al. (2024) | 10.1016/j.intell.2024.101829 | varied practice (bet V) | abstract and news page
