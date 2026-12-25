@@ -16,3 +16,4 @@
 .teach-numbers-deal{display:flex;align-items:center;gap:6px;height:32px;font-size:14px;color:var(--mute);font-weight:600}.teach-numbers-deal i{width:22px;height:15px;border:2px solid var(--mark);border-radius:4px;background:var(--mark2)}.teach-numbers-deal .teach-numbers-used{border-color:var(--edge);background:none}
 .teach-numbers-was{background:color-mix(in srgb,var(--line) 45%,var(--panel));border-style:dashed}
 .teach-numbers-order{margin:0;font-size:14px;line-height:20px;font-weight:650;text-align:center;text-wrap:balance}.teach-numbers-order small{font-size:13px;color:var(--mute);font-weight:500}.teach-numbers-order span{white-space:nowrap;margin:0 3px}.teach-numbers-order i{font-style:normal;color:var(--mute);font-weight:500;font-size:12px}
+.item.wide .teach-numbers-tools{gap:2px}.item.wide .teach-numbers-deal{height:26px}.item.wide .teach-numbers-order{font-size:13px;line-height:17px}.item.wide .teach-numbers-order small{font-size:12px}

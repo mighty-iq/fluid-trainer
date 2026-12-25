@@ -30,7 +30,7 @@
     { id: 'dsteps', w: 2.4, free: 0, params: one, cons: (p, n) => chain(n, 2, (a, b, c) => b !== a && c - b === 2 * (b - a)), next: t => 3 * last(t) - 2 * t[t.length - 2], tell: () => 'each step is double the last', tag: plus },
     { id: 'stepfib', w: 3, free: 0, params: one, cons: (p, n) => chain(n, 3, (a, b, c, d) => d - c === c - a), next: t => 2 * last(t) - t[t.length - 3], tell: () => 'each step is the last two steps together', tag: plus },
     { id: 'dbl', w: 3, free: 1, params: () => [0, 1, 2, 3, 4, 5, 6, -1, -2].flatMap(c => [0, 1].map(o => [c, o])), cons: (p, n) => chain(n, 1, (a, b, i) => b === ((i + p[1]) % 2 ? 2 * a : a + p[0])), next: (t, p) => (t.length + p[1]) % 2 ? 2 * last(t) : last(t) + p[0], tell: p => `${p[0] ? ab(p[0]) : 'the same'} and double take turns`, tag: (t, i, p) => i ? (i + p[1]) % 2 ? '×2' : p[0] ? sgn(p[0]) : '=' : '' },
-    { id: 'woven', w: 2.5, free: 0, params: one, cons: (p, n) => chain(n, 4, (a, b, c, d, e) => e - c === c - a), next: t => 2 * t[t.length - 2] - t[t.length - 4], tell: () => 'two rows take turns', tag: (t, i) => i % 2 ? '▾' : '▴' },
+    { id: 'woven', w: 2.6, free: 0, params: one, cons: (p, n) => chain(n, 4, (a, b, c, d, e) => e - c === c - a), next: t => 2 * t[t.length - 2] - t[t.length - 4], tell: () => 'two rows take turns', tag: (t, i) => i % 2 ? '▾' : '▴' },
     { id: 'fro', w: 2.3, free: 0, params: t => { const a = Math.min(...t), b = Math.max(...t), s = Math.abs(t[1] - t[0]); return s && (b - a) % s === 0 && b - a > s ? [[a, b, s]] : []; }, cons: (p, n) => chain(n, 2, (a, b, c) => Math.abs(b - a) === p[2] && c === (b === p[0] ? b + p[2] : b === p[1] ? b - p[2] : 2 * b - a)), next: (t, [a, b, s]) => last(t) === a ? a + s : last(t) === b ? b - s : 2 * last(t) - t[t.length - 2], need: (t, [a, b]) => t.slice(1, -1).includes(a) && t.slice(1, -1).includes(b), tell: p => `to and fro between ${p[0]} and ${p[1]}`, tag: plus },
     { id: 'shorter', w: 2.8, free: 0, params: () => [3, 4], cons: (p, n) => same(n, i => shorter(p, i)), next: (t, p) => t[shorter(p, t.length)], need: (t, p) => t.length > p && t.length < p * (p + 1) / 2 && new Set(t.slice(0, p)).size === p, tell: () => 'each round is one shorter', tag: () => '' },
     { id: 'longer', w: 2.8, free: 0, params: one, cons: (p, n) => same(n, longer), next: t => t[span(t.length).find(j => longer(j) === longer(t.length))], need: t => span(t.length).some(j => longer(j) === longer(t.length)) && new Set(span(t.length).map(longer).filter((x, i, l) => l.indexOf(x) === i).map(x => t[span(t.length).find(j => longer(j) === x)])).size > 2, tell: () => 'each round is one longer', tag: () => '' },
@@ -59,7 +59,7 @@
      [f(n, k), words(k)] */
   const STEPS = {
     more: [(n, k) => n + k, k => `${num(k)} more`], less: [(n, k) => n - k, k => `${num(k)} less`], double: [n => 2 * n, () => 'double'], next: [(n, k) => (Math.floor(n / k) + 1) * k, k => k === 2 ? 'on to the next even number' : `on to the next number in the row ${k}, ${2 * k}, ${3 * k}`], ten: [n => (Math.floor(n / 10) + 1) * 10, () => 'on to the next ten'],
-    clock: [(n, k) => (n + k - 1) % 12 + 1, k => `${num(k)} ${k === 1 ? 'hour' : 'hours'} later on a clock`], turn: [n => rev(n), () => 'the digits change places'], each: [(n, k) => (Math.floor(n / 10) + k) % 10 * 10 + (n % 10 + k) % 10, k => `every digit ${num(k)} on, and after 9 comes 0`], digits: [n => n + dsum(n), () => 'its own digits come on top'], ones: [n => n + n % 10, () => 'its last digit comes on top'], tens: [n => n + Math.floor(n / 10), () => 'its first digit comes on top']
+    clock: [(n, k) => (n + k - 1) % 12 + 1, k => `${num(k)} ${k === 1 ? 'hour' : 'hours'} later on a clock`], turn: [n => rev(n), () => 'the digits change places'], each: [(n, k) => (Math.floor(n / 10) + k + 10) % 10 * 10 + (n % 10 + k + 10) % 10, k => k > 0 ? `every digit ${num(k)} on, and after 9 comes 0` : `every digit ${num(-k)} back, and before 0 comes 9`], digits: [n => n + dsum(n), () => 'its own digits come on top'], ones: [n => n + n % 10, () => 'its last digit comes on top'], tens: [n => n + Math.floor(n / 10), () => 'its first digit comes on top']
   };
   const doStep = (r, n) => STEPS[r[0]][0](n, ...r.slice(1)), sayStep = r => STEPS[r[0]][1](...r.slice(1));
 
@@ -72,7 +72,7 @@
   /** What stands in a cell of the row. o: { tag, tick, cross } */
   const inner = (v, o) => `<b class="num">${v === null ? '?' : v}</b>${o && o.tag ? `<span class="${ID}-tag">${o.tag}</span>` : ''}${o && o.tick ? TICK : ''}${o && o.cross ? CROSS : ''}`;
   const arrow = `<svg class="${ID}-arrow" viewBox="0 0 26 16" width="26" height="16" aria-hidden="true"><path d="M2 8h20m-6-6 6 6-6 6"/></svg>`;
-  function boardRow(it, w) { const d = it.data, g = layout(d, view), e = w.show || null; return `<div class="${ID}-row" style="--cw:${g.cw}px;--ch:${g.ch}px;gap:${g.gap}px">${d.row.map((v, i) => `<span class="${ID}-cell" data-at="n${i}">${inner(v, { tag: e ? R[e.id].tag(d.row.concat(w.v), i, e.p) : '' })}</span>`).join('')}<span class="${c('cell', 'mine')}" data-at="mine">${inner(w.v, { tag: e ? R[e.id].tag(d.row.concat(w.v), d.row.length, e.p) : '' })}</span></div>`; }
+  function boardRow(it, w) { const d = it.data, g = layout(d, view), e = w.show || null; return `<div class="${ID}-row" style="--cw:${g.cw}px;--ch:${g.ch}px;gap:${g.gap}px">${d.row.map((v, i) => `<span class="${ID}-cell" data-at="n${i}">${inner(v, { tag: e ? R[e.id].tag(d.row.concat(w.v), i, e.p) : '' })}</span>`).join('')}<span class="${c('cell', 'mine', w.full && 'full' + w.full)}" data-at="mine">${inner(w.v, { tag: e ? R[e.id].tag(d.row.concat(w.v), d.row.length, e.p) : '' })}</span></div>`; }
   /** One way of the pick form: whose rule, and what it makes of this start. */
   const way = (it, who, n, o) => { const d = it.data, r = who ? d.mine : d.his; return `<small>${who ? 'The other rule' : 'The Voice'}</small><p>${cap(sayStep(r))}.</p><div class="${ID}-out">${n === null ? '<b class="num">?</b>' : `<b class="num">${n}</b>${arrow}<b class="num${o && o.res ? ` ${ID}-res` : ''}">${o && o.res ? doStep(r, n) : '?'}</b>`}</div>`; };
 
@@ -90,11 +90,12 @@
     },
     tools(it, w) {
       const d = it.data; if (pick(it)) return `<div class="${ID}-opts">${d.opts.map((n, i) => `<button class="key num${w.at === i ? ' on' : ''}" data-do="o${i}" aria-pressed="${w.at === i}" aria-label="Start with ${n}">${n}</button>`).join('')}</div>`;
-      return `<div class="${ID}-build"><p class="${ID}-law">A rule counts if one of these numbers could have proved it wrong.</p>${NU.pad(w.v)}</div>`;
+      return `<div class="${ID}-build"><p class="${ID}-law">A rule counts if one of these numbers could have proved it wrong.</p>${NU.pad(w.v).replace('class="key" data-do="del"', `class="key ${ID}-erase" data-do="del"`).replace('</svg></button>', '</svg><small>Erase</small></button>')}</div>`;
     },
     toolsHeight: (it, v) => pick(it) ? 64 : v.wide ? 148 : 150,
     tap(it, w, id) {
       if (w.done || w.told) return w; if (pick(it)) { const m = /^o([0-3])$/.exec(id); return !m || +m[1] === w.at ? w : { at: +m[1] }; }
+      if (/^d\d$/.test(id) && !w.old && w.v > 9) return { v: w.v, full: w.full === 1 ? 2 : 1 };      // no room for a third digit: the box shakes
       const v = NU.padTap(w.v, !!w.old, id); return v === undefined || v === w.v && !w.old ? w : { v };
     },
     main: (it, w) => pick(it) ? { label: 'Check', ready: w.at !== null, final: true, why: 'Tap one of the four starts first.' } : { label: 'Check', ready: w.v !== null, final: true, why: 'Type the next number first.' },
@@ -110,7 +111,7 @@
         return right ? { end: 'right', say: d.win, steps: st } : { end: 'breaks', say: `Both make ${doStep(d.his, n)} from ${n}. This start can’t decide.`, steps: st };
       }
       const t = d.row, x = t.concat(a), show = (r, tail) => x.forEach((v, i) => st.push({ at: i < t.length ? 'n' + i : 'mine', show: inner(v, { tag: r.tag(i), tick: tail !== i, cross: tail === i }), ok: tail !== i, t: 'n' + i }));
-      if (right) { const r = nexts(t).get(a); show({ tag: i => R[r.id].tag(x, i, r.p) }); st.push({ at: 'voice', show: hisBubble(it, 'sunk'), ok: true, t: 'end' }); return { end: 'right', say: `${cap(r.tell)}. That fits as well.`, steps: st, work: { v: a, done: true, show: { id: r.id, p: r.p } } }; }
+      if (right) { const r = nexts(t).get(a); show({ tag: i => R[r.id].tag(x, i, r.p) }); st.push({ at: 'voice', show: hisBubble(it, 'sunk'), ok: true, t: 'end' }, { at: 'note', show: '&nbsp;', ok: true, t: 'end' }); return { end: 'right', say: `${cap(r.tell)}. That fits as well.`, steps: st, work: { v: a, done: true, show: { id: r.id, p: r.p } } }; }
       const own = d.his.find(h => nextOf(t, h) === a); if (own) return { end: 'breaks', say: 'That is the Voice’s own number. Find another one.', steps: [{ at: 'mine', show: inner(a, { cross: true }), ok: false }] };
       const thin = explain(t).find(r => r.checks < 1 && r.next === a), q = thin ? null : behind(t, a);
       if (thin) return { end: 'breaks', say: `“${cap(thin.tell)}”? No number here could have said no.`, steps: [{ at: 'mine', show: inner(a, { cross: true }), ok: false }] };

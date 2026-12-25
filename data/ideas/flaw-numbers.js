@@ -113,6 +113,6 @@
       if (it.law) return { at: 'c' + (bad ? 0 : 1), say: 'Read only the last digits, one after the other. Then only the first digits.' }; const i = span(t.length - 1).find(i => i !== bad && i + 1 !== bad), s = t[i + 1] - t[i]; return { at: 'c' + i, say: `Start here: from ${t[i]} to ${t[i + 1]} it is ${Math.abs(s)} ${s < 0 ? 'less' : 'more'}. And from step to step?` };
     },
     /** What spoke against the quick answer: a false rule and the number that denies it, or, where the rule was right, the number that would have to be wrong as well. */
-    decided(it) { const q = quoted(it); if (q) return { at: q.at, say: `“${q.rule}” breaks here, and this number is fine.` }; if (!it.trap) return null; const [i, x] = it.trap.answer, w = P.reason(it, it.trap.answer); return w.stop === undefined || w.stop === it.answer[0] || w.stop === i ? null : { at: 'c' + w.stop, say: `With ${x} for the ${it.data.t[i]}, this one would be wrong, too.` }; }
+    decided(it) { const q = quoted(it); if (q) return { at: q.at, say: `“${q.rule}” breaks ${q.rule.split(' ').length > 9 ? 'at this number' : 'here, and this number is fine'}.` }; if (!it.trap) return null; const [i, x] = it.trap.answer, w = P.reason(it, it.trap.answer); return w.stop === undefined || w.stop === it.answer[0] || w.stop === i ? null : { at: 'c' + w.stop, say: `With ${x} for the ${it.data.t[i]}, this one would be wrong, too.` }; }
   };
 })();

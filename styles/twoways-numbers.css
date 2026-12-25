@@ -26,3 +26,6 @@
 .twoways-numbers-way.bad{border-color:var(--bad);box-shadow:0 0 0 2px var(--bad)}
 .twoways-numbers-out{display:flex;align-items:center;justify-content:center;gap:7px;min-height:28px}.twoways-numbers-out>b{font-size:20px;line-height:1.2}.twoways-numbers-res{color:var(--mark)}.twoways-numbers-out i{position:static}
 .twoways-numbers-opts{height:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-items:center}.twoways-numbers-opts .key{height:52px;font-size:21px}.twoways-numbers-opts .on{border:2.5px solid var(--mark);background:var(--mark2)}
+.twoways-numbers-erase{display:grid;place-content:center;justify-items:center;gap:0;line-height:1}.twoways-numbers-erase small{font-size:calc(11.5px*min(var(--fs),1.15));font-weight:650;line-height:1.1}
+.twoways-numbers-full1{animation:twoways-numbers-full1 .3s}.twoways-numbers-full2{animation:twoways-numbers-full2 .3s}
+@keyframes twoways-numbers-full1{25%,75%{transform:translateX(-4px)}50%{transform:translateX(4px)}}@keyframes twoways-numbers-full2{25%,75%{transform:translateX(-4px)}50%{transform:translateX(4px)}}

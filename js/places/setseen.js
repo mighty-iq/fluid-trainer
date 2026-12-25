@@ -4,10 +4,10 @@
                  tape: [{ s: [state of each, 1 = up], h: [who was held] }, …], hold: [[who, state], …] and see: [[who, state], …] in the next run, ask: [the others],
                  tests: how many the player may make (0: only look), now: [states] what they do while nobody is held, good: [tests that settle it], why, win,
                  easy: heights 1 to 4: nobody does the opposite, sure: everything can be known, and there is no key for "can't be known" (heights 1 to 3),
-                 known: the tree is drawn (height 1), maybe: [who, a, b]: the tree is drawn but for one, who copies a or b (height 2), trees: [wiring, …]: it is one of these (heights 3 and 4) }
+                 known: the tree is drawn (height 1), maybe: [who, a, b]: the tree is drawn but for one, who copies a or b (height 2), trees: [wiring, …]: it is one of these (heights 3 and 4), plays: a small tree that is tapped plays the earlier run and gets its red mark by itself (height 3), pair: both small trees lie on the stage (one guided puzzle) }
    wiring   w[i] = null (does as it likes) · [j, 0] does what j does · [j, 1] the opposite of j
    answer = [1 | 0 | '?', …] in the order of ask       '?': it can't be known, whatever one tries
-   work   = { mode: 'test' | 'ask', x: who would be held | null, fed: [who was held, test by test], more: extra tests, m: [marks | null], s: which asked one is at hand, off: the marks that were wrong in the try before, new: the marks set since then, fresh: the last test is still on stage, won, fixed, k: the small tree that lies on the stage | null, c: [small trees that are crossed out] }
+   work   = { mode: 'test' | 'ask', x: who would be held | null, fed: [who was held, test by test], more: extra tests, m: [marks | null], s: which asked one is at hand, off: the marks that were wrong in the try before, new: the marks set since then, fresh: the last test is still on stage, won, fixed, k: the small tree that lies on the stage | null, c: [small trees that are crossed out], p: [those that have played], play: the one that plays now }
 
    What can be known: every wiring of this kind that fits all runs is worked out (at most 10,000 for five animals). Somebody is up (down) if that is so in all of them. */
 (function () {
@@ -59,8 +59,10 @@
   /** Did all of them stand alike whenever nobody was held? Then nobody can do the opposite, and the rule leaves it out. */
   const alike = d => { const l = d.tape.filter(q => !q.h.length); return l.length > 0 && l.every(q => q.s.every(x => x === q.s[0])); };
   /* "all the way up": nobody hangs in the air, and no two only copy each other */
-  const RULE = d => d.easy ? 'Everyone copies the one above.' + (d.trees ? ' It’s one of these:' : '') : `${d.free > 1 ? 'The two on top copy nobody' : 'The one on top copies nobody'}. Each of the others copies one animal${alike(d) ? '' : ', or always does the opposite of it'}, all the way up.`;
-  const rule = (d, L) => `<p class="setseen-rule" style="height:${L.text}px;font-size:${f1(13 * L.words)}px"><span>${RULE(d).replace('or always does the opposite', '<b>$&</b>')}</span></p>`;
+  /* "The one on top does as it likes" stands there where in one of the trees on the screen the one on top is neither held nor seen */
+  const freeTop = d => (d.trees || []).some(w => w.some((x, i) => !x && !d.hold.concat(d.see).some(q => q[0] === i)));
+  const RULE = d => (d.easy ? 'Everyone copies the one above.' + (freeTop(d) ? ' The one on top does as it likes.' : '') : `${d.free > 1 ? 'Two are' : 'One is'} on top. Each of the others copies one animal, all the way up.${alike(d) ? '' : ' Some always do the opposite.'}`) + (d.trees ? ' It’s one of these:' : '');
+  const rule = (d, L) => `<p class="setseen-rule" style="height:${L.text}px;font-size:${f1(13 * L.words)}px"><span>${RULE(d).replace('Some always do the opposite.', '<b>$&</b>')}</span></p>`;
   /** "A hand holds the owl down, the cat is up. What does the frog do?" */
   const question = d => { const [a, b] = d.hold, h = !b ? `A hand holds ${nm(d, a[0])} ${pose(a[1])}` : a[1] === b[1] ? `Hands hold ${names(d, [a[0], b[0]])} ${pose(a[1])}` : `Hands hold ${nm(d, a[0])} ${pose(a[1])} and ${nm(d, b[0])} ${pose(b[1])}`, t = h + d.see.map(([i, v]) => `, ${nm(d, i)} is ${pose(v)}`).join('') + '. ', q = d.ask.length > 1 ? 'What do the others do?' : `What does ${nm(d, d.ask[0])} do?`; return (t + q).length > 80 ? t + (d.ask.length > 1 ? 'The others?' : cap(nm(d, d.ask[0])) + '?') : t + q; };
   /** A tree in words. */
@@ -83,7 +85,6 @@
     pig: { c: 1, body: `<path ${F} d="M-13-6l-2-10 9 3c4-1.500 8-1.500 12 0l9-3-2 10c3 9-3 18-13 18S-16 3-13-6Z"/>`, more: `<ellipse ${P} cx="0" cy="4" rx="6" ry="4.500"/><path ${K} d="M-2.500 2.500v3M2.500 2.500v3" stroke-width="2"/>`, e: [6, -4] }
   };
   const HAND = 'M7 12.500V6.300a1.500 1.500 0 0 1 3 0V11V4.500a1.500 1.500 0 0 1 3 0V11V5.500a1.500 1.500 0 0 1 3 0V12.500l1.300-1.600a1.600 1.600 0 0 1 2.500 2L16.500 18.300C15.400 20 13.800 21 11.700 21 8.700 21 7 19 7 16Z', EYE = 'M2 12s3.600-6.500 10-6.500S22 12 22 12s-3.600 6.500-10 6.500S2 12 2 12Z';
-  const TURN = 'M-4 4 4-4M-5-2h10M-5 2h10';      // ≠
   const SIGN = { 1: 'M-4.500 2.500 0-3 4.500 2.500', 0: 'M-4.500-2.500 0 3 4.500-2.500', '?': 'M-2.700-2.500c0-3.600 5.400-3.600 5.400 0 0 2-2.700 2.200-2.700 4M0 4.800v.1' };
   /** The head with its face. look: -1, 0, 1 to which side it looks, held: surprised, gone: only its back is seen. */
   const head = (k, o) => { const H = HEAD[k], [x, y] = H.e, g = (o.look || 0) * 1.700; return `${H.body}${H.more}${o.held ? `<circle class="setseen-eye" cx="${-x}" cy="${y}" r="3.700"/><circle class="setseen-eye" cx="${x}" cy="${y}" r="3.700"/><circle ${K} cx="${f1(-x + g)}" cy="${y}" r="1.300"/><circle ${K} cx="${f1(x + g)}" cy="${y}" r="1.300"/>` : `<circle ${K} cx="${f1(-x + g)}" cy="${y}" r="2"/><circle ${K} cx="${f1(x + g)}" cy="${y}" r="2"/>`}`; };
@@ -112,7 +113,7 @@
   }
   /** Where everybody stands in this scene. Where pots don't fit one below the other, the tree is made of tags: a head and a name. */
   function spots(d, sc, L) {
-    const n = d.who.length; if (!sc.wires) return place(null, n, L.W, L.stage, { node: [UP, LOW, WIDE], name: L.name, most: 1.9 }); const sh = { w: sc.wires, loose: sc.loose }, A = place(sh, n, L.W, L.stage, { node: [UP, LOW, WIDE], name: L.name, most: 2.2, gap: 12, far: 30, step: 999, ok: 0 }); if (A.s >= 0.85) return A;
+    const n = d.who.length; if (!sc.wires) return place(null, n, L.W, L.stage, { node: [UP, LOW, WIDE], name: L.name, most: 1.9 }); const sh = { w: sc.wires, loose: sc.loose }, A = place(sh, n, L.W, L.stage, { node: [UP, LOW, WIDE], name: L.name, most: 2.2, gap: sc.wires.some(x => x && x[1]) ? 21 : 12, far: 30, step: 999, ok: 0 }); if (A.s >= 0.85) return A;
     const B = place(sh, n, L.W, L.stage - 4, { node: [14, 14, 48], name: 0, most: 1.35, gap: 8, far: 24, step: 15, ok: 0.58 }); B.y = B.y.map(y => y + 2); return Object.assign(B, { tags: true, wide: B.stairs ? B.cell : Math.min(B.cell - 4, 74 * Math.max(1, B.s)) });
   }
 
@@ -120,17 +121,25 @@
   /** One line of the tree: from the pot above to the one below, dotted with a "?" where it is only possible, with ≠ where it means the opposite. */
   function lines(P, sc, L, signs) {
     return P.lines.map(q => { if (signs && !q.opp) return ''; const { from: a, to: b } = q, s = P.s, dir = Math.sign(P.x[b] - P.x[a]) || 0, v = sc.st[b], top = v === 1 ? UP : v === 0 ? 3 : 10, live = (sc.live || []).includes(b), t = P.tags, half = t ? P.wide / 2 : 0;
-      const [x1, y1, x2, y2] = t ? P.stairs ? [P.x[a] + dir * half * 0.5, P.y[a] + 14 * s, P.x[b] - dir * half, P.y[b]] : [P.x[a] + (q.loose ? dir * half : 0), P.y[a] + (q.loose ? 0 : 14 * s), P.x[b] + (q.loose ? -dir * half * 0.3 : 0), P.y[b] - 14 * s] : [P.x[a] + (q.loose ? dir * 13 * s : 0), P.y[a] + (q.loose ? 20 * s : LOW * s + L.name + 1), P.x[b] - (q.loose ? dir * 17 * s : 0), P.y[b] - (q.loose ? 3 : top) * s - 2], side = t && q.opp, mx = side ? P.x[b] + half - 3 : x1 + (x2 - x1) * (q.opp ? 0.88 : 0.55), my = side ? P.y[b] - 14 * s : y1 + (y2 - y1) * (q.opp ? 0.88 : 0.55), r = t ? 6 : 7.5;      // on tags the sign for the opposite sits on the corner of the one that does it
-      return `<g class="setseen-wire${live ? ' setseen-live' : ''}${q.loose ? ' setseen-loose' : ''}">${signs ? '' : `<path class="setseen-line" d="M${f1(x1)} ${f1(y1)}L${f1(x2)} ${f1(y2)}"/>`}${(q.opp && (!t || signs)) || q.loose ? `<circle cx="${f1(mx)}" cy="${f1(my)}" r="${r}"/><path class="${q.opp ? 'setseen-turn' : 'setseen-may'}" transform="translate(${f1(mx)} ${f1(my)}) scale(${r / 7.5})" d="${q.opp ? TURN : SIGN['?']}"/>` : ''}</g>`; }).join('');
+      const [x1, y1, x2, y2] = t ? P.stairs ? [P.x[a] + dir * half * 0.5, P.y[a] + 14 * s, P.x[b] - dir * half, P.y[b]] : [P.x[a] + (q.loose ? dir * half : 0), P.y[a] + (q.loose ? 0 : 14 * s), P.x[b] + (q.loose ? -dir * half * 0.3 : 0), P.y[b] - 14 * s] : [P.x[a] + (q.loose ? dir * 13 * s : 0), P.y[a] + (q.loose ? 20 * s : LOW * s + L.name + 1), P.x[b] - (q.loose ? dir * 17 * s : 0), P.y[b] - (q.loose ? 3 : top) * s - 2], mx = x1 + (x2 - x1) * 0.55, my = y1 + (y2 - y1) * 0.55, r = t ? 6 : 7.5;
+      if (q.opp && t && signs) { const out = P.cell >= P.wide + 100; return out ? word(P.x[b] + half + 28, P.y[b], 10.5) : `<text class="setseen-opp" x="${f1(P.x[b] + (P.stairs ? 8 : 11))}" y="${f1(P.y[b] + 10 * Math.min(s, 1))}" text-anchor="middle" font-size="${f1(Math.min(9.5, (P.wide - 20) / 4.1))}">opposite</text>`; }      // on tags: beside it, or as a second line in it
+      return `<g class="setseen-wire${live ? ' setseen-live' : ''}${q.loose ? ' setseen-loose' : ''}"><path class="setseen-line" d="M${f1(x1)} ${f1(y1)}L${f1(x2)} ${f1(y2)}"/>${q.opp && !t ? word(mx, my, 11) : q.loose ? `<circle cx="${f1(mx)}" cy="${f1(my)}" r="${r}"/><path class="setseen-may" transform="translate(${f1(mx)} ${f1(my)}) scale(${r / 7.5})" d="${SIGN['?']}"/>` : ''}</g>`; }).join('');
   }
+  const word = (x, y, size) => `<g class="setseen-word"><rect x="${f1(x - 2.35 * size)}" y="${f1(y - 0.66 * size)}" width="${f1(4.7 * size)}" height="${f1(1.32 * size)}" rx="4"/><text x="${f1(x)}" y="${f1(y + 0.34 * size)}" text-anchor="middle" font-size="${size}">opposite</text></g>`;
   /** Somebody as a tag: on the left what it does, as on the tape or as marked, on the right its name. */
   function tag(d, sc, P, i) {
     const k = d.who[i], s = P.s, w = P.wide, v = sc.st[i], held = (sc.hold || {})[i] !== undefined, m = (sc.marks || {})[i], asked = m !== undefined, u = Math.min(s, P.stairs ? 0.75 : 1.15), cx = -w / 2 + 14 * u, set = asked && m !== null, kind = sc.bad === i ? ' setseen-bad' : (sc.wrong || []).includes(i) ? ' setseen-wrong' : (sc.good || []).includes(i) ? ' setseen-good' : asked && sc.sel === i ? ' setseen-sel' : asked ? ' setseen-asked' : '';
     const pic = asked && (v === null || v === '?' || set) ? `<circle class="setseen-badge setseen-ask${set ? ' setseen-set' : ''}" r="9.500"/><path class="setseen-mark${set ? ' setseen-set' : ''}" d="${SIGN[m === null ? '?' : m]}"/>` : `${v === 1 ? `<g transform="translate(${held ? 2 : 0} -1) scale(.62)">${HEAD[k].body}</g>` : ''}<path class="setseen-floor" d="M-10 10h20"/>${held ? `<g transform="translate(-15 -8) scale(.62)"><path class="setseen-hand" d="${HAND}"/></g>` : ''}`;
-    return `<g class="setseen-c${HEAD[k].c}" data-who="${k}"><g data-k="b${i}" transform="translate(${f1(P.x[i])} ${f1(P.y[i])})"><rect class="setseen-pot setseen-tag${kind}" x="${f1(-w / 2)}" y="${f1(-14 * s)}" width="${f1(w)}" height="${f1(28 * s)}" rx="7"/><g transform="translate(${f1(cx)} 0) scale(${f1(u * 100) / 100})">${pic}</g></g></g><text class="setseen-name" x="${f1(P.x[i] + 12 * u)}" y="${f1(P.y[i] + 4)}" text-anchor="middle" font-size="${f1(Math.min(12.5, (w - 28 * u) / 2.9))}">${k}</text>`;
+    return `<g class="setseen-c${HEAD[k].c}" data-who="${k}"><g data-k="b${i}" transform="translate(${f1(P.x[i])} ${f1(P.y[i])})"><rect class="setseen-pot setseen-tag${kind}" x="${f1(-w / 2)}" y="${f1(-14 * s)}" width="${f1(w)}" height="${f1(28 * s)}" rx="7"/><g transform="translate(${f1(cx)} 0) scale(${f1(u * 100) / 100})">${pic}</g></g></g><text class="setseen-name" x="${f1(P.x[i] + 12 * u)}" y="${f1(P.y[i] + (sc.wires[i] && sc.wires[i][1] && P.cell < P.wide + 100 ? -1 : 4))}" text-anchor="middle" font-size="${f1(Math.min(12.5, (w - 28 * u) / 2.9))}">${k}</text>`;
   }
+  const half = L => Object.assign({}, L, { W: (L.W - 14) / 2 });
+  /** Two trees that both fit, next to each other: everybody does what this tree says. */
+  const pairOf = (d, W) => ({ pair: W.map(x => ({ wires: x.w, st: x.s, hold: pairs(d.hold), see: pairs(d.see), marks: pairs(d.ask.map(i => [i, x.s[i]])), good: [] })) });
+  /** An earlier run as this tree would have it. -> { st, off: who does otherwise on the tape } */
+  function replay(d, w, t) { const q = d.tape[t], s = play(w, pairs(q.h.map(i => [i, q.s[i]])), pairs(seq(w.length).filter(i => !w[i]).map(i => [i, q.s[i]]))); return { wires: w, st: s, hold: pairs(q.h.map(i => [i, q.s[i]])), see: {}, marks: {}, off: seq(w.length).filter(i => s[i] !== q.s[i]) }; }
   /** Everybody on stage. sc: { st: [1 | 0 | null: nobody knows], hold: { who: state }, see: { who: state }, marks: { who: mark | null }, sel, pick, wires: the tree | undefined: side by side, loose, live, good: [who came out as marked], bad: who didn't } */
   function stage(d, sc, L) {
+    if (sc.pair) { const H = half(L), part = q => stage(d, q, H).replace(/^<svg [^>]*>|<\/svg>$/g, '').replace(/ data-k="[^"]*"/g, ''); return `<svg class="setseen-svg" width="${L.W}" height="${L.stage}" viewBox="0 0 ${L.W} ${L.stage}" aria-hidden="true">${part(sc.pair[0])}<path class="setseen-between" d="M${f1(L.W / 2)} 6V${f1(L.stage - 6)}"/><g transform="translate(${f1(L.W - H.W)} 0)">${part(sc.pair[1])}</g></svg>`; }
     const P = spots(d, sc, L); if (P.tags) return `<svg class="setseen-svg" width="${L.W}" height="${L.stage}" viewBox="0 0 ${L.W} ${L.stage}" aria-hidden="true">${lines(P, sc, L)}${d.who.map((_, i) => tag(d, sc, P, i)).join('')}${lines(P, sc, L, true)}</svg>`;
     const s = P.s, out = [], hold = sc.hold || {}, see = sc.see || {}, marks = sc.marks || {}, room = P.cell >= 62 * L.fs;
     d.who.forEach((k, i) => {
@@ -149,8 +158,8 @@
   }
   /** One of the small trees with its two buttons: the tree itself lays it out big, the corner crosses it out. */
   function card(d, w, i, L, crossed, live, on) {
-    const m = d.trees.length, cw = Math.min((L.W - (m - 1) * 8) / m, 170), pic = mini(d, w, cw - 38, L.cards - 6) + (crossed ? '<svg class="setseen-cross" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M6 6 94 94M94 6 6 94"/></svg>' : '');
-    return `<button class="setseen-pick" ${live ? `data-do="s${i}"` : 'disabled'} aria-pressed="${!!on}" aria-label="Tree ${i + 1}: ${TR.esc(treeWords(d, w))}${crossed ? ', crossed out' : ''}">${pic}</button><button class="setseen-x" ${live ? `data-do="x${i}"` : 'disabled'} aria-pressed="${!!crossed}" aria-label="${crossed ? 'Bring back' : 'Cross out'} tree ${i + 1}"><svg viewBox="-9 -9 18 18" aria-hidden="true"><path d="${crossed ? 'M-5-1a5 5 0 1 1 1 5M-6-6v5h5' : 'M-5-5 5 5M5-5-5 5'}"/></svg></button>`;
+    const m = d.trees.length, own = !d.plays, cw = Math.min((L.W - (m - 1) * 8) / m, 170), pic = mini(d, w, cw - (own ? 38 : 8), L.cards - 6) + (crossed ? '<svg class="setseen-cross${own ? '' : ' setseen-red'}" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M6 6 94 94M94 6 6 94"/></svg>' : '');
+    return `<button class="setseen-pick" ${live ? `data-do="s${i}"` : 'disabled'} aria-pressed="${!!on}" aria-label="Tree ${i + 1}: ${TR.esc(treeWords(d, w))}${crossed ? ', crossed out' : ''}">${pic}</button>${own ? '' : '<!--'}<button class="setseen-x" ${live ? `data-do="x${i}"` : 'disabled'} aria-pressed="${!!crossed}" aria-label="${crossed ? 'Bring back' : 'Cross out'} tree ${i + 1}"><svg viewBox="-9 -9 18 18" aria-hidden="true"><path d="${crossed ? 'M-5-1a5 5 0 1 1 1 5M-6-6v5h5' : 'M-5-5 5 5M5-5-5 5'}"/></svg></button>${own ? '' : '-->'}`;
   }
   /** One run on the tape: up is a head above the line, down is the line alone. */
   const cells = (d, q, tick, here) => { const h = here ? ' setseen-here' : ''; return `<i class="setseen-how${h}">${q.h.length ? `<svg viewBox="0 0 24 24" class="setseen-icon" aria-hidden="true"><path class="setseen-hand" d="${HAND}"/></svg>` : ''}</i>${d.who.map((k, i) => cell(k, q.s[i], q.h.includes(i), h)).join('')}<i class="setseen-tick${h}">${tick ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 13 5 5L20 6"/></svg>' : ''}</i>`; };
@@ -181,17 +190,20 @@
     /** Plays the next run in one wiring; stops at `at`, if that one is not to go on. */
     const go = (A, first, at) => {
       if (d.easy) { if (d.maybe) add({ wires: A.w, live: [d.maybe[0]], cap: 'This is its place.' }); if (d.trees) add({ wires: A.w, cross: out(), cap: first === SURE ? 'This tree fits.' : first }); }
-      else { add({ wires: A.w, cap: (first === SURE && !sole ? 'One way that fits.' : first) + (A.w.some(q => q && q[1]) ? ' (≠ the opposite)' : '') }); add({ wires: A.w, ticks: true, cap: first === SURE && !sole && !S.marks.includes('?') ? 'Others fit, too. They all say the same.' : 'It fits every run.' }); } const st = d.who.map((_, i) => hold[i] !== undefined ? hold[i] : see[i] !== undefined ? see[i] : null), good = [];
+      else { add({ wires: A.w, cap: (first === SURE && !sole ? 'One way that fits.' : first) }); add({ wires: A.w, ticks: true, cap: first === SURE && !sole && !S.marks.includes('?') ? 'Others fit, too. They all say the same.' : 'It fits every run.' }); } const st = d.who.map((_, i) => hold[i] !== undefined ? hold[i] : see[i] !== undefined ? see[i] : null), good = [];
       for (const q of waves(d, A.w, A.s)) { q.l.forEach(i => { st[i] = A.s[i]; if (d.ask.includes(i) && (truth[d.ask.indexOf(i)] === A.s[i] || truth[d.ask.indexOf(i)] === '?') && marks[i] === truth[d.ask.indexOf(i)]) good.push(i); }); const stop = at !== undefined && q.l.includes(at); add({ wires: A.w, ticks: !d.known, cross: d.trees ? out() : undefined, live: q.live, st: st.slice(), good: good.slice(), bad: stop ? at : undefined, cap: 'Now:' }, !stop); if (stop) return; }
     };
+    /** Two ways it can go, first one with this animal up, then one with it down; everybody else who is open goes both ways, too, if that is possible. */
+    const up2 = (W, i) => { const A = W.filter(y => y.s[i] === 1), B = W.filter(y => y.s[i] === 0), n = (p, q) => d.ask.filter(j => p.s[j] !== q.s[j]).length; let best = [A[0], B[0]]; for (const p of A) for (const q of B) if (n(p, q) > n(...best)) best = [p, q]; return best; }, nobody = O => O.length === 1 ? `${cap(nm(d, O[0]))}: this tree says up, that one says down. Nobody can know.` : `${cap(names(d, O))}: these two trees disagree. Nobody can know.`;
     const W = S.W.length ? S.W : [{ w: d.w, s: play(d.w, hold, see) }], A = real(d, W), SURE = 'This is the tree.', out = () => seq(d.trees.length).filter(i => rules(d, d.trees[i]) >= 0), sole = W.every(y => TR.same(y.w, W[0].w));      // said only where the tape leaves one wiring
     if (right) {
       if (d.trees) out().forEach((i, z, L) => { const t = rules(d, d.trees[i]), q = d.tape[t]; add({ st: q.s, hold: pairs(q.h.map(y => [y, q.s[y]])), see: {}, marks: {}, here: t, wires: d.trees[i], cross: L.slice(0, z + 1), cap: 'This run rules this tree out.' }); });
-      go(A, truth.includes('?') ? 'It could be like this.' : SURE); if (truth.includes('?')) { const B = twin(d, W, A); if (B) go(B, 'Or like this.'); }
+      if (!truth.includes('?')) go(A, SURE);
+      if (truth.includes('?')) { const O = d.ask.filter((_, i) => truth[i] === '?'), P = up2(W, O[0]); add(Object.assign(pairOf(d, P), { ticks: true, cross: d.trees ? out() : undefined, cap: 'Nobody can know.' })); return done(nobody(O)); }
       const left = d.tests ? possible(d, fed) : 1, par = left > 1 ? ` ${NUM[left]} answers were still open.` : d.tests && fed.length > d.good.length ? ` ${NUM[d.good.length]} ${d.good.length === 1 ? 'test' : 'tests'} would have done.` : ''; return done(sum(d, a) + par);
     }
     /* heights 1 to 4: first the run that says no, on the stage and marked on the tape, then the tree and the next run in it, up to the mark that was wrong */
-    if (d.easy && truth[k] === '?') { const B = W.find(y => y.s[x] !== a[k]); go(B, 'It could be this tree.', x); return done(`Two trees fit, and in this one ${nm(d, x)} is ${pose(B.s[x])}.`); }
+    if (truth[k] === '?') { add(Object.assign(pairOf(d, up2(W, x)), { ticks: true, bad: x, cross: d.trees ? out() : undefined, cap: 'Both trees fit.' }), false); return done(nobody([x])); }
     if (d.easy) {
       const j = A.w[x] ? A.w[x][0] : null, p = pose(A.s[x]), child = d.see.map(y => y[0]).find(i => A.w[i] && A.w[i][0] === x);
       const wrong = d.maybe ? d.maybe[0] === x ? fits(d, []).filter(y => !TR.same(y, A.w)) : [] : d.trees ? d.trees.filter(y => says(d, y).some(z => a[k] === '?' ? z.s[x] !== truth[k] : z.s[x] === a[k])) : [];
@@ -216,20 +228,26 @@
   const scene = (it, w) => {
     const d = D(it), { hold, see } = setup(d); if (w.won) { const l = film(it, w.m, w).l; return Object.assign({}, l[l.length - 1]); }
     if (w.mode === 'test') { const i = w.fresh ? w.fed[w.fed.length - 1] : null, t = i === null ? null : test(d, i); return { st: t ? t.s : d.now, hold: t ? { [i]: t.s[i] } : {}, pick: w.x === null ? undefined : w.x, cap: tests(d, w) }; }
-    return { st: d.who.map((_, i) => hold[i] !== undefined ? hold[i] : see[i] !== undefined ? see[i] : w.m[d.ask.indexOf(i)] === '?' ? '?' : w.m[d.ask.indexOf(i)]), hold, see, marks: pairs(d.ask.map((i, k) => [i, w.m[k]])), sel: d.ask[w.s], wrong: (w.off || []).map(k => d.ask[k]), good: w.off ? d.ask.filter((_, k) => !w.off.includes(k) && !(w.new || []).includes(k)) : [], wires: d.known || d.maybe ? d.w : d.trees && w.k !== null && w.k !== undefined ? d.trees[w.k] : undefined, loose: d.maybe, cap: d.trees && (w.k === null || w.k === undefined) ? 'Now: tap a small tree to see it big.' : 'Now:' };
+    if (d.pair) return Object.assign(pairOf(d, solve(d, []).W.slice().sort((a, b) => b.s[d.ask[0]] - a.s[d.ask[0]])), { cap: 'Now: both trees fit.' });
+    const T = d.trees && w.k !== null && w.k !== undefined ? d.trees[w.k] : null, t = T && d.plays ? rules(d, T) : -1; if (t >= 0) { const q = replay(d, T, t); return Object.assign(q, { bad: q.off[0], here: t, clash: true, cap: `No: ${nm(d, q.off[0])} would be ${pose(q.st[q.off[0]])}.` }); }
+    return { st: d.who.map((_, i) => hold[i] !== undefined ? hold[i] : see[i] !== undefined ? see[i] : w.m[d.ask.indexOf(i)] === '?' ? '?' : w.m[d.ask.indexOf(i)]), hold, see, marks: pairs(d.ask.map((i, k) => [i, w.m[k]])), sel: d.ask[w.s], wrong: (w.off || []).map(k => d.ask[k]), good: w.off ? d.ask.filter((_, k) => !w.off.includes(k) && !(w.new || []).includes(k)) : [], wires: d.known || d.maybe ? d.w : T || undefined, loose: d.maybe, cap: !d.trees || d.tests ? 'Now:' : !T ? d.plays ? 'Now: tap a small tree to try it.' : 'Now: cross out what doesn’t fit.' : d.plays ? 'This tree fits. Now:' : 'Now:' };
   };
   const tests = (d, w) => { const l = left(d, w); return l < 1 ? 'No tests left. Tap Answer.' : w.fed.length ? `${l} ${l === 1 ? 'test' : 'tests'} left.` : `You have ${l} ${l === 1 ? 'test' : 'tests'}.`; };
   /** Where a finger goes: the asked ones, or all of them while one tests. */
   function hits(it, w, L, sc) {
-    const d = D(it), test_ = w.mode === 'test', l = w.won ? [] : test_ ? seq(d.who.length) : d.ask, P = spots(d, sc, L), wd = Math.max(37, P.tags ? P.wide : Math.min(P.cell - 2, 46 * P.s)), up_ = (P.tags ? 14 : UP) * P.s, low_ = P.tags ? 14 * P.s : LOW * P.s + L.name; return l.map(i => { const k = d.ask.indexOf(i), v = test_ ? d.now[i] : w.m[k], on = test_ ? w.x === i : d.ask[w.s] === i, x = TR.clamp(P.x[i] - wd / 2, 0, L.W - wd), h = Math.max(37, up_ + low_), y = Math.max(0, P.y[i] - up_ - (h - up_ - low_) / 2); return `<button class="setseen-hit" data-do="${test_ ? 'n' : 'c'}${i}" data-at="p${i}" aria-pressed="${on}" aria-label="${d.who[i]}, ${test_ ? 'now ' + pose(v) : v === null ? 'no mark yet' : v === '?' ? 'can’t be known' : pose(v)}${!test_ && (w.off || []).includes(k) ? ', not right yet' : ''}"${test_ && left(d, w) < 1 ? ' disabled' : ''} style="left:${f1(x)}px;top:${f1(Math.min(y, L.stage - h))}px;width:${f1(wd)}px;height:${f1(h)}px"></button>`; }).join('');
+    const d = D(it), test_ = w.mode === 'test'; if (sc.clash) return ''; const l = w.won ? [] : test_ ? seq(d.who.length) : d.ask, P = sc.pair ? spots(d, sc.pair[0], half(L)) : spots(d, sc, L), wd = Math.max(37, P.tags ? P.wide : Math.min(P.cell - 2, 46 * P.s)), up_ = (P.tags ? 14 : UP) * P.s, low_ = P.tags ? 14 * P.s : LOW * P.s + L.name; return l.map(i => { const k = d.ask.indexOf(i), v = test_ ? d.now[i] : w.m[k], on = test_ ? w.x === i : d.ask[w.s] === i, x = TR.clamp(P.x[i] - wd / 2, 0, L.W - wd), h = Math.max(37, up_ + low_), y = Math.max(0, P.y[i] - up_ - (h - up_ - low_) / 2); return `<button class="setseen-hit" data-do="${test_ ? 'n' : 'c'}${i}" data-at="p${i}" aria-pressed="${on}" aria-label="${d.who[i]}, ${test_ ? 'now ' + pose(v) : v === null ? 'no mark yet' : v === '?' ? 'can’t be known' : pose(v)}${!test_ && (w.off || []).includes(k) ? ', not right yet' : ''}"${test_ && left(d, w) < 1 ? ' disabled' : ''} style="left:${f1(x)}px;top:${f1(Math.min(y, L.stage - h))}px;width:${f1(wd)}px;height:${f1(h)}px"></button>`; }).join('');
   }
-  const row = (d, q, k, L, cls, tick) => `<div class="setseen-run${cls}" data-at="t${k}" data-k="t${k}" aria-label="${TR.esc(said(d, q))}">${cells(d, q, tick)}</div>`;
+  const row = (d, q, k, L, cls, tick, here) => `<div class="setseen-run${cls}" data-at="t${k}" data-k="t${k}" aria-label="${TR.esc(said(d, q))}">${cells(d, q, tick, here)}</div>`;
+  /** The small tree that was tapped fits: the earlier run plays through it once, from top to bottom, and then makes room for now. Nothing but style sheets: it can be tapped away at any moment, and calm screens leave it out. */
+  function again(d, w, L) {
+    if (w.play === undefined || w.play === null || w.won) return ''; const T = d.trees[w.play], z = depth(T), t = d.tape.findIndex(q => q.h.length), svg = stage(d, replay(d, T, t < 0 ? 0 : t), L).replace(/ data-k="[^"]*"/g, '').replace(/<g class="(setseen-c\d)" data-who="(\w+)"/g, (_, c, k) => `<g class="${c} setseen-lv${z[d.who.indexOf(k)]}"`); return `<div class="setseen-replay" aria-hidden="true"><b>Before:</b>${svg}</div>`;
+  }
   function plate(it, w, box) {
     const d = D(it), L = measure(d, box, w.fed.length + Math.max(0, left(d, w))), sc = scene(it, w), tape = tapeOf(d, w.fed), n = d.tape.length, free = Math.max(0, L.runs - tape.length - (d.tests ? 1 : 0)), cross = w.won ? sc.cross || [] : w.c || []; seen = { w: box.w, h: box.h, more: w.fed.length + Math.max(0, left(d, w)) };
     return `<div class="setseen${L.words_ ? ' setseen-wide' : ''}" style="width:${L.W}px;height:${L.H}px;--side:${L.side}px;--tick:${L.tick}px;--n:${d.who.length};--rh:${L.rh}px;--hh:${L.head}px;--nf:${f1(L.nf)}px">${rule(d, L)}`
       + (d.trees ? `<div class="setseen-cards" style="height:${L.cards}px">${d.trees.map((t, i) => `<div class="setseen-card${w.k === i && !w.won ? ' setseen-big' : ''}" data-at="k${i}">${card(d, t, i, L, cross.includes(i), !w.won, w.k === i)}</div>`).join('')}</div>` : '')
-      + `<div class="setseen-tape"><div class="setseen-heads"><b>Before:</b>${d.who.map(k => `<span>${k}</span>`).join('')}<i></i></div>${tape.map((q, k) => row(d, q, k, L, (k >= n ? ' setseen-own' : '') + (w.fresh && k === tape.length - 1 ? ' setseen-new' : ''), sc.ticks)).join('')}${seq(free).map(() => '<div class="setseen-run setseen-free"></div>').join('')}${d.tests ? nextRow(d, w) : ''}</div>`
-      + `<p class="setseen-cap" data-at="cap" style="height:${L.line}px">${TR.esc(sc.cap || '')}</p><div class="setseen-stage" style="height:${L.stage}px"><div data-at="stage">${stage(d, sc, L)}</div>${hits(it, w, L, sc)}</div></div>`;
+      + `<div class="setseen-tape"><div class="setseen-heads"><b>Before:</b>${d.who.map(k => `<span>${k}</span>`).join('')}<i></i></div>${tape.map((q, k) => row(d, q, k, L, (k >= n ? ' setseen-own' : '') + (w.fresh && k === tape.length - 1 ? ' setseen-new' : ''), sc.ticks, !w.won && sc.here === k)).join('')}${seq(free).map(() => '<div class="setseen-run setseen-free"></div>').join('')}${d.tests ? nextRow(d, w) : ''}</div>`
+      + `<p class="setseen-cap" data-at="cap" style="height:${L.line}px">${TR.esc(sc.cap || '')}</p><div class="setseen-stage" style="height:${L.stage}px"><div data-at="stage">${stage(d, sc, L)}${again(d, w, L)}</div>${hits(it, w, L, sc)}</div></div>`;
   }
 
   /* ---------- the lower part ---------- */
@@ -242,17 +260,20 @@
   }
 
   /* ---------- taps ---------- */
-  const put = (w, o) => { const n = Object.assign({}, w, o); delete n.fresh; delete n.fixed; return n; };
+  const put = (w, o) => { const n = Object.assign({}, w, o); delete n.fresh; delete n.fixed; delete n.play; return n; };
   const start = it => { const d = D(it); return Object.assign({ mode: d.tests ? 'test' : 'ask', x: null, fed: [], m: d.ask.map(() => null), s: 0 }, d.trees ? { k: null, c: [] } : {}); };
   function tap(it, w, id) {
     const d = D(it), i = +id.slice(1); if (w.won) return w;
+    if (d.trees && /^[sx]\d$/.test(id) && d.trees[i]) {      // a small tree: lay it out big, or cross it out; on height 3 it plays the earlier run and is crossed out by itself where it doesn't fit
+      const c = w.c || [], p = w.p || [], keep = w.fresh ? { fresh: true } : {}; if (id[0] === 'x') return d.plays ? w : Object.assign(put(w, { c: c.includes(i) ? c.filter(q => q !== i) : c.concat([i]) }), keep); if (w.k === i || d.pair || w.mode === 'test') return w;
+      if (!d.plays) return put(w, { k: i }); const no = rules(d, d.trees[i]) >= 0, n = put(w, { k: i, c: no && !c.includes(i) ? c.concat([i]) : c, p: p.includes(i) ? p : p.concat([i]) }); return no || p.includes(i) ? n : Object.assign(n, { play: i });
+    }
     if (w.mode === 'test') {
       if (id === 'main') return put(w, { mode: 'ask', x: null }); if (left(d, w) < 1) return w; if (/^n\d$/.test(id) && d.who[i]) return w.x === i ? w : put(w, { x: i });
       return id === 'hold' && w.x !== null && !there(d, w.fed, w.x) ? Object.assign(put(w, { fed: w.fed.concat([w.x]), x: null }), { fresh: true, fixed: true }) : w;
     }
-    if (d.trees && /^[sx]\d$/.test(id) && d.trees[i]) { const c = w.c || []; return id[0] === 's' ? w.k === i ? w : put(w, { k: i }) : put(w, { c: c.includes(i) ? c.filter(q => q !== i) : c.concat([i]) }); }      // a small tree: lay it out big, or cross it out
     if (id === 'back') return d.tests && left(d, w) > 0 ? put(w, { mode: 'test', x: null }) : w; if (/^c\d$/.test(id)) { const k = d.ask.indexOf(i); return k < 0 || k === w.s ? w : put(w, { s: k }); }
-    const K = KEYS.find(x => x[0] === id); if (!K || d.sure && K[1] === '?') return w; const m = w.m.slice(); m[w.s] = K[1]; let s = w.s; const o = w.off ? { off: w.off.filter(k => k !== w.s), new: (w.new || []).concat([w.s]) } : {}; for (let q = 1; q <= m.length; q++) { const j = (w.s + q) % m.length; if (m[j] === null || o.off && o.off.includes(j)) { s = j; break; } } return put(w, Object.assign({ m, s }, o));      // after a miss the next one that was wrong is at hand
+    const K = KEYS.find(x => x[0] === id); if (!K || d.sure && K[1] === '?') return w; const m = w.m.slice(); m[w.s] = K[1]; let s = w.s; const o = w.off ? { off: w.off.filter(k => k !== w.s), new: (w.new || []).concat([w.s]) } : {}; for (let q = 1; q <= m.length; q++) { const j = (w.s + q) % m.length; if (m[j] === null || o.off && o.off.includes(j)) { s = j; break; } } return put(w, Object.assign({ m, s }, d.plays && w.k !== null && w.k !== undefined && rules(d, d.trees[w.k]) >= 0 ? { k: null } : {}, o));      // after a miss the next one that was wrong is at hand
   }
   function main(it, w) {
     const d = D(it); if (w.mode === 'test') return { label: 'Answer', ready: true, final: false }; const no = w.m.findIndex(x => x === null);
@@ -297,13 +318,13 @@
 
   TR.place({
     id: 'setseen', name: 'Set or seen', version: 1,
-    how: 'Everyone copies the animal right above it in the tree, unless a hand holds it. “Before” shows earlier runs: a head above the line is up, the line alone is down, a hand held that one. Say what the others do now. Small trees: tap one to see it big, cross out what a run rules out. If you have tests, tap an animal and hold it. Where two trees fit and say different things, it can’t be known.',
+    how: 'Everyone copies the animal right above it in the tree, unless a hand holds it. “Before” shows earlier runs: a head above the line is up, the line alone is down, a hand held that one. Say what the others do now. Small trees: tap one to see it big; what a run rules out is crossed out. If you have tests, tap an animal and hold it. Where two trees fit and say different things, it can’t be known.',
     levels: ['Copy the one above', 'Which tree is it?', 'Hold it and see', 'Two trees, one tape', 'Two hands', 'Opposites and groups'],
     ideas: [], script: {}, controls: () => null,
     start, plate, tools, tap, main, value: (it, w) => w.m.slice(), fill, judge, keys, run, tell, refuted, tests: testsOf, looks, words, demo, thumb,
     toolsHeight: () => 58,
     why: it => D(it).why,
     /* for the ideas and the tests */
-    S: { play, fits, ways, solve, marksOf, tapeOf, test, there, left, rate, film, names, nm, and, pose, cap, sum, question, RULE, HEAD, stage, measure, ringless, waves, twin, pairs, seq, cells, depth, spots, says, rules, treeWords, place }
+    S: { play, fits, ways, solve, marksOf, tapeOf, test, there, left, rate, film, names, nm, and, pose, cap, sum, question, RULE, HEAD, stage, measure, ringless, waves, twin, pairs, seq, cells, depth, spots, says, rules, treeWords, place, replay, freeTop }
   });
 })();

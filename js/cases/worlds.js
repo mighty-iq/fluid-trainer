@@ -11,6 +11,7 @@
      order  two steps in either order { price, off, part: [1, 4] }           fixed sum first (side 0) or share first (side 1), a hundred prices
      share  so many of a hundred      { win: [4, [5, 21]] } | { of: [[30, 600], [6, 30]] }   won games, first to 5 or to 21 points · stolen bikes: fewer is better
      sure   nothing is dealt          { do: 'pizza', … }                      it is counted out from the numbers of the story, see COUNT; better is worked out, never typed in
+              { do: 'sums', v: [E, E], ask, eq }   for bets that compare two amounts, see CALC. E is a number or [sign, E, …]; view 'amounts', with world.bars: what each bar stands for
 
    TR.caseViews[view](d, world, k, box) → svg: the pictures of `sure` after k of 20 steps, box { w, h, last }. d.sides[i] is the side that stands at place i. */
 (function () {
@@ -119,6 +120,44 @@
     /* three stops, one door at the back. Side 0 names the parcel of stop 1, side 1 that of stop 3. */
     van(p) { const load = p.end === 'first' ? [[0, 1, 2], [2, 1, 0]] : [[2, 1, 0], [0, 1, 2]]; return { v: [0, 0], load, better: load[0][2] === 0 ? 0 : 1 }; }
   };
+  /* A small sum as data: a number, or [sign, sum, …]. It is walked through, never read as code; an unknown sign stops it. `beside` is what several things at the same time take: the longest. */
+  const SIGNS = { '+': (...x) => x.reduce((a, b) => a + b, 0), '*': (...x) => x.reduce((a, b) => a * b, 1), '-': (a, b) => a - b, '/': (a, b) => a / b, min: (...x) => Math.min(...x), beside: (...x) => Math.max(...x), max: (...x) => Math.max(...x) };
+  const calc = TR.caseCalc = e => { if (typeof e === 'number' && Number.isFinite(e)) return e; if (!Array.isArray(e) || e.length < 2 || !Object.prototype.hasOwnProperty.call(SIGNS, e[0])) throw new Error('not a sum: ' + JSON.stringify(e)); return SIGNS[e[0]](...e.slice(1).map(calc)); };
+  Object.assign(COUNT, {
+    /* two amounts. ask: 'more' | 'less': the side that has it · 'fits': side 0 if the first is not above the second · 'same': side `eq` if both are the same */
+    sums(p) {
+      const v = p.v.map(calc), same = Math.abs(v[0] - v[1]) < 1e-9; if (!['more', 'less', 'fits', 'same'].includes(p.ask) || (same && (p.ask === 'more' || p.ask === 'less'))) throw new Error('no side: ' + JSON.stringify(p));
+      return { v, better: p.ask === 'same' ? (same ? p.eq : 1 - p.eq) : p.ask === 'more' ? (v[0] > v[1] ? 0 : 1) : v[0] < v[1] || same ? 0 : 1 };
+    },
+    /* a rule “if A, then B” forbids A without B (`both`: B without A, too). `case`: is it the forbidden box? `know`: [part, value], is the other part sure? */
+    rule(p) {
+      const boxes = [[1, 1], [0, 1], [1, 0], [0, 0]].map(([a, b]) => ({ a, b, out: !!(a && !b) || !!(p.both && !a && b) })); for (const x of boxes) x.fits = p.case ? x.a === p.case[0] && x.b === p.case[1] : !x.out && [x.a, x.b][p.know[0]] === p.know[1];
+      const fit = boxes.filter(x => x.fits); return { v: [fit.length, 4], boxes, better: p.case ? (fit[0].out ? 0 : 1) : new Set(fit.map(x => [x.a, x.b][1 - p.know[0]])).size === 1 ? 0 : 1 };
+    },
+    /* the way back: the last turn first, and left for right. Side 0: the first turn is left */
+    turns(p) { const back = p.there.slice().reverse().map(t => t === 'L' ? 'R' : 'L'); return { v: [0, 0], back, better: back[0] === 'L' ? 0 : 1 }; },
+    /* n places: the first falls to the end, so everybody else goes up. Side 0: `up` of them can */
+    ladder(p) { const to = Array.from({ length: p.n }, (_, i) => (i + p.n - 1) % p.n), up = to.filter((x, i) => x < i).length; return { v: [p.up, up], to, better: p.up <= up ? 0 : 1 }; },
+    /* e blocks east and n north: turning at every corner, or straight across (side 0: that is shorter), against east first and then north */
+    blocks(p) {
+      const one = [[0, 0]], go = (l, dx, dy) => { const z = l[l.length - 1]; l.push([z[0] + dx, z[1] + dy]); }, two = [[0, 0]]; let e = p.e, n = p.n;
+      if (p.across) go(one, e, n); else while (e || n) { if (e) { go(one, 1, 0); e--; } if (n) { go(one, 0, 1); n--; } } go(two, p.e, 0); go(two, 0, p.n);
+      const v = [one, two].map(l => TR.sum(l.slice(1).map((z, i) => { const x = z[0] - l[i][0], y = z[1] - l[i][1]; return Math.sqrt(x * x + y * y); }))); return { v, ways: [one, two], better: v[0] < v[1] - 1e-9 ? 0 : 1 };
+    },
+    /* k things of one price, each bill rounded to the nearest `to` cents: on one bill, or on k */
+    bills(p) { const near = x => Math.floor(x / p.to + 0.5) * p.to, v = [near(p.price * p.k), near(p.price) * p.k]; return { v, sum: p.price * p.k, each: near(p.price), better: v[0] < v[1] ? 0 : 1 }; },
+    /* every a days, every b days, both today: when again? Side 0: only after a × b days */
+    beats(p) { let d = 1; while (d % p.a || d % p.b) d++; return { v: [p.a * p.b, d], better: d === p.a * p.b ? 0 : 1 }; },
+    /* from day a to day b: nights (side 0) or days */
+    dates: p => ({ v: [p.b - p.a, p.b - p.a + 1], better: p.of === 'night' ? 0 : 1 }),
+    /* one or two dice: the ways to throw x and y. Side 1: the same for both */
+    dice(p) { const all = p.n === 2 ? Array.from({ length: 36 }, (_, i) => Math.floor(i / 6) + i % 6 + 2) : [1, 2, 3, 4, 5, 6], v = [p.x, p.y].map(z => all.filter(q => q === z).length); return { v, all, better: v[0] === v[1] ? 1 : 0 }; },
+    /* the first against the second, the second against the third: what may be between the first and the third? A size keeps everybody in one row, a game can end either way */
+    chain(p) {
+      const rows = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]].map(o => (a, b) => o.indexOf(a) < o.indexOf(b)), games = [0, 1, 2, 3, 4, 5, 6, 7].map(m => (a, b) => !!(m >> (a + b - 1) & 1));
+      const ends = new Set((p.of === 'win' ? games : rows).filter(f => f(0, 1) && f(1, 2)).map(f => f(0, 2))); return { v: [ends.size, 2], open: ends.size > 1, better: ends.size === 1 && ends.has(true) ? 0 : 1 };
+    }
+  });
   W.sure = p => { const x = COUNT[p.do](p); return Object.assign({ marks: Array.from({ length: N }, () => ({ s: x.better })), tally: x.better ? [0, N] : [N, 0] }, x); };
 
   /* ---------- the pictures of what is counted out ---------- */
@@ -213,5 +252,114 @@
       if (!good && k >= 14) out += txt(b.w - 1, floor - bh / 2 + 4, 'can’t', 'nm no', 'end') + txt(b.w - 1, floor - bh / 2 + 18, 'get out', 'nm no', 'end');
       return out;
     }).join(''));
+  };
+
+  /* ---------- the pictures of the third build ---------- */
+  const line = (pts, cls, w, more) => `<path class="${cls}" style="fill:none;stroke:currentColor;stroke-width:${w};stroke-linecap:round;stroke-linejoin:round${more || ''}" d="M${pts.map(q => f1(q[0]) + ' ' + f1(q[1])).join('L')}"/>`;
+  /** The first `t` (0 to 1) of a way along points. */
+  const part = (pts, t) => { const len = pts.slice(1).map((q, i) => { const x = q[0] - pts[i][0], y = q[1] - pts[i][1]; return Math.sqrt(x * x + y * y); }); let left = TR.sum(len) * t; const out = [pts[0]]; for (let i = 0; i < len.length && left > 1e-9; i++) { const u = Math.min(1, left / len[i]); out.push([pts[i][0] + (pts[i + 1][0] - pts[i][0]) * u, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * u]); left -= len[i]; } return out; };
+  const dot = (x, y, r, cls) => `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" class="${cls}"/>`;
+
+  /* Two amounts as bars that fill. [+ …] in pieces, [- a b] what is left of a, [min …] against the frame of the bigger one, [beside …] one strip each. */
+  V.amounts = function (d, w, k, b) {
+    const D = d.world, p = D.p, own = p.ask === 'more' || p.ask === 'less', t = Math.min(1, k / 17), kind = p.v.map(e => Array.isArray(e) ? e[0] : ''), x = p.v.map(e => Array.isArray(e) ? e.slice(1).map(calc) : [e]);
+    const out0 = [0, 1].map(i => kind[i] === '-' ? x[i][0] : kind[i] === 'min' ? Math.max(...x[i]) : w.v[i]), unit = D.unit || '', num = n => String(Math.round(n * 100) / 100) + unit, L = b.w - 14 - 8.5 * Math.max(...w.v.map(n => num(n).length)), u = L / Math.max(...out0), bh = Math.min(42, (b.h - 46) / 2), gap = Math.max(4, Math.min(22, (b.h - 36 - 2 * bh) / 3));
+    let y = Math.max(0, (b.h - 2 * (17 + bh) - gap) / 2), out = '';
+    for (const i of own ? d.sides : [0, 1]) {
+      const v = w.v[i], end = out0[i], now = end * t, cls = 'cw-len ' + (i ? 'cw-b' : 'cw-a'), names = D.parts && D.parts[i]; out += txt(1, y + 12, D.bars[i], 'nm'); y += 17; let n = Math.min(now, v), tip = end;
+      if (kind[i] === '+') { let a = 0; x[i].forEach((z, j) => { if (now > a) { out += rect(1 + a * u, y, (Math.min(now, a + z) - a) * u - 1.5, bh, cls, 2); if (names && now >= a + z - 1e-9 && names[j].length * 6.2 + 4 < z * u) out += txt(1 + (a + z / 2) * u, y + bh / 2 + 4, names[j], 'in', 'middle'); } a += z; }); }
+      else if (kind[i] === '-') { const [, z] = x[i]; out += rect(1, y, end * u, bh, 'cw-box') + rect(1, y, Math.min(now, z) * u, bh, cls).replace('/>', ' style="fill-opacity:.15"/>') + (now > z ? rect(1 + z * u, y, (now - z) * u, bh, cls) : ''); n = Math.max(0, now - z); }
+      else if (kind[i] === 'beside') { const h = bh / x[i].length; x[i].forEach((z, j) => { out += rect(1, y + j * h, Math.min(now, z) * u, h - 1.5, cls, 1); }); }
+      else { if (kind[i] === 'min') { out += rect(1, y, end * u, bh, 'cw-box'); n = Math.min(v, now); if ((end - v) * u > 32) tip = v; } out += rect(1, y, n * u, bh, cls); if (names && t === 1 && names[0].length * 6.2 + 4 < v * u) out += txt(1 + v * u / 2, y + bh / 2 + 4, names[0], 'in', 'middle'); }
+      if (k > 0) out += txt(1 + tip * u + 6, y + bh / 2 + 5, num(t === 1 ? v : Math.round(n)), 'end' + (b.last && own && i === w.better ? ' ok' : '')); y += bh + gap;
+    }
+    return svg(b, out);
+  };
+  /* Four boxes: with and without each part. The rule crosses one or two out, the ring stands around what fits the story. */
+  V.rule = function (d, w, k, b) {
+    const n = d.world.names, bw = Math.min((b.w - 10) / 2, 190), bh = Math.min((b.h - 8) / 2, 78), x0 = (b.w - 2 * bw - 8) / 2, y0 = (b.h - 2 * bh - 6) / 2;
+    return svg(b, w.boxes.map((q, i) => {
+      const x = x0 + (i % 2) * (bw + 8), y = y0 + Math.floor(i / 2) * (bh + 6), out = q.out && k >= 7, lit = q.fits && k >= 13; if (k < 1 + i) return '';
+      return rect(x, y, bw, bh, lit ? 'cw-pc ' + (q.out ? 'no' : 'ok') : 'cw-pc', 7) + (out ? `<path class="cw-b" style="stroke:var(--bad);stroke-width:2;opacity:.55" d="M${f1(x + 6)} ${f1(y + 6)}L${f1(x + bw - 6)} ${f1(y + bh - 6)}M${f1(x + bw - 6)} ${f1(y + 6)}L${f1(x + 6)} ${f1(y + bh - 6)}"/>` : '')
+        + txt(x + bw / 2, y + bh / 2 - 4, n[q.a ? 0 : 1], 'nm', 'middle') + txt(x + bw / 2, y + bh / 2 + 14, n[q.b ? 2 : 3], 'nm', 'middle');
+    }).join(''));
+  };
+  /* The same way twice: there, with the bends numbered, and back from the other end. */
+  V.turns = function (d, w, k, b) {
+    const there = d.world.p.there, go = [[0, 0]], LEN = [1.6, 1, 1, 0.7], word = { L: 'left', R: 'right' }; let dx = 1, dy = 0; LEN.forEach((l, i) => { const z = go[go.length - 1]; go.push([z[0] + dx * l, z[1] + dy * l]); if (there[i]) [dx, dy] = there[i] === 'L' ? [dy, -dx] : [-dy, dx]; });
+    const X = go.map(q => q[0]), Y = go.map(q => q[1]), wx = Math.max(...X) - Math.min(...X), wy = Math.max(...Y) - Math.min(...Y), cw = b.w / 2, s = Math.min((cw - 46) / wx, (b.h - 58) / wy), at = i => q => [cw * (i + 0.5) + (q[0] - Math.min(...X) - wx / 2) * s, 26 + (q[1] - Math.min(...Y)) * s + Math.max(0, b.h - 58 - wy * s) / 2];
+    return svg(b, [0, 1].map(i => {
+      const pts = (i ? go.slice().reverse() : go).map(at(i)), t = Math.max(0, Math.min(1, (k - i * 9) / 8.5)), list = i ? w.back : there, now = part(pts, t), tip = now[now.length - 1], home = pts[i ? 4 : 0], far = pts[i ? 0 : 4]; let out = txt(cw * (i + 0.5), 12, i ? 'back' : 'there', 'nm', 'middle') + line(pts, '', 7, ';stroke:var(--line)') + line(now, i ? 'cw-b' : 'cw-a', 3.4) + rect(home[0] - 6, home[1] - 6, 12, 12, 'cw-hd', 2) + dot(far[0], far[1], 6.5, 'cw-hd');
+      list.forEach((z, j) => { if (t < 1 && now.length < j + 3) return; const [x, y] = pts[j + 1]; out += dot(x, y, 8, 'cw-hd') + txt(x, y + 4, String(j + 1), 'in', 'middle'); });
+      if (t > 0 && t < 1) out += dot(tip[0], tip[1], 5, i ? 'cw-on cw-b' : 'cw-on cw-a');
+      const seen = t === 1 ? 3 : Math.max(0, now.length - 2), W1 = Math.min(56, (cw - 8) / 3); list.forEach((z, j) => { if (j < seen) out += txt(cw * (i + 0.5) + (j - 1) * W1, b.h - 5, `${j + 1} ${word[z]}`, 'nm' + (i && !j ? ' hot' : ''), 'middle'); }); return out;
+    }).join(''));
+  };
+  /* Last year's places and this year's, and who goes where. */
+  V.ladder = function (d, w, k, b) {
+    const n = d.world.p.n, all = d.world.p.up === n, h = (b.h - 24) / n, xa = b.w * 0.3, xb = b.w * 0.7, y = i => 6 + (i + 0.5) * h, now = k < 5 ? 0 : k >= 17 ? n - 1 : Math.round((k - 4) / 13 * (n - 1)); let out = '';
+    for (let i = 0; i < n; i++) { const few = h < 13 && i > 0 && i < n - 1; if (!few) out += txt(xa - 12, y(i) + 4.5, String(i + 1), 'nm' + (all && b.last && !i ? ' no' : ''), 'end') + txt(xb + 12, y(i) + 4.5, String(i + 1), 'nm', 'start'); }
+    for (let i = 1; i <= now; i++) out += line([[xa, y(i)], [xb, y(w.to[i])]], 'cw-a', 2.4);
+    if (k > 0) out += line(part([[xa, y(0)], [xb, y(w.to[0])]], Math.min(1, k / 4)), 'cw-b', 2.4);
+    for (let i = 0; i < n; i++) out += dot(xa, y(i), Math.min(5, h * 0.36), 'cw-hd') + dot(xb, y(i), Math.min(5, h * 0.36), 'cw-hd');
+    return svg(b, out + txt(b.w / 2, b.h - 3, `${now} up${k > 3 ? ', 1 down' : ''}`, 'big' + (b.last ? ' ok' : ''), 'middle'));
+  };
+  /* A map of square blocks. One way is drawn a little beside the other where they share a street. */
+  V.blocks = function (d, w, k, b) {
+    const p = d.world.p, s = Math.min((b.w - 150) / p.e, (b.h - 22) / p.n), W0 = s * p.e, x0 = Math.max(8, (b.w - 118 - W0) / 2), y0 = (b.h + s * p.n) / 2, at = (q, o) => [x0 + q[0] * s + o, y0 - q[1] * s + o], t = Math.min(1, k / 17); let out = '';
+    if (p.across) out += rect(x0, y0 - p.n * s, W0, p.n * s, 'cw-up', 3); else for (let i = 0; i < p.e; i++) for (let j = 0; j < p.n; j++) out += rect(x0 + i * s + 5, y0 - (j + 1) * s + 5, s - 10, s - 10, 'cw-up', 3);
+    w.ways.forEach((l, i) => { out += line(part(l.map(q => at(q, i ? 2.4 : -2.4)), t), i ? 'cw-b' : 'cw-a', 3.6); }); out += dot(...at([0, 0], 0), 6, 'cw-hd') + dot(...at([p.e, p.n], 0), 6, 'cw-hd');
+    const X = x0 + W0 + 20; [0, 1].forEach(i => { const y = b.h / 2 - 22 + i * 44, n = Math.round(w.v[i] * t * 10) / 10; out += line([[X, y - 5], [X + 14, y - 5]], i ? 'cw-b' : 'cw-a', 3.6) + txt(X + 20, y, d.world.names[i], 'nm') + txt(X + 20, y + 17, `${n % 1 && t < 1 ? Math.floor(n) : n} blocks`, 'end' + (b.last && w.better === 0 && !i ? ' ok' : '')); });
+    return svg(b, out);
+  };
+  /* A running track. The runner goes back from the end: full laps change nothing. */
+  V.oval = function (d, w, k, b) {
+    const [laps, rest] = w.v, h = Math.min(b.h - 34, 150), W0 = Math.min(b.w - 122, h * 2), hh = Math.min(h, W0 * 0.62), r = hh / 2, s = W0 - 2 * r, P = 2 * s + 2 * Math.PI * r, x1 = Math.max(4, (b.w - W0 - 112) / 2), cx = x1 + W0 / 2, top = (b.h - hh) / 2, len = d.world.p.len, X = x1 + W0 + 16, road = Math.min(16, r * 0.42);
+    const at = (f, i) => { let q = ((f % 1) + 1) % 1 * P; const R = r - i, L = cx - s / 2, M = cx + s / 2; if (q < s / 2) return [cx + q, top + hh - i]; q -= s / 2; if (q < Math.PI * r) { const a = q / r; return [M + R * Math.sin(a), top + r + R * Math.cos(a)]; } q -= Math.PI * r; if (q < s) return [M - q, top + i]; q -= s; if (q < Math.PI * r) { const a = q / r; return [L - R * Math.sin(a), top + r - R * Math.cos(a)]; } q -= Math.PI * r; return [L + q, top + hh - i]; };
+    const ring = i => rect(cx - W0 / 2 + i, top + i, W0 - 2 * i, hh - 2 * i, 'cw-pc', r - i), n = k >= 16 ? laps : Math.floor(k / 16 * laps), go = k >= 17 ? rest / len : (k % 4) / 4, [x, y] = at(-go, road / 2), lane = Array.from({ length: 25 }, (_, i) => at(-go * i / 24, road / 2));
+    return svg(b, ring(0) + ring(road) + (k >= 17 && rest ? line(lane, 'cw-b', 5, ';opacity:.6') : '') + `<path class="cw-base" style="stroke-width:3.4" d="M${f1(cx)} ${f1(top + hh - road - 1)}v${f1(road + 2)}"/>` + txt(cx, top + hh + 14, rest || !b.last ? 'end' : 'start and end', 'nm', 'middle') + (k > 0 ? dot(x, y, 6.5, 'cw-on cw-a') : '') + (b.last && rest ? txt(x, top - 6, 'start', 'nm hot', 'middle') : '')
+      + txt(X, b.h / 2 - 2, `${n} full laps`, 'big') + (k >= 17 ? txt(X, b.h / 2 + 17, rest ? `+ ${rest} metres` : 'nothing left', 'nm hot') : ''));
+  };
+  /* One bill, rounded once; three bills, each rounded. */
+  V.bills = function (d, w, k, b) {
+    const p = d.world.p, $ = c => (c / 100).toFixed(2), cw = b.w / 2, h = Math.min(b.h - 4, 150), lh = (h - 12) / 5, y0 = (b.h - h) / 2;
+    return svg(b, d.sides.map((s, i) => {
+      const x = cw * i + 6, bw = cw - 14, X = x + bw - 9; let out = '';
+      if (!s) { out += rect(x, y0, bw, h, 'cw-pc', 4); for (let j = 0; j < p.k; j++) if (k > 1 + j * 2) out += txt(X, y0 + 4 + lh * (j + 0.8), $(p.price), 'nm', 'end'); if (k > 8) out += `<path class="cw-base" d="M${f1(X - 48)} ${f1(y0 + 5 + lh * 3)}H${f1(X)}"/>` + txt(X, y0 + 5 + lh * 3.8, $(w.sum), 'nm', 'end'); if (k > 13) out += txt(x + 8, y0 + 6 + lh * 4.8, 'rounded', 'sm') + txt(X, y0 + 6 + lh * 4.8, $(w.v[0]), 'end' + (b.last && !w.better ? ' ok' : ''), 'end'); }
+      else { const hh = (h - lh * 1.2 - 8) / p.k; for (let j = 0; j < p.k; j++) { const y = y0 + j * (hh + 2); out += rect(x, y, bw, hh, 'cw-pc', 4); if (k > 1 + j * 2) out += txt(x + 8, y + hh / 2 + 4.5, $(p.price), 'nm'); if (k > 8 + j * 1.5) out += txt(X, y + hh / 2 + 4.5, '→ ' + $(w.each), 'nm', 'end'); } if (k > 13) out += txt(x + 8, y0 + h - 5, 'together', 'sm') + txt(X, y0 + h - 5, $(w.v[1]), 'end' + (b.last && w.better ? ' ok' : ''), 'end'); }
+      return out;
+    }).join(''));
+  };
+  /* Two rows of days from today on; the ring is the first day that is free for both. */
+  V.beats = function (d, w, k, b) {
+    const p = d.world.p, N = w.v[1], x0 = 58, px = Math.min((b.w - x0 - 10) / (N + 1), 24), r = px * 0.36, now = Math.min(N, Math.round(k / 17 * N)), rh = Math.min(46, (b.h - 40) / 2), y0 = (b.h - 2 * rh - 22) / 2, at = i => x0 + (i + 0.5) * px; let out = '';
+    [p.a, p.b].forEach((q, j) => { const y = y0 + (j + 0.5) * rh; out += txt(1, y + 4.5, d.world.names[j], 'nm'); for (let i = 0; i <= now; i++) out += dot(at(i), y, i % q ? r * 0.62 : r, i % q ? 'cw-off ' + (j ? 'cw-b' : 'cw-a') : 'cw-on ' + (j ? 'cw-b' : 'cw-a')); });
+    out += txt(at(0), y0 + 2 * rh + 14, 'today', 'sm', 'middle'); if (b.last) out += `<rect x="${f1(at(N) - r - 5)}" y="${f1(y0 + rh / 2 - r - 5)}" width="${f1(2 * r + 10)}" height="${f1(rh + 2 * r + 10)}" rx="${f1(r + 5)}" class="cw-ring"/>`; if (now > 2) out += txt(Math.min(at(now), b.w - 24), y0 + 2 * rh + 14 + (b.last ? 6 : 0), 'day ' + now, 'nm' + (b.last ? ' hot' : ''), 'middle');
+    return svg(b, out);
+  };
+  /* Days in a row, and a night between each two of them. */
+  V.dates = function (d, w, k, b) {
+    const p = d.world.p, n = w.v[1], night = p.of === 'night', px = Math.min((b.w - 24) / n, 66), x0 = b.w / 2 - n * px / 2, y = b.h * 0.44, r = Math.min(13, px * 0.3), D = Math.min(n, Math.ceil(k / 9 * n)), N = Math.max(0, Math.min(n - 1, Math.ceil((k - 9) / 8 * (n - 1)))), at = i => x0 + (i + 0.5) * px; let out = '';
+    for (let i = 0; i < N; i++) out += `<path class="cw-b" style="fill:none;stroke:currentColor;stroke-width:${night ? 4 : 2.4}" d="M${f1(at(i) + r * 0.6)} ${f1(y - r - 3)}q${f1(px / 2 - r * 0.6)} -${f1(Math.min(26, y * 0.6))} ${f1(px - r * 1.2)} 0"/>`;
+    for (let i = 0; i < D; i++) out += dot(at(i), y, r, 'cw-hd') + dot(at(i), y, r, night ? 'cw-up' : 'cw-on cw-a') + txt(at(i), y + r + 16, String(p.a + i), 'nm', 'middle');
+    if (k >= 9) out += txt(b.w * 0.28, b.h - 6, `${D} days`, night ? 'nm' : 'big' + (b.last ? ' ok' : ''), 'middle'); if (k >= 17) out += txt(b.w * 0.72, b.h - 6, `${N} nights`, night ? 'big' + (b.last ? ' ok' : '') : 'nm', 'middle');
+    return svg(b, out);
+  };
+  /* Every way the dice can fall is a box; the ones that make the two numbers are filled. */
+  V.dice = function (d, w, k, b) {
+    const p = d.world.p, two = p.n === 2, rows = two ? 6 : 1, s = Math.min(two ? (b.h - 4) / 7 : 44, (b.w - 124) / 7, 40), W0 = s * 7, x0 = Math.max(0, (b.w - W0 - 112) / 2), y0 = (b.h - s * (rows + 1)) / 2, now = Math.ceil(k / 16 * w.all.length); let out = '';
+    for (let c = 0; c < 6; c++) { out += txt(x0 + (c + 1.5) * s, y0 + s * 0.7, String(c + 1), 'sm', 'middle'); if (two) out += txt(x0 + s * 0.6, y0 + (c + 1.5) * s + 4, String(c + 1), 'sm', 'middle'); }
+    w.all.forEach((q, i) => { const x = x0 + (i % 6 + 1) * s, y = y0 + (Math.floor(i / 6) + 1) * s, hit = q === p.x ? 'cw-len cw-a' : q === p.y ? 'cw-len cw-b' : ''; out += rect(x + 1, y + 1, s - 2, s - 2, 'cw-box', 3); if (i < now && hit) out += rect(x + 1, y + 1, s - 2, s - 2, hit, 3) + (s > 17 ? txt(x + s / 2, y + s / 2 + 4, String(q), 'in', 'middle') : ''); });
+    const X = x0 + W0 + 14; [p.x, p.y].forEach((q, i) => { const n = w.all.slice(0, now).filter(z => z === q).length, y = b.h / 2 - 20 + i * 42; out += rect(X, y - 11, 12, 12, 'cw-len ' + (i ? 'cw-b' : 'cw-a'), 2) + txt(X + 18, y, 'a ' + q, 'nm') + txt(X + 18, y + 17, `${n} way${n === 1 ? '' : 's'}`, 'end' + (b.last && !i && w.better === 0 ? ' ok' : '')); });
+    return svg(b, out);
+  };
+  /* Three people. A size stands on one ladder for all of them; a game between the first and the third can still end either way. */
+  V.chain = function (d, w, k, b) {
+    const cw = Math.min(b.w / 3, 130), x0 = b.w / 2 - cw, base = b.h - 22, s = Math.min(2.4, (b.h - 60) / 40), H = 14 * s, at = i => x0 + i * cw, step = Math.min(24, (b.h - 44 - H) / 3), up = i => w.open ? 0 : (2 - i) * step * Math.min(1, k / 8), foot = i => base - up(i); let out = '';
+    for (let i = 0; i < 3; i++) out += (up(i) > 0 ? rect(at(i) - 20, foot(i), 40, up(i), 'cw-len cw-a', 2) : '') + person(at(i), foot(i), s, 'cw-on ' + (i === 1 ? 'cw-b' : 'cw-a')) + txt(at(i), b.h - 6, d.world.names[i], 'nm', 'middle');
+    const y = i => (w.open ? base - H * 0.5 : foot(i) - H * 0.5), head = (x, z, s1) => `<path class="cw-base" d="M${f1(x - 6 * s1)} ${f1(z - 5)}L${f1(x)} ${f1(z)}L${f1(x - 6 * s1)} ${f1(z + 5)}"/>`;
+    [0, 1].forEach(i => { if (k < 3 + i * 4) return; const a = at(i) + 22, z = at(i + 1) - 22, m = (y(i) + y(i + 1)) / 2; out += `<path class="cw-base" d="M${f1(a)} ${f1(m)}H${f1(z)}"/>` + head(z, m, 1); });
+    if (k >= 12) { const top = (w.open ? base - H : foot(0) - H) - 8, a = at(0) + 8, z = at(2) - 8, ty = Math.max(16, top - 14); out += `<path class="${w.open ? 'cw-flag' : 'cw-base'}" d="M${f1(a)} ${f1(ty)}H${f1(z)}"/>` + head(z, ty, 1) + (w.open ? head(a, ty, -1) + `<circle class="cw-hd" cx="${f1(at(1))}" cy="${f1(ty)}" r="11"/>` + txt(at(1), ty + 5, '?', 'big hot', 'middle') : `<circle class="cw-hd" cx="${f1(at(1))}" cy="${f1(ty)}" r="10"/><path class="cw-tick" style="stroke-width:2.6" d="m${f1(at(1) - 4.5)} ${f1(ty)} 3.500 3.500 6-7"/>`); }
+    return svg(b, out);
   };
 })();

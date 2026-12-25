@@ -220,6 +220,10 @@ The counts of "found" are the numbered points in each report, not single puzzles
 | First review, pair 8 (effort test) | reviewer | Opus | **high** | lost at a restart | order.machines, twoways.machines | 21, 4 serious | |
 | Set or seen drawn as a tree | builder | Opus | max | 670,339 (last run) | setseen | | |
 | First review, pair 7 (effort test) | reviewer | Opus | max | 608,559 (last run) | sequence.grids, sort.grids | 19, 7 serious | |
+| New player, drawing pen | tester | Haiku | default | 159,555 | order.drawing (2 of 8: which way the pen faces) | | |
+| New player, Set or seen as a tree | tester | Haiku | default | 179,641 | setseen (first five right at once, then hard) | | |
+| 81 everyday cases, 27 pictures, a small world for sums | builder | Opus | high | 515,436 (last run) | bet, objection, settle | | |
+| Fixes of two types with numbers, two more built | builder | Opus | max | 495,867 (last run) | guess.numbers, flaw.numbers, teach.numbers, twoways.numbers | | |
 
 "Last run": a restart of the machine at about 18:04 UTC stopped these six builders after two to three hours. They went on from their saved state, and only the part after the restart has a number.
 

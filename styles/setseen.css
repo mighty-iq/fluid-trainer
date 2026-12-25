@@ -18,12 +18,18 @@
 .setseen-line{fill:none;stroke:var(--ink);stroke-width:2.200;stroke-linecap:round}.setseen-live .setseen-line{stroke:var(--mark);stroke-width:4}
 .setseen-wire circle{fill:var(--bg);stroke:var(--ink);stroke-width:1.400}.setseen-turn,.setseen-may{fill:none;stroke:var(--ink);stroke-width:1.700;stroke-linecap:round;stroke-linejoin:round}
 .setseen-loose .setseen-line{stroke:var(--mark);stroke-dasharray:1 6;stroke-width:3}.setseen-loose circle{stroke:var(--mark);stroke-width:1.700}.setseen-may{stroke:var(--mark)}
+.setseen-word rect{fill:var(--bg);stroke:var(--ink);stroke-width:1.200}.setseen-word text,.setseen-opp{font-weight:700;fill:var(--ink)}.setseen-between{stroke:var(--line);stroke-width:1.500;fill:none}
+/* the earlier run plays once through the small tree that was tapped */
+.setseen-replay{position:absolute;inset:0;background:var(--bg);pointer-events:none;animation:setseen-gone 2.800s linear both}.setseen-replay b{position:absolute;left:0;top:0;font-size:calc(14px*min(var(--fs),1.200));font-weight:750;color:var(--mark)}
+.setseen-lv0,.setseen-lv1,.setseen-lv2,.setseen-lv3{animation:setseen-come .35s both}.setseen-lv1{animation-delay:.6s}.setseen-lv2{animation-delay:1.200s}.setseen-lv3{animation-delay:1.600s}
+@keyframes setseen-gone{0%,88%{opacity:1;visibility:visible}100%{opacity:0;visibility:hidden}}@keyframes setseen-come{from{opacity:.15}to{opacity:1}}
+[data-calm] .setseen-replay{display:none}@media (prefers-reduced-motion:reduce){.setseen-replay{display:none}}
 .setseen-is{fill:none;stroke:var(--ink);stroke-width:2.600;stroke-linecap:round;stroke-linejoin:round}.setseen-state{font-weight:500;fill:var(--mute)}
 /* the small trees */
 .setseen-cards{display:flex;gap:8px;justify-content:center;margin-bottom:6px}.setseen-card{position:relative;flex:1 1 0;max-width:170px;border:1.500px solid var(--edge);border-radius:10px;background:var(--panel);display:grid;grid-template-columns:minmax(0,1fr) 36px}.setseen-card.setseen-big{border-color:var(--mark);box-shadow:0 0 0 1.500px var(--mark)}
 .setseen-pick,.setseen-x{background:none;border:0;padding:0;margin:0;color:inherit;cursor:pointer}.setseen-pick{position:relative;display:grid;place-items:center;min-width:0}.setseen-mini{display:block;overflow:visible}.setseen-mini .setseen-f{stroke-width:2.200}
 .setseen-x{display:grid;place-items:start center;padding-top:7px;border-left:1px solid var(--line)}.setseen-x svg{width:18px;height:18px;fill:none;stroke:var(--mute);stroke-width:2.200;stroke-linecap:round;stroke-linejoin:round}
-.setseen-cross{position:absolute;inset:4px;width:calc(100% - 8px);height:calc(100% - 8px);fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round}.setseen-cross path{vector-effect:non-scaling-stroke}.setseen-pick:has(.setseen-cross) .setseen-mini{opacity:.35}
+.setseen-cross{position:absolute;inset:4px;width:calc(100% - 8px);height:calc(100% - 8px);fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round}.setseen-cross path{vector-effect:non-scaling-stroke}.setseen-cross.setseen-red{stroke:var(--bad);stroke-width:4}.setseen-card:not(:has(.setseen-x)){grid-template-columns:minmax(0,1fr)}.setseen-pick:has(.setseen-cross) .setseen-mini{opacity:.35}
 .setseen-rule{margin:0;display:grid;align-content:center;text-align:center;text-wrap:balance;line-height:1.18;font-weight:600;color:var(--mute)}.setseen-rule b{font-weight:750;color:var(--ink)}
 .setseen-hit{position:absolute;background:none;border:0;padding:0;border-radius:12px;cursor:pointer}.setseen-hit.bad{animation:none}
 .setseen-cap{margin:0;display:grid;align-items:center;font-size:calc(14px*min(var(--fs),1.200));line-height:1;font-weight:750;white-space:nowrap}

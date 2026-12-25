@@ -407,7 +407,7 @@
   };
 
   /* ---------- everyday life: a sentence for every story ---------- */
-  const hand = l => it => l[it.idea] ? { at: 'text', say: l[it.idea] } : null;
+  const hand = l => it => { const say = l[it.idea] || TR.cases.hints[it.idea]; return say ? { at: 'text', say } : null; };
   H.objection = {
     ask: 'fits', kind: 'Take each fact as true. Can the Voice still be right then?',
     where: hand({
