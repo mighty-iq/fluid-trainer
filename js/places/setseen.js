@@ -2,7 +2,8 @@
    The tape shows runs that were only watched and runs in which a hand held somebody up or down. What will the others do in the next run?
    item.data = { who: [animals, from left to right], w: the wiring that is really there, free: how many do as they like (1 or 2),
                  tape: [{ s: [state of each, 1 = up], h: [who was held] }, …], hold: [[who, state], …] and see: [[who, state], …] in the next run, ask: [the others],
-                 tests: how many the player may make (0: only look), now: [states] what they do while nobody is held, good: [tests that settle it], why, win }
+                 tests: how many the player may make (0: only look), now: [states] what they do while nobody is held, good: [tests that settle it], why, win,
+                 easy: heights 1 to 4: nobody does the opposite, one short sentence as the rule, draw: [1 | 0, …] whose arrow is drawn (heights 1 and 2), sure: everything can be known, and there is no key for "can't be known" (heights 1 to 3) }
    wiring   w[i] = null (does as it likes) · [j, 0] does what j does · [j, 1] the opposite of j
    answer = [1 | 0 | '?', …] in the order of ask       '?': it can't be known, whatever one tries
    work   = { mode: 'test' | 'ask', x: who would be held | null, fed: [who was held, test by test], more: extra tests, m: [marks | null], s: which asked one is at hand, off: the marks that were wrong in the try before, new: the marks set since then, fresh: the last test is still on stage, won, fixed }
@@ -23,10 +24,10 @@
   /** Every wiring of this kind that fits these runs. */
   function fits(d, tape) {
     const n = d.who.length, out = [], opts = seq(n).map(i => {
-      const runs = tape.filter(q => !q.h.includes(i)), l = []; for (let j = 0; j < n; j++) if (j !== i) for (const x of [0, 1]) if (runs.every(q => q.s[i] === (q.s[j] ^ x))) l.push([j, x]);
+      const runs = tape.filter(q => !q.h.includes(i)), l = []; if (d.draw && d.draw[i]) return d.w[i] ? [d.w[i]] : l; for (let j = 0; j < n; j++) if (j !== i) for (const x of d.easy ? [0] : [0, 1]) if (runs.every(q => q.s[i] === (q.s[j] ^ x))) l.push([j, x]);
       return l;
     });
-    const w = Array(n).fill(null), go = (i, free) => { if (free > d.free) return; if (i === n) { if (free === d.free && ringless(w)) out.push(w.slice()); return; } w[i] = null; go(i + 1, free + 1); for (const x of opts[i]) { w[i] = x; go(i + 1, free); } w[i] = null; };
+    const w = Array(n).fill(null), go = (i, free) => { if (free > d.free) return; if (i === n) { if (free === d.free && ringless(w)) out.push(w.slice()); return; } if (!(d.draw && (d.draw[i] ? d.w[i] : d.draw.some((y, j) => y && !d.w[j])))) { w[i] = null; go(i + 1, free + 1); } for (const x of opts[i]) { w[i] = x; go(i + 1, free); } w[i] = null; };
     go(0, 0); return out;
   }
   const pairs = l => Object.fromEntries(l);
@@ -55,10 +56,12 @@
   /** Did all of them stand alike whenever nobody was held? Then nobody can do the opposite, and the rule leaves it out. */
   const alike = d => { const l = d.tape.filter(q => !q.h.length); return l.length > 0 && l.every(q => q.s.every(x => x === q.s[0])); };
   /* "All the others hang on it": nobody hangs in the air, and no two only watch each other */
-  const RULE = d => `${d.free > 1 ? 'Two lead and do as they like. All the others hang on them' : 'One leads and does as it likes. All the others hang on it'}: each watches one other and does the same${alike(d) ? '' : ', or always the opposite'}.`;
-  const rule = (d, L) => `<p class="setseen-rule" style="height:${L.top - 4}px;font-size:${f1(12.5 * L.words)}px"><span>${RULE(d).replace('or always the opposite', '<b>$&</b>')}</span></p>`;
+  const RULE = d => d.easy ? d.draw ? 'Each watches the one its arrow comes from, and does the same.' : 'Each watches one animal and does the same, all the way to the leader.' : `${d.free > 1 ? 'Two lead and do as they like. All the others hang on them' : 'One leads and does as it likes. All the others hang on it'}: each watches one other and does the same${alike(d) ? '' : ', or always the opposite'}.`;
+  const rule = (d, L) => `<p class="setseen-rule" style="height:${L.text}px;font-size:${f1(12.5 * L.words)}px"><span>${RULE(d).replace('or always the opposite', '<b>$&</b>')}</span></p>`;
   /** "Next: owl held down, cat seen up. What do the others do?" */
-  const question = d => `Next: ${d.hold.map(([i, v]) => `${d.who[i]} held ${pose(v)}`).concat(d.see.map(([i, v]) => `${d.who[i]} seen ${pose(v)}`)).join(', ')}. What ${d.ask.length > 1 ? 'do the others' : 'does the other'} do?`;
+  const question = d => d.easy ? easyAsk(d) : `Next: ${d.hold.map(([i, v]) => `${d.who[i]} held ${pose(v)}`).concat(d.see.map(([i, v]) => `${d.who[i]} seen ${pose(v)}`)).join(', ')}. What ${d.ask.length > 1 ? 'do the others' : 'does the other'} do?`;
+  /** "A hand holds the owl down, the cat is up. What does the frog do?" */
+  const easyAsk = d => { const [a, b] = d.hold, h = !b ? `A hand holds ${nm(d, a[0])} ${pose(a[1])}` : a[1] === b[1] ? `Hands hold ${names(d, [a[0], b[0]])} ${pose(a[1])}` : `Hands hold ${nm(d, a[0])} ${pose(a[1])} and ${nm(d, b[0])} ${pose(b[1])}`; return `${h}${d.see.map(([i, v]) => `, ${nm(d, i)} is ${pose(v)}`).join('')}. What ${d.ask.length > 1 ? 'do the others' : 'does ' + nm(d, d.ask[0])} do?`; };
   /** "The frog and the duck up, the owl down, the mouse can’t be known." */
   const sum = (d, a) => { const g = v => d.ask.filter((_, k) => a[k] === v), part = (v, t) => g(v).length ? `${names(d, g(v))} ${t}` : ''; return cap([part(1, 'up'), part(0, 'down'), part('?', 'can’t be known')].filter(Boolean).join(', ')) + '.'; };
   const NUM = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight'];
@@ -85,18 +88,18 @@
   let seen = { w: 336, h: 300 };      // run() gets no box: it draws as big as the plate did
   const scale = () => TR.ui && TR.ui.fs || 1;
   function measure(d, box, more) {
-    const fs = Math.min(scale(), 1.25), n = d.who.length, W = Math.min(box.w, 520), side = W < 300 ? 20 : 26, tick = 16, cw = (W - side - tick) / n, runs = d.tape.length + Math.max(d.tests, more || 0) + (d.tests ? 1 : 0), words = Math.min(fs, 1.18) * (box.h > 400 ? 1.14 : 1), top = Math.max(22 + 7 * n, Math.round(Math.ceil(RULE(d).length * 6.4 * words / (W * 0.95)) * 14.8 * words + 5)), line = Math.round(17 * fs) + (box.h > 340 ? 8 : box.h > 300 ? 3 : 0), name = Math.round(13 * fs), rest = box.h - top - line - name - 10;
+    const fs = Math.min(scale(), 1.25), n = d.who.length, W = Math.min(box.w, 520), side = W < 300 ? 20 : 26, tick = 16, cw = (W - side - tick) / n, runs = d.tape.length + Math.max(d.tests, more || 0) + (d.tests ? 1 : 0), words = Math.min(fs, 1.18) * (box.h > 400 ? 1.14 : 1), text = Math.round(Math.ceil(RULE(d).length * 6.4 * words / (W * 0.95)) * 14.8 * words + 5), air = d.draw ? 20 + 7 * n : 0, top = d.draw ? text + air : Math.max(22 + 7 * n, text), line = Math.round(17 * fs) + (box.h > 340 ? 8 : box.h > 300 ? 3 : 0), name = Math.round(13 * fs), rest = box.h - top - line - name - 10;
     const rh = TR.clamp(rest * 0.52 / runs, 19, 42), s = TR.clamp(Math.min((rest - rh * runs - 6) / 60, cw / 38, 2.4), 0.86, 2.4), stage = Math.round(top + 60 * s + name + 4);
-    return { W, side, tick, cw, rh: f1(rh), s, top, stage, line, name, fs, words, x: i => side + (i + 0.5) * cw, runs, H: Math.round(stage + line + runs * rh + 8) };
+    return { W, side, tick, cw, rh: f1(rh), s, top, air: air || top, text: d.draw ? text : top - 4, stage, line, name, fs, words, x: i => side + (i + 0.5) * cw, runs, H: Math.round(stage + line + runs * rh + 8) };
   }
 
   /* ---------- drawing the stage ---------- */
   /** The wires, from the one that is watched to the one that watches; a crossed sign where it does the opposite. */
   function wires(d, sc, L) {
     const y0 = L.top + 1 * L.s, out = []; if (!sc.wires) return '';
-    sc.wires.forEach((x, i) => { if (!x) { out.push(`<path class="setseen-crown" d="M${f1(L.x(i) - 7)} ${f1(y0 - 2)}l-1.500-8 4.500 3.500 4-5.500 4 5.500 4.500-3.500-1.500 8Z"/>`); return; }
+    sc.wires.forEach((x, i) => { if (x === '?') { const X = f1(L.x(i)); out.push(`<g class="setseen-lost" data-lost="${i}"><path d="M${X} ${f1(y0 - 9)}v5"/><path class="setseen-tip" d="M${X} ${f1(y0 + 1)}l-4-7h8Z"/><circle cx="${X}" cy="${f1(y0 - 17)}" r="8"/><path transform="translate(${X} ${f1(y0 - 17)})" d="${SIGN['?']}"/></g>`); return; } if (!x) { out.push(`<path class="setseen-crown" d="M${f1(L.x(i) - 7)} ${f1(y0 - 2)}l-1.500-8 4.500 3.500 4-5.500 4 5.500 4.500-3.500-1.500 8Z"/>`); return; }
       for (const j of [x[0]]) {      // the wire ends above the one that watches, and there stands the sign for the opposite: every one of them has only one
-        const dir = i > j ? 1 : -1, span = Math.abs(i - j), a = L.x(j) + dir * 12, b = L.x(i), h = Math.min(L.top - 6, 10 + 7.500 * span) / 0.75, y = y0 - 3, live = (sc.live || []).includes(i), my = y - 9, mx = b;
+        const dir = i > j ? 1 : -1, span = Math.abs(i - j), a = L.x(j) + dir * 12, b = L.x(i), h = Math.min(L.air - 6, 10 + 7.500 * span) / 0.75, y = y0 - 3, live = (sc.live || []).includes(i), my = y - 9, mx = b;
         out.push(`<g class="setseen-wire${live ? ' setseen-live' : ''}"><path d="M${f1(a)} ${f1(y)}C${f1(a)} ${f1(y - h)} ${f1(b)} ${f1(y - h)} ${f1(b)} ${f1(y)}"/><path class="setseen-tip" d="M${f1(b)} ${f1(y + 4)}l-4-7h8Z"/>${x[1] ? `<circle cx="${f1(mx)}" cy="${f1(my)}" r="6.500"/><path d="M${f1(mx - 3)} ${f1(my - 1.500)}h6M${f1(mx - 3)} ${f1(my + 1.700)}h6M${f1(mx - 2)} ${f1(my + 4)}l4-8"/>` : ''}</g>`);
       } });
     return out.join('');
@@ -105,7 +108,7 @@
   function stage(d, sc, L) {
     const s = L.s, yR = L.top + 27 * s, out = [wires(d, sc, L)], hold = sc.hold || {}, see = sc.see || {}, marks = sc.marks || {};
     d.who.forEach((k, i) => {
-      const x = L.x(i), v = sc.st[i], held = hold[i] !== undefined, up = v === 1, y = yR + (up ? -10 : 10) * s, H = HEAD[k], w = sc.wires && sc.wires[i], dir = w ? Math.sign(w[0] - i) : 0, asked = marks[i] !== undefined, mark = asked ? marks[i] : undefined, half = v === '?';
+      const x = L.x(i), v = sc.st[i], held = hold[i] !== undefined, up = v === 1, y = yR + (up ? -10 : 10) * s, H = HEAD[k], w = sc.wires && sc.wires[i], dir = w && w !== '?' ? Math.sign(w[0] - i) : 0, asked = marks[i] !== undefined, mark = asked ? marks[i] : undefined, half = v === '?';
       const pot = `<path class="setseen-pot${asked ? ' setseen-asked' : ''}${sc.sel === i || sc.pick === i ? ' setseen-sel' : ''}${sc.bad === i ? ' setseen-bad' : (sc.wrong || []).includes(i) ? ' setseen-wrong' : (sc.good || []).includes(i) ? ' setseen-good' : ''}" d="M-16.500 0h33v6h-2.300l-2.700 25h-23L-14.200 6h-2.300Z"/><path class="setseen-rim" d="M-14.200 6h28.400"/>`;
       const lid = v === null || half ? `<path class="setseen-lid" d="M-15.500 0c1-6.500 30-6.500 31 0Z"/><circle class="setseen-k" cy="-6" r="2.200"/>` : '';
       const badge = held ? `<circle class="setseen-badge" cy="18" r="9"/><g transform="translate(-7.500 10.500) scale(.625)"><path class="setseen-hand" d="${HAND}"/></g>` : see[i] !== undefined ? `<circle class="setseen-badge" cy="18" r="9"/><g transform="translate(-7 11) scale(.583)"><path class="setseen-look" d="${EYE}"/><circle class="setseen-k" cx="12" cy="12" r="3.500"/></g>` : asked ? `<circle class="setseen-badge setseen-ask${mark !== null ? ' setseen-set' : ''}" cy="18" r="9"/><path class="setseen-mark${mark !== null ? ' setseen-set' : ''}" transform="translate(0 18)" d="${SIGN[mark === null ? '?' : mark]}"/>` : '';
@@ -115,7 +118,7 @@
   }
   const icon = held => `<svg viewBox="0 0 24 24" class="setseen-icon" aria-hidden="true">${held ? `<path class="setseen-hand" d="${HAND}"/>` : `<path class="setseen-look" d="${EYE}"/><circle class="setseen-k" cx="12" cy="12" r="3.200"/>`}</svg>`;
   /** One run on the tape: up is a head above the line, down is the line alone. */
-  const cells = (d, q, tick) => `<i class="setseen-how">${icon(q.h.length > 0)}</i>${d.who.map((k, i) => { const held = q.h.includes(i), H = HEAD[k]; return `<i class="setseen-cell setseen-c${H.c}${held ? ' setseen-held' : ''}"><svg viewBox="-24 -13 48 26" aria-hidden="true">${q.s[i] ? `<g transform="translate(0 -1.500) scale(.66)">${H.body}</g>` : ''}<path class="setseen-floor" d="M-12 9.500h24"/>${held ? `<g transform="translate(-24.500 -11) scale(.72)"><path class="setseen-hand" d="${HAND}"/></g>` : ''}</svg></i>`; }).join('')}<i class="setseen-tick">${tick ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 13 5 5L20 6"/></svg>' : ''}</i>`;
+  const cells = (d, q, tick, here) => `<i class="setseen-how${here ? ' setseen-here' : ''}">${icon(q.h.length > 0)}</i>${d.who.map((k, i) => { const held = q.h.includes(i), H = HEAD[k]; return `<i class="setseen-cell setseen-c${H.c}${held ? ' setseen-held' : ''}${here ? ' setseen-here' : ''}"><svg viewBox="-24 -13 48 26" aria-hidden="true">${q.s[i] ? `<g transform="translate(0 -1.500) scale(.66)">${H.body}</g>` : ''}<path class="setseen-floor" d="M-12 9.500h24"/>${held ? `<g transform="translate(-24.500 -11) scale(.72)"><path class="setseen-hand" d="${HAND}"/></g>` : ''}</svg></i>`; }).join('')}<i class="setseen-tick${here ? ' setseen-here' : ''}">${tick ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 13 5 5L20 6"/></svg>' : ''}</i>`;
   /** The next run as the last line of the tape, where one tests: what is known of it, and what is asked. */
   function nextRow(d, w) {
     const { hold, see } = setup(d); return `<div class="setseen-run setseen-next" data-at="next" aria-label="The next run"><i class="setseen-how"><svg viewBox="0 0 24 24" class="setseen-icon" aria-hidden="true"><path class="setseen-to" d="M5 12h12M12.500 6.500 18.500 12l-6 5.500"/></svg></i>${d.who.map((k, i) => {
@@ -139,19 +142,30 @@
   /** Two ways in which everybody who can't be known does one thing here and the other there. */
   function twin(d, W, A) { const open = d.ask.filter((_, k) => marksOf(d, W)[k] === '?'); let best = null, most = 0; for (const x of W) { const c = open.filter(i => x.s[i] !== A.s[i]).length; if (c > most) { most = c; best = x; } } return best; }
   const real = (d, W) => W.find(x => TR.same(x.w, d.w)) || W[0];
+  /** The arrows that are drawn: a wiring with '?' where one is missing. */
+  const drawn = d => d.w.map((x, i) => d.draw[i] ? x : '?');
+  /** The runs with one hand that settle, together with the runs that were only watched, what this one will do: one, or if one isn't enough, all of them. */
+  const against = (it, x) => { const d = D(it), v = it.answer[d.ask.indexOf(x)], free = d.tape.filter(q => !q.h.length), l = seq(d.tape.length).filter(t => d.tape[t].h.length === 1 && (d.tape[t].h[0] !== x || d.hold.length === 1 && d.tape[t].s[d.hold[0][0]] === d.tape[t].s[x])); const settles = t => { const W = ways(d, free.concat(t.map(k => d.tape[k]))); return W.length > 0 && W.every(y => y.s[x] === v); }, one = l.find(t => settles([t])); return one !== undefined ? [one] : settles(l) ? l : []; };
   /** What an answer sets going: { end, say, l: scenes }. */
   function film(it, a, w) {
     const d = D(it), fed = w ? w.fed : d.good, S = solve(d, fed), truth = it.answer, right = TR.same(a, truth), { hold, see } = setup(d), l = [], marks = pairs(d.ask.map((i, k) => [i, a[k]])), k = d.ask.findIndex((_, j) => a[j] !== truth[j]), x = k < 0 ? null : d.ask[k], add = (sc, ok) => l.push(Object.assign({ st: d.who.map((_, i) => hold[i] !== undefined ? hold[i] : see[i] !== undefined ? see[i] : null), hold, see, marks, good: [] }, sc, { ok: ok !== false, t: l.length }));
     const done = say => ({ end: right ? 'right' : 'breaks', say, l });
     /** Plays the next run in one wiring; stops at `at`, if that one is not to go on. */
     const go = (A, first, at) => {
-      add({ wires: A.w, cap: (first === SURE && !sole ? 'One way that fits.' : first) + (A.w.some(q => q && q[1]) ? ' (≠ the opposite)' : '') }); add({ wires: A.w, ticks: true, cap: first === SURE && !sole && !S.marks.includes('?') ? 'Others fit, too. They all say the same.' : 'It fits every run on the tape.' }); const st = l[l.length - 1].st.slice(), good = [];
-      for (const q of waves(d, A.w, A.s)) { q.l.forEach(i => { st[i] = A.s[i]; if (d.ask.includes(i) && (truth[d.ask.indexOf(i)] === A.s[i] || truth[d.ask.indexOf(i)] === '?') && marks[i] === truth[d.ask.indexOf(i)]) good.push(i); }); const stop = at !== undefined && q.l.includes(at); add({ wires: A.w, ticks: true, live: q.live, st: st.slice(), good: good.slice(), bad: stop ? at : undefined, cap: 'The next run.' }, !stop); if (stop) return; }
+      if (d.draw && first === SURE && sole) { if (d.draw.includes(0)) add({ wires: A.w, live: d.draw.map((x, i) => x ? -1 : i), cap: 'The missing arrow.' }); }
+      else { add({ wires: A.w, cap: (first === SURE && !sole ? 'One way that fits.' : first) + (A.w.some(q => q && q[1]) ? ' (≠ the opposite)' : '') }); add({ wires: A.w, ticks: true, cap: first === SURE && !sole && !S.marks.includes('?') ? 'Others fit, too. They all say the same.' : 'It fits every run on the tape.' }); } const st = d.who.map((_, i) => hold[i] !== undefined ? hold[i] : see[i] !== undefined ? see[i] : null), good = [];
+      for (const q of waves(d, A.w, A.s)) { q.l.forEach(i => { st[i] = A.s[i]; if (d.ask.includes(i) && (truth[d.ask.indexOf(i)] === A.s[i] || truth[d.ask.indexOf(i)] === '?') && marks[i] === truth[d.ask.indexOf(i)]) good.push(i); }); const stop = at !== undefined && q.l.includes(at); add({ wires: A.w, ticks: !(d.draw && !d.draw.includes(0)), live: q.live, st: st.slice(), good: good.slice(), bad: stop ? at : undefined, cap: 'The next run.' }, !stop); if (stop) return; }
     };
     const W = S.W.length ? S.W : [{ w: d.w, s: play(d.w, hold, see) }], A = real(d, W), SURE = 'This is who watches whom.', sole = W.every(y => TR.same(y.w, W[0].w));      // said only where the tape leaves one wiring
     if (right) {
       go(A, truth.includes('?') ? 'It could be like this.' : SURE); if (truth.includes('?')) { const B = twin(d, W, A); if (B) go(B, 'Or like this.'); }
       const left = d.tests ? possible(d, fed) : 1, par = left > 1 ? ` ${NUM[left]} answers were still open.` : d.tests && fed.length > d.good.length ? ` ${NUM[d.good.length]} ${d.good.length === 1 ? 'test' : 'tests'} would have done.` : ''; return done(sum(d, a) + par);
+    }
+    /* heights 1 to 4: first the run that says no, on the stage and marked on the tape, then the next run up to the mark that was wrong */
+    if (d.easy && S.marks[k] !== '?') {
+      const j = A.w[x] && A.w[x][0]; if (d.draw && d.draw.every(y => y)) { go(A, SURE, x); return done(`${cap(nm(d, x))}’s arrow comes from ${nm(d, j)}, and ${nm(d, j)} is ${pose(A.s[j])}.`); }
+      const T = against(it, x), q = d.tape[T[0]]; if (q && !(d.draw && d.draw[x])) { T.forEach((t, i) => { const z = d.tape[t]; add({ st: z.s, hold: pairs(z.h.map(i => [i, z.s[i]])), see: {}, marks: {}, here: t, wires: d.draw ? drawn(d) : undefined, cap: i ? 'And at this one.' : 'Look at this run.' }); }); go(A, SURE, x); if (q.h[0] === x) return done(`${cap(nm(d, x))} took ${nm(d, d.hold[0][0])} along, not the reverse. So ${nm(d, x)} is ${pose(A.s[x])}.`); if (T.length > 1) return done(`Neither ${nm(d, q.h[0])} nor ${nm(d, d.tape[T[1]].h[0])} took ${nm(d, x)} along. So it’s ${pose(A.s[x])}.`); return done(`When ${nm(d, q.h[0])} was held, ${nm(d, x)} ${q.s[x] === q.s[q.h[0]] ? 'went' : 'didn’t go'} along. So it’s ${pose(A.s[x])}.`); }
+      if (d.draw) { go(A, SURE, x); return done(`${cap(nm(d, x))}’s arrow comes from ${nm(d, j)}, and ${nm(d, j)} is ${pose(A.s[j])}.`); }
     }
     if (a[k] === '?') {
       if (S.marks[k] === '?') {      // a test would settle it: two ways that fit so far, and which hold tells them apart; not which of the two it is
@@ -170,7 +184,7 @@
   const scene = (it, w) => {
     const d = D(it), { hold, see } = setup(d); if (w.won) { const l = film(it, w.m, w).l; return Object.assign({}, l[l.length - 1]); }
     if (w.mode === 'test') { const i = w.fresh ? w.fed[w.fed.length - 1] : null, t = i === null ? null : test(d, i); return { st: t ? t.s : d.now, hold: t ? { [i]: t.s[i] } : {}, pick: w.x === null ? undefined : w.x, cap: tests(d, w) }; }
-    return { st: d.who.map((_, i) => hold[i] !== undefined ? hold[i] : see[i] !== undefined ? see[i] : w.m[d.ask.indexOf(i)] === '?' ? '?' : w.m[d.ask.indexOf(i)]), hold, see, marks: pairs(d.ask.map((i, k) => [i, w.m[k]])), sel: d.ask[w.s], wrong: (w.off || []).map(k => d.ask[k]), good: w.off ? d.ask.filter((_, k) => !w.off.includes(k) && !(w.new || []).includes(k)) : [], cap: d.tests ? 'The next run.' : 'The next run. No tests this time.' };
+    return { st: d.who.map((_, i) => hold[i] !== undefined ? hold[i] : see[i] !== undefined ? see[i] : w.m[d.ask.indexOf(i)] === '?' ? '?' : w.m[d.ask.indexOf(i)]), hold, see, marks: pairs(d.ask.map((i, k) => [i, w.m[k]])), sel: d.ask[w.s], wrong: (w.off || []).map(k => d.ask[k]), good: w.off ? d.ask.filter((_, k) => !w.off.includes(k) && !(w.new || []).includes(k)) : [], wires: d.draw ? drawn(d) : undefined, cap: d.easy ? `The next run. Below: ${d.tape.length > 1 ? 'runs' : 'a run'} before it.` : d.tests ? 'The next run.' : 'The next run. No tests this time.' };
   };
   const tests = (d, w) => { const l = left(d, w); return l < 1 ? 'No tests left. Tap Answer.' : w.fed.length ? `${l} ${l === 1 ? 'test' : 'tests'} left.` : `You have ${l} ${l === 1 ? 'test' : 'tests'}.`; };
   /** Where a finger goes: the asked ones, or all of them while one tests. */
@@ -180,7 +194,7 @@
   const row = (d, q, k, L, cls, tick) => `<div class="setseen-run${cls}" data-at="t${k}" data-k="t${k}" aria-label="${TR.esc(said(d, q))}">${cells(d, q, tick)}</div>`;
   function plate(it, w, box) {
     const d = D(it), L = measure(d, box, w.fed.length + Math.max(0, left(d, w))), sc = scene(it, w), tape = tapeOf(d, w.fed), n = d.tape.length, free = Math.max(0, L.runs - tape.length - (d.tests ? 1 : 0)); seen = { w: box.w, h: box.h, more: w.fed.length + Math.max(0, left(d, w)) };
-    return `<div class="setseen" style="width:${L.W}px;height:${L.H}px;--side:${L.side}px;--tick:${L.tick}px;--n:${d.who.length};--rh:${L.rh}px"><div class="setseen-stage" style="height:${L.stage}px"><div data-at="stage">${stage(d, sc, L)}${sc.wires ? '' : rule(d, L)}</div>${hits(it, w, L)}</div>`
+    return `<div class="setseen" style="width:${L.W}px;height:${L.H}px;--side:${L.side}px;--tick:${L.tick}px;--n:${d.who.length};--rh:${L.rh}px"><div class="setseen-stage" style="height:${L.stage}px"><div data-at="stage">${stage(d, sc, L)}${sc.wires && !d.draw ? '' : rule(d, L)}</div>${hits(it, w, L)}</div>`
       + `<p class="setseen-cap" data-at="cap" style="height:${L.line}px">${TR.esc(sc.cap || '')}</p><div class="setseen-tape">${tape.map((q, k) => row(d, q, k, L, (k >= n ? ' setseen-own' : '') + (w.fresh && k === tape.length - 1 ? ' setseen-new' : ''), sc.ticks)).join('')}${seq(free).map(() => '<div class="setseen-run setseen-free"></div>').join('')}${d.tests ? nextRow(d, w) : ''}</div></div>`;
   }
 
@@ -190,7 +204,7 @@
     const d = D(it), l = left(d, w); if (w.mode === 'test') {
       const x = w.x, old = x !== null && there(d, w.fed, x); return `<div class="setseen-foot"><span class="setseen-hint">${l < 1 ? '' : x === null ? 'Hold one: who goes with it?' : old ? 'That stands on the tape already.' : `${cap(nm(d, x))} is ${pose(d.now[x])} now.`}</span><button class="key setseen-try" data-do="hold"${l < 1 || x === null || old ? ' disabled' : ''}>${l < 1 ? 'No tests left' : x === null ? 'First tap an animal' : `Hold it ${pose(1 - d.now[x])}`}</button></div>`;
     }
-    return `<div class="setseen-keys${d.tests ? ' setseen-four' : ''}">${KEYS.map(([id, v, t]) => `<button class="key${w.m[w.s] === v ? ' on' : ''}" data-do="${id}" aria-pressed="${w.m[w.s] === v}">${sign(v)}<span>${t}</span></button>`).join('')}${d.tests ? `<button class="key setseen-back" data-do="back"${l < 1 ? ' disabled' : ''}>${l < 1 ? 'No tests left' : 'Test more'}</button>` : ''}</div>`;
+    return `<div class="setseen-keys${d.tests ? ' setseen-four' : d.sure ? ' setseen-two' : ''}">${KEYS.filter(k => !(d.sure && k[1] === '?')).map(([id, v, t]) => `<button class="key${w.m[w.s] === v ? ' on' : ''}" data-do="${id}" aria-pressed="${w.m[w.s] === v}">${sign(v)}<span>${t}</span></button>`).join('')}${d.tests ? `<button class="key setseen-back" data-do="back"${l < 1 ? ' disabled' : ''}>${l < 1 ? 'No tests left' : 'Test more'}</button>` : ''}</div>`;
   }
 
   /* ---------- taps ---------- */
@@ -203,13 +217,13 @@
       return id === 'hold' && w.x !== null && !there(d, w.fed, w.x) ? Object.assign(put(w, { fed: w.fed.concat([w.x]), x: null }), { fresh: true, fixed: true }) : w;
     }
     if (id === 'back') return d.tests && left(d, w) > 0 ? put(w, { mode: 'test', x: null }) : w; if (/^c\d$/.test(id)) { const k = d.ask.indexOf(i); return k < 0 || k === w.s ? w : put(w, { s: k }); }
-    const K = KEYS.find(x => x[0] === id); if (!K) return w; const m = w.m.slice(); m[w.s] = K[1]; let s = w.s; const o = w.off ? { off: w.off.filter(k => k !== w.s), new: (w.new || []).concat([w.s]) } : {}; for (let q = 1; q <= m.length; q++) { const j = (w.s + q) % m.length; if (m[j] === null || o.off && o.off.includes(j)) { s = j; break; } } return put(w, Object.assign({ m, s }, o));      // after a miss the next one that was wrong is at hand
+    const K = KEYS.find(x => x[0] === id); if (!K || d.sure && K[1] === '?') return w; const m = w.m.slice(); m[w.s] = K[1]; let s = w.s; const o = w.off ? { off: w.off.filter(k => k !== w.s), new: (w.new || []).concat([w.s]) } : {}; for (let q = 1; q <= m.length; q++) { const j = (w.s + q) % m.length; if (m[j] === null || o.off && o.off.includes(j)) { s = j; break; } } return put(w, Object.assign({ m, s }, o));      // after a miss the next one that was wrong is at hand
   }
   function main(it, w) {
     const d = D(it); if (w.mode === 'test') return { label: 'Answer', ready: true, final: false }; const no = w.m.findIndex(x => x === null);
     return { label: 'Check', ready: no < 0, final: true, why: no < 0 ? undefined : `What does ${nm(d, d.ask[no])} do?` };
   }
-  function keys(it, w) { const d = D(it), m = {}; if (w.mode === 'test') { d.who.forEach((_, i) => { m[i + 1] = 'n' + i; }); m['+'] = 'hold'; return m; } d.ask.forEach((i, k) => { m[k + 1] = 'c' + i; }); return Object.assign(m, { ArrowUp: 'up', ArrowDown: 'down', '?': 'unk' }, d.tests ? { t: 'back' } : {}); }
+  function keys(it, w) { const d = D(it), m = {}; if (w.mode === 'test') { d.who.forEach((_, i) => { m[i + 1] = 'n' + i; }); m['+'] = 'hold'; return m; } d.ask.forEach((i, k) => { m[k + 1] = 'c' + i; }); return Object.assign(m, { ArrowUp: 'up', ArrowDown: 'down' }, d.sure ? {} : { '?': 'unk' }, d.tests ? { t: 'back' } : {}); }
   const fill = (it, a) => ({ mode: 'ask', x: null, fed: D(it).good.slice(), m: a.slice(), s: 0 });
   const judge = (it, a) => ({ right: TR.same(a, it.answer) });
 
@@ -217,7 +231,7 @@
   /** Every scene: the stage, the line below it, and the ticks on the tape when they change. */
   function steps(it, l, fed) {
     const d = D(it), L = measure(d, { w: seen.w, h: seen.h }, seen.more), tape = tapeOf(d, fed); let ticks = false;
-    return l.flatMap(s => { const o = [{ at: 'cap', show: TR.esc(s.cap || ''), ok: s.ok, t: s.t }, { at: 'stage', show: stage(d, s, L) + (s.wires ? '' : rule(d, L)), ok: s.ok, t: s.t }]; if (!!s.ticks !== ticks) { ticks = !!s.ticks; tape.forEach((q, k) => o.unshift({ at: 't' + k, show: cells(d, q, ticks), ok: true, t: s.t })); } if (s.bad !== undefined) o.push({ at: 'p' + s.bad, ok: false, t: s.t }); return o; });
+    return l.flatMap(s => { const o = [{ at: 'cap', show: TR.esc(s.cap || ''), ok: s.ok, t: s.t }, { at: 'stage', show: stage(d, s, L) + (s.wires && !d.draw ? '' : rule(d, L)), ok: s.ok, t: s.t }]; if (s.here !== undefined) o.unshift({ at: 't' + s.here, show: cells(d, tape[s.here], ticks, true), ok: true, t: s.t }); if (!!s.ticks !== ticks) { ticks = !!s.ticks; tape.forEach((q, k) => o.unshift({ at: 't' + k, show: cells(d, q, ticks && !l.some(z => z.here === k), l.some(z => z.here === k)), ok: true, t: s.t })); } if (s.bad !== undefined) o.push({ at: 'p' + s.bad, ok: false, t: s.t }); return o; });
   }
   function run(it, a, w) {
     const d = D(it), x = film(it, a, w), st = steps(it, x.l, w ? w.fed : d.good); if (x.end === 'right') { const left = d.tests && w ? possible(d, w.fed) : 1; return Object.assign({ end: 'right', say: x.say, steps: st, work: Object.assign({}, w || fill(it, a), { won: true }) }, d.tests ? { luck: { left, sure: left === 1 } } : {}); }      // right without having found out: solved, but not known
@@ -229,6 +243,7 @@
   /** The first run on the tape after which no wiring is left that does what was marked; or, where it stays open, the one that could do either. */
   function refuted(it, a, w) {
     const d = D(it), k = d.ask.findIndex((_, j) => a[j] !== it.answer[j]); if (k < 0) return null; const x = d.ask[k], tape = tapeOf(d, w ? w.fed : d.good); if (it.answer[k] === '?' || a[k] === '?' || a[k] === null) return { at: 'p' + x };
+    if (d.draw && !ways(d, []).some(y => y.s[x] === a[k])) return { at: 'p' + x };      // the arrows alone say no
     for (let n = 1; n <= tape.length; n++) if (!ways(d, tape.slice(0, n)).some(y => y.s[x] === a[k])) return { at: 't' + (n - 1) }; return { at: 'p' + x };
   }
   /** For the log: how much of what was still possible each test was expected to remove, against the best one there was. */
@@ -237,18 +252,18 @@
 
   /* ---------- words, small picture ---------- */
   function words(it, w) {
-    const d = D(it), tape = tapeOf(d, w.fed); return `${RULE(d)} ${d.who.length} animals: ${d.who.join(', ')}. ${tape.map((q, k) => `Run ${k + 1}${q.own ? ', your test' : ''}, ${said(d, q)}.`).join(' ')} ` + (w.mode === 'test' ? `Now: ${d.who.map((k, i) => `${k} ${pose(d.now[i])}`).join(', ')}. ${tests(d, w)}` : `The next run: ${d.hold.map(([i, v]) => `${nm(d, i)} held ${pose(v)}`).concat(d.see.map(([i, v]) => `${nm(d, i)} seen ${pose(v)}`)).join(', ')}. ${d.ask.map((i, k) => `${cap(nm(d, i))}: ${w.m[k] === null ? 'no mark yet' : w.m[k] === '?' ? 'can’t be known' : pose(w.m[k])}`).join('. ')}.`);
+    const d = D(it), tape = tapeOf(d, w.fed); return `${RULE(d)} ${d.who.length} animals: ${d.who.join(', ')}. ${d.draw ? d.who.map((k, i) => !d.draw[i] ? `The arrow of the ${k} is missing. ` : d.w[i] ? `An arrow from the ${d.who[d.w[i][0]]} to the ${k}. ` : `The ${k} leads. `).join('') : ''}${tape.map((q, k) => `Run ${k + 1}${q.own ? ', your test' : ''}, ${said(d, q)}.`).join(' ')} ` + (w.mode === 'test' ? `Now: ${d.who.map((k, i) => `${k} ${pose(d.now[i])}`).join(', ')}. ${tests(d, w)}` : `The next run: ${d.hold.map(([i, v]) => `${nm(d, i)} held ${pose(v)}`).concat(d.see.map(([i, v]) => `${nm(d, i)} seen ${pose(v)}`)).join(', ')}. ${d.ask.map((i, k) => `${cap(nm(d, i))}: ${w.m[k] === null ? 'no mark yet' : w.m[k] === '?' ? 'can’t be known' : pose(w.m[k])}`).join('. ')}.`);
   }
   function thumb(it, box) { const d = D(it), L = measure(d, { w: 300, h: 200 }), A = real(d, solve(d, d.good).W), h = L.stage + 2; return stage(d, { st: A.s, hold: pairs(d.hold), see: pairs(d.see), wires: A.w }, L).replace(/<svg [^>]*>/, `<svg class="setseen-svg" width="${box.w}" height="${box.h}" viewBox="0 0 ${L.W} ${f1(h)}">`); }
   /** On the card at the end of a round: the runs of the tape once more, on stage. */
   const demo = it => { const d = D(it), L = measure(d, { w: seen.w, h: seen.h }, seen.more); return d.tape.map((q, k) => ({ at: 'stage', show: stage(d, { st: q.s, hold: pairs(q.h.map(i => [i, q.s[i]])) }, L), ok: true, t: k })); };
   /** States the fit test should look at: somebody chosen, the longest tape, every kind of mark. */
-  const looks = it => { const d = D(it), l = [], all = d.tests ? seq(d.who.length).filter(i => !there(d, [], i)) : []; if (d.tests) l.push({ mode: 'test', x: all[0], fed: [], m: d.ask.map(() => null), s: 0 }, { mode: 'test', x: null, fed: all.slice(0, d.tests), m: d.ask.map(() => null), s: 0, fresh: true }, { mode: 'test', x: all[all.length - 1], fed: all.slice(0, d.tests), more: 1, m: d.ask.map(() => null), s: 0 }); l.push({ mode: 'ask', x: null, fed: d.tests ? all.slice(0, d.tests) : [], m: d.ask.map((_, k) => ['?', 1, 0, null][k % 4]), s: 0 }); return l; };
+  const looks = it => { const d = D(it), l = [], all = d.tests ? seq(d.who.length).filter(i => !there(d, [], i)) : []; if (d.tests) l.push({ mode: 'test', x: all[0], fed: [], m: d.ask.map(() => null), s: 0 }, { mode: 'test', x: null, fed: all.slice(0, d.tests), m: d.ask.map(() => null), s: 0, fresh: true }, { mode: 'test', x: all[all.length - 1], fed: all.slice(0, d.tests), more: 1, m: d.ask.map(() => null), s: 0 }); l.push({ mode: 'ask', x: null, fed: d.tests ? all.slice(0, d.tests) : [], m: d.ask.map((_, k) => [d.sure ? 0 : '?', 1, 0, null][k % 4]), s: 0 }); return l; };
 
   TR.place({
     id: 'setseen', name: 'Set or seen', version: 1,
-    how: 'Each line of the tape is one run, and every run starts afresh: a head above the line is up, the line alone is down. An eye means that nobody was touched. A hand means that this one was held up or down; the others did what they do. If you have tests, tap an animal and hold it. Then mark for each “?” what it will do in the next run. Where up and down both fit the tape, it can’t be known.',
-    levels: ['Hold it and see', 'What is not known yet?', 'Who hangs on whom?', 'Two stories, one tape', 'Two hands', 'Opposites and groups'],
+    how: 'Each line of the tape is one run, and every run starts afresh: a head above the line is up, the line alone is down. An eye: nobody was touched. A hand: this one was held up or down, the others did what they do. An arrow goes from the one that is watched to the one that watches. If you have tests, tap an animal and hold it. Mark what the others do next. Where up and down both fit the tape, it can’t be known.',
+    levels: ['Follow the arrows', 'Together, or following?', 'Hold it and see', 'Two stories, one tape', 'Two hands', 'Opposites and groups'],
     ideas: [], script: {}, controls: () => null,
     start, plate, tools, tap, main, value: (it, w) => w.m.slice(), fill, judge, keys, run, tell, refuted, tests: testsOf, looks, words, demo, thumb,
     toolsHeight: () => 58,

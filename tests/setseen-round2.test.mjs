@@ -6,12 +6,12 @@ const copy = {}, hints = {}, bad = { hand: 0, lucky: 0, goes: 0, chain: 0, chain
 for (const i of P.ideas) for (let l = i.lv[0]; l <= i.lv[1]; l++) for (let s = 1; s <= N; s++) {
   const it = TR.make('setseen', i.id, l, s * 577 + l); if (!it) continue; names[i.id]++; const d = it.data, w = P.start(it), A = look(P, it, w), Q = question(A.names, it.ask), known = Object.entries({ ...Q.held, ...Q.seen }), open = it.answer.includes('?');
   /* S2: a line with a hand of the next run in which everybody who is held or seen there stands as asked, as it is or all turned round, and copying it is right */
-  if (!open) { const c = copy[i.id] = copy[i.id] || { n: 0, right: 0 }; c.n++; if (A.tape.some(q => { const t = new Set(known.map(([k, x]) => q.up[k] === x)); return q.held.some(h => h in Q.held) && t.size === 1 && d.ask.every((k, j) => (q.up[k] === it.answer[j]) === [...t][0]); })) c.right++; }
+  if (!open && l > 4) { const c = copy[i.id] = copy[i.id] || { n: 0, right: 0 }; c.n++; if (A.tape.some(q => { const t = new Set(known.map(([k, x]) => q.up[k] === x)); return q.held.some(h => h in Q.held) && t.size === 1 && d.ask.every((k, j) => (q.up[k] === it.answer[j]) === [...t][0]); })) c.right++; }
   /* 3: in the words of a line everybody who is held stands as the words say */
   for (const m of P.words(it, w).matchAll(/Run \d+, ([^:]*held[^:]*): ([^.]*)\./g)) { const st = Object.fromEntries(m[2].split(', ').map(x => x.split(' '))), H = [...m[1].matchAll(/the (\w+)(?= held| and the)/g)].map(x => x[1]), says = [...m[1].matchAll(/((?:the \w+(?:, | and )?)+) held (up|down)/g)].flatMap(x => [...x[1].matchAll(/the (\w+)/g)].map(y => [y[1], x[2]])); if (says.length < 1 || H.some(h => !says.some(x => x[0] === h)) || says.some(([k, p]) => st[k] !== p)) bad.hand++; }
   /* 2: right, though other answers were still open: then the others don't all say the same */
   if (d.tests) { const x = Object.assign({}, P.fill(it, it.answer), { fed: [] }), f = S.film(it, it.answer, x); if (/still open/.test(f.say) && f.l.some(y => /all say the same/.test(y.cap))) bad.lucky++; }
-  if (/\b(go(es)?|went) with\b/.test(d.why)) bad.goes++;
+  if (l > 4 && /\b(go(es)?|went) with\b/.test(d.why)) bad.goes++;
   /* k4: no pointing sentence that stands only where something can't be known */
   const h = TR.helps.setseen.where(it, w); if (h) { const t = h.say.replace(/the (\w+)(, the \w+)*( and the \w+)?/g, 'X').replace(/\b(was|were)\b/g, 'was'), c = hints[t] = hints[t] || { n: 0, open: 0 }; c.n++; if (open) c.open++; }
   /* 10: two opposite steps one after the other below the hand */

@@ -1,0 +1,20 @@
+/* One is wrong, with numbers. Classes start with flaw-numbers-. */
+.flaw-numbers-board{position:relative}
+.flaw-numbers-under{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+.flaw-numbers-cell{position:absolute;display:grid;place-items:center;padding:0;margin:0;background:var(--panel);border:1.5px solid var(--edge);border-radius:9px;color:var(--ink)}
+.flaw-numbers-given{border-color:transparent;background:none}
+.flaw-numbers-on,.flaw-numbers-new{border:2.5px dashed var(--mark);background:var(--mark2)}.flaw-numbers-new{border-style:solid}
+.flaw-numbers-cell.lit{filter:none;border-color:var(--ink)}.flaw-numbers-given.lit{border-color:var(--line)}.flaw-numbers-new.lit{border-color:var(--mark)}
+.flaw-numbers-cell.bad{border-color:var(--bad);box-shadow:0 0 0 2px var(--bad);z-index:2}
+.flaw-numbers-thread{fill:none;stroke:var(--edge);stroke-width:1.6;opacity:.75}.flaw-numbers-heads,.flaw-numbers-arrow{fill:none;stroke:var(--edge);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.flaw-numbers-arrow{stroke:var(--ink);stroke-width:2}
+.flaw-numbers-pen,.flaw-numbers-tick,.flaw-numbers-cross{position:absolute;display:grid;place-items:center;width:18px;height:18px;border-radius:50%}
+.flaw-numbers-pen{right:-6px;top:-6px;background:var(--mark);z-index:3}.flaw-numbers-pen svg{width:12px;height:12px;fill:var(--onmark)}
+.flaw-numbers-tick{right:-4px;bottom:-4px;background:var(--ok2);border:1px solid var(--ok);width:16px;height:16px}.flaw-numbers-tick svg{width:10px;height:10px;fill:none;stroke:var(--ok);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.flaw-numbers-cross{right:-6px;bottom:-6px;background:var(--bad);width:20px;height:20px}.flaw-numbers-cross svg{width:13px;height:13px;fill:none;stroke:var(--bg);stroke-width:3.6;stroke-linecap:round}
+.flaw-numbers-tag{position:absolute;top:-8px;left:50%;transform:translateX(-50%);min-width:16px;height:15px;padding:0 4px;border-radius:7px;background:var(--ok);color:var(--bg);font-size:11.500px;line-height:15px;font-weight:700;white-space:nowrap;z-index:3}
+.flaw-numbers-hint{display:grid;place-content:center;height:100%;margin:0;text-align:center;color:var(--mute);font-weight:600;font-size:calc(15.5px*var(--fs));line-height:1.35}
+/* a paler figure would look like another filling: guided puzzles only fade the frames */
+.guided .flaw-numbers-cell[data-do]:not(.point){opacity:1}.guided .flaw-numbers-cell:not(.point):not([aria-pressed=true]){border-color:var(--line)}
+@media(hover:hover){.flaw-numbers-cell[data-do]:hover{background:var(--mark2)}}
+.flaw-numbers-cell b{font-size:22px;line-height:1;font-weight:700}.flaw-numbers-cell .flaw-numbers-tag{font-variation-settings:"MONO" 1}
+.flaw-numbers-cell:empty{min-height:36px}

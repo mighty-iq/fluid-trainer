@@ -25,7 +25,7 @@ Every result is a difference in **puzzles right of 100**, taken within the same 
 | **No** | the whole range lies between −4 and +4 of 100. Less than 4 of 100 (about 0.2 of the usual difference between two people) wouldn't be worth ten hours |
 | **Can't tell** | everything else, also when the two counts disagree |
 
-If there is nothing, one look says *yes* or *harm* in about 5 of 100 cases, and one of the two looks in 8 of 100. {D} is the difference in the first count, {A} and {B} are the ends of its range, {N} is the number of files.
+If there is nothing, one look says *yes* or *harm* in about 5 of 100 cases, and one of the two looks in 9 of 100. {D} is the difference in the first count, {A} and {B} are the ends of its range, {N} is the number of files.
 
 ## 1. Does practising a kind help with puzzles of that kind that nobody trains?
 
@@ -33,12 +33,12 @@ Compared, on the same days (rounds 85 to about 125): six sealed puzzles in each 
 
 | Result | What we will say | Files it needs |
 |---|---|---|
-| Yes | "{N} people shared their results. In kinds of puzzles they had practised, they got {D} more of 100 new puzzles right than in kinds that were drawn to open later (between {A} and {B}). So practice here helps with new puzzles of the same kind, puzzles nobody trains. Knowing how the kind works is part of that. It doesn't show that people reason better in general." | 100 if practice is worth 6 of 100: then this sentence comes in 89 % of cases |
-| No | "{N} people shared their results. They did about as well in kinds that were drawn to open later as in kinds they had practised (between {A} and {B} of 100). If practice helps with new puzzles of the same kind, it's by less than 4 of 100. Whether anything else carried over, this can't say." | 300: if there is nothing, this sentence comes in 16 % of cases with 100 files and in 93 % with 300 |
+| Yes | "{N} people shared their results. In kinds of puzzles they had practised, they got {D} more of 100 new puzzles right than in kinds that were drawn to open later (between {A} and {B}). So practice here helps with new puzzles of the same kind, puzzles nobody trains. Knowing how the kind works is part of that. It doesn't show that people reason better in general." | 100 if practice is worth 6 of 100: then this sentence comes in 88 % of cases |
+| No | "{N} people shared their results. They did about as well in kinds that were drawn to open later as in kinds they had practised (between {A} and {B} of 100). If practice helps with new puzzles of the same kind, it's by less than 4 of 100. Whether anything else carried over, this can't say." | 300: if there is nothing, this sentence comes in 14 % of cases with 100 files and in 92 % with 300 |
 | Can't tell | "{N} people shared their results. Between practised kinds and kinds that were drawn to open later the difference was {D} of 100, but anything between {A} and {B} would fit these files. We can't tell yet. We look again at 300." The last time: "…We can't tell, and we stop here." If only the two counts disagree: "…It depends on how we count the puzzles people left open, so we can't tell." | any number |
-| Looks like harm | "{N} people shared their results. In kinds they had practised, they got {D} **fewer** of 100 new puzzles right than in kinds that were drawn to open later (between {A} and {B}). That looks like harm: practice may have taught habits that get in the way of new ideas. Until we know why, the app says so on its first page, and the way these kinds are practised changes." | 100 if it costs 6 of 100: 88 % of cases |
+| Looks like harm | "{N} people shared their results. In kinds they had practised, they got {D} **fewer** of 100 new puzzles right than in kinds that were drawn to open later (between {A} and {B}). That looks like harm: practice may have taught habits that get in the way of new ideas. Until we know why, the app says so on its first page, and the way these kinds are practised changes." | 100 if it costs 6 of 100: 89 % of cases |
 
-**When people have opened a later kind by hand,** the sentence gets one more: "{H} of them had opened a later kind themselves, so the real difference may be a little larger." Such a kind stays on its side, because people open what they are good at. If three people in ten have done it, 0.3 of the usual difference between two people looks like 0.27
+**When people have opened a later kind by hand,** the sentence gets one more: "{H} of them had opened a later kind themselves, so the real difference may be a little larger." Such a kind stays on its side, because people open what they are good at. If three people in ten have done it, 0.3 of the usual difference between two people looks like 0.28
 
 **What this can't separate.** In the opened kinds people have already met six sealed puzzles, so they know what these look like. That is part of "knowing how the kind works".
 

@@ -174,9 +174,20 @@
     return false;
   }
 
+  /** Plain rules that count or compare: the same pieces in every row (column, both), three lines side by side alike, all stamps in every row of stamps, three of each. True if one fits all that is seen and cannot be so in the full picture. */
+  function tally(D, full) {
+    const { w, h, t } = D, key = l => l.slice().sort().join(''), shut = l => l.includes('?'), Y = v => range(h).map(y => v.slice(y * w, y * w + w)), X = v => range(w).map(x => range(h).map(y => v[y * w + x]));
+    const kit = l => { const f = l.filter(q => !shut(q)).map(key); return f.length && new Set(f).size === 1 ? [f[0], f.length] : null; }, may = (l, K) => l.every(q => { const left = [...K]; return q.every(c => { if (c === '?') return true; const i = left.indexOf(c); if (i < 0) return false; left.splice(i, 1); return true; }); }), off = (l, K) => l.some(q => key(q) !== K);
+    const rows = Y(t), cols = X(t), R = kit(rows), C = kit(cols), r = R && may(rows, R[0]) && off(Y(full), R[0]), c = C && may(cols, C[0]) && off(X(full), C[0]); if (r && R[1] > 2 || c && C[1] > 2 || (r || c) && R && C && may(rows, R[0]) && may(cols, C[0])) return true;
+    const sole = (l, K) => l.every(q => { const left = [...K]; for (const x of q) if (x !== '?') left.splice(left.indexOf(x), 1); return new Set(left).size < 2; }); if (r && sole(rows, R[0]) || c && sole(cols, C[0])) return true;      // it even says what is under every cover
+    for (const [l, f] of [[rows, Y(full)], [cols, X(full)]]) for (let i = 0; i + 2 < l.length; i++) for (let n = 3; i + n <= l.length; n++) { let sure = 0, ok = true; const seen = new Set(); for (let k = 0; k < l[0].length && ok; k++) { let was = null; for (let j = i; j < i + n; j++) { const v = l[j][k]; if (v === '?') continue; seen.add(v); if (was === null) was = v; else if (was === v) sure++; else { ok = false; break; } } } if (!ok) break; if (sure > 5 && seen.size > 1 && range(n).some(j => f[i + j].join() !== f[i].join())) return true; }
+    if (w === 6 && h === 6) { const S = v => range(9).map(b => [0, 1, 6, 7].map(k => v[Math.floor(b / 3) * 12 + b % 3 * 2 + k]).join('')), s = S(t), z = S(full), at = s.map((q, b) => q.includes('?') ? b : -1).filter(b => b >= 0), kinds = [...new Set(s.filter(q => !q.includes('?')))]; if (at.length === 1 && kinds.length === 3) { const b = at[0], n = k => s.filter(q => q === k).length; if (kinds.map(n).sort().join() === '2,3,3' && n(z[b]) === 3) return true; for (const line of [i => Math.floor(i / 3), i => i % 3]) { const g = range(3).map(k => range(9).filter(i => line(i) === k)), own = g[line(b)], others = own.filter(i => i !== b); if (g.every(q => q === own || new Set(q.map(i => s[i])).size === 3) && s[others[0]] !== s[others[1]] && others.some(i => s[i] === z[b])) return true; } } }
+    return false;
+  }
+
   /** One colour alone (`has`: the signs that show it): does a plain reading fit all of it that can be seen, and want it somewhere else under the covers? */
   function alone(D, full, has) {
-    const c = D.t.map(v => v === '?' ? -1 : +has.includes(v)), b = Int8Array.from(c); return nets(D.w, D.h).some(N => { if (!N.plain || sure(N, b) < 6) return false; let ones = 0; for (const m of N.mem) { const n = m.filter(i => c[i] === 1).length; if (n > 1) ones += n - 1; } return ones > 1 && D.holes.some(i => { const r = ROOT[N.cls[i]]; return r >= 0 && r !== +has.includes(full[i]); }); });
+    const c = D.t.map(v => v === '?' ? -1 : +has.includes(v)), b = Int8Array.from(c); return nets(D.w, D.h).some(N => { if (!N.plain || sure(N, b) < 6) return false; let ones = 0; for (const m of N.mem) { const n = m.filter(i => c[i] === 1).length; if (n > 1) ones += n - 1; } return ones > 0 && D.holes.some(i => { const r = ROOT[N.cls[i]]; return r >= 0 && r !== +has.includes(full[i]); }); });
   }
 
   /* ---------- why this answer? ---------- */
@@ -211,7 +222,7 @@
   }
   const filled = (D, a) => { const v = D.t.slice(); D.holes.forEach((i, k) => { v[i] = a[k]; }); return v; };
   /** The rule, drawn over the picture. */
-  const over = (D, R, ok, full) => { const s = kind(R).line(R, D.w, D.h, full || D.t) + (ok ? `<path class="${ID}-done" d="${D.holes.map(i => `M${i % D.w * U + 1.2} ${Math.floor(i / D.w) * U + 1.2}h${U - 2.4}v${U - 2.4}h${2.4 - U}z`).join('')}"/>` : ''); return s ? `<svg class="${ok ? ID + '-yes' : ''}" viewBox="0 0 ${D.w * U} ${D.h * U}" aria-hidden="true">${s}</svg>` : ''; };
+  const over = (D, R, ok, full) => { const line = kind(R).line(R, D.w, D.h, full || D.t), s = (ok ? `<path class="${ID}-done" d="${D.holes.map(i => `M${i % D.w * U + 1.2} ${Math.floor(i / D.w) * U + 1.2}h${U - 2.4}v${U - 2.4}h${2.4 - U}z`).join('')}"/>` : '') + line; return s ? `<svg class="${ok ? ID + '-yes' : ''}" viewBox="0 0 ${D.w * U} ${D.h * U}" aria-hidden="true">${s}</svg>` : ''; };
   const tools = (it, w) => { const D = it.data, now = w.a[w.i]; return `<div class="${ID}-keys">${[...D.inks, '.'].map(c => `<button class="key" data-do="i${c}" aria-label="${WORD[c]}" aria-pressed="${now === c}">${c === '.' ? `<svg viewBox="-10 -10 20 20" aria-hidden="true"><rect class="${ID}-none" x="-7.500" y="-7.500" width="15" height="15" rx="3"/></svg><b>empty</b>` : piece(c)}</button>`).join('')}</div>`; };
 
   /* ---------- the run ---------- */
@@ -227,14 +238,14 @@
     }
     return steps;
   }
-  const row = (D, i) => Math.floor(i / D.w) + 1, broken = (D, q) => q.say || `“${cap(kind(q.R).say(q.R, D.w, D.h))}”? Row ${row(D, q.bad.i)} says no.`;
+  const row = (D, i) => Math.floor(i / D.w) + 1, broken = (D, q) => q.say || (perm(D.rule) !== SAME && TR.same(q.R, D.rule.slice(0, -1).concat(SAME)) ? `Nearly: the place is right, but the sign changes. Look at row ${row(D, q.bad.i)}.` : '') || `“${cap(kind(q.R).say(q.R, D.w, D.h))}”? Row ${row(D, q.bad.i)} says no.`;
   const NONE = (off, n) => off === n ? n === 1 ? 'I know no rule that puts this here.' : 'I know no rule that gives these cells.' : `${cap(num(off))} of your ${num(n)} cells ${off === 1 ? 'doesn’t' : 'don’t'} fit.`;
 
   const P = TR.place({
     id: 'missing.grids', name: 'Missing piece', world: 'pictures', version: 1, ruleFits: true, plateAgain: true,
     how: 'Some cells of the picture are covered. What you can see tells you what is under them. The keys fill the marked cell; tap another covered cell to fill that one. Empty is an answer, too.',
     levels: ['Mirrors and patterns', 'Upside down, woven', 'Off the middle, swapped', 'Two pictures in one', 'Follow it, count it', 'Stamps, stones, edges'],
-    ideas: [], script: {}, controls: () => null, K, L, net, mayBe, from, library, talk, read, quickRead, sayers, reason, whisper, data, near, borders, through, range, cap, num, on, back, then, perm, swapped, WORD, SAME, PAIRS, TWICE, ROUND, FOUR, thin, bent, dash, way,
+    ideas: [], script: {}, controls: () => null, K, L, net, mayBe, from, library, talk, read, quickRead, sayers, reason, whisper, tally, data, near, borders, through, range, cap, num, on, back, then, perm, swapped, WORD, SAME, PAIRS, TWICE, ROUND, FOUR, thin, bent, dash, way,
 
     start: it => ({ a: '_'.repeat([...it.data.t].filter(c => c === '?').length), i: 0 }),
     plate, tools,
@@ -273,16 +284,18 @@
   const partner = f => (D, i) => { const j = f(i % D.w, Math.floor(i / D.w), D.w, D.h); return D.t[j] === '?' ? often(D.t.filter(c => c !== '?')) : D.t[j]; };
   /** Looks for the row (or the column) that is most like this one, and copies it. */
   const like = down => (D, i) => { const own = lines(D, i, down), k = own.indexOf(i); let best = '.', top = -1; for (let q = 0; q < (down ? D.w : D.h); q++) { const l = lines(D, down ? q : q * D.w, down); if (l[0] === own[0] || D.t[l[k]] === '?') continue; let n = 0; own.forEach((j, z) => { if (D.t[j] !== '?' && D.t[j] === D.t[l[z]]) n++; }); if (n > top) { top = n; best = D.t[l[k]]; } } return best; };
+  /** The same, but what differs counts against it. */
+  const net_ = down => (D, i) => { const own = lines(D, i, down), k = own.indexOf(i); let best = '.', top = -99; for (let q = 0; q < (down ? D.w : D.h); q++) { const l = lines(D, down ? q : q * D.w, down); if (l[0] === own[0] || D.t[l[k]] === '?') continue; let n = 0; own.forEach((j, z) => { if (D.t[j] !== '?' && D.t[l[z]] !== '?') n += D.t[j] === D.t[l[z]] ? 1 : -1; }); if (n > top) { top = n; best = D.t[l[k]]; } } return best; };
   const LAZY = {
     above: beside(0, -1), below: beside(0, 1), left: beside(-1, 0), right: beside(1, 0), 'up left': beside(-1, -1), 'up right': beside(1, -1), empty: () => '.', commonest: D => often(D.t.filter(c => c !== '?')), 'commonest colour': D => often(D.t.filter(c => c !== '?' && c !== '.')), 'commonest in the row': (D, i) => often(lines(D, i).map(j => D.t[j]).filter(c => c !== '?')), 'commonest in the column': (D, i) => often(lines(D, i, true).map(j => D.t[j]).filter(c => c !== '?')),
-    'commonest around': (D, i) => often([[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => [i % D.w + a, Math.floor(i / D.w) + b]).filter(([x, y]) => x >= 0 && y >= 0 && x < D.w && y < D.h).map(([x, y]) => D.t[y * D.w + x]).filter(c => c !== '?')), mirror: partner((x, y, w) => y * w + w - 1 - x), lake: partner((x, y, w, h) => (h - 1 - y) * w + x), 'upside down': partner((x, y, w, h) => (h - 1 - y) * w + w - 1 - x), 'two back': beside(-2, 0), 'two up': beside(0, -2), 'three back': beside(-3, 0), 'row most alike': like(false), 'column most alike': like(true)
+    'commonest around': (D, i) => often([[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => [i % D.w + a, Math.floor(i / D.w) + b]).filter(([x, y]) => x >= 0 && y >= 0 && x < D.w && y < D.h).map(([x, y]) => D.t[y * D.w + x]).filter(c => c !== '?')), mirror: partner((x, y, w) => y * w + w - 1 - x), lake: partner((x, y, w, h) => (h - 1 - y) * w + x), 'upside down': partner((x, y, w, h) => (h - 1 - y) * w + w - 1 - x), 'two back': beside(-2, 0), 'two up': beside(0, -2), 'three back': beside(-3, 0), 'row most alike': like(false), 'column most alike': like(true), 'row most alike, all in all': net_(false), 'column most alike, all in all': net_(true)
   };
   P.lazy = D => Object.fromEntries(Object.entries(LAZY).map(([k, f]) => [k, D.holes.map(i => f(D, i)).join('')]));
   /** o: { full: the whole picture ('b.o/…'), n: how many cells are covered, rule, inks, why, win, level, from: cells that may be covered (all), must: cells that have to be among them, pick() → the cells themselves, ok(cells, D) → false if this choice won't do, doors: readings for the wrong door, the first that works; without it the most tempting one of all,
           wrong: the answer of the wrong door, if no reading stands behind it, whole(all cells) → true if a rule of the second family holds in the full picture (where faults can’t see it), deep(D) → false if it is too easy (asked when everything else about this choice is fine), notby: easier readings that must not fill all the cells, rivals: more readings that may not say something else, films: [signs that show the first film, … the second]: no other plain reading of one film alone may want it somewhere else, lazy: names of lazy players who may be right here, because that is the rule, law, d } */
   P.build = function (r, o) {
     const rows = o.full.split('/'), w = rows[0].length, h = rows.length, full = [...rows.join('')], inks = o.inks || [...'bog'].filter(c => full.includes(c)).join(''), values = '.' + inks, can = o.from || range(full.length), must = o.must || [], lib = nets(w, h).concat(near(o.rule, w, h).concat(o.rivals || []).map(R => K[R[0]] ? net(R, w, h) : R));
-    const leak = r.chance(0.1);      // now and then a player without a rule may be right; decided once for the whole puzzle
+    const leak = r.chance(0.02);      // now and then a player without a rule may be right; decided once for the whole puzzle
     for (let go = 0; go < (o.tries || 30); go++) {
       const holes = (o.pick ? o.pick() : must.concat(r.sample(can.filter(i => !must.includes(i)), o.n - must.length))).sort((a, b) => a - b), answer = holes.map(i => full[i]).join(''); if (holes.length > 1 && new Set(answer).size < 2 || !/[bog]/.test(answer)) continue;
       const t = full.map((c, i) => holes.includes(i) ? '?' : c), D = { w, h, t, holes, inks, c: code(t) }; if (o.ok && !o.ok(holes, D)) continue; if ([...inks].some(c => !t.includes(c))) continue;
@@ -290,7 +303,7 @@
       if (L[o.rule[0]] && ways(o, t, w, h, holes, values) !== 1) continue; if (o.deep && !o.deep(D)) continue;
       if ((o.notby || []).some(R => { const x = quickRead(R, D); return x && x.says.every((c, k) => c === answer[k]); })) continue;
       if (o.level > 3) { const z = P.lazy(D); if (!leak && Object.keys(z).some(k => z[k] === answer && !(o.lazy || []).includes(k))) continue; }
-      if (lib.some(N => { let l; if (N.cls) { if (sure(N, D.c) < 4) return false; l = holes.map(i => told(N, i)); } else { const x = quickRead(N, D); if (!x || x.sure < 4) return false; l = x.says; } return l.some((c, k) => c !== null && c !== answer[k]) && l.every(c => c === null || values.includes(c)); }) || whisper(D, full) || (o.films || []).some(has => alone(D, full, has))) continue;
+      if (lib.some(N => { let l; if (N.cls) { if (sure(N, D.c) < 4) return false; l = holes.map(i => told(N, i)); } else { const x = quickRead(N, D); if (!x || x.sure < 4) return false; l = x.says; } return l.some((c, k) => c !== null && c !== answer[k]) && l.every(c => c === null || values.includes(c)); }) || whisper(D, full) || tally(D, full) || (o.films || []).some(has => alone(D, full, has))) continue;
       const it = { ask: 'What belongs in the covered cells?', data: { w, h, t: t.join(''), inks, rule: o.rule, door: null, why: o.why, win: o.win }, answer, trap: o.wrong ? { move: 'fits', answer: o.wrong } : null }, door = o.wrong ? null : pickDoor(r, it, D, o);
       if (!door && !o.wrong && o.needs !== false) continue; if (door) { it.data.door = door.R; it.trap = { move: 'fits', answer: door.a }; }
       if (o.law) { if (!door) continue; it.law = Object.assign({ without: door.a }, o.law); } if (o.d !== undefined) it.d = o.d; return it;

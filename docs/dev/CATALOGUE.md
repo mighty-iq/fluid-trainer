@@ -76,7 +76,7 @@ A **law** is one thought that is the key to puzzles in unlike places. Players ne
 |---|---|---|---|---|---|---|---|---|---|---|
 | **What lights it?** | 4 Which test decides? | tester | Which things set the machine off, alone or together? Test, then decide. | choose + tap | The machine runs the one test your answer gets wrong. | your tests, one more allowed | needs two; blockers; chance | live set of causes after each test | T | own engine (M2) |
 | **What broke?** | 15 What explains all of it? | solver | A wiring map and a list of symptoms. Find the smallest cause that explains all of them, then the check that settles it. | tap | Your fault is switched on in the map and stops at the first lamp that doesn't match. | the map, your fault grey | a lit lamp that proves nothing; two faults | all fault sets tried; one smallest | T | own engine (M2) |
-| **Set or seen** | 4 Which test decides? | tester | Runs in which someone turned a switch by hand, and runs that were only watched. What will the next run do? | choose + tap | The hand turns the switch as you said, and the next run does something else. | your tests | things that move together without causing each other | all networks that fit agree | T | own engine (M3) |
+| **Set or seen** | 4 Which test decides? | tester | Animals in pots, up or down. Some runs were only watched, in others a hand held one of them. What will the next run do? | choose + tap | The hand turns the switch as you said, and the next run does something else. | your tests | things that move together without causing each other | all networks that fit agree | T | own engine (M3) |
 
 ### How much, how sure?
 
@@ -85,7 +85,7 @@ A **law** is one thought that is the key to puzzles in unlike places. Players ne
 | **Swap your way** | 10 How much? | solver | Stalls that swap one way only. Plan the way that brings most home before anything moves. | build | Your chain of trades plays and stops at the one you can't pay, or ends short. | your chain | a trade that looks good and is not | exact search | G | own engine (M2) |
 | **Mixtures** | 10 How much? | solver | Which mix is stronger, faster, cheaper? Compare without calculating. | tap | Both mixes are poured into equal glasses. | no second try | ratios against amounts; combined mixes that turn the answer round | exact fractions | E | own engine (M3) |
 | **How sure?** | 13 How sure? | solver | Four of a kind side by side, each with clues of its own. Which one is most likely what is asked for? | tap | A hundred that began just like this one are opened. | no second try | clues of different worth, unequal starts, clues that say nothing | exact probabilities | T E | own engine (M2) |
-| **Does it work?** | 13 How sure? | solver | Four numbers: with and without, better and not better. Did it help? | tap | Both groups are stretched to the same length. | no second try | a hidden group that turns the answer round | exact table | E | own engine (M3) |
+| **Does it work?** | 13 How sure? | solver | A crowd of little figures, full and hollow, sorted into rows by buttons. Which two rows tell whether it helped, and what do they say? | tap | Both groups are stretched to the same length. | no second try | a hidden group that turns the answer round | exact table | E | own engine (M3) |
 
 ### What is the best move?
 

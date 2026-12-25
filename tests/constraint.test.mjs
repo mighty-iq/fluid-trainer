@@ -12,7 +12,7 @@ const LAZY = [
 
 const lintOf = it => { try { return TR.lint(it); } catch (e) { return ['threw ' + e.message]; } };
 { const it = TR.scripted('constraint', 'controls'), l = lintOf(it); ok(!l.length, 'controls: ' + l.join(' · ')); ok(it.guide.filter(g => g.at !== 'main').length <= 4, 'more than four taps'); let w = P.start(it); for (const g of it.guide) if (g.at !== 'main') w = P.tap(it, w, g.at); ok(P.judge(it, P.value(it, w)).right, 'the guide doesn’t lead to the right board'); for (const g of it.guide) ok(g.say.length <= 88, 'a guide sentence is too long: ' + g.say); ok(!check(TR, it).length, 'the first puzzle: ' + check(TR, it).join()); }
-for (const h of range(12).map(i => i + 1)) { const n = P.ideas.filter(i => !i.held && !i.law && i.lv[0] <= h && i.lv[1] >= h).length; ok(n >= (h > 6 ? 3 : 2), `height ${h} has ${n} ideas`); } ok(P.ideas.filter(i => i.held).length === 3, 'three ideas are held back');
+for (const h of range(12).map(i => i + 1)) { const n = P.ideas.filter(i => !i.held && !i.law && i.lv[0] <= h && i.lv[1] >= h).length; ok(n >= 2, `height ${h} has ${n} ideas`); } ok(P.ideas.filter(i => i.held).length === 3, 'three ideas are held back');
 /* no trained idea uses a sign that is held back */
 const HELD = x => x.t === 'dark' || x.t === 'onemore' || x.k === 'slant';
 
@@ -29,8 +29,10 @@ for (const i of P.ideas) if (!ONLY.length || ONLY.includes(i.id)) for (let lv = 
 }
 /* ---------- what the first review found (S6 and M8, words that leave a second board, are in checkers/constraint.mjs, for every board) ---------- */
 /* M9: the way to the solution gets longer from height 3 on. Steps of the solver, mean of the ideas of a height */
-{ const mean = l => sum(l) / l.length, H = range(9).map(h => mean(P.ideas.filter(i => !i.held && !i.law && i.lv[0] <= h && i.lv[1] >= h).map(i => mean(range(Math.max(N, 12)).flatMap(n => { const it = TR.make('constraint', i.id, h, 7919 * (n + 1) + 13); return it ? [P.M.way(it.data).steps.length] : []; })))));
+{ const mean = l => sum(l) / l.length, H = range(9).map(h => mean(P.ideas.filter(i => !i.held && !i.law && i.lv[0] <= h && i.lv[1] >= h).map(i => mean(range(Math.max(N, 40)).flatMap(n => { const it = TR.make('constraint', i.id, h, 7919 * (n + 1) + 13); return it ? [P.M.way(it.data).steps.length] : []; })))));
   for (const h of [4, 5, 6, 7, 8]) ok(H[h] > H[h - 1] + 0.3, `height ${h} takes ${H[h].toFixed(1)} steps, height ${h - 1} ${H[h - 1].toFixed(1)}`); for (const [id, lv] of [['under', 9], ['suppose', 8], ['squeeze', 10]]) ok(range(12).every(n => { const it = TR.make('constraint', id, lv, n * 97 + 5); return !it || P.M.way(it.data).tries.length > 0; }), `${id} ${lv}: lines alone are enough`); }
+/* second review: an idea stays only on heights where its way gets longer */
+for (const id of ['fold', 'twokinds', 'groups']) { const i = P.ideas.find(x => x.id === id), m = range(i.lv[1] - i.lv[0] + 1).map(k => { const l = range(30).flatMap(n => { const it = TR.make('constraint', id, i.lv[0] + k, n * 211 + 9); return it ? [P.M.way(it.data).steps.length] : []; }); return sum(l) / l.length; }); ok(m.every((x, k) => !k || x > m[k - 1] + 1), `${id}: steps ${m.map(x => x.toFixed(1)).join(', ')} from height ${i.lv[0]} on`); }
 /* M10: twokinds, groups and fold don't always come with the same number of ties or mirrors, so knowing the look isn't enough */
 for (const [id, kind] of [['twokinds', 't'], ['groups', 't'], ['fold', 'm']]) { const i = P.ideas.find(x => x.id === id), seen = {}; for (let lv = i.lv[0]; lv <= i.lv[1]; lv++) for (const n of range(12)) { const it = TR.make('constraint', id, lv, n * 131 + 7); if (!it) continue; const d = it.data, k = kind === 't' ? d.rt.concat(d.ct).filter(Boolean).length : d.rows.concat(d.cols).filter(e => e.includes('m')).length; seen[k] = (seen[k] || 0) + 1; } ok(Object.keys(seen).length > 1 && Math.max(...Object.values(seen)) / sum(Object.values(seen)) < 0.8, `${id}: always the same number: ${JSON.stringify(seen)}`); }
 /* the third state of a lamp, the dash, is shown in the guided board */

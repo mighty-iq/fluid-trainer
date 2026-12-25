@@ -50,8 +50,8 @@
     return out;
   }
 
-  /** The same where the arrows say what his sign hangs on (your last sign, or his word): then only one question is open, what he makes of each of the three. null if the record hasn't shown it. */
-  function told(T, moves) { const y = T.y.slice(), r = T.r.slice(), key = t => T.s ? T.s[t] : t ? y[t - 1] : -1, M = [-1, -1, -1], out = []; for (let t = 0; t < r.length; t++) if (key(t) >= 0) M[key(t)] = r[t]; for (let q = 0; q < 2; q++) { const p = M[key(y.length)]; if (p < 0) return null; out.push(p); r.push(p); y.push(moves ? moves[q] : up(p, 1)); } return out; }
+  /** The same where the arrows say what his sign hangs on (your last sign, or his word): then only one question is open, what he makes of each of the three. null if the record hasn't shown it, or if his own row looks like a pattern that goes on differently. */
+  function told(T, moves) { const alone = patterns(T.r), y = T.y.slice(), r = T.r.slice(), key = t => T.s ? T.s[t] : t ? y[t - 1] : -1, M = [-1, -1, -1], out = []; for (let t = 0; t < r.length; t++) if (key(t) >= 0) M[key(t)] = r[t]; for (let q = 0; q < 2; q++) { const p = M[key(y.length)]; if (p < 0 || alone.some(x => x[q] >= 0 && x[q] !== p)) return null; out.push(p); r.push(p); y.push(moves ? moves[q] : up(p, 1)); } return out; }
 
   /* ---------- what tempts ---------- */
   /** A light habit held against the record: how much of it it explains, where it breaks, and what somebody plays who believes it. */
@@ -131,16 +131,16 @@
 
   /* ---------- one sign is gone ---------- */
   /** The next round can't be won, because the sign that would win it is gone: only a draw or a loss is left, and one of the two makes him play something that can be beaten. */
-  P.ideas.push({ id: 'gone', lv: [8, 12], say: 'A round you can’t win can still prepare the next one.', draw(r, l) {
-    /* what helps follows from the character: against the parrot only giving the round away (then your last sign), against the general and the banker only the draw (then your last sign), against the clockmaker one of the two and against the elephant the draw (then the same sign again).
-       So no height may belong to one of them. The mule, the bear and the fan can't be beaten like this, and against the moth, the cat and the gentleman both ways help. */
-    const c = r.pick(by(l, 8, ['parrot', 'general'], ['parrot', 'parrot', 'general', 'banker', 'banker'], ['parrot', 'parrot', 'banker', 'banker', 'clockmaker', 'clockmaker'], ['parrot', 'parrot', 'parrot', 'banker', 'banker', 'banker', 'clockmaker', 'elephant', 'elephant'], ['parrot', 'parrot', 'banker', 'banker', 'clockmaker', 'elephant', 'elephant'])), n = by(l, 8, 8, 8, 9, 9, 10), giving = c === 'parrot' || !['general', 'banker'].includes(c) && r.chance(0.5);
+  P.ideas.push({ id: 'gone', lv: [10, 12], say: 'A round you can’t win can still prepare the next one.', draw(r, l) {
+    /* What helps follows from the character. The general and the banker: a draw, then your last sign. The clockmaker and the elephant: a draw, then the same sign again. Here the two look alike, and only his habit tells them apart, so most puzzles are of these two kinds, half and half.
+       The parrot (give the round away, then your last sign) and the clockmaker on the move (give it away, then the same again) are told by the sign that is gone alone; they come now and then, so that a draw isn't always the first step. The mule, the bear and the fan can't be beaten like this, and against the moth, the cat and the gentleman both first signs help. */
+    const x = r(), giving = x < 0.15, c = giving ? r.pick(['parrot', 'parrot', 'clockmaker']) : x < 0.575 ? r.pick(l < 11 ? ['general', 'banker'] : ['banker']) : r.pick(l < 11 ? ['clockmaker'] : ['clockmaker', 'elephant', 'elephant']), n = by(l, 10, 9, 9, 10);
     for (let i = 0; i < 700; i++) {
       const y = signs(r, n, { again: 0.2 }); if (!y) continue; const T = against(r, c, y), h = BOOK[c].h, p = next(h, T, n); if (p < 0) continue; const no = up(p, 1), then = z => next(h, turned(T, [z, z]), n + 1), ok = [p, up(p, 2)].filter(z => then(z) !== p && then(z) >= 0); if (ok.length !== 1 || (ok[0] !== p) !== giving) continue;
       const a = [ok[0], up(then(ok[0]), 1)], it = { data: { c, y, r: T.r, no } }, two = PAIRS.filter(q => can(it, q)), other = ok[0] === p ? up(p, 2) : p;
       const after = q => { const X = { data: { c, y: y.concat(q), r: turned(T, q).r, no } }, v = two.map(z => net(X, [], z)); return Math.max(...v) > 8; }; if (!two.every(q => J(q) === J(a) || after(q)) || !seen(T, a) || !two.every(q => agree(T, q))) continue;      // whatever was lost, one more round can be won, sometimes in more than one way
       if (!two.every(q => J(q) === J(a) || two.every(z => agree(turned(T, q), z, 2)))) continue;
-      const loses = ok[0] !== p, last = turned(T, a).r[n + 1]; return { ask: `Your ${SIGN[no]} ${no === 2 ? 'are' : 'is'} gone. Win one of the two rounds.`, data: { c, y, r: T.r, no, why: `${FULL[c]} Your ${SIGN[a[0]]} ${verb(a[0], loses ? 'loses' : 'draws')} now, but then ${SIGN[last]} ${verb(last, 'comes')}, and ${SIGN[a[1]]} ${verb(a[1], 'wins')}.` }, answer: [a], trap: { move: 'plan', answer: [[other, other]] }, d: TR.clamp(0.35 + (loses ? 0.2 : 0) + 0.05 * (n - 8), 0, 0.9) };
+      const loses = ok[0] !== p, last = turned(T, a).r[n + 1]; return { ask: `Your ${SIGN[no]} ${no === 2 ? 'are' : 'is'} gone. Win one of the two rounds.`, data: { c, y, r: T.r, no, why: `${FULL[c]} Your ${SIGN[a[0]]} ${verb(a[0], loses ? 'loses' : 'draws')} now, but then ${SIGN[last]} ${verb(last, 'comes')}, and ${SIGN[a[1]]} ${verb(a[1], 'wins')}.` }, answer: [a], trap: { move: 'plan', answer: [[other, other]] }, d: TR.clamp(0.35 + (loses ? 0.2 : 0) + 0.05 * (n - 9), 0, 0.9) };
     }
     return null;
   } });

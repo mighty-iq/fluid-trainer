@@ -94,12 +94,12 @@ place('enough', 'Enough?', 'true', 19, 'solver', 'Is it settled yet? Tap the ans
 
 place('spark', 'What lights it?', 'cause', 4, 'tester', 'Which things set the machine off, alone or together? Test, then decide.', 'choose + tap', 'needs two; blockers; chance', 'live set of causes after each test')
 place('fault', 'What broke?', 'cause', 15, 'solver', 'A wiring map and a list of symptoms. Find the smallest cause that explains all of them, then the check that settles it.', 'tap', 'a lit lamp that proves nothing; two faults', 'all fault sets tried; one smallest')
-place('setseen', 'Set or seen', 'cause', 4, 'tester', 'Runs in which someone turned a switch by hand, and runs that were only watched. What will the next run do?', 'choose + tap', 'things that move together without causing each other', 'all networks that fit agree')
+place('setseen', 'Set or seen', 'cause', 4, 'tester', 'Animals in pots, up or down. Some runs were only watched, in others a hand held one of them. What will the next run do?', 'choose + tap', 'things that move together without causing each other', 'all networks that fit agree')
 
 place('barter', 'Swap your way', 'much', 10, 'solver', 'Stalls that swap one way only. Plan the way that brings most home before anything moves.', 'build', 'a trade that looks good and is not', 'exact search', 'figure-weight tests: no pictured scales, no equations with a missing amount')
 place('mix', 'Mixtures', 'much', 10, 'solver', 'Which mix is stronger, faster, cheaper? Compare without calculating.', 'tap', 'ratios against amounts; combined mixes that turn the answer round', 'exact fractions')
 place('evidence', 'How sure?', 'much', 13, 'solver', 'Four of a kind side by side, each with clues of its own. Which one is most likely what is asked for?', 'tap', 'clues of different worth, unequal starts, clues that say nothing', 'exact probabilities')
-place('works', 'Does it work?', 'much', 13, 'solver', 'Four numbers: with and without, better and not better. Did it help?', 'tap', 'a hidden group that turns the answer round', 'exact table')
+place('works', 'Does it work?', 'much', 13, 'solver', 'A crowd of little figures, full and hollow, sorted into rows by buttons. Which two rows tell whether it helped, and what do they say?', 'tap', 'a hidden group that turns the answer round', 'exact table')
 
 place('routes', 'The cheapest way', 'move', 11, 'planner', 'Cheapest way with keys, one-way doors and covered prices.', 'draw', 'detours that pay later', 'search')
 place('crates', 'Moving day', 'move', 11, 'planner', 'Push boxes to their places without shutting yourself in. Every push is for good.', 'act', 'dead ends far ahead', 'search; first push after which it cannot be solved')

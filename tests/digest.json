@@ -134,6 +134,51 @@
   "n": 210,
   "h": "4269271963"
  },
+ "sequence.strings": {
+  "version": 1,
+  "n": 144,
+  "h": "2250672002"
+ },
+ "sort.strings": {
+  "version": 1,
+  "n": 147,
+  "h": "2843478344"
+ },
+ "sequence.networks": {
+  "version": 1,
+  "n": 147,
+  "h": "3972269497"
+ },
+ "roles.networks": {
+  "version": 1,
+  "n": 177,
+  "h": "310170330"
+ },
+ "switch": {
+  "version": 1,
+  "n": 285,
+  "h": "2436236239"
+ },
+ "mix": {
+  "version": 1,
+  "n": 165,
+  "h": "2786457550"
+ },
+ "works": {
+  "version": 1,
+  "n": 195,
+  "h": "74024570"
+ },
+ "unspoken": {
+  "version": 1,
+  "n": 363,
+  "h": "1168736595"
+ },
+ "hands": {
+  "version": 1,
+  "n": 186,
+  "h": "968405897"
+ },
  "bet": {
   "version": 1,
   "n": 1044,

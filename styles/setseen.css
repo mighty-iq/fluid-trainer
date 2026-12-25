@@ -21,6 +21,8 @@
 .setseen-rule{position:absolute;left:0;right:0;top:0;margin:0;display:grid;align-content:center;text-align:center;text-wrap:balance;line-height:1.18;font-weight:600;color:var(--mute)}.setseen-rule b{font-weight:750;color:var(--ink)}
 .setseen-hit{position:absolute;background:none;border:0;padding:0;border-radius:12px;cursor:pointer}.setseen-hit.bad{animation:none}
 .setseen-cap{margin:0;display:grid;place-items:center;font-size:calc(13px*min(var(--fs),1.200));line-height:1;font-weight:700;white-space:nowrap}
+/* an arrow that is missing */
+.setseen-lost path,.setseen-lost circle{fill:none;stroke:var(--mark);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.setseen-lost circle{fill:var(--bg);stroke-dasharray:3 2.500}.setseen-lost .setseen-tip{fill:var(--mark);stroke:none}
 /* the tape */
 .setseen-tape{border:1.500px solid var(--edge);border-radius:8px;background:var(--panel);overflow:hidden}
 .setseen-run{display:grid;grid-template-columns:var(--side) repeat(var(--n),minmax(0,1fr)) var(--tick);height:var(--rh);align-items:stretch}.setseen-run+.setseen-run{border-top:1px solid var(--line)}
@@ -31,8 +33,10 @@
 .setseen-run+.setseen-next{border-top:2px dashed var(--ink)}.setseen-to{fill:none;stroke:var(--ink);stroke-width:2.600;stroke-linecap:round;stroke-linejoin:round}.setseen-what{fill:none;stroke:var(--edge);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.setseen-what.setseen-set,.setseen-mine .setseen-floor{stroke:var(--mark)}
 .setseen-tick svg{width:13px;height:13px;fill:none;stroke:var(--ok);stroke-width:4.500;stroke-linecap:round;stroke-linejoin:round}
 .setseen-run.bad{background:var(--bad2)}
+/* the run that says no */
+.setseen-here{background:var(--bad2);box-shadow:inset 0 2px 0 var(--bad),inset 0 -2px 0 var(--bad)}
 /* the lower part */
-.setseen-keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.setseen-four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.setseen-keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.setseen-two{grid-template-columns:repeat(2,minmax(0,1fr))}.setseen-four{grid-template-columns:repeat(4,minmax(0,1fr))}
 .setseen-keys .key{height:50px;align-content:center;gap:2px;font-size:calc(14px*min(var(--fs),1.080));line-height:1.02;text-align:center;padding:0 3px}.setseen-four .key{font-size:calc(13px*min(var(--fs),1.060))}
 .setseen-keys svg{width:19px;height:16px;fill:none;stroke:currentColor;stroke-width:2.600;stroke-linecap:round;stroke-linejoin:round}.setseen-back{color:var(--mute)}
 .setseen-foot{display:flex;align-items:center;gap:8px;height:50px}.setseen-hint{flex:1;font-size:calc(14px*min(var(--fs),1.200));line-height:1.15;color:var(--mute);font-weight:600}

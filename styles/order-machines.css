@@ -1,0 +1,13 @@
+/* Do the same, with machines. Everything here starts with order-machines-; the tower, the balls and the cards come from world Cards. */
+.order-machines{display:flex;align-items:center;justify-content:center}
+.order-machines-side{display:grid;gap:6px;justify-items:start}
+.order-machines-run{display:flex;align-items:center;border-radius:calc(var(--r)*.6);padding:0 2px;margin:0 -2px;transition:background .2s}
+.order-machines-to{width:22px;height:22px;flex:none;fill:none;stroke:var(--mute);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.order-machines-mark{width:18px;display:grid;place-items:center end}.order-machines-sign{width:17px;height:17px;fill:none;stroke:var(--ok);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.order-machines-bulb{width:21px;height:21px;margin-right:1px;flex:none;fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.order-machines-bulb.on path:first-child{fill:var(--lamp);stroke:var(--lamp)}.order-machines-bulb.on .order-machines-ray{stroke:var(--lamp)}
+.order-machines.thin .order-machines-to{width:16px;height:16px}.order-machines.thin .order-machines-mark{width:14px}.order-machines.thin .order-machines-sign{width:14px;height:14px}
+.order-machines-run.new .order-machines-to{stroke:var(--mark)}
+.order-machines-run.bad{background:var(--bad2);box-shadow:0 0 0 2px var(--bad)}
+.order-machines.lit,.order-machines .lit{filter:none}
+.order-machines-back{display:grid;align-content:start;gap:2px;margin-bottom:2px}.order-machines-back small{font-size:calc(12.5px*var(--fs));line-height:calc(16px*var(--fs));color:var(--mute);font-weight:600}
+.order-machines-back span{font-size:calc(12.5px*var(--fs));line-height:calc(16px*var(--fs));height:calc(17px*var(--fs));font-weight:680;padding:0 7px;border:1.4px solid var(--ink);border-radius:5px;width:max-content;background:var(--panel)}
