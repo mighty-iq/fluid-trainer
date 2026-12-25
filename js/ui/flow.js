@@ -1,7 +1,7 @@
 /* The flow: opening, rounds, the card, staying in one place, the wall, and the doors for everybody else (CONTRACTS-LOOP §3). One step at a time; everything is saved before it is shown.
 
    F.play(step, o)   the one way to play a puzzle. step: { type, recipe, role, slot }. o:
-       mode      'round' 'intro' 'controls' 'lesson' 'sealed' 'visitor': kept in S.now · 'stay' 'rematch' 'wall' 'sent' 'climb': beside the round, kept in S.side[mode]
+       mode      'round' 'intro' 'controls' 'lesson' 'sealed' 'visitor': kept in S.now · 'stay' 'rematch' 'wall' 'sent' 'climb' 'hidden' 'world': beside the round, kept in S.side[mode]
        then(result, item)   once, when the puzzle is left; result null: it couldn't be built
        item      the finished puzzle, if it isn't the one the recipe builds (sealed)
        state, before        where it was left: the values of S.now or S.side[mode]
@@ -27,8 +27,8 @@
   F.touch = function () { const now = Date.now(); if (now - S.visit.at > VISIT()) { M.visit(S, now); L.rest(S.level, F.day()); } else S.visit.at = now; };
 
   /* ---------- one puzzle ---------- */
-  const SIDE = ['stay', 'rematch', 'wall', 'sent', 'try', 'climb'];      // puzzles beside the round: they never touch the open one
-  const LEARN = ['round', 'stay', 'rematch'], HELP = LEARN.concat('sent');
+  const SIDE = ['stay', 'rematch', 'wall', 'sent', 'try', 'climb', 'hidden', 'world'];      // puzzles beside the round: they never touch the open one
+  const LEARN = ['round', 'stay', 'rematch'], HELP = LEARN.concat('sent', 'hidden', 'world');
   const fresh = () => ({ lit: [], marks: [], rose: [], second: 0, rematch: false, named: null, joined: [], wrong: 0, n: 0, ms: 0, pace: 0, seq: [], dry: null }), tally = () => S.tally = Object.assign(fresh(), S.tally);
   function puzzle(step, o) {
     const mode = o.mode || 'round', side = SIDE.includes(mode), item = o.item || TR.remake(step.recipe); if (!item) { TR.playtest.errors.push('cannot rebuild ' + step.recipe); return o.then(null); }
@@ -88,13 +88,13 @@
   }
   const leave = () => { show(); document.body.dataset.at = ''; save(); home(); };
   /* ---------- back again ---------- */
-  const OPEN = ['rematch', 'stay', 'sent'];
+  const OPEN = ['rematch', 'stay', 'sent', 'hidden', 'world'];
   /** The puzzle beside the round that was open last, if it is younger than the open one of the round: its mode, or null. The Climb, the wall and the Daily Machine have a tile of their own. */
   F.beside = () => { const s = S.side || {}, t = x => x && x.t || 0, m = OPEN.filter(k => s[k] && s[k].t).sort((a, b) => t(s[b]) - t(s[a]))[0]; return m && t(s[m]) > t(S.now) ? m : null; };
   F.dropBeside = () => { const m = F.beside(); if (m) { delete S.side[m]; save(); } };
   /** Opens what lies beside the round. */
   F.side = m => {
-    const x = S.side && S.side[m]; if (!x) return home(); if (m === 'stay') return F.stay(x.step.type); if (m === 'sent') return F.sent(x.step.recipe); if (m === 'climb') return F.climb(); if (m === 'wall') return F.wall();
+    const x = S.side && S.side[m]; if (!x) return home(); if (m === 'stay') return F.stay(x.step.type); if (m === 'sent') return F.sent(x.step.recipe); if (m === 'hidden') return F.hidden(x.code); if (m === 'world') return F.world(x.world); if (m === 'climb') return F.climb(); if (m === 'wall') return F.wall();
     const i = S.rematch.findIndex(q => q.type === x.step.type && q.idea === x.step.recipe.split('~')[2]); if (i >= 0) return F.rematch(i); delete S.side[m]; home();
   };
   /** The app was closed a moment ago, in the middle of something: the same screen again, paused. False if there is nothing to go back to. */
@@ -379,7 +379,8 @@
     const n = core.now, stay = M.renew(core), can = x => !!(x && x.step && TR.remake(x.step.recipe)); let now = null;
     if (n && n.mode === 'visitor') now = stay ? n : TR.places[n.id] ? Object.assign(n, { state: null }) : null; else if (n && n.mode === 'sealed') now = stay ? n : null; else if (n && n.mode === 'where') now = n; else if (n && n.mode === 'line' && core.plan && core.plan.step && core.plan.step.what === 'line') now = n; else if (n && n.mode === 'lesson' && n.move) now = can(n) ? n : Object.assign(n, { step: null, state: null });
     core.now = now; if (core.plan && !(stay && core.plan.step && core.plan.step.what === 'sealed') && !(now && now.mode === 'line')) core.plan.step = null;
-    core.side = core.side && core.side.climb && can(core.side.climb) ? { climb: core.side.climb } : null; return core;
+    const keep = {}, was = core.side || {}; if (was.climb && can(was.climb)) keep.climb = was.climb; for (const k of ['hidden', 'world']) if (was[k] && (was[k].code || was[k].world)) keep[k] = Object.assign(was[k], { state: null });      // a friend's machine and a world are built from their own code, so only the half-played state goes
+    core.side = Object.keys(keep).length ? keep : null; return core;
   };
 
   /* ---------- the wall: one very hard puzzle that never shows its solution ---------- */
@@ -409,5 +410,24 @@
       also('[data-back]', () => U.give(`${r.solved ? how(r) : 'It beat me'}. Your turn.\n${TR.brand.address ? TR.brand.address + '#p=' + recipe : 'Code: ' + recipe}\nMade by the Chimera community: <${TR.brand.chimera}>`, 'Copied.'));
     } });
   };
+  /** A machine that a friend hid (js/engine/hide.js builds it from its code). Counts for nothing. */
+  F.hidden = function (code) {
+    const h = TR.hide && TR.hide.item(code); if (!h || !h.item) { if (h && S.side) delete S.side.hidden; return nothing(h ? h.why : 'This machine needs another version of the app.'); }
+    const open = S.side && S.side.hidden && S.side.hidden.code === code ? S.side.hidden : null; F.touch(); if (!open) beforeOwn(h.item.type, () => go()); else go();
+    function go() {
+      puzzle({ what: 'puzzle', type: h.item.type, recipe: h.item.recipe, role: 'hidden', slot: 'hidden' }, { mode: 'hidden', item: h.item, extra: { code }, title: h.title, state: open && open.state, then: r => {
+        U.full(root, TR.hide.end(h, r), S.intro ? 'Continue' : 'Start', () => { root.onclick = null; if (S.intro) home(); else F.on(); }); also('[data-back]', () => U.give(TR.hide.back(h, r), 'Copied.')); also('[data-hide]', () => TR.hide.open());
+      } });
+    }
+  };
+  /** A world: six puzzles beside the round (js/ui/world.js). */
+  F.world = id => { F.touch(); if (TR.world && TR.world.play) TR.world.play(id); else nothing('This world needs another version of the app.'); };
+  const nothing = t => { S.here = null; home(); U.toast(t); };
+  /** Who has never met this type plays its controls puzzle first, uncounted: for puzzles that come from outside the round. */
+  function beforeOwn(type, then) {
+    const key = C.seenKey(type, 'controls'), it = S.seen[key] || S.places[TR.placeOf(type).id] && S.places[TR.placeOf(type).id].n ? null : TR.scripted(type, 'controls'); if (!it) return then();
+    puzzle({ type, recipe: it.recipe, role: 'hidden', shown: true }, { mode: 'try', test: false, item: it, title: 'First, how it works', single: true, onLabel: 'Next', then: r => { if (r && r.solved) S.seen[key] = 1; save(); then(); } });
+  }
+  F.beforeOwn = beforeOwn;
   F.play = puzzle;
 })();

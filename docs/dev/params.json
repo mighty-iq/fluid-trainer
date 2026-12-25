@@ -44,6 +44,8 @@
   "up": {"of_18": 6, "of_36": 8},
   "wall": {"target": 0.15, "cracked_sisters": [3, 4]},
   "climb": {"puzzles": 15, "kinds_min": 7, "ends_at_miss": 2, "weeks": 60, "from_level": 3},
+  "hide": {"_how": "docs/dev/CONTRACTS-M4.md §1", "from_round": 8, "cards_most": 3, "cards_first": 2, "name_most": 24, "good_most": 6},
+  "world": {"_how": "docs/dev/CONTRACTS-M4.md §2", "from_round": 8, "rules_most": 12, "code_most": 1200, "name_most": 24, "note_most": 80, "reply_most": 20000, "line_most": 300, "kept": 5, "set": 6},
   "loop": {"_how": "numbers of docs/dev/CONTRACTS-LOOP.md, played by tests/loop.test.mjs or the screens", "lesson_target": 0.60, "types_with_trap_for_a_lesson": 2, "chance_every_puzzles": {"fits": 6, "settle": 6, "else": 10}, "yours": {"chances": 20, "quick_share": 0.10, "misses": 10, "quick_misses": 2, "look_every": 5}, "stage_back": {"misses": 4, "quick_at_least": 3, "chances_between": 30}, "look_again": {"misses": 10, "quick_at_least": 6}, "chances_in_play_here": 2, "help_words": [14, 16], "helped_in_a_row_before_a_word": 5, "without_run_in_rounds": 2, "stuck_recount_puzzles": 8, "stuck_kind_every_rounds": 2, "quick_round": {"every_rounds": 3}, "visitor_count_shown_from": 4},
   "install": {"offer_after_visits": 2},
   "answer_seconds": {"right": 5, "run_wrong": 6, "second_try_share": 0.45, "explain": 12, "question": 5, "where": 8, "controls": 20, "case_feedback": 9, "card": 8}

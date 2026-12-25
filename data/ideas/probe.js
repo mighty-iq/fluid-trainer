@@ -92,6 +92,8 @@
     const o = W.play(d.rule, seq), a = start ? start.filter(m => { const x = W.run(m.e, seq); return x.every((q, i) => q === o[i]); }) : W.track(d.lib, seq, o), v = verdict(a, e => { const x = W.run(e, d.ask.seq); return d.ask.want.map(i => x[i]); }), t = W.play(d.rule, d.ask.seq), right = d.ask.want.map(i => t[i]);
     return { right: v.some(q => same(q, right)) ? 1 / v.length : 0, seq };
   };
+  /** A box from a machine that a player laid (CONTRACTS-M4 §1): the number asked, the run shown (or null), a seed, and its own words { why, win, short }. The same checks as for every other box; null if they fail. */
+  P.fromRule = (rule, asked, shown, seed, say) => build(TR.rng('hide:' + seed), 4, Object.assign({ rule, shown: shown === null || shown === undefined ? [] : [[shown]], ask: { seq: [[asked]], want: [0] }, auto: shown !== null && shown !== undefined, lazy: true, max: TR.params.hide.good_most, why: '', win: '' }, say));
   const seqs = xs => xs.map(x => [x]), ask = (xs, want) => ({ seq: seqs(xs), want: want || xs.map((_, i) => i) });
   const up = l => l.slice().sort((a, b) => a - b), part = r => r.pick([['+', r.range(2, 6)], ['-', r.range(1, 3)], ['*', 2]]);
   const say1 = ([op, k]) => op === '+' ? `adds ${k}` : op === '-' ? `takes ${k} away` : op === '*' ? (k === 2 ? 'doubles' : k === 3 ? 'triples' : `gives ${k} times as many`) : op === '/' ? 'halves' : op === '=' ? `gives ${k}` : op === 'id' ? 'changes nothing' : W.tell(S([op, k]));

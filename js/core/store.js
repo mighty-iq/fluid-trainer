@@ -26,7 +26,7 @@
       open: [], places: {}, sinceNew: 0, born: {}, lines: {}, rematch: [], wall: null, met: {}, skips: {}, log: [], moves: { fits: move(), settle: move(), else: move() }, lessons: [], helped: {},
       goal: null, week: { id: null, rounds: 0 }, sealed: { on: !!(TR.brand && TR.brand.draw), band: null, level: null, order: {}, done: {}, last: 0, seenPage: false, opened: {}, shown: {} },
       visitors: { done: {}, now: null, last: 0, notToday: null }, climb: null, climbs: [], stuck: { on: null, past: [], quiet: {}, tries: {} }, poolCode: id(),
-      plan: null, now: null, next: null, seen: {}, told: {}, daily: {}, visit: { at: 0, rounds: 0, n: 0, past: [], lesson: false, visitor: false, stay: {} }, caseDay: { day: null, n: 0 }, casesMet: {}, lit: {}
+      plan: null, now: null, next: null, seen: {}, told: {}, daily: {}, visit: { at: 0, rounds: 0, n: 0, past: [], lesson: false, visitor: false, stay: {} }, caseDay: { day: null, n: 0 }, casesMet: {}, lit: {}, made: { machines: [], worlds: [] }
     };
   };
   /** Old saves are brought up to date here. A save from a newer version is left alone. */
@@ -35,7 +35,7 @@
     if (core.v > VERSION) return { newer: true };
     const f = S.fresh(), old = core.v < 2, before = core.sealed === undefined;
     for (const k in f) if (core[k] === undefined) core[k] = f[k];
-    for (const k of ['draws', 'visit', 'sealed', 'visitors', 'stuck', 'moves']) for (const x in f[k]) if (core[k][x] === undefined) core[k][x] = f[k][x];
+    for (const k of ['draws', 'visit', 'sealed', 'visitors', 'stuck', 'moves', 'made']) for (const x in f[k]) if (core[k][x] === undefined) core[k][x] = f[k][x];
     for (const k in core.moves) { const m = core.moves[k] = Object.assign(move(), core.moves[k]); if (before && m.step === 4) m.step = 3; if (!Array.isArray(m.last) || before) m.last = []; }
     if (old) {      // somebody who passed the two puzzles that used to open a lesson has never seen it: they get it, like everybody
       const order = TR.params.moves.order; core.lessons = core.lessons.filter((l, i) => { const m = l.move || order[i]; if (!l.known) return true; if (core.moves[m]) core.moves[m] = move(); return false; });

@@ -100,6 +100,8 @@
     const p = placeOf(type), part = !p ? null : name === 'controls' ? p.controls && p.controls() : p.script[name] && p.script[name]();
     return part ? finish(type, p, part, '_' + name, part.level || 1, 0) : null;
   };
+  /** A puzzle from outside (a friend's machine, a world): the place's own part, with an idea "_tag" that no recipe rebuilds. It is handed to F.play as o.item. */
+  TR.custom = (type, part, tag, level) => finish(type, placeOf(type), part, '_' + tag, level || 1, TR.hash(JSON.stringify(part.data) + JSON.stringify(part.answer)));
   /** Rebuilds an item from its recipe. Null if this version of the app does not know it. */
   TR.remake = function (recipe) {
     const m = /^([a-z.]+)~(\d+)~([A-Za-z0-9_.-]+)~(\d+)~([0-9a-z]+)$/.exec(String(recipe || ''));

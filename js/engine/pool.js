@@ -5,7 +5,7 @@
    In the file: a code that is used nowhere else, the version, the number of rounds, the week counted from the start, and counts. Never the id of the player, a date or a time, a word the player typed, an answer, or anything about the device.
      draw       { version, band, level, kinds: { kind: { side, byHand, practised: [before the first six, before the second six, now], before, after } } }
                 before, after: { right, shown, open, few: [right, shown], many: [right, shown], rounds: [first, last], marks: "3+ 7- 12o" }: number in the band, + right, - wrong, o "I can’t tell". open: how many of those
-                practised: puzzles played in this kind, sent ones too
+                practised: puzzles played in this kind, sent ones and those of a world too
      visitors   in the order they came: { id, round, right, of, played, knew, stopped, quick: { question: [quick answers, chances] } }
      types      type → level → [first tries, right, how many were expected]. Without rematches and without puzzles that hide a law
      questions  { stage, yours, untaught: [shown, quick answers], silent: [chances, misses, quick answers] }
@@ -34,7 +34,7 @@
   function draw(S, rows) {
     if (!S.sealed.on || S.sealed.band === null) return null; const kinds = {};
     for (const kind of M.kinds(S, 'early').concat(M.kinds(S, 'late'))) {
-      let n = 0; const at = { before: null, after: null }; for (const r of rows) if (kindOf(r.type) === kind) { if (r.role === 'sealed') { if (r.part in at && at[r.part] === null) at[r.part] = n; } else if (r.role === 'practice' && (tried(r) || r.solved) || r.role === 'sent') n++; }
+      let n = 0; const at = { before: null, after: null }; for (const r of rows) if (kindOf(r.type) === kind) { if (r.role === 'sealed') { if (r.part in at && at[r.part] === null) at[r.part] = n; } else if (r.role === 'practice' && (tried(r) || r.solved) || ['sent', 'hidden', 'world'].includes(r.role)) n++; }
       kinds[kind] = { side: M.side(S, kind), byHand: S.sealed.opened[kind] !== undefined, practised: [at.before, at.after, n], before: side(S, kind, 'before'), after: side(S, kind, 'after') };
     }
     return { version: TR.sealed.version, band: S.sealed.band + 1, level: S.sealed.level, kinds };

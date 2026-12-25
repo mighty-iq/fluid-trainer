@@ -31,7 +31,7 @@
 
   /* ---------- the three tabs ---------- */
   function play(bye) {
-    const beside = F.beside(), BESIDE = { rematch: 'Your open rematch', stay: 'Your open puzzle from the map', sent: 'The puzzle a friend sent you' };
+    const beside = F.beside(), BESIDE = { rematch: 'Your open rematch', stay: 'Your open puzzle from the map', sent: 'The puzzle a friend sent you', hidden: 'The machine a friend hid', world: 'Your open world' };
     const n = TR.dailyDays && TR.dailyDays.length ? TR.daily.number(Date.now() + (S.dayShift || 0) * 864e5) : 0, d = n && S.daily[n], open = S.now && S.now.mode, w = U.view().wide ? Math.min(innerWidth, 560) / 2 - 12 : Math.min(innerWidth, 560) - 66, early = S.rounds < 1, climb = TR.climb.tile(S, F.time()), shelf = S.rematch.length;
     const title = beside ? BESIDE[beside] : !S.intro && !open ? 'Start' : open ? 'Your open puzzle' : 'Next';
     return `<div class="top"><b>${esc(B.name)}</b><a class="chip" href="${B.chimera}" target="_blank" rel="noopener">Chimera on Discord</a></div>
@@ -43,7 +43,8 @@
         <button class="tile${climb.fresh ? ' new' : ''}" data-go="climb" ${climb.off ? 'disabled' : ''}>Climb<small>${climb.text}</small></button>
         <button class="tile" data-go="rematch" ${shelf || S.wall ? '' : 'disabled'}>Rematch<small>${shelf ? (shelf === 1 ? 'One is' : shelf + ' are') + ' waiting' : S.wall ? 'The wall stands' : 'Nothing waits'}</small></button></div>`}
       ${S.settings.playtest && !early ? '<button class="btn" data-go="kit">Test tools: see anything</button>' : ''}
-      ${B.address ? '' : '<button class="link sm" data-go="code">Open a code from a friend</button>'}`;
+      ${S.round >= TR.params.hide.from_round && (TR.hide || TR.world) ? `<div class="row">${TR.hide ? '<button class="btn" data-go="hide">Hide a machine</button>' : ''}${TR.world ? '<button class="btn" data-go="world">Make a world</button>' : ''}</div>` : ''}
+      <button class="link sm" data-go="code">Open a code from a friend</button>`;
   }
   function map() {
     const land = more(S), shut = closed(S), lines = Object.entries(S.lines).filter(([, l]) => l.dotted || l.named), on = S.shownLine && S.lines[S.shownLine] && (S.lines[S.shownLine].dotted || S.lines[S.shownLine].named) ? S.shownLine : (lines[lines.length - 1] || [])[0];
@@ -80,13 +81,18 @@
     if (tab === 'you') return TR.you.click(e, S, A);
     const g = e.target.closest('[data-go]'); if (!g) return; const a = g.dataset.go;
     if (a === 'on') return F.on(); if (a === 'round') { F.dropBeside(); return F.on(); } if (a === 'kit') return TR.playtest.tools(S, A); if (a === 'daily') return F.daily(); if (a === 'climb') return F.climb(); if (['easier', 'normal', 'harder'].includes(a)) return F.pace(a);
-    if (a === 'rematch') return rematch(); if (a === 'code') return code();
+    if (a === 'rematch') return rematch(); if (a === 'code') return code(); if (a === 'hide') return TR.hide.open(); if (a === 'world') return TR.world.open();
   }
   function rematch() {
     const days = S.wall ? F.day() - S.wall.since : 0, stands = days < 1 ? 'It has stood since today' : days === 1 ? 'It has stood for a day' : `It has stood for ${days} days`;
     U.sheet(`<h2>Rematch</h2>${S.rematch.length ? `<p class="sm">Not the same puzzles, but their sisters. The next rounds bring most of them back by themselves; here you can go now.</p><div class="cards">${S.rematch.map((x, i) => `<button class="card-btn" data-act="r" data-i="${i}">${esc(TR.nameOf((TR.placeOf(x.type) || {}).id))}<small class="mute"> · height ${x.level}</small></button>`).join('')}</div>` : ''}${S.wall ? `<button class="card-btn wall-btn" data-act="wall">The wall<small class="mute"> · ${stands}. It beats almost everybody</small></button>` : ''}<button class="btn" data-act="close">Close</button>`, { label: 'Rematch', on: (a, b, close) => { if (a === 'r') { close(); F.rematch(+b.dataset.i); } if (a === 'wall') { close(); F.wall(); } } });
   }
-  function code() { U.sheet('<h2>Open a code</h2><input type="text" id="cd" data-first autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="missing.figures~1~…"><div class="row"><button class="btn" data-act="close">Cancel</button><button class="btn go" data-act="ok">Open</button></div>', { label: 'Open a code', on: (a, b, close, el) => { const m = /[a-z.]+~\d+~[A-Za-z0-9_.-]+~\d+~[0-9a-z]+/.exec(U.$('#cd', el).value); close(); if (m) F.sent(m[0]); else U.toast('That isn’t a code of this app.'); } }); }
+  /** Opens the first thing somebody sent in a text: a puzzle, a hidden machine or a world. False if there is none. */
+  function found(t) {
+    const m = /[a-z.]+~\d+~[A-Za-z0-9_.-]+~\d+~[0-9a-z]+/.exec(t); if (m) { F.sent(m[0]); return true; }
+    const h = TR.hide && TR.hide.find(t); if (h) { F.hidden(h); return true; } const w = TR.world && TR.world.find(t); if (w) { TR.world.receive(w); return true; } return false;
+  }
+  function code() { U.sheet('<h2>Open a code</h2><p class="sm">Paste the whole message, or only the code.</p><input type="text" id="cd" data-first autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="missing.figures~1~…"><div class="row"><button class="btn" data-act="close">Cancel</button><button class="btn go" data-act="ok">Open</button></div>', { label: 'Open a code', on: (a, b, close, el) => { const t = U.$('#cd', el).value; close(); if (!found(t)) U.toast('That isn’t a code of this app.'); } }); }
 
   /* ---------- the welcome ---------- */
   function welcome() {
@@ -107,9 +113,9 @@
 
   (async function boot() {
     S = A.renew(await TR.store.boot()); F.bind(S, root); A.apply(); TR.playtest.measure(); TR.install.boot();
-    const m = /#p=([^&]+)/.exec(location.hash || ''); let sent = null; try { sent = m && decodeURIComponent(m[1]); if (m) history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* previews don’t allow it */ }
-    if (!S.seen.welcome) { welcome(); if (sent) { const old = root.onclick; root.onclick = e => { if (!e.target.closest('[data-ok]')) return old(e); S.seen.welcome = 1; A.save(); F.sent(sent); }; } return; }
+    const m = /#([pmw])=([^&]+)/.exec(location.hash || ''); let sent = null; try { sent = m && decodeURIComponent(m[2]); if (m) history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* previews don’t allow it */ }
+    if (!S.seen.welcome) { welcome(); if (sent) { const old = root.onclick; root.onclick = e => { if (!e.target.closest('[data-ok]')) return old(e); S.seen.welcome = 1; A.save(); if (!found(sent)) A.go('play'); }; } return; }
     const here = S.here, soon = here !== undefined && Date.now() - S.visit.at < TR.params.round.visit_ends_after_minutes * 6e4;      // closed a moment ago: no welcome, the same screen again
-    if (sent) { A.go('play'); return F.sent(sent); } if (soon && F.resume()) return; A.go('play'); if (!soon) hello();
+    if (sent) { A.go('play'); if (!found(sent)) U.toast('That isn’t a code of this app.'); return; } if (soon && F.resume()) return; A.go('play'); if (!soon) hello();
   })();
 })();
