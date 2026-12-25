@@ -322,11 +322,11 @@
     }
     return pair || firstLook(S, T, day) || C.practice(S, 'second', T.second, day);
   };
-  /** A good end. As long as the early kinds of the draw are practised, two rounds in three end with the one that has had the fewest puzzles, unless a question has waited long enough for its chance. One that falls behind fifteen puzzles by round 84 comes in any round. */
+  /** A good end. As long as the early kinds of the draw are practised, two rounds in three end with the one that has had the fewest puzzles, unless a question has waited long enough for its chance. One that falls behind eighteen puzzles by round 84 comes in any round. */
   C.last = function (S, T, day) {
     const D = P().draw, [n, of] = D.early_ends_a_round, had = k => tries(S, M.typeOf(k)); if (S.round > D.early_until_round || K.turn(S) !== null) return C.practice(S, 'last', T.last, day);
     const near = windowOf(S, 3).flatMap(z => z.kinds), c = M.kinds(S, 'early').filter(k => S.open.includes(M.typeOf(k)) && may(S, TR.type(M.typeOf(k))) && !S.plan.kinds.includes(k) && k !== S.plan.sealed && !(S.fewer || {})[k] && near.filter(q => q === k).length < P().mix.same_kind_max_in_4_rounds);
-    const behind = k => { const from = (S.sealed.done[k] || []).reduce((r, x) => x.part === 'before' ? x.round : r, S.round); return had(k) + (owed ? 2 : 0) < 15 * (S.round - from) / Math.max(1, D.early_until_round - from); }, owed = Q.owed(S, 0).length > 0, take = S.round % of < n && !owed ? c : c.filter(behind);
+    const behind = k => { const from = (S.sealed.done[k] || []).reduce((r, x) => x.part === 'before' ? x.round : r, S.round); return had(k) + (owed ? 2 : 0) < 18 * (S.round - from) / Math.max(1, D.early_until_round - from); }, owed = Q.owed(S, 0).length > 0, take = S.round % of < n && !owed ? c : c.filter(behind);
     return C.practice(S, 'last', T.last, day, take.length ? M.typeOf(take.sort((a, b) => had(a) - had(b))[0]) : undefined);
   };
 
