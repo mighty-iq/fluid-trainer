@@ -230,6 +230,9 @@ The counts of "found" are the numbered points in each report, not single puzzles
 | Short check, pair 3 | reviewer | Opus | high | 255,221 | rival, constraint | 6, 0 serious | |
 | Check after fixes, pair 6 (first review on high) | reviewer | Fable | max | 444,023 (last run) | guess.numbers, flaw.numbers | 15, 2 serious | |
 | Set or seen, words and one step | builder | Opus | max | 625,916 (last run) | setseen | | |
+| First review, pair 9 | reviewer | Opus | max | 512,178 (last run) | teach.numbers, twoways.numbers | 23, 6 serious | |
+| Six small points: Read the rival, One more line | builder | Opus | max | 675,594 (last run) | rival, constraint | | |
+| New player, 9 puzzles, Set or seen for the fourth time | tester | Haiku | default | 218,897 | setseen (heights 1 and 2 clear, from 3 on hard) | | |
 
 "Last run": a restart of the machine at about 18:04 UTC stopped these six builders after two to three hours. They went on from their saved state, and only the part after the restart has a number.
 

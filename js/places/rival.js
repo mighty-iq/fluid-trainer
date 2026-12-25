@@ -79,7 +79,7 @@
       case 'fix': return `He plays ${SIGN[k]} every time`; case 'own': return ['He always plays the same again', 'He goes rock, paper, scissors', 'He goes rock, scissors, paper'][k];
       case 'you': return ['He copies you', 'He beats your last sign', 'He plays what your last sign beats'][k]; case 'you2': return ['He copies you two rounds late', 'He beats your sign from two rounds ago', 'He plays what your sign from two rounds ago beats'][k];
       case 'said': return ['He plays what he says', 'He plays what beats his word', 'He beats whoever believes him'][k]; case 'res': return h.join() === BOOK.mule.h.join() ? 'He keeps his sign until it loses' : 'He plays the sign that won';
-      default: return 'While he leads, he changes nothing';
+      default: return 'He never changes while ahead';
     }
   }
   const LIGHT = seq(3).flatMap(k => [['fix', k], O(k), Y(k)]).concat([['you2', 0], ['you2', 1]]);

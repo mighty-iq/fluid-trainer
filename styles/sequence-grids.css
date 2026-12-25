@@ -27,3 +27,5 @@
 /* the keys */
 .sequence-grids-keys{display:flex;gap:8px;justify-content:center;height:100%}.sequence-grids-keys .key{height:48px;display:flex;align-items:center;justify-content:center;gap:4px;padding:0 4px}
 .sequence-grids-ink{flex:1 1 0;max-width:84px;min-width:44px}.sequence-grids-ink svg{width:30px;height:30px}.sequence-grids-word{flex:1.2 1 0;max-width:104px;font-size:min(calc(13px*var(--fs)),15px);font-weight:650;line-height:1.05;white-space:nowrap}.sequence-grids-word svg{width:18px;height:18px;flex:none;fill:currentColor}
+/* in the film and in the run the lamp hangs over the top edge of the big frame: the number of the picture makes room for it */
+.sequence-grids-aside>[data-at=n]{align-self:flex-start;justify-self:start;margin-left:4px}

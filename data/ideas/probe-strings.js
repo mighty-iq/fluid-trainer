@@ -5,9 +5,9 @@
   const TR = globalThis.TR, S = TR.worlds.strings, P = TR.places['probe.strings'], cap = S.cap;
   const add = (id, lv, say, draw, more) => P.ideas.push(Object.assign({ id, lv, say, draw(r, level) {
     for (let j = 0; j < 4; j++) {
-      const set = more && more.set ? more.set(r, level) : null; let l = [], luck = level > 4 ? Array.from({ length: 47 }, () => -Math.log(1 - r())) : null;      // drawn anew for every box: whoever knew what is avoided could use it
+      let set = more && more.set ? more.set(r, level) : null, l = [], luck = level > 4 ? Array.from({ length: 47 }, () => -Math.log(1 - r())) : null;      // drawn anew for every box: whoever knew what is avoided could use it
       for (let i = 0; i < 80; i++) {
-        const o = draw(r, level, set), x = o && P.build(r, Object.assign({ level, draft: luck }, o)); if (!x) continue; if (level < 5) return x;
+        if (i && level > 4 && more && more.set) set = more.set(r, level); const o = draw(r, level, set), x = o && P.build(r, Object.assign({ level, draft: luck }, o)); if (!x) continue; if (level < 5) return x;
         l.push(x); if (l.length < 20) continue; for (const y of l.sort((a, b) => a.settled - b.settled)) { const z = y.finish(); if (z) return z; } l = [];      // of twenty boxes the one that the same rows for every box settle least
       }
       for (const y of l.sort((a, b) => a.settled - b.settled)) { const z = y.finish(); if (z) return z; }

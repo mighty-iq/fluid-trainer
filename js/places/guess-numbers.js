@@ -1,5 +1,5 @@
 /* Guess my rule, with numbers. The hill's gate: type a number from 1 to 99, send it, see whether it goes in; then four rules in words.
-   Up to height 3 there is no way back from the rules to the gate; from height 4 on there is, as long as numbers are left.
+   As long as numbers are left there is a way back from the rules to the gate; from height 4 on the rules may be looked at before the first number.
 
    data: { given: numbers that were sent before the player came, list: four rules, k: which of them is the gate's, tests: how many numbers the player may send, good: numbers that leave only the right rule,
            narrow: the rule that the numbers at the start suggest (its place in the list), mem: true if the gate remembers what it saw, open: the rules may be looked at at any time, dress: 'sweets' | absent, win, why }
@@ -143,13 +143,13 @@
   /** The gate and the card. The card stands on the left, or in the open gate. */
   function front(d, v, g) {
     const wide = Math.min(g.W0, 400), gw = Math.round(g.gh * 150 / 130), on = v.card !== undefined, s = Math.round(g.card * (v.inside ? 0.72 : 1)), gx = Math.round(on ? wide - gw - (wide - gw - g.card) * 0.22 : (wide - gw) / 2), x = v.inside ? gx + (gw - s) / 2 : (wide - gw - s) * 0.3, y = g.gh - s - (v.inside ? 8 : 5);
-    return `<div class="${ID}-ground" style="top:${g.gh - 6}px"></div><div class="${ID}-stand" data-k="gate" style="left:${gx}px">${gate(v.mood, g.gh, d.dress)}</div>${on ? `<div class="${c('card', v.inside && 'inside', v.mood === 'no' && 'back', v.card === null && 'none')}" data-k="card" style="left:${Math.round(x)}px;top:${Math.round(y)}px;width:${s}px;height:${s}px;font-size:${Math.round(s * 0.5)}px"><b class="num">${v.card === null ? '?' : v.card}</b></div>` : ''}`;
+    return `<div class="${ID}-ground" style="top:${g.gh - 6}px"></div><div class="${ID}-stand" data-k="gate" style="left:${gx}px">${gate(v.mood, g.gh, d.dress)}</div>${on ? `<div class="${c('card', v.inside && 'inside', v.mood === 'no' && 'back', v.card === null && 'none', v.full && 'full' + v.full)}" data-k="card" style="left:${Math.round(x)}px;top:${Math.round(y)}px;width:${s}px;height:${s}px;font-size:${Math.round(s * 0.5)}px"><b class="num">${v.card === null ? '?' : v.card}</b></div>` : ''}`;
   }
   /** The same alone, for the run. */
   const moment = (it, w, v) => front(D(it), v, geometry(it, w, view)), mineOf = r => `<span class="${ID}-mine${G.tell(r).length > 40 ? ` ${ID}-small` : ''}">${quote(r)}</span>`, quote = r => `“${G.tell(r)}${/…$/.test(G.tell(r)) ? '' : '.'}”`;
 
-  /** From the rules back to the gate: from height 4 on while numbers are left, and everywhere after a miss. */
-  const again = (it, w) => left(it, w) > 0 && !!(w.out || D(it).open);
+  /** From the rules back to the gate, as long as numbers are left. */
+  const again = (it, w) => left(it, w) > 0;
   /** After two misses: the number with which the rule that was chosen last is wrong. */
   function failed(it, w) {
     if (w.miss === undefined || w.miss === D(it).k) return null; const y = told(it, w), i = G.play(D(it).list[w.miss], seqOf(it, w)).findIndex((s, j) => s !== y[j]);
@@ -161,11 +161,11 @@
     if (w.done || w.told) { const f = w.told ? failed(it, w) : null; return scene(it, w, box, { mood: 'yes', cap: f ? f.cap : d.win, cls: 'real', wrong: f ? f.at : -1, says: G.play(rule(it), seqOf(it, w)) }); }
     if (w.mode === 'ask') return scene(it, w, box, { mood: 'wait', cap: again(it, w) ? `<button class="key ${ID}-again" data-do="back">${w.out || l < 2 ? 'Send one more number' : 'Send more numbers'}</button>` : w.out && w.out.length ? 'One of the others.' : 'No numbers left.' });
     const seen = w.fresh ? last(y) : null;
-    return scene(it, w, box, { mood: seen === null ? 'wait' : seen ? 'yes' : 'no', card: w.p, inside: seen === true, cap: l < 1 ? 'No numbers left. Tap Answer.' : `You can send <b>${l}</b>${w.sent.length ? ' more' : ''} ${l === 1 ? 'number' : 'numbers'}.` });
+    return scene(it, w, box, { mood: seen === null ? 'wait' : seen ? 'yes' : 'no', card: w.p, full: w.full, inside: seen === true, cap: l < 1 ? 'No numbers left. Tap Answer.' : `You can send <b>${l}</b>${w.sent.length ? ' more' : ''} ${l === 1 ? 'number' : 'numbers'}.` });
   }
 
   /* ---------- the lower part ---------- */
-  const pad = w => { const none = w.p === null || w.fresh, h = NU.pad(w.p); return none ? h.replace('data-do="d0"', 'data-do="d0" disabled') : h; };      // there is no number nought
+  const pad = w => { const none = w.p === null || w.fresh, h = NU.pad(w.p).replace('class="key" data-do="del"', `class="key ${ID}-erase" data-do="del"`).replace('</svg></button>', '</svg><small>Erase</small></button>'); return none ? h.replace('data-do="d0"', 'data-do="d0" disabled') : h; };      // there is no number nought
   function tools(it, w) {
     const d = D(it), size = s => s.length > 58 ? 'xl' : s.length > 38 ? 'long' : '';
     if (w.mode === 'ask') return `<div class="${ID}-list">${d.list.map((r, i) => `<button class="card-btn ${c('rule', size(G.tell(r)), w.out && w.out.includes(i) && 'was')}" data-do="r${i}" aria-pressed="${w.pick === i}">${G.tell(r)}</button>`).join('')}</div>`;
@@ -173,10 +173,10 @@
     return `<div class="${ID}-build">${pad(w)}<div class="${ID}-foot"><span class="${ID}-hint">${l < 1 ? '' : d.mem ? w.fresh ? 'You can send the same one again.' : 'You can repeat a number.' : w.fresh ? 'Type the next number.' : twice ? 'This number was there already.' : blank ? 'Type a number from 1 to 99.' : ''}</span><button class="key ${ID}-send" data-do="send"${l < 1 || twice || w.p === null ? ' disabled' : ''}>Send</button></div></div>`;
   }
 
-  const put = (w, o) => { const n = Object.assign({}, w, o); for (const k of ['fresh', 'fixed']) if (!(k in o)) delete n[k]; return n; };
+  const put = (w, o) => { const n = Object.assign({}, w, o); for (const k of ['fresh', 'fixed', 'full']) if (!(k in o)) delete n[k]; return n; };
   const P = TR.place({
     id: 'guess.numbers', name: 'Guess my rule', world: 'numbers', version: 1, ruleFits: true, G, left, seqOf, told, done, library,
-    how: 'The gate has a rule. Type a number from 1 to 99, send it, and see whether it gets in. Answer shows four rules; choose the one that says exactly what goes in. From height 4 on you can look at them at any time and go back to send the numbers that are left.',
+    how: 'The gate has a rule. Type a number from 1 to 99, send it, and see whether it gets in. Answer shows four rules; choose the one that says exactly what goes in. As long as you have numbers left, you can go back and send them.',
     /** The question changes: testing first, then choosing. */
     ask: (it, w) => w.mode === 'ask' ? 'Which one says exactly what goes in?' : D(it).open && !w.sent.length ? `${D(it).mem ? 'This gate remembers.' : D(it).dress === 'sweets' ? 'Each number is a group of children.' : 'What is its rule?'} Tap Answer to see four rules, then come back.` : it.ask,
     levels: ['Wider than it looks', 'Digits and borders', 'Where do they part?', 'Rules that look alike', 'It remembers', 'What does it remember?'],
@@ -191,8 +191,9 @@
         if (id === 'back') return again(it, w) ? put(w, { mode: 'test' }) : w;
         if (!m || +m[1] >= d.list.length || w.pick === +m[1]) return w; return put(w, { pick: +m[1] });
       }
-      if (id === 'main') return put(w, d.open ? { mode: 'ask' } : { mode: 'ask', fixed: true });
+      if (id === 'main') return put(w, { mode: 'ask' });
       if (id === 'send') { if (left(it, w) < 1 || w.p === null || done(it, w, w.p)) return w; return put(w, { sent: w.sent.concat(w.p), fresh: true, fixed: true, mode: w.out ? 'ask' : 'test' }); }
+      if (/^d\d$/.test(id) && !w.fresh && w.p > 9) return put(w, { full: w.full === 1 ? 2 : 1 });      // no room for a third digit: the card shakes
       const n = NU.padTap(w.p, !!w.fresh, id); return n === undefined || n === 0 || n === w.p && !w.fresh ? w : put(w, { p: n });
     },
     main(it, w) {
