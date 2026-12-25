@@ -1,0 +1,22 @@
+/* Do the same, with a pen that draws. Everything here starts with order-drawing-. */
+.order-drawing{display:grid;justify-items:center;align-content:center;gap:10px}.order-drawing.lit,.order-drawing .lit{filter:none}.order-drawing.bad{animation:none}
+.order-drawing-paper{position:relative}.order-drawing-paper>svg{display:block;overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.order-drawing-dots{fill:var(--mute);stroke:none;opacity:.6}
+.order-drawing-pale{stroke:var(--edge);stroke-width:7;opacity:.75;fill:none}.order-drawing-ink{stroke:var(--ink);stroke-width:4.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.order-drawing-pale.two{stroke:var(--c1);opacity:.45;stroke-width:9}.order-drawing-ink.two{stroke:var(--c1);stroke-width:7}.order-drawing-core{stroke:var(--bg);stroke-width:2.2;fill:none;stroke-linecap:round}
+.order-drawing-wrong{stroke:var(--bad);stroke-width:5}.order-drawing-left{stroke:var(--bad);stroke-width:4;stroke-dasharray:1 8;animation:order-drawing-blink .5s 3 alternate}@keyframes order-drawing-blink{to{opacity:.25}}
+.order-drawing-paper.done .order-drawing-ink:not(.two){stroke:var(--ok)}
+.order-drawing-lap{position:absolute;pointer-events:none}
+.order-drawing-pen{position:absolute;z-index:2;pointer-events:none}.order-drawing-pen svg{width:100%;height:100%;display:block;overflow:visible}.order-drawing-pen path{fill:var(--mark);stroke:var(--bg);stroke-width:2;stroke-linejoin:round}.order-drawing-pen.flip path{fill:var(--c2)}.order-drawing-pen.out path{fill:var(--bad)}
+
+.order-drawing-strip{position:relative}.order-drawing-frame{position:absolute;border-radius:11px;border:2px solid var(--c1);opacity:.9}.order-drawing-frame.f1{border-color:var(--c2)}.order-drawing-frame.f2{border-color:var(--mark)}
+.order-drawing-card,.order-drawing-free{position:absolute;border-radius:7px;display:grid;place-items:center;padding:0;margin:0;font:inherit;color:var(--ink)}
+.order-drawing-card{border:1.6px solid var(--ink);background:var(--panel)}.order-drawing-card.f0{border-color:var(--c1);color:var(--c1)}.order-drawing-card.f1{border-color:var(--c2);color:var(--c2)}.order-drawing-card.f2{border-color:var(--mark);color:var(--mark)}
+.order-drawing-card.now{background:var(--mark2);box-shadow:0 0 0 2px var(--mark)}.order-drawing-free{border:1.5px dashed var(--edge)}.order-drawing-free.next{border-color:var(--mark)}
+.order-drawing-card small{position:absolute;right:-5px;top:-7px;min-width:17px;height:17px;border-radius:9px;background:var(--ink);color:var(--bg);font-size:11.5px;font-weight:750;line-height:17px;text-align:center}
+.order-drawing-i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.order-drawing-i .w{stroke-width:3}
+.order-drawing-n{font-weight:760;font-size:calc(19px*min(1.12,var(--fs)));line-height:1;font-variation-settings:"MONO" .5}
+.order-drawing-x{font-size:calc(27px*min(1.12,var(--fs)));line-height:.8}
+.order-drawing-tray{height:100%;display:grid;grid-template:repeat(2,minmax(0,1fr))/repeat(4,minmax(0,1fr));gap:6px}
+.order-drawing-key{display:grid;justify-items:center;align-content:center;gap:3px;padding:2px;min-height:0;overflow:hidden}.order-drawing-key b:not(.order-drawing-n){font-weight:640;font-size:calc(13.5px*min(1.14,var(--fs)));line-height:1.06}.order-drawing-key:disabled{opacity:.4}
+.won .order-drawing-pen svg{animation:order-drawing-hop .45s ease-out}@keyframes order-drawing-hop{40%{translate:0 -7px}}

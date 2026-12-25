@@ -121,8 +121,8 @@
   add('share', [5, 7], 'Which group could share one bag and not the other? Send that one.', (r, level) => {
     for (let i = 0; i < 400; i++) {
       const bags = r.sample(BAGS.slice(0, level === 7 ? 22 : 14), level === 5 ? 3 : 4), list = up(r, bags).map(t => ['share', t, MOST]).concat(level === 5 ? [['group', MOST]] : []), m = [0].concat(range(1, MOST).map(n => list.reduce((x, q, j) => x | (plain(q, n) ? 1 << j : 0), 0))), ins = range(2, MOST).filter(n => m[n] === 15), out = level === 5 ? range(15, 40) : range(5, MOST).filter(n => !m[n]); if (ins.length < 2 || !out.length) continue;
-      const given = r.shuffle(r.sample(ins, Math.min(level === 7 ? 2 : 3, ins.length))).concat(r.pick(out)), few = range(1, 9).filter(n => !given.includes(n)); let t = 0, c = 0; for (const x of few) for (const y of few) if (x < y) { t += groups([m[x], m[y]]); c++; } if (t / c > 0.56) continue;
-      return { given, list, tests: 2, thin: ['ten', 'round', 'round'], dress: 'sweets', win: q => q[0] === 'group' ? 'No sweets at all. It only keeps the crowd small.' : `${q[1]} sweets in the bag.`, tip: 'Look for a group that could share one bag, but not the other.' };
+      const given = r.shuffle(r.sample(ins, Math.min(level === 7 ? 2 : 3, ins.length))).concat(r.pick(out)), few = range(1, 9).filter(n => !given.includes(n)); let t = 0, c = 0; for (const x of few) for (const y of few) if (x < y) { t += groups([m[x], m[y]]); c++; } if (t / c > (level === 5 ? 0.54 : 0.56) || !range(1, MOST).some(x => range(1, x).some(y => groups([m[x], m[y]]) === 1))) continue;
+      return { given, list, tests: 2, most: 9, dress: 'sweets', win: q => q[0] === 'group' ? 'No sweets at all. It only keeps the crowd small.' : `${q[1]} sweets in the bag.`, tip: 'Find a group that can share one bag, but not the other.' };
     } return null;
   });
   /** A number near the others that stays out, more often above them than below. */

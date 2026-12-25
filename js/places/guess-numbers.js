@@ -38,7 +38,7 @@
     /* two digits g apart · way 1: only upwards, −1: only downwards, 0: either · kind 1: odd numbers, 2: even numbers, 0: both */
     apart: [(n, g, way, kind) => n > 9 && (way ? way * (ones(n) - tens(n)) === g : Math.abs(ones(n) - tens(n)) === g) && kin(n, kind), (g, way, kind) => `${KIND[kind || 0]} with ${way ? `the second digit ${g} ${way > 0 ? 'more' : 'less'} than the first` : `digits that are ${g} apart`}`],
     table: [(n, k, kind) => n % k === 0 && kin(n, kind), (k, kind) => `${KIND[kind || 0]} from the ${k} times table`],
-    share: [(n, t, most) => t % n === 0 && n <= most, (t, most) => `groups of up to ${most} that can share ${t} sweets evenly`],
+    share: [(n, t, most) => t % n === 0 && n <= most, (t, most) => `groups up to ${most} that can share ${t} sweets evenly`],
     group: [(n, t) => n <= t, t => `groups of ${t} at most`],
     or: [(n, a, b) => plain(a, n) || plain(b, n), (a, b) => `${name(a)}, and ${name(b)}`]
   };
