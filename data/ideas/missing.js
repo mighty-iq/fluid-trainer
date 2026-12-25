@@ -21,14 +21,14 @@
     for (const k of [j - 1, j + 1]) { const L = at(i, k), A = at(q, j), B = at(q, k); if (L && A && B) return clamp(L.map((v, f) => v + A[f] - B[f])); }
     return P.start0(d);
   };
-  P.again = function (d) {
+  P.repeat = function (d) {
     const [i, j] = d.gap, at = b => d.t[i][b] || null, a = at(j - 1), b = at(j - 2), c = at(j + 1), e = at(j + 2);
     return a && b ? clamp(a.map((v, f) => 2 * v - b[f])) : c && e ? clamp(c.map((v, f) => 2 * v - e[f])) : a && c ? a.map((v, f) => Math.round((v + c[f]) / 2)) : P.above(d);
   };
   /** From level 4 on such a player may be right now and then, but not often. */
   let now = null;                                                      // the draw that is running: its random stream, if its level is guarded
   const guard = idea => { const draw = idea.draw; idea.draw = (r, level) => { now = level < 4 ? null : r; const p = draw(r, level); now = null; return p; }; return idea; };
-  const tooEasy = (d, answer) => now && [['rarest', 0.25], ['above', 0.4], ['again', 0.4]].some(([who, keep]) => W.look(P[who](d)) === W.look(answer) && !now.chance(keep));
+  const tooEasy = (d, answer) => now && [['rarest', 0.25], ['above', 0.4], ['repeat', 0.4]].some(([who, keep]) => W.look(P[who](d)) === W.look(answer) && !now.chance(keep));
   /** Checks a full table: every feature of the gap has one lightest rule, nothing as light (or up to `more` heavier: 1) says something else, and the untouched start is wrong.
       o: { gap, cover: [[i, j]…], dir, why, right, more, trap: { move, a } | fn, law, needs: per feature, rules of which one must fit, upto: per feature, the weight up to which nothing may say something else } */
   function build(full, o) {

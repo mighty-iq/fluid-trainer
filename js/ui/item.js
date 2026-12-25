@@ -92,7 +92,7 @@
       if (answering() && g) text = g.say;
       else if (st.phase === 'answer' && o.cue) text += ' ' + o.cue;
       else if (stuck()) text = p.again || 'Your answer is still there. Change something.';      // again: what a second try can do here
-      else if (!answering()) { kind = st.phase === 'right' || st.phase === 'closed' && st.won ? 'ok' : st.phase === 'broke' ? st.free ? 'eq' : 'no' : st.phase === 'closed' || st.phase === 'told' && !item.retry && !st.shown ? 'no' : ''; text = st.verdict; }
+      else if (!answering()) { kind = st.phase === 'right' || st.phase === 'closed' && st.won ? 'ok' : st.phase === 'broke' ? st.free ? 'eq' : 'no' : st.phase === 'closed' || st.phase === 'told' && !item.retry && !st.shown ? 'no' : ''; text = st.verdict && no(st.verdict); }
       let html = `<span>${st.phase === 'told' ? '<span class="vh">Solution. </span>' : ''}${TR.esc(text)}</span>`, sign = kind;      // so that nobody takes it for his own answer
       if (answering() && !g && st.hint) { sign = 'hand'; html = st.hint === 1 ? `<span><b>${TR.esc(TR.moves.name[st.ask.move])}</b> ${TR.esc(st.ask.kind)}</span>` : `<span>${TR.esc(st.look.say)}</span>`; }
       if (st.phase === 'right' && st.asked && !asking) { sign = 'hand'; html = st.asked.tap === null ? '<span><b>What decided it?</b> Tap it in the picture.</span>' : `<span>${TR.esc(st.asked.say)}</span>`; }
@@ -102,8 +102,8 @@
     }
 
     /* ---------- Show me ---------- */
-    /** A help quotes the rule that comes to mind and shows where it breaks. As a question (“Always double”? The 16 says no.) new players took it for a tip, so here it says no at once. */
-    const no = s => s.replace(/^“([^”]+)”\? (?!Try )/, 'Not “$1”. ');
+    /** A help or a verdict quotes the rule that comes to mind and shows where it breaks. As a question (“Always double”? The 16 says no.) new players took it for a tip, so here it says no at once. */
+    const no = s => String(s).replace(/^“([^”]+)”\? (?!Try |No )/, 'Not “$1”. ');
     /** First the question, then where to look, then the whole rule. After a tap in the puzzle the last step is shown again before the next one comes. */
     function show() {
       if (!canHelp()) return; const n = st.help || 0;

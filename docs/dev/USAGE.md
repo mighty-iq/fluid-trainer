@@ -210,6 +210,14 @@ The counts of "found" are the numbered points in each report, not single puzzles
 | Round of fixes: Same in new, Crack the machine, Teach with beads | builder | Opus | max | 740,513 (last run) | carry.strings, probe.strings, teach.strings | | |
 | Three types with pictures, and the fixes of missing.grids | builder | Opus | max | 703,733 (last run) | missing.grids, sequence.grids, sort.grids | | |
 | Read the rival: a lens for the record; One more line: first tap explained | builder | Opus | max | 633,028 (last run) | rival, constraint | | |
+| New player, 16 machines | tester | Haiku | default | 247,863 | order.machines, twoways.machines (found program text on the second try of missing.figures) | | |
+| New player, 16 pictures | tester | Haiku | default | 242,770 | sequence.grids, sort.grids | | |
+| New player, 13 puzzles, Rival with its lens | tester | Haiku | default | 235,498 | rival, constraint | | |
+| 84 everyday cases, texts and numbers | ideas | Fable | high | 580,485 | bet, objection, settle | | |
+| Order with a drawing pen, and the two machine types | builder | Opus | max | lost at a restart | order.machines, twoways.machines, order.drawing | | |
+| Check after fixes, pair 4 (new way) | reviewer | Fable | max | lost at a restart | carry.strings, probe.strings | 16, 5 serious | |
+| Check after fixes, pair 5 (new way) | reviewer | Fable | max | lost at a restart | teach.strings, missing.grids | 14, 1 serious | |
+| First review, pair 8 (effort test) | reviewer | Opus | **high** | lost at a restart | order.machines, twoways.machines | 21, 4 serious | |
 
 "Last run": a restart of the machine at about 18:04 UTC stopped these six builders after two to three hours. They went on from their saved state, and only the part after the restart has a number.
 
