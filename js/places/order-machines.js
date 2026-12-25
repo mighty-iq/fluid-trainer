@@ -17,15 +17,15 @@
   const bulb = on => `<svg class="${ID}-bulb${on ? ` ${ID}-lit` : ''}" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 14.200a5.500 5.500 0 1 1 7 0v2.300h-7z"/><path class="${ID}-ray" d="M9.500 20h5${on ? 'M3.500 9.500h-2M22.500 9.500h-2M5.800 3.800 4.300 2.300M18.200 3.800l1.500-1.500' : ''}"/></svg>`;
   function layout(it, box) {
     const D = it.data, fs = TR.ui ? TR.ui.fs : 1, n = D.runs.length + 1, places = D.pre.length + D.max + D.post.length, lamp = D.next.length > 1, side = D.tray.some(t => t[0] === 'again' || t[0] === 'keep'), gap = box.w < 300 ? 8 : box.w > 420 ? 40 : 14;
-    const thin = box.w < 300, more = (thin ? 30 : 40) + (lamp ? 22 : 0), most = Math.floor(TR.clamp(box.w - gap - (2 * (thin ? lamp ? 27 : 31 : 40) + more), 132, 250)), z = W.size(places, { w: most, h: box.h }, { side, most }), room = box.w - gap - z.w, head = D.back ? Math.round((16 + 19 * D.back.length) * fs) + 8 : 0, r = Math.floor(Math.min(42, (room - more) / 2, (z.h - head - 6 * (n - 1)) / n));
-    return { z, gap, r, head, fs, thin };
+    const thin = box.w < 300, more = (thin ? 30 : 40) + (lamp ? 22 : 0), chip = D.back ? Math.max(...D.back.map(c => W.name(c).length)) * 6.7 * fs + 18 : 0, most = Math.floor(TR.clamp(box.w - gap - Math.max(2 * (thin ? lamp ? 27 : 31 : 40) + more, chip), 132, 250)), z = W.size(places, { w: most, h: box.h }, { side, most }), room = box.w - gap - z.w, head = D.back ? Math.round((16 + 19 * D.back.length) * fs) + 8 : 0, r = Math.floor(Math.min(42, (room - more) / 2, (z.h - head - 6 * (n - 1)) / n));
+    return { z, gap, r, head, fs, thin, chip: Math.min(1, room / Math.max(1, chip)) };      // chip: how much smaller the names of the other machine’s cards have to be, so that none of them runs under the wall
   }
   /** s: null while the player builds, and the new number falls through what lies there. While it runs { i: the number that is falling (runs.length: the new one, null: none yet), k: how far (all the way if it is left out), done: how many are through, wrong } */
   function board(it, cards, L, s) {
     const D = it.data, { z, r } = L, R = D.runs.length, lamp = D.next.length > 1, any = cards.some(Boolean) || D.pre.length + D.post.length > 0, now = !s ? R : s.i, mine = now === R, live = path(it, cards, D.next), gone = i => s && (i < s.done || i === s.i), home = i => s && i < s.done;
     const rows = D.runs.map((q, i) => `<div class="${ID}-run${now === i ? ` ${ID}-now` : ''}" data-at="r${i}">${lamp ? bulb(q[2]) : ''}${W.ball(q[0], r, { cls: gone(i) ? 'gone' : '', k: gone(i) ? null : 'b' + i })}${ARROW}${W.ball(q[1], r, { cls: home(i) ? 'home' : 'out', k: home(i) ? 'b' + i : null })}<i class="${ID}-mark">${home(i) ? OK : ''}</i></div>`).join('');
     const fresh = !s || mine, seen = fresh && (!s || s.k === undefined) && any && live.out !== null, news = `<div class="${ID}-run ${ID}-new${s && mine ? ` ${ID}-now` : ''}" data-at="new">${lamp ? bulb(D.next[1]) : ''}${W.ball(D.next[0], r, { cls: 'new', k: fresh ? null : 'bn' })}${ARROW}${W.ball(0, r, { cls: 'new ask', t: seen ? String(live.out) : '?' })}<i class="${ID}-mark"></i></div>`;
-    const back = D.back ? `<div class="${ID}-back" data-at="back" style="height:${L.head - 8}px"><small>${esc(D.backSays || 'It went through')}</small>${D.back.map(c => `<span>${esc(W.name(c))}</span>`).join('')}</div>` : '';
+    const back = D.back ? `<div class="${ID}-back" data-at="back" style="height:${L.head - 8}px;--chip:${L.chip.toFixed(2)}"><small>${esc(D.backSays || 'It went through')}</small>${D.back.map(c => `<span>${esc(W.name(c))}</span>`).join('')}</div>` : '';
     const t = { z, pre: D.pre, post: D.post, cards, look: D.look, tap: true, hue: 'mine', path: now === null ? null : mine ? live : path(it, cards, feed(D.runs[now])), ball: mine ? 'bn' : 'b' + now, fresh, lamp: !lamp ? null : now === null || mine ? D.next[1] : D.runs[now][2], hint: any || s ? null : 'Tap a card. It comes here.', wrong: !!(s && s.wrong) };
     if (s && s.k !== undefined) t.k = s.k; else if (!s && !any) t.k = 0;      // nothing lies there yet: the new number waits at the top
     return `<div class="${ID}-side">${back}${rows}${news}</div>${W.tower(t)}`;
@@ -75,7 +75,7 @@
     why: it => it.data.why,
     words(it, w) {
       const D = it.data, lamp = q => q === undefined ? '' : q ? 'With the lamp on, ' : 'With the lamp off, ', live = path(it, w.cards, D.next.slice()), all = whole(it, w.cards);
-      return (D.back ? `${D.backSays || 'It went through'}: ${W.tell(D.back)}. ` : '') + D.runs.map((r, i) => `Run ${i + 1}: ${lamp(r[2])}${r[0]} comes out as ${r[1]}.`).join(' ') + ` The machine from top to bottom: ${all.map((c, i) => c ? W.name(c) + (i < D.pre.length || i >= all.length - D.post.length ? ', fixed' : '') : 'free place').join('; ')}. ` +
+      return (D.back ? `${(D.backSays || 'It went through').replace(/:$/, '')}: ${W.tell(D.back)}. ` : '') + D.runs.map((r, i) => `Run ${i + 1}: ${lamp(r[2])}${r[0]} comes out as ${r[1]}.`).join(' ') + ` The machine from top to bottom: ${all.map((c, i) => c ? W.name(c) + (i < D.pre.length || i >= all.length - D.post.length ? ', fixed' : '') : 'free place').join('; ')}. ` +
         `The new number: ${lamp(D.next[1])}${D.next[0]}${all.some(Boolean) ? live.out === null ? ' gets stuck.' : ` comes out as ${live.out}.` : '.'}`;
     },
     thumb(it, box) {

@@ -46,6 +46,9 @@
 
 @container (max-height:10.5em){.cs-in:has(.vo-f){gap:.1em}.cs-in:has(.vo-f) .cs-text{font-size:min(.77em,13.2px);line-height:1.16}.cs-ob .vo:has(.vo-f){row-gap:3px;padding:1px 0 2px}.cs-ob .vo:has(.vo-f) .vo-b{font-size:min(.94em,15.5px);padding:3px 10px}.cs-ob .vo .vo-f{font-size:min(calc(13.5px*var(--fs)),14.5px);padding:3px 8px;line-height:1.14}}
 
+/* Under a bet stand two answers, one of them with “your bet”: the label comes between them. */
+.item.told:has(.cs-bet) .slot::before{left:50%;top:max(-13px,calc(24px*var(--fs) - 38px));transform:translateX(-50%);font-size:min(calc(14px*var(--fs)),14.5px);padding:0 9px}
+
 /* ---------- settle it ---------- */
 .st{padding-top:.2em}
 .st-two{display:grid;grid-template-columns:minmax(0,1fr) 26px minmax(0,1fr);align-items:stretch;gap:3px}

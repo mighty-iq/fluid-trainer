@@ -249,6 +249,7 @@ The counts of "found" are the numbered points in each report, not single puzzles
 | Check after fixes, pair 7 (first review on max) | reviewer | Fable | max | 514,828 | sequence.grids, sort.grids | 16, 6 serious | |
 | Short check, pairs 4 and 5 | reviewer | Opus | high | 299,312 (last run) | carry.strings, probe.strings, teach.strings, missing.grids | 5, 0 serious | |
 | Last fixes guess and flaw, round of fixes teach and two ways | builder | Opus | max | 692,888 (last run) | guess.numbers, flaw.numbers, teach.numbers, twoways.numbers | | |
+| Last fixes, 77 everyday cases | builder | Opus | high | 677,470 (last run) | bet, objection, settle | | |
 
 "Last run": a restart of the machine at about 18:04 UTC stopped these six builders after two to three hours. They went on from their saved state, and only the part after the restart has a number.
 

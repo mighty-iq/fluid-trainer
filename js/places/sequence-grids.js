@@ -119,12 +119,14 @@
   const beyond = (D, n) => { let s = truth(D).end; for (let i = 1; i <= n && s; i++) s = truth(D).r.next(s, D.T + i, D.shown); return s; };
 
   /* ---------- where everything stands ---------- */
-  const margin = D => D.lamp ? 0.72 : 0.06;
-  function layout(D, box) {
-    const W0 = Math.floor(Math.min(box.w, 460)), H0 = box.h, n = D.n, m = D.lamp && D.lamp.length > D.n ? 0.72 : 0.06, z = 2 * margin(D), gw = D.w + 2 * m, gh = D.h + 2 * m, lab = 13, gap = 8, big = D.far || D.T !== D.n ? 17 : 15; let best = null;
-    for (let cols = 1; cols <= n; cols++) { const rows = Math.ceil(n / cols); for (let c = Math.min(58, Math.floor(W0 / gw)); c >= 36; c--) { const s = Math.min(c * 0.62, 26, (W0 - gap * (cols - 1)) / cols / (D.w + z), (H0 - 10 - big - c * gh - rows * (lab + 4)) / rows / (D.h + z)); if (s < 4) continue; const score = Math.min(s, 20) * 2.4 + Math.min(c, 50) - (cols * rows - n) * 1.2 - (rows > 1 && D.w <= 5 && cols < 3 && D.h > 2 ? 3 : 0); if (!best || score > best.score) best = { score, cols, rows, c, s: Math.floor(s * 4) / 4 }; } }
+  const margin = D => D.lamp ? 0.8 : 0.06;      // of a small picture: the lamp hangs in it and stays clear of the numbers
+  /** Lamps want room between the small pictures; where the pictures would become too small for it, they stand closer. */
+  const layout = (D, box) => { const g = D.lamp ? lay(D, box, 16, 9) : null; return g && g.s >= 12 ? g : lay(D, box, D.lamp ? 6 : 8, 4); };
+  function lay(D, box, gap, low) {
+    const W0 = Math.floor(Math.min(box.w, 460)), H0 = box.h, n = D.n, m = D.lamp && D.lamp.length > D.n ? 0.72 : 0.06, z = 2 * margin(D), gw = D.w + 2 * m, gh = D.h + 2 * m, lab = 13, big = D.far || D.T !== D.n ? 17 : 15; let best = null;
+    for (let cols = 1; cols <= n; cols++) { const rows = Math.ceil(n / cols); for (let c = Math.min(58, Math.floor(W0 / gw)); c >= 36; c--) { const s = Math.min(c * 0.62, 26, (W0 - gap * (cols - 1)) / cols / (D.w + z), (H0 - 10 - big - c * gh - rows * (lab + low)) / rows / (D.h + z)); if (s < 4) continue; const score = Math.min(s, 20) * 2.4 + Math.min(c, 50) - (cols * rows - n) * 1.2 - (rows > 1 && D.w <= 5 && cols < 3 && D.h > 2 ? 3 : 0); if (!best || score > best.score) best = { score, cols, rows, c, s: Math.floor(s * 4) / 4 }; } }
     if (!best) best = { cols: n, rows: 1, c: 36, s: Math.min(6, Math.floor((W0 - gap * (n - 1)) / n / (D.w + z) * 4) / 4) };      // a phone on its side
-    return Object.assign(best, { w: W0, m, gw, gh, lab, gap, big });
+    return Object.assign(best, { w: W0, m, gw, gh, lab, gap, low, big });
   }
   const label = (D, j) => D.far ? D.steps[j] === 0 ? 'start' : String(D.steps[j]) : String(D.steps[j] + 1), named = (D, j) => D.far ? D.steps[j] === 0 ? 'The start' : `Step ${D.steps[j]}` : `Picture ${D.steps[j] + 1}`;
 
@@ -145,12 +147,13 @@
     const row = range(D.n).map(j => { const jump = j && D.steps[j] - D.steps[j - 1] > 1; return `<div class="${ID}-one${jump ? ' ' + ID + '-jump' : ''}"><b>${label(D, j)}</b><div data-at="f${j}"${w.film && !w.won ? ` class="${ID}-shows" style="animation-delay:${(j * 0.9).toFixed(1)}s"` : ''}>${small(D, g, j)}</div></div>`; }).join('');
     const cells = range(D.w * D.h).map(i => { const v = a[i], say = `Row ${Math.floor(i / D.w) + 1}, cell ${i % D.w + 1}: ${WORD[V[v]]}`, face = v ? `<svg viewBox="-10 -10 20 20" aria-hidden="true">${tile(V[v])}</svg>` : ''; return D.fixed.includes(i) || w.won ? `<span class="${ID}-c">${face}</span>` : `<button class="${ID}-c" data-do="c${i}" aria-label="${say}">${face}</button>`; }).join('');
 const film = w.film && !w.won ? `<div class="${ID}-film" style="--n:${D.n}">${range(D.n).map(j => `<div style="animation-delay:${(j * 0.9).toFixed(1)}s">${small(D, { s: g.c }, j, { big: 1 })}<b>${label(D, j)}</b></div>`).join('')}</div>` : '';
-    return `<div class="${ID}" style="width:${g.w}px;--c:${g.c}px;--m:${f1(g.m * g.c)}px"><div class="${ID}-row" style="grid-template-columns:repeat(${g.cols},auto)">${row}</div><div class="${ID}-next${w.won ? ' ' + ID + '-won' : ''}${w.old ? ' ' + ID + '-old' : ''}${D.lamp && D.lamp.length === D.n ? ' ' + ID + '-aside' : ''}"><b data-at="n" style="height:${g.big}px">${D.far ? `after ${step} steps` : `picture ${step + 1}`}</b><div class="${ID}-big" style="width:${f1(g.gw * g.c)}px;height:${f1(g.gh * g.c)}px">${D.lamp && D.lamp[D.n] ? `<div class="${ID}-under">${draw(D, [], { px: g.c, big: 1, lamp: D.lamp[D.n] })}</div>` : ''}<div class="${ID}-sheet" style="grid-template-columns:repeat(${D.w},var(--c))">${cells}</div>${film}<div class="${ID}-lay" data-at="big"></div></div></div></div>`;
+    return `<div class="${ID}" style="width:${g.w}px;--c:${g.c}px;--m:${f1(g.m * g.c)}px"><div class="${ID}-row" style="grid-template-columns:repeat(${g.cols},auto);gap:${g.low}px ${g.gap}px">${row}</div><div class="${ID}-next${w.won ? ' ' + ID + '-won' : ''}${w.old ? ' ' + ID + '-old' : ''}${D.lamp && D.lamp.length === D.n ? ' ' + ID + '-aside' : ''}"><b data-at="n" style="height:${g.big}px">${D.far ? `after ${step} steps` : `picture ${step + 1}`}</b><div class="${ID}-big" style="width:${f1(g.gw * g.c)}px;height:${f1(g.gh * g.c)}px">${D.lamp && D.lamp[D.n] ? `<div class="${ID}-under">${draw(D, [], { px: g.c, big: 1, lamp: D.lamp[D.n] })}</div>` : ''}<div class="${ID}-sheet" style="grid-template-columns:repeat(${D.w},var(--c))">${cells}</div>${film}<div class="${ID}-lay" data-at="big"></div></div></div></div>`;
   }
   const SIDES_ = { top: 'above', bottom: 'below', left: 'on the left', right: 'on the right' }, PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.500v13l11-6.500z"/></svg>';
   const plays = D => !D.far && D.T === D.n && D.n > 2, bare = (D, w) => text(D.F[0].map((v, i) => D.fixed.includes(i) ? 4 : 0), D.w), ending = D => text(D.F[D.n - 1], D.w);
   const tools = (it, w) => { const D = data(it), k = [...D.inks].map(c => `<button class="key ${ID}-ink" data-do="i${c}" aria-label="${WORD[c]}" aria-pressed="${w.ink === c}"><svg viewBox="-10 -10 20 20" aria-hidden="true">${tile(c)}</svg></button>`), empty = w.a === bare(D);
-    if (!D.one) k.push(`<button class="key ${ID}-word" data-do="${empty ? 'copy' : 'clear'}">${empty ? 'copy' : 'clear'}</button>`); if (plays(D)) k.push(`<button class="key ${ID}-word" data-do="film" aria-label="Play the pictures">${PLAY}<span>play</span></button>`); return `<div class="${ID}-keys">${k.join('')}</div>`; };
+    if (!D.one) k.push(`<button class="key ${ID}-word" data-do="${D.keep ? 'clear' : 'copy'}"${(D.keep ? empty : w.a === ending(D)) ? ' disabled' : ''}>${D.keep ? 'clear' : 'copy'}</button>`);      // it never changes its name under the finger; undo takes it back
+ if (plays(D)) k.push(`<button class="key ${ID}-word" data-do="film" aria-label="Play the pictures">${PLAY}<span>play</span></button>`); return `<div class="${ID}-keys">${k.join('')}</div>`; };
 
   /* ---------- the run: a film in the big picture ---------- */
   /** The steps that are shown: all of them, or of many only what one needs to see the laps. */
