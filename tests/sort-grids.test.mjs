@@ -101,4 +101,4 @@ for (const [k, S] of Object.entries(share)) { if (+k.split(' ')[1] > 3) for (con
 times.sort((a, b) => a - b); const mid = times[times.length >> 1], worst = times[times.length - 1]; ok(mid <= 20, `slow: ${mid.toFixed(1)} ms in the middle`); ok(worst <= 400, `slow: ${worst.toFixed(0)} ms at worst`);
 if (process.argv.includes('--table')) for (const [k, S] of Object.entries(share)) { const t = Object.keys(S).filter(p => p !== 'n' && p !== 'pics').sort((a, b) => S[b] - S[a]).slice(0, 3); console.log(`${k.padEnd(14)} ${S.n} puzzles, ${S.pics} different, best without a rule: ${t.map(p => `${p} ${S[p]} %`).join(', ')}${rival[k + ' heavier'] ? `, “fits too” ${rival[k + ' heavier'].length}` : ''}`); }
 console.log(`${puzzles} puzzles, ${sentences} sentences read, ends ${JSON.stringify(ends)}, how many of four go in ${JSON.stringify(sided)}, ${mid.toFixed(1)} ms in the middle, ${worst.toFixed(0)} at worst`);
-end();
+end('sort-grids');

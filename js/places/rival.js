@@ -201,11 +201,11 @@
 
   /* ---------- drawing: the line above the record ---------- */
   const TAG = b => `<svg class="rival-key" viewBox="0 0 26 10" width="26" height="10" aria-hidden="true"><path class="rival-way ${b ? 'rival-b' : 'rival-a'}" d="M1 5h16"/><path class="rival-tip ${b ? 'rival-b' : 'rival-a'}" d="M25 5l-7 3.800v-7.600Z"/></svg>`;
-  const legend = (it, w) => D(it).odds ? '<span>What he played, sorted by your sign the round before</span>' : lensRow(it, w);
+  const legend = (it, w, V) => D(it).odds ? '<span>What he played, sorted by your sign the round before</span>' : lensRow(it, w, V.W);
   /** The lens: what do you want to look at before each of his cards? It only draws what the record holds. */
   const LENS = { s: ['his word', '<path class="rival-say" d="M2 4h16v10h-6l-2 3-2-3H2Z"/>'], h: ['his sign', '<rect class="rival-dot2 rival-rv" x="3" y="3" width="14" height="14" rx="3"/>'], y: ['your sign', '<rect class="rival-dot2 rival-yo" x="3" y="3" width="14" height="14" rx="3"/>'], w: ['who won', '<rect class="rival-dot rival-rv" x="1" y="3" width="8.500" height="14" rx="2"/><rect class="rival-dot rival-yo" x="10.500" y="3" width="8.500" height="14" rx="2"/>'] };
   const lenses = it => (D(it).s ? ['s'] : []).concat('h', 'y', 'w');
-  const lensRow = (it, w) => `<div class="rival-lenses" role="group" aria-label="Look at him after"><span class="rival-after">Look at him after:</span>${lenses(it).map(x => `<button class="rival-lens${w.lens === x ? ' rival-on' : ''}" data-do="l${x}" aria-pressed="${w.lens === x}"><svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true">${LENS[x][1]}</svg><span>${LENS[x][0]}</span></button>`).join('')}</div>`;
+  const lensRow = (it, w, W) => `<div class="rival-lenses${W < 300 ? ' rival-tight' : ''}" role="group" aria-label="Look at him after"><span class="rival-after">Look at him after:</span>${lenses(it).map(x => `<button class="rival-lens${w.lens === x ? ' rival-on' : ''}" data-do="l${x}" aria-pressed="${w.lens === x}"><svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true">${LENS[x][1]}</svg><span>${LENS[x][0]}</span></button>`).join('')}</div>`;
   const told = (it, c) => { const B = BOOK[c]; return B.two ? `<div class="rival-two"><span>${TAG(0)} ${B.two[0]}</span><span>${TAG(1)} ${B.two[1]}</span></div>` : `<span class="rival-rule">${B.say.replace(/\.$/, '')}</span>`; };
   const guess = h => `<span class="rival-rule">Your two signs say: “${claim(h)}”</span>`;
 
@@ -230,7 +230,7 @@
       return d.t ? `<g data-do="t${k}" aria-label="Sit down at table ${k ? 'B' : 'A'}">${B}<rect class="rival-hit" x="0" y="${f1(G.y0 - 18)}" width="${V.W}" height="${f1(G.h + 18)}"/></g>` : B;
     }).join('');
   }
-  const lab = (it, w, V) => `<div class="rival-label" data-at="label" style="height:${V.lab}px">${legend(it, w)}</div>`;
+  const lab = (it, w, V) => `<div class="rival-label" data-at="label" style="height:${V.lab}px">${legend(it, w, V)}</div>`;
   function plate(it, w, box) { lastBox = box; const V = geo(it, w, box); return `<div class="rival" style="width:${V.W}px"><div data-at="him">${him(it, w, V)}</div>${D(it).odds ? lab(it, w, V) : ''}<svg class="rival-tape" viewBox="0 0 ${V.W} ${f1(V.svg)}" width="${V.W}" height="${f1(V.svg)}" aria-hidden="${D(it).t || (V.B && V.B[0].cw >= 36) || D(it).odds ? 'false' : 'true'}">${tape(it, w, V)}</svg>${D(it).odds ? '' : lab(it, w, V)}</div>`; }
 
   /* ---------- the tools: three signs, and who beats whom ---------- */

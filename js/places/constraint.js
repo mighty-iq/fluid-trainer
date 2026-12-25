@@ -179,7 +179,7 @@
   const kinds = d => { const s = new Set(d.rows.concat(d.cols).flat().filter(Boolean).map(x => x[0])); for (const t of d.rt.concat(d.ct)) if (t) s.add({ '<': '>', j: 'i', '-': '+' }[t] || t); if (d.dg) s.add('g'); return Object.keys(MEANS).filter(k => s.has(k)); };
   const icon = (k, across) => `<svg viewBox="-15 -15 30 30" width="26" height="26" aria-hidden="true">${k === 'g' ? '<text class="constraint-n constraint-big" x="-4" y="3" text-anchor="middle">2</text><path class="constraint-slope" d="M3 4 12 13"/>' : k === 'n' ? '<text class="constraint-n constraint-big" x="0" y="7" text-anchor="middle">3</text>' : 'ebamd'.includes(k) ? sign(MEANS[k][0], k === 'e', 0) : tie(MEANS[k][0], across)}</svg>`;
   /** In the guided board: what a tap does, before the first one is asked for. */
-  const TAPS = [['#', 'A tap: lit'], ['o', 'again: surely dark'], ['.', 'again: empty']], taps = () => `<p class="constraint-mean constraint-taps">${TAPS.map(([v, say]) => `<span><svg viewBox="0 0 34 34" width="24" height="24" aria-hidden="true">${lamp({ x0: 0, y0: 0, q: 34 }, 0, 0, v, null)}</svg>${say}</span>`).join('')}</p>`;
+  const TAPS = [['#', '1 tap', 'lit'], ['o', '2', 'surely dark'], ['.', '3', 'empty']], taps = () => `<p class="constraint-mean constraint-taps">${TAPS.map(([v, n, say]) => `<span><b>${n}</b><svg viewBox="0 0 34 34" width="22" height="22" aria-hidden="true">${lamp({ x0: 0, y0: 0, q: 34 }, 0, 0, v, null)}</svg>${say}</span>`).join('')}</p>`;
   const tools = it => `<div class="constraint-tools">${D(it).taps ? taps() : ''}${kinds(D(it)).map(k => `<p class="constraint-mean">${icon(k, !D(it).rt.some(t => t && ({ '<': '>', j: 'i', '-': '+' }[t] || t) === k))}<span>${MEANS[k][1]}</span></p>`).join('')}</div>`;
 
   /* ---------- playing ---------- */

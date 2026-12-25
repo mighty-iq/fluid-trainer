@@ -18,4 +18,4 @@
 /* what the signs mean */
 .constraint-tools{display:grid;align-content:center;justify-content:center;height:100%;gap:0}
 .constraint-mean{display:flex;align-items:center;gap:9px;margin:0;min-height:26px;font-size:min(calc(13.500px*var(--fs)),16.500px);line-height:1.15;font-weight:550;color:var(--ink)}.constraint-mean svg{flex:none;display:block;color:var(--ink)}
-.constraint-taps{justify-content:center;flex-wrap:wrap;gap:2px 12px}.constraint-taps span{display:inline-flex;align-items:center;gap:4px}
+.constraint-taps{justify-content:center;gap:10px;white-space:nowrap}.constraint-taps span{display:inline-flex;align-items:center;gap:3px}

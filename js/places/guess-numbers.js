@@ -37,7 +37,8 @@
       (up, alike, down) => up && down && !alike ? 'two different odd digits' : 'two odd digits' + (up && alike && down ? '' : up && alike ? ', the second not less than the first' : alike && down ? ', the second not more than the first' : up ? ', the second more than the first' : down ? ', the second less than the first' : ', the same twice')],
     /* two digits g apart · way 1: only upwards, −1: only downwards, 0: either · kind 1: odd numbers, 2: even numbers, 0: both */
     apart: [(n, g, way, kind) => n > 9 && (way ? way * (ones(n) - tens(n)) === g : Math.abs(ones(n) - tens(n)) === g) && kin(n, kind), (g, way, kind) => `${KIND[kind || 0]} with ${way ? `the second digit ${g} ${way > 0 ? 'more' : 'less'} than the first` : `digits that are ${g} apart`}`],
-    share: [(n, t) => t % n === 0, t => `groups that can share ${t} sweets evenly`],
+    table: [(n, k, kind) => n % k === 0 && kin(n, kind), (k, kind) => `${KIND[kind || 0]} from the ${k} times table`],
+    share: [(n, t, most) => t % n === 0 && n <= most, (t, most) => `groups of up to ${most} that can share ${t} sweets evenly`],
     group: [(n, t) => n <= t, t => `groups of ${t} at most`],
     or: [(n, a, b) => plain(a, n) || plain(b, n), (a, b) => `${name(a)}, and ${name(b)}`]
   };
@@ -158,7 +159,7 @@
   function plate(it, w, box) {
     view = box; const d = D(it), l = left(it, w), y = told(it, w);
     if (w.done || w.told) { const f = w.told ? failed(it, w) : null; return scene(it, w, box, { mood: 'yes', cap: f ? f.cap : d.win, cls: 'real', wrong: f ? f.at : -1, says: G.play(rule(it), seqOf(it, w)) }); }
-    if (w.mode === 'ask') return scene(it, w, box, { mood: 'wait', cap: again(it, w) ? `<button class="${ID}-again" data-do="back">${w.out || l < 2 ? 'Send one more number' : `Send a number (${l} left)`}</button>` : w.out && w.out.length ? 'One of the others.' : 'No numbers left.' });
+    if (w.mode === 'ask') return scene(it, w, box, { mood: 'wait', cap: again(it, w) ? `<button class="key ${ID}-again" data-do="back">${w.out || l < 2 ? 'Send one more number' : 'Send more numbers'}</button>` : w.out && w.out.length ? 'One of the others.' : 'No numbers left.' });
     const seen = w.fresh ? last(y) : null;
     return scene(it, w, box, { mood: seen === null ? 'wait' : seen ? 'yes' : 'no', card: w.p, inside: seen === true, cap: l < 1 ? 'No numbers left. Tap Answer.' : `You can send <b>${l}</b>${w.sent.length ? ' more' : ''} ${l === 1 ? 'number' : 'numbers'}.` });
   }
@@ -214,7 +215,7 @@
       if (a === d.k) {
         seq.forEach((_, i) => steps.push(at(i, true))); const others = G.live(d.list, seq, y).length - 1;
         steps.push({ at: 'gate', show: moment(it, w, { mood: 'yes' }), ok: true, t: 'end' }, { at: 'cap', show: `<span class="${ID}-real">${d.win}</span>`, ok: true, t: 'end' });
-        return { end: 'right', say: others ? `That’s the rule. But ${num(others)} ${others === 1 ? 'other fits' : 'others fit'} your numbers, too.` : w.sent.length ? 'That’s the rule, and your numbers leave no other.' : 'That’s the rule.', steps, work: put(w, { done: true }) };
+        const few = others || w.out || !d.good ? 0 : G.good(d).length; return { end: 'right', say: few && few < w.sent.length ? `That’s the rule. ${cap(num(few))} ${few > 1 ? 'numbers' : 'number'} would have done.` : others ? `That’s the rule. But ${num(others)} ${others === 1 ? 'other fits' : 'others fit'} your numbers, too.` : w.sent.length ? 'That’s the rule, and your numbers leave no other.' : 'That’s the rule.', steps, work: put(w, { done: true }) };
       }
       const next = sent => round.work = put(w, { p: null, mode: 'ask', pick: a, out: (w.out || []).concat([a]), sent, more: sent.length - d.tests + 1 });      // exactly one more number, whatever was left
       if (stop >= 0) {

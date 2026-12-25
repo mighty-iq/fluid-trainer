@@ -193,3 +193,4 @@ Reasons and what was not followed: R22 §9. Where these lines differ from the bl
 - 2026-12-25 **Nine more types are open (36 of 65 with everyday cases beside them), a new one after every 9 puzzles once every kind is met.**
 - 2026-12-25 **A help that quotes a wrong idea says so at once:** Not “always double”. The 16 says no. As a question, three new players took it for a tip.
 - 2026-12-25 **Read the rival gets a lens** that draws what follows what in the record. A new player found three habits of eight; searching ten rounds in the head isn't the thinking the place is for.
+- 2026-12-25 **Set or seen is drawn as a tree** (everyone copies the one above) instead of a row with arcs; two or three small trees to choose from at the first heights without wires. Last round: if a new player still doesn't get in, the place is put aside.

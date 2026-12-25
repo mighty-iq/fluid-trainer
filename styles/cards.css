@@ -50,4 +50,4 @@
 .cards-roof{position:absolute;left:8px;top:2px;display:flex;align-items:flex-end}.cards-roof svg{height:100%;width:auto;display:block}
 .cards-name{position:absolute;display:grid;align-items:center;font-weight:650;font-size:calc(13px*min(1.2,var(--fs)));line-height:1;color:var(--mute);white-space:nowrap}
 
-.cards-name.up{align-items:end;white-space:normal;font-size:12.5px}.bare .cards-slot{padding-left:4px}.bare .cards-slot b{font-size:12px}
+.cards-name.up{align-items:end;white-space:normal;font-size:12.5px}.bare .cards-name.up{font-size:11px;letter-spacing:-.03em}.thin .cards-slot{padding-left:4px;gap:2px}.thin .cards-slot b{font-size:12.5px;letter-spacing:-.02em}.thin .cards-slot .stay{width:15px;height:15px}.bare .cards-slot{padding-left:4px}.bare .cards-slot b{font-size:12px}

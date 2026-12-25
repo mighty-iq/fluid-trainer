@@ -206,6 +206,8 @@ The counts of "found" are the numbered points in each report, not single puzzles
 | First review, pair 6 (effort test) | reviewer | Opus | **high** | 317,055 | guess.numbers, flaw.numbers | 19, 5 serious | |
 | New player, 16 puzzles | tester | Haiku | default | 269,921 | rival, constraint | | |
 | Set or seen: new first four heights | builder | Opus | max | 521,215 (last run) | setseen | | |
+| New player, 13 puzzles of the new start of Set or seen | tester | Haiku | default | 181,831 | setseen (1 of 13 at the first try: drawing and words) | | |
+| Round of fixes: Same in new, Crack the machine, Teach with beads | builder | Opus | max | 740,513 (last run) | carry.strings, probe.strings, teach.strings | | |
 
 "Last run": a restart of the machine at about 18:04 UTC stopped these six builders after two to three hours. They went on from their saved state, and only the part after the restart has a number.
 
