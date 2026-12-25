@@ -44,7 +44,7 @@ function luck(d, F, f, r) { let sum = 0; for (let k = 0; k < 4; k++) { const q =
 /* ---------- 1: every sentence there is, on every number ---------- */
 for (const r of [['pack', 7], ['pack', 11, 1], ['has', 8], ['span', 1, 30], ['span', 20, 99, 2], ['only', 9, 45], ['sum', 9, 1], ['both', 2]]) say(ALL.every(n => read(G.tell(r))(n, [], []) === G.fits(r, n, [])), G.tell(r));
 /* ---------- 6: what In or out and Teach the sorter keep back, said for the digits of a number or for the numbers sent, and never one of the rules here ---------- */
-const HELD = { vote: null, fair: n => two(n) && kind.odd(first(n)) !== kind.odd(end_(n)), sorts: n => new Set(dig(n)).size === 2, leads: null, feud: n => two(n) && first(n) !== end_(n), twos: null, beat: null, wheel: n => two(n) && (first(n) % 9) + 1 === end_(n), turn: null, points: null, facing: null, sandwich: null, everysecond: null };
+const HELD = { vote: null, fair: n => two(n) && kind.odd(first(n)) !== kind.odd(end_(n)), sorts: n => new Set(dig(n)).size === 2, leads: null, feud: n => two(n) && first(n) !== end_(n), twos: null, beat: null, wheel: n => two(n) && (first(n) % 9) + 1 === end_(n), turn: null, points: null, facing: null, sandwich: null, everysecond: null, couples: null };
 for (const f of ['sort', 'teach.strings']) for (const i of (load([T, 'teach.strings']).places[f] || { ideas: [] }).ideas.filter(i => i.held)) say(i.id in HELD, `held back and unknown here: ${f} ${i.id}: ${i.say}`);
 
 /* ---------- every puzzle ---------- */
