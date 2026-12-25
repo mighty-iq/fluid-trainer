@@ -218,6 +218,8 @@ The counts of "found" are the numbered points in each report, not single puzzles
 | Check after fixes, pair 4 (new way) | reviewer | Fable | max | lost at a restart | carry.strings, probe.strings | 16, 5 serious | |
 | Check after fixes, pair 5 (new way) | reviewer | Fable | max | lost at a restart | teach.strings, missing.grids | 14, 1 serious | |
 | First review, pair 8 (effort test) | reviewer | Opus | **high** | lost at a restart | order.machines, twoways.machines | 21, 4 serious | |
+| Set or seen drawn as a tree | builder | Opus | max | 670,339 (last run) | setseen | | |
+| First review, pair 7 (effort test) | reviewer | Opus | max | 608,559 (last run) | sequence.grids, sort.grids | 19, 7 serious | |
 
 "Last run": a restart of the machine at about 18:04 UTC stopped these six builders after two to three hours. They went on from their saved state, and only the part after the restart has a number.
 

@@ -23,7 +23,7 @@
       const c = row[i];
       if (c === 's') go(i, true); else if (c === 'h') go(i, false); else if (c === 'g') for (let k = 0; k < lap && !stop; k++) go(i, true);
       else if (c === 'r' || c === 'l') { d = (d + (c === 'r' ? flip : -flip) + n) % n; put({ c: i, k: 't' }); } else if (c === 'm') { flip = -flip; put({ c: i, k: 'm' }); } else if (c === 'i') { ink = 1 - ink; put({ c: i, k: 'i' }); }
-      else if (c !== ')') { const e = Math.min(b, close(row, i + 1)); for (let k = 1; k <= +c && !stop; k++) { if (++spins > 3000) stop = true; laps[i] = k; run(i + 1, e, k); } delete laps[i]; i = e; }
+      else if (c !== ')') { const e = Math.min(b, close(row, i + 1)), empty = !/[^\d)]/.test(row.slice(i + 1, e)); if (!empty) for (let k = 1; k <= +c && !stop; k++) { if (++spins > 3000) stop = true; laps[i] = k; run(i + 1, e, k); } delete laps[i]; i = e; }
     } };
     run(0, row.length, 1); return o;
   }
@@ -39,6 +39,7 @@
   const PIC = {
     s: '<path d="M3 12h13" class="w"/><path d="m14.500 6.500 6 5.500-6 5.500"/>', h: '<path d="M3 15.500c1.500-9 11.500-9 14-1.500" stroke-dasharray="2.600 3"/><path d="m12.500 14 5.500 1.500 2-5.500"/>',
     r: '<path d="M5 20v-6.500a5 5 0 0 1 5-5h9"/><path d="m14.500 3.500 5 5-5 5"/>', l: '<path d="M19 20v-6.500a5 5 0 0 0-5-5H5"/><path d="m9.500 3.500-5 5 5 5"/>', ')': '<path d="M7 4h9v16H7" class="w"/>',
+    x: '<path d="M19.500 12a7.500 7.500 0 1 1-2.500-5.600"/><path d="M20 2.500v5h-5"/><path d="m9.300 9.300 5.400 5.400M14.700 9.300l-5.400 5.400" class="w"/>',
     g: '<path d="M3 6h4M3 12h9M3 18h14" class="w"/><path d="m18 14.500 3.500 3.500-3.500 3.500"/>', m: '<path d="M12 3v18" stroke-dasharray="2.500 3"/><path d="M8.500 7 3 12l5.500 5zM15.500 7l5.500 5-5.500 5z"/>', i: '<path d="M12 3.500c4 5 6 7.500 6 10.500a6 6 0 0 1-12 0c0-3 2-5.500 6-10.500z"/><path d="M12 9.500v10" />'
   };
   const pic = c => /\d/.test(c) ? `<b class="${ID}-n">${c}×</b>` : `<svg class="${ID}-i" viewBox="0 0 24 24" aria-hidden="true">${PIC[c]}</svg>`;
@@ -49,8 +50,8 @@
   let last = { w: 336, h: 260 };
   const row = w => w.cards.filter(Boolean).join('');
   function layout(it, box) {
-    const D = it.data, low = box.h < 230, strip = low ? 38 : 46, W = D.w + 0.7, H = (D.tri ? D.h * S3 : D.h) + 0.7, u = Math.floor(TR.clamp(Math.min(box.w / W, (box.h - strip - 12) / H), 18, 52)), s = Math.min(strip + 4, Math.floor((Math.min(box.w, 420) - 5 * (D.max - 1)) / D.max));
-    return { u, strip, s, m: u * 0.35, pw: Math.round(W * u), ph: Math.round(H * u) };
+    const D = it.data, low = box.h < 230, strip = low ? 37 : 46, W = D.w + 0.7, H = (D.tri ? D.h * S3 : D.h) + 0.7, room = low ? 16 : 12, u = Math.floor(TR.clamp(Math.min(box.w / W, (box.h - strip - room) / H), 18, 52)), wide = Math.min(box.w, 420) - (box.w < 300 ? 3 : 6), g = D.max > 1 ? TR.clamp(Math.floor((wide - 38 * D.max) / (D.max - 1)), 0, 5) : 5, s = Math.min(strip + 4, Math.floor((wide - g * (D.max - 1)) / D.max));
+    return { u, strip, s, g, m: u * 0.35, pw: Math.round(W * u), ph: Math.round(H * u) };
   }
   const EAST = ['right', 'down', 'left', 'up'], HEX = ['right', 'down and right', 'down and left', 'left', 'up and left', 'up and right'];
   /** s: null while the player thinks, or { moves, k: so many are done, end: the miss, or 'right' } */
@@ -68,12 +69,12 @@
   }
   /** The row of cards. A repeat holds what it repeats in a frame. */
   function strip(it, w, L, now) {
-    const D = it.data, s = L.s, g = 5, X = i => i * (s + g), full = w.cards.map((c, i) => [c, i]).filter(q => q[0]), text = full.map(q => q[0]).join(''), frames = []; let deep = 0;
+    const D = it.data, s = L.s, g = L.g, X = i => i * (s + g), full = w.cards.map((c, i) => [c, i]).filter(q => q[0]), text = full.map(q => q[0]).join(''), frames = []; let deep = 0;
     full.forEach(([c, i], k) => { if (!/\d/.test(c)) return; let e = close(text, k + 1), inside = 0; for (let q = 0; q < k; q++) if (/\d/.test(text[q]) && close(text, q + 1) > k) { inside++; e = Math.min(e, close(text, q + 1)); } const to = e < full.length && text[e] === ')' && close(text, k + 1) === e ? full[e][1] : full[Math.min(e, full.length) - 1][1]; frames.push([i, Math.max(i, to), inside, k]); deep = Math.max(deep, inside); });
-    const act = now ? now.c : -1, lap = k => now && now.laps[k] ? now.laps[k] : 0, free = w.cards.indexOf(null);
-    return `<div class="${ID}-strip" style="width:${X(w.cards.length) - g}px;height:${L.strip}px">${frames.map(([a, b, n]) => `<i class="${ID}-frame f${n % 3}" style="left:${X(a) - 3 + n * 2}px;width:${X(b) + s - X(a) + 6 - n * 4}px;top:${n * 3 - 3}px;bottom:${n * 3 - 3}px"></i>`).join('')}${w.cards.map((c, i) => {
-      const k = full.findIndex(q => q[1] === i), n = /\d/.test(c || '') ? frames.findIndex(q => q[0] === i) : -1, inset = 4 + 2 * deep;
-      return c ? `<button class="${ID}-card${n >= 0 ? ' f' + frames[n][2] % 3 : ''}${k === act ? ' now' : ''}" data-do="s-${i}" data-k="c${i}${c}" aria-label="Take out: ${name(c)}" style="left:${X(i)}px;width:${s}px;top:${inset - 1}px;bottom:${inset - 1}px">${pic(c)}${n >= 0 && lap(k) ? `<small>${lap(k)}</small>` : ''}</button>` : `<span class="${ID}-free${i === free ? ' next' : ''}" style="left:${X(i)}px;width:${s}px;top:${inset}px;bottom:${inset}px"></span>`;
+    const low = L.strip < 42, act = now ? now.c : -1, lap = k => now && now.laps[k] ? now.laps[k] : 0, free = w.cards.indexOf(null);
+    return `<div class="${ID}-strip" style="width:${X(w.cards.length) - g}px;height:${L.strip}px">${frames.map(([a, b, n]) => `<i class="${ID}-frame f${n % 3}" style="left:${X(a) - 3 + n * 2}px;width:${X(b) + s - X(a) + 6 - n * 4}px;top:${n * 3 - (low ? 6 : 3)}px;bottom:${n * 3 - (low ? 6 : 3)}px"></i>`).join('')}${w.cards.map((c, i) => {
+      const k = full.findIndex(q => q[1] === i), n = /\d/.test(c || '') ? frames.findIndex(q => q[0] === i) : -1, inset = low ? 0 : deep > 1 ? 3 : 2 + deep;
+      return c ? `<button class="${ID}-card${n >= 0 ? ' f' + frames[n][2] % 3 : ''}${k === act ? ' now' : ''}" data-do="s-${i}" data-k="c${i}${c}" aria-label="Take out: ${name(c)}" style="left:${X(i)}px;width:${s}px;top:${inset}px;bottom:${inset}px">${pic(c)}${n >= 0 && lap(k) ? `<small>${lap(k)}</small>` : ''}</button>` : `<span class="${ID}-free${i === free ? ' next' : ''}" style="left:${X(i)}px;width:${s}px;top:${inset}px;bottom:${inset}px"></span>`;
     }).join('')}</div>`;
   }
 
@@ -84,8 +85,8 @@
 
   const cells = (it, w) => {
     const D = it.data, full = !w.cards.includes(null), key = (id, html, label, o) => [id, `<button class="card-btn ${ID}-key${o.on ? ' on' : ''}" data-do="${id}"${o.off ? ' disabled' : ''}${o.on ? ' aria-expanded="true"' : ''} aria-label="${esc(label)}">${html}</button>`];
-    if (w.open) return [key('c-x', `<b class="${ID}-n ${ID}-x">×</b><b>how often?</b>`, 'times: how often?', { on: true })].concat([2, 3, 4, 5, 6].map(n => key('v-' + n, `<b class="${ID}-n">${n}×</b>`, n + ' times', {})));
-    return [...D.tray].map(c => key('c-' + c, c === 'x' ? `<b class="${ID}-n ${ID}-x">×</b><b>times</b>` : `${pic(c)}<b>${NAME[c]}</b>`, c === 'x' ? 'times: choose how often' : NAME[c], { off: full }));
+    if (w.open) return [key('c-x', `${pic('x')}<b>how often?</b>`, 'times: how often?', { on: true })].concat([2, 3, 4, 5, 6].map(n => key('v-' + n, `<b class="${ID}-n">${n}×</b>`, n + ' times', {})));
+    return [...D.tray].map(c => key('c-' + c, c === 'x' ? `${pic('x')}<b>times</b>` : `${pic(c)}<b>${NAME[c]}</b>`, c === 'x' ? 'times: choose how often' : NAME[c], { off: full }));
   };
   const P = TR.place({
     id: 'order.drawing', name: 'Do the same', version: 1, world: 'a pen that draws', plateAgain: true, again: 'Your cards are still there. Change something.',

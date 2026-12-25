@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 import fast  # noqa: F401
 ROOT = pathlib.Path(__file__).resolve().parents[2]; only = sys.argv[1:]; bad = n = 0; odd = re.compile(r'=>|\bfunction\b|\bundefined\b|\bNaN\b|\[object|\bnull\b|\$\{')
 with sync_playwright() as pw:
-    b = pw.chromium.launch(); p = b.new_page(viewport={'width': 390, 'height': 844}); errs = []; p.on('pageerror', lambda e: errs.append(str(e))); p.goto(f'file://{ROOT}/dist/bench.html')
+    b = pw.chromium.launch(); p = b.new_page(viewport={'width': 390, 'height': 844}, reduced_motion='reduce'); errs = []; p.on('pageerror', lambda e: errs.append(str(e))); p.goto(f'file://{ROOT}/dist/bench.html')
     types = [t for t in p.evaluate("()=>TR.registry.filter(t=>TR.places[t.place]&&TR.places[t.place].ideas.length).map(t=>t.id)") if not only or t in only]
     for t in types:
         said = []; had = False

@@ -29,7 +29,7 @@
 .setseen-cap{margin:0;display:grid;align-items:center;font-size:calc(14px*min(var(--fs),1.200));line-height:1;font-weight:750;white-space:nowrap}
 /* the tape */
 .setseen-tape{border:1.500px solid var(--edge);border-radius:8px;background:var(--panel);overflow:hidden}
-.setseen-run{display:grid;grid-template-columns:var(--side) repeat(var(--n),minmax(0,1fr)) var(--tick);height:var(--rh);align-items:stretch}.setseen-run+.setseen-run{border-top:1px solid var(--line)}
+.setseen-run{display:grid;grid-template-columns:var(--side) repeat(var(--n),minmax(0,1fr)) var(--tick);height:var(--rh);align-items:stretch;line-height:1}.setseen-run+.setseen-run{border-top:1px solid var(--line)}
 .setseen-run i{display:grid;place-items:center;font-style:normal}.setseen-how{background:color-mix(in srgb,var(--line) 40%,transparent)}.setseen-icon{width:calc(var(--rh) - 7px);max-width:20px}
 .setseen-heads{display:grid;grid-template-columns:var(--side) repeat(var(--n),minmax(0,1fr)) var(--tick);height:var(--hh);align-items:center;font-size:var(--nf);line-height:1;font-weight:700;text-align:center;background:color-mix(in srgb,var(--line) 40%,transparent)}.setseen-heads b{font-size:calc(11.500px*min(var(--fs),1.120));text-align:left;padding-left:5px;font-weight:800;white-space:nowrap}.setseen-now{font-size:calc(12px*min(var(--fs),1.120));font-weight:800}
 .setseen-cell svg{height:calc(var(--rh) - 2px);max-width:100%;overflow:visible}.setseen-cell b{display:none;font-size:11.500px;font-weight:600;color:var(--mute)}.setseen-wide .setseen-cell{grid-auto-flow:column;gap:1px}.setseen-wide .setseen-cell b{display:inline}.setseen-cell .setseen-f{stroke-width:2.200}.setseen-floor{stroke:var(--ink);stroke-width:2.200;stroke-linecap:round}

@@ -99,7 +99,7 @@
     const runs = [].concat(Array.isArray(sp.run[0]) ? sp.run : [sp.run]).map(f => [f[0], W.out(sp.his, f)].concat(f.length > 1 ? [f[1]] : [])); if (runs.some(r => r[1] === null || r[1] > 99)) return null;
     const book = W.book(sp.tray, sp.max), fit = book.fit(runs).map(i => book.rows[i]), other = fit.filter(c => !TR.same(c, sp.his)), clean = r => r.stops.every(s => s.x < 100);
     for (const n of sp.next) {
-      const f = [].concat(n), v = W.out(sp.his, f); if (v === null || v > 99 || runs.some(r => r[0] === f[0] && r[2] === f[1])) continue; const ok = c => W.out(c, f) !== v, good = other.filter(ok); if (!good.length || (sp.must && !good.every(c => c.some(x => x === sp.must)))) continue;
+      const f = [].concat(n), v = W.out(sp.his, f); if (v === null || v > 99 || runs.some(r => r[0] === f[0] && r[2] === f[1])) continue; const ok = c => W.out(c, f) !== v, good = other.filter(ok); if (!good.length || sp.one && good.length > 1 || (sp.must && !good.every(c => c.some(x => x === sp.must)))) continue;
       const answer = good[0], like = other.find(c => !ok(c)), end = W.out(answer, f); if (end === null || !clean(W.path(answer, f)) || (sp.near && (!like || !TR.same(other[0], like)))) continue;
       const right = c => c && c.length && runs.every(r => W.out(c, feed(r)) === r[1]) && ok(c); if (good.some(c => within(sp.his, c))) continue; if (sp.strict && (right(fit.find(plus)) || right(nearest(sp.tray, sp.max, runs[0])) || !sp.round && right(sp.his.slice().reverse()))) continue;
       const trap = like || book.rows.filter(c => !right(c) && ok(c) && W.out(c, feed(runs[0])) !== null).map((c, i) => [Math.abs(W.out(c, feed(runs[0])) - runs[0][1]), i, c]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(l => l[2])[0]; if (!trap) continue;

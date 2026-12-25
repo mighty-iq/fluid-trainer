@@ -107,7 +107,7 @@
   /** From top to bottom: the rule, the small trees, "Before:" with the tape, "Now:" with the stage. */
   function measure(d, box, more) {
     const fs = Math.min(scale(), 1.25), n = d.who.length, W = Math.min(box.w, 520), side = Math.round((W < 300 ? 42 : 50) * Math.min(fs, 1.12)), tick = 15, cw = (W - side - tick) / n, runs = d.tape.length + Math.max(d.tests, more || 0) + (d.tests ? 1 : 0), words = Math.min(fs, 1.15) * (box.h > 400 ? 1.14 : 1), text = Math.round(Math.ceil(RULE(d).length * 6.7 * words / (W * 0.97)) * 15.4 * words + 3);
-    const cards = d.trees ? TR.clamp(Math.round(box.h * (box.h > 400 ? 0.27 : 0.21)), 52, 132) : 0, head = Math.round(15 * fs), line = Math.round(16 * fs) + (box.h > 340 ? 7 : 2), name = Math.round(13 * fs), rest = box.h - text - (cards ? cards + 6 : 0) - head - line - 5, rh = TR.clamp(rest * (d.easy ? 0.38 : 0.46) / runs, 17, 34), stage = Math.round(TR.clamp(rest - rh * runs, 84, 430));
+    const cards = d.trees ? TR.clamp(Math.round(box.h * (box.h > 400 ? 0.27 : 0.21)), 52, 132) : 0, head = Math.round(15 * fs), line = Math.round(16 * fs) + (box.h > 340 ? 7 : 2), name = Math.round(13 * fs), rest = box.h - text - (cards ? cards + 6 : 0) - head - line - 5, rh = TR.clamp(rest * (d.easy ? 0.38 : 0.46) / runs, Math.min(17, (rest - 76) / runs), 34), stage = Math.round(TR.clamp(rest - rh * runs, 76, 430));
     return { W, side, tick, cw, rh: f1(rh), text, words, cards, head, line, name, nf: Math.min(12 * fs, cw / 3.3), stage, fs, runs, words_: cw >= 66 && rh >= 22, H: Math.round(text + (cards ? cards + 6 : 0) + head + runs * rh + 5 + line + stage) };
   }
   /** Where everybody stands in this scene. Where pots don't fit one below the other, the tree is made of tags: a head and a name. */
