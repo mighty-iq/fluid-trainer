@@ -2,7 +2,7 @@
    A row is a text, one letter for each card:   s step (draws a line)   h hop (a step without a line)   r right, l left (turn on the spot)   2 … 6 so many times   ) end of the innermost repeat
                                                 g grow (as many steps as the lap of its repeat has its number)   m mirror (from here on right means left)   i ink (from here on the other ink)
    A repeat that is still open at the end of the row ends there.
-   item.data  { w, h: the paper in steps, tri: true for paper of triangles, pen: [x, y, d], lines: ['x,y,d' …] with an i behind it for the second ink, tray: the letters of the cards, max: places in the row, along: true if the pen draws along while the row is being built (heights 1 to 3), still: true if the paper is never turned (its guide or its idea says “down”), why, win, look: { lap: the lines of the first lap, for the hints } }
+   item.data  { w, h: the paper in steps, tri: true for paper of triangles, pen: [x, y, d], lines: ['x,y,d' …] with an i behind it for the second ink, tray: the letters of the cards, max: places in the row, along: true if the pen draws along while the row is being built (heights 1 to 3), waits: true at height 4, where the free corner of the keys says that the pen no longer draws along, still: true if the paper is never turned (its guide or its idea says “down”), why, win, look: { lap: the lines of the first lap, for the hints } }
    answer     a row as text. Every row that draws exactly the picture counts
    work       { cards: one letter for each place, null where it is free, open: true while a number is being chosen, pick: the number of the place whose card was tapped and is changed next, or null }
    P.build(spec) makes and checks a puzzle for the ideas in data/ideas/order-drawing.js: see there */
@@ -99,15 +99,15 @@
     return [...D.tray].map(c => key('c-' + c, c === 'x' ? `${pic('x')}<b>times</b>` : `${pic(c)}<b>${NAME[c]}</b>`, c === 'x' ? 'times: choose how often' : NAME[c], { off: full }));
   };
   /** What a new card or paper does, as long as the row is empty. */
-  const NEW = { g: ['Grow: one step in lap one, two in lap two …', 'Grow: 1 step in lap 1, 2 in lap 2 …'], m: ['Mirror: behind it, right means left. The next one turns it back.'], i: ['Other ink: behind it the pen draws in the second ink. The next one changes back.'] };
+  const NEW = { g: ['Grow: one step in lap one, two in lap two …'], m: ['Mirror: after it, right means left. The next one turns it back.'], i: ['Other ink: after it the pen draws in the second ink. The next one changes back.'] };
   /** What a tap does now, said in the free corner of the keys: why they are grey, and what a chosen card waits for. A guided puzzle says everything itself. */
   const note = (it, w, short) => {
     if (it.guide || w.open) return ''; if (chosen(w) >= 0) return short ? 'Now a key. Or the card again: out.' : 'Tap a key: it takes this place. Tap the card again to take it out.';
-    if (!w.cards.includes(null)) return short ? 'Full. Tap a card to change it.' : 'The row is full. Tap a card in it to change it.'; if (w.cards.some(Boolean)) return '';
-    const c = [...it.data.tray].find(c => NEW[c]); return c ? NEW[c][short ? 1 : 0] || NEW[c][0] : it.data.tri ? 'On this paper a turn is a sixth of the way round.' : '';
+    if (!w.cards.includes(null)) return short ? 'Full. Tap a card to change it.' : 'The row is full. Tap a card in it to change it.'; if (w.cards.some(Boolean)) return it.data.along && w.cards.some(c => /\d/.test(c || '')) ? 'This is lap one. Fill the row, and you see them all.' : '';
+    const c = [...it.data.tray].find(c => NEW[c]); return c ? NEW[c][0] : it.data.tri ? 'On this paper a turn is a sixth of the way round.' : it.data.waits ? 'The pen waits for “Draw” now.' : '';
   };
   const P = TR.place({
-    id: 'order.drawing', name: 'Do the same', version: 1, world: 'a pen that draws', plateAgain: true, again: 'Your row is still there. Tap a card in it to change it.',
+    id: 'order.drawing', name: 'Do the same', version: 2, world: 'a pen that draws', plateAgain: true, again: 'Your row is still there. Tap a card in it to change it.',
     how: 'The arrow is the pen. Tap cards: the pen does them one after the other. Right and left turn it on the spot, seen from the pen. Hop goes on without a line. “Times” repeats 2 to 6 times what is in its frame, up to the end of the row or an “end” card. Grow draws more in every lap, mirror swaps right and left, other ink changes the ink. To change a card, tap it and then a key. A line may be drawn twice.',
     levels: ['A piece, so many times', 'Turn and go on', 'There and back', 'Squares from squares', 'Laps that overlap', 'One lap looks odd'],
     ideas: [], script: {}, controls: () => null,
@@ -122,7 +122,7 @@
       if (spot < 0) return w; if (what === 'c') return x === 'x' ? { cards: w.cards, open: !w.open, pick: chosen(w) < 0 ? null : w.pick } : it.data.tray.includes(x) ? put(x) : w;
       return what === 'v' && w.open && /^[2-6]$/.test(x) ? put(x) : w;
     },
-    main: (it, w) => ({ label: 'Draw', ready: w.cards.some(Boolean) && !w.open, final: true, why: w.open ? 'First say how often.' : 'Put a card into the row first.' }),
+    main: (it, w) => { const free = !!it.data.along && w.cards.includes(null); return { label: 'Draw', ready: w.cards.some(Boolean) && !w.open && !free, final: true, why: w.open ? 'First say how often.' : free ? /x/.test(it.data.tray) ? 'Fill the row: then the pen draws every lap.' : 'Fill the row first: every place gets a card.' : 'Put a card into the row first.' }; },      // no row with a free place is ever right, and where the pen draws along it can say so
     value: (it, w) => row(w),
     fill: (it, a) => ({ cards: [...a].concat(Array(Math.max(0, it.data.max - a.length)).fill(null)), open: false, pick: null }),
     judge: (it, a) => ({ right: a.length > 0 && a.length <= it.data.max && !miss(it, a) }),
@@ -162,10 +162,10 @@
     for (const d of r.shuffle(sp.dirs || [...Array(n).keys()])) {
       const free = { w: 60, h: 60, tri: !!sp.tri, pen: [sp.tri ? 15 : 30, 30, d] }, moves = walk(free, answer); if (moves.some(m => m.out)) return null; const lines = [...drawn(moves)], dots = [free.pen].concat(moves.map(m => [m.x, m.y])).map(([x, y]) => at(free, x, y).concat(y)), x0 = Math.floor(Math.min(...dots.map(p => p[0])) + 0.01), x1 = Math.ceil(Math.max(...dots.map(p => p[0])) - 0.01), y0 = Math.min(...dots.map(p => p[2])), y1 = Math.max(...dots.map(p => p[2])), W = x1 - x0, H = y1 - y0;
       if (W > most[0] || H > most[1]) continue; const w = Math.max(sp.tri ? 5 : 4, W), h = Math.max(4, H); let dx = r.int(w - W + 1) - x0; const dy = r.int(h - H + 1) - y0; if (sp.tri) dx -= Math.floor(dy / 2);
-      const move = k => { const i = k.endsWith('i') ? 'i' : '', [x, y, e] = k.replace('i', '').split(',').map(Number); return `${x + dx},${y + dy},${e}${i}`; }, D = { w, h, tri: !!sp.tri, pen: [free.pen[0] + dx, free.pen[1] + dy, d], lines: lines.map(move).sort(), tray: sp.tray, max: answer.length, why: typeof sp.why === 'function' ? sp.why(answer) : sp.why, win: sp.win }, it = { data: D }; if (sp.along) D.along = true; if (sp.dirs) D.still = true;
+      const move = k => { const i = k.endsWith('i') ? 'i' : '', [x, y, e] = k.replace('i', '').split(',').map(Number); return `${x + dx},${y + dy},${e}${i}`; }, D = { w, h, tri: !!sp.tri, pen: [free.pen[0] + dx, free.pen[1] + dy, d], lines: lines.map(move).sort(), tray: sp.tray, max: answer.length, why: typeof sp.why === 'function' ? sp.why(answer) : sp.why, win: sp.win }, it = { data: D }; if (sp.along) D.along = true; if (sp.waits) D.waits = true; if (sp.dirs) D.still = true;
       if (sp.tri && (miss(it, answer) || D.lines.length !== lines.length)) continue; if (miss(it, answer)) return null;
       const own = walk(D, answer), first = [...answer].findIndex(c => /\d/.test(c)), one = own.filter(m => m.line && (first < 0 || m.laps[first] === 1)).map(m => m.line); if (sp.lap) D.look = { lap: [...new Set(one)] };      // the lines of the first lap, and no others
-      const quick = sp.quick.map(t).find(q => q && q.length <= D.max && miss(it, q)); if (!quick) return null;
+      const quick = sp.quick.map(t).find(q => q && (sp.along ? q.length === D.max : q.length <= D.max) && [...q].every(c => /[2-6]/.test(c) || sp.tray.includes(c)) && miss(it, q));      // where the pen draws along, only a full row can be drawn if (!quick) return null;
       return { ask: sp.ask || 'Make the pen draw this picture.', answer, trap: { move: sp.move || 'fits', answer: quick }, law: sp.law ? { without: quick } : null, d: sp.d === undefined ? 0.5 : sp.d, data: D };
     }
     return null;
