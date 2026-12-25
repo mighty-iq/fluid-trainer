@@ -102,6 +102,8 @@
     }
 
     /* ---------- Show me ---------- */
+    /** A help quotes the rule that comes to mind and shows where it breaks. As a question (“Always double”? The 16 says no.) new players took it for a tip, so here it says no at once. */
+    const no = s => s.replace(/^“([^”]+)”\? (?!Try )/, 'Not “$1”. ');
     /** First the question, then where to look, then the whole rule. After a tap in the puzzle the last step is shown again before the next one comes. */
     function show() {
       if (!canHelp()) return; const n = st.help || 0;
@@ -109,7 +111,7 @@
       if (n && !st.hint) st.hint = Math.min(2, n);
       else if (n < 2) {
         if (st.helpBefore === undefined) st.helpBefore = st.tries === 0;
-        st.help = st.hint = n + 1; if (n === 0) st.ask = TR.helps.read(item); else st.look = helps.where(item, st.work) || { at: '', say: p.ask ? p.ask(item, st.work) : item.ask };
+        st.help = st.hint = n + 1; if (n === 0) st.ask = TR.helps.read(item); else { const l = helps.where(item, st.work); st.look = l ? Object.assign({}, l, { say: no(l.say) }) : { at: '', say: p.ask ? p.ask(item, st.work) : item.ask }; }
       } else return U.sheet('<h2>The whole rule?</h2><p>It plays now, slowly, and this puzzle is over.</p><button class="btn go" data-act="tell">Show it. Counts as a miss.</button><button class="btn" data-act="close" data-first>Not yet</button>', { label: 'The whole rule', on: (a, b, close) => { if (a !== 'tell') return; close(); if (!canHelp()) return; giveUp(); } });
       TR.sound.play('tap'); talk(); bar(); save();
     }

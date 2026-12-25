@@ -190,3 +190,6 @@ Reasons and what was not followed: R22 §9. Where these lines differ from the bl
 - 2026-12-25 **From now on every second first review runs on high instead of max,** compared the same way.
 - 2026-12-25 **Set and seen doesn't open yet.** No serious problem is left, but two new players in a row didn't understand how it starts. Its first four heights are redesigned: the wires are drawn at first.
 - 2026-12-25 **What the app shows after the second miss is called "Solution".** Three test players took it for their own answer.
+- 2026-12-25 **Nine more types are open (36 of 65 with everyday cases beside them), a new one after every 9 puzzles once every kind is met.**
+- 2026-12-25 **A help that quotes a wrong idea says so at once:** Not “always double”. The 16 says no. As a question, three new players took it for a tip.
+- 2026-12-25 **Read the rival gets a lens** that draws what follows what in the record. A new player found three habits of eight; searching ten rounds in the head isn't the thinking the place is for.
