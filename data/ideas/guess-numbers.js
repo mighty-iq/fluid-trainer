@@ -116,10 +116,14 @@
     return { given: r.shuffle(pick(ins, 2).concat(pick(out, 2))), list, tests: 2, win: q => q[2] ? q[3] ? 'It wants both. A fussy gate.' : 'Odd or even was just for show.' : q[3] ? 'Turned round is fine, too.' : 'Only the distance counts.', tip: `Turned round is one question, ${kind === 1 ? 'an even number' : 'an odd number'} the other.` };
   });
   const TELL = [5, 7, 8, 9, 10, 14, 15, 16, 18, 20, 21, 24, 25, 28, 30];
+  /* Bags of sweets. No group is bigger than 13, so the numbers on the cards tell nothing; and any two small groups must not be enough either. */
+  const BAGS = [16, 18, 20, 24, 28, 30, 36, 40, 42, 45, 48, 54, 56, 60, 66, 70, 72, 75, 80, 84, 90, 96], MOST = 13;
   add('share', [5, 7], 'Which group could share one bag and not the other? Send that one.', (r, level) => {
-    const bags = level === 5 ? r.sample([12, 18, 20, 24, 30, 36, 40], 3) : r.sample([12, 16, 18, 20, 24, 28, 30, 36, 40, 42, 48, 60], 4), most = r.pick([10, 12, 15]), list = up(r, bags).map(t => ['share', t, 13]).concat(level === 5 ? [['group', most]] : []), ins = all(list, true, n => n > 1), out = all(list, false, n => n > 4 && n < 14);
-    if (ins.length < 2 || !out.length) return null; const given = r.shuffle(r.sample(ins, Math.min(3, ins.length))).concat(r.pick(out));
-    return { given, list, tests: 2, thin: ['ten', 'round', 'round'], dress: 'sweets', win: q => q[0] === 'group' ? 'No sweets at all. It only keeps the crowd small.' : `${q[1]} sweets in the bag.`, tip: 'Look for a group that could share one bag, but not the other.' };
+    for (let i = 0; i < 400; i++) {
+      const bags = r.sample(BAGS.slice(0, level === 7 ? 22 : 14), level === 5 ? 3 : 4), list = up(r, bags).map(t => ['share', t, MOST]).concat(level === 5 ? [['group', MOST]] : []), m = [0].concat(range(1, MOST).map(n => list.reduce((x, q, j) => x | (plain(q, n) ? 1 << j : 0), 0))), ins = range(2, MOST).filter(n => m[n] === 15), out = level === 5 ? range(15, 40) : range(5, MOST).filter(n => !m[n]); if (ins.length < 2 || !out.length) continue;
+      const given = r.shuffle(r.sample(ins, Math.min(level === 7 ? 2 : 3, ins.length))).concat(r.pick(out)), few = range(1, 9).filter(n => !given.includes(n)); let t = 0, c = 0; for (const x of few) for (const y of few) if (x < y) { t += groups([m[x], m[y]]); c++; } if (t / c > 0.56) continue;
+      return { given, list, tests: 2, thin: ['ten', 'round', 'round'], dress: 'sweets', win: q => q[0] === 'group' ? 'No sweets at all. It only keeps the crowd small.' : `${q[1]} sweets in the bag.`, tip: 'Look for a group that could share one bag, but not the other.' };
+    } return null;
   });
   /** A number near the others that stays out, more often above them than below. */
   const nearNo = (r, list, near) => { const top = Math.max(...near), l = all(list, false, x => near.some(y => Math.abs(x - y) < 25)), high = l.filter(x => x > top); return [r.pick(high.length && r.chance(0.6) ? high : l)]; };

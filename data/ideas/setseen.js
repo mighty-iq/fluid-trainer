@@ -143,7 +143,7 @@
   /* ---------- two hands ---------- */
   add('onlyhand', [7, 11], 'Somebody below the hand shows you only the hand. About the leader it says nothing.', (r, l) => {
     const B = 1, C = 2, E = 3, K = 4, par = [null, r.pick([0, 0, 4]), 1, r.pick([1, 2]), 0], v = r.int(2), b0 = r.int(2); if (par[1] === 4) par[4] = 0;
-    return build(r, l, { par, runs: watched(r, 2).concat([[NOT(b0), { [B]: b0 }]]), hold: { [B]: v }, see: { [C]: v }, open: [0, K], quick: () => v, move: 'else', flip: flips(l), shuffle: true, d: 0.55, why: x => `${cap(x.N(C))} is below ${x.N(B)}, so it only shows the hand. ${cap(x.L([0, K]))} are free, and nobody saw one of them.` });
+    return build(r, l, { par, runs: watched(r, 2).concat([[NOT(b0), { [B]: b0 }]]), hold: { [B]: v }, see: { [C]: v }, open: [0, K], quick: () => v, move: 'else', flip: flips(l), shuffle: true, d: 0.55, why: x => `${cap(x.N(C))} is below ${x.N(B)}, so it only shows the hand. ${cap(x.L([0, K]))} are free, and nobody sees them.` });
   });
   add('handonit', [9, 12], 'In every run that could tell, a hand was on it as well. What it does by itself nobody has seen.', (r, l) => {
     /* held alone, C moves nobody: so K and E don’t hang on it. C itself may hang on B or not */
@@ -152,7 +152,7 @@
   });
   add('whichhand', [8, 12], 'Two hands pull different ways. It followed the first, but perhaps only through the second.', (r, l) => {
     const B = 1, C = 2, K = 3, E = 4, par = [null, 0, 1, r.pick([1, 2]), 0], v = r.int(2), b0 = r.int(2), f = r.int(2);
-    return build(r, l, { par, runs: watched(r, 2).concat([[NOT(b0), { [B]: b0 }]], l > 8 ? [[NOT(b0), { [E]: b0 }]] : []), hold: { [B]: v, [C]: NOT(v) }, see: { [l > 10 ? E : 0]: f }, open: [K], quick: i => i === K ? v : f, move: 'else', flip: flips(l), shuffle: true, d: 0.5, why: x => `${cap(x.N(B))} moves ${x.L([C, K])}. If ${x.N(K)} is below ${x.N(C)}, it minds the other hand. Nobody has held ${x.N(C)} yet.` });
+    return build(r, l, { par, runs: watched(r, 2).concat([[NOT(b0), { [B]: b0 }]], l > 8 ? [[NOT(b0), { [E]: b0 }]] : []), hold: { [B]: v, [C]: NOT(v) }, see: { [l > 10 ? E : 0]: f }, open: [K], quick: i => i === K ? v : f, move: 'else', flip: flips(l), shuffle: true, d: 0.5, why: x => `${cap(x.N(B))} moves ${x.L([C, K])}. If ${x.N(K)} is below ${x.N(C)}, it minds the other hand. Nobody held ${x.N(C)} yet.` });
   });
   add('twohands', [8, 10], 'Two hands, one after the other in the chain: everybody follows the hand that is nearest.', (r, l) => {
     const B = 1, C = 2, K = 3, E = 4, par = [null, 0, 1, 2, 1], v = r.int(2), b0 = r.int(2), c0 = r.int(2), f = r.int(2);
@@ -188,10 +188,10 @@
     [{ say: 'The pig stands below the cat, so it copies the cat: tap Up.', at: 'up' }, { say: 'A hand holds the owl: it can’t copy. The frog copies it: tap Down.', at: 'down' }, { say: 'Check plays it.', at: 'main' }]);
   /* the first one that could stand in two places, the first small trees, and the first that can't be known: once each */
   const two = fixed({ who: ['duck', 'bear', 'fox'], w: [null, [0, 0], [1, 0]], easy: 1, sure: 1, maybe: [2, 0, 1], tape: [{ s: [1, 0, 0], h: [1] }], hold: [[1, 1]], see: [[0, 0]], ask: [2] }, [1], 'When the bear was held, the fox copied it. So the fox stands below the bear.',
-    [{ say: 'The fox copies the duck or the bear. Before, it went down with the bear: tap Up.', at: 'up' }, { say: 'Check shows its place.', at: 'main' }]);
+    [{ say: 'The fox copies the duck or the bear. It went down with the bear: tap Up.', at: 'up' }, { say: 'Check shows its place.', at: 'main' }]);
   two.once = 'place'; two.when = item => !!item.data.maybe; for (const id of ['nobodycares', 'lostarrow', 'wrongpal']) P.script['first_' + id] = two;
   const trees = fixed({ who: ['pig', 'mouse', 'owl'], w: [[1, 0], null, [1, 0]], easy: 1, sure: 1, trees: [[[1, 0], null, [0, 0]], [[1, 0], null, [1, 0]]], tape: [{ s: [1, 1, 1], h: [] }, { s: [0, 0, 0], h: [] }, { s: [0, 1, 1], h: [0] }], hold: [[0, 1]], see: [[1, 0]], ask: [2] }, [0], 'When the pig was held, the owl didn’t copy it. So the owl copies the mouse.',
-    [{ say: 'The pig was held down, and the owl didn’t copy it. Cross out this tree.', at: 'x0' }, { say: 'So it’s this one. Tap it to see it big.', at: 's1' }, { say: 'The owl copies the mouse, and the mouse is down: tap Down.', at: 'down' }, { say: 'Check plays it.', at: 'main' }]);
+    [{ say: 'The pig was held down, the owl didn’t copy it. Cross out this tree.', at: 'x0' }, { say: 'So it’s this one. Tap it to see it big.', at: 's1' }, { say: 'The owl copies the mouse, and the mouse is down: tap Down.', at: 'down' }, { say: 'Check plays it.', at: 'main' }]);
   trees.once = 'trees'; for (const id of ['together', 'tail', 'nearhand']) P.script['first_' + id] = trees;
   const unknown = fixed({ who: ['fox', 'cat', 'bear'], w: [null, [0, 0], [1, 0]], easy: 1, trees: [[null, [0, 0], [1, 0]], [null, [0, 0], [0, 0]]], tape: [{ s: [1, 1, 1], h: [] }, { s: [0, 0, 0], h: [] }], hold: [[1, 1]], see: [[0, 0]], ask: [2] }, ['?'], 'Both trees are left: the bear copies the cat or the fox. No run has shown which.',
     [{ say: 'Nobody was held before, so both trees fit: tap Can’t be known.', at: 'unk' }, { say: 'Check shows both.', at: 'main' }]);

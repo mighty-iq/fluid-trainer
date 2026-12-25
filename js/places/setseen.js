@@ -107,21 +107,32 @@
   /** From top to bottom: the rule, the small trees, "Before:" with the tape, "Now:" with the stage. */
   function measure(d, box, more) {
     const fs = Math.min(scale(), 1.25), n = d.who.length, W = Math.min(box.w, 520), side = Math.round((W < 300 ? 42 : 50) * Math.min(fs, 1.12)), tick = 15, cw = (W - side - tick) / n, runs = d.tape.length + Math.max(d.tests, more || 0) + (d.tests ? 1 : 0), words = Math.min(fs, 1.15) * (box.h > 400 ? 1.14 : 1), text = Math.round(Math.ceil(RULE(d).length * 6.7 * words / (W * 0.97)) * 15.4 * words + 3);
-    const cards = d.trees ? TR.clamp(Math.round(box.h * 0.2), 52, 108) : 0, head = Math.round(15 * fs), line = Math.round(16 * fs) + (box.h > 340 ? 7 : 2), name = Math.round(13 * fs), rest = box.h - text - (cards ? cards + 6 : 0) - head - line - 5, rh = TR.clamp(rest * (d.easy ? 0.38 : 0.46) / runs, 17, 34), stage = Math.round(TR.clamp(rest - rh * runs, 84, 360));
-    return { W, side, tick, cw, rh: f1(rh), text, words, cards, head, line, name, nf: Math.min(12 * fs, cw / 3.3), stage, fs, runs, words_: cw >= 60 && rh >= 22, H: Math.round(text + (cards ? cards + 6 : 0) + head + runs * rh + 5 + line + stage) };
+    const cards = d.trees ? TR.clamp(Math.round(box.h * (box.h > 400 ? 0.27 : 0.21)), 52, 132) : 0, head = Math.round(15 * fs), line = Math.round(16 * fs) + (box.h > 340 ? 7 : 2), name = Math.round(13 * fs), rest = box.h - text - (cards ? cards + 6 : 0) - head - line - 5, rh = TR.clamp(rest * (d.easy ? 0.38 : 0.46) / runs, 17, 34), stage = Math.round(TR.clamp(rest - rh * runs, 84, 430));
+    return { W, side, tick, cw, rh: f1(rh), text, words, cards, head, line, name, nf: Math.min(12 * fs, cw / 3.3), stage, fs, runs, words_: cw >= 66 && rh >= 22, H: Math.round(text + (cards ? cards + 6 : 0) + head + runs * rh + 5 + line + stage) };
   }
-  /** Where everybody stands in this scene. */
-  const spots = (d, sc, L) => place(sc.wires ? { w: sc.wires, loose: sc.loose } : null, d.who.length, L.W, L.stage, { node: [UP, LOW, WIDE], name: L.name, most: 1.9, gap: 12, far: 26, step: 15, ok: 0.85 });
+  /** Where everybody stands in this scene. Where pots don't fit one below the other, the tree is made of tags: a head and a name. */
+  function spots(d, sc, L) {
+    const n = d.who.length; if (!sc.wires) return place(null, n, L.W, L.stage, { node: [UP, LOW, WIDE], name: L.name, most: 1.9 }); const sh = { w: sc.wires, loose: sc.loose }, A = place(sh, n, L.W, L.stage, { node: [UP, LOW, WIDE], name: L.name, most: 2.2, gap: 12, far: 30, step: 999, ok: 0 }); if (A.s >= 0.85) return A;
+    const B = place(sh, n, L.W, L.stage - 4, { node: [14, 14, 48], name: 0, most: 1.35, gap: 8, far: 24, step: 15, ok: 0.58 }); B.y = B.y.map(y => y + 2); return Object.assign(B, { tags: true, wide: B.stairs ? B.cell : Math.min(B.cell - 4, 74 * Math.max(1, B.s)) });
+  }
 
   /* ---------- drawing the stage ---------- */
   /** One line of the tree: from the pot above to the one below, dotted with a "?" where it is only possible, with ≠ where it means the opposite. */
-  function lines(P, sc, L) {
-    return P.lines.map(q => { const { from: a, to: b } = q, s = P.s, dir = Math.sign(P.x[b] - P.x[a]) || 0, slant = P.stairs || q.loose, v = sc.st[b], top = v === 1 ? UP : v === 0 ? 3 : 10, x1 = P.x[a] + (slant ? dir * 13 * s : 0), y1 = P.y[a] + (slant ? 20 * s : LOW * s + L.name + 1), x2 = P.x[b] - (slant ? dir * 17 * s : 0), y2 = P.y[b] + (P.stairs ? 7 * s : -(q.loose ? 3 : top) * s - 2), live = (sc.live || []).includes(b), mx = x1 + (x2 - x1) * 0.55, my = y1 + (y2 - y1) * 0.55;
-      return `<g class="setseen-wire${live ? ' setseen-live' : ''}${q.loose ? ' setseen-loose' : ''}"><path class="setseen-line" d="M${f1(x1)} ${f1(y1)}L${f1(x2)} ${f1(y2)}"/>${q.opp || q.loose ? `<circle cx="${f1(mx)}" cy="${f1(my)}" r="7.500"/><path class="${q.opp ? 'setseen-turn' : 'setseen-may'}" transform="translate(${f1(mx)} ${f1(my)})" d="${q.opp ? TURN : SIGN['?']}"/>` : ''}</g>`; }).join('');
+  function lines(P, sc, L, signs) {
+    return P.lines.map(q => { if (signs && !q.opp) return ''; const { from: a, to: b } = q, s = P.s, dir = Math.sign(P.x[b] - P.x[a]) || 0, v = sc.st[b], top = v === 1 ? UP : v === 0 ? 3 : 10, live = (sc.live || []).includes(b), t = P.tags, half = t ? P.wide / 2 : 0;
+      const [x1, y1, x2, y2] = t ? P.stairs ? [P.x[a] + dir * half * 0.5, P.y[a] + 14 * s, P.x[b] - dir * half, P.y[b]] : [P.x[a] + (q.loose ? dir * half : 0), P.y[a] + (q.loose ? 0 : 14 * s), P.x[b] + (q.loose ? -dir * half * 0.3 : 0), P.y[b] - 14 * s] : [P.x[a] + (q.loose ? dir * 13 * s : 0), P.y[a] + (q.loose ? 20 * s : LOW * s + L.name + 1), P.x[b] - (q.loose ? dir * 17 * s : 0), P.y[b] - (q.loose ? 3 : top) * s - 2], side = t && q.opp, mx = side ? P.x[b] + half - 3 : x1 + (x2 - x1) * (q.opp ? 0.88 : 0.55), my = side ? P.y[b] - 14 * s : y1 + (y2 - y1) * (q.opp ? 0.88 : 0.55), r = t ? 6 : 7.5;      // on tags the sign for the opposite sits on the corner of the one that does it
+      return `<g class="setseen-wire${live ? ' setseen-live' : ''}${q.loose ? ' setseen-loose' : ''}">${signs ? '' : `<path class="setseen-line" d="M${f1(x1)} ${f1(y1)}L${f1(x2)} ${f1(y2)}"/>`}${(q.opp && (!t || signs)) || q.loose ? `<circle cx="${f1(mx)}" cy="${f1(my)}" r="${r}"/><path class="${q.opp ? 'setseen-turn' : 'setseen-may'}" transform="translate(${f1(mx)} ${f1(my)}) scale(${r / 7.5})" d="${q.opp ? TURN : SIGN['?']}"/>` : ''}</g>`; }).join('');
+  }
+  /** Somebody as a tag: on the left what it does, as on the tape or as marked, on the right its name. */
+  function tag(d, sc, P, i) {
+    const k = d.who[i], s = P.s, w = P.wide, v = sc.st[i], held = (sc.hold || {})[i] !== undefined, m = (sc.marks || {})[i], asked = m !== undefined, u = Math.min(s, P.stairs ? 0.75 : 1.15), cx = -w / 2 + 14 * u, set = asked && m !== null, kind = sc.bad === i ? ' setseen-bad' : (sc.wrong || []).includes(i) ? ' setseen-wrong' : (sc.good || []).includes(i) ? ' setseen-good' : asked && sc.sel === i ? ' setseen-sel' : asked ? ' setseen-asked' : '';
+    const pic = asked && (v === null || v === '?' || set) ? `<circle class="setseen-badge setseen-ask${set ? ' setseen-set' : ''}" r="9.500"/><path class="setseen-mark${set ? ' setseen-set' : ''}" d="${SIGN[m === null ? '?' : m]}"/>` : `${v === 1 ? `<g transform="translate(${held ? 2 : 0} -1) scale(.62)">${HEAD[k].body}</g>` : ''}<path class="setseen-floor" d="M-10 10h20"/>${held ? `<g transform="translate(-15 -8) scale(.62)"><path class="setseen-hand" d="${HAND}"/></g>` : ''}`;
+    return `<g class="setseen-c${HEAD[k].c}" data-who="${k}"><g data-k="b${i}" transform="translate(${f1(P.x[i])} ${f1(P.y[i])})"><rect class="setseen-pot setseen-tag${kind}" x="${f1(-w / 2)}" y="${f1(-14 * s)}" width="${f1(w)}" height="${f1(28 * s)}" rx="7"/><g transform="translate(${f1(cx)} 0) scale(${f1(u * 100) / 100})">${pic}</g></g></g><text class="setseen-name" x="${f1(P.x[i] + 12 * u)}" y="${f1(P.y[i] + 4)}" text-anchor="middle" font-size="${f1(Math.min(12.5, (w - 28 * u) / 2.9))}">${k}</text>`;
   }
   /** Everybody on stage. sc: { st: [1 | 0 | null: nobody knows], hold: { who: state }, see: { who: state }, marks: { who: mark | null }, sel, pick, wires: the tree | undefined: side by side, loose, live, good: [who came out as marked], bad: who didn't } */
   function stage(d, sc, L) {
-    const P = spots(d, sc, L), s = P.s, out = [], hold = sc.hold || {}, see = sc.see || {}, marks = sc.marks || {}, room = P.cell >= 62 * L.fs;
+    const P = spots(d, sc, L); if (P.tags) return `<svg class="setseen-svg" width="${L.W}" height="${L.stage}" viewBox="0 0 ${L.W} ${L.stage}" aria-hidden="true">${lines(P, sc, L)}${d.who.map((_, i) => tag(d, sc, P, i)).join('')}${lines(P, sc, L, true)}</svg>`;
+    const s = P.s, out = [], hold = sc.hold || {}, see = sc.see || {}, marks = sc.marks || {}, room = P.cell >= 62 * L.fs;
     d.who.forEach((k, i) => {
       const x = P.x[i], v = sc.st[i], held = hold[i] !== undefined, up = v === 1, y = P.y[i] + (up ? -10 : 10) * s, H = HEAD[k], asked = marks[i] !== undefined, mark = asked ? marks[i] : undefined, half = v === '?', is = !held && !asked && (v === 1 || v === 0);
       const pot = `<path class="setseen-pot${asked ? ' setseen-asked' : ''}${sc.sel === i || sc.pick === i ? ' setseen-sel' : ''}${sc.bad === i ? ' setseen-bad' : (sc.wrong || []).includes(i) ? ' setseen-wrong' : (sc.good || []).includes(i) ? ' setseen-good' : ''}" d="M-16.500 0h33v6h-2.300l-2.700 25h-23L-14.200 6h-2.300Z"/><path class="setseen-rim" d="M-14.200 6h28.400"/>`;
@@ -133,7 +144,7 @@
   }
   /** A small tree: only the heads, and the lines between them. */
   function mini(d, w, W, H) {
-    const P = place({ w }, d.who.length, W, H, { node: [12, 12, 27], name: 0, most: 1.15, gap: 7, far: 14, step: 11, ok: 0.62 }), s = P.s;
+    const P = place({ w }, d.who.length, W, H, { node: [12, 12, 23], name: 0, most: 1.6, gap: 5, far: 16, step: 11, ok: 0.45 }), s = P.s;
     return `<svg class="setseen-mini" width="${f1(W)}" height="${f1(H)}" viewBox="0 0 ${f1(W)} ${f1(H)}" aria-hidden="true">${P.lines.map(q => { const x1 = P.x[q.from], y1 = P.y[q.from], x2 = P.x[q.to], y2 = P.y[q.to]; return `<path class="setseen-line" d="M${f1(x1)} ${f1(y1)}L${f1(x2)} ${f1(y2)}"/>`; }).join('')}${d.who.map((k, i) => `<g class="setseen-c${HEAD[k].c}" data-who="${k}" transform="translate(${f1(P.x[i])} ${f1(P.y[i])}) scale(${f1(s * 66) / 100})">${HEAD[k].body}${HEAD[k].more}<circle ${K} cx="${-HEAD[k].e[0]}" cy="${HEAD[k].e[1]}" r="2"/><circle ${K} cx="${HEAD[k].e[0]}" cy="${HEAD[k].e[1]}" r="2"/></g>`).join('')}</svg>`;
   }
   /** One of the small trees with its two buttons: the tree itself lays it out big, the corner crosses it out. */
@@ -148,7 +159,7 @@
   function nextRow(d, w) {
     const { hold, see } = setup(d); return `<div class="setseen-run setseen-next" data-at="next" aria-label="Now"><i class="setseen-how setseen-now">Now:</i>${d.who.map((k, i) => { const held = hold[i] !== undefined, m = held ? hold[i] : see[i] !== undefined ? see[i] : w.m[d.ask.indexOf(i)]; return cell(k, m, held, held || see[i] !== undefined ? '' : ' setseen-mine', m === null || m === '?'); }).join('')}<i class="setseen-tick"></i></div>`;
   }
-  const said = (d, q) => (q.h.length ? q.h.map(i => `${nm(d, i)} held ${pose(q.s[i])}`).join(', ') : 'nobody held') + ': ' + d.who.map((k, i) => `${k} ${pose(q.s[i])}`).join(', ');
+  const said = (d, q) => (q.h.length ? q.h.map(i => `${nm(d, i)} held ${pose(q.s[i])}`).join(', ') : 'no hand') + ': ' + d.who.map((k, i) => `${k} ${pose(q.s[i])}`).join(', ');
 
   /* ---------- the film: what happens after Check ---------- */
   const setup = d => ({ hold: pairs(d.hold), see: pairs(d.see) });
@@ -205,12 +216,12 @@
   const scene = (it, w) => {
     const d = D(it), { hold, see } = setup(d); if (w.won) { const l = film(it, w.m, w).l; return Object.assign({}, l[l.length - 1]); }
     if (w.mode === 'test') { const i = w.fresh ? w.fed[w.fed.length - 1] : null, t = i === null ? null : test(d, i); return { st: t ? t.s : d.now, hold: t ? { [i]: t.s[i] } : {}, pick: w.x === null ? undefined : w.x, cap: tests(d, w) }; }
-    return { st: d.who.map((_, i) => hold[i] !== undefined ? hold[i] : see[i] !== undefined ? see[i] : w.m[d.ask.indexOf(i)] === '?' ? '?' : w.m[d.ask.indexOf(i)]), hold, see, marks: pairs(d.ask.map((i, k) => [i, w.m[k]])), sel: d.ask[w.s], wrong: (w.off || []).map(k => d.ask[k]), good: w.off ? d.ask.filter((_, k) => !w.off.includes(k) && !(w.new || []).includes(k)) : [], wires: d.known || d.maybe ? d.w : d.trees && w.k !== null && w.k !== undefined ? d.trees[w.k] : undefined, loose: d.maybe, cap: 'Now:' };
+    return { st: d.who.map((_, i) => hold[i] !== undefined ? hold[i] : see[i] !== undefined ? see[i] : w.m[d.ask.indexOf(i)] === '?' ? '?' : w.m[d.ask.indexOf(i)]), hold, see, marks: pairs(d.ask.map((i, k) => [i, w.m[k]])), sel: d.ask[w.s], wrong: (w.off || []).map(k => d.ask[k]), good: w.off ? d.ask.filter((_, k) => !w.off.includes(k) && !(w.new || []).includes(k)) : [], wires: d.known || d.maybe ? d.w : d.trees && w.k !== null && w.k !== undefined ? d.trees[w.k] : undefined, loose: d.maybe, cap: d.trees && (w.k === null || w.k === undefined) ? 'Now: tap a small tree to see it big.' : 'Now:' };
   };
   const tests = (d, w) => { const l = left(d, w); return l < 1 ? 'No tests left. Tap Answer.' : w.fed.length ? `${l} ${l === 1 ? 'test' : 'tests'} left.` : `You have ${l} ${l === 1 ? 'test' : 'tests'}.`; };
   /** Where a finger goes: the asked ones, or all of them while one tests. */
   function hits(it, w, L, sc) {
-    const d = D(it), test_ = w.mode === 'test', l = w.won ? [] : test_ ? seq(d.who.length) : d.ask, P = spots(d, sc, L), wd = Math.max(37, Math.min(P.cell - 2, 46 * P.s)); return l.map(i => { const k = d.ask.indexOf(i), v = test_ ? d.now[i] : w.m[k], on = test_ ? w.x === i : d.ask[w.s] === i, x = TR.clamp(P.x[i] - wd / 2, 0, L.W - wd), y = Math.max(0, P.y[i] - UP * P.s), h = Math.max(37, Math.min(L.stage, P.y[i] + LOW * P.s + L.name) - y); return `<button class="setseen-hit" data-do="${test_ ? 'n' : 'c'}${i}" data-at="p${i}" aria-pressed="${on}" aria-label="${d.who[i]}, ${test_ ? 'now ' + pose(v) : v === null ? 'no mark yet' : v === '?' ? 'can’t be known' : pose(v)}${!test_ && (w.off || []).includes(k) ? ', not right yet' : ''}"${test_ && left(d, w) < 1 ? ' disabled' : ''} style="left:${f1(x)}px;top:${f1(Math.min(y, L.stage - h))}px;width:${f1(wd)}px;height:${f1(h)}px"></button>`; }).join('');
+    const d = D(it), test_ = w.mode === 'test', l = w.won ? [] : test_ ? seq(d.who.length) : d.ask, P = spots(d, sc, L), wd = Math.max(37, P.tags ? P.wide : Math.min(P.cell - 2, 46 * P.s)), up_ = (P.tags ? 14 : UP) * P.s, low_ = P.tags ? 14 * P.s : LOW * P.s + L.name; return l.map(i => { const k = d.ask.indexOf(i), v = test_ ? d.now[i] : w.m[k], on = test_ ? w.x === i : d.ask[w.s] === i, x = TR.clamp(P.x[i] - wd / 2, 0, L.W - wd), h = Math.max(37, up_ + low_), y = Math.max(0, P.y[i] - up_ - (h - up_ - low_) / 2); return `<button class="setseen-hit" data-do="${test_ ? 'n' : 'c'}${i}" data-at="p${i}" aria-pressed="${on}" aria-label="${d.who[i]}, ${test_ ? 'now ' + pose(v) : v === null ? 'no mark yet' : v === '?' ? 'can’t be known' : pose(v)}${!test_ && (w.off || []).includes(k) ? ', not right yet' : ''}"${test_ && left(d, w) < 1 ? ' disabled' : ''} style="left:${f1(x)}px;top:${f1(Math.min(y, L.stage - h))}px;width:${f1(wd)}px;height:${f1(h)}px"></button>`; }).join('');
   }
   const row = (d, q, k, L, cls, tick) => `<div class="setseen-run${cls}" data-at="t${k}" data-k="t${k}" aria-label="${TR.esc(said(d, q))}">${cells(d, q, tick)}</div>`;
   function plate(it, w, box) {

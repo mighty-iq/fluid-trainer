@@ -17,7 +17,7 @@ for (const i of P.ideas) for (let l = i.lv[0]; l <= i.lv[1]; l++) for (let s = 1
   /* 10: two opposite steps one after the other below the hand */
   if (i.id === 'oppositechain') { bad.chains++; const H = d.hold[0][0]; if (!d.ask.some(a => { let k = a, n = 0; while (d.w[k]) { n += d.w[k][1]; k = d.w[k][0]; if (k === H) return n > 1; } return false; })) bad.chain++; }
   /* 5: whoever meets "or always the opposite" here has a guided puzzle before it that shows it */
-  if (/or always the opposite/.test(S.RULE(d))) { const g = P.script['first_' + i.id]; if (!g || g.when && !g.when(it) || !/opposite/.test(TR.scripted('setseen', 'first_' + i.id).guide.map(x => x.say).join(' '))) bad.open++; }
+  if (/or always does the opposite/.test(S.RULE(d))) { const g = P.script['first_' + i.id]; if (!g || g.when && !g.when(it) || !/opposite/.test(TR.scripted('setseen', 'first_' + i.id).guide.map(x => x.say).join(' '))) bad.open++; }
 }
 for (const [id, n] of Object.entries(names)) ok(n > 0, id + ' makes no puzzles');
 for (const [id, c] of Object.entries(copy)) ok(c.right === 0, `${id}: in ${share(c.right, c.n)} % a line of the tape shows the next run, and copying it is right`);
