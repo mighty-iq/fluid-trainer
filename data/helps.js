@@ -22,7 +22,7 @@
   const said = s => { const m = /^“(.+?)”[?]?(.*)$/.exec(s); return m ? { rule: m[1], rest: m[2].trim() } : null; };
   /** The first of these that is short enough. */
   const fit = (at, ...l) => { const say = l.find(s => s && size(s) <= 16); return say ? { at, say } : null; };
-  Object.defineProperty(H, 'read', { value: it => { const h = H[it.place], m = it.trap && it.trap.move, move = m === h.ask || h.kinds && h.kinds[m] ? m : h.ask; return { move, kind: h.kinds && h.kinds[move] || h.kind }; } });
+  Object.defineProperty(H, 'read', { value: it => { const h = H[it.place], m = it.trap && it.trap.move, more = h.kinds || {}, move = ['fits', 'settle', 'else'].includes(m) && (m === h.ask || more[m]) ? m : h.ask; return { move, kind: more[m] || more[move] || h.kind }; } });
 
   /* ---------- rules that somebody would hold: the quick one, and where it stops ---------- */
   /** The full lines of a table, in the way its rule runs. */

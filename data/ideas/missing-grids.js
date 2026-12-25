@@ -329,7 +329,7 @@
   const quick = it => { if (!it.trap) return null; const D = P.data(it), q = P.reason(it, it.trap.answer); return q.end !== 'breaks' || q.say ? null : { i: q.bad.i, row: Math.floor(q.bad.i / D.w) + 1, name: cap((K[q.R[0]] || L[q.R[0]]).say(q.R, D.w, D.h)) }; };
   const NONE = ['touches no other', 'touches one other', 'touches two others'];
   TR.helps['missing.grids'] = {
-    ask: 'fits', kind: 'Say a rule for the whole picture in words. Then try it on every row.',
+    ask: 'fits', kind: 'Say a rule for the picture in words. Then try it on every row.',
     where(it) {
       const q = quick(it), D = P.data(it); if (q) return { at: 'c' + q.i, say: first([`“${q.name}”? Look at row ${q.row}.`, `The first rule that comes to mind breaks in row ${q.row}.`]) };
       const v = D.t, l = range(v.length).filter(i => v[i] === 'b').map(i => ({ i, n: count(around(i, D.w, D.h).map(j => v[j]), 'b'), q: count(around(i, D.w, D.h).map(j => v[j]), '?') })).filter(x => x.q && x.n < 2).sort((a, b) => b.q - a.q)[0];

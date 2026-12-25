@@ -191,11 +191,11 @@
     ask: 'fits', kind: 'Say his habit in words. Then try it on every round.', kinds: { else: 'Which habits fit? How many of them are there?', plan: 'What does your first sign make him play?' },
     where(it, w) {
       const d = it.data, T = records(it, w.g), X = T[0], n = X.y.length;
-      if (d.odds) { const o = d.odds, i = [0, 1, 2].filter(x => x !== o.last).sort((a, b) => TR.sum(o.rows[b]) - TR.sum(o.rows[a]))[0], m = Math.max(...o.rows[i]); return fit('o' + i, `The most here: ${num(m)}. Out of how many? And in the other rows?`); }
+      if (d.odds) { const o = d.odds, i = [0, 1, 2].filter(x => x !== o.last).sort((a, b) => TR.sum(o.rows[b]) - TR.sum(o.rows[a]))[0], m = Math.max(...o.rows[i]); return fit('o' + i, `The most here: ${num(m)}. What share of its row is that? And in the others?`); }
       if (d.t) { const k = d.loose, A = T[k]; return fit(id(k, A.y.length - 1), 'Always the same sign against him. What would he do against another one?'); }
       if (d.no !== undefined) return fit(id(0, n), 'His card for this round lies there already. Yours decides the one after it.');
-      const m = quick(it, w); if (m) return fit(id(0, m.b), `“${claim(m.h)}”? Look at round ${m.b + 1}.`, `The first habit that comes to mind breaks in round ${m.b + 1}.`);
-      return fit(id(0, 1), 'Look at his sign here, and at yours one round before.');
+      const from = Math.max(0, n - 12), m = quick(it, w); if (m && m.b >= from) return fit(id(0, m.b), `“${claim(m.h)}”? Look at round ${m.b + 1}.`, `The first habit that comes to mind breaks in round ${m.b + 1}.`);
+      return fit(id(0, from + 1), 'Look at his sign here, and at yours one round before.');
     },
     decided(it) { const m = quick(it); return m && fit(id(0, m.b), `“${claim(m.h)}” breaks here, in round ${m.b + 1}.`, `The first habit that comes to mind breaks here, in round ${m.b + 1}.`); }
   };

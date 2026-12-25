@@ -76,7 +76,7 @@ A **law** is one thought that is the key to puzzles in unlike places. Players ne
 |---|---|---|---|---|---|---|---|---|---|---|
 | **What lights it?** | 4 Which test decides? | tester | Which things set the machine off, alone or together? Test, then decide. | choose + tap | The machine runs the one test your answer gets wrong. | your tests, one more allowed | needs two; blockers; chance | live set of causes after each test | T | own engine (M2) |
 | **What broke?** | 15 What explains all of it? | solver | A wiring map and a list of symptoms. Find the smallest cause that explains all of them, then the check that settles it. | tap | Your fault is switched on in the map and stops at the first lamp that doesn't match. | the map, your fault grey | a lit lamp that proves nothing; two faults | all fault sets tried; one smallest | T | own engine (M2) |
-| **Set or seen** | 4 Which test decides? | tester | Animals in pots, up or down. Some runs were only watched, in others a hand held one of them. What will the next run do? | choose + tap | The hand turns the switch as you said, and the next run does something else. | your tests | things that move together without causing each other | all networks that fit agree | T | own engine (M3) |
+| **Set or seen** | 4 Which test decides? | tester | Animals in pots that copy each other. Some runs were only watched, in others a hand held one of them. What will the next run do? | choose + tap | The hand turns the switch as you said, and the next run does something else. | your tests | things that move together without causing each other | all networks that fit agree | T | own engine (M3) |
 
 ### How much, how sure?
 

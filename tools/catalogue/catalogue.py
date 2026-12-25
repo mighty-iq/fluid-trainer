@@ -94,7 +94,7 @@ place('enough', 'Enough?', 'true', 19, 'solver', 'Is it settled yet? Tap the ans
 
 place('spark', 'What lights it?', 'cause', 4, 'tester', 'Which things set the machine off, alone or together? Test, then decide.', 'choose + tap', 'needs two; blockers; chance', 'live set of causes after each test')
 place('fault', 'What broke?', 'cause', 15, 'solver', 'A wiring map and a list of symptoms. Find the smallest cause that explains all of them, then the check that settles it.', 'tap', 'a lit lamp that proves nothing; two faults', 'all fault sets tried; one smallest')
-place('setseen', 'Set or seen', 'cause', 4, 'tester', 'Animals in pots, up or down. Some runs were only watched, in others a hand held one of them. What will the next run do?', 'choose + tap', 'things that move together without causing each other', 'all networks that fit agree')
+place('setseen', 'Set or seen', 'cause', 4, 'tester', 'Animals in pots that copy each other. Some runs were only watched, in others a hand held one of them. What will the next run do?', 'choose + tap', 'things that move together without causing each other', 'all networks that fit agree')
 
 place('barter', 'Swap your way', 'much', 10, 'solver', 'Stalls that swap one way only. Plan the way that brings most home before anything moves.', 'build', 'a trade that looks good and is not', 'exact search', 'figure-weight tests: no pictured scales, no equations with a missing amount')
 place('mix', 'Mixtures', 'much', 10, 'solver', 'Which mix is stronger, faster, cheaper? Compare without calculating.', 'tap', 'ratios against amounts; combined mixes that turn the answer round', 'exact fractions')

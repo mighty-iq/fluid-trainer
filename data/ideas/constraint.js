@@ -164,7 +164,7 @@
     where(it, w) {
       const d = it.data, { A, B } = open(d, w), l = [];
       for (const [k, X, n, e] of [['r', A, d.C, d.rows], ['c', B, d.R, d.cols]]) X.forEach((m, i) => { if (!e[i].some(Boolean)) return; const ways = size32(m), left = seq(n).filter(j => (k === 'r' ? w.on[i][j] : w.on[j][i]) === '.'), sure = left.some(j => { const a = fix(m, j, 1, n); return !a || a === m; }); l.push({ at: k + i, k, i, ways, left: left.length, sure }); });
-      const none = l.find(x => !x.ways); if (none) return { at: none.at, say: `With these lamps ${name(none.k, none.i)} can’t work any more. Something in it or across it is wrong.` };
+      const none = l.find(x => !x.ways); if (none) return { at: none.at, say: `With these lamps ${name(none.k, none.i)} can’t work any more. Something in or across it is wrong.` };
       const x = l.filter(y => y.left && y.sure).sort((p, q) => p.ways - q.ways)[0]; if (x) return { at: x.at, say: x.ways === 1 ? `Look at the signs of ${name(x.k, x.i)}. How many ways are there to fill it?` : `There are ${num(x.ways)} ways to fill ${name(x.k, x.i)}. What is the same in all of them?` };
       const t = order(d).find(o => o.t); if (t && l.some(y => y.left)) return { at: t.at, say: `Two lines are tied here. What do you know about one that helps the other?` };
       const z = l.filter(y => y.left).sort((p, q) => p.ways - q.ways)[0]; if (z) return { at: z.at, say: `No line helps alone. Try one way to fill ${name(z.k, z.i)}, and see what breaks.` };

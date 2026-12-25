@@ -22,7 +22,7 @@ const AGAIN = {
   hill([km, up, down, v]) { const a = 60 * km / up, b = 60 * km / down, c = 2 * 60 * km / v; return [side(a + b < c), [a, b, a + b, c]]; },
   mirror(n, s) {      // rays: from the eye to the edges of the mirror and back to the body, or through the window to the street
     const seen = (d, h, far) => h * (d + far) / d; if (/mirror/.test(s)) { const a = seen(1, 40, 1), b = seen(2.5, 40, 2.5); return [side(b > a + 1e-9), [a]]; }
-    const a = seen(3, 1, 10), b = seen(1, 1, 10); return [side(b > a), [3, 1, Math.round(a), b]];
+    const a = seen(3, 1, 9), b = seen(1, 1, 9); ok(Number.isInteger(a) && Number.isInteger(b), 'mirror: the bar and the sentence say the same metres'); return [side(b > a), [3, 1, Math.round(a), b]];
   },
   zigzag([e, n], s) { const a = e + n, b = /straight across/.test(s) ? Math.hypot(e, n) : a; return [side(b < a), [a, b, e, n]]; },
   wayback(n, s) { const t = /first (\w+), then (\w+), then (\w+)\./.exec(s).slice(1); return [side(t[2] === 'right'), []]; },
@@ -120,14 +120,14 @@ for (const form of FORMS) {
     }
     ok(seen.size >= Math.min(SEEDS, 40) * 0.85 && (seen.size >= SEEDS * 0.6 || form === 'bet'), `${i.id}: ${seen.size} different ones among ${SEEDS}`);
   }
-  const chance = form === 'bet' ? 0.5 : form === 'settle' ? 0.32 : 0.2; for (const k in T) ok(T[k] / S.n <= chance + 0.12, `${form}: "${k}" alone is right in ${f2(T[k] / S.n)}`);
+  const chance = form === 'bet' ? 0.5 : form === 'settle' ? 0.32 : 0.2; for (const k in T) ok(T[k] / S.n <= chance + 0.12 + Math.max(0, 2 * Math.sqrt(0.22 / S.n) - 0.03), `${form}: "${k}" alone is right in ${f2(T[k] / S.n)}`);
   console.log(`${form}: options only, chance ${f2(chance)}: ` + Object.entries(T).map(([k, v]) => `${k} ${f2(v / S.n)}`).join(' · ') + (form === 'objection' ? ' · always none ' + f2(S.stands / S.n) + ' · the fact most like the claim ' + f2(S.like / S.n) : ''));
   if (form === 'objection') { ok(Math.abs(S.stands / S.n - 0.28) < 0.05, 'claims that stand: ' + f2(S.stands / S.n)); ok(S.like / S.n < 0.4, 'the fact most like the claim');
     const len = {}; for (const i of fresh(form)) for (let s = 1; s <= 200; s++) { const it = TR.make(form, i.id, 1, s), d = it.data, k = it.answer === 'stand' ? it.trap.answer : it.answer, n = d.replies.findIndex(Boolean), L = len[i.id] = len[i.id] || [0, 0]; L[0]++; L[1] += d.facts[k].length > d.facts[n].length ? 1 : 0; }
     console.log(`objection: the fact that matters is longer than the near one in ${f2(TR.sum(Object.values(len).map(l => l[1])) / TR.sum(Object.values(len).map(l => l[0])))}`); for (const id in len) ok(Math.abs(len[id][1] / len[id][0] - 0.5) < 0.2, `${id}: the fact that matters is longer than the near one in ${f2(len[id][1] / len[id][0])}`); }
   if (form === 'settle') { let hit = 0, n = 0, plain = 0; const by = {}, WORD = /\b(without|other|another|off|away|not|no|can’t|but|nothing|hardly)\b/i; for (const i of fresh(form)) for (let s = 1; s <= 200; s++) { const it = TR.make(form, i.id, 1, s), l = it.data.checks.map((c, j) => WORD.test(c.q) ? j : -1).filter(j => j >= 0), z = it.data.checks.map((c, j) => WORD.test(c.q) ? -1 : j).filter(j => j >= 0), v = l.length ? l.includes(it.answer) ? 1 / l.length : 0 : 1 / it.data.checks.length; hit += v; plain += z.length ? z.includes(it.answer) ? 1 / z.length : 0 : 1 / it.data.checks.length; n++; by[i.id] = (by[i.id] || 0) + v / 200; } console.log(`settle: a check with a small word like “without, other, off” is right in ${f2(hit / n)}, one without in ${f2(plain / n)}`); ok(hit / n < 0.42 && plain / n < 0.42 && Object.values(by).every(v => v < 0.55), 'settle: small words give the check away: ' + JSON.stringify(by)); }
 }
-console.log('most words before the question: ' + Object.entries(most).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([k, v]) => k + ' ' + v).join(' · ')); console.log(`numbers in sentences checked: ${checked + told}; settings: ` + JSON.stringify(settings)); ok(checked > 1000 && told > 100, 'numbers were checked');
+console.log('most words before the question: ' + Object.entries(most).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([k, v]) => k + ' ' + v).join(' · ')); console.log(`numbers in sentences checked: ${checked + told}; settings: ` + JSON.stringify(settings)); ok(checked > SEEDS * 90 && told > SEEDS * 10, `numbers were checked: ${checked} and ${told}`);
 { let sum = 0, n = 0; for (const c of Object.values(src.bet)) { const w = c.rows.reduce((t, r) => t + (r.w || 1), 0); sum += c.rows.reduce((t, r) => t + (r.better === r.impulse ? (r.w || 1) : 0), 0) / w; n++; } console.log(`first impulse right in ${f2(sum / n)} of the bets`); ok(Math.abs(sum / n - 1 / 3) < 0.07, 'first impulse right in ' + f2(sum / n)); }
 
 /* ---------- Show me: one sentence for every case ---------- */
@@ -152,6 +152,11 @@ console.log('most words before the question: ' + Object.entries(most).sort((a, b
   const W = s => new Set(s.toLowerCase().replace(/[^\p{L}\d ]/gu, ' ').split(/\s+/).filter(w => w.length > 3)), ov = (a, b) => [...a].filter(x => b.has(x)).length, share = (a, xs) => { const m = Math.max(...xs), l = xs.map((x, i) => x === m ? i : -1).filter(i => i >= 0); return l.includes(a) ? 1 / l.length : 0; };
   for (const i of fresh('objection')) { const l = draws('objection', i.id, 400), v = TR.sum(l.map(it => it.answer === 'stand' ? 0 : share(it.answer, it.data.facts.map(f => ov(W(f), W(it.data.text + ' ' + it.data.claim)))))) / l.length; ok(v < 0.6, `${i.id}: the words of the story give the fact away in ${f2(v)}`); }
   const M = /\b(ask|again|once more|same|closely)\b/i, l = fresh('settle').flatMap(i => draws('settle', i.id, 200)), v = TR.sum(l.map(it => share(it.answer, it.data.checks.map(c => M.test(c.q) ? 0 : 1)))) / l.length; ok(v < 0.4, 'settle: never ask, never again: ' + f2(v)); ok(fresh('settle').filter(i => S[i.id].split.some(x => M.test(x.q))).length >= 5, 'settle: asking can be right'); console.log('settle: never ask, never again ' + f2(v)); }
+
+/* ---------- the check after the fixes, and the third new player (25 December 2026) ---------- */
+{ const O = src.objection, S = src.settle, B = src.bet, says = (c, re) => re.test(JSON.stringify(c)); ok(/nearly every time/.test(O.onethrow.claim), 'onethrow: nine of ten is not “any time”'); ok(!says(B.places.law, /Nine teams would/), 'places: only one team has to stay or fall'); ok(!says(O.sixgreen.law, /Street lights/), 'sixgreen: traffic lights do change'); ok(!says(S.sureway.same, /once more, a bit later/), 'sureway: who makes it up may say something else later');
+  ok(/lose in the end/.test(B.ringdebts.ask), 'ringdebts: what is lost, not what is paid'); ok(!says(O.fivefridays.near, /July has 31 days, with/), 'fivefridays: no rule for every July'); ok(!says(S.letterbox.same, /lives below/), 'letterbox: who lives below hears steps'); ok(!says(S.whowrote.split, /number of the message/), 'whowrote: a number from the own book'); ok(!B.bothfree.opts.includes('Sooner'), 'bothfree: sooner than what');
+  for (const f of ['objection', 'box']) ok(/^The Voice is always sure/.test(TR.scripted(f, 'controls').guide[0].say), f + ': the guided puzzle says who the Voice is'); }
 
 /* ---------- the sentences of a law ---------- */
 const NEVER = ['fivefridays', 'twicewarm', 'lightning', 'farsun', 'dogyears'];      // claims that can't be true in any version

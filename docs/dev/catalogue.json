@@ -530,7 +530,7 @@
    "region": "cause",
    "kind": 4,
    "role": "tester",
-   "does": "Animals in pots, up or down. Some runs were only watched, in others a hand held one of them. What will the next run do?",
+   "does": "Animals in pots that copy each other. Some runs were only watched, in others a hand held one of them. What will the next run do?",
    "answer": "choose + tap",
    "depth": "things that move together without causing each other",
    "check": "all networks that fit agree",

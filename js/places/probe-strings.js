@@ -123,7 +123,7 @@
   function steps(it, g, q, seq, upto, label, mine) {
     const D = it.data, l = []; for (let i = 0; i < upto; i++) { const m = gives(D, q, seq[i]), o = truth(D, seq[i]), ok = m === o; l.push({ at: 'm', show: machine(D, g, { in: seq[i], out: m, own: mine }), ok: true, t: i }, { at: 'cap', show: span(label, mine ? 'yours' : 'real'), ok: true, t: i }, { at: 't' + i, show: strip(g, i, seq[i], o, ok ? { ok: true } : { mine: m === null ? '' : m }), ok, t: i }); } return l;
   }
-  const capHof = (D, W) => said(D, D.rule).length * 7.4 + 8 > W ? 36 : 20;
+  const capHof = (D, W) => 4 + 16 * TR.clamp(Math.ceil((said(D, D.rule).length * 7.4 * 1.1 + 8) / W), 1, 3);      // one to three lines; words don't fill a line to its end, so a tenth more
   /** What could still come out for the question after these runs, by the machines that are as easy to think of as the real one (0.6 heavier at most). One row only, and a test of one's own: then the player can know it. */
   const open = (D, seq) => new Set(alive(D, seq).filter(q => q.w <= entry(D.rule).w + 0.6).map(q => gives(D, q, D.q))).size;
   /** Another box that fits all of it, gives another row for the question and can be told apart by a test: the plainest one, if its name is short enough for the line. */
@@ -146,7 +146,7 @@
     how: 'Lay a row of up to four beads and tap Feed. The box always does the same, whatever went in before. When you think you know what it does, tap Predict and lay the row that comes out for the question. A short line means that nothing comes out; you can lay it, too. You can’t feed every bead that the question has.',
     levels: ['It moves or it eats', 'Every bead counts', 'Twins and doubles', 'The first one decides', 'Rules in a row', 'One bead gives orders'],
     ideas: [], script: {}, controls: () => null,
-    ask: (it, w) => it.guide ? it.ask : w.mode === 'test' ? it.level === 5 || it.level === 6 ? 'What does the box do? Two tests are enough from here on.' : 'What does the box do? Test it.' : it.ask,
+    ask: (it, w) => it.guide ? it.ask : w.mode === 'test' ? it.level === 5 || it.level === 6 ? 'What does the box do? Two well-chosen tests are enough from here on.' : 'What does the box do? Test it.' : it.ask,
     start, plate, tools, toolsHeight: () => 104, tap,
     main: (it, w) => w.mode === 'test' ? { label: 'Predict', ready: true, final: false } : { label: 'Check', ready: w.a.r !== '' || !!w.a.none, final: true, why: 'Lay the row that comes out, or tap the short line if nothing does.' },
     value: (it, w) => w.a.r, fill, judge: (it, a) => ({ right: a === it.answer }),

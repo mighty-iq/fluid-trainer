@@ -36,7 +36,14 @@
   "mix",
   "works",
   "unspoken",
-  "hands"
+  "hands",
+  "rival",
+  "constraint",
+  "setseen",
+  "carry.strings",
+  "probe.strings",
+  "teach.strings",
+  "missing.grids"
  ],
  "unseen": [
   "teach.figures",
@@ -96,13 +103,20 @@
   "works": {"fits":[29,25,25,0,33,25,50,40,80,80,75,75],"else":[33,21,67,96,63,63,50,60,20,20,25,25]},
   "unspoken": {},
   "hands": {},
+  "rival": {"fits":[100,100,100,100,100,100,100,100,100,80,80,75]},
+  "constraint": {"fits":[100,100,100,100,100,100,100,100,100,100,100,100]},
+  "setseen": {"fits":[100,100,100,70,14,17,33,20,29,38,29,25],"settle":[0,0,0,0,43,17,0,20,29,25,29,25],"else":[0,0,0,30,43,67,67,60,43,38,43,50]},
+  "carry.strings": {"fits":[100,100,100,100,100,100,100,100,100,100,100,100]},
+  "probe.strings": {"settle":[100,100,100,100,100,100,100,100,100,100,100,100]},
+  "teach.strings": {"settle":[100,100,100,100,100,100,100,100,100,100,100,100]},
+  "missing.grids": {"fits":[100,100,100,100,100,100,100,100,100,100,100,100]},
   "box": {"fits":[100,100,100,100,100,100,100,100,100,100,100,100]}
  },
  "_traps": {
   "teach.figures": "516d059580",
   "order.grids": "809e1c9661",
   "probe.machines": "6d6cb2bc13",
-  "missing.figures": "b274717bbc",
+  "missing.figures": "5e4fedb77e",
   "last": "4218eab736",
   "impossible": "aefc3973e8",
   "truth": "4afd263eb4",
@@ -135,7 +149,14 @@
   "works": "1ed8a7019d",
   "unspoken": "2e436c79da",
   "hands": "8ead544e59",
-  "box": "5358785780"
+  "rival": "af346c4c76",
+  "constraint": "29ad68c2d9",
+  "setseen": "5afc1ae41d",
+  "carry.strings": "36ebca5798",
+  "probe.strings": "f3f0bfa29d",
+  "teach.strings": "293c8479a1",
+  "missing.grids": "e3431de825",
+  "box": "ffcc050c15"
  },
  "_trapsAbout": "Written by tools/traps.mjs: per type and question the share of puzzles, level 1 to 12, whose quick answer belongs to it. _traps: a mark of the files behind each row."
 }
