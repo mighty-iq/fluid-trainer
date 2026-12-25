@@ -90,7 +90,7 @@ Checks
    ok    right first time in the twelve rounds after a break of two weeks: 77 %  (wanted at least 68 %)
    ok    Harder: right first time: 64 %  (wanted 50 to 74 %)
    ok    longest run of misses in 300 rounds: median 4, one player in ten 5  (wanted at most 7 for nine in ten)
-   ok    numbers in params.json that nobody plays: none  (wanted none, or a line in TEXT_ONLY)
+   FAIL  numbers in params.json that nobody plays: ['hide.from_round', 'hide.cards_most', 'hide.cards_first', 'hide.name_most', 'hide.good_most', 'world.from_round', 'world.rules_most', 'world.code_most', 'world.name_most', 'world.note_most', 'world.reply_most', 'world.line_most', 'world.kept', 'world.set']  (wanted none, or a line in TEXT_ONLY)
    ok    lines in TEXT_ONLY without a number: none  (wanted none)
 
-All checks hold.
+1 checks fail: numbers in params.json that nobody plays

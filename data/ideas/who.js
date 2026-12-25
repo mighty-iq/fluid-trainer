@@ -354,7 +354,7 @@
   });
   /* Presents: everybody brought one and got one. A sentence can lead from hand to hand: Ada has the present of whoever has Bo's. */
   add('relay', [3, 9], 'Go from hand to hand: where one sentence ends, the next one begins.', {
-    n: l => at(l, 5, 6, 7), held: true, rule: true, need: 1, open: 0, mid: [[5, 2.7], [18, 3.4], [60, 4.5]], kinds: (r, l, folk) => [{ id: 'present', things: folk.map((x, p) => 'present:' + p) }], ask: 'Everybody brought a present and got one. Who has whose?',
+    n: l => at(l, 5, 6, 7), held: true, rule: true, need: 1, open: l => l > 5 ? 0.25 : 0, mid: [[5, 2.7], [18, 3.4], [60, 4.5]], kinds: (r, l, folk) => [{ id: 'present', things: folk.map((x, p) => 'present:' + p) }], ask: 'Everybody brought a present and got one. Who has whose?',
     make(r, b) {
       const { d, T, n, level } = b; if (T[0].some((x, p) => x === p)) return null; const all = r.shuffle(range(n).map(q => ({ t: 'via', p: T[0].indexOf(T[0].indexOf(q)), q })).filter(c => c.p !== c.q)), vias = c => c.filter(x => x.t === 'via').length;
       const clues = grow(r, d, [{ t: 'noown', rule: true }], (i, l) => {
@@ -363,7 +363,7 @@
       }, at(level, 4, 6, 7), b.open, 40);
       return clues && Object.assign({ clues, r: {} }, close(level));
     },
-    check: (d, a, m, level) => count(d, 'via') >= at(level, level - 2, 2, 3) && count(d, 'has') < at(level, 3, 2, 2),
+    check: (d, a, m, level) => count(d, 'via') >= at(level, level - 2, 2, 3) && count(d, 'has') < at(level, 3, 2, 2) && a[0].filter(x => x === '?').length < 5,
     extra: (r, b) => { const p = r.int(b.n); return { t: 'not', k: 0, p, x: wrong(r, b.n, b.T[0][p], p) }; },
     trap(d, a, m, r) { const l = W.space(d).filter(T => d.clues.every(c => c.t === 'via' ? T[0][c.p] === c.q : W.val(d, c, T))); return l.length ? r.pick(l) : r.pick(W.space(d).filter(T => T[0].every((x, p) => x !== p)).filter(T => d.clues.filter(c => c.t !== 'via').every(c => W.val(d, c, T)) && !d.clues.every(c => W.val(d, c, T)))) || null; },      // as if whoever is in the middle weren't there
     why(d, a) { const c = d.clues.find(x => x.t === 'via'), o = a[0].indexOf(c.q); return `${name(d, o)} has ${name(d, c.q)}’s present, and ${name(d, c.p)} has ${name(d, o)}’s. Every sentence leads to the next pair of hands.`; }

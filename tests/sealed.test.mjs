@@ -1,7 +1,7 @@
 /* The sealed puzzles (data/sealed.js): what is in the file, that every idea gets harder from band to band, that nothing in it changes, that a second program finds the same answers, that every drawn order is fair, and that no door of the app lets anybody practise one.
    node tests/sealed.test.mjs              all of it, about a minute
    node tests/sealed.test.mjs --write      writes the marks again (tests/sealed.json). Once the draw is on (data/brand.js) it only renews the marks of how a puzzle looks and what is said: look at the pictures first */
-import fs from 'node:fs'; import path from 'node:path'; import vm from 'node:vm'; import { look, STEPS, FIELDS, SHAPE } from '../tools/workshop/sealed.mjs'; import { load, ok, end, root } from './load.mjs';
+import fs from 'node:fs'; import path from 'node:path'; import vm from 'node:vm'; import { look, STEPS, FIELDS, SHAPE, FORM, LAZY, TWINS } from '../tools/workshop/sealed.mjs'; import { load, ok, end, root } from './load.mjs';
 import * as sort from '../checkers/sort.mjs'; import * as lineup from '../checkers/lineup.mjs'; import * as who from '../checkers/who.mjs'; import * as barter from '../checkers/barter.mjs'; import * as evidence from '../checkers/evidence.mjs'; import * as fault from '../checkers/fault.mjs';
 const TR = load(), CHECK = { sort, lineup, who, barter, evidence, fault }, P = TR.params, D = P.draw, M = TR.measure, C = TR.composer, L = TR.level, R = TR.record, Q = TR.moves, sum = TR.sum, mean = l => sum(l) / l.length, line = x => console.log('  ' + x), range = n => Array.from({ length: n }, (_, i) => i);
 const kinds = Object.entries(TR.sealed.kinds).map(([k, x]) => ({ kind: +k, type: x.type, place: x.type.split('.')[0], bands: x.bands })), every = kinds.flatMap(k => k.bands.flatMap((b, i) => b.map((x, n) => Object.assign({ k, band: i, n }, x))));
@@ -44,6 +44,19 @@ const BOX = { w: 336, h: 300, wide: false }, face = it => { const p = TR.places[
 
 /* ---------- a second program finds the same answers ---------- */
 for (const x of every) { const bad = CHECK[x.k.place].check(TR, TR.clone(x.part), { sealed: true }); ok(!bad.length, x.recipe + ', second program: ' + bad[0]); }
+
+/* ---------- what two reviewers found in version 3 stays found: the old puzzles against today's checks ---------- */
+{
+  const OLD = JSON.parse(fs.readFileSync(path.join(root, 'tests/sealed_old.json'), 'utf8')), now = new Set(every.map(x => x.recipe));
+  for (const it of OLD.two_readings) ok(sort.check(TR, TR.clone(it), { sealed: true }).length > 0 && !now.has(it.recipe), it.recipe + ' has a second reading, and nobody sees it'); { const [a, b] = OLD.one_in_other_clothes; ok(FORM.evidence(a) === FORM.evidence(b), 'the same boxes with the foods exchanged count as one puzzle'); }
+  const wins = l => { const c = {}; for (const it of l) for (const t of LAZY.evidence(it)) c[t] = (c[t] || 0) + 1; return c['fewest missing days'] || 0; }, roads = every.filter(x => x.idea === 'bridges'); ok(wins(OLD.one_look_is_enough) === 4, 'counting the missing days won all four of the first band');
+  ok(wins(roads.map(x => x.part)) <= 9 && [0, 1, 2].every(b => wins(roads.filter(x => x.band === b).map(x => x.part)) < 4), `whoever counts the missing days wins ${wins(roads.map(x => x.part))} of 12 bridges, never all four of a band`); line(`counting the missing days wins ${wins(roads.map(x => x.part))} of 12 bridges`);
+  const vague = x => JSON.stringify(x.part.answer).includes('?'); for (const k of kinds.filter(k => k.place === 'who')) k.bands.forEach((b, i) => { const n = ideasOf(b).map(id => b.filter(x => x.idea === id && vague(x)).length).sort((x, y) => y - x); ok(n[0] + n[1] <= 2, `who, band ${i + 1}: a six can hold ${n[0] + n[1]} puzzles in which something can’t be known`); });
+  for (const x of every.filter(x => x.part.data.candle)) ok(/has no power, only a candle/.test(TR.places.fault.words(x.part, TR.places.fault.start(x.part)) + x.part.data.rule), x.recipe + ': the window with the candle has no power, and that is said'); for (const x of every.filter(x => x.idea === 'stuck')) ok(/^Not every switch does what it shows/.test(x.part.ask), x.recipe + ': some switch is stuck, and that is said');
+}
+
+/* ---------- everyday cases that tell a held-back thought wait ---------- */
+{ const w = TR.sealedTwins || {}, cases = Object.values(TR.places).filter(p => ['bet', 'objection', 'settle'].includes(p.id)).flatMap(p => p.ideas.map(i => i.id)); ok(TR.same(w, TWINS), 'TR.sealedTwins is the list of tools/workshop/sealed.mjs'); for (const c in w) ok(cases.includes(c) && D.list.includes(w[c]), `${c}: an everyday case and a kind of the draw`); }
 
 /* ---------- every drawn order is fair ---------- */
 {

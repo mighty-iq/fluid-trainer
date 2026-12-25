@@ -165,7 +165,7 @@
       const move = k => { const i = k.endsWith('i') ? 'i' : '', [x, y, e] = k.replace('i', '').split(',').map(Number); return `${x + dx},${y + dy},${e}${i}`; }, D = { w, h, tri: !!sp.tri, pen: [free.pen[0] + dx, free.pen[1] + dy, d], lines: lines.map(move).sort(), tray: sp.tray, max: answer.length, why: typeof sp.why === 'function' ? sp.why(answer) : sp.why, win: sp.win }, it = { data: D }; if (sp.along) D.along = true; if (sp.waits) D.waits = true; if (sp.dirs) D.still = true;
       if (sp.tri && (miss(it, answer) || D.lines.length !== lines.length)) continue; if (miss(it, answer)) return null;
       const own = walk(D, answer), first = [...answer].findIndex(c => /\d/.test(c)), one = own.filter(m => m.line && (first < 0 || m.laps[first] === 1)).map(m => m.line); if (sp.lap) D.look = { lap: [...new Set(one)] };      // the lines of the first lap, and no others
-      const quick = sp.quick.map(t).find(q => q && (sp.along ? q.length === D.max : q.length <= D.max) && [...q].every(c => /[2-6]/.test(c) || sp.tray.includes(c)) && miss(it, q));      // where the pen draws along, only a full row can be drawn if (!quick) return null;
+      const quick = sp.quick.map(t).find(q => q && (sp.along ? q.length === D.max : q.length <= D.max) && [...q].every(c => /[2-6]/.test(c) || sp.tray.includes(c)) && miss(it, q)); if (!quick) return null;      // where the pen draws along, only a full row can be drawn
       return { ask: sp.ask || 'Make the pen draw this picture.', answer, trap: { move: sp.move || 'fits', answer: quick }, law: sp.law ? { without: quick } : null, d: sp.d === undefined ? 0.5 : sp.d, data: D };
     }
     return null;

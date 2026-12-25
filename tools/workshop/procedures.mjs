@@ -7,19 +7,26 @@
      Swap your way   the best plan of somebody who knows only this idea's special rule and leaves any other one alone
      How sure?       the clues weighed one by one as if everything were put back; the share of one kind; and what the held-back ideas teach
      What broke?     cover: leave out what a working end needs; of the rest the fewest that stand before every other end (shared, floors, apart, suspect, calls) · cut: the fewest breaks after which exactly these are dark, rows of tries included (hidden, single, travels, ring, web)
-                     curtain: where two stories differ · centre: from whom all are near enough · flips: the fewest turns · witness: the same as cut, but one lit window is not believed · switches: the same as cut, but against what is shown */
+                     curtain: where two stories differ · centre: from whom all are near enough · flips: the fewest turns · witness: the same as cut, but one lit window is not believed · switches: the same as cut, but against what is shown
+                     isles: the fewest breaks after which just those are joined who hear the same song · count: the fewest that leave water for as many flowers as the cups are enough for
+                     Where nobody sits in the dark (songs), the others are given their best chance: the biggest group is taken for lit, the rest for dark. */
 const range = n => Array.from({ length: n }, (_, i) => i), same = (a, b) => JSON.stringify(a) === JSON.stringify(b), sum = l => l.reduce((a, b) => a + b, 0), pick = (n, k, from = 0) => k ? range(n).slice(from).flatMap(i => pick(n, k - 1, i + 1).map(l => [i, ...l])) : [[]];
 
 /* ---------- what broke? ---------- */
 const spots = (d, k) => d.n.map((x, i) => x[2] === k ? i : -1).filter(i => i >= 0), ids = l => l.map(i => 'p' + i).sort();
+/** By the map alone, from the top down: which ends stand below one of these parts. */
+const beneath = (d, bad) => { const P = spots(d, 'p'), up = {}; for (const [a, b] of d.e) up[b] = a; return spots(d, 'w').map(w => { for (let i = up[w]; i !== undefined; i = up[i]) if (bad.some(q => P[q] === i)) return true; return false; }); };
+/** Which ends are still joined by a whole way: a number for each. */
+function groups(d, bad) { const P = spots(d, 'p'), out = new Set(bad.map(i => P[i])), at = d.n.map((_, i) => i), find = i => at[i] === i ? i : at[i] = find(at[i]); for (const [a, b] of d.e) if (!out.has(a) && !out.has(b)) at[find(a)] = find(b); return spots(d, 'w').map(find); }
 /** Which ends get nothing if these parts let nothing through. In a kitchen everything needs all that comes into it, a line of its own colour goes on by itself. */
 function dark(d, bad) {
   const P = spots(d, 'p'), out = new Set(bad.map(i => P[i])), W = spots(d, 'w');
+  if (d.song) return beneath(d, bad);
   if (d.net === 'all') { const ok = i => !out.has(i) && d.e.filter(e => e[1] === i).every(e => ok(e[0])); return W.map(w => !ok(w)); }
   if (d.net === 'two') return W.map(w => d.e.some(e => e[2] === d.n[w][3] && (out.has(e[0]) || out.has(e[1]))));
   const got = new Set(spots(d, 's')), todo = [...got]; while (todo.length) { const a = todo.pop(); for (const [x, y] of d.e) for (const [u, v] of [[x, y], [y, x]]) if (u === a && !got.has(v) && !out.has(v)) { got.add(v); if (d.n[v][2] !== 'w') todo.push(v); } } return W.map(w => !got.has(w));
 }
-const shown = d => d.phone ? d.phone.map(x => x === 2 ? null : !!x) : d.seen.map(x => x === 2 ? null : !x), fewest = (n, ok) => { for (let k = 1; k < 6; k++) { const l = pick(n, k).filter(ok); if (l.length) return l.length === 1 ? ids(l[0]) : null; } return null; }, agree = (now, seen) => now.every((x, i) => seen[i] === null || x === seen[i]);
+const biggest = d => { const n = {}; for (const x of d.song) n[x] = (n[x] || 0) + 1; const m = Math.max(...Object.values(n)); return d.song.find(x => n[x] === m); }, shown = d => d.song ? d.song.map(x => x !== biggest(d)) : d.phone ? d.phone.map(x => x === 2 ? null : !!x) : d.seen.map(x => x === 2 ? null : !x), fewest = (n, ok) => { for (let k = 1; k < 6; k++) { const l = pick(n, k).filter(ok); if (l.length) return l.length === 1 ? ids(l[0]) : null; } return null; }, agree = (now, seen) => now.every((x, i) => seen[i] === null || x === seen[i]);
 const FAULT = {
   cover(d) { if (d.ask !== 'broke') return null; const s = shown(d), n = spots(d, 'p').length, D = range(n).map(i => dark(d, [i])), may = i => !D[i].some((x, w) => x && s[w] === false); return fewest(n, l => l.every(may) && s.every((x, w) => !x || l.some(i => D[i][w]))); },
   cut(d) { if (d.ask !== 'broke') return null; const s = shown(d), n = spots(d, 'p').length; return fewest(n, l => agree(dark(d, l), s) && d.tries.every(t => agree(dark(d, t.x ? l.map(i => i === t.x[0] ? t.x[1] : i === t.x[1] ? t.x[0] : i) : l.filter(i => !t.f.includes(i))), t.seen.map(x => !x)))); },
@@ -28,9 +35,11 @@ const FAULT = {
   centre(d) { if (d.ask !== 'start') return null; const n = d.seen.length, near = range(n).map(i => d.e.filter(e => e.includes(i)).map(e => e[0] === i ? e[1] : e[0])), l = pick(n, d.two || 1).filter(q => { let k = new Set(q); for (let t = 0; t < d.days; t++) k = new Set([...k].flatMap(i => [i, ...near[i]])); return d.seen.every((x, i) => !!x === k.has(i)); }); return l.length === 1 ? ids(l[0]) : null; },
   flips(d) { if (d.ask !== 'broke' || d.net === 'two' || d.net === 'all') return null; const P = spots(d, 'p'), up = {}, s = shown(d); d.e.forEach(([a, b]) => { up[b] = a; }); const W = spots(d, 'w'); return fewest(P.length, l => W.every((w, i) => { let k = 0, at = up[w], far = 0; while (at !== undefined && far++ < 20) { if (l.includes(P.indexOf(at))) k++; at = up[at]; } return s[i] === null || (k % 2 === 1) === s[i]; })); },
   witness(d) { if (d.ask !== 'broke') return null; const s = shown(d), n = spots(d, 'p').length; return fewest(n, l => { const x = dark(d, l), off = x.map((v, i) => v !== s[i] ? i : -1).filter(i => i >= 0); return off.length === 1 && x[off[0]]; }); },
+  isles(d) { if (!d.song) return null; return fewest(spots(d, 'p').length, l => { const g = groups(d, l); return d.song.every((x, i) => d.song.every((y, j) => (x === y) === (g[i] === g[j]))); }); },
+  count(d) { if (!d.cups) return null; const s = shown(d); return fewest(spots(d, 'p').length, l => { const x = dark(d, l); return agree(x, s) && x.filter(v => !v).length === d.cups / d.get; }); },
   switches(d) { if (!d.off) return null; const s = shown(d), n = spots(d, 'p').length; return fewest(n, l => agree(dark(d, range(n).filter(i => d.off.includes(i) !== l.includes(i))), s)); }
 };
-const TEACH = { shared: ['cover'], floors: ['cover'], apart: ['cover'], suspect: ['cover'], calls: ['cover'], hidden: ['cut', 'cover'], travels: ['cut'], single: ['cut'], ring: ['cut'], web: ['cut'], curtain: ['curtain', 'known'], pairs: ['curtain'], circle: ['curtain'], kitchen: ['cover'], hole: ['cover'], gossip: ['centre'], turned: ['flips'], candle: ['witness'], stuck: ['switches'] };
+const TEACH = { shared: ['cover'], floors: ['cover'], apart: ['cover'], suspect: ['cover'], calls: ['cover'], hidden: ['cut', 'cover'], travels: ['cut'], single: ['cut'], ring: ['cut'], web: ['cut'], curtain: ['curtain', 'known'], pairs: ['curtain'], circle: ['curtain'], kitchen: ['cover'], hole: ['cover'], gossip: ['centre'], turned: ['flips'], candle: ['witness'], stuck: ['switches'], songs: ['isles'], cups: ['count'] };
 
 /* ---------- sentences ---------- */
 /** The same thought in other words. */
@@ -66,7 +75,7 @@ const EVIDENCE = { only: ['back'], plus: ['back'], same: ['back'], dry: ['back']
 const FAMILY = {}, families = (TR, id) => { if (FAMILY[id]) return FAMILY[id]; const i = TR.places.sort.ideas.find(x => x.id === id), f = new Set(); for (let lv = i.lv[0]; lv <= i.lv[1]; lv++) for (let s = 1; s <= 12; s++) { const it = TR.make('sort.figures', id, lv, s); if (it) f.add(it.data.rule[0]); } return FAMILY[id] = f; };
 function rules(TR, it, id) {
   const P = TR.places.sort, d = it.data, f = families(TR, id); if (d.rule && f.has(d.rule[0])) return true;
-  return P.lib(d).some(q => f.has(q.r[0]) && q.w <= P.R.weight(d.rule) + 1 && d.ins.every(c => q.t(c)) && d.outs.every(c => !q.t(c)) && (d.news ? d.news.every((c, i) => +q.t(c) === it.answer[i]) : q.t(it.answer[0]) && !q.t(it.answer[1])));
+  return P.lib(d).concat(P.after(d)).some(q => f.has(q.r[0]) && q.w <= P.R.weight(d.rule) + 1 && d.ins.every(c => q.t(c)) && d.outs.every(c => !q.t(c)) && (d.news ? d.news.every((c, i) => +q.t(c) === it.answer[i]) : q.t(it.answer[0]) && !q.t(it.answer[1])));
 }
 
 /** Does somebody who has practised (or met) the idea `id`, and nothing else, solve this puzzle with what it taught? */

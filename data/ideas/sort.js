@@ -13,7 +13,7 @@
   }
 
   /** o: { rule, n: figures on a card (or a list of numbers), part: makes a figure, vary, ins, outs: functions that make cards of a kind that should be seen, yes, no: how many of each,
-          doors: rules that are half of the truth: they come first when the wrong door is chosen, most, lock: [places that may be fixed], nail: makes the fixed figure, known: a look of it that a card inside shows at that place, ok: a card that may turn up at all, first: a card that may stand there at the start, right, why, fool: false if a player who goes by likeness may get it right, true if not even below height 4 } */
+          doors: rules that are half of the truth: they come first when the wrong door is chosen, most, two: every card is two couples, lock: [places that may be fixed], nail: makes the fixed figure, known: a look of it that a card inside shows at that place, ok: a card that may turn up at all, first: a card that may stand there at the start, right, why, fool: false if a player who goes by likeness may get it right, true if not even below height 4 } */
   function build(r, level, o) {
     const rule = o.rule, ns = [].concat(o.n), goes = c => R.fits(rule, c), form = level > 6, room = { 1: o.yes || (level < 4 ? 3 : 4), 0: o.no || (level < 3 ? 3 : 4) };
     const ok = o.ok || (() => true), card = () => { for (;;) { const c = Array.from({ length: r.pick(ns) }, (_, i) => o.part(i)); if (ok(c)) return c; } }, seen = new Set(), pool = { 1: [], 0: [] };
@@ -44,7 +44,9 @@
     const d = { rule, ins: shown.filter(goes), outs: shown.filter(c => !goes(c)), n: Math.max(...ns), most: o.most || 1, door: null, right: o.right, why: o.why };
     const part = form ? craft(r, d, o, shown, lazy) : sorting(r, d, o, shown, side, pool, lazy, alive, level); if (!part) return null;
     d.ins = order(d.ins, true, part.q); d.outs = order(d.outs, false, part.q); d.door = part.q ? part.q.r : null;
-    const item = { ask: form ? 'Build one that goes in. Then change one thing and it stays out.' : 'Where do the four new ones go?', data: d, answer: part.answer, trap: { move: 'fits', answer: part.trap } };
+    if (o.two) d.two = true;
+    const item = { ask: form ? 'Build one that goes in. Then change one thing and it stays out.' : o.two ? 'Every card has two couples. Where do the four new ones go?' : 'Where do the four new ones go?', data: d, answer: part.answer, trap: { move: 'fits', answer: part.trap } };
+    if (R.late(rule) && P.second(item)) return null;      // a reading of the last sieve fits this board and says something else
     return P.reason(item, part.trap).end === 'breaks' ? item : null;      // some heavier rule may fit every card and still go through the wrong door: then it isn't wrong enough
   }
 
@@ -248,7 +250,7 @@
         return build(r, level, { rule: ['kinds', f, k], doors: k < 3 ? r.shuffle([['odd', f], ['twice', f], ['notsame', f]]) : r.shuffle([['notdiff', f], ['notsame', f]]), n: 4, vary, part, ins: k < 3 ? [pairs, lone] : [three], outs: k < 3 ? [one, three].concat(four) : [pairs, lone].concat(four), right: `${cap(N)} kinds, no more and no less.`, why: `There are always exactly ${N} different ${LOOK[f]}s on a card. How many there are of each doesn’t count.` });
       } },
 
-    /* Held back as well. Each asks for something no other idea asks for: who stands further left · who sits beside whom · what is left over · a circle without a start · how often it changes · a number that points. */
+    /* Held back as well. Each asks for something no other idea asks for: who stands further left · who sits beside whom · what is left over (spare: Guess my rule practises even numbers) · whether two couples do the same · a circle without a start · how often it changes · a number that points. */
     { id: 'leads', lv: [3, 6], held: true, say: 'One of the two always stands further left. How far, and who is between them, doesn’t count.',
       draw(r, level) {
         const other = level > 4, f = other ? r.int(2) : 0, g = other ? 1 - f : 0, [v, u] = other ? [r.pick(vals(f)), r.pick(vals(g))] : two(r, 0), ns = level < 4 ? 3 : level < 6 ? 4 : [4, 5], part = figures(r, level === 3 ? [0, r.pick([1, 2])] : ALL), V = thing(f, v), U = thing(g, u);
@@ -263,7 +265,13 @@
         const twin = () => { const c = seat(2, true)(), i = c.findIndex((p, j) => j && p[f] !== v && c[j - 1][f] !== v); if (i > 0) c[i][f] = c[i - 1][f]; return c; };      // others may well stand beside their like
         return build(r, level, { rule: ['feud', f, v], doors: r.shuffle([['noadj', f], ['exact', f, v, 1]]), n: ns, vary: ALL, part, ok: c => c.some(p => p[f] === v), ins: [twin, seat(2, true), seat(1, true)], outs: [seat(2, false), seat(2, false), seat(3, false)], yes: 4, fool: true, right: 'Somebody always has to sit between them.', why: `Two ${THEM(f, v)} never stand side by side. One alone may stand anywhere, and so may two with somebody between them.` });
       } },
-    { id: 'twos', lv: [5, 6], held: true, say: 'They always make pairs: what counts is that nobody is left over, not how many there are.',
+    { id: 'couples', lv: [5, 6], held: true, say: 'Compare each couple first, then compare the two answers: do both couples do the same, or just one of them?',
+      draw(r, level) {
+        const f = r.pick([0, 0, 1, 1, 2]), d = r.pick([1, -1]), vary = level < 6 ? [f, r.pick(ALL.filter(g => g !== f))] : ALL, part = figures(r, vary), two = (a, b) => () => { const one = same => { const x = r.pick(vals(f)), y = same ? x : r.pick(vals(f).filter(v => v !== x)); return [x, y].map(v => { const p = part(); p[f] = v; return p; }); }; return one(a).concat(one(b)); };
+        const like = [two(1, 1), two(0, 0), two(1, 1), two(0, 0)], mixed = [two(1, 0), two(0, 1), two(1, 0), two(0, 1)], o = { n: 4, two: true, vary, part, ins: d > 0 ? like : mixed, outs: r.shuffle(d > 0 ? mixed : like), yes: 4, no: 4, fool: true, rule: ['couples', f, d], doors: r.shuffle([['pair', 0, f], ['pair', 1, f]]) };
+        return build(r, level, Object.assign(o, d > 0 ? { right: 'They do everything alike.', why: `Both couples do the same: both alike in ${LOOK[f]}, or both different. Where only one couple is alike, the card stays out.` } : { right: 'One of each. That is the plan.', why: `One couple is alike in ${LOOK[f]}, and the other isn’t. Which one it is doesn’t count. Both alike or both different: out.` }));
+      } },
+    { id: 'twos', lv: [5, 6], held: true, spare: true, say: 'They always make pairs: what counts is that nobody is left over, not how many there are.',
       draw(r, level) {
         const f = r.pick([0, 1, 1]), v = r.pick(vals(f)), ns = level < 6 ? 4 : [4, 5], part = figures(r, level < 6 ? [f, r.pick(ALL.filter(g => g !== f))] : ALL), of = k => () => { const n = k === 5 ? 5 : r.pick([].concat(ns)); return r.shuffle(Array.from({ length: n }, (_, i) => { const p = part(); if (i < k) p[f] = v; else if (p[f] === v) p[f] = r.pick(vals(f).filter(x => x !== v)); return p; })); };
         return build(r, level, { rule: ['twos', f, v], doors: r.shuffle([['exact', f, v, 2], ['two', f, v]]), n: ns, vary: ALL, part, ins: [of(2), of(4), of(0), of(2)], outs: [of(3), of(1), level < 6 ? of(3) : of(5), of(1)], right: 'Two by two, and nobody is left over.', why: `The ${THEM(f, v)} always make pairs: none, two or four of them. If one is left over, the card stays out.` });

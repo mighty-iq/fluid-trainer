@@ -1,13 +1,15 @@
 /* What broke?: a map of lines from a source to a few windows, with parts on it that may be broken. Find the smallest cause of what is dark.
    item.data = {
-     set    what it looks like and which words it uses: house · garden · news · village · kitchen · street · town · radio · night · levers
+     set    what it looks like and which words it uses: house · garden · news · village · kitchen · street · town · radio · night · levers · songs · cups
      net    any: a window has light if one whole way leads to it · all: it needs everything above it · two: water, light and the phone, their lines only cross
             days: nobody is broken; news walks one line further each day, and one person began (two: 2, two of them)
             flip: whoever is broken passes on the opposite, so a second one below turns it back; a window is lit if the right news came
      n      [[x, y, kind, way]]  points, in per cent of the map. kind: s source · p part · w window · j joint · c corner. way: in `two`, which way ends here
      e      [[a, b, way]]        lines between them; route: how a line is drawn ('bus' down, across, down · else straight). side: per way 0 water, 1 light, 2 the phone
      off    [parts] that are switched off. An answer names those that do the opposite of what they show
-     candle true: one of the lit windows has no light, only a candle
+     candle true: one of the lit windows has no power, only a candle
+     song   per window a number: which song it hears. Whoever is still joined hears the same one, whoever isn't another one. There is no source then, the line begins at a joint or a part
+     cups, get   so many cups come from the tank, and every flower that gets water gets `get` of them, as many as the others. seen 2: nobody has looked
      size   [columns, rows]       how much room the map needs
      seen   per window 1 lit · 0 dark · 2 a curtain is drawn
      phone  per window 1 it called · 0 it did not · 2 it has no phone (then nothing else is known: seen is all 2)
@@ -61,7 +63,13 @@
     const knows = (i, days) => { let m = 1 << i, edge = [i]; for (let k = 0; k < days; k++) { const next = []; for (const a of edge) for (const [b] of near[P[a]]) { const q = part.get(b); if (!(m >> q & 1)) { m |= 1 << q; next.push(q); } } edge = next; } return m; };
     /** The same for several who began. */
     const know = (m, days) => bits(m).reduce((x, i) => x | knows(i, days), 0);
-    N = { P, W, S, near, flow, spread, dark, knows, know }; nets.set(d, N); return N;
+    /** In `song`: which windows are still joined by a whole way. One number per window, the first one 0, the next new one 1 … A broken part joins nobody, not even those that hang right on it. */
+    const isle = new Map(), isles = m => {
+      if (isle.has(m)) return isle.get(m); const at = Array(n).fill(-1), names = new Map(); let k = 0;
+      for (let i = 0; i < n; i++) { if (at[i] >= 0 || dead(m, i)) continue; const todo = [i]; at[i] = k; while (todo.length) for (const [b] of near[todo.pop()]) if (at[b] < 0 && !dead(m, b)) { at[b] = k; todo.push(b); } k++; }
+      const l = W.map(w => { if (!names.has(at[w])) names.set(at[w], names.size); return names.get(at[w]); }); isle.set(m, l); return l;
+    };
+    N = { P, W, S, near, flow, spread, dark, isles, knows, know }; nets.set(d, N); return N;
   }
 
   /* ---------- the clues, and which causes fit them ---------- */
@@ -72,7 +80,9 @@
   /** Windows that are lit though nothing comes there. */
   const candles = (d, m) => bits(net(d).dark(m) & ~known(d.seen).dark);
   function fits(d, m) {
-    const N = net(d), c = known(clue(d)); if (d.candle) return !(c.dark & ~N.dark(m)) && candles(d, m).length === 1; if ((N.dark(m) ^ c.dark) & c.all) return false;
+    const N = net(d); if (d.song) { const l = N.isles(m); return d.song.every((x, i) => d.song.every((y, j) => j >= i || (x === y) === (l[i] === l[j]))); }
+    const c = known(clue(d)); if (d.candle) return !(c.dark & ~N.dark(m)) && candles(d, m).length === 1; if ((N.dark(m) ^ c.dark) & c.all) return false;
+    if (d.cups && (N.W.length - bits(N.dark(m)).length) * d.get !== d.cups) return false;
     return d.tries.every(t => { const k = known(t.seen); return !((N.dark(after(t, m)) ^ k.dark) & k.all); });
   }
   const SETS = {}, sets = (n, k) => { const key = n + '.' + k; if (!SETS[key]) { const o = []; for (let m = 1; m < 1 << n; m++) if (bits(m).length === k) o.push(m); SETS[key] = o; } return SETS[key]; };
@@ -96,8 +106,10 @@
     town: { w: '', one: 'person', off: 'without the news', on: 'with it', lose: x => `Number ${x} would know by then. But ${x} doesn’t.`, keep: x => `Number ${x} knows. From there it takes longer.`, had: ['', '', ''], here: [], right: 'Everyone fits.', ask: '', rule: 'Every day, whoever knows tells everyone one line away.' },
     radio: { w: '', one: 'person', off: 'rain', on: 'sun', lose: x => `Then ${x} would have heard rain. But ${x} heard sun.`, keep: x => `Then ${x} would have heard sun. But ${x} heard rain.`, had: ['', '', ''], here: [], right: 'Everyone fits.', ask: 'The radio said sun, some heard rain. Which numbers misheard? As few as you can.', rule: 'Whoever mishears passes on the opposite. Those with letters heard right.' }
   };
-  SET.night = Object.assign({}, SET.house, { lose: x => `Then ${x} would need a candle, too. There is only one.`, rule: 'One lit window only has a candle. Behind a broken part it is dark.' });
-  SET.levers = Object.assign({}, SET.house, { lose: x => `Then window ${x} would be dark. It is lit.`, keep: x => `Then window ${x} would be lit. It is dark.`, right: 'Every window fits.', ask: 'Some switches don’t do what they show. Which? Tap as few as you can.', rule: 'Light comes from the roof. Behind a switch that is off it should be dark.' });
+  SET.night = Object.assign({}, SET.house, { lose: x => `Then ${x} would need a candle, too. There is only one.`, rule: 'One lit window has no power, only a candle. Behind a broken part there is no power.' });
+  SET.levers = Object.assign({}, SET.house, { lose: x => `Then window ${x} would be dark. It is lit.`, keep: x => `Then window ${x} would be lit. It is dark.`, right: 'Every window fits.', ask: 'Not every switch does what it shows. What is stuck? Tap as few as you can.', rule: 'Light comes from the roof. Behind a switch that is off it should be dark.' });
+  SET.songs = Object.assign({}, SET.house, { on: '', off: '', right: 'Every song fits.', ask: 'The signs show who hears which song. What broke? Tap as few parts as you can.', rule: 'Joined means the same song, cut off another one. A broken part joins nothing.' });
+  SET.cups = Object.assign({}, SET.garden, { ask: 'Something is blocked. What? Tap as few parts as you can.', rule: '' });
   /* Who did it. Shown on the part after a right answer; the second sentence is what the fixer says. */
   const BEAST = {
     house: [['mouse', 'A mouse', '“It likes the taste of cable.”'], ['cat', 'A cat', '“It sleeps where it is warm.”'], ['snail', 'A snail', '“It took all night to get in.”'], ['bird', 'A bird', '“It came in through the roof.”'], ['mouse', 'A mouse', '“It has made a bed in there.”'], ['cat', 'A cat', '“It knows exactly what it did.”']],
@@ -109,8 +121,8 @@
     town: [['gab', '', '“I only told two people!”'], ['gab', '', '“It was meant to be a secret.”'], ['gab', '', '“Who, me?”']],
     radio: [['turn', '', '“The kettle was so loud.”'], ['turn', '', '“I only heard the last word.”'], ['turn', '', '“Sun, rain. It’s all weather.”'], ['turn', '', '“My ears were still asleep.”'], ['turn', '', '“I thought that was a joke.”']]
   };
-  BEAST.night = BEAST.house; BEAST.levers = [['snail', 'A snail', '“It sat on the spring.”'], ['mouse', 'A mouse', '“It likes the click.”'], ['snail', 'A snail', '“It wanted to look at the light.”'], ['cat', 'A cat', '“It pushes everything that moves.”'], ['bird', 'A bird', '“It thought that was a perch.”']];
-  const HOME = d => d.set === 'house' || d.set === 'night' || d.set === 'levers';
+  BEAST.night = BEAST.house; BEAST.cups = BEAST.garden; BEAST.songs = [['bird', 'A bird', '“It sang along, on the wire.”'], ['cat', 'A cat', '“It doesn’t like that song.”'], ['mouse', 'A mouse', '“It wanted to dance.”'], ['bird', 'A bird', '“It knows them all by heart.”'], ['snail', 'A snail', '“It likes the slow ones.”']]; BEAST.levers = [['snail', 'A snail', '“It sat on the spring.”'], ['mouse', 'A mouse', '“It likes the click.”'], ['snail', 'A snail', '“It wanted to look at the light.”'], ['cat', 'A cat', '“It pushes everything that moves.”'], ['bird', 'A bird', '“It thought that was a perch.”']];
+  const HOME = d => d.set === 'house' || d.set === 'night' || d.set === 'levers', SOIL = d => d.set === 'garden' || d.set === 'cups';
   const FOLK = d => d.set === 'news' || d.set === 'town' || d.set === 'radio';      // here the parts are people
   /* What the Voice says when it was wrong, and when it was right. */
   const VOICE = [[x => `“I never said ${x}.”`, x => `“${x} looked guilty. You saw it too.”`, () => '“Somebody told me it was new.”'], [() => '“What did I say?”', x => `“${x}. I should do this for a living.”`, () => '“You could have asked me at once.”']];
@@ -142,6 +154,11 @@
     : `<path class="in wall" d="M-12 16c0-6 5-8.500 12-8.500S12 10 12 16Z"/><circle class="in" cx="0" cy="1" r="7"/><path class="ink" d="M-2.500 1.500v.8M2.500 1.500v.8M-2 5.500c1.200-1 2.800-1 4 0"/><path class="in brolly" d="M-18-5C-18-23 18-23 18-5 14.500-8.500 9.500-8.500 6-5 3-8.500-3-8.500-6-5-9.500-8.500-14.500-8.500-18-5Z"/><path class="ink" d="M0-18.500v-1.500"/><path class="drops" d="M-17 1l-1.200 3.500M-14 8l-1.200 3.500M16.500 0l-1.200 3.500M15.500 8l-1.200 3.500"/>`;
   /* 3: dark, and somebody has lit a candle */
   ICON.night = x => x === 3 ? '<rect class="in night" x="-15" y="-15" width="30" height="28" rx="2.500"/><path class="in light" d="M0-11c5 5 4 9 0 9s-5-4 0-9Z"/><rect class="in wall" x="-3.500" y="-1" width="7" height="13"/><path class="ink" d="M-18 14.500H18"/>' : ICON.house(x);
+  /* a window with the sign of the song it hears */
+  const SONG = ['<path class="note" d="M-4.500 8.500V-9L8.500-12V5.500"/><ellipse class="s0" cx="-7.500" cy="8.500" rx="4" ry="3.200"/><ellipse class="s0" cx="5.500" cy="5.500" rx="4" ry="3.200"/>', '<path class="s1" d="m0-12.500 3.500 7.400 8.100 1-6 5.600 1.600 8L0 5.500l-7.200 4 1.600-8-6-5.600 8.100-1Z"/>', '<path class="s2" d="M0 10.500C-13 2-11.500-9.500-5-9.500c2.600 0 4.300 1.500 5 3.600.700-2.100 2.400-3.600 5-3.600C11.500-9.500 13 2 0 10.500Z"/>', '<path class="s3" d="M4-11.500a11.500 11.500 0 1 0 7.500 16A12 12 0 0 1 4-11.500Z"/>', '<path class="s4" d="M0-13C5-5.500 9-2 9 3A9 9 0 0 1-9 3C-9-2-5-5.500 0-13Z"/>', '<path class="s5" d="M2.500-13-9 2.500h7.500L-3 12 9-3.500H1.500Z"/>'];
+  ICON.songs = s => `<rect class="in" x="-17" y="-17" width="34" height="32" rx="3"/><g transform="translate(0 -.500)">${SONG[s % 6]}</g><path class="ink" d="M-20 17.500H20"/>`;
+  /* a flower nobody has looked at yet: a leaf before it, and a question */
+  ICON.cups = x => x === 2 ? '<path class="in wait" d="M-12 15V-6c0-13 24-13 24 0v21Z"/><path class="ink" d="M-5-5.500c0-6.500 10-6.500 10 0C5-1.500 0-1.500 0 3M0 8v.2"/><path class="ink" d="M-16 15.500H16"/>' : ICON.garden(x);
   ICON.street = (x, t) => t === 2 ? PHONE(x) : t ? ICON.house(x) : ICON.garden(x);
   /* the phone on a wall: 1 it rings, 0 quiet, 2 none */
   const PHONE = x => `<rect class="in ${x === 2 ? '' : 'wall'}" x="-14" y="-15" width="28" height="29" rx="3"${x === 2 ? ' stroke-dasharray="3 3"' : ''}/>${x === 2 ? '<path class="ink thin" d="M-6-6 6 6M6-6-6 6"/>' : `<path class="${x ? 'ring' : 'hand'}" d="M-7.500-6.500c1.500-1.500 3.500-1 4.300 1l.7 2c.4 1.300-1.300 2-1 3 .8 2 2.200 3.400 4 4.200 1.100.4 1.800-1.300 3.100-.9l2 .7c2 .8 2.400 2.800 1 4.200-2.600 2.600-7.400.6-10.600-2.700S-10-3.900-7.500-6.500Z"/>${x ? '<path class="arcs" d="M2-6.500c2.500.5 4 2 4.500 4.500M3-11c4.500.8 7.300 3.500 8 8"/>' : ''}`}`;
@@ -167,6 +184,9 @@
   const at = (x, y, w) => `left:calc(${f1(x)}% - var(--${w || 'u'})/2);top:calc(${f1(y)}% - var(--${w || 'u'})/2)`;
   function path(d, [a, b]) {
     const [x, y] = d.n[a], [X, Y] = d.n[b];
+    if (d.song && d.n[a][2] === 'p') {      // the box is the joint: every line leaves it on its own, so that nobody sees a fork below a broken part that still holds
+      const own = d.e.filter(e => e[0] === a).map(e => e[1]).sort((p, q) => d.n[p][0] - d.n[q][0]), row = 100 / d.size[1], at = f1(x + (own.length < 2 ? 0 : (own.indexOf(b) / (own.length - 1) - 0.5) * 36 / d.size[0])); return `M${at} ${f1(y)}V${f1(y + 0.4 * row)}L${f1(X)} ${f1(y + 0.7 * row)}V${f1(Y)}`;
+    }
     if (d.route !== 'bus' || x === X || y === Y) return `M${f1(x)} ${f1(y)}L${f1(X)} ${f1(Y)}`;
     const h = y + (100 / d.size[1]) * (d.n[a][2] === 's' ? 0.45 : 0.5); return `M${f1(x)} ${f1(y)}V${f1(h)}H${f1(X)}V${f1(Y)}`;
   }
@@ -179,7 +199,7 @@
   const SHAPE = { house: '<rect class="in" x="-18" y="-16" width="36" height="32" rx="7"/>', garden: '<path class="ink" d="M0-12v-6M-7-18.500H7"/><circle class="in" cy="1.500" r="15.500"/>', kitchen: '<path class="ink" d="M-18-3h-2M18-3h2"/><path class="in" d="M-17-11h34v18c0 7-4 9-9 9H-8c-5 0-9-2-9-9Z"/><path class="ink" d="M-19-11h38"/>', street: '<circle class="in" r="17"/><circle class="ink thin" r="13.500"/>' };
   /* a switch: its button is up and it says on, or down and it says off */
   const LEVER = off => `<rect class="in ${off ? 'shut' : ''}" x="-18" y="-17" width="36" height="34" rx="7"/><path class="ink" d="M-18 3h36"/><text class="onoff${off ? ' shut' : ''}" x="0" y="13.500">${off ? 'off' : 'on'}</text>`;
-  SHAPE.village = SHAPE.night = SHAPE.house; const shape = (d, i) => FOLK(d) ? person(i * 3 + d.beast) : d.off ? LEVER(d.off.includes(i)) : SHAPE[d.set];
+  SHAPE.village = SHAPE.night = SHAPE.songs = SHAPE.house; SHAPE.cups = SHAPE.garden; const shape = (d, i) => FOLK(d) ? person(i * 3 + d.beast) : d.off ? LEVER(d.off.includes(i)) : SHAPE[d.set];
   /** The parts. s: { pick: [chosen], broke: mask (crossed out), fresh: [new ones], swap: [a, b], who: [beasts shown], knows, days } */
   function parts(d, s) {
     const N = net(d), spot = N.P.map((_, i) => i); if (s.swap) { const [a, b] = s.swap; spot[a] = b; spot[b] = a; }
@@ -194,8 +214,8 @@
   /** What stands in a window: its picture, its letter and, after the answer, a sign. In `look` it can show both stories, one in each half. */
   function win(d, i, o) {
     o = o || {}; const icon = ICON[d.set] || ICON.house, x = o.x === undefined ? d.seen[i] : o.x, t = d.side && d.side[d.n[net(d).W[i]][3]];
-    const pic = o.two ? `<span class="fault-two">${o.two.map((v, k) => v === null ? '<i></i>' : svg(icon(v, t, i + d.beast), 'h' + k)).join('')}</span>` : svg(d.phone ? PHONE(d.phone[i]) : icon(x, t, i + d.beast));
-    return pic + (!o.two && (d.set === 'news' || (x === 2 && !d.phone)) ? `<span class="fault-talk ${x === 1 ? 'yes' : x === 0 ? 'not' : 'ask'}">${x === 1 ? '!' : x === 2 && d.set === 'news' ? '…' : '?'}</span>` : '') + `<b>${LET(i)}</b>` + (o.sign ? sign(o.sign) : '');
+    const pic = o.two ? `<span class="fault-two">${o.two.map((v, k) => v === null ? '<i></i>' : svg(icon(v, t, i + d.beast), 'h' + k)).join('')}</span>` : svg(d.phone ? PHONE(d.phone[i]) : d.song ? ICON.songs(d.song[i]) : icon(x, t, i + d.beast));
+    return pic + (d.cups && x === 1 && (o.get || d.seen[i] === 1) ? `<span class="fault-cup"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1.500 2h7l-.700 8.500h-5.600ZM8.500 4c4-.5 3 4.500-.4 4"/></svg>${o.get || d.get}</span>` : '') + (!o.two && (d.set === 'news' || (x === 2 && !d.phone && !d.cups)) ? `<span class="fault-talk ${x === 1 ? 'yes' : x === 0 ? 'not' : 'ask'}">${x === 1 ? '!' : x === 2 && d.set === 'news' ? '…' : '?'}</span>` : '') + `<b>${LET(i)}</b>` + (o.sign ? sign(o.sign) : '');
   }
   const wins = (d, w) => net(d).W.map((k, i) => {
     const [x, y] = d.n[k], pos = at(x, y, 'w'), on = w && w.set.includes('w' + i), inner = win(d, i), say = `${S(d).w || (d.set === 'street' ? ['Flower', 'Window', 'Phone'][d.side[d.n[k][3]]] : 'Person')} ${LET(i)}`;
@@ -210,10 +230,10 @@
   function back(d) {
     const T = d.size[1], roof = f1(100 / T * 0.78), g = p => `<svg class="fault-back" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${p}</svg>`;
     if (HOME(d)) return g(d.shape === 'floors' ? `<path class="wall" d="M.8 ${roof}V2H25V${roof}H99.200V99.600H.8Z"/>` + Array.from({ length: Math.round(T) - 1 }, (_, i) => `<path class="floor" d="M1 ${f1((i + 1.65) * 100 / T)}H99"/>`).join('') : `<path class="wall" d="M.6 99.600V${roof}L50 .6 99.400 ${roof}V99.600Z"/><path class="eave" d="M-1.500 ${f1(roof * 1.05)}L50 .6 101.500 ${f1(roof * 1.05)}"/>`);
-    if (d.set === 'garden') return g(`<path class="soil" d="M0 ${f1(100 - 100 / T * 0.34)}C20 ${f1(100 - 100 / T * 0.42)} 40 ${f1(100 - 100 / T * 0.28)} 60 ${f1(100 - 100 / T * 0.36)}S90 ${f1(100 - 100 / T * 0.3)} 100 ${f1(100 - 100 / T * 0.38)}V100H0Z"/>`);
+    if (SOIL(d)) return g(`<path class="soil" d="M0 ${f1(100 - 100 / T * 0.34)}C20 ${f1(100 - 100 / T * 0.42)} 40 ${f1(100 - 100 / T * 0.28)} 60 ${f1(100 - 100 / T * 0.36)}S90 ${f1(100 - 100 / T * 0.3)} 100 ${f1(100 - 100 / T * 0.38)}V100H0Z"/>`);
     return '';
   }
-  const sources = d => net(d).S.map(i => `<div class="fault-s" style="${at(d.n[i][0], d.n[i][1], 's')}">${svg(d.net === 'two' ? SOURCE[['garden', 'house', 'phone'][d.side[d.n[i][3]]]] : SOURCE[d.set] || SOURCE.house)}</div>`).join('') + d.n.map((p, i) => p[2] === 'j' ? `<i class="fault-j" style="left:calc(${p[0]}% - 4px);top:calc(${p[1]}% - 4px)"></i>` : '').join('');
+  const sources = d => net(d).S.map(i => `<div class="fault-s" style="${at(d.n[i][0], d.n[i][1], 's')}">${svg(d.net === 'two' ? SOURCE[['garden', 'house', 'phone'][d.side[d.n[i][3]]]] : SOURCE[d.set === 'cups' ? 'garden' : d.set] || SOURCE.house)}</div>`).join('') + d.n.map((p, i) => p[2] === 'j' ? `<i class="fault-j" style="left:calc(${p[0]}% - 4px);top:calc(${p[1]}% - 4px)"></i>` : '').join('');
   function plate(item, w, box) {
     const d = item.data, [C, R] = d.size, tries = d.tries.length, side = tries ? LABEL : 0, high = Math.round(TR.clamp((box.h - R * 50) / Math.max(1, tries), TRY, 36)), foot = tries ? tries * high + 6 : 0;
     const W = Math.max(C * (C > 5 && tries ? 36 : COL), Math.min(box.w - side, C * (C < 4 ? 104 : 82))), H = Math.max(R * (tries ? 42 : ROW), Math.min(box.h - foot, R * 84, W * 1.5)), cw = W / C, ch = H / R, u = Math.max(36, Math.min(54, Math.round(Math.min(cw * 0.8, ch * 0.62)))), v = Math.max(36, Math.min(60, Math.round(Math.min(cw * 0.92, ch * 0.72))));
@@ -229,7 +249,7 @@
   /* ---------- the run: the dark (or the news) spreads from the player's cause and is held against every window ---------- */
   /** Frames for cause m. The last one has ok: false if something that can be seen says no. bad: { at, say } then. */
   function trace(d, m) {
-    if (d.net === 'days') return days(d, m); if (d.off || d.candle) return held(d, m);
+    if (d.net === 'days') return days(d, m); if (d.off || d.candle) return held(d, m); if (d.song) return joined(d, m); if (d.cups) return poured(d, m);
     const N = net(d), G = N.spread(m), all = N.flow(0), c = clue(d), o = [], done = new Set(), pick = bits(m).map(i => 'p' + i), step = (id, show, ok, t) => o.push({ at: id, show, ok, t });
     const look = (i, x, t) => { done.add(i); const ok = c[i] === 2 || c[i] === x; step('w' + i, win(d, i, { sign: c[i] === 2 ? null : ok ? 'ok' : 'no' }), ok, t); return ok; };
     for (let k = 0; k <= G.last; k++) {
@@ -260,8 +280,29 @@
       o.push({ at: 'w' + i, show: win(d, i, { x: lone ? 3 : undefined, sign: ok ? 'ok' : 'no' }), ok, t: 'w' + i });
       if (!ok) return { steps: o, bad: { at: 'w' + i, say: now ? S(d).keep(nameW(d, i), bits(m).map(nameP)) : S(d).lose(nameW(d, i)), w: i } };
     }
-    if (d.candle && candle < 0) { const i = d.seen.indexOf(1); o.push({ at: 'w' + i, show: win(d, i, { sign: 'no' }), ok: false, t: 'end' }); return { steps: o, bad: { at: 'w' + i, say: 'Then every lit window has light. But one only has a candle.', w: i } }; }
+    if (d.candle && candle < 0) { const i = d.seen.indexOf(1); o.push({ at: 'w' + i, show: win(d, i, { sign: 'no' }), ok: false, t: 'end' }); return { steps: o, bad: { at: 'w' + i, say: 'Then every lit window has power. But one only has a candle.', w: i } }; }
     return { steps: o, bad: null };
+  }
+  /** Songs: the parts break, and every window is held against those before it: the same song and still joined, or another song and cut off. */
+  function joined(d, m) {
+    const N = net(d), l = N.isles(m), out = new Set(bits(m).map(i => N.P[i])), o = [{ at: 'parts', show: parts(d, { broke: m, pick: bits(m).map(i => 'p' + i) }), ok: true, t: 'k0' }, { at: 'wires', show: wires(d, d.e.map(([a, b]) => !out.has(a) && !out.has(b)), d.e.map(([a, b]) => out.has(a) || out.has(b))), ok: true, t: 'k0' }];
+    for (let j = 0; j < N.W.length; j++) {
+      const i = d.song.findIndex((x, q) => q < j && (x === d.song[j]) !== (l[q] === l[j])); if (i < 0) { o.push({ at: 'w' + j, show: win(d, j, { sign: 'ok' }), ok: true, t: 'w' + j }); continue; }
+      o.push({ at: 'w' + i, show: win(d, i, { sign: 'no' }), ok: true, t: 'w' + j }, { at: 'w' + j, show: win(d, j, { sign: 'no' }), ok: false, t: 'w' + j });
+      return { steps: o, bad: { at: 'w' + j, say: d.song[i] === d.song[j] ? `Then ${LET(i)} and ${LET(j)} are no longer joined. But they hear the same song.` : `Then ${LET(i)} and ${LET(j)} are still joined. But they hear different songs.`, w: j } };
+    }
+    return { steps: o, bad: null };
+  }
+  /** Cups: the parts are blocked, the flowers one knows are looked at, then it is counted how many still get water, and with that how much each of them gets. */
+  function poured(d, m) {
+    const N = net(d), F = N.flow(m), dry = N.dark(m), k = N.W.length - bits(dry).length, o = [{ at: 'parts', show: parts(d, { broke: m, pick: bits(m).map(i => 'p' + i) }), ok: true, t: 'k0' }, { at: 'wires', show: wires(d, F.edge, F.edge.map(x => !x)), ok: true, t: 'k0' }];
+    for (let i = 0; i < N.W.length; i++) {
+      if (d.seen[i] === 2) continue; const now = dry >> i & 1 ? 0 : 1, ok = now === d.seen[i]; o.push({ at: 'w' + i, show: win(d, i, { sign: ok ? 'ok' : 'no' }), ok, t: 'w' + i });
+      if (!ok) return { steps: o, bad: { at: 'w' + i, say: now ? S(d).keep(nameW(d, i), bits(m).map(nameP)) : S(d).lose(nameW(d, i)), w: i } };
+    }
+    const right = k * d.get === d.cups, a = d.seen.indexOf(1); for (let i = 0; i < N.W.length; i++) if (d.seen[i] === 2) o.push({ at: 'w' + i, show: win(d, i, { x: dry >> i & 1 ? 0 : 1, get: right ? d.get : 0 }), ok: true, t: 'all' });
+    if (right) return { steps: o, bad: null }; o.push({ at: 'w' + a, show: win(d, a, { sign: 'no' }), ok: false, t: 'end' });
+    return { steps: o, bad: { at: 'w' + a, say: `Then ${NUM[k]} flowers get water, and ${LET(a)} gets ${k * d.get > d.cups ? 'less' : 'more'} than ${d.get} cups.`, w: a } };
   }
   function days(d, m) {
     const N = net(d), o = [], n = N.P.length, marks = {}, pick = bits(m).map(i => 'p' + i); let before = 0;
@@ -293,7 +334,7 @@
   }
   /** Who did it. After the tries the map goes back to the first picture. */
   function reveal(d, m, t) { const l = bits(m), N = net(d), first = d.tries.length ? [{ at: 'wires', show: wires(d, N.flow(m).edge), ok: true, t }, { at: 'when', show: 'at first', ok: true, t }].concat(N.W.map((_, i) => ({ at: 'w' + i, show: win(d, i, { sign: 'ok' }), ok: true, t }))) : []; return [...first, { at: 'parts', show: parts(d, { broke: m, who: l }), ok: true, t }, { at: 'fixer', show: fixer(d, d.voice ? VOICE[d.right ? 1 : 0][d.beast % 3](d.star + 1) : beast(d)[2], 'T'), ok: true, t }]; }
-  function found(d, m) { const l = bits(m), a = beast(d, 0), b = beast(d, 1); if (d.candle) return `A candle in ${LET(candles(d, m)[0])}, broken: ${pair(m)}. ${S(d).right}`; return NEWS(d) || d.net === 'flip' ? `${up(list(l.map(nameP)))} ${NEWS(d) ? 'slept' : 'misheard'}. ${S(d).right}` : (l.length === 1 ? `${a[1]} in ${l[0] + 1}. ` : l.length === 2 ? `${a[1]} in ${l[0] + 1}, ${b[1].toLowerCase()} in ${l[1] + 1}. ` : `${pair(m)}: found. `) + S(d).right; }
+  function found(d, m) { const l = bits(m), a = beast(d, 0), b = beast(d, 1); if (d.candle) return `A candle in ${LET(candles(d, m)[0])}, broken: ${pair(m)}. ${S(d).right}`; if (d.cups) return `${up(pair(m))} blocked: ${NUM[d.cups / d.get]} flowers get ${d.get} cups each.`; return NEWS(d) || d.net === 'flip' ? `${up(list(l.map(nameP)))} ${NEWS(d) ? 'slept' : 'misheard'}. ${S(d).right}` : (l.length === 1 ? `${a[1]} in ${l[0] + 1}. ` : l.length === 2 ? `${a[1]} in ${l[0] + 1}, ${b[1].toLowerCase()} in ${l[1] + 1}. ` : `${pair(m)}: found. `) + S(d).right; }
 
   const start = () => ({ set: [] });
   const judge = (item, a) => ({ right: Array.isArray(a) && TR.same(a.slice().sort(), item.answer) });
@@ -321,13 +362,13 @@
   function words(item, w) {
     const d = item.data, N = net(d), V = S(d), people = FOLK(d), J = d.n.map((p, i) => i).filter(i => d.n[i][2] === 'j' || d.n[i][2] === 'c'), end = i => LET(N.W.indexOf(i));
     const nm = i => { const k = d.n[i][2]; return k === 'p' ? `${people ? 'person' : d.set === 'street' ? 'place' : d.off ? 'switch' : 'part'} ${N.P.indexOf(i) + 1}` : k === 'w' ? `${V.one === 'place' ? ['flower', 'window', 'phone'][d.side[d.n[i][3]]] : V.one} ${end(i)}` : k === 's' ? 'the source' : `joint ${J.indexOf(i) + 1}`; };
-    const state = (x, i) => d.phone ? ['did not call', 'called', 'has no phone'][d.phone[i]] : NEWS(d) ? ['never heard the news', 'knows the news', 'was not asked yet'][x] : d.net === 'flip' ? ['heard rain', 'heard sun'][x] : d.set === 'street' ? ['cut off', 'fine'][x] : [V.off, V.on, 'behind a curtain'][x];
+    const sound = ['the note song', 'the star song', 'the heart song', 'the moon song', 'the drop song', 'the flash song'], state = (x, i) => d.song ? 'hears ' + sound[d.song[i]] : d.cups ? ['dry', `fresh, gets ${d.get} cups`, 'not looked at yet'][x] : d.phone ? ['did not call', 'called', 'has no phone'][d.phone[i]] : NEWS(d) ? ['never heard the news', 'knows the news', 'was not asked yet'][x] : d.net === 'flip' ? ['heard rain', 'heard sun'][x] : d.set === 'street' ? ['cut off', 'fine'][x] : [V.off, V.on, 'behind a curtain'][x];
     const way = t => { const l = []; let at = N.S.find(i => d.n[i][3] === t), from = -1; while (at !== undefined) { l.push(at); const x = N.near[at].find(([b, , q]) => q === t && b !== from); from = at; at = x && x[0]; } return `${['water', 'light', 'the phone line'][d.side[t]]} runs through ${list(l.slice(1, -1).map(nm))} to ${nm(l[l.length - 1])}`; };      // in `two` every line is told on its own
     const lines = d.net === 'two' ? d.side.map((_, t) => way(t)).join('; ') : d.net === 'days' || d.shape === 'ring' ? d.e.map(([a, b]) => `${nm(a)} and ${nm(b)}`).join('; ') : d.n.map((p, i) => { const to = d.e.filter(e => e[0] === i).map(e => nm(e[1])); return to.length ? `from ${nm(i)} to ${list(to)}` : ''; }).filter(Boolean).join('; ');
     return `${d.voice ? d.voice + ' ' : ''}${d.rule} Lines: ${lines}. ` + (d.net === 'days' ? `These know: ${list(d.seen.map((x, i) => x ? nameP(i) : null).filter(Boolean))}.` : (d.off ? `Off: ${list(d.off.map(nameP))}, all others are on. ` : '') + d.seen.map((x, i) => `${LET(i)}: ${state(x, i)}`).join(', ') + '.') + d.tries.map((t, k) => ` Try ${k + 1}, ${t.x ? `${t.x[0] + 1} and ${t.x[1] + 1} changed places` : `new ${list(t.f.map(nameP))}`}: ${t.seen.map((x, i) => `${LET(i)} ${state(x, i)}`).join(', ')}.`).join('') + (w.set.length ? ` You chose ${list(w.set.map(x => x[0] === 'p' ? nameP(+x.slice(1)) : LET(+x.slice(1))))}.` : '');
   }
   function thumb(item, b) {
-    const d = item.data, N = net(d), m = d.ask === 'look' ? stories(d)[d.real] : asMask(item.answer), h = b.h - 6, w = Math.min(b.w - 6, h * 1.7), X = x => f1((b.w - w) / 2 + x * w / 100), Y = y => f1(3 + y * h / 100), on = d.net === 'days' ? d.e.map(() => true) : N.flow(m).edge, dark = d.net === 'days' ? 0 : N.dark(m);
+    const d = item.data, N = net(d), m = d.ask === 'look' ? stories(d)[d.real] : asMask(item.answer), out = new Set(bits(m).map(i => N.P[i])), h = b.h - 6, w = Math.min(b.w - 6, h * 1.7), X = x => f1((b.w - w) / 2 + x * w / 100), Y = y => f1(3 + y * h / 100), on = d.net === 'days' ? d.e.map(() => true) : d.song ? d.e.map(([p, q]) => !out.has(p) && !out.has(q)) : N.flow(m).edge, dark = d.net === 'days' || d.song ? 0 : N.dark(m);
     const line = (e, k) => { const [x, y] = d.n[e[0]], [q, z] = d.n[e[1]]; return `<path class="fault-tl${on[k] ? ' go' : ''}" d="M${X(x)} ${Y(y)}L${X(q)} ${Y(z)}"/>`; };
     return `<svg viewBox="0 0 ${b.w} ${b.h}" width="${b.w}" height="${b.h}" class="fault-thumb">${d.e.map(line).join('')}${N.P.map((q, i) => `<circle class="fault-tp${m >> i & 1 ? ' gone' : ''}" cx="${X(d.n[q][0])}" cy="${Y(d.n[q][1])}" r="${m >> i & 1 ? 6 : 4}"/>`).join('')}${N.W.map((q, i) => `<rect class="fault-tw${dark >> i & 1 ? '' : ' light'}" x="${X(d.n[q][0]) - 4}" y="${Y(d.n[q][1]) - 4}" width="8" height="8" rx="1.500"/>`).join('')}</svg>`;
   }

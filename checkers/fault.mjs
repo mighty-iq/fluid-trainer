@@ -3,6 +3,7 @@
    THE NETWORK. Light, water or news run along the lines from the source, never through a broken part. In a kitchen a part or a dish needs every line that comes down into it. In a street every line has a source and an end of its own, and a hole cuts all lines through that place. In a town the news walks one line a day.
    With one candle a single lit window gets no light. A switch that is off holds back what comes, and those that are looked for do the opposite of what they show.
    With the radio everybody hands on what they were told, and whoever mishears hands on the opposite of it: an even number of them on the way up to the radio, and it is sun again.
+   With songs there is no source at all: windows that are still joined hear the same song, all others another one, and a broken part joins nobody. With cups every flower that is reached gets as much as the others, and what comes from the tank stands in the sentence below the map.
    In a row of tries new parts work, and of two that changed places each takes its fault along; every row starts from the first picture. A ringing phone means dark, a drawn curtain says nothing.
    Right is the smallest set of parts that explains everything shown (if several are as small, all of them are) · the one curtain behind which the two stories differ · the one person (or the two) from whom exactly those who know are near enough.
 
@@ -18,9 +19,13 @@ function lights(w, dead) {
   const got = flood(d.e, w.src, dead); return w.wins.map(i => got.has(i) ? 1 : 0);
 }
 const world = d => { const w = { d, parts: [], wins: [], src: [] }; d.n.forEach((n, i) => { const l = { p: w.parts, w: w.wins, s: w.src }[n[2]]; if (l) l.push(i); }); return w; };
+/** Songs: from every window along the lines, never through a broken part; its group is named after the first window met. */
+const groups = (w, dead) => w.wins.map(i => { const got = flood(w.d.e, [i], dead); return w.wins.findIndex(j => got.has(j)); });
 const shows = d => d.phone ? d.phone.map(v => v === 2 ? 2 : 1 - v) : d.seen, agrees = (shown, now) => shown.every((v, i) => v === 2 || v === undefined || v === now[i]);
 /** Does this set of broken parts explain the first picture and every row? */
 function explains(w, set) {
+  if (w.d.song) { const g = groups(w, new Set(set.map(p => w.parts[p]))); return w.d.song.every((x, i) => w.d.song.every((y, j) => (x === y) === (g[i] === g[j]))); }
+  if (w.d.set === 'cups') { const now = lights(w, new Set(set.map(p => w.parts[p]))), all = +/The tank gives (\d+) cups/.exec(w.d.rule)[1]; if (!agrees(w.d.seen, now) || now.filter(v => v).length * w.d.get !== all) return false; }
   if (w.d.candle) { const now = lights(w, new Set(set.map(p => w.parts[p]))), odd = now.map((v, i) => v !== w.d.seen[i] ? i : -1).filter(i => i >= 0); return odd.length === 1 && !now[odd[0]]; }      // exactly one window shows light where none comes
   if (!agrees(shows(w.d), lights(w, new Set(set.map(p => w.parts[p]))))) return false;
   return (w.d.tries || []).every(t => { const at = w.parts.map((_, i) => i), bad = new Set(set); for (const p of t.f || []) bad.delete(p); if (t.x) { const [i, j] = t.x; [at[i], at[j]] = [at[j], at[i]]; } return agrees(t.seen, lights(w, new Set(at.map((part, place) => bad.has(part) ? w.parts[place] : -1)))); });
@@ -46,4 +51,4 @@ export function check(TR, it) {
   if (says([])) out.push('no tap at all is right'); if (!good.has(id(it.answer))) out.push(`its answer is ${it.answer.join('+')}, I say ${s.right.map(r => r.join('+')).join(' ')}`); const wrong = s.all.filter(a => says(a) !== good.has(id(a))); if (wrong.length) out.push(`the judge says something else about ${wrong.length} answers, such as ${wrong[0].join('+')}`);
   if (it.trap && good.has(id(it.trap.answer))) out.push('the quick answer is right'); return out;
 }
-if (started(import.meta.url)) run('fault', 'fault', check, { spoil: it => { const d = it.data, l = d.phone || d.seen, k = l.findIndex(v => v !== 2); l[k] = 1 - l[k]; } });
+if (started(import.meta.url)) run('fault', 'fault', check, { spoil: it => { const d = it.data; if (d.song) { d.song[0] = d.song[0] === d.song[1] ? 6 : d.song[1]; return; } const l = d.phone || d.seen, k = l.findIndex(v => v !== 2); l[k] = 1 - l[k]; } });

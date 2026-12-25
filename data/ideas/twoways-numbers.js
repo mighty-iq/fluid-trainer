@@ -153,7 +153,7 @@
   });
   const seen = d => { const h = d.mine, t = d.row, x = SEEN[h.id] && SEEN[h.id](t, h.p); if (x) return x; return STEPPY.includes(h.id) ? [t.length - 1, `The steps are ${st(t)}.`] : [t.length - 1, `“${cap(P.tellOf(h))}” fits up to this ${last(t)}.`]; };
   TR.helps['twoways.numbers'] = {
-    ask: 'else', kind: 'Say the Voice’s rule in your own words. Then ask what else would make the same numbers.',
+    ask: 'else', kind: 'Say the Voice’s rule first. What else would make the same numbers?',
     where(it) { const d = it.data; if (d.opts) { const n = d.opts[it.trap ? it.trap.answer : d.opts.findIndex((x, i) => i !== it.answer)]; const say = `From ${n} both rules make ${P.doStep(d.his, n)}. ${d.tip}`; return { at: 'his', say: say.split(/\s+/).length > 16 ? `From ${n} both rules make ${P.doStep(d.his, n)}. Look for a different kind of start.` : say }; } const [i, say] = LOOK[d.mine.id](d.row); return { at: 'n' + (typeof i === 'function' ? i(d.row) : i), say }; },
     decided(it) { const d = it.data; if (d.opts) { const n = d.opts[it.answer]; return { at: 'mine', say: `From ${n} the two rules make ${P.doStep(d.his, n)} and ${P.doStep(d.mine, n)}.` }; } const [i, say] = seen(d); return { at: 'n' + i, say }; }
   };

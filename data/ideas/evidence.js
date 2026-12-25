@@ -19,7 +19,8 @@
     /* rumours */ voices: (d, x) => sum(x.s.map(s => s[0] ? s[1] : -s[1])), yes: (d, x) => sum(x.s.map(s => s[0] ? s[1] : 0)), part: (d, x) => sum(x.s.map(s => s[0] ? s[1] : 0)) / sum(x.s.map(s => s[1])), strings: (d, x) => x.s.filter(s => s[0]).length, tall: (d, x) => Math.max(...x.s.map(s => s[0] ? s[1] : 0)), eyes: (d, x) => sum(x.s.map(s => s[0] ? 1 : -1)),
     /* the seller */ apples: (d, x) => x.pick[0] + x.n[0], nice: (d, x) => (x.pick[0] + x.n[0]) / (sum(x.pick) + sum(x.n)), shown: (d, x) => x.pick[0], ownshare: (d, x) => sum(x.n) ? x.n[0] / sum(x.n) : 0.5,
     /* beads */ colour: (d, x) => Math.max(sum(x.t), x.t.length - sum(x.t)) / x.t.length, black: (d, x) => sum(x.t), long: (d, x) => x.t.length, run: (d, x) => { let b = 1, c = 1; for (let i = 1; i < x.t.length; i++) { c = x.t[i] === x.t[i - 1] ? c + 1 : 1; b = Math.max(b, c); } return b; }, mixed: (d, x) => -LOOK.run(d, x), calm: (d, x) => -x.t.filter((v, i) => i && v !== x.t[i - 1]).length, lively: (d, x) => -LOOK.calm(d, x),
-    /* bridges */ fewest: (d, x) => -x.v.length, weakest: (d, x) => Math.min(...x.v), mean: (d, x) => sum(x.v) / x.v.length, open: (d, x) => sum(x.v),
+    /* bridges */ fewest: (d, x) => -x.v.length, weakest: (d, x) => Math.min(...x.v), mean: (d, x) => sum(x.v) / x.v.length, open: (d, x) => sum(x.v), shut: (d, x) => sum(x.v) - 10 * x.v.length,      // shut: the fewest missing days in all
+   
     /* trains */ fulls: (d, x) => x.v.filter(v => v >= d.full).length, rate: (d, x) => x.v.filter(v => v >= d.full).length / x.v.length, crowd: (d, x) => sum(x.v), small: (d, x) => -x.v.length
   };
   /** The one of the four that somebody takes who goes by this look, or -1 if two are equal on top. */
@@ -261,6 +262,13 @@
     const d = { c: 'road', skin: 'road' }, [lo, hi, low] = at(l, [1, 3, 4], [2, 4, 5], [3, 5, 5]), list = [], go = (v, n) => { if (v.length === n) { const x = { v: r.shuffle(v), id: v.join() }; x.p = v.reduce((p, q) => p * q / 10, 1); list.push(x); return; } for (let q = v.length ? v[v.length - 1] : low; q < 10; q++) go(v.concat(q), n); }; for (let n = lo; n <= hi; n++) go([], n);
     /* few bridges, no bad one, good ones on the whole: no four roads can mislead in all three, so each time another one of them is let go. Whoever adds up all the days on which a bridge is shut has seen the point. */
     const three = ['fewest', 'weakest', 'mean'], free = coin(r, 'free', 1 / 3) ? 0 : coin(r, 'free', 2 / 3) ? 1 : 2, must = { open: 0.6 }; three.forEach((n, i) => { must[n] = i === free ? 0.05 : 0.95; });
+    /* Whoever only counts the missing days of a road is right nearly always, because that comes close to it. Not where they all lie on one bridge: two days in ten there are worse than ten missing days on five good bridges. Such roads are drawn in three of ten puzzles (from the coin above, so the others stay as they were);
+       the best one gets you through on 27 to 45 of 100 days only, or there would be none. */
+    if (luck.free * 967 % 1 < 0.3) {
+      const all = [], put = (v, n) => { if (v.length === n) { const x = { v: r.shuffle(v), id: v.join() }; x.p = v.reduce((p, q) => p * q / 10, 1); all.push(x); return; } for (let q = v.length ? v[v.length - 1] : 2; q < 10; q++) put(v.concat(q), n); }; for (let n = lo; n <= hi; n++) put([], n);
+      const x = held(r, l, d, all, { looks: ['shut', 'open', 'fewest'], off: 0.6, must: { shut: 1 }, near: 0.08, lo: at(l, 0.3, 0.27, 0.27), hi: at(l, 0.5, 0.45, 0.45), trap: ['shut'], ok: f => ((n, [a, b]) => n >= a && n <= b)(sum(f.map(q => q.v.length)), at(l, [6, 9], [11, 13], [15, 19])) }); if (!x || x.trap === null || door(d, 'shut') !== x.trap) return null;
+      const p = E.counts(d); return item(d, x, `Every bridge has to be open, so each one counts. ${cap(pl(x.b))} gets you through on ${p[x.b]} of 100 days, ${pl(x.trap)} on ${p[x.trap]}.`, middle(d, l, sum(d.four.map(q => q.v.length)), at(l, 8, 12, 16)));
+    }
     const x = held(r, l, d, list, { looks: three.concat('open'), off: 0.65, must, near: 0.1, lo: at(l, 0.45, 0.4, 0.35), hi: at(l, 0.9, 0.8, 0.75), trap: ['mean', 'weakest', 'open', 'fewest'], ok: f => ((n, [a, b]) => n >= a && n <= b)(sum(f.map(q => q.v.length)), at(l, [6, 9], [11, 13], [15, 19])) && three.filter(n => f.every(q => LOOK[n](d, q) <= LOOK[n](d, f[0]))).length < (ease > 0.4 ? 2 : 3) }); if (!x || x.trap === null) return null;
     const p = E.counts(d); return item(d, x, `Every bridge has to be open, so each one counts. ${cap(pl(x.b))} gets you through on ${p[x.b]} of 100 days, ${pl(x.trap)} on ${p[x.trap]}.`, middle(d, l, sum(d.four.map(q => q.v.length)), at(l, 8, 12, 16)));
   }, { held: true });

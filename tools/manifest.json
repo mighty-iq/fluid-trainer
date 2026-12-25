@@ -55,6 +55,11 @@
     "styles/guess-numbers.css",
     "styles/order-machines.css",
     "styles/twoways-machines.css",
+    "styles/sequence-grids.css",
+    "styles/sort-grids.css",
+    "styles/teach-numbers.css",
+    "styles/twoways-numbers.css",
+    "styles/order-drawing.css",
     "styles/app.css",
     "styles/item2.css",
     "styles/loop.css",
@@ -179,10 +184,20 @@
     "data/ideas/guess-numbers.js",
     "js/places/order-machines.js",
     "data/ideas/order-machines.js",
+    "js/places/sequence-grids.js",
+    "data/ideas/sequence-grids.js",
+    "js/places/sort-grids.js",
+    "data/ideas/sort-grids.js",
+    "js/places/teach-numbers.js",
+    "data/ideas/teach-numbers.js",
+    "js/places/order-drawing.js",
+    "data/ideas/order-drawing.js",
     "js/cases/worlds.js",
     "js/cases/cases.js",
     "data/cases.js",
     "data/cases2.js",
+    "js/places/twoways-numbers.js",
+    "data/ideas/twoways-numbers.js",
     "js/places/twoways-machines.js",
     "data/ideas/twoways-machines.js",
     "data/cases3.js",
@@ -227,31 +242,8 @@
   ],
   "next": {
     "_about": "Being built for the third build. Only the bench and the tests load these; a type moves up when it has passed its checks (tools/golive.py). A type with a dot has file names with a dash. The three new worlds come first; files that are not there yet are skipped.",
-    "types": [
-      "sequence.grids",
-      "sort.grids",
-      "teach.numbers",
-      "twoways.numbers",
-      "order.drawing"
-    ],
-    "css": [
-      "styles/sequence-grids.css",
-      "styles/sort-grids.css",
-      "styles/teach-numbers.css",
-      "styles/twoways-numbers.css",
-      "styles/order-drawing.css"
-    ],
-    "engine": [
-      "js/places/sequence-grids.js",
-      "data/ideas/sequence-grids.js",
-      "js/places/sort-grids.js",
-      "data/ideas/sort-grids.js",
-      "js/places/teach-numbers.js",
-      "data/ideas/teach-numbers.js",
-      "js/places/twoways-numbers.js",
-      "data/ideas/twoways-numbers.js",
-      "js/places/order-drawing.js",
-      "data/ideas/order-drawing.js"
-    ]
+    "types": [],
+    "css": [],
+    "engine": []
   }
 }

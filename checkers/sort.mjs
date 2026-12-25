@@ -117,9 +117,34 @@ function mixed() {
   }
   return R;
 }
+/** Two couples on every card: what the left one does, held against what the right one does. */
+function couples() {
+  const R = [], add = (w, name, f) => R.push({ w, name, f }), same = (c, i, k) => c[i][k] === c[i + 1][k], set = (c, i, k) => [c[i][k], c[i + 1][k]].sort().join();
+  for (const k of [0, 1, 2]) {
+    add(2, `both couples agree in ${F[k]}, or neither does`, c => same(c, 0, k) === same(c, 2, k)); add(2, `just one of the couples agrees in ${F[k]}`, c => same(c, 0, k) !== same(c, 2, k)); add(2, `both couples agree in ${F[k]}`, c => same(c, 0, k) && same(c, 2, k)); add(1, `no couple agrees in ${F[k]}`, c => !same(c, 0, k) && !same(c, 2, k)); add(1, `some couple agrees in ${F[k]}`, c => same(c, 0, k) || same(c, 2, k));
+    add(2, `the same two ${F[k]}s left and right`, c => set(c, 0, k) === set(c, 2, k)); add(2, `not the same two ${F[k]}s left and right`, c => set(c, 0, k) !== set(c, 2, k)); add(2, `no ${F[k]} of the left couple comes again on the right`, c => ![c[2][k], c[3][k]].includes(c[0][k]) && ![c[2][k], c[3][k]].includes(c[1][k])); add(2, `if the left couple agrees in ${F[k]}, the right one does`, c => !same(c, 0, k) || same(c, 2, k)); add(2, `if the right couple agrees in ${F[k]}, the left one does`, c => !same(c, 2, k) || same(c, 0, k));
+    for (const q of [0, 1, 2]) if (q !== k) { add(3, `the left couple agrees in ${F[k]} exactly when the right one agrees in ${F[q]}`, c => same(c, 0, k) === same(c, 2, q)); add(3, `the left couple agrees in ${F[k]} exactly when it agrees in ${F[q]}`, c => same(c, 0, k) === same(c, 0, q)); add(3, `the right couple agrees in ${F[k]} exactly when it agrees in ${F[q]}`, c => same(c, 2, k) === same(c, 2, q)); }
+    for (const v of vals(k)) { const has = (c, i) => c[i][k] === v || c[i + 1][k] === v; add(2, `a ${VAL[k][v]} in both couples, or in neither`, c => has(c, 0) === has(c, 2)); add(2, `a ${VAL[k][v]} in just one couple`, c => has(c, 0) !== has(c, 2)); add(2, `a ${VAL[k][v]} in both couples`, c => has(c, 0) && has(c, 2)); }
+  }
+  add(3, 'both couples differ in the same things', c => [0, 1, 2].every(k => same(c, 0, k) === same(c, 2, k))); add(3, 'both couples have as many things in common', c => com(c[0], c[1]) === com(c[2], c[3])); return R;
+}
+/** What reviewers found on finished boards. If one of these fits a sealed board and says something else, however heavy it is, the board is out. A look that is the same on the whole board is no reading. */
+function found(d) {
+  const all = d.ins.concat(d.outs), looks = [0, 1, 2].filter(k => new Set(all.flat().map(x => x[k])).size > 1), numbers = all.some(c => c[0][3] > 1) && all.every(c => c.slice(1).every(x => x[3] === 1)), R = [], add = (name, f) => R.push({ w: 5, name, f, must: true });
+  const runs = (c, k) => { const l = []; for (const x of c) if (l.length && l[l.length - 1][0] === x[k]) l[l.length - 1][1]++; else l.push([x[k], 1]); return l; };
+  for (const k of looks) {
+    add(`every ${F[k]} on the card is there equally often`, c => uniq(tally(c.map(x => x[k]))) === 1);
+    for (const v of vals(k)) {
+      add(`the longest run is ${VAL[k][v]}`, c => { const l = runs(c, k), m = Math.max(...l.map(x => x[1])), t = l.filter(x => x[1] === m); return t.length === 1 && t[0][0] === v; }); add(`one of the longest runs is ${VAL[k][v]}`, c => { const l = runs(c, k), m = Math.max(...l.map(x => x[1])); return l.some(x => x[1] === m && x[0] === v); });
+      for (const u of vals(k)) if (u !== v) add(`exactly one ${VAL[k][v]} and no ${VAL[k][u]}`, c => c.filter(x => x[k] === v).length === 1 && c.every(x => x[k] !== u));
+      if (numbers) for (const q of looks) if (q !== k) add(`the number on the left leads to a ${VAL[k][v]} with the ${F[q]} of the left one`, c => { const x = c[c[0][3]]; return !!x && x[k] === v && x[q] === c[0][q]; });
+    }
+  }
+  return R;
+}
 /** Where only the left one stands for a number, somebody may set it aside and look at the others alone. */
 const behind = n => family(n - 1, false).map(q => ({ w: q.w, name: 'behind the number: ' + q.name, f: c => q.f(c.slice(1)) }));
-const kept = {}, readings = d => { const all = d.ins.concat(d.outs, d.news || [], d.card ? [d.card] : []), n = new Set(all.map(c => c.length)), numbers = all.some(c => c.some(x => x[3] !== 1)), alone = numbers && n.size === 1 && [...n][0] > 2 && all.every(c => c.slice(1).every(x => x[3] === 1)), key = [...n].sort() + ':' + numbers + alone; return kept[key] = kept[key] || (n.size > 1 ? mixed() : family([...n][0], numbers).concat(alone ? behind([...n][0]) : [])).sort((a, b) => a.w - b.w); };
+const kept = {}, readings = d => { const all = d.ins.concat(d.outs, d.news || [], d.card ? [d.card] : []), n = new Set(all.map(c => c.length)), numbers = all.some(c => c.some(x => x[3] !== 1)), alone = numbers && n.size === 1 && [...n][0] > 2 && all.every(c => c.slice(1).every(x => x[3] === 1)), key = [...n].sort() + ':' + numbers + alone + !!d.two; return kept[key] = kept[key] || (n.size > 1 ? mixed() : family([...n][0], numbers).concat(alone ? behind([...n][0]) : [], d.two ? couples() : [])).sort((a, b) => a.w - b.w); };
 const NUMBERS = d => d.ins.concat(d.outs, [d.card]).some(c => c.some(x => x[3] !== 1));
 /** How far this reading agrees with the judge, 0 to 1; null if nothing could be built by it. */
 function rate(TR, it, f, bench) {
@@ -134,9 +159,10 @@ function bench(TR, it) {
 }
 /** o gets: own (the lightest reading that says what the judge says), rivals: [[weight, reading, how far it agrees]] of the others that fit, up to `more` heavier. */
 export function check(TR, it, o) {
-  const d = it.data, sealed = o && o.sealed, fit = readings(d).filter(q => d.ins.every(q.f) && d.outs.every(c => !q.f(c))), out = [], P = TR.places.sort; if (!P.judge(it, it.answer).right) out.push('its own answer is wrong'); if (!fit.length) return out.concat('no reading fits'); const B = d.news ? null : bench(TR, it);
-  const seen = fit.map(q => [q.w, q.name, rate(TR, it, q.f, B)]).filter(x => x[2] !== null), own = seen.find(x => x[2] === 1), light = seen.filter(x => x[0] === seen[0][0]), other = seen.filter(x => x[2] !== 1), word = x => `“${x[1]}” (${x[0]})`; if (o) { o.own = own; o.rivals = own ? other.filter(x => x[0] <= own[0] + (o.more || 1)) : other; }
+  const d = it.data, sealed = o && o.sealed, fit = readings(d).concat(sealed ? found(d) : []).filter(q => d.ins.every(q.f) && d.outs.every(c => !q.f(c))), out = [], P = TR.places.sort; if (!P.judge(it, it.answer).right) out.push('its own answer is wrong'); if (!fit.length) return out.concat('no reading fits'); const B = d.news ? null : bench(TR, it);
+  const seen = fit.map(q => [q.w, q.name, rate(TR, it, q.f, B), q.must]).filter(x => x[2] !== null), own = seen.find(x => x[2] === 1), light = seen.filter(x => x[0] === seen[0][0]), other = seen.filter(x => x[2] !== 1), word = x => `“${x[1]}” (${x[0]})`; if (o) { o.own = own; o.rivals = own ? other.filter(x => x[0] <= own[0] + (o.more || 1)) : other; }
   if (!own) out.push('no reading says what the judge says; the lightest: ' + light.slice(0, 2).map(word)); else if (!light.some(x => x[2] === 1)) out.push(`${word(light[0])} fits as well and is lighter than ${word(own)}`); else if (sealed && other.some(x => x[0] <= own[0])) out.push(`${word(other[0])} fits as well as ${word(own)}`);
+  { const x = other.find(q => q[3]); if (x) out.push(`a reading that somebody found fits as well: “${x[1]}”`); }
   if (it.trap && P.judge(it, it.trap.answer).right) out.push('the quick answer is right'); return out;
 }
 if (started(import.meta.url)) run('sort', 'sort.figures', check, { allow: 0.03, spoil: it => { const d = it.data; [d.ins[0], d.outs[0]] = [d.outs[0], d.ins[0]]; } });

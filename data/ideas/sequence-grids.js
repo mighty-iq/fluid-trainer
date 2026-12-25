@@ -24,16 +24,16 @@
   /** Where the pieces of R.walls touch a wall, step by step: [[step, piece, 'x' or 'y']] */
   const hits = (p, T) => { let s = p.s.map(q => Object.assign({}, q)); const l = []; for (let i = 1; i <= T; i++) s = s.map((q, k) => { q = Object.assign({}, q); if (q.x + q.dx < 0 || q.x + q.dx >= p.w) { q.dx = -q.dx; l.push([i, k, 'x']); } if (q.y + q.dy < 0 || q.y + q.dy >= p.h) { q.dy = -q.dy; l.push([i, k, 'y']); } q.x += q.dx; q.y += q.dy; return q; }); return l; };
 
-  /* p: { c, x: its tail, d, len: when it is short, by: how far it stretches, w } a caterpillar on a branch */
+  /* p: { c, x: its tail, d, len: when it is short, by: how far it stretches, ph: 1 = it begins long, w } a caterpillar on a branch */
   R.worm = p => {
-    const at = (a, n) => range(n).map(j => P_('w' + (a + j), p.c, a + j, 0)).map(q => p.d > 0 ? q : Object.assign(q, { x: p.w - 1 - q.x })), { x, len, by } = p;
-    return [film('worm', 1.4, 'first the front goes on, then the rest comes after it', i => at(x + by * Math.floor(i / 2), len + by * (i % 2))), film('grow', 1, 'it gets longer every time', i => at(x, len + by * i)), film('walk', 1, 'it goes on and stays as long as it is', i => at(x + by * i, len)), film('fro', 1.2, 'it gets longer and shorter where it is', i => at(x, len + by * (i % 2))), film('drop', 1.6, 'first it gets longer, then it only walks', i => at(x + by * Math.max(0, i - 1), len + (i ? by : 0)))];
+    const at = (a, n) => range(n).map(j => P_('w' + (a + j), p.c, a + j, 0)).map(q => p.d > 0 ? q : Object.assign(q, { x: p.w - 1 - q.x })), { x, len, by } = p, ph = p.ph || 0;
+    return [film('worm', 1.4, 'first the front goes on, then the rest comes after it', i => at(x + by * Math.floor((i + ph) / 2), len + by * ((i + ph) % 2))), film('grow', 1, 'it gets longer every time', i => at(x, len + by * (i + ph))), film('walk', 1, 'it goes on and stays as long as it is', i => at(x + by * i, len + by * ph)), film('fro', 1.2, 'it gets longer and shorter where it is', i => at(x, len + by * ((i + ph) % 2))), film('drop', 1.6, 'first it gets longer, then it only walks', i => at(x + by * Math.max(0, i - 1 + ph), len + (i + ph ? by : 0)))];
   };
 
-  /* p: { t: [{ cars: colours, the first one leads, x: place of the first, y, dx, a, b: the tunnel from a to b }], w } */
+  /* p: { t: [{ cars: colours, the first one leads, x: place of the first, y, dx, a, b: the tunnel from a to b, gap: how far the cars are apart }], w } */
   R.tunnel = p => {
     const hill = t => range(t.b - t.a + 1).map(j => P_(`h${t.y}.${j}`, '#', t.a + j, t.y)), len = t => t.b - t.a + 1, past = (t, x) => t.dx > 0 ? x >= t.a : x <= t.b, out = (t, x) => t.dx > 0 ? x > t.b : x < t.a;
-    const all = f => i => p.t.flatMap(t => t.cars.split('').map((c, j) => { const x = t.x + t.dx * (i - j), z = f(t, x, j); return z && P_(`t${t.y}.${j}`, z.c || c, z.x === undefined ? x : z.x, t.y); }).filter(Boolean)).concat(p.t.flatMap(hill));
+    const all = f => i => p.t.flatMap(t => t.cars.split('').map((c, j) => { const x = t.x + t.dx * (i - j * t.gap), z = f(t, x, j); return z && P_(`t${t.y}.${j}`, z.c || c, z.x === undefined ? x : z.x, t.y); }).filter(Boolean)).concat(p.t.flatMap(hill));
     return [film('dark', 1, 'the train goes on in the dark', all(() => ({}))), film('front', 1.2, 'the train comes out the other way round', all((t, x, j) => out(t, x) ? { c: t.cars[t.cars.length - 1 - j] } : {})), film('gone', 1, 'what goes in never comes out', all((t, x) => past(t, x) ? null : {})), film('jump', 1.3, 'the tunnel takes no time', all((t, x) => past(t, x) ? { x: x + t.dx * len(t) } : {}))];
   };
 
@@ -88,14 +88,6 @@
     return [film('grow', 1.6, 'every apple makes it one longer', how(1)), film('same', 1, 'it goes on and stays as long as it is', how(0)), film('two', 1.8, 'every apple makes it two longer', how(2)), film('late', 2, 'it gets longer one step after the apple', how(1, true))];
   };
 
-  /* p: { l: [{ c, x, v }], w } balls on a rail */
-  R.rail = p => {
-    const first = () => p.l.map(q => Object.assign({ k: 'q' + q.c, y: 0 }, q)), step = how => s => { const z = s.map(q => Object.assign({}, q)), m = z.find(q => q.v); if (!m) return z; if (m.x + m.v < 0 || m.x + m.v >= p.w) m.v = -m.v; const line = []; let x = m.x + m.v, q; while ((q = z.find(u => u !== m && u.x === x))) { line.push(q); x += m.v; } const out = x < 0 || x >= p.w;
-      if (!line.length || how === 'through') { m.x += m.v; return z; } if (how === 'bounce') { m.v = -m.v; if (m.x + m.v < 0 || m.x + m.v >= p.w || z.some(u => u !== m && u.x === m.x + m.v)) return null; m.x += m.v; return z; } if (out) return null; if (how === 'push') { m.x += m.v; for (const u of line) u.x += m.v; return z; } const e = how === 'next' ? line[0] : line[line.length - 1]; if (how === 'next' && line.length > 1) return null; e.v = m.v; m.v = 0; e.x += e.v; return z; };
-    return [{ id: 'hit', w: 1.8, say: p.l.length > 2 ? 'the one that hits stops, and the last one goes on' : 'the one that hits stops, and the other goes on', next: step('hit') }, { id: 'push', w: 1.2, say: 'it pushes the other along', next: step('push') }, { id: 'through', w: 1.2, say: 'it goes through', next: step('through') }, { id: 'bounce', w: 1.4, say: 'it turns back where it hits the other', next: step('bounce') }, { id: 'fro', w: 1.4, say: 'the film runs to and fro', next: (s, i, shown) => {      // the pictures come back in the other order from the first one on that has the same on both sides
-      const n = range(9).findIndex(j => !shown(j)), F = range(n < 0 ? 9 : n).map(j => shown(j).join()), t = range(F.length).findIndex(j => j && j + 1 < F.length && F[j - 1] === F[j + 1]); if (t < 1) return null; let k = i % (2 * t); if (k > t) k = 2 * t - k; const v = shown(k); return range(p.w).filter(x => v[x] > 0).map(x => P_('q' + 'bog'[v[x] - 1], 'bog'[v[x] - 1], x, 0)); } }].map(x => Object.assign({ first }, x));
-  };
-
   /* p: { s: [[x, y]], w, h } */
   R.mould = p => {
     const first = () => p.s.map(([x, y]) => P_('n' + (y * p.w + x), 'g', x, y)), grow = (nb, ok) => s => { const full = new Set(s.map(q => q.y * p.w + q.x)), out = s.slice(); for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) { if (full.has(y * p.w + x)) continue; let n = 0; for (const [a, b] of nb) if (x + a >= 0 && y + b >= 0 && x + a < p.w && y + b < p.h && full.has((y + b) * p.w + x + a)) n++; if (ok(n)) out.push(Object.assign(P_('n' + (y * p.w + x), 'g', x, y), { fresh: 1 })); } return out.map((q, i) => i < s.length && q.fresh ? Object.assign({}, q, { fresh: 0 }) : q); }, N8 = DIR.concat([[1, 1], [1, -1], [-1, 1], [-1, -1]]);
@@ -141,20 +133,21 @@
   const C3 = ['b', 'o', 'g'], place = (r, w, h) => [r.int(w), r.int(h)], B = P.build, A = P, ALL = { b: 'Blue', o: 'Orange', g: 'Green' };
   const LONG = 'One picture is missing. What does picture ';
   const ball = until(80, (r, level) => {
-    const [w, h] = level === 1 ? r.pick([[5, 3], [6, 3]]) : level === 2 ? r.pick([[4, 4], [5, 4]]) : [5, r.pick([3, 4])], [c, e] = r.sample(C3, 2), n = 4, y = r.sample(range(h), 2); let s;
-    if (level === 2) { const x = r.int(w), k = r.int(h); s = [{ c, x: r.int(w), y: k, dx: r.pick([1, -1]), dy: 0 }, { c: e, x, y: r.int(h), dx: 0, dy: r.pick([1, -1]) }]; } else s = [{ c, x: r.int(w), y: y[0], dx: r.pick([1, -1]), dy: 0 }, { c: e, x: level === 3 ? 2 * r.int(3) : r.int(w), y: y[1], dx: r.pick([1, -1]) * (level === 3 ? 2 : 1), dy: 0 }];
+    const [w, h] = level === 1 ? [r.range(4, 7), 3] : level === 2 ? r.pick([[4, 4], [5, 4]]) : r.pick([[5, 3], [5, 4], [7, 3]]), [c, e] = r.sample(C3, 2), n = level === 2 ? 4 : r.range(4, 5), y = r.sample(range(h), 2); let s;
+    if (level === 2) { const x = r.int(w), k = r.int(h); s = [{ c, x: r.int(w), y: k, dx: r.pick([1, -1]), dy: 0 }, { c: e, x, y: r.int(h), dx: 0, dy: r.pick([1, -1]) }]; } else s = [{ c, x: r.int(w), y: y[0], dx: r.pick([1, -1]), dy: 0 }, { c: e, x: level === 3 ? 2 * r.int((w + 1) / 2) : r.int(w), y: y[1], dx: r.pick([1, -1]) * (level === 3 ? 2 : 1), dy: 0 }];
     const p = { s, w, h }, z = hits(p, n), late = z.filter(x => x[0] === n), soon = z.filter(x => x[0] < n && x[0] > 1); if (late.length !== 1 || !soon.some(x => x[1] !== late[0][1]) || soon.some(x => x[1] === late[0][1]) || z.some(x => x[0] === 1)) return null; const q = late[0][1], o = s[1 - q].c;
     return B(r, { level, w, h, n, rule: ['walls', p], one: 'each', inks: s.map(x => x.c).join(''), trap: ['stop', 'round', 'gone'], why: `${ALL[o]} turned back at the wall in picture ${soon.filter(x => x[1] !== q).pop()[0] + 1}. ${ALL[s[q].c]} does the same now.`, win: 'At the wall it turns back.' });
   });
   const worm = until(60, (r, level) => {
-    const by = level === 1 ? 1 : 2, w = level === 1 ? 6 : 7, len = r.range(1, 2) + (level === 1 || r.chance(0.5) ? 1 : 0), p = { c: r.pick(C3), x: r.int(2), d: r.pick([1, -1]), len, by, w }, n = level === 1 ? r.range(4, 5) : 4; if (p.x + by * Math.floor(n / 2) + len + by * (n % 2) > w) return null; const long = n % 2;
+    const by = level === 1 ? 1 : 2, w = level === 1 ? r.range(6, 7) : 7, len = r.range(1, 4), ph = r.int(2), p = { c: r.pick(C3), x: r.int(4), d: r.pick([1, -1]), len, by, ph, w }, n = level === 1 ? r.range(4, 5) : r.range(3, 4); if (range(n + 1).some(i => p.x + by * Math.floor((i + ph) / 2) + len + by * ((i + ph) % 2) > w)) return null; const long = (n + ph) % 2;
     return B(r, { level, w, h: 1, n, rule: ['worm', p], keep: true, inks: p.c, trap: ['drop', 'grow', 'walk', 'fro'], why: `First the front goes ${num(by)} ${by > 1 ? 'cells' : 'cell'} on, then the back comes after it. Now it is the ${long ? 'front' : 'back'}’s turn.`, win: 'Stretch, pull, stretch, pull. A caterpillar!' });
   });
   const tunnel = until(80, (r, level) => {
-    const w = 7, dx = r.pick([1, -1]), big = level > 1 ? r.pick([2, 3]) : 2, cars = r.sample(C3, level === 2 ? 3 : 2).join(''), a = r.range(2, 5 - big), t = [{ cars, x: 0, y: 0, dx: 1, a, b: a + big - 1 }], rest = C3.find(c => !cars.includes(c)); t[0].x = r.range(1, a - 1);
-    if (level === 3) { const l = r.pick([2, 3]), b = r.range(2, 5 - l); t.push({ cars: rest, x: 6 - r.int(6 - (b + l - 1)), y: 2, dx: -1, a: b, b: b + l - 1 }); } if (dx < 0) for (const q of t) { q.x = 6 - q.x; q.dx = -q.dx; [q.a, q.b] = [6 - q.b, 6 - q.a]; }
-    const T = Math.abs((dx > 0 ? t[0].b + 1 : t[0].a - 1) - t[0].x) + r.range(1, cars.length - 1), n = T; if (n > 6 || n < 3) return null; const x = t[0].x + t[0].dx * T; if (x < 0 || x > 6) return null; if (level === 3) { const q = t[1], k = q.dx < 0 ? q.a - 1 : q.b + 1, m = Math.abs(k - q.x); if (m !== T) return null; }
-    const out = cars[T - Math.abs((dx > 0 ? t[0].b + 1 : t[0].a - 1) - t[0].x)];
+    const w = 7, dx = r.pick([1, -1]), big = r.range(1, 4), gap = r.range(1, 2), cars = r.sample(C3, level === 2 ? 3 : 2).join(''), a = r.range(1, 5); if (a + big > 6) return null; const t = [{ cars, x: r.int(a), y: 0, dx: 1, a, b: a + big - 1, gap }], rest = C3.find(c => !cars.includes(c));
+    if (level === 3) { const l = r.range(1, 4), b = r.range(1, 6 - l); t.push({ cars: rest, x: 6 - r.int(6 - (b + l - 1)), y: 2, dx: -1, a: b, b: b + l - 1, gap: 1 }); } if (dx < 0) for (const q of t) { q.x = 6 - q.x; q.dx = -q.dx; [q.a, q.b] = [6 - q.b, 6 - q.a]; }
+    /* every car has been seen moving before it goes in */
+    const nth = r.range(1, cars.length - 1), T = Math.abs((dx > 0 ? t[0].b + 1 : t[0].a - 1) - t[0].x) + nth * gap, n = T; if (n > 6 || n < 3) return null; const x = t[0].x + t[0].dx * T; if (x < 0 || x > 6 || !t.every(q => q.cars.split('').every((c, j) => range(n).filter(i => { const z = q.x + q.dx * (i - j * q.gap); return z >= 0 && z < 7 && (q.dx > 0 ? z < q.a : z > q.b); }).length > 1))) return null; if (level === 3) { const q = t[1], k = q.dx < 0 ? q.a - 1 : q.b + 1, m = Math.abs(k - q.x); if (m !== T) return null; }
+    const out = cars[nth];
     return B(r, { level, w, h: level === 3 ? 3 : 1, n, rule: ['tunnel', { t, w }], one: 'each', may: true, inks: C3.filter(c => (cars + (level === 3 ? rest : '')).includes(c)).join(''), trap: ['front', 'gone', 'jump'], why: `In the dark everything goes on, one cell a step and in the same order. So ${NAME[out]} comes out ${level === 3 ? `and so does ${NAME[rest]}` : 'now'}.`, win: 'Choo choo. Nobody got lost in the dark.' });
   });
   const mower = until(60, (r, level) => {
@@ -205,13 +198,6 @@
     const w = r.range(4, 6), h = r.range(4, 5), n = 5, N = 2 * (w + h) - 4, d = r.pick([1, -1]), len = r.range(2, 3), k = r.int(N) + N, steps = level === 7 ? skip(n) : two(n), T = steps[n], ap = [k + r.range(1, 3), k + T - (level === 7 ? r.int(2) : 0)]; if (ap[1] - ap[0] < 2 || T + len + 3 > N) return null;
     return B(r, { level, w, h, n, steps, rule: ['snake', { w, h, d, k, len, ap }], keep: true, inks: 'gbo', ask: level === 7 ? `${LONG}${T + 1} look like?` : undefined, trap: ['same', 'late'], why: `The green head goes on along the wall. When it eats an apple, the tail stays where it is for that step: one longer.`, win: 'Yum. One longer for every apple.' });
   });
-  /** Where the film ends if somebody thinks that it runs to and fro: F the pictures as texts, T the asked one. null if no picture says so, or one speaks against it. */
-  const backwards = (F, T) => { const t = range(F.length).findIndex(j => j && j + 1 < F.length && F[j - 1] === F[j + 1]), at = i => { const k = i % (2 * t); return F[k > t ? 2 * t - k : k]; }; return t > 0 && F.every((f, i) => f === at(i)) ? at(T) : null; };
-  const cradle = until(900, (r, level) => {
-    const w = r.range(5, 7), n = r.range(4, 6), k = level === 7 ? 1 : level === 8 ? 2 : r.range(1, 2), cs = r.sample(C3, k + 1), a = r.range(1, w - 1 - k), l = range(k).map(i => ({ c: cs[i], x: a + i, v: 0 })), x = r.int(w), v = r.pick([1, -1]); if (x >= a && x < a + k) return null; l.push({ c: cs[k], x, v }); const p = { l, w }, steps = level === 9 ? skip(n) : two(n), T = steps[n], f = R.rail(p)[0]; let s = f.first(), hit = [], who = l.findIndex(q => q.v); const seen = [s.map(q => q.x).join()]; for (let i = 1; i <= T; i++) { s = f.next(s); if (!s) return null; seen.push(s.map(q => q.x).join()); const m = s.findIndex(q => q.v); if (m !== who) { hit.push(i); who = m; } } if (hit.length < 2 || hit[hit.length - 1] < n && (level < 9 || r.chance(0.7)) || hit[0] >= n || hit[0] < 2 || [0, 1].some(j => seen[T] === seen[j]) && r.chance(level < 9 ? 0.4 : 0.75)) return null; const fro = backwards(seen.slice(0, n), T); if (fro !== null && fro !== seen[T]) return null;      // one is seen moving, then the hit is seen
-   
-    return B(r, { level, w, h: 1, n, steps, rule: ['rail', p], one: 'each', inks: cs.join(''), over: true, ask: level === 9 ? `${LONG}${T + 1} look like?` : undefined, trap: ['push', 'bounce', 'through'], why: k === 1 ? 'The one that hits stops dead, and the other one takes over its way.' : 'The one that hits stops dead, the middle one stays, and the last one takes over its way.', win: 'Click! One stops, another one goes.' });
-  });
   const mould = until(200, (r, level) => {
     const w = r.range(5, 6), h = r.range(5, 6), s = [place(r, w, h)], full = level === 8 ? 2 : 3; while (s.length < full) { const [x, y] = r.pick(s), [a, b] = r.pick(DIR), q = [x + a, y + b]; if (q[0] < 0 || q[1] < 0 || q[0] >= w || q[1] >= h || s.some(z => z[0] === q[0] && z[1] === q[1])) return null; s.push(q); } if (level === 10) { const q = place(r, w, h); if (s.some(z => Math.abs(q[0] - z[0]) + Math.abs(q[1] - z[1]) < 3)) return null; s.push(q); } const n = 4, steps = two(n);
     return B(r, { level, w, h, n, steps, rule: ['mould', { s, w, h }], keep: true, inks: 'g', most: 9, trap: ['any', 'few', 'arms'], why: 'A cell fills up if exactly one of its four neighbours is full. Two are too many.', win: level === 8 ? 'One neighbour is right, two are too many.' : 'It leaves holes where two arms meet.' });
@@ -239,7 +225,7 @@
     return B(r, { level, w: n, h: n, n: N, steps, rule: ['record', { m, who, t, n }], inks: level === 10 ? 'ob' : 'obg', ask: level === 12 ? `${LONG}${T + 1} look like?` : undefined, trap: ['turns', 'walks', 'lies'], why: `Everything turns a quarter to the ${WAY(t)} each time. On the record ${who.length > 1 ? 'blue and green go' : 'blue goes'} one cell on, always in the same direction.`, win: who.length > 1 ? 'Two walkers on a turning record.' : 'A fly on a turning record.' });
   });
   const tumble = until(200, (r, level) => {
-    const d = r.pick([1, -1]), i = r.int(8), N = 4, steps = level === 12 ? skip(N) : two(N), T = steps[N], at = j => mod(i + d * j, 8), corner = j => [0, 2, 4, 6].includes(at(j)), cs = r.sample(C3, level === 10 ? 2 : 3), cells = r.shuffle([[0, 0], [1, 0], [0, 1], [1, 1]]).slice(0, 3), s = cells.map(([x, y], j) => [x, y, cs[j] || cs[r.int(cs.length)]]); if (level === 10 && corner(T - 1) || level === 11 && !corner(T - 1)) return null;      // at height 11 it has turned one corner and comes to the next
+    const d = r.pick([1, -1]), i = r.int(8), N = 4, steps = level === 12 ? skip(N) : two(N), T = steps[N], at = j => mod(i + d * j, 8), corner = j => [0, 2, 4, 6].includes(at(j)), cs = r.sample(C3, level === 10 ? 2 : 3), cells = r.shuffle([[0, 0], [1, 0], [0, 1], [1, 1]]).slice(0, r.range(3, 4)), s = cells.map(([x, y], j) => [x, y, cs[j] || cs[r.int(cs.length)]]); if (level === 10 && corner(T - 1) || level === 11 && !corner(T - 1)) return null;      // at height 11 it has turned one corner and comes to the next
     return B(r, { level, w: 6, h: 6, n: N, steps, rule: ['stone', { s, i, d }], inks: C3.filter(c => cs.includes(c)).join(''), ask: level === 12 ? `${LONG}${T + 1} look like?` : undefined, trap: ['slide', 'corner', 'over', 'other'], why: `It doesn’t slide, it rolls along the walls: every step tips it over by a quarter turn to the ${WAY(d)}, in the corners too.`, win: 'Thump, thump, thump, round the room.' });
   });
 
@@ -258,7 +244,6 @@
     { id: 'moth', lv: [6, 8], say: 'It has no plan of its own: something outside says where it goes.', draw: moth },
     { id: 'snake', lv: [6, 7], say: 'Longer means that the tail stays where it is for one step.', draw: snake },
     { id: 'sentry', lv: [6, 6], say: 'Full rounds change nothing, but count the round itself: every corner belongs to two sides.', law: ROUND, draw: sentry },
-    { id: 'cradle', lv: [7, 9], say: 'The one that hits stops, and its push goes on in another one.', draw: cradle },
     { id: 'mould', lv: [8, 10], say: 'Exactly one neighbour: where two arms meet, a hole stays.', draw: mould },
     { id: 'spiralfar', lv: [9, 9], say: 'It looks like the same round again, but every round is shorter, so here nothing can be taken away.', draw: spiralfar },
     { id: 'twoballs', lv: [9, 11], say: 'Two that go round at once: count the rounds of each one alone.', law: { id: 'round', holds: [1, 1, 0, 0], breaks: { 2: 'Some steps are left over for each of them.', 3: 'No round here has seven steps.' } }, draw: twoballs },

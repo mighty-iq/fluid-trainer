@@ -30,6 +30,7 @@ def leaves(d, path=''):
         elif not k.startswith('_'): yield p
 # numbers the app needs and this sketch can't play, with the place where they get tested instead
 TEXT_ONLY = {
+    'hide.': 'tests/hide.test.mjs', 'world.': 'tests/world.test.mjs, not played before the World maker is built',
     'level.catch_up.': 'played by the app, tests/season.test.mjs', 'level.law_counts': 'played by the app, tests/season.test.mjs', 'round.visit_ends_after_minutes': 'screen test', 'round.suggest_stop_after': 'screen test', 'round.puzzles_min': 'reported, not steered',
     'round.harder.': 'played by check "harder"', 'round.easier.': 'screen test', 'goal_rounds_per_week': 'the three cells',
     'recovery.skips_of_a_kind_before_asking': 'screen test', 'recovery.help_counts': 'tools/sims/start_check.mjs', 'recovery.skip_counts': 'tools/sims/start_check.mjs', 'recovery.offer_harder.': 'tools/sims/start_check.mjs', 'start.beside_counts': 'tools/sims/start_check.mjs', 'novelty.own_tries_before_told': 'coin, pool file',

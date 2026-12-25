@@ -263,6 +263,9 @@ The counts of "found" are the numbered points in each report, not single puzzles
 | Short check, pair 9 | reviewer | Opus | high | 313,977 | teach.numbers, twoways.numbers | 5, 0 serious (one false sentence made by the last fixes) | |
 | Check of the contract for the fourth build | reviewer | Fable | max | 489,824 | CONTRACTS-M4 | 24 points, 10 must change first | |
 | Teach and Two ways with numbers: points of the short check | builder | Opus | max | 226,788 | teach.numbers, twoways.numbers | five points repaired, each with a test | |
+| Films and cards with grids: points of the short check | builder | Opus | max | 547,324 | sequence.grids, sort.grids | four points repaired, cradle out, films with few versions widened | |
+| Short check of the drawing machines | reviewer | Opus | high | 254,758 | order.drawing | 4 found, 0 serious | |
+| Sealed puzzles, version 4 | builder | Opus | max | 359,702 | six kinds of the draw | 44 new puzzles, three new held ideas, list of near neighbours | |
 
 "Last run": a restart of the machine at about 18:04 UTC stopped these six builders after two to three hours. They went on from their saved state, and only the part after the restart has a number.
 

@@ -6,6 +6,10 @@
 .fault-map{position:relative;min-width:0}
 /* switches: off is grey, and the word stands on it */
 .fault-board .in.shut{fill:var(--line)}.fault-board .onoff{font-size:11.500px;font-weight:800;text-anchor:middle;fill:var(--ink)}.fault-board.levers .fault-p>b{top:calc(var(--u)*-.17);font-size:calc(var(--u)*.4)}.fault-board.levers .fault-p.on .onoff{fill:var(--mark)}
+/* the songs: six signs, each with a shape and a colour of its own */
+.fault-board .note{fill:none;stroke:var(--c1);stroke-width:2.600;stroke-linejoin:round}.fault-board .s0,.fault-board .s1,.fault-board .s2,.fault-board .s3,.fault-board .s4,.fault-board .s5{stroke:var(--ink);stroke-width:1.500;stroke-linejoin:round}.fault-board .s0{fill:var(--c1)}.fault-board .s1{fill:var(--lamp)}.fault-board .s2{fill:var(--c4)}.fault-board .s3{fill:var(--c3)}.fault-board .s4{fill:var(--c1)}.fault-board .s5{fill:var(--c2)}
+/* cups: how much a flower gets, and a flower that nobody has looked at */
+.fault-board.cups{--go:var(--c1)}.fault-board .in.wait{stroke-dasharray:4 3.500}.fault-cup{position:absolute;right:-7px;top:-6px;height:20px;padding:0 5px 0 3px;display:flex;align-items:center;gap:2px;border-radius:10px;border:1.800px solid var(--ink);background:var(--panel);font-size:13.500px;font-weight:800;line-height:1}.fault-cup svg{width:13px;height:13px;fill:var(--c1);stroke:var(--ink);stroke-width:1.200;stroke-linejoin:round}.fault-board.cups .fault-w>.fault-sign{left:calc(50% - var(--w)*.18 - 17px);top:calc(var(--w)*.45)}
 .fault-l{position:absolute;inset:0;pointer-events:none}.fault-l>*{pointer-events:auto}
 .fault-back,.fault-wires{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .fault-back path,.fault-wires path{vector-effect:non-scaling-stroke;fill:none;stroke-linejoin:round;stroke-linecap:round}

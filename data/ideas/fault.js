@@ -316,14 +316,14 @@
   const under = d => { const N = net(Object.assign({}, d, { off: undefined, candle: undefined })); return i => N.dark(1 << i); };
   /** The fewest parts that stand before every dark window and before no lit one: what is practised everywhere else in this place. */
   const cover = (d, N) => { const D = under(d), x = mask(range(N.W.length).filter(i => !d.seen[i])), may = range(N.P.length).filter(i => D(i) && !(D(i) & ~x)); let m = 0, left = x; while (left) { const i = may.slice().sort((a, b) => size(D(b) & left) - size(D(a) & left))[0]; if (i === undefined || !(D(i) & left)) return 0; m |= 1 << i; left &= ~D(i); } return m; };
-  /** One lit window has no light, only a candle: one witness is not to be trusted. Four or five windows · five or six · six, and the breaks lie deeper; one or two of them, then two or three. */
+  /** One lit window has no power, only a candle: one witness is not to be trusted. Four or five windows · five or six · six, and the breaks lie deeper; one or two of them, then two or three. */
   function candle(r, lv) {
     const g = stage(lv), t = tree(r, GROWN[g]); if (!t) return null; const d = put(r, 'night', t, { candle: true }), N = net(d), n = N.P.length, full = all(N), first = new Map(), most = g < 3 ? 2 : 3, want = r.chance(0.5) ? 1 : 2;
     for (let k = 1; k <= 3; k++) for (const m of P.sets(n, k)) for (const w of bits(N.dark(m))) { const x = N.dark(m) & ~(1 << w), q = first.get(x); if (!q) first.set(x, [k, m, 1]); else if (q[0] === k) q[2]++; }
     for (const [x, [k, m, c]] of r.shuffle([...first])) {
       if (c > 1 || k > most || k < (g > 2 ? 2 : 1) || g < 3 && k !== want || size(x) < 2 || size(full & ~x) < (g > 1 ? 3 : 2)) continue; d.seen = range(N.W.length).map(i => x >> i & 1 ? 0 : 1); if (!only(d, m)) continue;
       const w = P.candles(d, m)[0], c0 = cover(d, N), door = c0 && size(c0) < 5 && P.trace(d, c0).bad ? c0 : 1 << range(n).filter(i => !(m >> i & 1) && under(d)(i) & x).sort((a, b) => size(under(d)(b) & x) - size(under(d)(a) & x))[0]; if (!P.trace(d, door).bad) continue;
-      const why = k > 1 ? `Believe every light but ${LET(w)}, and ${nums(m)} are enough.` : `Every window behind ${nums(m)} is dark but ${LET(w)}. So the candle is in ${LET(w)}.`;
+      const why = `Every window behind ${nums(m).replace(' and ', ' or ')} is dark but ${LET(w)}. So the candle is in ${LET(w)}.`;      // true of all of them: which parts broke is what fits when that one light is left out
       return done(d, m, ids(door), why, 0.5 + (d.e.length + size(full & ~x) - [0, 13.5, 17, 18.5][g]) * 0.07 + 0.08 * (k - (g < 3 ? 1.5 : 2.3)));
     }
     return null;
@@ -340,6 +340,40 @@
       const i = bits(should & ~x)[0], j = bits(x & ~should)[0], one = loose.length ? `Window ${LET(i === undefined ? 0 : i)} is lit, though it stands behind a switch that is off.` : `Window ${LET(j === undefined ? 0 : j)} should be lit, and it is dark.`;
       if (loose.length ? i === undefined : j === undefined) continue; const lone = loose.length ? d.off.filter(q => D(q) >> i & 1).length : 1; if (loose.length && lone > 1) continue;
       return done(d, m, ids(door), `${one} ${k > 1 ? `It takes ${nums(m)}.` : `Only ${nums(m)} explains it all.`}`, 0.5 + (d.e.length + W - [0, 15.5, 18.5, 19.5][g]) * 0.07 + 0.08 * (k - (g < 3 ? 1.5 : 2.3)));
+    }
+    return null;
+  }
+
+  /** All smallest sets of parts that stand before every one of these windows and before no other. D: the windows below each part. */
+  const covers = (D, x) => { const may = range(D.length).filter(i => D[i] && !(D[i] & ~x)); for (let k = 1; k < 5; k++) { const l = P.sets(D.length, k).filter(m => bits(m).every(i => may.includes(i)) && bits(m).reduce((q, i) => q | D[i], 0) === x); if (l.length) return l; } return []; };
+  /** The windows below each part, by the map alone. */
+  const below = d => { const N = net(d), kids = {}; for (const [a, b] of d.e) (kids[a] = kids[a] || []).push(b); const go = i => { const w = N.W.indexOf(i); return w < 0 ? (kids[i] || []).reduce((m, q) => m | go(q), 0) : 1 << w; }; return N.P.map(go); };
+  /** Who still hears the same song is still joined: so nothing between those two broke, and between two others something did. Nobody sits in the dark, and there is no source.
+      Four or five windows and two or three songs · five or six windows, three songs or more · six, and two or three breaks. Whoever takes the biggest group for lit and the others for dark, as everywhere else in this place, finds something else, or can't decide. */
+  function songs(r, lv) {
+    const g = stage(lv), t = tree(r, Object.assign({}, GROWN[g], { line: 0.45, top: 0.3 })); if (!t) return null;
+    if (t.e.filter(e => !e[0]).length > 1) t.p[0][2] = 'j'; else { t.p.shift(); t.e = t.e.filter(e => e[0]).map(([a, b]) => [a - 1, b - 1]); t.top = 0.3; }      // the line begins at a joint, or at the first part
+    const d = put(r, 'songs', t), N = net(d), W = N.W.length, n = N.P.length, D = below(d), first = new Map(), want = r.chance(0.5) ? 0 : 1; d.seen = Array(W).fill(1);
+    for (let k = 1; k <= 3; k++) for (const m of P.sets(n, k)) { const key = N.isles(m).join(), q = first.get(key); if (!q) first.set(key, [k, m, 1]); else if (q[0] === k) q[2]++; }
+    for (const [key, [k, m, c]] of r.shuffle([...first])) {
+      const l = key.split(',').map(Number), kinds = Math.max(...l) + 1, by = range(kinds).map(q => l.filter(x => x === q).length), top = Math.max(...by); if (c > 1 || k !== (g > 2 ? 2 : 1) + want || kinds < (g > 1 ? 3 : 2) || kinds > g + 3 || top < 2) continue;
+      const big = by.indexOf(top), x = mask(range(W).filter(i => l[i] !== big)), C = covers(D, x); if (C.includes(m)) continue;      // what is practised must not do, not even as one of two
+      const signs = r.sample(range(6), kinds); d.song = l.map(q => signs[q]); const door = C.concat(bits(m).map(i => m & ~(1 << i)), N.P.map((_, i) => 1 << i)).find(q => q && q !== m && P.trace(d, q).bad); if (!door) continue;
+      const [, a, b, how] = /^Then (\w) and (\w) are (no longer|still) joined/.exec(P.trace(d, door).bad.say);
+      return done(d, m, ids(door), how === 'no longer' ? `${a} and ${b} hear the same song, so nothing between them broke. It takes ${nums(m)}.` : `${a} and ${b} hear different songs, so something between them broke. It takes ${nums(m)}.`, 0.5 + (d.e.length + kinds - [0, 13, 17, 19][g]) * 0.07 + 0.08 * (k - (g < 3 ? 1.5 : 2.5)));
+    }
+    return null;
+  }
+  /** What one flower gets tells how many get any: the cups are the same for all that are reached. One or two flowers that somebody has seen, the others nobody has. Four or five flowers · five or six · six, with more parts on the way. */
+  function cups(r, lv, dry) {
+    const g = stage(lv), t = tree(r, GROWN[g]); if (!t) return null; const d = put(r, 'cups', t), N = net(d), W = N.W.length, n = N.P.length, D = N.P.map((_, i) => N.dark(1 << i)), want = r.chance(0.5) ? 1 : 2, wet = r.chance(g < 2 ? 0 : 0.5) ? 2 : 1;
+    for (const m of r.shuffle(P.sets(n, want).slice())) {
+      const x = N.dark(m), k = W - size(x); if (size(x) < 2 || k < 2 || want > 1 && bits(m).some(i => size(N.dark(m & ~(1 << i))) === size(x))) continue;
+      const lit = r.sample(bits(all(N) & ~x), Math.min(wet, k - 1)), off = dry ? r.sample(bits(x), 1) : []; d.seen = range(W).map(i => lit.includes(i) ? 1 : off.includes(i) ? 0 : 2); const least = [1, 2, 3, 4, 5].map(f => f * W).find(q => q % k === 0), more = [1, 2, 3, 4, 5, 6].map(f => f * least).filter(q => q > 9 && q < 31 && q / k < 13); d.cups = r.pick(more); d.get = d.cups / k; if (!only(d, m)) continue;      // so many that everybody would get whole cups if nothing were blocked, too
+      const may = range(n).filter(i => D[i] && !lit.some(w => D[i] >> w & 1) && off.every(w => D[i] >> w & 1) && 1 << i !== m); if (may.length < (dry ? 3 - want : g > 1 ? 3 : 2)) continue;      // so many single parts would do if nobody counted. With a dry flower only those above it can
+      const door = 1 << may.sort((a, b) => dry ? size(D[a]) - size(D[b]) : size(D[b]) - size(D[a]))[0]; if (!P.trace(d, door).bad) continue;
+      d.rule = `The tank gives ${d.cups} cups, the same to each flower that gets water. “?”: not seen yet.`; const word = ['no', 'one', 'two', 'three', 'four', 'five', 'six'];
+      return done(d, m, ids(door), `At ${d.get} cups each, ${d.cups} cups are enough for ${word[k]}. The other ${word[W - k]} are behind ${nums(m)}.`, 0.5 + (d.e.length + may.length - [0, 13, 17, 18.5][g]) * 0.07 + 0.08 * (want - 1.5));
     }
     return null;
   }
@@ -361,11 +395,14 @@
   I('calls', [3, 8], 'Who has a phone and does not call has light.', both(0.33, calls), { law: { id: 'silence' } });
   I('kitchen', [3, 9], 'Whatever came out clears everything it needed.', (r, lv) => many(r, 60, () => kitchen(r, lv)), { held: true, spare: true });      // spare: held back, but not used for the draw. Its thought is practised (shared, floors)
   I('hole', [3, 9], 'Look for the place where the cut lines meet.', (r, lv) => many(r, 60, () => streets(r, lv)), { held: true, spare: true });
-  I('gossip', [3, 9], 'The first one is not the one with most friends, but the one from whom all are near enough.', (r, lv) => many(r, 60, () => friends(r, lv)), { held: true });
-  I('turned', [3, 9], 'Two who turn it round cancel out: right at the end doesn’t mean that all went right.', (r, lv) => many(r, 60, () => turned(r, lv)), { held: true });
+  I('gossip', [3, 9], 'The first one is not the one with most friends, but the one from whom all are near enough.', (r, lv) => many(r, 60, () => friends(r, lv)), { held: true, spare: true });      // spare: that the news walks one line a day is practised in Keep it going with networks
+  I('turned', [3, 9], 'Two who turn it round cancel out: right at the end doesn’t mean that all went right.', (r, lv) => many(r, 60, () => turned(r, lv)), { held: true, spare: true });      // spare: that two turns cancel out is practised on the Switchboard, by the truth-tellers and at the stairs
 
   I('candle', [3, 9], 'One of them can’t be trusted. Look for the cause that all the others agree on.', (r, lv) => many(r, 80, () => candle(r, lv)), { held: true });
   I('stuck', [3, 9], 'Don’t ask where it is dark. Ask where it isn’t as it should be.', (r, lv) => many(r, 80, () => stuck(r, lv)), { held: true });
+
+  I('songs', [3, 9], 'Who hears the same song is still joined, so nothing between them broke.', (r, lv) => many(r, 80, () => songs(r, lv)), { held: true });
+  I('cups', [3, 9], 'How much one of them gets tells how many get any.', (r, lv) => { const dry = r.chance(0.45); return many(r, 80, () => cups(r, lv, dry)); }, { held: true });
 
   /* ---------- fixed puzzles: how the screen works, and one before every idea that shows something new ---------- */
   const small = (set, g, m, more, o) => { const d = put(null, set, Object.assign({ top: 0.62, shape: 'tree', route: 'bus', byRow: false }, g), Object.assign({ rule: P.SET[set].rule }, more)), N = net(d); if (!d.seen.length) d.seen = seen(N, m); d.tries.forEach(t => { t.seen = seen(N, P.after(t, m)); }); return Object.assign({ ask: P.SET[set].ask, answer: ids(m), level: 1, d: 0.1, data: d }, o); };

@@ -4,6 +4,7 @@
    then changes one thing on a copy of it so that this one stays out. One judgement at the end.
 
    data: { rule, ins, outs: the cards on the board, n: figures on the longest card, most: the highest count of a figure, door: the lazy rule behind the wrong door,
+           two: true if every card is two couples side by side (four figures, with a gap in the middle)
            news: the new cards · or · lock: the fixed place, card: what stands on the player's card at the start,
            right: what is said after the right answer, why }
    answer: [1, 0, 0, 1], a side for each new card (1 = in) · or · [the card that goes in, the card that stays out]
@@ -119,7 +120,7 @@
   };
   /* ---------- held back for the measurement: rules that no idea above uses, and what somebody could hold instead of them ----------
      They stand only in the library of the held-back puzzles (`late`), so every other puzzle is made, judged and answered as it was. HELD: held back as well, but known to all. */
-  const seats = (c, f, v) => where(c, p => p[f] === v), borders = (c, f) => where(c, (p, i) => i > 0 && p[f] !== c[i - 1][f]), beside = l => l.filter((x, i) => l[i - 1] === x - 1 || l[i + 1] === x + 1), HELD = ['most', 'tie', 'kinds'];
+  const seats = (c, f, v) => where(c, p => p[f] === v), borders = (c, f) => where(c, (p, i) => i > 0 && p[f] !== c[i - 1][f]), beside = l => l.filter((x, i) => l[i - 1] === x - 1 || l[i + 1] === x + 1), HELD = ['most', 'tie', 'kinds'], alike = (c, i, f) => c[i][f] === c[i + 1][f];
   const RING = { 1: ['empty, striped, full', 'small, medium, big'], '-1': ['full, striped, empty', 'big, medium, small'] };
   const late = (o, odd) => { for (const k in o) { o[k].late = true; if (odd) o[k].odd = true; } return o; };      // odd: readings that only weed
   Object.assign(K, late({
@@ -129,6 +130,7 @@
     twos: { w: 4.5, looks: [1], fits: (c, f, v) => num(c, f, v) % 2 === 0, tell: (n, f, v) => `there is an even number of ${THEM(f, v)}`, on: (c, f, v) => seats(c, f, v) },
     wheel: { w: 4.5, fits: (c, f, d) => !K.wheel.off(c, f, d), tell: (n, f, d) => `they go ${RING[d][f - 1]}, and round again`, on: (c, f, d) => { const i = K.wheel.off(c, f, d); return i ? [i - 1, i] : c.map((_, j) => j); }, off: (c, f, d) => Math.max(0, c.findIndex((p, i) => i && (p[f] - c[i - 1][f] + 3) % 3 !== (d + 3) % 3)) },
     turn: { w: 4.5, fits: (c, f) => borders(c, f).length === 1, tell: (n, f) => `the ${LOOK[f]} changes exactly once`, on: (c, f) => borders(c, f).flatMap(i => [i - 1, i]) },
+    couples: { w: 4.5, fits: (c, f, d) => c.length === 4 && (alike(c, 0, f) === alike(c, 2, f)) === d > 0, tell: (n, f, d) => d > 0 ? `the two couples do the same: both alike in ${LOOK[f]}, or both different` : `one couple is alike in ${LOOK[f]}, the other one isn’t` },      // d: 1 the same, -1 one of them each
     points: { w: 6, odd: true, looks: [1], fits: (c, f, v) => { const p = c[c[0][3]]; return !!p && p[f] === v; }, tell: (n, f, v) => `the left number counts the steps to ${A(f, v)}`, on: c => c[c[0][3]] ? [0, c[0][3]] : [0] }
   }), late({
     half: { w: 4, looks: [1], fits: (c, f, v) => num(c, f, v) * 2 >= c.length },
@@ -178,6 +180,20 @@
     shuns: { w: 4.5, looks: [1, 3], fits: (c, f, v, g, u) => c.every((p, i) => !i || !((p[f] === v && c[i - 1][g] === u) || (p[g] === u && c[i - 1][f] === v))) },
     counts: { w: 5.5, looks: [1], fits: (c, f, v) => c[0][3] === num(c.slice(1), f, v) }      // the number on the left counts them
   }, true));
+  /* The last sieve for the held-back puzzles: readings that somebody found on finished ones. They are asked at the very end (P.second), and not while a board is laid: so every board on which none of them fits stays as it was, and so does its recipe. */
+  const longest = (c, f) => { const l = []; for (const p of c) { const z = l[l.length - 1]; if (z && z[0] === p[f]) z[1]++; else l.push([p[f], 1]); } const m = Math.max(...l.map(z => z[1])); return l.filter(z => z[1] === m).map(z => z[0]); };
+  Object.assign(K, late({
+    uniform: { w: 4, after: true, fits: (c, f) => new Set(c.map(p => num(c, f, p[f]))).size === 1 },      // every kind that is there comes as often as the others
+    onebut: { w: 4.5, after: true, looks: [1], fits: (c, f, v, u) => num(c, f, v) === 1 && !num(c, f, u) },      // exactly one of these, and none of those
+    runmost: { w: 4, after: true, looks: [1], fits: (c, f, v) => { const l = longest(c, f); return l.length === 1 && l[0] === v; } },      // the longest run is made of them, and no other is as long
+    runsome: { w: 4, after: true, looks: [1], fits: (c, f, v) => longest(c, f).includes(v) },
+    pointtwin: { w: 7, after: true, looks: [1], fits: (c, f, v, g) => { const p = c[c[0][3]]; return !!p && p[f] === v && p[g] === c[0][g]; } },      // it leads to one of these, and to one like itself in another look
+    couplex: { w: 6, after: true, fits: (c, f, g) => c.length === 4 && alike(c, 0, f) === alike(c, 2, g) },      // one couple by this look, the other by that
+    coupleall: { w: 5, after: true, fits: c => c.length === 4 && [0, 1, 2].every(f => alike(c, 0, f) === alike(c, 2, f)) },      // both couples differ in just the same looks
+    couplenum: { w: 5, after: true, fits: c => c.length === 4 && shares(c[0], c[1]) === shares(c[2], c[3]) },      // … or in as many
+    onemoreof: { w: 5, after: true, fits: (c, k, f) => num(c, f, at(c, k ? 'last' : 'first')[f]) === 2 },      // just one more is like the one at this end
+    couplesame: { w: 5, after: true, fits: (c, f) => c.length === 4 && new Set([c[0][f], c[1][f]]).size === new Set([c[2][f], c[3][f]]).size && [c[0][f], c[1][f]].sort().join() === [c[2][f], c[3][f]].sort().join() }      // the same two stand on both sides
+  }, true));
   for (const [ks, i] of [['any all none exact two most', [1]], ['at notat', [2]], ['boss', [3]], ['tie', [1]], ['both noboth allboth and or never xor must next before', [1, 3]], ['atat ifat iff', [2, 5]], ['orders', [1]]]) for (const k of ks.split(' ')) K[k].looks = i;      // where a rule names a look and its value
   const R = { K, shares, top, hole, look: LOOK, A, IS, ARE, thing, THEM };
   R.fits = (r, c) => K[r[0]].fits(c, ...r.slice(1));
@@ -221,6 +237,20 @@
   };
   const lib = d => R.library([...new Set(d.ins.concat(d.outs, d.news || []).map(c => c.length))].sort(), d.most > 1, R.late(d.rule));
 
+  const sieve = {}, sieved = (two, counts, looks) => {
+    const key = `${two}.${counts}.${looks}`, L = two ? [['coupleall'], ['couplenum']] : []; if (sieve[key]) return sieve[key];
+    for (const f of looks) { L.push(['uniform', f]); if (two) { L.push(['couples', f, 1], ['couples', f, -1], ['couplesame', f], ['onemoreof', 0, f], ['onemoreof', 1, f]); for (const g of looks) if (g !== f) L.push(['couplex', f, g]); } for (const v of vals(f)) { L.push(['runmost', f, v], ['runsome', f, v]); for (const u of vals(f)) if (u !== v) L.push(['onebut', f, v, u]); if (counts) for (const g of looks) if (g !== f) L.push(['pointtwin', f, v, g]); } }
+    return sieve[key] = L.map(r => ({ r, w: R.weight(r), t: test(r), odd: true }));
+  };
+  /** The readings of the last sieve for this board, without its own rule. A look that is the same on all its cards tells nobody anything. */
+  const after = d => { const all = d.ins.concat(d.outs).flat(); return sieved(!!d.two, d.most > 1, [0, 1, 2].filter(f => all.some(p => p[f] !== all[0][f]))).filter(q => !TR.same(q.r, d.rule)); };
+  /** One of them that fits every card on the board and says something else about the new ones, or, where a card is built, about some card one step away from those that are there. */
+  function second(it) {
+    const d = it.data, l = after(d).filter(q => d.ins.every(c => q.t(c)) && d.outs.every(c => !q.t(c))); if (!l.length) return null;
+    const step = c => c.flatMap((p, i) => [0, 1, 2].flatMap(f => vals(f).filter(v => v !== p[f]).map(v => c.map((x, j) => j === i ? x.map((y, g) => g === f ? v : y) : x)))), all = d.news || d.ins.concat(d.outs, [d.card], step(d.card), d.ins.flatMap(step));
+    return l.find(q => all.some(c => !!q.t(c) !== R.fits(d.rule, c))) || null;
+  }
+
   /* ---------- the player's cards ---------- */
   const made = d => d.lock !== undefined, goes = (d, c) => R.fits(d.rule, c), copy = c => c.map(p => p.slice());
   const change = (c, b) => { const x = copy(c); if (b) x[b.i][b.f] = b.v; return x; };
@@ -251,7 +281,7 @@
   /* ---------- drawing ----------
      Two grounds side by side: IN has a fence around it, OUT is open. New cards wait on the fence and glide to one side. All figures of a board have one scale, because size is something one looks at. */
   let last = { w: 336, h: 330 };                                       // the box the plate was last drawn for: a run draws into the same cards
-  const STEP = [0.42, 0.69, 1];                                         // small, medium, big, as in the world: single figures stand on one line
+  const GAP = 0.45, STEP = [0.42, 0.69, 1];                                         // small, medium, big, as in the world: single figures stand on one line
   /** On a small board the steps of a group are closer together, so that a small one still shows its stripes. */
   const steps = u => u < 22 ? [0.62, 0.81, 1] : STEP;
   /** How many can stand at this place at most: at the locked place nobody changes the number, and where only single ones ever stand they are drawn bigger. (Held back: single ones on the board are drawn big everywhere; a group that the player puts there gets smaller.) */
@@ -262,12 +292,12 @@
     // the rows of the board and the player's rows share the height; what the player taps never gets lower than `least`
     const hn = Math.max(least, Math.min(build ? 92 : 64, Math.floor(space / (rows / (build ? 1.45 : 1.06) + more)))); const h = Math.max(24, Math.min(build ? 62 : 60, Math.floor((space - more * hn) / rows))), mw = stack ? w - 2 * pad : cw;
     const y0 = head, y1 = y0 + rows * (h + gap) - gap + between, H = y1 + more * (hn + low + gap) - gap + pad;
-    const slot = (a, b, m) => m > 2 ? Math.max(Math.min(a / m, b), Math.min(a / 2, b / 2)) : Math.min(a / m, b), room = m => Math.floor(Math.min(50, slot((cw - 6) / d.n, h - 9, m) * (d.most > 1 ? 0.9 : 0.96))), unit = room(d.most), many = d.most > 1 ? Array.from({ length: d.n }, (_, i) => crowdAt(d, i)) : null;
+    const slot = (a, b, m) => m > 2 ? Math.max(Math.min(a / m, b), Math.min(a / 2, b / 2)) : Math.min(a / m, b), room = m => Math.floor(Math.min(50, slot((cw - 6) / (d.n + (d.two ? GAP : 0)), h - 9, m) * (d.most > 1 ? 0.9 : 0.96))), unit = room(d.most), many = d.most > 1 ? Array.from({ length: d.n }, (_, i) => crowdAt(d, i)) : null;
     return { w, H, cw, h, hn, mw, gap, lane, pad, y0, y1, low, stack, unit, many, units: many && many.map(m => Math.min(room(m), unit * 2)), big, wide, x: side => side ? pad : w - pad - cw, mid: Math.round((w - cw) / 2) };
   }
   const f1 = x => String(Math.round(x * 10) / 10), OK = '<i class="sort-ok"><svg viewBox="0 0 24 24"><path d="m5 13 5 5L19 7"/></svg></i>';
   /** Where the figures of a card stand: [x, width] each. */
-  const stand = (d, g, c, w, own) => { const pw = Math.min((w - 6) / d.n, d.most > 1 ? 120 : Math.max(g.unit * 1.5, own ? 44 : 0)), x = (w - pw * c.length) / 2; return c.map((_, i) => [x + i * pw, pw]); };
+  const stand = (d, g, c, w, own) => { const e = d.two ? GAP : 0, pw = Math.min((w - 6) / (d.n + e), d.most > 1 ? 120 : Math.max(g.unit * 1.5, own ? 44 : 0)), x = (w - pw * (c.length + e)) / 2; return c.map((_, i) => [x + (i + (i > 1 ? e : 0)) * pw, pw]); };
   /** What a card does once the rule is known: water stands in the hole, the scales tip, the little one holds two hands. { back, front, turn, dry: the walls, water doesn't get into them } or null. */
   function act(d, g, c, s, w, h, hh, yes) {
     const [k, f, dir] = d.rule, x = i => s[i][0] + s[i][1] / 2; if (K[k].late) return trace(d.rule, c, s, x, h, yes); const size = i => g.unit * STEP[c[i][2]], ground = 2 + hh / 2 + g.unit / 2, y = i => ground - size(i) / 2;
@@ -282,6 +312,7 @@
     const k = r[0], y = f1(h - 4.5), bar = i => `M${f1(s[i][0] + s[i][1] * 0.2)} ${y}h${f1(s[i][1] * 0.6)}`, draw = (p, no) => p ? `<path class="sort-bar${no ? ' sort-no' : ''}" d="${p}"/>` : '', l = R.on(r, c);
     if (k === 'turn' && l.length < c.length) return { foot: true, front: draw(borders(c, r[1]).map(i => `M${f1(s[i][0])} 4V${f1(h - 6)}`).join(''), !yes) };
     if (k === 'twos') return !num(c, r[1], r[2]) ? { foot: true } : { foot: true, front: draw(l.filter((_, i) => i % 2).map((b, i) => `M${f1(x(l[2 * i]))} ${y}H${f1(x(b))}`).join('')) + (yes ? '' : draw(bar(l[l.length - 1]), true)) };
+    if (k === 'couples') return { foot: true, front: [0, 2].map(i => draw(`M${f1(x(i))} ${y}H${f1(x(i + 1))}`, !alike(c, i, r[1]))).join('') };
     if (k === 'left' && yes) return { foot: true, front: draw(`M${f1(x(l[0]))} ${y}H${f1(x(l[1]))}m-4-3 4 3-4 3`) };
     if (k === 'points' && l.length > 1) return { foot: true, front: draw(l.map(bar).join('') + c.map((_, i) => i && i < l[1] ? `M${f1(x(i))} ${y}h.1` : '').join(''), !yes) };
     return null;
@@ -291,6 +322,7 @@
     o = o || {}; const words = o.bar && !o.mine && h > 40 ? R.notes(d.rule, c) : null, s = stand(d, g, c, w, o.own), hh = h - (words ? 15 : 7);
     const fig = (p, i, cls) => `<g${cls || ''} transform="translate(${f1(s[i][0])} ${f1(2 + (d.most > 1 ? 0 : g.unit * (1 - STEP[p[2]]) / 2))})">${g.many ? W.marks([p[0], p[1], 2, p[3]], { w: s[i][1], h: hh }, { most: g.many[i], max: g.units[i] * steps(g.units[i])[p[2]] }) : W.marks(p, { w: s[i][1], h: hh }, { most: 1, max: g.unit })}</g>`; let m = c.map((p, i) => fig(p, i)).join('');
     const a = o.bar && !o.mine ? act(d, g, c, s, w, h, hh, o.yes) : null;
+    if (d.two) m += `<path class="sort-mid" d="M${f1(w / 2)} ${f1(h * 0.2)}V${f1(h * 0.8)}"/>`;
     if (d.most > 1) m += s.slice(1).map(q => `<path class="sort-mid" d="M${f1(q[0])} ${f1(h * 0.24)}V${f1(h * 0.76)}"/>`).join('');
     if (a) m = `${a.back || ''}${(a.dry || []).map(i => fig([c[i][0], 2, c[i][2], c[i][3]], i, ' class="sort-dry"')).join('')}<g${a.turn ? ` transform="rotate(${a.turn} ${f1(w / 2)} ${f1(h - 7)})"` : ''}>${m}${a.front || ''}</g>`;
     if (words) m += words.map(([i, t]) => `<text class="sort-word${o.yes ? '' : ' sort-no'}" x="${f1((s[i][0] + s[i + 1][0] + s[i + 1][1]) / 2)}" y="${f1(h - 2.5)}" text-anchor="middle">${t}</text>`).join('');
@@ -335,7 +367,7 @@
 
   const Num = ['', 'One', 'Two', 'Three', 'Four'], isare = n => n === 1 ? 'is' : 'are';
   const P = TR.place({
-    id: 'sort', name: 'In or out', version: 1, ruleFits: true, R, reason, between, change, inOrder, lib, made,
+    id: 'sort', name: 'In or out', version: 1, ruleFits: true, R, reason, between, change, inOrder, lib, after, second, made,
     how: 'One rule decides what goes in and what stays out. Send each new card to its side. Higher up you build the cards: tap a figure on yours and change it with the keys. The one with the lock stays as it is.',
     levels: ['Two that fit together', 'Who stands where', 'One is different', 'Build your own', 'Never both, never none', 'The first one decides'],
     ideas: [], script: {}, controls: () => null,
@@ -414,8 +446,8 @@
     refuted(it, a) { const q = reason(it, a); return q.end === 'breaks' ? { at: inOrder(it.data)[q.stop].id } : null; },
     why: it => it.data.why,
     words(it, w) {
-      const d = it.data, list = l => l.map(c => `[${sayCard(c)}]`).join(' '), base = `In: ${list(d.ins)}. Out: ${list(d.outs)}. `;
-      if (!made(d)) return base + 'New: ' + d.news.map((c, i) => `${i + 1} [${sayCard(c)}] ${w.side[i] === null ? 'no side yet' : w.side[i] ? 'in' : 'out'}`).join(', ') + '.';
+      const d = it.data, one = c => d.two ? `${sayCard(c.slice(0, 2))}; ${sayCard(c.slice(2))}` : sayCard(c), list = l => l.map(c => `[${one(c)}]`).join(' '), base = `${d.two ? 'Two couples on every card. ' : ''}In: ${list(d.ins)}. Out: ${list(d.outs)}. `;
+      if (!made(d)) return base + 'New: ' + d.news.map((c, i) => `${i + 1} [${one(c)}] ${w.side[i] === null ? 'no side yet' : w.side[i] ? 'in' : 'out'}`).join(', ') + '.';
       return base + `Your card: [${sayCard(w.a)}], figure ${d.lock + 1} is fixed. ` + (w.step === 2 ? `The copy: [${sayCard(change(w.a, w.b))}], ${w.b ? 'one thing changed' : 'nothing changed yet'}.` : '');
     },
     /** States in the middle of a puzzle: half of the cards sent · the copy with one change · after the right answer. */

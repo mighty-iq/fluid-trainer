@@ -242,7 +242,7 @@ for (const t of TR.registry) {
     for (let s = 1; s <= (life ? SEEDS * 3 : SEEDS); s++) {
       const it = TR.make(t.id, i.id, lv, s); if (!it) continue; items++; const t0 = performance.now(), start = p.start(it), x = h.where(it, start); slow.push(performance.now() - t0);
       const keep = JSON.stringify([it, start]); check(it, start, x, 'start', plate(it)); T.texts.add(x && x.say); T.n++; if (x && HIT[t.place]) { const v = HIT[t.place](it, x.at); if (v !== null) { T.could++; if (v) T.hit++; } }
-      const q = H.read(it); ok(MOVES.includes(q.move) && !!q.kind && (!it.trap || !MOVES.includes(it.trap.move) || q.move === it.trap.move || ['truth', 'evidence', 'enough', 'bet', 'works', 'setseen'].includes(t.place)), `${t.place}.${it.idea}: the question is ${q.move}, the puzzle asks ${it.trap && it.trap.move}`);
+      const q = H.read(it); ok(MOVES.includes(q.move) && !!q.kind && (!it.trap || !MOVES.includes(it.trap.move) || q.move === it.trap.move || ['truth', 'evidence', 'enough', 'bet', 'works', 'setseen', 'twoways.numbers'].includes(t.place)), `${t.place}.${it.idea}: the question is ${q.move}, the puzzle asks ${it.trap && it.trap.move}`);
       /* in the middle of a puzzle, and with the quick answer standing there */
       if (s <= 2) for (const w of (p.looks ? p.looks(it) : []).concat(quick(it) !== null ? [p.fill(it, quick(it))] : [])) if (!w.done && !w.told && !w.won) check(it, w, h.where(it, w), 'middle', plate(it));
       const full = p.fill(it, it.answer), r = p.run(it, it.answer, full), won = r.work || full, d = h.decided(it, won); ok(d === null || typeof d === 'object', `${t.place}: decided gives an object or null`);

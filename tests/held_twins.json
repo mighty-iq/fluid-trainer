@@ -1,0 +1,550 @@
+{
+ "_about": "Every thought that is held back, in one plain sentence, with the practised ideas and everyday cases that come nearest, over all types, and why they are not the same (near). waits: everyday cases that do teach it: the composer keeps them back until the sealed puzzles of that kind are done (TR.sealedTwins in data/sealed.js). gone: held back once, but practised somewhere, so never used again. seen: every idea, case and law that somebody has compared with these thoughts, each with a mark of its sentence. tests/held.test.mjs reads this file and says what to do when it complains.",
+ "held": {
+  "sort.figures/vote": {
+   "thought": "Count the figures of a card: the look has to be on more than half of them.",
+   "near": {
+    "box/most": "There “most” stands in the claim and the screen says that it means more than half. Here nobody says that anything is counted: the half has to be found as the border.",
+    "order.grids/election": "The biggest group takes all, also when it is less than half. Nobody asks for a half.",
+    "flaw.figures/president": "The last figure takes the look that most of the others have. A row goes on there; here a card is judged.",
+    "sequence.networks/snobs": "A point changes when most of its neighbours did, and that is one of four rules that are tried. Here the whole card is counted.",
+    "sort.strings/chain": "The longest run counts there, and how many there are in all does not. Here it is the other way round."
+   }
+  },
+  "sort.figures/leads": {
+   "thought": "One kind always stands further left than another, however far away.",
+   "near": {
+    "sort.strings/followed": "There the other kind stands right behind it. Here the distance does not count.",
+    "sort.strings/friends": "There every kind stands together, and which one comes first is open. Here the kinds may be mixed, but for these two.",
+    "sort.figures/queue": "There all of them stand in order by one look that grows. Here it is about two kinds only, and nothing grows.",
+    "box/before": "“Right before” looks at the next neighbour. Here nobody has to be a neighbour."
+   }
+  },
+  "sort.figures/feud": {
+   "thought": "Two of one kind are never side by side; anywhere else they may be.",
+   "near": {
+    "constraint/apart": "There a sign says that lit lamps of this line never touch, and one works on with it. Here nobody says it: it has to be seen on cards.",
+    "lineup/hats": "There a sentence says that no two of them stand together, and one looks for the only way. Here the sentence is what has to be found.",
+    "sort.strings/guarded": "There one kind needs a certain kind on each side of it. Here anybody else will do, and the end of the row as well.",
+    "sort.figures/cats": "Two kinds that are never on one card. Here both may be there, only not next to each other."
+   }
+  },
+  "sort.figures/sorts": {
+   "thought": "How many different kinds there are on a card counts, not how many figures.",
+   "near": {
+    "kinds/variety": "The same counting, but from height 8 on, and there it tells which jar it is. These puzzles are used on heights 3 and 4 only, before anybody meets that one.",
+    "sort.figures/five": "There the figures of a group are added up. Here a second one of the same kind changes nothing.",
+    "box/each": "“Every shape at least once” is said in the claim and checked. Here nobody says it."
+   }
+  },
+  "sort.figures/couples": {
+   "thought": "Compare the two of each couple, then compare the two answers: both couples do the same, or just one of them is alike.",
+   "near": {
+    "sort.figures/cream": "“One of the two, but not both” is about two looks on a card. Here it is about two answers that one has to make first, and nothing on the card shows them.",
+    "sort.figures/lid": "One comparison: the two have a look in common. Here the second couple decides whether that is good.",
+    "missing.figures/likes": "One comparison decides a look of the last figure. Here a comparison is compared with another one.",
+    "flaw.figures/wall": "Every brick shows whether the two below it are alike, so the answers can be seen. Here nothing shows them.",
+    "kinds/common": "What do the two have in common, and in every jar it is another look. One couple a card, nothing to compare with.",
+    "box/twins": "If two cards are alike in one thing, they have to be alike in the other. Both comparisons are named in the claim there.",
+    "guess.figures/open": "“Both or neither” is one of three ways to mix two looks of one figure. Here no look of any figure decides."
+   }
+  },
+  "sort.figures/points": {
+   "thought": "The number on the first figure says how many steps it is to the figure that counts.",
+   "near": {
+    "carry.figures/path": "There each number is a seat, and one goes from seat to seat through the row. Here one number points once, and then the look of that figure decides.",
+    "sort.figures/corner": "What the single one is says how many stand on the other side. It is an amount there, no place.",
+    "missing.figures/handsOver": "The size of one says how many come next. An amount again, no place.",
+    "sort.figures/orders": "The first one decides which rule all the others follow. Here it only says where to look."
+   }
+  },
+  "sort.figures/wheel": {
+   "thought": "After the last kind the first one comes again, so a row may begin with any of them.",
+   "near": {
+    "sequence.strings/conveyor": "There the whole row moves one place on, and the last bead comes in at the front. Here nothing moves: the order itself is judged.",
+    "flaw.figures/lap": "The same three come again and again, and the row always begins with the same one. That any of them can begin is what is new here.",
+    "flaw.numbers/clock": "After twelve comes one: numbers that count on. Here there is no number, only who comes after whom.",
+    "transform.grids/rps": "Who beats whom goes round in a circle. It decides between two that meet, not the order in a row.",
+    "objection/counter": "A counter that went round once: full rounds are lost to the eye. Here no round is counted."
+   }
+  },
+  "sort.figures/fair": {
+   "thought": "As many of one kind as of another; all the others do not count.",
+   "near": {
+    "sort.figures/scales": "There the left side is held against the right side, whatever stands there. Here two kinds are held against each other, wherever they stand.",
+    "sort.strings/seesaw": "As many beads before the first one of a kind as behind the last one: places are counted there.",
+    "sort.strings/teams": "All runs are equally long there. Here nobody has to stand together.",
+    "sort.figures/partners": "Two of each kind, always two. Here it may be one and one, or three and three, and a third kind is left out.",
+    "evidence/plus": "What speaks for it and what speaks against it cancel out, and the rest counts. Here the rest has to be nothing, and that has to be found."
+   }
+  },
+  "sort.figures/turn": {
+   "thought": "Along the row a look changes once and never changes back.",
+   "near": {
+    "sort.strings/friends": "Every kind stands together, however many kinds there are; one kind alone goes in, too. Here there are two halves, and a card without a change stays out.",
+    "sort.strings/block": "All of one kind stand together, in the middle as well. Then the look changes twice; here that is wrong.",
+    "sort.figures/ladder": "From one to the next the same number of looks changes. Here almost nowhere anything may change.",
+    "constraint/twoeyes": "A block without holes is told by a sign. It has two ends; here there is one border."
+   }
+  },
+  "lineup/photo": {
+   "thought": "Two photos of parts of the queue that share a person can be laid over each other to make a longer one.",
+   "near": {
+    "lineup/chain": "One sentence hangs on another by a person whose place is known. Here no place is known: two pieces become one piece.",
+    "lineup/halves": "“Next to” and “somewhere behind” are said of the same two. Here two pieces with several people have one of them in common.",
+    "lineup/merge": "Two queues become one, and each keeps its order, with others in between. Here nobody comes in between."
+   }
+  },
+  "lineup/closer": {
+   "thought": "As far from one as from the other means exactly in the middle of the two.",
+   "near": {
+    "lineup/turn": "“Between” only says that somebody is anywhere inside. Here the two distances are equal.",
+    "transform.grids/fence": "All cells that are equally far from two houses are filled. There one measures; here an equal distance is turned into a place.",
+    "sort.strings/nearer": "Nearer to one kind than to another: two distances are held against each other, but none gives a place.",
+    "carry.figures/half": "What lies between small and big is medium: the middle of two sizes, not of two places."
+   }
+  },
+  "lineup/tiles": {
+   "thought": "Neighbours stand on tiles of two colours, so the colour says whether a place is odd or even.",
+   "near": {
+    "impossible/leap": "Who sits on an odd seat stays on odd seats: it shows that something can’t be reached. Here the colour cuts the places somebody can have.",
+    "impossible/tiles": "Every plank covers one light and one dark field: counted for the whole floor. Here it is about who stands where.",
+    "impossible/crab": "A slanting step keeps its colour. Here a step to the neighbour changes it, and that is a clue among others."
+   }
+  },
+  "lineup/ends": {
+   "thought": "As many before me as behind you: my place from the front is your place from the back.",
+   "near": {
+    "sort.strings/seesaw": "As many beads before the first one of a kind as behind the last: seen on a row that lies there. Here nobody stands yet, and two places are tied to each other.",
+    "constraint/mirror": "A line that is a mirror gives every lamp its partner. There the sign is about lamps; here only these two people are partners.",
+    "lineup/bench": "They look at you, so their left is your right: the whole row is turned. Here it is not.",
+    "lineup/lift": "Who came in last goes out first: the whole order is turned. Here it is not."
+   }
+  },
+  "who/across": {
+   "thought": "Round a table everybody has one person opposite: who sits opposite one can’t sit opposite another.",
+   "near": {
+    "who/row": "There somebody at the end of the picture has only one neighbour. Here everybody has exactly one, and it goes both ways.",
+    "who/pair": "Two people who can only have the same two things keep the others out. Here two people are a pair by where they sit.",
+    "sort.figures/partners": "Two of each kind on a card. Nobody sits anywhere."
+   }
+  },
+  "who/twocolours": {
+   "thought": "Nobody has two things of one colour: what is known of the one thing rules out the other.",
+   "near": {
+    "who/own": "Nobody has their own thing: one thing is out for each person from the start. Here nothing is out until the first thing is known.",
+    "sort.figures/cats": "Two kinds that are never on one card: that has to be found there. Here it is told and one works on with it.",
+    "who/cups": "Two traces name one person. Here one thing takes another one away."
+   }
+  },
+  "who/relay": {
+   "thought": "Each sentence names somebody only by what they have, so one goes from hand to hand.",
+   "near": {
+    "who/own": "Both begin with “nobody has their own”, and here that is needed, too. New is that a sentence hands you on: from the owner of a thing to whoever has it.",
+    "truth/chain": "Each speaks about the next one, and one walks back from the one that can be checked. There it is true or false; here it is a person.",
+    "enough/chain": "If two weigh the same, what holds for one holds for the other. Nobody gives anything on.",
+    "carry.figures/path": "Each number sends you to the next seat, and nothing is hidden. Here every step has to be found out first."
+   }
+  },
+  "who/passed": {
+   "thought": "Everything went one place on: what somebody has now, the neighbour had before.",
+   "near": {
+    "sequence.strings/conveyor": "A row that lies there moves one place on. Here nobody sees the row: a sentence about now is turned into one about before.",
+    "carry.strings/pushin": "The last one goes to the front, and all the others move. The same picture, but nothing has to be found out about before.",
+    "lineup/swap": "Some sentences are older than the swap: two people changed places. Here everybody handed something on.",
+    "transform.grids/crabs": "Everybody moves one size up into the empty shell. It is done there, not used as a clue."
+   }
+  },
+  "barter/pot": {
+   "thought": "A thing that comes back after every swap pays again and again, so it is worth its high price.",
+   "near": {
+    "barter/give": "Give away what you came for if more of it comes back: once. Here the same thing is used many times.",
+    "barter/round": "A round of swaps that ends with more than it began with. Here nothing grows by itself; one thing is never used up.",
+    "barter/detour": "Two swaps instead of one. Here the first one is dear and pays only from the third or fourth visit on."
+   }
+  },
+  "barter/dear": {
+   "thought": "Every visit makes a price worse, so share the swaps out over several stalls.",
+   "near": {
+    "routes/mud": "A brown line costs more the second time: walk another way. The thought is close. There a way is looked for, and one second visit is dear; here every visit costs one more, and one has to see from when on the worse stall is the better one.",
+    "barter/rest": "The best price can leave something that buys nothing. Prices stay as they are there.",
+    "barter/short": "What runs out first: amounts in the store, no price that moves."
+   }
+  },
+  "barter/ring": {
+   "thought": "No two people want each other’s thing, but three or more in a circle can all give at once.",
+   "near": {
+    "barter/wants": "One goes backwards from the wish, stall by stall, and swaps at each. Here nobody can swap with anybody: only all together.",
+    "barter/set": "Take what you don’t want if somebody else wants it: one after the other. Here nobody takes anything they don’t want.",
+    "bet/ringdebts": "Debts that run in a circle cancel out. The circle is told there; here it has to be found among people who also want other things."
+   }
+  },
+  "barter/warm": {
+   "thought": "A visit changes the next price, so a stall can be worth a visit for what comes after it.",
+   "near": {
+    "routes/change": "What a line costs depends on the one before: changing costs 3 more. There one avoids it; here one goes out of the way to get it.",
+    "routes/gift": "The dearest line is free, so a dear line can be worth looking for. It is about the whole way there, not about what comes next.",
+    "barter/detour": "Two swaps can bring more than one. Prices don’t change there.",
+    "routes/bait": "A cheap first line can lead to dear ones: look further than one step. No visit changes a price."
+   }
+  },
+  "evidence/beads": {
+   "thought": "The clue is how one bead follows the other, not how many there are of each.",
+   "near": {
+    "evidence/plus": "Songs for it and songs against it are counted and cancel out. The sum at the end is made in the same way; new is what is counted: the steps between the beads.",
+    "flaw.numbers/growing": "Look at the steps between the numbers, not at the numbers. There a step is an amount; here it is “the same again” or “another one”.",
+    "objection/sixgreen": "Six green lights in a row are no luck when one brings the next. It says that such things hang together; nobody has to decide by it which of two it was.",
+    "bet/coinlists": "Chance makes runs. There a made-up list is told from a real one; here both strings are real, and each comes from another machine."
+   }
+  },
+  "evidence/eaten": {
+   "thought": "What has been taken out is gone, so it makes the rest of its kind rarer.",
+   "near": {
+    "evidence/only": "A piece that only one of the two has settles it. Here both boxes have all the pieces; what is gone already makes the difference.",
+    "knows/cat": "When a card goes, its partner is alone. It is about what somebody can know, and nothing gets rarer.",
+    "evidence/look": "A place that was searched in vain is worth less than before. It is the place that gets less likely, not what is in it.",
+    "barter/short": "What there is not enough of runs out first. Nothing is drawn there."
+   },
+   "waits": ["due"]
+  },
+  "evidence/coach": {
+   "thought": "People are asked, not coaches, and a full coach is met as often as people sit in it.",
+   "near": {
+    "objection/timetable": "On the bus you only meet people who take the bus: some are never asked. Here everybody can be asked, but many of them sit together.",
+    "bet/schools": "Small groups swing most, so they are at the top and at the bottom. That is about luck in a group, not about how many meet it.",
+    "objection/nearhome": "Most accidents are near home because most driving is near home: out of how many. Near in thought, but nobody asks what somebody who is inside sees.",
+    "works/winners": "Only the ones that made it were asked. Here nobody is left out."
+   },
+   "waits": ["fullpool","twobuses"]
+  },
+  "evidence/bridges": {
+   "thought": "All of them have to be open on the same day, so every single one takes its share of the days.",
+   "near": {
+    "routes/bridge": "Only the weakest bridge on the way counts there. Here that is the wrong way to think: the others count as well.",
+    "missing.grids/shutters": "Light falls through where all shutters are open. It can be seen there, cell by cell; here only a share of the days is known.",
+    "bet/twodoors": "One after the other, the narrow door counts. Again only the narrowest place.",
+    "box/chain": "“All” can be handed on, “most” can’t. It is about claims, and nobody holds two chains of different length against each other."
+   },
+   "waits": ["dryweek"]
+  },
+  "fault/songs": {
+   "thought": "Two that hear the same song are still joined, so nothing between them broke; two that hear different songs are cut off from each other.",
+   "near": {
+    "fault/shared": "There a dark window looks up to the tap: what stands before all dark ones and no lit one? Here nothing is dark and there is no tap: one looks from window to window. Whoever takes one group for the lit ones finds the answer in at most 14 of 100.",
+    "fault/apart": "A lit window clears its whole way up. Here a window alone clears nothing; only two together do.",
+    "roles.networks/gate": "Take a point away in your head and the network falls apart. There one looks for such a point; here one sees the pieces and thinks back to what was taken away.",
+    "sort.grids/island": "Do all pieces hang together? That can be seen there. Here the lines are drawn as if all were well.",
+    "switch/twist": "The twists on the way between two lamps say whether they stand alike. There one counts along a way that is known; here it is asked whether the way is still there.",
+    "settle/clock": "Two clocks that differ need a third one. Two that differ say something there, too, but about which of them is right."
+   }
+  },
+  "fault/cups": {
+   "thought": "All of it goes to those who still get some, so the share of one says how many get any, and how many are cut off unseen.",
+   "near": {
+    "fault/shared": "There one sees who is dark. Here most are not seen yet, and only the number of the dry ones follows from one share.",
+    "carry.figures/share": "They share until everybody has the same: the people are known, and the share is worked out. Here the share is known, and the people are worked out.",
+    "mix/narrow": "How many glasses does a store fill? What there is too little of decides. Nothing is shared evenly by whoever is left.",
+    "missing.figures/crowd": "The more there are in a row, the smaller they are. A look that goes along with a number; nobody works out one from the other.",
+    "who/shells": "A total leaves few pairs of numbers. The total is there, too, but it is made of two numbers that differ.",
+    "objection/eight": "More pieces of the same pizza are not more pizza. The whole stays the same there as well, but nobody works out how many pieces there are.",
+    "sequence.numbers/pots": "Nothing gets lost: what one pot gives, the next one gets. Nothing is shared out."
+   }
+  },
+  "fault/candle": {
+   "thought": "One lit window only has a candle; it is the one without which all the others agree on one cause.",
+   "near": {
+    "code/lie": "One answer is false, and the others give it away: the same way to doubt one of many. There four answers of a lock can’t all be true; here a window that is lit fits, but only with more faults than were said.",
+    "lineup/wrong": "Find the two sentences that fight; one of them is wrong. Here no two windows fight.",
+    "fault/apart": "A lit window between dark ones means two faults. That is what is said here, too, until one asks which lit window can’t be trusted.",
+    "fault/suspect": "What is new is blamed first. A part is suspected there, no window.",
+    "settle/clock": "A third clock shows which of two is wrong. Here nobody else can be asked."
+   }
+  },
+  "fault/stuck": {
+   "thought": "Every switch has a label that says what it should do; look for the place where a lamp is not as the labels say, lit or dark.",
+   "near": {
+    "fault/shared": "There all parts should let the light through, so dark is wrong. Here dark can be right and lit can be wrong.",
+    "switch/gate": "Two wires that look the same can do opposite things: first find how their gates stand. Nothing is broken there, and every gate does what it shows.",
+    "switch/telltale": "What a wire did shows how its gate stands. There the gate is unknown; here it says something, and that is not true.",
+    "spark/odd": "Each of them turns the lamp over. Nothing is held against what it should do."
+   }
+  },
+  "roles.networks/thicklines": {
+   "thought": "A point is known by how many thick and how many thin lines it holds, and by what its neighbours hold.",
+   "near": {
+    "roles.networks/arrows": "Lines that come in and lines that go out are counted apart. The same counting in two sorts; the sorts are ends of an arrow there and kinds of line here.",
+    "roles.networks/mixed": "Arrows and plain lines in one network, from height 8 on. Again two sorts of line.",
+    "sequence.networks/slow": "Wavy lines take two days. There a line has a length, here a look."
+   }
+  },
+  "roles.networks/looks": {
+   "thought": "Lit and dark belong to the part: the star’s own look and those of its neighbours have to fit.",
+   "near": {
+    "roles.networks/neighbours": "How many lines do the neighbours have? There one counts, here one also looks at them.",
+    "sequence.networks/both": "Square points keep the news for themselves. A look that does something; here it only tells who is who."
+   }
+  },
+  "switch/mirror": {
+   "thought": "A wire that carries dark to dark is a plain wire read against its arrow, so light runs along it backwards.",
+   "near": {
+    "switch/nightlight": "A black start speaks while its lamp is dark: one black end. With two, everything turns round, and nobody says so there.",
+    "switch/empty": "A wire that speaks in the dark is read backwards: its end is dark, so its start is on. Close. There a dark lamp says that another one is on; here a lit one does.",
+    "switch/dark": "One dark lamp darkens everything that feeds it: plain wires read backwards. Here it is a wire that carries dark.",
+    "box/oneway": "A rule from striped to small says nothing about the way back. Here the way back does hold, with both ends turned."
+   }
+  },
+  "switch/oneof": {
+   "thought": "Exactly one of them is on: a lit one darkens the others, and a dark one lights the last one left.",
+   "near": {
+    "switch/notboth": "Not both: a lit one darkens the other, but a dark one says nothing. Here it speaks as well.",
+    "sort.figures/cream": "“One of the two, but not both” has to be found on cards there. Here it is told, and one works on with it.",
+    "constraint/opposites": "Lit in one of two opposite lines is dark in the other. The same step both ways, for two whole lines and always in twos; here it is one of two or three lamps.",
+    "who/half": "If one half of a sentence is wrong, the other half is right. People and things there, and one has to guess first."
+   }
+  },
+  "mix/spoons": {
+   "thought": "A big spoon holds more, so count what goes in and not how many spoons there are.",
+   "near": {
+    "probe.machines/worth": "A square is worth so many dots. There one finds out the worth; here it is told, and forgotten.",
+    "mix/half": "Hold every jug against one scoop to two cups. All scoops are alike there.",
+    "bet/pizza": "Twice as wide is four times as much: a size that misleads. Here the sizes are told."
+   }
+  },
+  "mix/asked": {
+   "thought": "Each jug has three numbers and the question is about two of them; the third one only disturbs.",
+   "near": {
+    "enough/top": "You only need what the question asks. The same advice, for races and scales; there things are left out that nobody measured.",
+    "missing.figures/loud": "What jumps to the eye decides nothing. There one finds out which look counts, here the question says it.",
+    "mix/dose": "How much you pour in counts as well as how strong it is: all three numbers are needed there."
+   }
+  },
+  "mix/torn": {
+   "thought": "One number can’t be read: take the best and the worst it could be, and see whether the answer stays the same.",
+   "near": {
+    "enough/both": "You don’t have to know which way it was if all ways end the same. Close. There the ways can be counted on one hand; here only the two ends of a long row are looked at.",
+    "enough/torn": "Half a number can be enough because the rest comes in whole pieces. There the number is found, here it stays unknown.",
+    "switch/fork": "Suppose a lamp on, suppose it dark: what comes out the same both times is known. Two ways that are each followed; no more or less."
+   }
+  },
+  "works/much": {
+   "thought": "A little of it and a lot of it are two different things, and only the row with the amount that is asked about answers.",
+   "near": {
+    "guess.figures/right": "After enough may come too much. There one looks for two borders; here the rows are there, and one picks the right one.",
+    "mix/dose": "How much you pour in counts. It is worked out there.",
+    "works/forwhom": "It helps one kind and harms the other: look at the rows of the one who is asked about. The same picking, by who it is and not by how much.",
+    "works/risk": "The question says which of the ends counts. The same picking, by how it ends."
+   }
+  },
+  "works/left": {
+   "thought": "Some left early and are not counted; suppose they all did well, then that they all did badly.",
+   "near": {
+    "works/winners": "Only the ones that made it were asked. There one sees that a row is missing; here one asks how far it could change the answer.",
+    "enough/both": "All ways end the same, so it need not be known. Here they often do not, and that is the answer.",
+    "objection/oldchairs": "You only see the old things that lasted. Nobody counts there."
+   }
+  },
+  "unspoken/facing": {
+   "thought": "An arrow is a tile like any other, so an arrow may point at an arrow.",
+   "near": {
+    "unspoken/arrows": "Arrows that turn and point at numbers, as anybody would do it. Here that is not enough.",
+    "unspoken/sign": "A sign and a number are not two sorts of tile. The same freedom, for signs.",
+    "unspoken/goal": "The thing that the goal speaks of can be moved, too. The same freedom, for frames."
+   }
+  },
+  "unspoken/empty": {
+   "thought": "None is a number, too: a frame may stay empty.",
+   "near": {
+    "unspoken/spare": "Not every tile has to stay on the mat. Here every tile lies in a frame, but not every frame has one.",
+    "box/nobody": "Where there is nobody of that kind, nothing speaks against the claim. An empty place there as well, but in a sentence.",
+    "code/nothing": "Nothing right is an answer, too. None as news, not as something to build."
+   }
+  },
+  "hands/opens": {
+   "thought": "A machine opens at a fixed minute: neither wait for it with idle hands nor come late.",
+   "near": {
+    "hands/waiting": "Standing still can be right because the next machine needs you soon. There it is a machine that ends, here one that begins.",
+    "hands/fresh": "One thing must be fresh at the end: a fixed point at the end. Here it is one in the middle.",
+    "bet/lastboat": "Count back from the boat, bus by bus. A fixed time as well, but nothing has to be fitted in before."
+   }
+  },
+  "hands/rest": {
+   "thought": "After a load the machine has to rest, so its second load can only come later: put hand work into the run and the rest.",
+   "near": {
+    "hands/oneoven": "The second load goes in at once. Here it can’t.",
+    "hands/narrow": "The machine with two loads holds everything back and must not stand empty. Here it has to.",
+    "hands/fill": "The wait has to be filled exactly. The same skill, for a wait of another sort."
+   }
+  },
+  "hands/sharp": {
+   "thought": "A job that nothing waits for can still make another one shorter, so it goes first.",
+   "near": {
+    "hands/feeds": "The long machine waits for a small job, so that one goes first. There it must, here it only pays.",
+    "routes/gift": "A dear line can make the dearest one free. A way there, no order of jobs.",
+    "routes/key": "Walking away from the gate can be the way through it. Without the key nothing goes at all."
+   }
+  },
+  "rival/delay": {
+   "thought": "The rival copies what you played two rounds ago, so his next sign is settled already.",
+   "near": {
+    "rival/copies": "He copies your last sign. One round nearer, and your next sign still decides.",
+    "sequence.numbers/moon": "What is heard was said some steps earlier. The same delay, in a row that nobody plays against.",
+    "probe.machines/echo": "It gives what went in before: a delay of one."
+   }
+  },
+  "rival/turns": {
+   "thought": "Two rivals take turns, so look at every second round alone.",
+   "near": {
+    "probe.machines/turns": "The first gets one rule, the second another. The same thought for a machine with numbers; here each of the two has a habit that hangs on what you play.",
+    "sequence.strings/escalators": "Two rows woven into one, one for the odd and one for the even places.",
+    "twoways.numbers/woven": "One row, or two that take turns: it is asked for there, with numbers."
+   }
+  },
+  "rival/tally": {
+   "thought": "He beats the sign that you have played most of all, so count all your rounds.",
+   "near": {
+    "rival/beats": "He beats your last sign. Only one round counts there.",
+    "guess.numbers/purse": "What went in is still in there: add it up. A sum there, a count of kinds here.",
+    "order.grids/election": "What there is most of takes all. It can be seen on one picture there."
+   }
+  },
+  "constraint/diagonal": {
+   "thought": "A slanting line has one lamp in every row and every column, so its sign ties them all together.",
+   "near": {
+    "constraint/crossing": "A row and a column share one lamp. The slanting line shares one with each of them.",
+    "unspoken/slant": "A straight row can run from corner to corner. That it may be so is the thought there; here the line is drawn.",
+    "missing.grids/slant": "The mirror stands slanting. Nothing is counted along it."
+   }
+  },
+  "constraint/dark": {
+   "thought": "The sign tells how long the longest row of dark lamps is, so it says something about lit ones in between.",
+   "near": {
+    "constraint/twoeyes": "Lit lamps stand together in a block: what is between two lit ones is lit. Here the length of the dark is given.",
+    "constraint/eye": "All before the first lit one are dark: a dark row from the edge. Here it may be anywhere.",
+    "sort.strings/chain": "What counts is the longest run. There it has to be found out that it counts, here it is told how long it is."
+   }
+  },
+  "constraint/onemore": {
+   "thought": "One line has exactly one lamp more than the next, so one known number gives all the others.",
+   "near": {
+    "constraint/ladder": "Five lines with four lamps, each with more than the next, leave one way only. There they are squeezed; here one number has to be known first.",
+    "sort.figures/onemore": "One more on one side: that has to be found on cards there.",
+    "enough/chain": "If two weigh the same, what holds for one holds for the other. A chain as well, but of equal ones."
+   }
+  },
+  "teach.strings/facing": {
+   "thought": "Two that look at each other may have others between them, and the Sorter only learns that from such a pair.",
+   "near": {
+    "sort.grids/sight": "Two of one colour look at each other, with nobody between them. That is another rule, and it has to be found there.",
+    "carry.strings/reunion": "Two alike ones see each other, and all between them leave. Something is done there, nobody is taught.",
+    "teach.strings/between": "A distance is taught by its near misses. There the distance counts, here it must not."
+   }
+  },
+  "teach.strings/sandwich": {
+   "thought": "One between two that are alike looks like “the ends are alike” as long as rows have three beads.",
+   "near": {
+    "teach.strings/mirrorends": "A row that reads the same both ways also has like ends: another pair of rules that part only in longer rows.",
+    "teach.strings/firstagain": "“The first one comes again” looks like “the ends are alike”. The same trap with a third rule.",
+    "sort.figures/sandwich": "The ends are alike and the middle is different. It has to be found there, among three figures, where ends and neighbours are the same."
+   }
+  },
+  "teach.strings/everysecond": {
+   "thought": "A rule about every second place leaves the places between free, and the Sorter has to see them filled in different ways.",
+   "near": {
+    "teach.strings/elsewhere": "Rows that go in can’t say where a bead has to stand. One place there, every second one here.",
+    "sequence.strings/escalators": "Odd and even places go different ways. The same two groups; there both move, here one of them says nothing.",
+    "probe.machines/third": "Every third number is treated differently. One finds it out there, here one shows it."
+   }
+  },
+  "order.drawing/mirror": {
+   "thought": "After the mirror card right means left, so in a lap every second round is turned over.",
+   "near": {
+    "order.drawing/yours": "Right is the pen’s right, not yours. There it is only seen from the other side; here the card changes it.",
+    "order.grids/across": "Two sides of a picture change places. It happens once there; here it changes all that comes after.",
+    "spark/odd": "Each of them turns the lamp over. Twice is as before there, too, but nothing is drawn in between."
+   }
+  },
+  "order.drawing/ink": {
+   "thought": "The ink card changes the colour back and forth, so every lap gets the other one.",
+   "near": {
+    "order.drawing/gaps": "The gap belongs to the piece and comes back with every lap. Here the colour does not come back at once.",
+    "probe.machines/turns": "It takes turns, whatever goes in. The same to and fro in a machine that one watches.",
+    "sequence.grids/worm": "Two steps take turns. Seen there, built here."
+   }
+  },
+  "order.drawing/honeycomb": {
+   "thought": "On paper of triangles a turn is a sixth of the way round, so six turns lead back.",
+   "near": {
+    "order.drawing/square": "Each lap ends a quarter turn further, so four lead back. The same count with another number.",
+    "order.drawing/oblong": "Half of the way round, and then the same half again: also here with six sides."
+   }
+  }
+ },
+ "gone": {
+  "sort.figures/beat": { "thought": "Two kinds take turns along the row.", "practised": ["sequence.grids/worm","sequence.numbers/snail","probe.machines/turns"], "why": "Two that take turns are practised in rows, numbers and machines from height 1 on." },
+  "sort.figures/twos": { "thought": "They come in pairs, and nobody is left over.", "practised": ["guess.figures/even","carry.strings/couples","impossible/drops"], "why": "“An even number of circles goes in. They come in pairs, or not at all.” stands on the screen in Guess the rule." },
+  "who/paid": { "thought": "A total names two things at once.", "practised": ["who/shells"], "why": "The same thought as shells, in a shop." },
+  "fault/kitchen": { "thought": "Whatever came out clears everything it needed.", "practised": ["fault/shared"], "why": "Shared turned round: what the practised idea teaches solves nearly all of them." },
+  "fault/hole": { "thought": "Look for the place where the cut lines meet.", "practised": ["fault/floors"], "why": "The first dark floor again, seen from the other end." },
+  "fault/gossip": { "thought": "The first one is the person from whom all are near enough.", "practised": ["sequence.networks/news","sequence.networks/party","sequence.networks/ears"], "why": "“Whoever knows it tells everybody they have a line to, a day later” is practised word for word." },
+  "fault/turned": { "thought": "Two that turn it round cancel each other out.", "practised": ["switch/twist","truth/relay","spark/odd","setseen/oppositechain","bet/stairlight"], "why": "An even number of turns is none: practised in four types and one everyday case." }
+ },
+ "seen": {
+  "teach.figures": {"strangers":"2181716500","twins":"3748572429","lookalikes":"3093548118","outsider":"631192258","banned":"1258439178","both":"3403453726","nearMiss":"582644635","notBoth":"975121800","either":"604654945","mustBe":"1092983900","corners":"2791522165","never2":"3752651939","shapeFirst":"755817385","stubborn":"301587369","butFirst":"2138384385","deaf":"4056518616"},
+  "order.grids": {"turned":"2999331750","across":"2604816316","negative":"1161893190","wall":"1785843715","twins":"2209662472","standstill":"1467741560","lake":"3672794859","idle":"269615041","lampwall":"1714554422","leftturn":"1251202522","sweep":"495920223","clear":"1829615581","corner":"3892729049","turnfall":"2673201611","toomany":"1897792613","always":"850238192","election":"2905155333","flee":"3144900772","crowd":"2127835824","moths":"1596212000","relay":"989370556","twokeys":"1376543345"},
+  "probe.machines": {"same":"977912795","full":"372696819","lid":"3909872651","rest":"200855588","packs":"3281695187","floor":"1202960380","trade":"2628302462","fillup":"130783454","price":"2487997824","cards":"1080631908","cardsback":"3685544315","pair":"740543598","lampbox":"850020948","worth":"893565513","change":"919905512","between":"1382153814","thirds":"2500053917","round":"2224209271","turnover":"3265885342","dice":"3517469375","tempers":"1248052295","idle":"4194096368","missing":"167985834","edge":"3338123347","near":"404057272","dial":"2569052500","corridor":"2269915919","third":"2356147142","beat":"111830683","pressed":"2096096710","turns":"2984782259","record":"4137671446","before":"883708403","echo":"128493387","again":"1295613936","climb":"885393858","pairs":"3860084461","swap":"2115982787","neck":"3463499764","top":"1543207828","push":"1952487078","anchor":"310467675","tank":"2036196238","clock":"675719114","dicesum":"922768838"},
+  "missing.figures": {"along":"1442083704","down":"362124220","crossing":"2647539250","crowd":"709905158","together":"1411353456","shared":"39809485","onceEach":"4359745","sameStart":"2525844979","loud":"491190232","likes":"2185330077","child":"4266441731","page":"2947461327","relay":"1995739241","nextSays":"4128916210","handsOver":"766695696"},
+  "last": {"gap":"1288601647","stuck":"487030923","bridge":"4096361363","maze":"3648528945","flag":"11966819","wait":"3869404107","even":"1219786748","lanes":"1905807211","both":"2564855723","rooms":"2361635125","middle":"1291333839","slant":"4205175510","bite":"2059146724","ones":"2899497018","third":"3739632462","gold":"776622012"},
+  "impossible": {"leap":"1543187622","cups":"2502968010","crab":"2731333384","drops":"3842726396","far":"1527389135","share":"1194349695","dials":"450537031","tiles":"681117827","panel":"2201410417","garden":"154463018","table":"1968528370","frog":"5510764","trio":"2190115403","pairs":"4070768040","meet":"1450890962","grid":"2010691230"},
+  "truth": {"eye":"2339226842","chain":"1364369081","known":"4067333862","clash":"2463595274","twohalves":"1648997802","alike":"15218047","both":"582731472","half":"3969191793","count":"1969044108","hats":"4243147890","would":"2009220466","oneself":"1965608131","four":"3889650710","even":"2387942163","relay":"2840900538","loop":"2702765712"},
+  "transform.grids": {"tide":"220675611","balloons":"4505669","snow":"1666856475","parked":"1332570013","fire":"4245241084","frost":"1768597025","pour":"2830452858","hands":"3937542118","paint":"1426497291","stream":"939910679","magnets":"1091103175","tug":"2885612205","rps":"4026792230","story":"1056791660","between":"3173285420","coats":"1700003152","clay":"1563351765","wind":"1737928364","before":"1547906053","month":"2219127673","crabs":"3581800533","sheet":"2181283227","fence":"557676437","road":"1225786599","crackers":"961273448","thaw":"1233773821","chameleons":"3840350891"},
+  "twoways.grids": {"fell":"868982163","across":"2909407885","seat":"900346420","turns":"3047461027","lamp":"770309377","most":"2111576842","swapped":"2227000418","lake":"2786805715","dyed":"1877061826","whofirst":"2673874972","crowd":"1127746375","hidden":"1325527966","still":"428265184","leader":"2335397539","evenly":"2690839118","behind":"368366165","fullest":"3637045011","doubles":"2873226374","three":"3143637285"},
+  "flaw.figures": {"lap":"4294396484","stairs":"694854453","float":"3199052945","beat":"3871730081","picture":"618716886","echo":"1430106027","carpet":"3336696053","mill":"4068248202","weave":"1154873037","mix":"1796026769","families":"2670443","fish":"2158508567","counts":"3406414767","president":"2468249292","temper":"869192934","quiet":"491190232","snail":"2039901553","again":"2154295647","strides":"3567209801","reverse":"1748486714","around":"106747255","wall":"4238385045"},
+  "sort.figures": {"lid":"3290586161","socks":"2094620736","queue":"693623286","only":"734154403","ends":"3401709382","hands":"3292377116","boss":"3313413368","cats":"2723260759","onemore":"1431275009","sandwich":"3616703101","sign":"3820104516","common":"2961585940","vote":"2747938636","sheep":"1803785399","scales":"3517763145","puddle":"3083826223","five":"66397377","cream":"4048977232","opposites":"3432722098","partners":"4178029271","corner":"486326951","ladder":"2562869412","orders":"3412502340","beat":"2522132116","fair":"1496003986","sorts":"431135113","leads":"153468395","feud":"2489865031","couples":"971450088","twos":"3682140540","wheel":"3820449195","turn":"2648182375","points":"1993056631"},
+  "guess.figures": {"door":"1734306994","but":"2906956122","which":"978727448","inside":"2355214447","even":"2337341293","twoof":"1215425094","fence":"1140994331","exception":"328011468","trio":"1923839466","right":"3240973578","turns":"2975845747","corners":"2684745532","open":"557785173","bored":"1693861977","ledger":"3664608953","echo":"3971175337"},
+  "carry.figures": {"first":"2564560159","gap":"3763810227","half":"782043792","swap":"1548925219","share":"375300152","second":"1193111745","odd":"3801760277","wait":"2253282588","often":"514717714","near":"3470316287","opposite":"1121310989","seen":"763808540","peaks":"2964654248","rank":"1050977829","kin":"2618056405","chief":"147851037","walk":"2156314429","switch":"1825667056","loud":"3321326712","cancel":"2707318678","cup":"2097740971","path":"857149314"},
+  "sequence.numbers": {"snail":"1232403694","sheep":"761759154","parrot":"1770713155","mouse":"3771065553","jar":"3687108476","flash":"2966935966","moon":"1109431267","waiting":"3197967231","swing":"42057877","purses":"1836570951","doubled":"4259636566","scared":"3841308185","tune":"1580611787","climb":"1954158430","leash":"2319222900","acrobat":"4053829485","heater":"4206747572","flowers":"2709874665","pots":"2224918570","beetles":"3961722443","guests":"1302969773"},
+  "kinds": {"one":"833198530","caves":"439744551","couple":"4177875265","first":"2966953588","seat":"3048219544","howmany":"1289914507","sum":"3771952903","gap":"630363009","missing":"2761748227","copier":"3809754868","boss":"4036746854","variety":"2574399783","common":"3226097813","way":"2427593983","price":"786991258","odd":"3366334007","trays":"3667610132","swap":"3083799136"},
+  "lineup": {"chain":"2280635055","turn":"3698403841","gap":"2656567164","halves":"3747063578","hats":"2923461389","lift":"2092658511","merge":"2762662519","small":"99057355","moved":"1853025319","bench":"2098029673","see":"2811313709","swap":"689007045","empty":"4131730297","wrong":"3809181713","tall":"663819861","photo":"592413135","closer":"1746306724","tiles":"3164365381","ends":"3300216263"},
+  "who": {"cups":"2184667912","left":"985661527","own":"2049937898","breakfast":"2427609157","parcel":"2990268037","beside":"801098401","row":"48028725","pair":"1794515419","doors":"892305376","strings":"2044391039","shells":"613741645","half":"1547135435","ifs":"3561351669","twocolours":"3640772676","across":"1962837816","paid":"3982095082","relay":"3610703344","passed":"2991833934"},
+  "knows": {"once":"2540143099","judge":"1668173551","cat":"1580257238","thanks":"2622811799","first":"1800261859","count":"2652719422","now":"166183178","quiet":"3257484938","late":"1881830363","half":"1954821401","maybe":"2651320128","voices":"1990072975","sure":"1784781765","still":"3150808172","trio":"1231123226","tea":"4280702887","if":"1324903992"},
+  "enough": {"top":"2181397110","chain":"3343627587","pairs":"3798136427","weigh":"177176355","leaf":"1086184798","list":"3541900612","lift":"3214604851","both":"619156720","dull":"86912959","dog":"2500229783","trail":"3044658313","coat":"607873506","bill":"3168861744","torn":"3636671306","friend":"2385187006"},
+  "spark": {"cross":"1827301996","half":"3157755938","twins":"3301860068","leave":"2510615516","always":"999476666","stop":"4245129772","self":"537330181","amount":"1219321049","exact":"969231893","match":"3866795617","cover":"2309176895","second":"3782864053","rescue":"2336012432","gang":"1803381747","duo":"1284587536","late":"3536160539","odd":"1972256158","suspect":"2154374918","quiet":"4098919390"},
+  "fault": {"shared":"1174388862","floors":"2552879019","apart":"2093881104","hidden":"963103985","travels":"4067484169","single":"753835009","ring":"4189800403","web":"3485167994","curtain":"1959004760","pairs":"1019994614","circle":"2095497485","suspect":"2334527771","calls":"1718553938","kitchen":"4142193501","hole":"4010378159","gossip":"2972924124","turned":"1733304738","candle":"2399531789","stuck":"784952745","songs":"2961892036","cups":"3833026372"},
+  "barter": {"wants":"4089436962","detour":"2307153297","keep":"1777287631","rest":"1777521453","give":"3052058891","close":"4005030131","ice":"768032321","goat":"3476858242","set":"3561243771","junk":"2544988102","troll":"3616123705","fair":"776718818","parts":"2197104803","short":"2717213519","pot":"4293999680","dear":"219754036","ring":"2984225635","warm":"2403539451","round":"2871335176"},
+  "evidence": {"only":"1563491144","plus":"1701596587","same":"342721917","dry":"3803139304","fits":"3406468756","weight":"4095433345","look":"3600928337","rare":"43837544","say":"4293720825","sell":"4150102062","again":"2307183342","three":"1373168322","wheel":"2730480643","beads":"2570974745","eaten":"3520047409","coach":"1009136124","bridges":"724818235"},
+  "routes": {"bait":"425418356","gift":"3884979899","change":"3052854526","key":"376731413","ticket":"3238077526","fetch":"2888687805","arrows":"3120484050","letters":"2785257941","mud":"1617648289","stamps":"2071545135","gate":"1780218446","bridge":"3345451595","piano":"2069696106"},
+  "crates": {"round":"3398577953","turn":"1785922363","edge":"4069845274","other":"1239108679","inside":"3651949951","shut":"3571290608","away":"1411484093","park":"3477656690","swap":"1287112241","last":"1844566883","slide":"2424075570","hold":"548235729","brake":"3038520823"},
+  "code": {"flip":"1083729203","zeros":"2070992388","change":"1078154378","rest":"1408333958","full":"24134110","swap":"2434854039","high":"378068907","steps":"1674012869","mirror":"2114932824","uses":"3232000279","nowin":"1762391311","note":"3758617447","lie":"2249406484","heap":"3413483360","nothing":"1496697617"},
+  "moving": {"round":"3256896461","fro":"3636667479","twice":"4021125501","shadow":"184029856","eyes":"1096465080","beside":"2059190728","ends":"236771650","temper":"4127373222","across":"4157192253","song":"3355994210","home":"247652571","hat":"682501892","chip":"4290822294","once":"3347949640"},
+  "sequence.strings": {"conveyor":"74151226","sneeze":"2265459461","pingpong":"315023487","braid":"304766915","jam":"2562745846","icicles":"951211355","carousel":"2849942769","skipping":"1591415757","meter":"2381788344","leader":"2807779192","escalators":"1379991010","glutton":"2801859498","shuffle":"3624820621","countingout":"2922484183","neighbours":"3277642189","rabbits":"2086752215","flipper":"180554375"},
+  "sort.strings": {"start":"2780585819","rainbow":"2661522555","guarded":"732547645","block":"3777265989","mirror":"1511776949","fromend":"552343305","followed":"3709093653","gap":"913072396","friends":"3282087985","chain":"4089526874","bookends":"585272777","teams":"896128495","stairs":"1062343514","seesaw":"2481883179","nearer":"4212511504","without":"1513901365","promise":"470997667","oneofthem":"3571425326","brackets":"601038945","onemistake":"3565706774","vanish":"619333116"},
+  "sequence.networks": {"news":"521350067","secret":"313394468","slow":"730428128","both":"2210410654","plant":"3419781689","cat":"851394630","train":"3168335820","party":"2764592546","lamp":"4141805831","hare":"644594507","abc":"2389160377","rumour":"280273617","gossip":"1693419908","ears":"3373532793","houses":"1022160382","snobs":"4114884205"},
+  "roles.networks": {"count":"4019075279","samespot":"3152286547","deadend":"2243104098","neighbours":"2867868726","arrows":"1603948313","far":"831165733","triangle":"1459397763","gate":"1659220747","parts":"3861497099","ring":"2744379147","chain":"3966114236","tworings":"3856593423","twins":"2805269224","threerings":"1565156887","whole":"2110410510","thicklines":"1800650864","looks":"4233881871","mixed":"1983525249"},
+  "switch": {"flow":"1508148423","hose":"3909817122","converse":"2832843723","inverse":"2817725638","selfwire":"2931706896","dark":"2405453028","nightlight":"550043186","both":"2348219187","blocker":"4253650955","twist":"3197837518","joint":"2574145537","loop":"1440954800","empty":"3241016566","gate":"1913408589","notboth":"2867216071","cases":"3372194180","chainback":"3983325928","blindgate":"2977103350","short":"2739923750","tailbite":"1345378473","mirror":"34496256","ringopen":"2955531388","telltale":"4135308305","squeeze":"827860275","oneof":"3306210224","legs":"4170042443","whichever":"3080349595","silentgate":"197089304","selfgate":"769231193","fork":"1319938596"},
+  "mix": {"double":"3382361446","many":"1703977706","half":"3975189196","gap":"1756970350","oneMore":"3022327983","pour":"1445781233","spoons":"2427298869","asked":"3051555275","narrow":"1227242651","torn":"352699062","twice":"3592347349","portion":"3083457424","dose":"1703418176","times":"3977817817","turn":"4174915913","added":"809451941"},
+  "works": {"plain":"3082991104","broken":"3556675117","none":"1102852880","winners":"191763426","many":"4260444488","ill":"3738911890","curtain":"1359460995","cut":"3512274661","bundle":"2441045174","before":"3444761178","split":"4266973196","even":"3973382584","apart":"2327499234","which":"1623917052","forwhom":"1488236914","risk":"1765824611","already":"3410669023","rest":"3354166829","mixed":"2721751251","towns":"288880211","much":"2434370905","left":"2486635789","after":"3263565882"},
+  "unspoken": {"turn":"5547307","turn_b":"3638056295","spare":"2300725558","spare_b":"2961865356","join":"3652785079","join_b":"2165609190","goal":"3840195909","goal_b":"171806264","cover":"4203578191","cover_b":"443828388","pinturn":"2649610770","share":"2390770696","share_b":"1973303687","slant":"3184473229","sign":"1888701232","count":"3824916400","greater":"520781361","overlap":"1471009693","overlap_b":"130852702","nest":"1796386714","unlike":"4147192034","shape":"3278306576","tray":"423009692","mix2":"1160704202","mix3":"3114996047","pins":"1033854742","arrows":"3857796205","near":"2008867882","frames":"199808052","piles":"73514262","across":"751784921","push":"103925375","venn":"1952198065","facing":"1135937335","empty":"1251593130"},
+  "hands": {"kettle":"1030027277","longest":"460342996","feeds":"2201295681","oneoven":"3571049498","narrow":"2466988464","waiting":"876118164","idlemachine":"953040075","fresh":"3270020708","swap":"261509489","fill":"1881496","five":"1288394002","six":"538403755","sixfresh":"210994452","opens":"2580492136","rest":"4009883982","sharp":"2960168389"},
+  "rival": {"copies":"4017304227","beats":"3737860161","sulks":"4170294327","draw":"754393392","patient":"1596271453","twice":"811664940","step":"3601152957","mem":"4277656232","says":"4060292132","lies":"3912764617","keeps":"1450645383","mood":"704733936","gone":"1126032412","whom":"1947173459","steer":"2262650885","delay":"1636289618","turns":"1959127453","tally":"2837388359"},
+  "constraint": {"gifts":"4015459257","crossing":"2064165221","eye":"4011540978","apart":"1614092024","mirror":"656477065","twins":"1838235850","opposites":"938175031","picture":"4252082456","ladder":"3704156325","under":"1496531962","twoeyes":"2461954151","suppose":"1365232350","fold":"868525792","twokinds":"891890319","groups":"257610384","squeeze":"2987965266","fewsigns":"31974996","diagonal":"422469327","dark":"1850824328","onemore":"1491682250"},
+  "setseen": {"arrows":"67706940","nobodycares":"523593201","boss":"3094207660","lostarrow":"1008206354","wrongpal":"3378579196","together":"3500626662","tail":"1859822412","nearhand":"2551020321","weathercock":"631000153","heldsilent":"3223635640","nevertried":"390221110","eitherone":"2556251867","tryit":"4143369441","newtest":"1235239796","newday":"906117691","twoways":"61083583","leaf":"2847413225","between":"559262032","chaincut":"26259711","threeways":"3447307943","wouldanyway":"72318190","onlyhand":"3386538417","handonit":"2002511354","whichhand":"3673189544","twohands":"3524270882","twotests":"3973721148","onlytest":"4232840959","oppositechain":"3548470415","groupsheld":"3954728955"},
+  "carry.strings": {"turn":"3085202589","pushin":"82932030","middleout":"1156111184","halves":"3925281947","likefirst":"2180766149","group":"3124592937","copycat":"2188658576","twins":"1952543289","couples":"3466407909","pond":"1553038642","reunion":"2376777524","tidy":"693045734","longest":"1411127186","zigzag":"1054984105","leader":"1222087065","cliques":"2741136381","seats":"1297127190","masks":"621066024","crowds":"3975425874"},
+  "probe.strings": {"turn":"2538593804","hungry":"3609943511","pairs":"478877637","stutter":"731519708","front":"28089175","masks":"95139575","once":"1827329171","squeeze":"3918311820","echo":"4027938507","four":"3903069324","sieve":"174067868","leader":"3675093028","boss":"182288957","eraser":"300117324","flip":"2548294572"},
+  "teach.strings": {"elsewhere":"18062015","onebead":"2173578327","length":"1660830750","fromtheend":"3575556707","onetoomany":"780291995","mirrorends":"1091529200","needsnone":"2712294914","together":"1493965991","between":"587448938","stubborn":"74226346","deaf":"3143223061","both":"1365508105","firstagain":"3625239762","either":"648006210","stairs":"2856626536","facing":"4116754956","sandwich":"2892745140","everysecond":"3554756384"},
+  "missing.grids": {"mirror":"2403255690","wallpaper":"1741656266","stripes":"11630718","card":"4137897033","turn":"65738480","shadow":"3155283076","cloth":"3595962120","corner":"3140085359","trade":"2181945867","peek":"1469239781","slant":"4026890323","loop":"1415893830","films":"2591162156","stamps":"4238958446","negative":"2331684408","snake":"836168185","spinner":"889269315","census":"2606800513","shutters":"3083516173","stone":"2484297605","quilt":"2305554203","edges":"4124728818"},
+  "guess.numbers": {"wider":"655552537","open":"1547974959","place":"2630390249","mirror":"3861624747","between":"3340465045","digits":"1451896716","share":"120822612","twins":"1118875483","reasons":"1605033852","climb":"2831446768","record":"3073174593","dominoes":"3295363389","warmer":"2618684010","purse":"848070127"},
+  "flaw.numbers": {"doubling":"1603202546","twobefore":"1186120851","growing":"172599482","clock":"2818547927","owndigits":"3779289845","twodigits":"240188152","times":"268114158","together":"3952079200","backwards":"3527193036","mirrorsum":"1740445898","digitpair":"1382168068","price":"397449035","heads":"3105433368","bill":"961665558","ledger":"516165716","ranks":"1424121977","echo":"3784357979"},
+  "order.machines": {"one":"1736464262","sleeper":"3688801931","nothing":"3562680264","makedo":"993589746","two":"1014181661","stuck":"1627831523","backwards":"2402484554","undo":"3655971691","standstill":"1163379598","slope":"924167788","room":"1204167638","lid":"2317228896","jam":"2585263505","digits":"4020960619","crumble":"787894683","lamp":"3414768051","tempers":"3618934617","packs":"839042857","dropzero":"270798216","thrice":"1365518724","loop":"2161725527","wrap":"1583028629","pocket":"2477210264","spared":"2311009991","funnel":"2344105800","meet":"3549007820"},
+  "twoways.machines": {"four":"2451949516","idle":"1190456606","halves":"1804086939","turned":"4117176889","touchy":"3833087173","lidded":"1461556353","lampidle":"3733468849","twocards":"2202186493","late":"770610184","swap":"331680203","carry":"2367065445","swallow":"666764980","tenorder":"3141034660","close":"2045562432","three":"3559356164"},
+  "bet": {"recipes":"410287123","schools":"3795870575","weather":"3447240585","darts":"4175952121","workshop":"2652919873","lamp":"1906218709","voucher":"3566685013","suitcases":"1959807232","twobuses":"192732974","shortgame":"1208199104","pizza":"1657243105","queues":"2214723989","light":"3281489920","birthday":"3272089610","oven":"1764267030","van":"1622987507","updown":"1085913328","trainapp":"32104544","stairs":"1883836517","taxi":"1051457302","league":"1055792662","giftbags":"4059113999","bikes":"1449356718","driving":"1867695972","lastboat":"1689373318","nights":"556581880","grey":"3858843231","repairshops":"2088493883","trousers":"4241594723","coinlists":"1259902030","delivery":"2106997483","dryiron":"1049054722","rounding":"1801642738","kettle":"2036280423","shortfirst":"37133741","places":"3994312834","zigzag":"1211042819","stairlight":"3734729307","withmusic":"1124403827","wayback":"3868039278","cutchoose":"1133682338","snowbus":"2509284154","sticker":"1377985775","bothfree":"4224055438","farstart":"918908897","keys":"617212825","twodoors":"1081542889","thirdcook":"2143158032","hill":"3753880041","risehalf":"2569833918","thirstycar":"3295958402","halfmore":"2251161359","dryweek":"3421320623","due":"2081972480","fournights":"3487956637","ringdebts":"4155689842","fishtank":"4173419292","hotroom":"2408013943","mirror":"2230786745","threefortwo":"932592708","twodice":"923628214"},
+  "objection": {"friday":"1954508597","planner":"180617180","laps":"4101151803","film":"1364761104","beach":"1104383991","cups":"795998085","timetable":"146509885","cards":"892847946","groups":"288341082","oldchairs":"1145111235","nearhome":"4126001267","payday":"2097646545","threesay":"667139619","winners":"3665300941","called":"700490924","speed":"3113410226","playground":"982625666","bank":"3593074381","ceiling":"1730984256","track":"1346737756","boot":"836029359","umbrella":"585170404","floor":"3174964943","fastcar":"2153619417","stars":"2736165111","cat":"2536437340","fasttrain":"2784864017","meter":"3042713174","eight":"4276893514","bikebus":"1110743005","twiceasmany":"1671754180","screws":"2867194481","ticketfirst":"3098058886","standup":"3356970655","reports":"2848372155","jigsaw":"3570428788","wardrobe":"542713720","laststep":"2194381380","onlywith":"937808754","counter":"3836209505","fivefridays":"641751347","readmail":"1268173227","nosteps":"1494551158","plugout":"3630205691","smallerbar":"1415719259","fullpool":"1216342759","onethrow":"2136960405","walkers":"2124111288","record":"147529845","otherqueue":"1213847909","twotests":"177330720","allabove":"1803107583","twicewarm":"3482795909","bars":"939489825","oneintwo":"4061149385","lightning":"3449878319","farsun":"1063908652","sixgreen":"1026179176","dogyears":"842317398","shuffle":"3970723563"},
+  "settle": {"ticket":"3177369346","fee":"3319276579","phone":"4088616373","cake":"108736778","egg":"1439478409","walk":"3753763500","water":"2411961387","catfed":"606060712","groupchat":"1354910760","pen":"3033057291","shower":"3556543081","bill":"652082398","clock":"2766515896","wetstreet":"178835683","wifi":"908378116","shoes":"3406896915","fridge":"1049172116","lunchqueue":"4036927377","letterbox":"2196404448","catsill":"3650887374","askalone":"3918185226","sureway":"1584871816","whowrote":"1532962326","busevery":"1892199760","newnumbers":"721176014","sixtyboxes":"1744984214","hamster":"4235700855","onekilo":"4225003385","westsky":"3667758239","softtyre":"3521238709","fortyminutes":"2038713669"},
+  "box": {"all":"2139590759","both":"1408997591","nobody":"1219414066","none":"768648800","only":"3375445573","atleast":"3478954010","or":"3257248063","silly":"2216543489","next":"2847594017","oneway":"4193084826","facedown":"667558292","pair":"3937884254","most":"2435228949","before":"2490936052","usual":"2634595736","chain":"2048936612","unless":"2920212309","halves":"3823704800","either":"884568161","twins":"3955728017","each":"1587563361"},
+  "sequence.grids": {"ball":"3015094949","worm":"303036722","tunnel":"1258981684","mower":"1305368190","drip":"3505377314","diagonal":"1187902129","sundial":"1521032961","ripple":"2707902421","hide":"3497650418","spiral":"798653402","fireflies":"1661512230","moth":"2997758716","snake":"925178960","sentry":"665858271","mould":"3606993192","spiralfar":"3517142134","twoballs":"1661515350","drum":"1833041148","record":"2436399798","tumble":"305094642"},
+  "sort.grids": {"wall":"3164620428","line":"4054164030","half":"1263312803","window":"2350239563","train":"3017645346","meet":"817022633","loner":"3808384687","corner":"3052564416","sky":"3180605175","mirror":"2893453673","island":"983393459","standson":"1432009513","steady":"1062538474","hole":"3791461517","sight":"2305855706","bridge":"4260868351","evenrows":"2738208524","bigblue":"4072679852","sameshape":"1118233782","maze":"922445818"},
+  "teach.numbers": {"borderpair":"2267519767","strangers":"3434978763","sandwich":"2843310560","nothingnew":"3466566889","anythingbut":"1708340922","deaf":"3976699440","butfirst":"4033483137","digitfirst":"3269787460","both":"718418367","either":"513027165","fence":"3947853705","ten":"1002510548"},
+  "twoways.numbers": {"nexteven":"3734291361","clock":"886740906","digits":"694592403","roundup":"1596637562","owndigits":"2483617439","carry":"1682528833","stepsum":"3921909871","rounds":"844269545","doubleone":"3070644694","allbefore":"1872105069","woven":"466882967","forward":"138371582","stepfib":"2106300173","feeds":"2609080281","third":"1186480812"},
+  "order.drawing": {"walk":"3868786228","yours":"654338315","square":"2562650419","stairs":"3537373800","once":"1051359340","dashes":"3673842276","gaps":"1312335839","eight":"1050493681","bigger":"2251983321","plus":"894330133","comb":"463856942","outline":"3544037634","oblong":"1518521712","rows":"861254031","corner":"1136995876","chain":"813594038","tail":"4291839722","apart":"574749890","overlap":"1922368303","longer":"3824838430","knot":"1258166080","hash":"3447609349","nine":"1749614559","ring":"4197804519","fence":"2944544788","mirror":"299188800","ink":"1427524539","honeycomb":"2733863630"},
+  "law": {"key":"2458954605","order":"2358598934","never":"2696638753","few":"1540858833","other":"4113196187","back":"1619941352","if":"3493721928","round":"672893369","silence":"1876431885","narrow":"2746654674","two":"2765282735","many":"2436755608"}
+ }
+}

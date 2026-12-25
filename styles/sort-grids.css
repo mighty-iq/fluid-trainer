@@ -14,6 +14,8 @@
 .sort-grids-card.lit{filter:none;border-color:var(--ink)}.sort-grids-card.bad,.sort-grids-frame.bad{border-color:var(--bad);box-shadow:0 0 0 2px var(--bad);background:var(--bad2);z-index:4}.sort-grids-card.bad .sort-grids-count{stroke:var(--bad);fill:none}
 /* the player's own cards */
 .sort-grids-lab{position:absolute;display:flex;align-items:center;gap:5px;font-size:12px;line-height:1;font-weight:600;color:var(--mute);white-space:nowrap}.sort-grids-lab b{width:14px;height:14px;border-radius:50%;border:1.5px solid currentColor;display:grid;place-items:center;font-size:10px;font-weight:800;flex:none}
+/* over a narrow card the number stands above the words */
+.sort-grids-lab.sort-grids-tall{flex-direction:column;align-items:flex-start;justify-content:center;gap:2px}
 .sort-grids-lab.sort-grids-on{color:var(--ink)}.sort-grids-lab.sort-grids-on b{background:var(--mark);border-color:var(--mark);color:var(--onmark)}
 .sort-grids-wait{position:absolute;box-sizing:border-box;border:1.5px dashed var(--line);border-radius:9px}
 .sort-grids-frame{position:absolute;box-sizing:border-box;border:2px solid var(--mark);border-radius:4px;background:var(--bg);display:grid;grid-template-columns:repeat(4,var(--c));grid-auto-rows:var(--c);z-index:3}
