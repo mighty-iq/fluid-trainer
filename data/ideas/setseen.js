@@ -28,7 +28,7 @@
     if (l < 5) { d.easy = 1; if (l < 4) d.sure = 1; if (l < 2 || l < 3 && !o.loose) d.known = 1; else if (l < 3) d.maybe = [at(o.loose[0]), ...[at(o.par[o.loose[0]]), at(o.loose[1])].sort((a, b) => a - b)];
       if (l === 3) d.plays = 1; if (l > 2) d.trees = r.shuffle([o.par, ...o.trees.slice(0, l - 2)]).map(p => { const t = Array(n).fill(null); p.forEach((q, i) => { if (q !== null) t[at(i)] = [at(q), 0]; }); return t; }); }
     d.ask = seq(n).filter(i => !d.hold.concat(d.see).some(x => x[0] === i)); if (!o.now && o.now !== 0) d.now = null; if (!solve(d, []).W.length) return null;
-    if (d.trees) { const fit = d.trees.filter(t => S.rules(d, t) < 0).length, say = d.trees.map(t => S.says(d, t)); if (fit !== ((o.open || []).length ? 2 : 1) || say.some(x => x.length !== 1) || new Set(say.map(x => d.ask.map(i => x[0].s[i]).join())).size < 2) return null; }      // one tree is left, or two that say different things; and one can read the next run off each of them
+    if (d.trees) { const fit = d.trees.filter(t => S.rules(d, t) < 0).length, say = d.trees.map(t => S.says(d, t)); if (fit !== ((o.open || []).length || o.agree ? 2 : 1) || say.some(x => x.length !== 1) || new Set(say.map(x => d.ask.map(i => x[0].s[i]).join())).size < 2) return null; }      // one tree is left, or two that say different things (or, agree, the same); and one can read the next run off each of them
     const settled = f => !solve(d, f).marks.includes('?'), need = o.need || 0, open = (o.open || []).map(at);
     if (need) {
       if (settled([])) return null; const ones = seq(n).filter(i => settled([i])); if (need === 1) { if (!ones.length || o.only && ones.length > o.only) return null; const want = (o.good || []).map(at).filter(i => ones.includes(i)); d.good = [want.length ? want[0] : r.pick(ones)]; if (o.good && !want.length) return null; }
@@ -88,12 +88,16 @@
     const C = 1, E = 2, K = 3, under = r.chance(0.5), v = r.int(2);
     return build(r, l, { par: [null, 0, 0, under ? 1 : 0], trees: [[1, 2, null, 1], [null, 0, 0, under ? 0 : 1]], runs: watched(r, 2).concat(before(r, C)), hold: { [C]: v }, see: { [E]: NOT(v) }, quick: () => v, shuffle: true, d: 0.6, why: x => `${cap(x.N(E))} copies ${x.N(0)}, so both are ${x.up(0, NOT(v))}. ${cap(x.N(K))} ${under ? 'copied' : 'didn’t copy'} ${x.N(C)} before.` });
   });
-  add('nevertried', [4, 4], 'Nobody ever held this one. Nobody knows who copies it.', (r, l) => {
+  add('nevertried', [4, 4], 'Nobody ever held this one. What do the trees that are left say about it?', (r, l) => {
     const B = 1, C = 2, K = 3, t = p => [null, 0, 0, p], p = r.int(2), v = r.int(2);
+    /* one in three: nobody ever held B, and where B itself stands is open, but in both trees that are left K is below it */
+    if (r.chance(1 / 3)) { const two = r.shuffle([[null, 0, 0, 1], [null, 2, 0, 1]]); return build(r, l, { par: two[0], trees: [two[1], [null, 0, 3, 0]], agree: true, runs: watched(r, 2).concat(before(r, K)), hold: { [B]: v }, see: { 0: NOT(v) }, quick: i => i === K ? '?' : NOT(v), shuffle: true, d: 0.6, why: x => `Nobody ever held ${x.N(B)}, but in both trees that are left ${x.N(K)} stands below it. So ${x.N(K)} copies the hand.` }); }
     return build(r, l, { par: t(p), trees: [t(1 - p), t(2)], runs: watched(r, 2).concat(before(r, C)), hold: { [B]: v }, see: { 0: NOT(v) }, open: [K], quick: i => i === K ? v : NOT(v), move: 'else', shuffle: true, d: 0.5, why: x => `Nobody ever held ${x.N(B)}. So two trees are left: ${x.N(K)} copies ${x.N(B)} or ${x.N(0)}.` });
   });
   add('eitherone', [4, 4], 'One moved two others. Which of them copies which, no run has shown.', (r, l) => {
     const M = 1, B = 2, C = 3, t = p => [null, 0, 1, p], p = r.pick([1, 2]), v = r.int(2);
+    /* one in three: the hand comes to C, and wherever C stands, nobody is below it */
+    if (r.chance(1 / 3)) return build(r, l, { par: t(p), trees: [t(3 - p), [null, 0, 3, 0]], agree: true, runs: watched(r, 2).concat(before(r, M)), hold: { [C]: v }, see: { 0: NOT(v) }, quick: i => i === B ? '?' : NOT(v), shuffle: true, d: 0.7, why: x => `Nobody ever held ${x.N(C)}, but in both trees that are left nobody stands below it. So ${x.N(B)} copies ${x.N(M)}.` });
     return build(r, l, { par: t(p), trees: [t(3 - p), t(0)], runs: watched(r, 2).concat(before(r, M)), hold: { [B]: v }, see: { 0: NOT(v) }, open: [C], quick: i => i === C ? v : NOT(v), move: 'else', shuffle: true, d: 0.7, why: x => `Two trees are left: ${x.N(C)} copies ${x.N(B)} or ${x.N(M)}. No run has shown which.` });
   });
 
@@ -195,7 +199,7 @@
   trees.once = 'trees'; for (const id of ['together', 'tail', 'nearhand']) P.script['first_' + id] = trees;
   const unknown = fixed({ who: ['fox', 'cat', 'bear'], w: [null, [0, 0], [1, 0]], easy: 1, pair: 1, trees: [[null, [0, 0], [1, 0]], [null, [0, 0], [0, 0]]], tape: [{ s: [1, 1, 1], h: [] }, { s: [0, 0, 0], h: [] }], hold: [[1, 1]], see: [[0, 0]], ask: [2] }, ['?'], 'Both trees are left: the bear copies the cat or the fox. No run has shown which.',
     [{ say: 'This one says up, that one says down. Nobody can know: tap that.', at: 'unk' }, { say: 'Now Check.', at: 'main' }]);
-  unknown.once = 'unknown'; for (const id of ['nevertried', 'eitherone']) P.script['first_' + id] = unknown;
+  unknown.once = 'unknown'; unknown.when = item => item.answer.includes('?'); for (const id of ['nevertried', 'eitherone']) P.script['first_' + id] = unknown;
   const hold1 = fixed({ who: ['duck', 'mouse', 'bear', 'pig'], w: [null, [0, 0], [1, 0], [0, 0]], trees: [[null, [0, 0], [0, 0], [0, 0]], [null, [0, 0], [1, 0], [0, 0]]], tape: [{ s: [1, 1, 1, 1], h: [] }, { s: [0, 0, 0, 0], h: [] }], hold: [[1, 0]], see: [[0, 1]], ask: [2, 3], tests: 1, now: [1, 1, 1, 1], good: [1] }, [0, 1], 'Hold the mouse, and the bear moves with it. The pig doesn’t.',
     [{ say: 'Nobody was held yet. Now the hand is yours: tap the mouse.', at: 'n1' }, { say: 'It is chosen. This button holds it down for one run.', at: 'hold' }, { say: 'The bear went down with it. So cross out this tree.', at: 'x0' }, { say: 'You know enough. Tap Answer.', at: 'main' }, { say: 'Now the mouse is held down. So the bear: tap Down.', at: 'down' }, { say: 'The pig copies the duck: tap Up.', at: 'up' }, { say: 'From now on there are no small trees. Check.', at: 'main' }]);
   hold1.once = 'hold'; for (const id of ['tryit', 'newtest']) P.script['first_' + id] = hold1;      // nobody does the opposite in these two, and they are the first with tests
@@ -221,10 +225,10 @@
       if (d.tests) { const g = d.good.find(i => !fed.includes(i)); if (g === undefined) { const t = tape.length - 1; return fit('t' + t, `Here ${nm(d, tape[t].h[0])} was held. Who moved with it?`); } const h = H.find(i => !tape.some(q => q.h.includes(i))); return h !== undefined ? fit(w && w.mode === 'ask' ? 'next' : 'p' + h, `The next run holds ${nm(d, h)}. Was it ever held on the tape?`) : fit('t' + k, `Here ${nm(d, H.find(i => tape[k].h.includes(i)))} was held. Did anything change that wouldn’t have changed anyway?`); }
       if (k >= 0 && tape[k].h.length > 1) return fit('t' + k, `Here ${names(d, tape[k].h)} were held. And without the hand?`);
       if (k >= 0) { const i = H.find(j => tape[k].h.includes(j)); return fit('t' + k, `Here ${nm(d, i)} was held. Who moved with it, and who didn’t?`); }
-      const t = tape.findIndex(q => q.h.length); return t >= 0 ? fit('t' + t, `Here ${names(d, tape[t].h)} was held. Who moved with it, and who didn’t?`) : null;
+      const t = tape.findIndex(q => q.h.length); return t >= 0 ? fit('t' + t, tape[t].h.length > 1 ? `Here ${names(d, tape[t].h)} were held. And without the hand?` : `Here ${nm(d, tape[t].h[0])} was held. Who moved with it, and who didn’t?`) : null;
     },
     decided(it) {
-      const d = it.data, x = it.trap && P.refuted(it, it.trap.answer); if (!x || x.at[0] !== 't') return null; const k = +x.at.slice(1), q = S.tapeOf(d, d.good)[k]; if (!q.h.length || d.tests) return null; return fit(x.at, `Here ${names(d, q.h)} was held. That rules the quick answer out.`);
+      const d = it.data, x = it.trap && P.refuted(it, it.trap.answer); if (!x || x.at[0] !== 't') return null; const k = +x.at.slice(1), q = S.tapeOf(d, d.good)[k]; if (!q.h.length || d.tests) return null; return fit(x.at, `Here ${names(d, q.h)} ${q.h.length > 1 ? 'were' : 'was'} held. That rules the quick answer out.`);
     }
   };
   void solve; void marksOf; void test; void and; void it_;

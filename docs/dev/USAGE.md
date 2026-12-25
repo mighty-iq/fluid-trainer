@@ -235,6 +235,10 @@ The counts of "found" are the numbered points in each report, not single puzzles
 | New player, 9 puzzles, Set or seen for the fourth time | tester | Haiku | default | 218,897 | setseen (heights 1 and 2 clear, from 3 on hard) | | |
 | Short check, Set or seen | reviewer | Opus | high | 267,898 | setseen | 8, 0 serious | |
 | Fix round for the machines, a gentler start for the drawing pen | builder | Opus | max | 141,567 (last run) | order.machines, twoways.machines, order.drawing | | |
+| New player, 15 puzzles: drawing pen and machines | tester | Haiku | default | 260,427 | order.drawing (2 of 7), order.machines, twoways.machines | | |
+| Round of fixes, three types with pictures | builder | Opus | max | 273,651 (last run) | sequence.grids, sort.grids, missing.grids | | |
+| Round of fixes, 77 cases left | builder | Opus | high | 617,230 (last run) | bet, objection, settle | | |
+| Last fixes, three types with beads | builder | Opus | max | 383,634 (last run) | carry.strings, probe.strings, teach.strings | | |
 
 "Last run": a restart of the machine at about 18:04 UTC stopped these six builders after two to three hours. They went on from their saved state, and only the part after the restart has a number.
 

@@ -32,7 +32,7 @@
 .setseen-cross{position:absolute;inset:4px;width:calc(100% - 8px);height:calc(100% - 8px);fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round}.setseen-cross path{vector-effect:non-scaling-stroke}.setseen-cross.setseen-red{stroke:var(--bad);stroke-width:4}.setseen-card:not(:has(.setseen-x)){grid-template-columns:minmax(0,1fr)}.setseen-pick:has(.setseen-cross) .setseen-mini{opacity:.35}
 .setseen-rule{margin:0;display:grid;align-content:center;text-align:center;text-wrap:balance;line-height:1.18;font-weight:600;color:var(--mute)}.setseen-rule b{font-weight:750;color:var(--ink)}
 .setseen-hit{position:absolute;background:none;border:0;padding:0;border-radius:12px;cursor:pointer}.setseen-hit.bad{animation:none}
-.setseen-cap{margin:0;display:grid;align-items:center;font-size:calc(14px*min(var(--fs),1.200));line-height:1;font-weight:750;white-space:nowrap}
+.setseen-two-lines.setseen-two-lines{white-space:normal;line-height:1.08}.setseen-cap{margin:0;display:grid;align-items:center;font-size:calc(14px*min(var(--fs),1.200));line-height:1;font-weight:750;white-space:nowrap}
 /* the tape */
 .setseen-tape{border:1.500px solid var(--edge);border-radius:8px;background:var(--panel);overflow:hidden}
 .setseen-run{display:grid;grid-template-columns:var(--side) repeat(var(--n),minmax(0,1fr)) var(--tick);height:var(--rh);align-items:stretch;line-height:1}.setseen-run+.setseen-run{border-top:1px solid var(--line)}

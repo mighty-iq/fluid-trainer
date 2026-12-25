@@ -22,6 +22,8 @@ for (const i of P.ideas) for (let l = i.lv[0]; l <= i.lv[1]; l++) for (let s = 1
 for (const [id, n] of Object.entries(names)) ok(n > 0, id + ' makes no puzzles');
 for (const [id, c] of Object.entries(copy)) ok(c.right === 0, `${id}: in ${share(c.right, c.n)} % a line of the tape shows the next run, and copying it is right`);
 ok(!bad.hand, `${bad.hand} lines are told with the wrong hand`); ok(!bad.lucky, `${bad.lucky} lucky answers: "They all say the same", and then others were open`); ok(!bad.goes, `${bad.goes} reasons say "goes with", also of two that do the opposite`);
+/* the short check of 25 December 2026: two trees are named only where they are two */
+{ let n = 0, bad2 = 0; for (const i of P.ideas) for (let l = i.lv[0]; l <= i.lv[1]; l++) for (let s = 1; s <= 25; s++) { const it = TR.make('setseen', i.id, l, s * 31 + l); if (!it.answer.includes('?')) continue; for (const a of [it.answer].concat(it.answer.flatMap((x, k) => x === '?' ? [0, 1].map(v => it.answer.map((y, q) => q === k ? v : y)) : []))) { const f = S.film(it, a, P.fill(it, a)), p = f.l[f.l.length - 1].pair; n++; if (!p || same(p[0].wires, p[1].wires) !== /one on top may be up or down/.test(f.say) || same(p[0].wires, p[1].wires) !== /^Twice the same tree/.test(f.l[f.l.length - 1].cap)) bad2++; } } ok(n > 200 && !bad2, `${bad2} of ${n} verdicts call one tree two, or two trees one`); }
 for (const [t, c] of Object.entries(hints)) ok(c.n < 20 || c.open < c.n, `the hint "${t}" stands only where something can’t be known (${c.n})`);
 ok(!bad.chain, `oppositechain: ${share(bad.chain, bad.chains)} % without an opposite of an opposite`); ok(!bad.open, `${bad.open} puzzles with "or always the opposite" have no guided puzzle that shows it`);
 end('setseen-round2');

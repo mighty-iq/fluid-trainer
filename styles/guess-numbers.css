@@ -36,3 +36,6 @@
 .guess-numbers-card b{font-weight:750;line-height:1}.guess-numbers-none b{color:var(--mute)}
 .guess-numbers-bag{fill:var(--panel);stroke-width:2.4}.guess-numbers-sweet{fill:var(--lamp);fill-opacity:.75;stroke-width:1.6}
 .guess-numbers-small{font-size:12.5px;line-height:1.1;display:block}
+.guess-numbers-erase{display:grid;place-content:center;justify-items:center;gap:0;line-height:1}.guess-numbers-erase small{font-size:calc(11.5px*min(var(--fs),1.15));font-weight:650;line-height:1.1}
+.guess-numbers-full1{animation:guess-numbers-full1 .3s}.guess-numbers-full2{animation:guess-numbers-full2 .3s}
+@keyframes guess-numbers-full1{25%,75%{transform:translateX(-4px)}50%{transform:translateX(4px)}}@keyframes guess-numbers-full2{25%,75%{transform:translateX(-4px)}50%{transform:translateX(4px)}}

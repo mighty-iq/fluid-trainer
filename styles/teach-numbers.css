@@ -1,9 +1,9 @@
 /* Teach the sorter, with numbers. Everything here starts with teach-numbers; */
 .teach-numbers{position:relative;margin:0 auto;color:var(--ink)}
-.teach-numbers-rule{display:flex;align-items:center;justify-content:center;text-align:center;font-size:15px;line-height:19px}.teach-numbers-rule small{color:var(--mute);font-size:13px}.teach-numbers-rule b{font-weight:700}
+.teach-numbers-rule{display:flex;align-items:center;justify-content:center;text-align:center;font-size:calc(15px*var(--f,1));line-height:1.28}.teach-numbers-rule small{color:var(--mute);font-size:.87em}.teach-numbers-rule b{font-weight:700}
 .teach-numbers-who{display:flex;align-items:center;gap:8px;margin-bottom:6px}.teach-numbers-who.lit{filter:none}
 .teach-numbers-head{flex:none;fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.teach-numbers-head .s{fill:color-mix(in srgb,var(--c4) 22%,var(--panel))}.teach-numbers-head .b{fill:var(--lamp)}.teach-numbers-head circle:not(.b):not(.p){fill:var(--panel)}.teach-numbers-head .p{fill:var(--ink);stroke:none}
-.teach-numbers-says{flex:1;margin:0;height:50px;display:flex;align-items:center;padding:0 10px;border:1.5px solid var(--edge);border-radius:12px;background:var(--panel);font-size:13px;line-height:15px;color:var(--ink)}
+.teach-numbers-says{flex:1;margin:0;height:calc(100% - 8px);display:flex;align-items:center;padding:0 10px;border:1.5px solid var(--edge);border-radius:12px;background:var(--panel);font-size:calc(13px*var(--f,1));line-height:1.16;color:var(--ink)}
 .teach-numbers-says b{font-weight:750}
 .teach-numbers-tray{position:relative}
 .teach-numbers-card{position:absolute;display:flex;align-items:center;justify-content:center;margin:0;padding:0 20px 0 2px;border:1.5px solid var(--edge);border-radius:9px;background:var(--panel);color:var(--ink)}.teach-numbers-card b{font-size:23px;line-height:1;font-weight:700}
@@ -13,7 +13,8 @@
 .teach-numbers-mark .ok,.teach-numbers-mini .ok{fill:none;stroke:var(--ok);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}.teach-numbers-mark .out,.teach-numbers-mini .out{fill:none;stroke:var(--mute);stroke-width:2.6;stroke-linecap:round}
 .teach-numbers-card.bad .ok,.teach-numbers-card.bad .out{stroke:var(--bad)}
 .teach-numbers-tools{display:grid;justify-items:center;gap:4px}
-.teach-numbers-deal{display:flex;align-items:center;gap:6px;height:32px;font-size:14px;color:var(--mute);font-weight:600}.teach-numbers-deal i{width:22px;height:15px;border:2px solid var(--mark);border-radius:4px;background:var(--mark2)}.teach-numbers-deal .teach-numbers-used{border-color:var(--edge);background:none}
+.teach-numbers-deal{display:flex;align-items:center;gap:6px;height:32px;font-size:min(calc(14px*var(--fs)),17px);color:var(--mute);font-weight:600}.teach-numbers-deal i{width:22px;height:15px;border:2px solid var(--mark);border-radius:4px;background:var(--mark2)}.teach-numbers-deal .teach-numbers-used{border-color:var(--edge);background:none}
 .teach-numbers-was{background:color-mix(in srgb,var(--line) 45%,var(--panel));border-style:dashed}
-.teach-numbers-order{margin:0;font-size:14px;line-height:20px;font-weight:650;text-align:center;text-wrap:balance}.teach-numbers-order small{font-size:13px;color:var(--mute);font-weight:500}.teach-numbers-order span{white-space:nowrap;margin:0 3px}.teach-numbers-order i{font-style:normal;color:var(--mute);font-weight:500;font-size:12px}
+.teach-numbers-order{margin:0;font-size:calc(14px*var(--fs));line-height:calc(20px*var(--fs));font-weight:650;text-align:center;text-wrap:balance}.teach-numbers-order small{font-size:.93em;color:var(--mute);font-weight:500}.teach-numbers-order span{white-space:nowrap;margin:0 3px}.teach-numbers-order i{font-style:normal;color:var(--mute);font-weight:500;font-size:.86em}
 .item.wide .teach-numbers-tools{gap:2px}.item.wide .teach-numbers-deal{height:26px}.item.wide .teach-numbers-order{font-size:13px;line-height:17px}.item.wide .teach-numbers-order small{font-size:12px}
+.teach-numbers-back{position:absolute;left:-5px;top:-6px;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--mark);color:var(--onmark);font-style:normal;font-weight:700;font-size:15px;line-height:1}

@@ -49,7 +49,8 @@
     const light = L.filter(r => A.weight(r) <= 2 && r[0] !== 'stay'), then = light.flatMap(p => light.filter(q => q !== p).map(q => ['then', p, q])), fork = [...pad].flatMap(k => DO.flatMap(p => DO.filter(q => q !== p).flatMap(q => [['leader', k, p, q], ['boss', k, p, q], ['tailboss', k, p, q], ['ender', k, p, q]]))).concat(Object.keys(SIGN).flatMap(g => DO.flatMap(p => DO.filter(q => q !== p).map(q => ['sign', g, p, q]))));
     return LIB[pad] = L.concat(more, then, fork).map((r, i) => ({ r, w: weight(r), key: JSON.stringify(r), i, m: {} })).sort((a, b) => a.w - b.w || a.i - b.i);
   }
-  const out = (q, row) => { const x = q.m[row]; return x === undefined ? q.m[row] = act(q.r, row) : x; }, known = {}, entry = r => { const k = JSON.stringify(r); return known[k] || (known[k] = { r, w: weight(r), key: k, m: {} }); };
+  let kept = 0;      // what the machines gave is remembered, but not for ever
+  const out = (q, row) => { const x = q.m[row]; if (x !== undefined) return x; if (++kept > 4e5) { kept = 0; for (const k in LIB) for (const m of LIB[k]) m.m = {}; } return q.m[row] = act(q.r, row); }, known = {}, entry = r => { const k = JSON.stringify(r); return known[k] || (known[k] = { r, w: weight(r), key: k, m: {} }); };
 
   /* ---------- the five kinds and what stands for them ---------- */
   const un = (D, row) => { let s = ''; for (const c of row) s += KIND[D.as.indexOf(c)]; return s; }, re = (D, row) => { if (row === null) return null; let s = ''; for (const c of row) s += D.as[KIND.indexOf(c)]; return s; }, renamed = (D, r) => r.map(x => Array.isArray(x) ? renamed(D, x) : x.length === 1 && KIND.includes(x) ? D.as[KIND.indexOf(x)] : x);
