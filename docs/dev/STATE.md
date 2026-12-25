@@ -14,7 +14,7 @@ Phase 2, build. PLAN v4 is approved; the owner said go on. The third build is co
 At most four helpers at once. After a restart SendMessage to the id: they go on from their transcript.
 - Engine of Hide a machine: a5a47b4241299d7b4 (Opus max; `js/engine/hide.js`, notes `m4-hide-engine-notes.md`). Then two reviewers and the screens (`js/ui/hide.js`: gives `TR.hide.open`, which switches the button on Play on).
 - Sealed puzzles, version 4, two reviewers on frozen/m3y (9ca0c00): A a1ab6962ab83f4247 (Fable), B ae6fd029945e94c18 (Opus); `SEALED-LAST-2.md`, notes `sealed-4-A.md`, `sealed-4-B.md`. Then Make a world.
-- Asked the owner (25 December, 22:52 UTC): dated types only those finished at release, five free ones dropped; five sample posts for Discord.
+- The owner said yes (25 December): dated types only those finished at release, the five free ones dropped; host kit wanted, five samples first (`scratch/build/release/`, not in the repository before he has seen them).
 - Not seen by a new player yet: the wider films, Set the machines with a pen after its last fixes.
 - Backlog of small things: sideways (640 × 360) the solution screen of the cases hides story and claim; room 5 best single run 56 %; some guess habits just over 55 %; films with fewer than 40 versions (hide 7, mould 8, mower 2, spiralfar 9); film cells of 31 px sideways.
 - Frozen copies in the private folder beside the repository, `frozen/`; pages for players: `nplist.py`, `nplist2.py` (cases), `nplisttest.py`; usage lines: `usage.py`; reviewers' programs: `revprog/`.

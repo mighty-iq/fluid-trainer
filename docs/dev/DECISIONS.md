@@ -206,3 +206,4 @@ Reasons and what was not followed: R22 §9. Where these lines differ from the bl
 - 2026-12-25 **All 53 kinds of the third build are open** (52 types and the everyday cases).
 - 2026-12-25 **"No streaks" is called a choice, never a finding**, in the guide and in the app: a large trial of 2024 found that streak messages worked and discouraged nobody. The owner's reason (they make practice anxious) stands on its own.
 - 2026-12-25 **Finding other people's mistakes** taught nothing extra in a study of 2023. *Fault finder* and the claims stay for their own thinking, and the guide doesn't sell them as proven.
+- 2026-12-25 **The owner's yes to two points:** the first release carries only the dated types that are finished by then, and the five free ones are dropped; a host kit of weekly posts is wanted, five samples first, nothing is posted by the project.

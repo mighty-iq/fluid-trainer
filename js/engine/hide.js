@@ -89,7 +89,8 @@
   const fit = (l, words, letters) => l.find(t => t.split(/\s+/).length <= words && t.length <= letters) || l[l.length - 1];
   function words(steps, asked, shown, door, view, all) {
     const l = inside(steps), I = l.map(t => `Inside: ${t}.`), y = all[asked], out = view ? ` From outside: ${/[:.]/.test(view) ? `“${view}”` : view}.` : '', no = door ? ` ${shown} → ${all[shown]} only looked like “${tell(door)}”.` : '';
-    return { win: fit(I.flatMap(t => [`${y} it is. ${t}`, `${y}. ${t}`]), 14, 70), why: fit([out + no, out, no, ''].flatMap(t => I.map(i => i + t)), 25, 170), short: fit(l, 99, 48) };
+    const wins = I.flatMap(t => [`${y} it is. ${t}`, `${y}. ${t}`]), room = wins.filter(t => t.length < 48 || t.length > 55);      // the box adds “Three tests would have done.” up to 84 letters in all, and with large text only 76 fit
+    return { win: fit(room.concat(wins), 14, 70), why: fit([out + no, out, no, ''].flatMap(t => I.map(i => i + t)), 25, 170), short: fit(l, 99, 48) };
   }
   /** Probe the box makes the puzzle, or null if it finds a fault. The same cards, question and shown run give the same puzzle on every device. For one question in twenty it hangs on the draw whether its search gets there, so it draws up to six times. */
   function* make(steps, asked, shown, view) {
@@ -112,9 +113,9 @@
     yield; yield* lay(); yield; const { light, twin } = compare(b); if (!twin) { for (let i = steps.length - 1; i >= 0 && r.take === null && steps.length > 1 && !inner; i--) if ((yield* think(steps.filter((_, j) => j !== i), null, null, true)).ok) r.take = i; return no('unknown', 'I know no simple box that does this. Take a card out.'); } const view = outside(twin, steps); if (view) r.from = `From outside this is “${view}”.`;
     const door = shown === null ? null : lie(b, shown), wrong = door && outs([door]); if (shown !== null && !door) return no('run', !b.ask.includes(shown) ? 'This run can’t be shown. Pick another.' : lie(b, shown, true) ? 'The answer would stand there already. Pick another run.' : 'This run gives it away. Pick another.'); yield;
     /* the questions: how many cards count for the answer, how few tests settle it, how often the simplest guess after any two runs is right */
-    const first = shown === null ? 0 : bit(shown), least = first ? 1 : 2, less = steps.map((_, i) => outs(steps.filter((_, j) => j !== i))), doors = door ? bits(pad.filter(x => wrong[x] !== all[x])) : 0, l = [];
+    const first = shown === null ? 0 : bit(shown), least = first ? 1 : 2, less = steps.map((_, i) => outs(steps.filter((_, j) => j !== i))), l = [];
     for (const a of b.ask) {
-      if (a === shown || door && !(doors & bit(a) && wrong[a] <= HIGH && all[a] !== all[shown])) continue; const { right, wrong: other, rest } = sides(light, a), free = bits(pad) & ~bit(a) & ~first, able = s => !(s & ~free), after = s => rest & ~(s | first), done = s => (!door || !!(s & doors)) && other[after(s)] > right[after(s)] + MARGIN;      // done: nothing as simple as our machine gives another answer, and the shown run no longer misleads
+      if (a === shown || door && (wrong[a] === all[a] || wrong[a] > HIGH || all[a] === all[shown])) continue; const { right, wrong: other, rest } = sides(light, a), free = bits(pad) & ~bit(a) & ~first, able = s => !(s & ~free), after = s => rest & ~(s | first), done = s => other[after(s)] > right[after(s)] + MARGIN;      // done: nothing as simple as our machine gives another answer
       const n = sets.findIndex(l => l.some(s => able(s) && done(s))); if (n < 1) continue; const two = sets[least].filter(able), hit = TR.sum(two.map(s => { const d = right[after(s)] - other[after(s)]; return d < -1e-9 ? 1 : d < 1e-9 ? 0.5 : 0; })) / two.length;
       l.push({ a, n: Math.max(n, least), hit, able, done, count: less.filter(o => o[a] !== all[a]).length }); if (l.length % 4 === 0) yield;
     }
