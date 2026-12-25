@@ -225,6 +225,9 @@ The counts of "found" are the numbered points in each report, not single puzzles
 | 81 everyday cases, 27 pictures, a small world for sums | builder | Opus | high | 515,436 (last run) | bet, objection, settle | | |
 | Fixes of two types with numbers, two more built | builder | Opus | max | 495,867 (last run) | guess.numbers, flaw.numbers, teach.numbers, twoways.numbers | | |
 | New player, 16 puzzles with numbers | tester | Haiku | default | 189,302 | teach.numbers (2 of 8), twoways.numbers (8 of 8) | | |
+| New player for the cases (the tester page was broken: only one case opened) | tester | Haiku | default | 248,895 | bet, objection, settle | | |
+| First review of 81 everyday cases (effort test) | reviewer | Opus | **high** | 422,380 | bet, objection, settle | 28, 4 serious | |
+| Short check, pair 3 | reviewer | Opus | high | 255,221 | rival, constraint | 6, 0 serious | |
 
 "Last run": a restart of the machine at about 18:04 UTC stopped these six builders after two to three hours. They went on from their saved state, and only the part after the restart has a number.
 

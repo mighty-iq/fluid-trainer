@@ -16,7 +16,7 @@
 .setseen-name{font-weight:700;fill:var(--ink)}
 /* the tree: who copies whom */
 .setseen-line{fill:none;stroke:var(--ink);stroke-width:2.200;stroke-linecap:round}.setseen-live .setseen-line{stroke:var(--mark);stroke-width:4}
-.setseen-wire circle{fill:var(--bg);stroke:var(--ink);stroke-width:1.400}.setseen-turn,.setseen-may{fill:none;stroke:var(--ink);stroke-width:1.700;stroke-linecap:round;stroke-linejoin:round}
+.setseen-wire circle{fill:var(--bg);stroke:var(--ink);stroke-width:1.400}.setseen-may{fill:none;stroke:var(--ink);stroke-width:1.700;stroke-linecap:round;stroke-linejoin:round}
 .setseen-loose .setseen-line{stroke:var(--mark);stroke-dasharray:1 6;stroke-width:3}.setseen-loose circle{stroke:var(--mark);stroke-width:1.700}.setseen-may{stroke:var(--mark)}
 .setseen-word rect{fill:var(--bg);stroke:var(--ink);stroke-width:1.200}.setseen-word text,.setseen-opp{font-weight:700;fill:var(--ink)}.setseen-between{stroke:var(--line);stroke-width:1.500;fill:none}
 /* the earlier run plays once through the small tree that was tapped */
@@ -37,7 +37,7 @@
 .setseen-tape{border:1.500px solid var(--edge);border-radius:8px;background:var(--panel);overflow:hidden}
 .setseen-run{display:grid;grid-template-columns:var(--side) repeat(var(--n),minmax(0,1fr)) var(--tick);height:var(--rh);align-items:stretch;line-height:1}.setseen-run+.setseen-run{border-top:1px solid var(--line)}
 .setseen-run i{display:grid;place-items:center;font-style:normal}.setseen-how{background:color-mix(in srgb,var(--line) 40%,transparent)}.setseen-icon{width:calc(var(--rh) - 7px);max-width:20px}
-.setseen-heads{display:grid;grid-template-columns:var(--side) repeat(var(--n),minmax(0,1fr)) var(--tick);height:var(--hh);align-items:center;font-size:var(--nf);line-height:1;font-weight:700;text-align:center;background:color-mix(in srgb,var(--line) 40%,transparent)}.setseen-heads b{font-size:calc(11.500px*min(var(--fs),1.120));text-align:left;padding-left:5px;font-weight:800;white-space:nowrap}.setseen-now{font-size:calc(12px*min(var(--fs),1.120));font-weight:800}
+.setseen-heads{display:grid;grid-template-columns:var(--side) repeat(var(--n),minmax(0,1fr)) var(--tick);height:var(--hh);align-items:center;font-size:var(--nf);line-height:1;font-weight:700;text-align:center;background:color-mix(in srgb,var(--line) 40%,transparent)}.setseen-heads b{font-size:calc(11.500px*min(var(--fs),1.120));text-align:left;padding-left:5px;font-weight:800;white-space:nowrap}.setseen-now{font-size:min(calc(12px*min(var(--fs),1.120)),calc(var(--rh)*.8));font-weight:800}
 .setseen-cell svg{height:calc(var(--rh) - 2px);max-width:100%;overflow:visible}.setseen-cell b{display:none;font-size:11.500px;font-weight:600;color:var(--mute)}.setseen-wide .setseen-cell{grid-auto-flow:column;gap:1px}.setseen-wide .setseen-cell b{display:inline}.setseen-cell .setseen-f{stroke-width:2.200}.setseen-floor{stroke:var(--ink);stroke-width:2.200;stroke-linecap:round}
 .setseen-held{background:color-mix(in srgb,var(--line) 80%,transparent);border-radius:4px}
 .setseen-own{background:color-mix(in srgb,var(--line) 45%,transparent)}.setseen-free{background:repeating-linear-gradient(135deg,transparent 0 5px,color-mix(in srgb,var(--line) 45%,transparent) 5px 6px)}

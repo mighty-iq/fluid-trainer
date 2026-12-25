@@ -1,12 +1,12 @@
-/* The eighty-one cases of the third build: node tests/cases3.test.mjs [seeds] [show]
+/* The seventy-seven cases of the third build: node tests/cases3.test.mjs [seeds] [show]
    Checks: every bet worked out a second time from the words on the screen alone (AGAIN: nothing of js/cases/worlds.js is used there) · every number in a sentence of a bet, an objection, a check ·
    what the tests of the second build ask for (one answer, near misses, lengths, words, tricks that read only the options, small words, the longer fact) · the sentences of the laws, also when a claim stands ·
    the new pictures have no holes and stay inside their frame · the small sums stop at anything that isn't one · single findings that must not come back. */
 import { load, ok, end } from './load.mjs';
 const TR = load(), FORMS = ['bet', 'objection', 'settle'], SEEDS = +process.argv[2] || 150, SHOW = process.argv[3], words = s => s.trim().split(/\s+/).length, f2 = x => x.toFixed(2);
-const BEFORE = { bet: 29, objection: 30, settle: 16 }, NEW = { bet: 34, objection: 32, settle: 15 }, fresh = f => TR.places[f].ideas.slice(BEFORE[f], BEFORE[f] + NEW[f]);
+const BEFORE = { bet: 29, objection: 30, settle: 16 }, NEW = { bet: 32, objection: 30, settle: 15 }, fresh = f => TR.places[f].ideas.slice(BEFORE[f], BEFORE[f] + NEW[f]);
 const all = FORMS.flatMap(f => TR.places[f].ideas.map(i => i.id)); ok(new Set(all).size === all.length, 'every id once'); for (const f of FORMS) ok(fresh(f).length === NEW[f], f + ': number of cases');
-for (const x of ['tuning', 'toplist', 'bottle']) ok(!all.includes(x), x + ' is left out: the same thought as an old case');
+for (const x of ['tuning', 'toplist', 'bottle']) ok(!all.includes(x), x + ' is left out: the same thought as an old case'); for (const x of ['threelegs', 'leftout', 'handedon', 'doortodoor']) ok(!all.includes(x), x + ' is left out after the review');
 
 /* ---------- every bet once more, from its text alone: [the better side, the numbers its sentences may use] ---------- */
 const COUNT = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, twice: 2 }, nums = s => (String(s).match(/\d+(?:[.,:]\d+)*/g) || []).map(x => /^\d{1,3}(,\d{3})+$/.test(x) ? +x.replace(/,/g, '') : x.includes(':') ? x : +x), word = (s, re) => { const m = re.exec(s); if (!m) throw new Error('not found: ' + re + ' in ' + s); return COUNT[m[1].toLowerCase()] || +m[1]; };
@@ -18,7 +18,7 @@ const AGAIN = {
   thirstycar([km, a, a2, b, b2]) { const u = [km / a, km / a2, km / b, km / b2]; return [side(u[0] - u[1] > u[2] - u[3]), [...u, u[0] - u[1], u[2] - u[3]]]; },
   places(n, s, d) { const k = word(d.ask, /^Can (?:all )?(\w+)/); return [side(k <= 9), [1]]; },      // whoever was first can't go up; one from the top to the end lets all others up
   farstart: ([round, d]) => [side(d % round === 0), [d, Math.floor(d / round), d % round]],
-  keys(n, s) { const bag = n[0] / n[1], find = n[2] / n[3], still = bag * (1 - find); return [side(still > 1 - bag), [n[3] - n[2], n[3], n[2]]]; },
+  keys(n, s) { const bag = n[0] / n[1], find = n[2] / n[3], still = bag * (1 - find); ok(still * 10 < 1 || eq(still * 10, 6), 'keys: six times, or less than once'); return [side(still > 1 - bag), still * 10 < 1 ? [10, 2] : [10, 6, 2]]; },
   hill([km, up, down, v]) { const a = 60 * km / up, b = 60 * km / down, c = 2 * 60 * km / v; return [side(a + b < c), [a, b, a + b, c]]; },
   mirror(n, s) {      // rays: from the eye to the edges of the mirror and back to the body, or through the window to the street
     const seen = (d, h, far) => h * (d + far) / d; if (/mirror/.test(s)) { const a = seen(1, 40, 1), b = seen(2.5, 40, 2.5); return [side(b > a + 1e-9), [a]]; }
@@ -32,7 +32,7 @@ const AGAIN = {
   due(n, s) { if (/coin/.test(s)) return [1, [1, 2]]; const blue = n[1], red = n[0] - word(s, /first (\w+) were red/); return [side(blue !== red), [blue, red]]; },
   dryiron([t, N], s) { const same = /side by side/.test(s); return [side(same), [t, N, N * t]]; },
   shortfirst([a, b], s, d) { return [side(/wait as little/.test(d.ask)), /wait as little/.test(d.ask) ? [a, b] : [a + b]]; },
-  withmusic: ([a, A, b, B]) => [side(!eq(a / A, b / B)), [10 * a / A, 10 * b / B, 10, a, A]],
+  withmusic: ([a, A, b, B]) => { ok(b > a && b / B >= a / A, 'withmusic: the bigger count is without music'); return [side(!eq(a / A, b / B)), [10 * a / A, 10 * b / B, 10, a, A, b, B]]; },
   snowbus(n, s) { const late = /the bus came late/.test(s), both = /and only then/.test(s); return [side(!late || both), []]; },
   thirdcook([one, t, now]) { ok(now === 2 * one && now <= t, 'thirdcook: two cooks sell what they make'); return [side(3 * one <= t), [3 * one, t]]; },
   ringdebts(n, s) { const back = n[2] || 0; ok(n[2] || /owes \w+ nothing/.test(s), 'ringdebts: the third debt'); return [side(back === 0), [n[0], back, n[0] - back].filter(Boolean)]; },
@@ -46,13 +46,11 @@ const AGAIN = {
   fournights: ([a, b], s) => [side(/each night/.test(s)), [a, b, b - a, b - a + 1]],
   hotroom: ([i, o]) => [side(o < i), [i, o]],
   twodice(n, s, d) { const [x, y] = nums(d.ask), T = /one die/.test(s) ? [1, 2, 3, 4, 5, 6] : [1, 2, 3, 4, 5, 6].flatMap(i => [1, 2, 3, 4, 5, 6].map(j => i + j)), c = z => T.filter(q => q === z).length; if (!/one die/.test(s)) { ok(c(x) === 6 && COUNT[/only (\w+)\./.exec(d.why)[1]] === c(y), 'twodice: the ways'); } return [side(c(x) !== c(y)), [x, y, 1, 6, 2, 5]]; },
-  handedon: (n, s) => [side(/taller|older/.test(s)), []],
   stairlight([u, d]) { let on = false; for (let i = 0; i < u + d; i++) on = !on; return [side(on), [u + d]]; },
   cutchoose: (n, s) => [side(/Then the one who cut may/.test(s)), []],
-  doortodoor(n, s) { const a = word(s, /plane: (\w+) hour/) + n[0] + word(s, /and (\w+) hour from/); return [side(a < n[1]), [a, n[1]]]; },
   risehalf([b0, b1, r0, r1]) { ok(eq(b1 / b0, 1.5) && eq(r1 / r0, 1.1), 'risehalf: a half and a tenth'); return [side(b1 - b0 > r1 - r0), [b1 - b0, r1 - r0]]; }
 };
-const ZERO = { coinlists: /one$/, thirstycar: /one$/, places: /^Yes/, farstart: /same line/, keys: /bag/, hill: 'A', mirror: /^Yes/, zigzag: 'B', wayback: /^Left/, sticker: /^Yes/, halfmore: /same/, dryweek: /^Rain on/, due: /^(Tails|A blue)/, dryiron: 'low', shortfirst: / first$/, withmusic: /^Yes/, snowbus: /sure/, thirdcook: /^60/, ringdebts: /^10/, fishtank: /^Yes/, threefortwo: /^Shirts/, delivery: /^Without/, rounding: /^One/, kettle: /first$/, bothfree: /^After/, twodoors: /^Only/, fournights: 'low', hotroom: /^Open/, twodice: /^A /, handedon: /^Yes/, stairlight: /^Yes/, cutchoose: /^One/, doortodoor: /plane/, risehalf: /pass/ };
+const ZERO = { coinlists: /one$/, thirstycar: /one$/, places: /^Yes/, farstart: /same line/, keys: /bag/, hill: 'A', mirror: /^Yes/, zigzag: 'B', wayback: /^Left/, sticker: /^Yes/, halfmore: /same/, dryweek: /^Rain on/, due: /^(Tails|A blue)/, dryiron: 'low', shortfirst: / first$/, withmusic: /^Without/, snowbus: /sure/, thirdcook: /^60/, ringdebts: /^10/, fishtank: /^Yes/, threefortwo: /^Shirts/, delivery: /^Without/, rounding: /^One/, kettle: /first$/, bothfree: /^After/, twodoors: /^Only/, fournights: 'low', hotroom: /^Open/, twodice: /^A /, stairlight: /^Yes/, cutchoose: /^One/, risehalf: /pass/ };
 let checked = 0; const strip = s => s.replace(/^.*? was the better bet\. /, '');
 function again(id, d, answer) {
   const [better, may] = AGAIN[id](nums(d.text), d.text, d), z = ZERO[id], who = /^(\p{L}+) (?:rides|walks)|\. (\p{L}+) rides/u.exec(d.text);
@@ -133,11 +131,30 @@ console.log('most words before the question: ' + Object.entries(most).sort((a, b
 { let sum = 0, n = 0; for (const c of Object.values(src.bet)) { const w = c.rows.reduce((t, r) => t + (r.w || 1), 0); sum += c.rows.reduce((t, r) => t + (r.better === r.impulse ? (r.w || 1) : 0), 0) / w; n++; } console.log(`first impulse right in ${f2(sum / n)} of the bets`); ok(Math.abs(sum / n - 1 / 3) < 0.07, 'first impulse right in ' + f2(sum / n)); }
 
 /* ---------- Show me: one sentence for every case ---------- */
-{ const H = TR.cases.hints; ok(Object.keys(H).length === 81 && new Set(Object.values(H)).size === 81, 'a sentence of its own for each case'); for (const f of FORMS) for (const i of fresh(f)) { const h = H[i.id] || ''; ok(words(h) <= 16 && /^[“\p{Lu}]/u.test(h) && /[.?]$/.test(h) && !/[{}"']|\s\s|[–—]/.test(h), i.id + ': show me: ' + h);
+{ const H = TR.cases.hints; ok(Object.keys(H).length === 77 && new Set(Object.values(H)).size === 77, 'a sentence of its own for each case'); for (const f of FORMS) for (const i of fresh(f)) { const h = H[i.id] || ''; ok(words(h) <= 16 && /^[“\p{Lu}]/u.test(h) && /[.?]$/.test(h) && !/[{}"']|\s\s|[–—]/.test(h), i.id + ': show me: ' + h);
   for (let s = 1; s <= 12; s++) { const d = TR.make(f, i.id, 1, s).data; for (const x of [d.say, d.why, ...(f === 'settle' ? d.checks.map(c => c.q) : d.facts || [])]) ok(!strip(x).includes(h.replace(/[.?]$/, '')), i.id + ': the sentence hands over the answer'); } } }
 
+/* ---------- the findings of the first review (25 December 2026): none of them may come back ---------- */
+{ const draws = (f, id, n = 80) => Array.from({ length: n }, (_, s) => TR.make(f, id, 1, s + 1)), text = d => JSON.stringify(d), S = src.settle, O = src.objection, B = src.bet;
+  const SECOND = { letterbox: /their car/, sureway: /how long have/, newnumbers: /how fast/, askalone: /alone to tell/, softtyre: /from both sides/, onekilo: /Count the apples/, catsill: /next rainy day/ };      // a check that could tell the two stories apart as well
+  for (const id in SECOND) ok(!draws('settle', id).some(it => it.data.checks.some(c => SECOND[id].test(c.q))), id + ': a second good check');
+  ok(!S.letterbox.law, 'letterbox: a full box is no silence'); ok(/^Tight at once/.test(O.screws.claim), 'screws: the claim is about tightening, not about which screw comes first');
+  for (const it of draws('objection', 'shuffle')) { const per = +/(\d+) by each/.exec(it.data.text)[1], all = /all (\d+) songs/.exec(it.data.facts.join(' ')); ok(!all || +all[1] <= per, 'shuffle: more songs by one singer than there are'); }
+  for (const it of draws('bet', 'keys')) ok(/In the jacket: 2\./.test(it.data.why) && /in the bag (6 times|less than once)/.test(it.data.why), 'keys: the reason weighs both places'); ok(/there \{f\}/.test(B.keys.text), 'keys: found there');
+  for (const it of draws('bet', 'twodoors')) ok((it.data.pic === 'doors') === /side by side/.test(it.data.text), 'twodoors: the picture shows how the doors stand'); for (const it of draws('bet', 'fishtank')) ok((it.data.pic === 'tanklow') === /no higher/.test(it.data.text), 'fishtank: the picture is as high as the text says');
+  for (const it of draws('bet', 'twodice')) ok((it.data.pic === 'dice') === /two dice/.test(it.data.text), 'twodice: one die or two');
+  for (const [f, id, no] of [['objection', 'screws', 'repairs'], ['objection', 'allabove', 'food'], ['objection', 'standup', 'film'], ['objection', 'record', 'die'], ['settle', 'westsky', 'weather'], ['bet', 'bothfree', 'calendar'], ['bet', 'fournights', 'calendar']]) ok(src[f][id].pic && src[f][id].pic !== no, id + ': a picture of something else');
+  ok(/Not because there are two ways/.test(O.oneintwo.whyStands), 'oneintwo: a right number for a wrong reason'); for (const it of draws('settle', 'lunchqueue')) ok(/wait at times/.test(it.data.checks[it.answer].q) ? /has to wait/.test(it.data.say) : /queue/.test(it.data.say), 'lunchqueue: the words belong to the check');
+  for (const id of ['hamster', 'westsky']) ok(/^What tells/.test(S[id].ask), id + ': the question fits every check'); ok(B.withmusic.law.id === 'many', 'withmusic: out of how many'); ok(!text(O.standup).includes('tallest'), 'standup: a tall one does see more');
+  for (const [id, no] of [['bars', /another thing/], ['reports', /nearly as old/], ['onethrow', /Once\./]]) ok(!O[id].near.some(x => no.test(x[1])), id + ': a reply that is false when the claim stands');
+  for (const [id, old] of Object.entries({ catsill: 'called', snowbus: 'grey', readmail: 'timetable', withmusic: 'bikes' })) ok((TR.cases.twins || {})[id]?.includes(old) && TR.cases.twins[old].includes(id), id + ': kept apart from ' + old);
+  /* who doesn't think: the fact with most words of the story, and the check without ask, again, same */
+  const W = s => new Set(s.toLowerCase().replace(/[^\p{L}\d ]/gu, ' ').split(/\s+/).filter(w => w.length > 3)), ov = (a, b) => [...a].filter(x => b.has(x)).length, share = (a, xs) => { const m = Math.max(...xs), l = xs.map((x, i) => x === m ? i : -1).filter(i => i >= 0); return l.includes(a) ? 1 / l.length : 0; };
+  for (const i of fresh('objection')) { const l = draws('objection', i.id, 400), v = TR.sum(l.map(it => it.answer === 'stand' ? 0 : share(it.answer, it.data.facts.map(f => ov(W(f), W(it.data.text + ' ' + it.data.claim)))))) / l.length; ok(v < 0.6, `${i.id}: the words of the story give the fact away in ${f2(v)}`); }
+  const M = /\b(ask|again|once more|same|closely)\b/i, l = fresh('settle').flatMap(i => draws('settle', i.id, 200)), v = TR.sum(l.map(it => share(it.answer, it.data.checks.map(c => M.test(c.q) ? 0 : 1)))) / l.length; ok(v < 0.4, 'settle: never ask, never again: ' + f2(v)); ok(fresh('settle').filter(i => S[i.id].split.some(x => M.test(x.q))).length >= 5, 'settle: asking can be right'); console.log('settle: never ask, never again ' + f2(v)); }
+
 /* ---------- the sentences of a law ---------- */
-const NEVER = ['fivefridays', 'twicewarm', 'lightning', 'farsun', 'dogyears', 'threelegs'];      // claims that can't be true in any version
+const NEVER = ['fivefridays', 'twicewarm', 'lightning', 'farsun', 'dogyears'];      // claims that can't be true in any version
 for (const c of Object.values(src.objection)) ok(NEVER.includes(c.id) ? !c.stands && !c.help : c.stands > 0 && c.help && c.whyStands, c.id + ': can stand, or never');
 for (const f of FORMS) for (const i of fresh(f)) if (i.law) { const c = src[f][i.id]; ok(!TR.lawlines[f + '.' + i.id], i.id + ': its sentences stand in the case'); ok(i.law.holds[0] === 1, i.id + ': the thought holds'); if (c.stands || (c.rows || []).some(r => r.turned)) ok(!!i.law.turned, i.id + ': needs a row turned'); if (f === 'bet') ok(!!i.law.turned === c.rows.some(r => r.turned), i.id + ': a row is marked turned where the law has sentences for it');
   for (const L of [i.law, i.law.turned].filter(Boolean)) { ok(!L.holds.every(Boolean), i.id + ': not all four'); L.holds.forEach((h, j) => { const b = (L.breaks || {})[j]; ok(h ? !b : typeof b === 'string' && b.length <= 55 && !/\{/.test(b), `${i.id}: sentence ${j + 1} holds or has a reason: ${b}`); }); } }
