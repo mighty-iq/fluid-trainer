@@ -5,21 +5,20 @@ Phase 2, build. PLAN v4 is approved; the owner said go on (23 December 2026, 23:
 ## What stands
 - Go and repository name: 22 December 2026. The board had no answers, so its recommendations stand: name Isoline, Field map look, World maker later, the draw for everyone. The name lives in `data/brand.js` only.
 - Repository: `main` has one commit; work happens on `build`.
-- **37 of 65 kinds of puzzles** and 75 everyday cases are open for players (`data/live.json`); a new kind after every 9 puzzles once all are met.
+- **48 of 65 kinds of puzzles** and 152 everyday cases are open for players (`data/live.json`); a new kind after every 9 puzzles once all are met.
 - **The loop is complete:** three lessons, *Show me*, Climb, weekly goal, new land, nine visitors, sealed puzzles and the draw (off in test builds), pool file, playtest tools. Contract: `docs/dev/CONTRACTS-LOOP.md` (§13 holds what changed after the reviews).
 - The start of the level is rebuilt twice (`receipts/start_level.txt`); quick, careless strong players still need *Harder*, which the app now offers.
-- Test page and the single file for the owner's friend: state of 25 December, 03:47 UTC (nine new kinds; the second try of Missing piece repaired).
+- Test page and the single file for the owner's friend: state of 25 December, 19:25 UTC (48 kinds).
 
 ## In progress (25 December 2026, 17:05 UTC; a usage limit stopped everything from 07:25 to 17:00 UTC)
 At most four helpers at once from now on. After a restart SendMessage to the id: they go on from their transcript.
-- **All 16 other types of the third build are built.** Where each stands:
-  - *Ready to open (short check without a serious point):* rival, constraint, setseen.
-  - *Short check running* (a978ad423819b2f61, `review4-beads-short.md`): carry.strings, probe.strings, teach.strings, missing.grids.
-  - *Check after fixes running* (Fable): sequence.grids, sort.grids (adfbc0bcd33f6d0c2, `review3-grids-fable.md`); 77 new everyday cases (a1d1614ba0a7333b0, `review3-cases3-fable.md`). Then last fixes, short check.
-  - *Builder at work* (a7398363cf90d7cc6): last fixes of guess.numbers, flaw.numbers; round of fixes of teach.numbers, twoways.numbers (`review-teachtwo3-opus.md`), then Fable's check of these two.
-  - *Waits for a helper:* last fixes of order.machines, twoways.machines (`review3-machines-fable.md`: 1 serious, 7 smaller); round of fixes of order.drawing (`review-drawing3-opus.md`: 3 serious, 15 smaller; heights 1 and 2 without "times", see `newplayer5-dm.md`). Builder of both: aa2d939e4aa3d6e98.
-- **New everyday cases are in the tree but not checked to the end:** they don't go into a file for players before that. Where a claim stands, the solution has to begin with "None of these." (`requests-m3.md`, last entry).
-- **Sealed puzzles, last look:** A is done (`sealed-last-A.md`: 2 serious: one `fair` puzzle has a second rule; `gossip` is practised by the idea `news` of sequence.networks). B (a700fbbdebb2da304, `sealed-last-B.md`) was stopped by the limit and waits. Repairs after both.
+- **48 of 65 kinds are open** (47 types and the everyday cases, 152 stories): the friends' file and the test page have them since 25 December, 19:25 UTC (29ce0df).
+- **Left of the third build:**
+  - sequence.grids, sort.grids: last fixes in, need the short check (with the pen below), then open. New player: films 5 of 5, cards 4 of 7.
+  - order.drawing: Fable's check running (a3c8b2904932a5c84, `review3-drawing-fable.md`), then last fixes (aa2d939e4aa3d6e98), short check. New player: 5 of 8.
+  - teach.numbers, twoways.numbers: last fixes by a7398363cf90d7cc6 (`review3-teachtwo-fable.md`), then short check.
+- **Sealed puzzles, version 4** (a356cc8c8427bac22; brief `SEALED-4.md`, notes `sealed-4-notes.md`): `turned`, `gossip`, `twos` go, three new held ideas, a list of near neighbours over all types. Then two reviewers for what is new. **Before opening more types: check the held thoughts against them.**
+- Backlog of small things: sideways (640 × 360) the solution screen of the cases hides story and claim; room 5 best single run 56 %; some guess habits just over 55 %.
 - Frozen copies in the private folder beside the repository, `frozen/`: m3r (9622cad, for the reviewers now running), m3rp (players), friends (the version the owner's friends play). Pages for players: `nplist.py`, `nplist2.py` (cases), `nplisttest.py`; usage lines: `usage.py`; reviewers' programs: `revprog/`.
 All working files: `scratch/build/` (git-ignored, only in this container; the owner got a complete zip on 25 December, 17:03 UTC).
 
@@ -27,7 +26,7 @@ All working files: `scratch/build/` (git-ignored, only in this container; the ow
 - **Old way** (two reviewers, fixes, Fable's second round, new player): Strings, Networks, Table (unspoken, hands). They had reviewers already.
 - **New way** (one Opus review and one new player on the same commit, fixes, Fable's check, last fixes, a short check by Opus high for several pairs, one new player): first switch and mix, then works and setseen, then rival and constraint; everything after that too. Sealed puzzles, engine, scoring and measurement keep two reviewers.
 - **Comparison, 25 December, told to the owner:** Fable's second look found 12, 22, 18 points (6, 6, 3 serious) the old way and 20, 23, 9 (4, 2, 2 serious) the new way; the short check found nothing serious in the first two pairs. One reviewer stays, unless the owner says otherwise.
-- **Effort test, from pair 6 on:** first reviews alternate between high (6, 8, cases) and max (7, 9, drawing pen). So far Fable's check found 15 (2 serious) after high in pair 6 and 11 (1 serious) in pair 8; pairs 7 and 9 are open. Tell the owner when both groups are complete.
+- **Effort test done** (DECISIONS, 25 December; told to the owner): first puzzle reviews run on **high** from now on, unless he says otherwise.
 - Every fix of a serious problem comes with a test that fails without it. A fix round changes only what the lists name.
 - **At most four subagents at once** (since 25 December, 17:00 UTC).
 

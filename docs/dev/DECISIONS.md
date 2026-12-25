@@ -199,3 +199,5 @@ Reasons and what was not followed: R22 §9. Where these lines differ from the bl
 - 2026-12-25 **The early kinds of the draw aim at 18 practice puzzles by round 84** (before 15): with 44 types open one player had only 13. The least is 15 now, the middle 19.
 - 2026-12-25 **"Solution" is the first word of the solution**, not a label on the border: it lay on words on small screens.
 - 2026-12-25 **Drawing pen: no "times" at heights 1 and 2, and the pen draws along up to height 3.** Two new players had 2 of 8 and 2 of 7.
+- 2026-12-25 **First puzzle reviews run on high from now on** (test of the owner's rule, pairs 6 to 9 and the cases). Fable's check found after high 15, 11 and 13 points (2, 1, 1 serious), after max 16 and 16 (6, 4 serious). Small numbers: two pairs each.
+- 2026-12-25 **Everyday cases that tell a sealed thought wait until the player's twelve sealed puzzles of that kind are done** (`M.waits`, list `TR.sealedTwins`).
