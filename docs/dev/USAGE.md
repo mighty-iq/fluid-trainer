@@ -241,6 +241,10 @@ The counts of "found" are the numbered points in each report, not single puzzles
 | Last fixes, three types with beads | builder | Opus | max | 383,634 (last run) | carry.strings, probe.strings, teach.strings | | |
 | Set or seen, last five points | builder | Opus | max | 691,425 (last run) | setseen | | |
 | New player, 25 everyday cases | tester | Haiku | default | 226,111 | bet, objection, settle (21 of 25) | | |
+| Last look at the sealed puzzles, A | reviewer | Fable | max | 552,549 | the six kinds of the draw | 13, 2 serious | see B |
+| Check after fixes, pair 8 (first review on high) | reviewer | Fable | max | 530,185 | order.machines, twoways.machines | 11, 1 serious | |
+| First review, the drawing pen | reviewer | Opus | max | 535,477 | order.drawing | 22, 3 serious | |
+| New player, 17 puzzles with pictures and beads | tester | Haiku | default | 251,618 | sequence.grids (5 of 5), sort.grids, probe.strings, teach.strings | | |
 
 "Last run": a restart of the machine at about 18:04 UTC stopped these six builders after two to three hours. They went on from their saved state, and only the part after the restart has a number.
 

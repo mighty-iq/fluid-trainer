@@ -18,3 +18,4 @@
 .teach-numbers-order{margin:0;font-size:calc(14px*var(--fs));line-height:calc(20px*var(--fs));font-weight:650;text-align:center;text-wrap:balance}.teach-numbers-order small{font-size:.93em;color:var(--mute);font-weight:500}.teach-numbers-order span{white-space:nowrap;margin:0 3px}.teach-numbers-order i{font-style:normal;color:var(--mute);font-weight:500;font-size:.86em}
 .item.wide .teach-numbers-tools{gap:2px}.item.wide .teach-numbers-deal{height:26px}.item.wide .teach-numbers-order{font-size:13px;line-height:17px}.item.wide .teach-numbers-order small{font-size:12px}
 .teach-numbers-back{position:absolute;left:-5px;top:-6px;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--mark);color:var(--onmark);font-style:normal;font-weight:700;font-size:15px;line-height:1}
+.item.off .teach-numbers-back,.item.off .teach-numbers-hint{visibility:hidden}

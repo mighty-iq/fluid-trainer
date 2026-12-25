@@ -9,13 +9,14 @@
   function build(r, o) {
     const no = w => { P.lastWhy = w; return null; }; if (o.good.some(x => !Number.isInteger(x) || x < 0 || x > 99)) return no('range'); const n = o.good.length, cells = r.shuffle(o.where || o.only || span(n));
     for (const k of cells.slice(0, 4)) for (const v of r.shuffle(uniq(o.wrong(o.good[k], k))).filter(v => v !== o.good[k] && v >= 0 && v < 100).slice(0, 3)) {
-      const t = o.good.slice(); t[k] = v; const d = { form: o.form, C: o.C, t, waves: o.waves || each(n), tags: o.tags ? o.tags(o.good) : null, right: o.right, why: '' }; if (P.HALF[o.truth]) d.half = P.HALF[o.truth]; if (o.only) d.only = o.only; const bad = P.fair(d, k, o.good[k], o.truth); if (bad) { P.lastWhy = bad; continue; }
+      const t = o.good.slice(); t[k] = v; const d = { form: o.form, C: o.C, t, waves: o.waves || each(n), tags: o.tags ? o.tags(o.good) : null, right: o.right, why: '' }; if (P.HALF[o.truth]) d.half = P.HALF[o.truth]; if (o.only) d.only = o.only; if (o.high && o.form === 'row') { const g = t.map((x, i) => i ? Math.abs(x - t[i - 1]) : 0), j = g.indexOf(Math.max(...g)), odd = t.filter(x => x % 2).length; if ([0, j, j - 1, t.indexOf(Math.max(...t)), t.indexOf(Math.min(...t)), t.findIndex((x, i) => i && x < t[i - 1]), odd === 1 ? t.findIndex(x => x % 2) : odd === n - 1 ? t.findIndex(x => x % 2 === 0) : -1].includes(k) && r.chance(0.5)) { P.lastWhy = 'stands out'; continue; } }      // what stands out may be the wrong one, but not often
+      const bad = P.fair(d, k, o.good[k], o.truth); if (bad) { P.lastWhy = bad; continue; }
       d.why = o.why(o.good[k], k, v, o.good); const it = { data: d, answer: [k, o.good[k]] }, door = o.door ? o.door(k, v, t) : doorOf(it, o.truth); if (door && P.reason(it, door).end !== 'breaks') { P.lastWhy = 'door'; continue; } if (o.law && !door) continue; P.lastWhy = '';
       return Object.assign({ ask: o.ask || 'One number is wrong. Tap it and put it right.', data: d, answer: it.answer, trap: door ? { move: 'fits', answer: door } : null, d: 0.5 }, o.law ? { law: { without: door } } : {});
     }
     return null;
   }
-  const add = (id, lv, say, draw, more) => P.ideas.push(Object.assign({ id, lv, say, draw(r, level) { for (let i = 0; i < 12; i++) { const o = draw(r, level); if (!o) continue; const x = build(r, o); if (x) return x; } return null; } }, more || {}));
+  const add = (id, lv, say, draw, more) => P.ideas.push(Object.assign({ id, lv, say, draw(r, level) { for (let i = 0; i < 12; i++) { const o = draw(r, level); if (!o) continue; const x = build(r, Object.assign({ high: level > 3 }, o)); if (x) return x; } return null; } }, more || {}));
   const near = (...l) => v => l.flatMap(x => [v + x, v - x]), grow = (a, n, f) => { const l = [a]; while (l.length < n) l.push(f(l[l.length - 1], l.length, l)); return l; }, steps = t => t.map((x, i) => i ? `${x >= t[i - 1] ? '+' : '−'}${Math.abs(x - t[i - 1])}` : '');
   const pairs = (xs, f) => xs.flatMap(x => [x, f(x)]), rights = n => span(n).map(i => 2 * i + 1), rows = n => span(n).map(i => [2 * i, 2 * i + 1]);
 
