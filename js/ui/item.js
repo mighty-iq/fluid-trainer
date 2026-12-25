@@ -93,7 +93,7 @@
       else if (st.phase === 'answer' && o.cue) text += ' ' + o.cue;
       else if (stuck()) text = p.again || 'Your answer is still there. Change something.';      // again: what a second try can do here
       else if (!answering()) { kind = st.phase === 'right' || st.phase === 'closed' && st.won ? 'ok' : st.phase === 'broke' ? st.free ? 'eq' : 'no' : st.phase === 'closed' || st.phase === 'told' && !item.retry && !st.shown ? 'no' : ''; text = st.verdict && no(st.verdict); }
-      let html = `<span>${st.phase === 'told' ? '<span class="vh">Solution. </span>' : ''}${TR.esc(text)}</span>`, sign = kind;      // so that nobody takes it for his own answer
+      let html = `<span>${st.phase === 'told' ? '<span class="sol">Solution<span class="vh">. </span></span>' : ''}${TR.esc(text)}</span>`, sign = kind;      // so that nobody takes it for his own answer
       if (answering() && !g && st.hint) { sign = 'hand'; html = st.hint === 1 ? `<span><b>${TR.esc(TR.moves.name[st.ask.move])}</b> ${TR.esc(st.ask.kind)}</span>` : `<span>${TR.esc(st.look.say)}</span>`; }
       if (st.phase === 'right' && st.asked && !asking) { sign = 'hand'; html = st.asked.tap === null ? '<span><b>What decided it?</b> Tap it in the picture.</span>' : `<span>${TR.esc(st.asked.say)}</span>`; }
       E.line.className = 'line ' + (sign === 'hand' ? 'hint' : kind);
