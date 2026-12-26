@@ -77,6 +77,7 @@ const OTHERS = {}, othersFor = d => { const id = d.keys + d.n + d.ins.concat(d.o
 
 /* ---------- what In or out holds back, as rules about beads: `say` in data/ideas/sort.js must be one of these, or this test has to learn a new one ---------- */
 const HELD = {
+  'Compare each couple first, then compare the two answers: do both couples do the same, or just one of them?': () => [true, false].map(d => c => c.length === 4 && ((c[0] === c[1]) === (c[2] === c[3])) === d),
   'More than half of the figures have the look; it doesn’t matter where they stand.': ks => ks.map(k => c => 2 * n(c, k) > c.length),
   'Two of them take turns, from the first to the last. All alike is no beat.': () => [c => kinds(c).length === 2 && !touch(c), c => c.length > 2 && kinds(c).length === 2 && [...c].every((x, i) => i < 2 || x === c[i - 2])],
   'As many of one kind as of the other; the rest doesn’t count.': ks => ks.flatMap(a => ks.filter(b => b !== a).flatMap(b => [c => n(c, a) === n(c, b), c => n(c, a) === n(c, b) && n(c, a) > 0])),
