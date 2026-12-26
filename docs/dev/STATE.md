@@ -1,6 +1,7 @@
 # STATE (rewrite at every milestone; under 100 lines)
 
-Phase 2, build. PLAN v4 is approved; the owner said go on. The fourth build ("Together") is complete; its last reviews run. Then phase 3: the review of everything before a release. 26 December 2026, 09:45 UTC. (`uptime` and file dates show local time; write `date -u` only.)
+**PAUSED at the owner's wish on 26 December 2026, 17:05 UTC. Nothing runs. Go on only when he says so.**
+End of phase 2; PLAN v4 is approved. Fixes from the last reviews are being merged, then phase 3: the review of everything before a release. (`uptime` and file dates show local time; write `date -u` only.)
 
 ## What stands
 - Go and repository name: 22 December 2026. The board had no answers, so its recommendations stand: name Isoline, Field map look, World maker later, the draw for everyone. The name lives in `data/brand.js` only.
@@ -13,10 +14,13 @@ Phase 2, build. PLAN v4 is approved; the owner said go on. The fourth build ("To
 
 ## In progress
 At most four helpers at once. After a restart SendMessage to the id; if its settings are lost, start a new one with the same brief. Helpers that wait for a web page stop everything: no web without the owner.
-- **Engine, last look: done** (A 7, B 4 serious; `review-engine-last-A.md`, `-B.md`). Fixes decided in `ENGINE-FIX.md`, two builders since 26 December, 12:22 UTC: **level** (abf8445f532b69727; own working copy `wt/level` in the private folder, notes `engine-level-notes.md`, patch `engine-level.patch`) and **flow** (a5c7174de027f8426; this folder, notes `engine-flow-notes.md`). Merge both, run everything, commit. Then both reviewers look once more, as part of phase 3.
-- 24 kept-back cases and the nine backlog points: done and committed.
+- **Fixes after the last look at engine and puzzles.** Copies of everything: private folder, `safety/pause-1226/`.
+  1. **Flow: done, committed, pushed** (F1 to F16, `ENGINE-FIX.md`). Open: the weakest still miss three in a row in rounds 1 to 8 (idea: the easiest height after two misses in the first eight rounds).
+  2. **Level: done, NOT merged.** Lies in `wt/level` and in `scratch/build/engine-level.patch`. Steps: `engine-level-notes.md`, "Final", and `engine-flow-notes.md`, "For the lead, when merging" (patch, `engine-level-params.py`, build, `stuck.luck_at_most` 0.001, `engine-level-plan.patch`, new season receipt, guide PDF). Keep the flow's record.js and *stuck* lines.
+  3. **Puzzles: nearly done, NOT merged** (`P3-ITEMS-FIX.md`, A1 to A8, B1 to B8). B and A1 to A7 are built in `wt/items`; A8 (wording) and the last test runs of part A are open. Builder afa70fd268433b334 was stopped for the pause: SendMessage to go on; else a new one with the same brief.
+- **Next, phase 3:** briefs by role are ready in `scratch/build/REVIEW-P3.md` (engine twice, code, play, words, privacy; new players on Haiku).
 - **Guide:** all 37 claims are checked in the papers (the last three on 26 December, 12:00 UTC, by the lead). Only the interval of Scherer's 0.15 is unsure; it isn't printed. `python3 guide/build.py --check --release` fails until `brand.address` is set.
-- Backlog of small things: the pen on triangle paper is cut off at a phone's right edge; Probe the box `same`, level 2, never takes away; `guess.figures/corners` never counts corners; a few trained rival boards have a far-fetched second reading (`copies`); sideways the solution screen of the cases hides story and claim; room 5 best single run 56 %; films with fewer than 40 versions (hide 7, mould 8, mower 2, spiralfar 9); film cells of 31 px sideways; Make a world: 2 % of the cards after a miss are medium.
+- Backlog: more ideas at heights 11 and 12 (the strongest meet tricks again after about 200 rounds); a second question for roles.networks; films with fewer than 40 versions (tunnel 1 and 2, worm 2, diagonal 5, hide 5, ball 3); Make a world: 2 % of the cards after a miss are medium.
 - Frozen copies in the private folder beside the repository, `frozen/`; pages for players: `nplist.py`, `nplist2.py` (cases), `nplisttest.py`; usage lines: `usage.py`; reviewers' programs: `revprog/`; safety copies: `safety/`.
 All working files: `scratch/build/` (git-ignored, only in this container; the owner got a complete zip on 25 December, 17:03 UTC).
 
@@ -30,7 +34,7 @@ All working files: `scratch/build/` (git-ignored, only in this container; the ow
 - **At most four subagents at once** (since 25 December, 17:00 UTC).
 
 ## Next steps
-1. Fixes from the engine's reviews (builder of its own, Opus max), last fixes of the 24 cases, backlog points that change puzzles (before release, not after).
+1. Merge level and puzzles, all tests, new test page and file for the friends.
 2. Phase 3, on one frozen commit: code, play-through of the first two hours, new players (Haiku), items by sampling over all kinds, words and claims, privacy, install; then fixes, `node tests/run.mjs --browser --full`, table of every fixed requirement and every instruction in the brief, build log, lessons for the playbook.
 3. Release checklist as a page of taps for the owner; web address (GitHub Pages) and the merge to `main` only with his yes. Dated types after release.
 

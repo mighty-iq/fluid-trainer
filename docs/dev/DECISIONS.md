@@ -230,4 +230,3 @@ Reasons and what was not followed: R22 §9. Where these lines differ from the bl
 - 2026-12-26 **"One step back" looks at 20 silent chances** (eight quick answers) instead of the last four misses: every careful player had been sent back sooner or later, because a third of their misses are the quick answer by luck.
 - 2026-12-26 ***Show me* before a first try holds "yours" up for four days**, not fourteen, and is no cue: people who take help now and then had never got there.
 - 2026-12-26 **"Harder?" isn't asked again for thirty rounds** after a no or a way back, and never when there is nothing harder to give.
-- 2026-12-26 15:24 UTC, end: last run on the final code: flow 24, loop 407, pool 135, season 22, kept 4912, held 45,472, helps 344,702, words 8, worlds 1071 ok; browser flow_test ok, tabs_test 1271, say_test 460 ok; season_check 100 holds, plan_check, guide --check, traps --check agree. Nothing committed, nothing of mine runs any more.
