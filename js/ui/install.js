@@ -31,7 +31,7 @@
   /** A line on the Play page: a new version, or the one offer after two finished visits. */
   I.notice = function (S) {
     if (I.ready) return `<div class="notice" role="status"><span>A new version is ready. It starts the next time you open ${TR.esc(B.name)}.</span><button class="btn sm" data-in="update">Update now</button></div>`;
-    if (S.seen.install || I.installed() || !(I.prompt || (I.ios() && I.possible())) || (S.visits || 0) < 2) return '';
+    if (S.seen.install || I.installed() || !(I.prompt || (I.ios() && I.possible())) || (S.visits || 0) < TR.params.install.offer_after_visits) return '';
     return `<div class="notice" role="status"><span>${TR.esc(B.name)} can live on your home screen. It opens full screen and works without internet.</span><div class="row"><button class="btn sm" data-in="no">Not now</button><button class="btn sm go" data-in="yes">${I.prompt ? 'Install' : 'Show me how'}</button></div></div>`;
   };
   I.line = () => I.installed() ? 'It is on your home screen and works without internet' : I.prompt || (I.ios() && I.possible()) ? 'Put it on your home screen' : I.possible() ? 'How to put it on your home screen' : globalThis.TR_SINGLE ? 'This file already works without internet' : 'From its web address';

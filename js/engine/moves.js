@@ -1,5 +1,5 @@
 /* The three questions: when a lesson is due, what stands beside a puzzle, what the silent chances say (docs/dev/CONTRACTS-LOOP.md §4 and §13, PLAN §4.1).
-     S.moves[question] { step: 0 not shown · 1 cued · 2 asked after · 3 silent, n: chances in this step, cue: day of the last reminder, silent: silent chances so far,
+     S.moves[question] { step: 0 not shown · 1 cued · 2 asked after · 3 silent, n: chances in this step, cue: day of the last reminder, hold: day "Show me" last named the question before a first try, silent: silent chances so far,
                          last: [1 if the answer was the quick one, else 0 … the last twenty silent chances since the last reminder], miss: [[1|0 the same, day, 'puzzle'|'life'] … the last ten misses among them],
                          since: chances since the lesson or since the question last went back, own: day it became the player's own, look: day it was last looked at again, bad: true after a bad look, gap: practice puzzles since the last chance, late: rounds its lesson has waited }
    A chance is a puzzle whose quick answer belongs to the question. Being right says little, because most puzzles are solved anyway; what counts is how often the answer was the quick one, and how many of the misses it makes up. */
@@ -59,16 +59,17 @@
   /** The question stands under the puzzles again (a kind that is stuck). */
   M.recall = (S, move, day) => { if (S.moves[move].step) back(S, move, 1, day); };
   /** What the silent chances say. It is asked at every fifth of them only: asked after each one, luck would add up until everybody had it.
-      The player's own: the quick answer in at most two of the last twenty chances, and in at most two of the last ten misses. It takes ten misses: somebody who never checks and plays easy puzzles gives the quick answer seldom, too, and only the misses show it. */
+      The player's own: the quick answer in at most two of the last twenty chances, and in at most two of the last ten misses. It takes ten misses: somebody who never checks and plays easy puzzles gives the quick answer seldom, too, and only the misses show it. The last reminder is fourteen days back, the last "Show me" that named the question four.
+      One stage back: the quick answer in eight of the last twenty. (Three of the last four misses, as it was before, happened to every careful player sooner or later: a third of their misses are the quick answer by luck.) */
   function judge(S, move, day) {
     const m = S.moves[move], Y = Q().yours, B = Q().stage_back, A = Q().look_again, miss = m.miss.map(x => x[0]), quick = l => TR.sum(l); if (m.silent % Y.look_every) return null;
-    const own = move !== 'else' && m.last.length >= Y.chances && quick(m.last) <= Y.quick_share * Y.chances && miss.length >= Y.misses && quick(miss) <= Y.quick_misses && day - m.cue >= P().moves.days_after_cue;
+    const own = move !== 'else' && m.last.length >= Y.chances && quick(m.last) <= Y.quick_share * Y.chances && miss.length >= Y.misses && quick(miss) <= Y.quick_misses && day - m.cue >= P().moves.days_after_cue && (typeof m.hold !== 'number' || day - m.hold >= Y.help_holds_days);
     if (m.own !== null && !m.bad) {      // it is never taken back. After thirty days the misses since then are looked at once more
       const from = m.look === null ? m.own : m.look, since = m.miss.filter(x => x[1] > from).map(x => x[0]); if (day - from < P().moves.recheck_days || since.length < A.misses) return null;
       m.look = day; if (quick(since) < A.quick_at_least) return null; back(S, move, 1, day); m.bad = true; return 'back';
     }
     if (own) { const first = m.own === null; if (first) m.own = day; else { delete m.bad; m.look = day; } return first ? 'yours' : null; }
-    if (miss.length >= B.misses && quick(miss.slice(-B.misses)) >= B.quick_at_least && m.since >= B.chances_between) { back(S, move, 2, day); return 'back'; }
+    if (m.last.length >= B.chances && quick(m.last.slice(-B.chances)) >= B.quick_at_least && m.since >= B.chances_between) { back(S, move, 2, day); return 'back'; }
     return null;
   }
   /** Call it once when a puzzle is left, whatever it was and wherever it was played; the composer's `left` makes up for it when it was forgotten. r is the result of the item screen.
@@ -80,10 +81,10 @@
       const exp = r.count && r.count.expected ? r.count.expected : step.exp || L.expected(S.level, step.type, L.difficulty(item)), door = !!(item.law && !item.law.open);
       TR.stuck.tried(S, step, r, exp, door); if (!door && (r.first === true || r.first === false)) TR.measure.tried(S, step, item, r.first, quick);
     }
-    const move = tried ? chance(S, step, item) : null, early = r.helpBefore !== undefined ? r.helpBefore : !!r.help && r.first === null;      // help before the first try names the question: that is a reminder, not a chance
-    if (inRound) for (const m of order()) if (S.moves[m].step) S.moves[m].gap = m === move && !early ? 0 : (S.moves[m].gap || 0) + 1;
+    const move = tried ? chance(S, step, item) : null, early = r.helpBefore !== undefined ? r.helpBefore : !!r.help && r.first === null;      // help before the first try names the question: that is no chance, and for a few days the question isn't called the player's own
+    if (inRound) for (const m of order()) if (S.moves[m].step) S.moves[m].gap = m === move && !early || r.skipped && !tried && item.trap && item.trap.move === m ? 0 : (S.moves[m].gap || 0) + 1;      // a chance that was skipped has had its turn: otherwise the same types would be brought again and again
     if (step.slot === 'stay' && r.asked) S.visit.asked = (S.visit.asked || 0) + 1;
-    if (!move || !S.moves[move].step) return null; const m = S.moves[move]; if (early) { m.cue = day; return null; }
+    if (!move || !S.moves[move].step) return null; const m = S.moves[move]; if (early) { m.hold = day; return null; }
     m.n++; m.since = (m.since || 0) + 1; if (step.slot === 'stay') (S.visit.stay = S.visit.stay || {})[move] = here(S, move) + 1;
     if (m.step < 3) { m.cue = day; if (m.n >= (m.step === 1 ? P().moves.cued : P().moves.asked_after)) { m.step++; m.n = 0; } return null; }
     m.silent++; if (step.type !== 'bet') {      // in a bet there is only one wrong answer, and it is the quick one

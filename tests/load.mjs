@@ -15,6 +15,11 @@ export function load(extra = []) {
   }
   return globalThis.TR;
 }
+/** A player whose start is over: the level is known and stands at G, the kinds and worlds beside it as they are. It works with whatever js/engine/level.js keeps, guesses and how unsure they are, or one number. */
+export const stand = (S, G) => {
+  const L = S.level, slips = globalThis.TR.params.level.slips; if (!L.guess) { L.tries = null; L.G = G; return S; }
+  const all = slips.reduce((s, x) => s + x[0], 0); delete L.top; return Object.assign(S, { level: Object.assign(L, { G, v: 0.2, slip: +slips.reduce((s, x) => s + x[0] * x[1] / all, 0).toFixed(3), guess: slips.map(x => [x[0] / all, G, 0.2]), tries: 0, wait: 0, run: globalThis.TR.params.level.care_gone_after }) });
+};
 let bad = 0, good = 0;
 export const ok = (cond, what) => { if (cond) good++; else { bad++; console.log('  FAIL ' + what); } return !!cond; };
 export const end = name => { console.log(`${name}: ${good} ok, ${bad} failed`); process.exit(bad ? 1 : 0); };

@@ -53,6 +53,7 @@ button.quiet{background:none;border:0;min-height:44px;padding:0 10px;font-size:c
 @media(min-width:620px),(max-height:480px){.sheet-back{place-items:center}}
 .sheet{background:var(--panel);border:1.5px solid var(--ink);border-radius:18px;padding:20px 18px 18px;width:min(100%,460px);max-height:calc(100dvh - 24px);overflow:auto;display:grid;gap:10px}
 .sheet h2,.sheet p{margin:0}.sheet .row{display:flex;gap:10px;flex-wrap:wrap}.sheet .row>*{flex:1 1 130px}
+.sheet .why{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.sheet .why .btn{padding-inline:4px;min-height:54px}
 .toast{position:fixed;pointer-events:none;left:50%;top:56px;width:max-content;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:10px;padding:10px 14px;z-index:60;max-width:min(92vw,420px);font-weight:600;font-size:calc(15px*var(--fs))}
 
 /* ---------- shared pieces for places ---------- */

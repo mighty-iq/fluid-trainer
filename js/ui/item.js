@@ -7,12 +7,14 @@
   /* o: { role, dots: [n, i], title, note: a short text in the header ("1 of 2"), marks: [1|0 …] and of: 8 (a row of signs instead of dots), left: main button on the left,
           state, count, noSkip, onLabel, cue: a question that stands after the puzzle's own, unlimited: as many tries as it takes,
           sealed: one try, a verdict and nothing else · single: one try with the run, then on · help: true = Show me is there · helpKnown: its first page was seen, onHelpKnown()
-          after: true = "What decided it?" may be asked once it is solved · quick: true = after a first try that was right, the quick answer can be watched
+          why: true = Skip asks for the reason before a first try · after: true = "What decided it?" may be asked once it is solved · quick: true = after a first try that was right, the quick answer can be watched
           onState(st), onFirst(ok, answer, st) → { expected }, onUndoFirst(), onWrong(), onFitsNote(text), onPause(), onDone(result) }
-     result: { recipe, first, second, solved, skipped, end, … as below, help: 0..3, helped: solved with help, helpBefore: help was taken before the first try,
+     result: { recipe, first, second, solved, skipped, why: 'easy' | 'hard' | 'later' if it was asked, end, … as below, help: 0..3, helped: solved with help, helpBefore: help was taken before the first try,
                asked: null | { at, tap: what was tapped or null }, passed: "Pass" } */
   const HAND = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12.500V5a1.700 1.700 0 0 1 3.400 0v5.500l5 1.100a2.300 2.300 0 0 1 1.800 2.500l-.5 3.900a3.500 3.500 0 0 1-3.500 3h-3.700a3.500 3.500 0 0 1-2.900-1.500l-3.800-5.400a1.500 1.500 0 0 1 2.200-2z"/></svg>';
   const FIRST = `<h2>Show me</h2><p>Help comes in three steps. You decide how far you go.</p><ol class="help-steps"><li><b>The question</b>What this puzzle asks.</li><li><b>Where to look</b>One finger on one thing.</li><li><b>The whole rule</b>That counts as a miss.</li></ol><p>Solved with help, it lights nothing, and another one of its kind comes back later.</p><button class="btn go" data-act="go" data-first>Show me the question</button><button class="btn" data-act="close">Not now</button>`;
+  /** One tap on Skip, one on the reason, and it is gone. A tap beside the sheet goes back to the puzzle. */
+  const WHY = `<h2>Why skip it?</h2><div class="why"><button class="btn" data-act="easy">Too easy</button><button class="btn" data-act="hard">Too hard</button><button class="btn" data-act="later">Not now</button></div><p class="sm mute">It helps to choose what comes next. To go back to this one, tap outside.</p>`;
   /** The row in the middle of the header. */
   const middle = o => { const n = o.note ? `<span class="inote">${TR.esc(o.note)}</span>` : ''; if (o.marks) { const of = o.of || 8, k = o.marks.length; return `<div class="dots marks" role="img" aria-label="Puzzle ${Math.min(of, k + 1)} of ${of}. ${o.marks.filter(Boolean).length} solved so far.">${Array.from({ length: of }, (_, i) => `<i class="${i < k ? o.marks[i] ? 'yes' : 'not' : i === k ? 'now' : ''}">${i < k ? U.icon(o.marks[i] ? 'ok' : 'no') : ''}</i>`).join('')}${n}</div>`; }
     return `<div class="dots" aria-label="${o.dots ? 'Puzzle ' + (o.dots[1] + 1) : ''}">${o.dots ? Array.from({ length: o.dots[0] }, (_, i) => `<i class="${i < o.dots[1] ? 'on' : i === o.dots[1] ? 'now' : ''}"></i>`).join('') : `<b${(o.title || '').length > 22 ? ' class="long"' : ''}>${TR.esc(o.title || '')}</b>`}${n}</div>`; };
@@ -236,9 +238,9 @@
       (async () => { for (let t = 0; t < end.wait && !go && !dead; t += 40) await U.wait(40); if (dead) return; busy = false; stopRun = null; set(); })();
     }
     function step() { st.guide++; if (st.guide >= item.guide.length) st.guide = null; talk(); bar(); }
-    function done(skipped, passed) {
+    function done(skipped, passed, why) {
       clock(); dead = true; const solved = st.phase === 'right' || st.phase === 'closed' && !!st.won;
-      const r = { recipe: item.recipe, first: st.first, end: st.end, second: st.tries > 1 ? solved : null, solved, skipped, passed: !!passed, help: st.help || 0, helped: solved && !!st.help, helpBefore: !!st.helpBefore, asked: st.asked ? { at: st.asked.at, tap: st.asked.tap } : null, ms: Math.round(st.ms), tapMs: st.tapMs, firstAnswer: st.firstAnswer, refuted: st.refuted, fits: st.fits, count: st.count, tries: st.tries, luck: st.luck, work: st.work, tests: p.tests ? p.tests(item, st.work) : undefined,
+      const r = { recipe: item.recipe, first: st.first, end: st.end, second: st.tries > 1 ? solved : null, solved, skipped, why: why || null, passed: !!passed, help: st.help || 0, helped: solved && !!st.help, helpBefore: !!st.helpBefore, asked: st.asked ? { at: st.asked.at, tap: st.asked.tap } : null, ms: Math.round(st.ms), tapMs: st.tapMs, firstAnswer: st.firstAnswer, refuted: st.refuted, fits: st.fits, count: st.count, tries: st.tries, luck: st.luck, work: st.work, tests: p.tests ? p.tests(item, st.work) : undefined,
         trap: item.trap && st.firstAnswer !== null ? { move: item.trap.move, fell: alike(item.trap.answer, st.firstAnswer) } : null,
         without: item.law && item.law.without !== undefined && item.law.without !== null && st.firstAnswer !== null ? alike(item.law.without, st.firstAnswer) : null };
       destroy(); o.onDone(r);
@@ -252,7 +254,10 @@
         if (a === 'main') return act('main');
         if (a === 'undo') { if (undo.length) { [st.work, st.guide] = undo.pop(); st.hint = 0; draw(); talk(); save(); } return; }      // a guided puzzle goes back one step too
         if (a === 'show') return show(); if (a === 'quick') return quick();
-        if (a === 'skip') { if (st.first === null) st.end = 'skip'; if (o.sealed) { st.first = false; st.end = 'passed'; return done(false, true); } if (o.single) st.first = false; return done(true); }
+        if (a === 'skip') {
+          if (o.why && st.first === null && !st.fits) return U.sheet(WHY, { label: 'Why skip it?', on: (why, b, close) => { close(); if (!answering() || busy) return; st.end = 'skip'; done(true, false, why); } });
+          if (st.first === null) st.end = 'skip'; if (o.sealed) { st.first = false; st.end = 'passed'; return done(false, true); } if (o.single) st.first = false; return done(true);
+        }
         if (a === 'pause') { save(); return o.onPause && o.onPause(); }
         if (a === 'help') return U.sheet(`<h2>${TR.esc(p.name)}</h2><p>${TR.esc(p.how)}</p><button class="btn go" data-act="close">Got it</button>`, { label: 'How this screen works' });
         if (a === 'fits') return U.sheet(p.ruleFits ? `<h2>My rule fits too</h2><p>Hold it against everything you were shown. Does it fit all of it? Then this puzzle doesn’t count for or against you.</p><label class="sm" for="fr">Your rule in a few words, if you like</label><input id="fr" type="text" maxlength="160" autocomplete="off"><div class="row"><button class="btn" data-act="close">Not quite</button><button class="btn go" data-act="yes">It fits all of it</button></div>`

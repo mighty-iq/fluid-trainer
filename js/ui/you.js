@@ -12,7 +12,7 @@
       ${guests.length ? `<div><h3>Your guests</h3><div class="guests">${guests.map(id => { const v = S.visitors.done[id], p = TR.places[id]; return `<button class="guest" data-guest="${id}">${p.cover ? p.cover() : ''}${esc(p.name)}<small>${TR.sum(v.marks)} of ${v.of}</small></button>`; }).join('')}</div></div>` : ''}
       ${best && best.right > 2 ? `<div><h3>Climb</h3><p>Your highest: <b>${best.right} of ${TR.params.climb.puzzles}</b>, on Climb ${best.week}.</p></div>` : ''}
       ${named.length ? `<div><h3>Your lines</h3><div class="set">${named.map(([k, l]) => `<button class="act" data-line="${k}">${esc(l.named.name)}<small>${Object.keys(l.found).length + Object.keys(l.stops).length} places${l.yours ? ' · yours' : ''}</small></button>`).join('')}</div></div>` : ''}
-      <div><h3>Settings</h3><div class="set">
+      ${less(S)}<div><h3>Settings</h3><div class="set">
         <div class="opt"><span>Look</span>${seg('look', s.look, [['auto', 'Auto'], ['light', 'Paper'], ['dark', 'Night']])}</div>
         <div class="opt"><span>Text size</span>${seg('text', s.text, [[100, 'A'], [115, 'A+'], [130, 'A++']])}</div>
         <div class="opt"><span>Sound</span>${seg('sound', s.sound, [[true, 'On'], [false, 'Off']])}</div>
@@ -31,8 +31,14 @@
         ${s.playtest ? `<button class="act" data-you="report"><b>Send the playtest report</b><small>Your ratings and notes, how you played, this device. Saved to this page if it can, otherwise copied.</small></button><button class="act" data-you="copyreport">Copy the playtest report</button><button class="act" data-you="kit">Test tools<small>Any puzzle, lesson, visitor or scene; days and rounds ahead. Now ${S.dayShift || 0} days ahead</small></button>` : ''}</div></div>
       <div><h3>About</h3><div class="set"><button class="act" data-you="about">About ${esc(TR.brand.name)}<small>What it is, how to train with it, how it was made</small></button></div><p>Built by the Chimera community on Discord: <a href="${TR.brand.chimera}" target="_blank" rel="noopener">discord.gg/chmr</a></p></div>`;
   };
+  /** What the player asked to have fewer of, each with the way back. A number is a kind, from an older save: it stands for the types of it that were met. */
+  const less = S => {
+    const list = Object.keys(S.fewer || {}).map(k => [k, S.open.map(TR.type).filter(t => t && TR.places[t.place] && (t.id === k || String(t.kind) === k)).map(t => TR.nameOf(t.place))]).filter(x => x[1].length), and = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1];
+    return list.length ? `<div><h3>Fewer of these</h3><div class="set">${list.map(([k, names]) => `<div class="opt less"><span>You asked for fewer of ${esc(and(names))}</span><button class="btn" data-more="${esc(k)}" aria-label="As usual again: ${esc(and(names))}">As usual again</button></div>`).join('')}</div></div>` : '';
+  };
   Y.click = async function (e, S, app) {
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+    if (d.more) { TR.composer.asUsual(S, d.more); app.save(); app.go('you', true); return U.toast('They come as usual again.'); }
     if (d.set) { const v = d.v === 'true' ? true : d.v === 'false' ? false : /^\d+$/.test(d.v) ? +d.v : d.v; S.settings[d.set] = v; app.save(); app.apply(); return app.go('you', true); }
     if (d.line) { S.shownLine = d.line; app.save(); return app.go('map'); }
     if (d.you === 'copy') return U.give(await TR.store.backup(S), 'Backup copied.');

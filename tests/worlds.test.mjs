@@ -2,7 +2,7 @@
    Played with everything the next build has, too: types whose files aren't in the game yet are stand-ins made of finished places (tests/fake_places.js, TR.fake.next). So it stays true while they come in one by one.
    node tests/worlds.test.mjs [players, default 24]      with a table: SHOW=1 */
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { spawnSync } from 'node:child_process';
-import { load, ok, end, root, waiting } from './load.mjs'; import { dash } from '../tools/rows.mjs';
+import { load, ok, end, root, stand, waiting } from './load.mjs'; import { dash } from '../tools/rows.mjs';
 const TR = load(['tests/fake_places.js', 'js/ui/map.js']), live = TR.registry.filter(t => !t.case).map(t => t.id), next = waiting(); TR.fake.next(next); TR.fake.quick(); TR.fake.visitors(); TR.fake.sealed();
 const C = TR.composer, R = TR.record, L = TR.level, N = TR.lines, M = TR.measure, Q = TR.moves, P = TR.params, MAP = TR.map, T = TR.registry.filter(t => !t.case), n0 = +(process.argv[2] || 24), mean = a => a.reduce((s, x) => s + x, 0) / Math.max(1, a.length), pc = x => Math.round(100 * x) + ' %', ROUNDS = 150; C.lessonsBuilt = 3;
 
@@ -36,14 +36,14 @@ if (next.length || TR.worldsOf('sequence').length > 1) {
 }
 
 /* ---------- a place that ends below twelve ---------- */
-{ const id = T.map(t => t.id).find(id => TR.places[TR.type(id).place].standIn) || 'moving', p = TR.places[TR.type(id).place], keep = [p.top, p.low]; p.top = 9; const S = TR.store.fresh(); S.level.tries = null; S.level.G = 6; S.intro = 4; C.start(S, 100); S.places[p.id] = undefined; delete S.places[p.id]; C.open(S, id); let most = 0, n = 0; S.settings.pace = 'harder';
+{ const id = T.map(t => t.id).find(id => TR.places[TR.type(id).place].standIn) || 'moving', p = TR.places[TR.type(id).place], keep = [p.top, p.low]; p.top = 9; const S = TR.store.fresh(); stand(S, 6); S.intro = 4; C.start(S, 100); S.places[p.id] = undefined; delete S.places[p.id]; C.open(S, id); let most = 0, n = 0; S.settings.pace = 'harder';
   for (let k = 0; k < 60; k++) for (const slot of ['first', 'second', 'peak', 'stay']) { S.count = k * 9; const s = C.puzzle(S, id, slot, 0.6, k % 3 ? null : 'key', 'practice', ['fits', 'settle', 'else', null][k % 4]); if (s) { n++; most = Math.max(most, TR.remake(s.recipe).level); } } ok(n > 200 && most === 9, `with top 9 nothing above height ${most} comes, however strong the player`); ok(L.gauge(S.level, id) === 9 && TR.topOf(p.id) === 9 && TR.topOf('sequence') === 12, 'and the hill ends there'); ok(C.idea(S, id, 12, null, TR.rng('x'), {}).level === 9, 'asked for height 12 it gives its highest');
-  p.top = undefined; p.low = 3; S.level.G = -5; S.settings.pace = 'normal'; let least = 12; for (let k = 0; k < 60; k++) { S.count = k * 9; const s = C.puzzle(S, id, 'first', 0.9); least = Math.min(least, TR.remake(s.recipe).level); } ok(least >= 3, 'with low 3 nothing below height ' + least); [p.top, p.low] = keep;
+  p.top = undefined; p.low = 3; stand(S, -5); S.settings.pace = 'normal'; let least = 12; for (let k = 0; k < 60; k++) { S.count = k * 9; const s = C.puzzle(S, id, 'first', 0.9); least = Math.min(least, TR.remake(s.recipe).level); } ok(least >= 3, 'with low 3 nothing below height ' + least); [p.top, p.low] = keep;
   const bad = o => { try { TR.place(Object.assign({}, TR.places.sequence, { id: 'tryout' }, o)); return false; } catch (e) { return true; } finally { delete TR.places.tryout; } }; ok(bad({ top: 13 }) && bad({ top: '9' }) && bad({ low: 0 }) && bad({ world: '' }) && bad({ world: 'a very long word for it' }) && !bad({ top: 9, world: 'beads' }), 'a wrong top, low or world is refused'); }
 
 /* ---------- an idea that is gone after one meeting ---------- */
-{ const id = 'moving', p = TR.places.moving, S = TR.store.fresh(), some = TR.trained('moving').filter((_, k) => k % 2), seen = {}; for (const i of some) i.most = 1; S.level.tries = null; S.level.G = 0; S.intro = 4; C.start(S, 100); C.open(S, id);
-  for (let k = 0; k < 80; k++) { S.count = k * 7; S.level.G = (k % 9) / 2 - 2; const s = C.puzzle(S, id, 'second', 0.75, null, 'practice', k % 3 ? null : 'fits'), it = TR.remake(s.recipe); seen[it.idea] = (seen[it.idea] || 0) + 1; R.left(S, s, it, { first: k % 2 === 0, solved: true, tries: 1, skipped: false, fits: false, ms: 9000 }, 100); }
+{ const id = 'moving', p = TR.places.moving, S = TR.store.fresh(), some = TR.trained('moving').filter((_, k) => k % 2), seen = {}; for (const i of some) i.most = 1; stand(S, 0); S.intro = 4; C.start(S, 100); C.open(S, id);
+  for (let k = 0; k < 80; k++) { S.count = k * 7; stand(S, (k % 9) / 2 - 2); const s = C.puzzle(S, id, 'second', 0.75, null, 'practice', k % 3 ? null : 'fits'), it = TR.remake(s.recipe); seen[it.idea] = (seen[it.idea] || 0) + 1; R.left(S, s, it, { first: k % 2 === 0, solved: true, tries: 1, skipped: false, fits: false, ms: 9000 }, 100); }
   ok(some.filter(i => seen[i.id]).length > 1 && some.every(i => !(seen[i.id] > 1)), 'an idea with most 1 is met once: ' + some.map(i => seen[i.id] || 0)); for (const i of p.ideas) i.most = 1; for (const i of p.ideas) S.places.moving.met[i.id] = { n: 1, won: 1, at: 0 }; ok(!!C.puzzle(S, id, 'second', 0.75), 'when all are gone they come back'); for (const i of p.ideas) delete i.most; }
 
 /* ---------- seasons with everything ---------- */

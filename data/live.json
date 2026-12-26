@@ -132,11 +132,11 @@
  },
  "_traps": {
   "teach.figures": "c31b51678b",
-  "order.grids": "8319204b8c",
+  "order.grids": "df1a6ca234",
   "probe.machines": "1912532239",
   "missing.figures": "d3b690118b",
   "last": "94b5100e82",
-  "impossible": "f4ccb260d5",
+  "impossible": "e441ad232c",
   "truth": "eace7cef17",
   "transform.grids": "6354159c58",
   "twoways.grids": "395b340613",

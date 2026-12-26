@@ -39,7 +39,7 @@ TEXT_ONLY = {
     'puzzle.': 'generator tests', 'questions.per_puzzle': 'screen test',
     'moves.order': 'text', 'moves.recheck_days': 'tests/loop.test.mjs', 'moves.counts_if_untaught_fail': 'pool file',
     'lines.turned_share': 'bank test', 'lines.none_of_them_share': 'screen test', 'depth.down_after_misses': 'screen test', 'level.gauge_at': 'screen test',
-    'stuck.change_for_rounds': 'app composer', 'stuck.overall_check_after': 'app composer', 'visitors.offer_to_stop_after_misses': 'screen test',
+    'stuck.change_for_rounds': 'tests/loop.test.mjs', 'stuck.word_from_puzzles': 'tests/loop.test.mjs', 'stuck.keeps_when_below': 'tests/loop.test.mjs', 'stuck.whole.': 'tests/loop.test.mjs', 'ideas.rests_puzzles': 'tests/loop.test.mjs', 'ideas.low_heights': 'tests/loop.test.mjs', 'novelty.fewer.': 'tests/flow.test.mjs', 'visitors.offer_to_stop_after_misses': 'screen test',
     'held_pieces.known_rests_puzzles': 'tests/kept.test.mjs', 'case.held_settings': 'names, tests/kept.test.mjs', 'held_pieces.read.': 'tools/sims/pieces_check.mjs', 'draw.list': 'catalogue, tests/loop.test.mjs', 'draw.at': 'register test', 'draw.band_': 'tests/loop.test.mjs', 'case.again_after_rounds': 'tests/loop.test.mjs', 'visitors.counts_as': 'tests/loop.test.mjs, the pool file', 'loop.': 'tests/loop.test.mjs and the screens', 'draw.bands': 'register test', 'draw.per_band': 'register test', 'draw.kinds': 'catalogue', 'up.': 'tools/sims/measure_check.py', 'wall.': 'screen test', 'climb.': 'bank test', 'install.': 'screen test',
 }
 
@@ -64,6 +64,38 @@ GRID = [-6.5 + .15 * i for i in range(81)]                                     #
 # habit: how often a chance for one of the three questions is answered with the quick answer, by players who keep that habit and by the others when the lesson has just been. quick: how many of all wrong answers are the quick one.
 LEARN = dict(overall=.0010, kind=.018, kind_max=1.2, law_known_before=.30, law_after_naming=.55, notice_with_law=.80, habit=(.30, .08), quick=.25, slips=(0, .12))
 
+def so_few(due, right):
+    """How often luck gives this many right or fewer, when each try goes right with the chance that was expected (TR.stuck.luck)."""
+    d = [1.0]
+    for p in due: d = [(d[i] * (1 - p) if i < len(d) else 0) + (d[i - 1] * p if i else 0) for i in range(len(d) + 1)]
+    return sum(d[:int(right) + 1])
+def new_move(): Y = A['loop']['yours']; return dict(step=0, n=0, cue=None, last=deque(maxlen=Y['chances']), miss=deque(maxlen=Y['misses']), silent=0, yours=None)
+def asked(v, day, r, haste, habit):
+    """One puzzle that shows whether somebody asked themselves the question v. Cued and asked after it only counts. Silent: the quick answer, another miss (one in seven), or right; looked at after every fifth chance."""
+    M, Y = A['moves'], A['loop']['yours']; v['n'] += 1
+    if v['step'] < 3: v['cue'] = day
+    if v['step'] == 1 and v['n'] >= M['cued']: v.update(step=2, n=0)
+    elif v['step'] == 2 and v['n'] >= M['asked_after']: v.update(step=3, n=0)
+    elif v['step'] == 3:
+        quick = r.random() < (LEARN['habit'][0] if habit else max(.04, LEARN['habit'][1] - .004 * v['n'])); v['silent'] += 1; v['last'].append(quick)
+        if quick or haste.random() < 1 / 7: v['miss'].append(quick)
+        if v['yours'] is None and v['silent'] % Y['look_every'] == 0 and len(v['last']) == Y['chances'] and sum(v['last']) <= Y['quick_share'] * Y['chances'] and len(v['miss']) == Y['misses'] and sum(v['miss']) <= Y['quick_misses'] and day - v['cue'] >= M['days_after_cue']: v['yours'] = day
+CHANCES = {'fits': 16, 'settle': 8.6}                       # puzzles with a chance in twelve rounds, as the app's own composer deals them (tests/loop.test.mjs prints both)
+def own_after(goal, n=400):
+    """The weeks until the first and the second question are the player's own, for the middle one of n who drop the habit in the lesson, with the chances the app deals."""
+    out = []
+    for i in range(n):
+        r, haste, mv = random.Random(9100 + i), random.Random(9100 + i + .25), {m: new_move() for m in CHANCES}
+        for rd in range(4, 600):
+            day = (rd - 1) * 7 // goal
+            for k, m in enumerate(CHANCES):
+                if rd == A['moves']['lesson_after_round'][k] + 1: mv[m].update(step=1, cue=day)
+                elif mv[m]['step']:
+                    for _ in range(4):
+                        if r.random() < CHANCES[m] / 48: asked(mv[m], day, r, haste, False)
+        out.append(sorted(v['yours'] if v['yours'] is not None else 9999 for v in mv.values()))
+    return [round(sorted(o[k] for o in out)[n // 2] / 7) for k in (0, 1)]
+
 class Player:
     def __init__(s, goal, speed, seed, ability=None, learn=1.0, laws='learns', moves='learns', harder=False, faint=None):
         seed += 1000003 * SEED; r = s.r = random.Random(seed); s.goal, s.sp, s.learn = goal, speed, learn; s.pace = r.lognormvariate(0, .22); s.faint = faint
@@ -78,7 +110,7 @@ class Player:
         s.kr = random.Random(seed + .75); s.kept = dict(met={}, pair=None, start=-99, last=-99, done={}); s.story = dict(met=Counter(), pair=None, at=-99, told=0, done=[]); s.lawshere = []; s.early_practice = 0; s.weekmeas = defaultdict(lambda: [0, 0]); s.named_at = []
         s.has = {x: (laws == 'has') or (laws == 'learns' and r.random() < LEARN['law_known_before']) for x in LAWS}; s.lawmode = laws; s.movemode = moves
         s.found = defaultdict(dict); s.pairs, s.dotted, s.third_at, s.named, s.stops, s.yours = set(), {}, {}, {}, defaultdict(dict), {}; s.lawmet = Counter(); s.chances = defaultdict(list); s.lastq = -99
-        Y = A['loop']['yours']; s.mv = {m: dict(step=0, n=0, cue=None, last=deque(maxlen=Y['chances']), miss=deque(maxlen=Y['misses']), silent=0, yours=None) for m in A['moves']['order']}; s.mvi = 0; s.haste = random.Random(seed + .25)
+        s.mv = {m: new_move() for m in A['moves']['order']}; s.mvi = 0; s.haste = random.Random(seed + .25)
         s.miss = 0; s.last5 = deque(maxlen=5); s.lastn = defaultdict(lambda: deque(maxlen=A['stuck']['of_last'])); s.stuck = []; s.stuckat = {}; s.held = Counter(); s.hist = defaultdict(list); s.ups = []
         s.hit = defaultdict(list); s.snap = {}; s.maxrun = 0
 
@@ -93,6 +125,7 @@ class Player:
         b = L['zero'] + (level - .5) * L['logits_per_level']
         exp = s.expected(s.G + s.K[k] + s.W[w] - b)
         q = sig(s.truth(t, b)); real = sig(s.g + s.kd[k] + s.gain[k] - b); door = law and (slot != 'script' or law not in PREPARED)                 # the puzzles of the two lines that the script prepares show the law openly: no wrong door
+        if slot == 'script': door = False      # and so does every other puzzle of the script
         if door: exp = A['lines']['right_first_time_expected']['after' if law in s.named else 'before_the_name']
         if s.faint and k == s.faint[0] and s.rd >= s.faint[1]: q = min(q, .4)                        # a kind that really breaks down, for the stuck rule
         if door: q = max(q, .85) if s.has[law] else min(q, A['lines']['wrong_door_avoided_by_luck_max']); real = min(real, q)
@@ -121,8 +154,9 @@ class Player:
             for c in range(s.held[t['id']] + 1, lv + 1):
                 w5 = [z for z in h if z[0] >= c][-of:]
                 if len(w5) == of and sum(z[1] for z in w5) >= need and len({z[2] for z in w5}) >= A['depth']['days']: s.held[t['id']] = c; s.ups.append((s.day, t['id'], c))
-            d = s.lastn[k]; d.append((ok, None if door else s.G + s.W[w] - b, s.K[k], exp)); X = A['stuck']     # expected: by the level this kind had when the twelve began, so that easier puzzles can't hide a slump
-            if len(d) == X['of_last'] and sum(z[0] for z in d) <= X['right_at_most'] and sum(z[3] if z[1] is None else s.expected(z[1] + d[0][2]) for z in d) / len(d) >= X['expected'] and s.rd - s.stuckat.get(k, -99) > 12:
+            d = s.lastn[k]; X = A['stuck']
+            if not door: d.append((ok, exp))      # as the app does it (js/engine/stuck.js): a puzzle that hides a law isn't counted, and what was expected of this player at that moment is what counts
+            if not door and len(d) == X['of_last'] and so_few([z[1] for z in d], sum(z[0] for z in d)) <= X['luck_at_most'] and s.rd - s.stuckat.get(k, -99) > 12:      # so few right that luck alone hardly ever does it
                 s.stuck.append((s.rd, k)); s.stuckat[k] = s.rd; d.clear()
             s.move_step()
         s.last5.append(ok); s.miss = 0 if ok else s.miss + 1; s.maxrun = max(s.maxrun, s.miss)
@@ -193,15 +227,8 @@ class Player:
     # ---------- moves: shown, cued, asked after, silent ----------
     def move_step(s):
         M = A['moves']; act = [m for m in M['order'] if s.mv[m]['step'] > 0]
-        if not act or s.r.random() > len(act) / M['silent_chance_every_puzzles']: return
-        m = act[s.mvi % len(act)]; s.mvi += 1; v = s.mv[m]; v['n'] += 1; Y = A['loop']['yours']
-        if v['step'] < 3: v['cue'] = s.day
-        if v['step'] == 1 and v['n'] >= M['cued']: v.update(step=2, n=0)
-        elif v['step'] == 2 and v['n'] >= M['asked_after']: v.update(step=3, n=0)
-        elif v['step'] == 3:                                                                                # silent: the quick answer, another miss (one in seven), or right; asked at every fifth chance
-            quick = s.r.random() < (LEARN['habit'][0] if s.movemode == 'habit' else max(.04, LEARN['habit'][1] - .004 * v['n'])); v['silent'] += 1; v['last'].append(quick)
-            if quick or s.haste.random() < 1 / 7: v['miss'].append(quick)
-            if v['yours'] is None and v['silent'] % Y['look_every'] == 0 and len(v['last']) == Y['chances'] and sum(v['last']) <= Y['quick_share'] * Y['chances'] and len(v['miss']) == Y['misses'] and sum(v['miss']) <= Y['quick_misses'] and s.day - v['cue'] >= M['days_after_cue']: v['yours'] = s.day
+        if not act or s.r.random() > len(act) / A['loop']['chance_every_puzzles']['fits']: return
+        m = act[s.mvi % len(act)]; s.mvi += 1; asked(s.mv[m], s.day, s.r, s.haste, s.movemode == 'habit')
 
     # ---------- the composer ----------
     def hard(s): n, of = A['recovery']['hard_run']; return len(s.last5) == of and sum(1 for z in s.last5 if not z) >= n
@@ -339,6 +366,9 @@ class Player:
         # a lesson: not soon after a visitor, not after two misses in a row, not after a hard round unless it has waited for some rounds. Round 4 is the only free one before round 9; who missed it gets it in a round of the script without a new kind
         lesson = lesson_due and not (s.visitors and s.rd - s.visitors[-1][0] < V['rounds_from_a_lesson']) and s.miss < A['recovery']['after_misses_in_a_row'] and (not s.hard() or s.waited >= M['lesson_waits_rounds']) and not any('new' in e for e in (script.d if isinstance(script, Node) else script or []))
         s.waited = 0 if lesson else s.waited + lesson_due
+        # the shape of the round is planned by middle times: with no time for a hard puzzle later, the second place gives it whenever nothing else is due there
+        middle = (lambda l: sum(l) / len(l) * (.75, 1, 1.4)[s.sp] * s.pace + 12)([BY[i]['secs'][1] for i in s.active]) if s.active else 70; life = s.rd >= A['first_session']['own_cases_from_round'] and s.case_day[s.day] < A['case']['per_day']
+        wide = 2 * middle + life * (CAT['cases']['secs'][s.sp] * s.pace + 12) + A['round']['peak_seconds'] * (.75, 1, 1.4)[s.sp] * s.pace < budget
         def give(): s.lessons.append(s.rd); s.visit_lessons[s.visit] = True; s.add('lesson', M['lesson_seconds'] * SPEED[s.sp]); s.mv[M['order'][len(s.lessons) - 1]].update(step=1, n=0, cue=s.day)
         if script is not None:
             if lesson: give()
@@ -365,10 +395,10 @@ class Player:
             elif s.third(): s.practice('second', T['second'], s.third())
             elif sealed and s.miss < 2: s.sealed_pair()
             elif new: s.first_look(new, T)
-            elif not s.kept_piece(): s.practice('second', T['second'])
+            elif not s.kept_piece(): s.practice('second', T['second']) if wide or s.hard() else s.practice('peak', T['peak'])
         if script is None or not any(e[0] == 'case' for e in (script.d if isinstance(script, Node) else script)): s.case()
         room = lambda x: s.cur + x * (.6, 1, 1.5)[s.sp] * s.pace < budget
-        while room(105) and len(s.rk) < A['round']['puzzles_max'] - 1 and s.rd > 2: s.practice('peak', T['peak'] if not s.hard() else T['last'])
+        while (wide if script is None else room(A['round']['peak_seconds'])) and len(s.rk) < A['round']['puzzles_max'] - 1 and s.rd > 2: s.practice('peak', T['peak'] if not s.hard() else T['last'])
         for i in [i for i in s.lateopen if i not in s.active and i in s.open and not any(z[0] == BY[i]['kind'] for z in s.seal)]: s.active.append(i); s.trim(); del s.lateopen[i]
         num, of = D['early_ends_a_round']; cnt = Counter(k for z in s.window(3) for k in z['kinds']); mine = [i for i in s.active if i in SEALED.values() and BY[i]['kind'] in s.early and BY[i]['kind'] not in s.rk and cnt[BY[i]['kind']] < A['mix']['same_kind_max_in_4_rounds']]
         if s.rd not in (1, 2) or len(s.rk) < 3:
@@ -402,7 +432,7 @@ class Player:
             if s.un[i] >= N['rest_after_unaided'] * (1 + s.woke[i]) and not (BY[i]['kind'] in s.early and s.rd <= D['early_until_round']):
                 full = Counter(BY[j]['kind'] for j in s.active if j != i); same = [j for j in s.open if j not in s.active and j not in s.lateopen and (BY[j]['role'] == 'solver') == (BY[i]['role'] == 'solver') and full[BY[j]['kind']] < N['active_of_one_kind_max']]
                 if s.scarce(i): same = [j for j in same if any(f(BY[i]) and f(BY[j]) for g, f in GROUP.items() if g != 'tests_teaches_orders_objects')]
-                if same: s.active.remove(i); j = min(same, key=lambda q: s.un[q]); s.active.append(j); s.woke[j] += s.un[j] >= N['rest_after_unaided']
+                if same: s.active.remove(i); j = min(same, key=lambda q: s.un[q]); s.active.append(j); s.woke[j] = max(s.woke[j] + 1, s.un[j] // N['rest_after_unaided']) if s.un[j] >= N['rest_after_unaided'] else s.woke[j]
                 else: s.woke[i] += 1
         if s.rd == D['window'][0] - 1:
             q = [(k, 'early after') for k in s.early for _ in range(D['after'] // D['per_round'])] + [(k, 'late before') for k in s.late for _ in range(D['before'] // D['per_round'])]; s.r.shuffle(q)
@@ -482,6 +512,12 @@ def main():
     ym = lambda ps, d=84: sum(sum(p.mv[m]['yours'] is not None and p.mv[m]['yours'] < d for m in A['moves']['order'][:2]) for p in ps) / N; mh = [Player(12, 1, 12000 + 10 * i + 1, moves='habit').play(144) for i in range(N)]
     # the third question gets counts only. Here every question has one chance in six puzzles, the fewest the app promises; the app itself gives two to three times as many (tests/loop.test.mjs has the limits for that)
     check('moves "yours" after twelve weeks (12 rounds a week), habit dropped', f'{ym(mid[12]):.1f} of 2', ym(mid[12]) >= .6, 'at least 0.6, with the fewest chances the app promises'); check('the same, habit kept', f'{ym(mh):.1f} of 2', ym(mh) <= .3, 'at most 0.3')
+    def weeks(ps, n):
+        """The week in which the n-th question becomes a player's own, for the middle player; people who dropped the habit in the lesson."""
+        d = sorted(sorted([p.mv[m]['yours'] if p.mv[m]['yours'] is not None else 9999 for m in A['moves']['order'][:2]])[n] for p in ps); w = d[len(d) // 2]; return '-' if w > 9000 else str(round(w / 7))
+    own = {g: own_after(g) for g in (24, 12, 6)}
+    print('         a question is the player’s own, habit dropped, middle player, with the chances the app deals: ' + '; '.join(f'at {g} rounds a week the first after {own[g][0]} weeks, the second after {own[g][1]}' for g in own))
+    print('         the same with the fewest chances it promises: ' + '; '.join(f'at {g} after {weeks(mid[g], 0)} and {weeks(mid[g], 1)}' for g in (24, 12, 6)))
     # success against targets
     for goal in (12, 24):
         for slot, tol in (('first', .04), ('second', .04), ('peak', .06), ('last', .04)):

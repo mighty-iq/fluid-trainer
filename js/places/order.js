@@ -126,7 +126,7 @@
       if (what === 'v' && w.open && it.data.tray.find(c => c[0] === w.open)[1].includes(x)) return put([w.open, x]);
       return w;
     },
-    main: (it, w) => ({ label: 'Run it', ready: w.cards.length > 0, final: true }),
+    main: (it, w) => ({ label: 'Run it', ready: w.cards.length > 0 && !w.open, final: true, why: w.open ? 'Fill the gap on the open card first.' : 'Put a card in first.' }),      // a card that still waits for its colour isn't there yet: running without it would be a miss by a slip
     value: (it, w) => w.cards,
     fill: (it, a) => ({ cards: a, open: null }),
     judge: (it, a) => ({ right: a.length > 0 && fits(it, a) && TR.same(results(it, a), results(it, it.answer)) }),

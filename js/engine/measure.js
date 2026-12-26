@@ -163,7 +163,7 @@
   M.round = (S, day) => { const id = M.week(day), w = S.week; S.week = Object.assign({ id, rounds: M.rounds(S, day) + 1 }, !goesOn(S, id) ? {} : id < w.id ? { was: w.id, visit: S.visit.n } : id === w.id && w.was !== undefined ? { was: w.was, visit: w.visit } : {}); };
   /** A clock that ran ahead and was set right: whatever stands in the future becomes today. Otherwise all that waits for days would wait until the date has caught up. */
   M.clock = (S, day) => {
-    const cut = (o, ...keys) => { for (const k of keys) if (o && typeof o[k] === 'number' && o[k] > day) o[k] = day; }; for (const m of Object.values(S.moves)) cut(m, 'cue', 'own', 'look'); for (const l of Object.values(S.lines)) cut(l.named, 'day'); cut(S.wall, 'since');
+    const cut = (o, ...keys) => { for (const k of keys) if (o && typeof o[k] === 'number' && o[k] > day) o[k] = day; }; for (const m of Object.values(S.moves)) cut(m, 'cue', 'hold', 'own', 'look'); for (const l of Object.values(S.lines)) cut(l.named, 'day'); cut(S.wall, 'since');
     if (Date.parse(S.created) >= (day + 1) * 864e5) S.created = new Date(day * 864e5).toISOString();
   };
 

@@ -67,6 +67,7 @@ for (const [i, l] of [['corner', 7], ['lake', 5], ['twokeys', 11], ['toomany', 8
 /* ---------- every idea on every level ---------- */
 const used = new Set(), share = {}, times = []; let items = 0;
 for (let l = 1; l <= 12; l++) ok(TR.ideasFor('order', l).length >= 2, 'level ' + l + ' has fewer than two ideas');
+{ const it = TR.make('order.grids', P.ideas.find(i => !i.law).id, 3, 2), card = it.data.tray.find(t => t[1]), one = it.data.tray.find(t => !t[1]) || card, w0 = P.start(it), w1 = P.tap(it, w0, 'c-' + card[0]), w2 = P.tap(it, w1, 'v-' + card[1][0]), w3 = P.tap(it, w2, 'c-' + card[0]); ok(!P.main(it, w0).ready && !P.main(it, w1).ready && P.main(it, w2).ready, 'Run it waits for a card'); ok(w3.open && w3.cards.length === 1 && !P.main(it, w3).ready && /gap/.test(P.main(it, w3).why) && P.main(it, P.tap(it, w3, 'c-' + card[0])).ready, 'and stays off while the next card still waits for its colour'); }
 for (const law of ['key', 'order']) ok(P.ideas.filter(i => i.law && i.law.id === law).length >= 2, 'fewer than two ideas for ' + law);
 ok(P.ideas.some(i => i.law && i.law.turned), 'no turned law puzzle');
 for (const i of P.ideas) { ok(!used.has(i.id), 'idea twice: ' + i.id); used.add(i.id); if (i.law) { const L = TR.laws[i.law.id]; ok(L && i.law.holds.length === 4 && i.law.holds[0] === 1 && i.law.holds.every((h, k) => h || i.law.breaks[k]) && Object.keys(i.law.breaks).every(k => !i.law.holds[k]), i.id + ': holds and breaks'); } }

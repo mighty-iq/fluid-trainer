@@ -44,7 +44,7 @@
     const DO = {
       places: () => TR.you.places(S), open: () => TR.you.open(S), pair: () => F.pairTest(), set: () => pair ? F.sealedShow(pair.kind, null, true) : U.toast('No sealed puzzles in this build.'), late: () => TR.latePage(root, S, late, () => app.go('play')),
       climb: () => { TR.climb.test(S, 0); app.save(); F.climb(); }, high: () => { TR.climb.test(S, 10); app.save(); F.climb(); }, end: () => { TR.climb.test(S, 12, true); app.save(); F.climb(); }, low: () => { TR.climb.test(S, 1, true); TR.climb.set(S, false); app.save(); F.climb(); },
-      stuck: () => card(S, { what: 'stuck', end: false, kind, place: seen, change: 'lower', move: null, before: [4, 13] }), counted: () => card(S, { what: 'stuck', end: true, kind, place: seen, change: 'lower', move: null, before: [4, 13], after: [6, 8] }), yours: () => card(S, { what: 'yours', move: 'fits' }), goal: () => card(S, { what: 'goal', rounds: goal, goal }), harder: () => card(S, { what: 'harder' }), dry: () => card(S, { what: 'dry', place: seen }), decided: () => F.decidedTest(), piece: () => F.pieceTest(), hide: () => TR.hide.open(), world: () => TR.world.open(),
+      stuck: () => card(S, { what: 'stuck', end: false, kind, place: seen, change: 'lower', move: null, before: [4, 13] }), counted: () => card(S, { what: 'stuck', end: true, kind, place: seen, change: 'lower', move: null, before: [4, 13], after: [6, 8] }), still: () => card(S, { what: 'still', up: false, why: 'none', move: null }), up: () => card(S, { what: 'still', up: true, by: 1, from: S.round - 28 }), yours: () => card(S, { what: 'yours', move: 'fits' }), goal: () => card(S, { what: 'goal', rounds: goal, goal }), harder: () => card(S, { what: 'harder' }), dry: () => card(S, { what: 'dry', place: seen }), decided: () => F.decidedTest(), piece: () => F.pieceTest(), hide: () => TR.hide.open(), world: () => TR.world.open(),
       d1: () => skip(S, app, 1, 0), d7: () => skip(S, app, 7, 0), r1: () => skip(S, app, 0, 1), r10: () => skip(S, app, 0, 10), r120: () => skip(S, app, 0, rest)
     };
     for (const m of TR.params.moves.order) DO['l-' + m] = () => F.lesson(m); for (const id of TR.visitors()) DO['v-' + id] = () => F.visitor(id);
@@ -55,14 +55,14 @@
       <h3>Visitors</h3><div>${TR.visitors().map(id => b('v-' + id, TR.places[id].name)).join('')}</div>
       <h3>Sealed puzzles</h3><div>${b('pair', 'A pair')}${b('set', 'The solutions of a set')}${b('late', 'The scene of round 120')}</div>`}
       <h3>Climb</h3><div>${b('climb', 'From the start')}${b('high', 'From rung 11')}${b('end', 'A good card')}${b('low', 'A short one')}</div>
-      <h3>On the card after a round</h3><div>${b('stuck', 'Tough lately')}${b('counted', 'Counted again')}${b('yours', 'A question is yours')}${b('goal', 'Goal reached')}${b('harder', 'Harder?')}${b('dry', 'Nothing new here')}</div>
+      <h3>On the card after a round</h3><div>${b('stuck', 'Tough lately')}${b('counted', 'Counted again')}${b('still', 'Standing still')}${b('up', 'Higher again')}${b('yours', 'A question is yours')}${b('goal', 'Goal reached')}${b('harder', 'Harder?')}${b('dry', 'Nothing new here')}</div>
       <h3>Time</h3><div>${b('d1', 'A day on')}${b('d7', 'A week on')}${b('r1', 'A round on')}${b('r10', 'Ten rounds on')}${rest > 0 ? b('r120', 'To round 120') : ''}</div></div><button class="btn" data-act="close">Close</button>`, { label: 'Test tools', on: (a, x, close) => { if (!DO[a]) return; close(); if (F.screen) return; DO[a](); } });
   };
 
   T.note = function (S, where, save) {
     U.sheet(`<h2>A note about this screen</h2><textarea rows="4" id="nt" data-first placeholder="What did you think just now?"></textarea><div class="row"><button class="btn" data-act="close">Cancel</button><button class="btn go" data-act="ok">Keep the note</button></div>`, { label: 'Note', on: (act, b, close, el) => { const t = U.$('#nt', el).value.trim(); if (t) { T.state(S).notes.push({ at: where, t, time: new Date().toISOString() }); save(); U.toast('Kept. It goes into the playtest report.'); } close(); } });
   };
-  /** Everything around the puzzles, short: the lessons and their stages, help, sealed pairs, visitors, Climb, the goal, *stuck*, what was skipped with the tools. */
+  /** Everything around the puzzles, short: the lessons and their stages, help, sealed pairs, visitors, Climb, the goal, *stuck* and the whole level, what the player wants fewer of, what was skipped with the tools. */
   T.loop = S => {
     const s = S.sealed, v = S.visitors, k = S.stuck, c = S.climb, name = x => TR.places[(TR.registry.find(t => t.kind === +x && !t.case) || {}).place] ? TR.registry.find(t => t.kind === +x && !t.case).place : x;
     return {
@@ -71,7 +71,7 @@
       helpInARow: Object.fromEntries(Object.entries(S.helped).map(([x, n]) => [name(x), n])), sealed: { on: s.on, band: s.band, done: Object.fromEntries(Object.entries(s.done).map(([x, l]) => [name(x), l.map(z => z.part[0] + (z.passed ? 'p' : z.ok)).join(' ')])), opened: Object.keys(s.opened).map(name) },
       kept: { met: S.pieces, partner: S.partner }, visitors: { met: Object.fromEntries(Object.entries(v.done).map(([id, x]) => [id, { round: x.round, marks: x.marks.join(''), knew: x.knew, stopped: x.stopped, test: !!x.test }])), now: v.now, notToday: v.notToday },
       climb: c && { week: c.week, marks: c.marks.join(''), over: c.over, stop: c.stop, test: !!c.test }, climbs: S.climbs, goal: S.goal, week: S.week, kinds: TR.climb.kinds(S),
-      stuck: { on: k.on && { place: k.on.place, change: k.on.change, from: k.on.from, before: k.on.before, after: k.on.after }, past: k.past.map(x => [x.place, x.change, x.from, x.to, x.before, x.after]) }, card: S.card && S.card.notice ? S.card.notice.what : null, wall: S.wall && { since: S.wall.since, tries: S.wall.tries }, shelf: S.rematch.length
+      stuck: { on: k.on && { place: k.on.place, change: k.on.change, from: k.on.from, before: k.on.before, after: k.on.after }, past: k.past.map(x => [x.place, x.change, x.from, x.to, x.before, x.after]) }, still: S.still && { on: S.still.on, was: S.still.was, said: S.still.said, level: S.still.line.map(l => l.slice(0, 2)) }, fewer: S.fewer, notNow: S.skips, card: S.card && S.card.notice ? S.card.notice.what : null, wall: S.wall && { since: S.wall.since, tries: S.wall.tries }, shelf: S.rematch.length
     };
   };
   T.report = async function (S) {
@@ -82,7 +82,7 @@
       format: 'playtest', app: TR.version, made: new Date().toISOString(), rounds: S.rounds, puzzles: S.puzzles, level: S.level && +S.level.G.toFixed(2), intro: S.intro, open: S.now ? [S.now.mode, S.now.step && S.now.step.type].filter(Boolean).join(' ') : null,
       device: { ua: navigator.userAgent, screen: [screen.width, screen.height], view: [v.w, v.h], dpr: devicePixelRatio, touch: navigator.maxTouchPoints, dark: matchMedia('(prefers-color-scheme: dark)').matches, text: S.settings.text, look: S.settings.look, saved: TR.store.persistent, frames: T.frames },
       ratings: p.rated, notes: p.notes, errors: T.errors.slice(-20), types: by, lines: Object.fromEntries(Object.entries(S.lines).map(([k, l]) => [k, { found: Object.keys(l.found), named: l.named && l.named.name, stops: Object.keys(l.stops) }])),
-      loop: T.loop(S), log: S.debug || [], last: rows.slice(-60).map(r => [r.round, r.recipe, r.first === true ? 1 : r.passed ? 'pass' : r.skipped ? 'skip' : r.help ? 'help ' + r.help : r.first === null ? '' : 0, r.second === null ? '' : r.second ? 1 : 0, r.end, Math.round(r.ms / 1000), r.first === false ? r.answer : undefined])
+      loop: T.loop(S), log: S.debug || [], last: rows.slice(-60).map(r => [r.round, r.recipe, r.first === true ? 1 : r.passed ? 'pass' : r.skipped ? 'skip' + (r.why ? ' ' + r.why : '') : r.help ? 'help ' + r.help : r.first === null ? '' : 0, r.second === null ? '' : r.second ? 1 : 0, r.end, Math.round(r.ms / 1000), r.first === false ? r.answer : undefined])
     };
   };
   /** Sends the report to the page's own database when this is the private test page, and always offers to copy it. */

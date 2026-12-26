@@ -37,7 +37,7 @@
     const report = (ok, passed) => { if (!o.report || (info && info.told)) return; info = Object.assign({}, info, { told: true }); o.report(ok, passed); };
     show(); document.body.dataset.at = 'item'; if (!o.test) S.here = side ? mode : 'now';
     F.screen = TR.itemScreen(root, item, Object.assign({
-      dots: o.dots, title: o.title, note: o.note, role: step.role, state: o.state, unlimited: o.unlimited, sealed: o.sealed, single: o.single, noSkip: o.noSkip, onLabel: o.onLabel, count: counts || step.role === 'piece', left: !!S.settings.left,
+      dots: o.dots, title: o.title, note: o.note, role: step.role, state: o.state, unlimited: o.unlimited, sealed: o.sealed, single: o.single, noSkip: o.noSkip, onLabel: o.onLabel, count: counts || step.role === 'piece', why: LEARN.includes(mode) && (counts || step.role === 'piece'), left: !!S.settings.left,
       cue: asks && asks.stage === 'cued' ? Q.name[asks.move] : o.cue ? Q.name[o.cue] : null, after: !!(asks && asks.ask), help: HELP.includes(mode) && !step.shown && step.role !== 'lesson', helpKnown: !!S.seen.help, onHelpKnown: () => { S.seen.help = 1; save(); }, quick: HELP.includes(mode) && !step.shown && step.role !== 'lesson',
       onState: st => {
         F.touch(); if (o.save) o.save(st); else if (!o.test) { const x = Object.assign({ mode, step: mode === 'controls' ? S.plan.step : o.keep || step, state: st, before: info }, o.extra); x.t = Date.now(); if (side) (S.side = S.side || {})[mode] = x; else S.now = x; }
@@ -60,7 +60,7 @@
         const learn = LEARN.concat('intro').includes(mode) && !step.shown && (counts || step.role === 'case'), out = learn || mode === 'wall' ? R.left(S, step, item, r, day) : { lit: false };
         if (learn && mode !== 'intro') { Q.first(S, step, item, r, day); helped(step, r); }
         if (learn && counts) { sisters(step, item, r); if (r.first !== null && !r.fits) { const t = TR.type(step.type); sum.ms += r.ms; sum.pace += t.secs[1] * (S.speed || 1) * 1000; R.pace(S, step, r.ms); } }
-        if (mode === 'round') sum.seq.push(r.skipped ? 'skip' : r.first ? 2 : r.solved ? 1 : 0); if (step.dry && !S.seen['dry:' + item.place]) sum.dry = item.place; if (r.solved && r.first === false) sum.second++; if (step.rematch && r.solved && !r.helped) sum.rematch = true;
+        if (mode === 'round') sum.seq.push(r.skipped ? 'skip' : r.first ? 2 : r.solved ? 1 : 0); if (step.dry && S.seen['dry:' + item.place] !== TR.trained(item.place).length) sum.dry = item.place; if (r.solved && r.first === false) sum.second++; if (step.rematch && r.solved && !r.helped) sum.rematch = true;
         if (out.lit) { sum.lit.push(item.place); TR.sound.play('place'); }
         if (step.role === 'case' && !r.skipped) { S.seenSettings = S.seenSettings || {}; S.seenSettings[item.setting] = (S.seenSettings[item.setting] || 0) + 1; }
         o.then(r, item); save(); if (out.askFewer) fewer(TR.type(step.type));
@@ -73,9 +73,10 @@
     const role = ['round', 'stay', 'rematch'].includes(o.mode || 'round') ? step.shown ? 'lesson' : step.role : o.mode;
     TR.store.addRow(Object.assign({ round: S.round, place: S.plan ? S.plan.i : S.intro, type: step.type, recipe: item.recipe, level: item.level, difficulty: +L.difficulty(item).toFixed(2), expected: info && info.expected !== null && info.expected !== undefined ? +info.expected.toFixed(3) : step.pair && step.exp !== undefined ? step.exp : null,
       role, view: innerWidth + 'x' + innerHeight, first: r.first, answer: r.firstAnswer, end: r.end, second: r.second, solved: r.solved, tapMs: r.tapMs, ms: r.ms, refuted: r.refuted, trap: r.trap, tests: r.tests, law: item.law ? { id: item.law.id, without: r.without, turned: item.law.turned, open: item.law.open } : null, skipped: r.skipped, fits: r.fits, setting: item.setting,
-      help: r.help || 0, move: asks ? asks.move : item.trap ? item.trap.move : null, stage: asks ? asks.stage : null, asked: r.asked || null, passed: !!r.passed }, step.part ? { part: step.part } : {}, step.rematch ? { rematch: true } : {}, step.pair ? { pair: step.pair, met: step.met || 0 } : {}, step.guided ? { guided: true } : {}));
+      help: r.help || 0, move: asks ? asks.move : item.trap ? item.trap.move : null, stage: asks ? asks.stage : null, asked: r.asked || null, passed: !!r.passed }, r.why ? { why: r.why } : {}, step.part ? { part: step.part } : {}, step.rematch ? { rematch: true } : {}, step.pair ? { pair: step.pair, met: step.met || 0 } : {}, step.guided ? { guided: true } : {}));
   }
-  const fewer = t => U.sheet(`<h2>Fewer of these?</h2><p>You skipped ${esc(nameOf(t.place, true))} three times.</p><div class="row"><button class="btn" data-act="no">Keep them</button><button class="btn go" data-act="yes">Fewer</button></div>`, { label: 'Fewer of these', on: (a, b, close) => { if (a === 'yes') (S.fewer = S.fewer || {})[t.kind] = true; close(); }, onClose: save });
+  /** Asked at every third "Not now" to the same type. What it says is true of this type alone, and so is the wish; the way back stands under You. */
+  const fewer = t => U.sheet(`<h2>Fewer of these?</h2><p>${Up(NUM[S.skips[t.id]] || String(S.skips[t.id]))} times you said “Not now” to <b>${esc(nameOf(t.place))}</b>.</p><div class="row"><button class="btn" data-act="no">Keep them</button><button class="btn go" data-act="yes">Fewer</button></div><p class="sm mute">You can take it back under You.</p>`, { label: 'Fewer of these', on: (a, b, close) => { if (a === 'yes') C.askFewer(S, t.id); close(); }, onClose: save });
 
   function pause(step, item, o) {
     const pace = ['round', 'intro', 'controls', 'stay'].includes(o.mode || 'round'), send = step.role === 'practice' && M.free(item);
@@ -119,7 +120,7 @@
   const paces = (cls, attr) => Object.keys(PACE).filter(a => a !== 'normal' || S.settings.pace !== 'normal').map(a => `<button class="${cls}" ${attr}="${a}"${a === 'normal' ? '' : ` aria-pressed="${S.settings.pace === a}"`}>${S.settings.pace === a && a !== 'normal' ? U.icon('ok') : ''}${PACE[a]}</button>`).join('');
   /** Sets what was tapped: 'easier', 'normal' or 'harder'. The puzzle that waits (on the card, on Play, behind a guided one) is dealt anew for it, unless it prepares a line. */
   F.pace = a => {
-    if (!PACE[a] || S.settings.pace === a) return; S.settings.pace = a; const at = document.body.dataset.at, n = S.now, waits = n ? n.mode === 'controls' && !!(n.step && n.step.recipe) : !!S.plan && (at === 'card' || at === 'page'); let dealt = true;
+    if (!PACE[a] || S.settings.pace === a) return; if (S.settings.pace === 'harder') S.askedHarder = S.round; S.settings.pace = a; const at = document.body.dataset.at, n = S.now, waits = n ? n.mode === 'controls' && !!(n.step && n.step.recipe) : !!S.plan && (at === 'card' || at === 'page'); let dealt = true;
     if (waits) { S.now = null; dealt = !!(C.again && C.again(S)); S.now = n ? Object.assign(n, { step: S.plan.step }) : null; } save();
     if (at === 'card') F.card(); else if (at === 'page') TR.app.redraw();
     U.toast((a === 'normal' ? 'Back to the usual' : PACE[a]) + (S.intro < P().first_session.before_the_map.length ? ' from the first round on.' : dealt ? ' from the next puzzle on.' : ' from the puzzle after this one.'));
@@ -165,10 +166,11 @@
     const g = list.find(x => !S.seen[x[1]]), it = g && TR.scripted(s.type, g[0]); if (g && !it) { S.seen[g[1]] = 1; return guided(s, list, null, then); } if (!g) return then();
     puzzle({ what: 'puzzle', type: s.type, recipe: it.recipe, role: 'lesson', slot: 'controls' }, { mode: 'controls', keep: s, extra: { name: g[0] }, state: n && n.name === g[0] ? n.state : null, title: (S.places[it.place] && S.places[it.place].n ? '' : 'New: ') + nameOf(it.place), then: () => { S.seen[g[1]] = 1; save(); guided(s, list, null, then); } });
   }
-  function next() {
+  const next = () => deal() ? step() : finish();
+  /** The next puzzle of the round, or null at its end. It is saved before anything else is shown, so that Play always has a picture of what comes. */
+  function deal() {
     const wasHard = S.hardSaid, hard = L.hard(S.level); if (hard && !wasHard) { S.hardSaid = true; if (S.settings.pace !== 'harder') U.toast('The next ones are a little easier. You can tap Harder any time.'); } if (!hard) S.hardSaid = false;
-    const s = S.plan.i < S.plan.slots.length ? C.fill(S, F.day()) : null; save();
-    if (s) return step(); finish();
+    const s = S.plan.i < S.plan.slots.length ? C.fill(S, F.day()) : null; save(); return s;
   }
   function line(s, n) {
     show(); TR.lineScreen(root, S, s.law, n && n.mode === 'line' ? n : null, first => { S.now = { mode: 'line', first, t: Date.now() }; S.here = 'now'; F.touch(); save(); }, x => { N.name(S, s.law, x.name, S.round, F.day()); tally().named = s.law; S.shownLine = s.law; TR.store.addEvent({ what: 'line', law: s.law, name: x.name, firstTap: x.first, round: S.round }); over(s); next(); });
@@ -177,10 +179,10 @@
   const rate = (what, then) => S.settings.playtest && TR.playtest.after ? TR.playtest.after(S, what, save, then) : then();
   function lesson(s, n, test) {
     show(); let now = n || null; const keep = x => { now = Object.assign({ mode: 'lesson', move: s.move }, now, x, { t: Date.now() }); if (!test) { S.now = now; S.here = 'now'; F.touch(); save(); } };
-    const play = (p, o) => new Promise(ok => puzzle(p, { mode: 'lesson', dots: test ? null : dots(), title: 'Lesson', cue: o.cue ? s.move : null, state: o.state, save: st => keep({ step: p, state: st }), test, then: r => { show(); ok(r); } }));
+    const play = (p, o) => new Promise(ok => puzzle(p, { mode: 'lesson', dots: test ? null : dots(), title: 'Lesson', cue: o.cue ? s.move : null, state: o.state, save: st => keep({ step: p, state: st }), test, then: (r, item) => { if (item && !test) C.saw(S, item); show(); ok(r); } }));      // its idea has been met, though nothing counts it
     TR.lessonScreen(root, S, s.move, { play, save: keep, state: n }, () => {
       show(); if (!test) S.here = null; if (test) return rate({ what: 'lesson', move: s.move, test }, home);
-      Q.taught(S, s.move, F.day()); over(s); rate({ what: 'lesson', move: s.move }, next);
+      Q.taught(S, s.move, F.day()); over(s); const more = deal(); rate({ what: 'lesson', move: s.move }, () => more ? step() : finish());
     });
   }
 
@@ -246,14 +248,14 @@
   function stopHere() { if (S.visit.said || S.visit.rounds < P().round.suggest_stop_after) return 0; S.visit.said = true; return S.visit.rounds; }
 
   /* ---------- the one notice of a card ---------- */
-  /** Every idea this place has for the player's height was solved three times: said once. */
-  const dry = t => { if (!t.dry || S.seen['dry:' + t.dry]) return null; S.seen['dry:' + t.dry] = 1; return { what: 'dry', place: t.dry }; };
-  /** Most of the last first tries were right and took next to no time (TR.record.tooEasy), also during the start. */
+  /** The player has met every idea this place has around their height (TR.composer.dry): said once, and again only when new ideas have come and gone. */
+  const dry = t => { const n = t.dry && TR.trained(t.dry).length; if (!n || S.seen['dry:' + t.dry] === n) return null; S.seen['dry:' + t.dry] = n; return { what: 'dry', place: t.dry }; };
+  /** Most of the last first tries were right and took next to no time (TR.record.tooEasy), also during the start. Who doesn't take it isn't asked again for thirty rounds, and neither is who has just come back from Harder. */
   function quick() {
     if (!R.tooEasy(S) || S.round - (S.askedHarder === undefined ? -99 : S.askedHarder) < P().loop.quick_round.every_rounds) return null;
     S.askedHarder = S.round; return { what: 'harder' };
   }
-  const WALL = [3, 4], walls = () => (S.walls || []).concat(S.wall || []);
+  const WALL = P().wall.cracked_sisters, walls = () => (S.walls || []).concat(S.wall || []);
   /** The puzzles with the idea of a wall, first tries only. */
   function sisters(step, item, r) { for (const w of walls()) if (!w.told && w.type === step.type && w.recipe.split('~')[2] === item.idea && (r.first !== null || r.helped)) w.sisters = (w.sisters || []).concat(r.first ? 1 : 0).slice(-WALL[1]); }
   const date = d => new Date(d * 864e5).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' });
@@ -266,8 +268,9 @@
     solutions: n => ({ text: `${kindName(n.kind)}: the twelve sealed ones are done. Their solutions are open.`, go: ['set', 'Look at them'] }),
     yours: n => { const m = Q.mine(S).find(x => x.move === n.move); return { text: `“${Q.name[n.move]}” is yours now. ${m ? TR.pool.misses(m.misses) : ''}`, invite: true }; },
     goal: n => ({ text: `${n.rounds} rounds this week. That was your goal.` }),
-    stuck: n => ({ text: n.end ? `${n.place ? nameOf(n.place) : kindName(n.kind)}, counted again: ${n.after[0]} of ${n.after[1]} right first time. Before: ${n.before[0]} of ${n.before[1]}.` : `${n.place ? nameOf(n.place) : kindName(n.kind)} has been tough lately. For the next rounds ${n.change === 'cue' ? `“${Q.name[n.move]}” stands there with you again.` : 'it comes one step lower.'}`, invite: !n.end, lead: 'Ask how others see it:' }),
-    dry: n => ({ text: `You’ve seen what ${stop(nameOf(n.place)).replace(/[.]$/, '')} holds for now. More comes with the next build.` }),
+    stuck: n => ({ text: n.end ? `${n.place ? nameOf(n.place) : kindName(n.kind)}, counted again: ${n.after[0]} of ${n.after[1]} right first time. Before: ${n.before[0]} of ${n.before[1]}.${n.change === 'lower' ? n.stays ? ' It stays one step lower.' : ' It goes up a step again.' : ''}` : `${n.place ? nameOf(n.place) : kindName(n.kind)} has been tough lately. ${n.change === 'cue' ? `“${Q.name[n.move]}” stands there with you again.` : `For ${P().stuck.change_for_rounds} rounds it comes one step lower.`}`, invite: !n.end, lead: 'Ask how others see it:' }),
+    still: n => { const W = P().stuck.whole, long = `for ${P().stuck.change_for_rounds} rounds`; return n.up ? { text: `${S.round - n.from} rounds ago you stood still. Overall you’re about ${n.by < 1 ? 'half a height' : n.by === 1 ? 'one height' : String(n.by).replace('.5', '½') + ' heights'} higher now.` } : { text: `Overall you’re no higher than ${W.after_puzzles} puzzles ago. ${{ quick: () => `Many misses were the quick answer, so “${Q.name[n.move]}” stands there with you again.`, easy: () => `Hardly any puzzle was hard for you, so ${long} every round has a hard one.`, same: () => `Half of the last ${W.look_back} came from ${NUM[W.same_places]} places, so ${long} others come first.`, none: () => `So ${long} the mix changes: kinds you haven’t seen for long come first.` }[n.why]()}`, invite: true, lead: 'Ask what helped others:' }; },
+    dry: n => ({ text: `You’ve met every idea near your height in ${stop(nameOf(n.place))} Now they come back with new pictures.` }),
     wall: n => ({ text: `The wall of ${date(n.since)}: by ${date(n.day)} you had solved ${NUM[n.right]} of the last four with the same idea, first try.${n.fell ? '' : ' It still stands.'}` }),
     harder: () => ({ text: 'That was quick. Harder?', go: ['harder', 'Harder'] })
   }, NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
@@ -341,7 +344,7 @@
     const again = () => { if (!S.open.includes(type)) C.open(S, type); const s = C.puzzle(S, type, 'stay', P().round.targets.second); if (!s) return back(); save(); const item = TR.remake(s.recipe); show1(s, C.guides(S, type, item.idea, item)); };
     /* the guided puzzles this one needs, beside the round: they never touch its open puzzle */
     const show1 = (s, list) => { if (!list.length) return run(s); const [name, seen] = list[0], it = TR.scripted(type, name); if (!it) return show1(s, list.slice(1)); puzzle({ what: 'puzzle', type, recipe: it.recipe, role: 'lesson', slot: 'controls' }, { mode: 'stay', title: 'New: ' + nameOf(p), then: r => { if (!r) return back(); S.seen[seen] = 1; save(); show1(s, list.slice(1)); } }); };
-    const run = (s, n) => puzzle(s, { mode: 'stay', title: nameOf(p), state: n && n.state, before: n && n.before, then: r => { U.full(root, `<h1>${r && r.solved ? 'Another one?' : 'One more?'}</h1><p>${esc(stop(nameOf(p)))} Height ${S.places[p].gauge}: ${esc(TR.places[p].levels[(Math.max(1, S.places[p].gauge) - 1) >> 1])}.</p>${s.dry && !S.seen['dryp:' + p] ? `<p>${S.seen['dryp:' + p] = 1, WORDS.dry({ place: p }).text}</p>` : ''}<button class="btn" data-back>Back to the map</button>`, 'One more', again); also('[data-back]', () => { root.onclick = null; back(); }); } });
+    const run = (s, n) => puzzle(s, { mode: 'stay', title: nameOf(p), state: n && n.state, before: n && n.before, then: r => { U.full(root, `<h1>${r && r.solved ? 'Another one?' : 'One more?'}</h1><p>${esc(stop(nameOf(p)))} Height ${S.places[p].gauge}: ${esc(TR.places[p].levels[(Math.max(1, S.places[p].gauge) - 1) >> 1])}.</p>${s.dry && S.seen['dryp:' + p] !== TR.trained(p).length ? `<p>${S.seen['dryp:' + p] = TR.trained(p).length, esc(WORDS.dry({ place: p }).text)}</p>` : ''}<button class="btn" data-back>Back to the map</button>`, 'One more', again); also('[data-back]', () => { root.onclick = null; back(); }); } });
     const now = S.side && S.side.stay; if (now && now.step.type === type && now.step.role === 'practice') return run(now.step, now); if (!S.plan) C.start(S, F.day()); again();
   };
   /** One more thing to tap on a page of U.full. */
@@ -352,7 +355,7 @@
     F.touch(); const x = S.rematch[i]; if (!x) return; if (!S.plan) C.start(S, F.day()); const t = TR.type(x.type), idea = t && !M.closed(S, t.kind) && TR.trained(t.place).find(q => q.id === x.idea), now = S.side && S.side.rematch, open = now && now.step.type === x.type && now.step.recipe.split('~')[2] === x.idea ? now : null;
     const it = idea && (open ? TR.remake(open.step.recipe) : TR.make(x.type, x.idea, x.level, TR.hash(S.player + S.puzzles + Date.now()))); if (!it) return U.toast('This one can’t come back right now.');
     puzzle({ what: 'puzzle', type: x.type, recipe: it.recipe, role: 'practice', slot: 'rematch', p: null, law: null, expected: null, rematch: true }, { mode: 'rematch', title: 'Rematch', state: open && open.state, before: open && open.before, leaving: () => { S.rematch = S.rematch.filter(q => q !== x); }, then: r => { save(); const id = t.place, won = r && r.solved && !r.helped, h = S.places[id]; TR.map.fit(S); const y = TR.clamp((TR.map.point(id) || [0, 0])[1] - 92, 0, TR.map.H - 184);
-      if (won) TR.sound.play('place'); U.full(root, `<h1>${won ? 'Got it this time.' : r && r.solved ? 'Solved, with a hint.' : 'It stays on the shelf.'}</h1><div class="hill-view come">${TR.map.svg(S, { crop: [0, y, 360, 184], glow: won ? id : null, grow: won })}</div><p>${won ? `${stop(nameOf(id))} Height ${h.gauge}: ${esc(TR.places[id].levels[(Math.max(1, h.gauge) - 1) >> 1])}.` : 'Another sister comes back in a later round.'}</p>`, 'Next', home); } });
+      if (won) TR.sound.play('place'); U.full(root, `<h1>${won ? 'Got it this time.' : r && r.solved ? 'Solved, with a hint.' : r && r.skipped ? 'Off the shelf.' : 'It stays on the shelf.'}</h1><div class="hill-view come">${TR.map.svg(S, { crop: [0, y, 360, 184], glow: won ? id : null, grow: won })}</div><p>${won ? `${stop(nameOf(id))} Height ${h.gauge}: ${esc(TR.places[id].levels[(Math.max(1, h.gauge) - 1) >> 1])}.` : r && r.skipped ? 'This one doesn’t wait for you any more.' : 'Another sister comes back in a later round.'}</p>`, 'Next', home); } });
   };
 
   /* ---------- Climb: the ladder of the week (js/ui/climb.js) ---------- */

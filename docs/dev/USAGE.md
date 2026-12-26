@@ -302,6 +302,9 @@ The counts of "found" are the numbered points in each report, not single puzzles
 | Engine, last look, reviewer B | reviewer | Opus | max | 751,514 | engine | 18 found, 4 serious | B alone: *Show it* does nothing at the first tap in 15 kinds, the plateau nobody looks for, a third of late rounds with nothing new; A alone: weakest players too hard for good, strong ones too easy at the start, the catch-up makes the level wander, a false sentence in *Fewer*; both: slips, kinds that stand out, skipping |
 | Engine, last look, reviewer A | reviewer | Fable | max | 190,077 | engine | 19 found, 7 serious | see B; tokens since the last restart only |
 | Backlog of small puzzle points | builder | Opus | max | 176,929 | probe, guess, pen, films, rival, cases, order.machines | nine points, numbers before and after; tokens since the last restart only | |
+| Last look at the puzzles, second half | reviewer | Opus | high | 505,275 | 26 kinds and 40 cases, 278 puzzles solved before looking | 9 found, 4 serious | no other reviewer on this half; all four slipped through two or three earlier reviews |
+| Engine fixes, part 2: the flow | builder | Opus | max | 578,153 | engine and screens, 16 points | the plateau check, skip with a reason, *Fewer*, hard puzzle in every kind of round; F8 for the weakest missed | |
+| Last look at the puzzles, first half | reviewer | Fable | max | 572,699 | 27 kinds, own solvers for ten of them | 16 found, 3 serious | no other reviewer on this half; tokens since the last restart only |
 
 "Last run": a restart of the machine at about 18:04 UTC stopped these six builders after two to three hours. They went on from their saved state, and only the part after the restart has a number.
 

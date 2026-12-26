@@ -23,10 +23,10 @@
       settings: { look: 'auto', text: 100, sound: true, pace: 'normal', playtest: true, left: false, unseen: false },
       draws: { kinds: r.shuffle([0, 1, 2, 3, 4, 5]), seed: r.int(2 ** 31), visitors: r.shuffle(VISITORS) },      // kinds: places in params.draw.list, the first three are the early ones
       intro: 0, round: 0, rounds: 0, puzzles: 0, more: 0, restored: 0, level: TR.level ? TR.level.start() : null,
-      open: [], places: {}, sinceNew: 0, born: {}, lines: {}, rematch: [], wall: null, met: {}, skips: {}, log: [], moves: { fits: move(), settle: move(), else: move() }, lessons: [], helped: {},
+      open: [], places: {}, sinceNew: 0, born: {}, lines: {}, rematch: [], wall: null, skips: {}, fewer: {}, log: [], moves: { fits: move(), settle: move(), else: move() }, lessons: [], helped: {},
       goal: null, week: { id: null, rounds: 0 }, sealed: { on: !!(TR.brand && TR.brand.draw), band: null, level: null, order: {}, done: {}, last: 0, seenPage: false, opened: {}, shown: {} },
-      visitors: { done: {}, now: null, last: 0, notToday: null }, pieces: {}, partner: { idea: null, story: null, start: 0, last: 0, at: 0, told: 0 }, climb: null, climbs: [], stuck: { on: null, past: [], quiet: {}, tries: {} }, poolCode: id(),
-      plan: null, now: null, next: null, seen: {}, told: {}, daily: {}, visit: { at: 0, rounds: 0, n: 0, past: [], lesson: false, visitor: false, stay: {} }, caseDay: { day: null, n: 0 }, casesMet: {}, lit: {}, made: { machines: [], worlds: [] }
+      visitors: { done: {}, now: null, last: 0, notToday: null }, pieces: {}, partner: { idea: null, story: null, start: 0, last: 0, at: 0, told: 0 }, climb: null, climbs: [], stuck: { on: null, past: [], quiet: {}, tries: {} }, still: { line: [], now: [0, 0, 0, 0, 0, 0], seq: [], on: null, was: null, said: null }, poolCode: id(),
+      plan: null, now: null, seen: {}, told: {}, daily: {}, visit: { at: 0, rounds: 0, n: 0, past: [], lesson: false, visitor: false, stay: {} }, caseDay: { day: null, n: 0 }, casesMet: {}, made: { machines: [], worlds: [] }
     };
   };
   /** Old saves are brought up to date here. A save from a newer version is left alone. */
@@ -42,6 +42,8 @@
       if (core.stuck.on && core.stuck.on.said === false) core.stuck.on = null;
     }
     if (before && (core.round >= TR.params.draw.early_from_round || core.open.some(t => { const x = TR.type(t); return x && TR.params.draw.list.includes(x.kind); }))) core.sealed.on = false;      // the draw is for players from the start on: not for somebody who has practised one of the six kinds, or is past the rounds in which the first of them come
+    for (const k in core.skips) if (/^\d+$/.test(k)) delete core.skips[k];      // skips used to be counted per kind; "Not now" is counted per type
+    for (const k of ['met', 'lit', 'next']) delete core[k]; for (const p of Object.values(core.places)) delete p.skips;      // nobody reads them
     core.settings = Object.assign(f.settings, core.settings);
     core.v = VERSION;
     return core;

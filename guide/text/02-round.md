@@ -20,7 +20,7 @@ A second look is worth a lot. In one study 1,729 adults each tried a few of 800 
 %bars second-try | 100 | % | Right by the second try = 73 | Right at the first try = 60
 
 ## You can always
-- **Skip.** The puzzle’s sister waits on the shelf. After {{p.recovery.after_misses_in_a_row|word}} skips in a row you get an easier one.
+- **Skip.** One tap says why: *Too easy*, *Too hard* or *Not now*. After {{p.recovery.after_misses_in_a_row|word}} in a row that were too hard you get an easier one.
 - **Say “My rule fits too”.** Some puzzles have this button. If your rule really fits everything you were shown, the puzzle doesn’t count for or against you.
 - **Pause.** The two bars at the top left keep everything as it is.
 - **Stop.** After every round there are two buttons of the same size, *Continue* and *Enough for now*. After {{p.round.suggest_stop_after|word}} rounds in a row the app says once that this is a good place to stop.

@@ -12,7 +12,7 @@
   /* ---------- what do the three have in common? told(first) when the sentence is found; now: { first } if it was found before ---------- */
   TR.lineScreen = function (root, S, law, now, told, done) {
     const l = S.lines[law], L = TR.laws[law], items = Object.values(l.found).slice(0, 3).map(f => itemOf(f.recipe)).filter(Boolean), order = TR.rng(S.player + law).shuffle([0, 1, 2, 3]).filter(k => !k || !items.every(i => lawOf(i).holds[k]))      /* a second sentence that is true in all three isn't offered */, gone = new Set(); let first = null, busy = false; if (now) { first = now.first; return naming(); }
-    root.innerHTML = `<div class="full"><div class="in"><h1>One thought solved all three. Which?</h1><div class="thumbs">${items.map(i => thumb(i)).join('')}</div><div class="says">${order.map(k => `<button data-k2="${k}">${esc(L.say[k])}</button>`).join('')}</div></div><div class="foot"><p class="mute sm" aria-live="polite" id="hint">Tap a sentence. The three puzzles show whether it is true for all of them.</p></div></div>`;
+    root.innerHTML = `<div class="full"><div class="in"><h1>One thought runs through all three. Which?</h1><div class="thumbs">${items.map(i => thumb(i)).join('')}</div><div class="says">${order.map(k => `<button data-k2="${k}">${esc(L.say[k])}</button>`).join('')}</div></div><div class="foot"><p class="mute sm" aria-live="polite" id="hint">Tap a sentence. The three puzzles show whether it is true for all of them.</p></div></div>`;
     const T = U.$$('.thumb', root), hint = U.$('#hint', root);
     root.onclick = async e => {
       const b = e.target.closest('[data-k2]'); if (!b || busy || gone.has(+b.dataset.k2)) return; const k = +b.dataset.k2; if (first === null) first = k; busy = true; TR.sound.play('set');
