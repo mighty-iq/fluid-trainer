@@ -24,7 +24,7 @@ body:has(.climb) .noteb{right:auto;left:8px}
 .map-do{display:flex;gap:10px;flex-wrap:wrap}.map-do .btn{flex:1 1 140px}
 
 /* you */
-.mine{display:grid;gap:8px;margin:0;padding:0;list-style:none}.mine li{border-left:4px solid var(--ink);padding:2px 0 2px 12px;font-weight:600;line-height:1.35}
+ul.mine{display:grid;gap:8px;margin:0;padding:0;list-style:none}ul.mine li{border-left:4px solid var(--ink);padding:2px 0 2px 12px;font-weight:600;line-height:1.35}
 .guests{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(136px*var(--fs)),1fr));gap:10px}.guest{border:1.5px solid var(--edge);border-radius:14px;background:var(--panel);padding:8px 10px 10px;display:grid;gap:4px;text-align:left;font-weight:700;line-height:1.2;align-content:start}.guest svg{width:100%;height:auto;max-height:84px;display:block}.guest small{font-weight:500;color:var(--mute);font-size:calc(13px*var(--fs))}
 .opt{flex-wrap:wrap}.opt>span:first-child{flex:1 1 120px}
 .wall-btn{border-color:var(--ink)}

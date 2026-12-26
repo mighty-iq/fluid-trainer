@@ -83,14 +83,14 @@
   const front = (steps, asked, shown) => `m${VERSION}.${steps.map(([op, k]) => kind(op)[1] + k).join('')}.${asked}.${shown === null ? '-' : shown}`;
   /** Cards inside a sentence: "+2, then triples, then never more than 8". Where that gets too long: "at most 8", and where that still does: "rest of 4". */
   const SHORT = { cap: 'at most ', least: 'at least ', to: 'missing to ', left: 'left after packs of ', only: 'packs of ' }, TINY = Object.assign({}, SHORT, { left: 'rest of ', '/': '÷', '*': '×' });
-  const inside = steps => [{}, SHORT, TINY].map(W => steps.map(s => s[0] === '+' || s[0] === '-' ? sign(s) : W[s[0]] ? W[s[0]] + s[1] : tell(s).replace(/^gives /, '')).join(', then '));
+  const inside = steps => [{}, SHORT, TINY].map(brief => steps.map(s => s[0] === '+' || s[0] === '-' ? sign(s) : brief[s[0]] ? brief[s[0]] + s[1] : tell(s).replace(/^gives /, '')).join(', then '));
   /** What one sees from outside, if a lighter machine than these cards does the same; else null. */
   const outside = (twin, steps) => twin && twin.w < weight(steps) - 1e-9 && !TR.same(twin.r, { s: steps }) ? W.tell(twin.r) : null;
   const fit = (l, words, letters) => l.find(t => t.split(/\s+/).length <= words && t.length <= letters) || l[l.length - 1];
   function words(steps, asked, shown, door, view, all) {
     const l = inside(steps), I = l.map(t => `Inside: ${t}.`), y = all[asked], out = view ? ` From outside: ${/[:.]/.test(view) ? `“${view}”` : view}.` : '', no = door ? ` ${shown} → ${all[shown]} only looked like “${tell(door)}”.` : '';
-    const wins = I.flatMap(t => [`${y} it is. ${t}`, `${y}. ${t}`]), room = wins.filter(t => t.length < 48 || t.length > 55);      // the box adds “Three tests would have done.” up to 84 letters in all, and with large text only 76 fit
-    return { win: fit(room.concat(wins), 14, 70), why: fit([out + no, out, no, ''].flatMap(t => I.map(i => i + t)), 25, 170), short: fit(l, 99, 48) };
+    const wins = I.flatMap(t => [`${y} it is. ${t}`, `${y}. ${t}`]).concat(`${y}. ${I[2].replace(/, then /g, ', ')}`).filter(t => t.length < 48 || t.length > 55);      // the box adds “Three tests would have done.” up to 84 letters in all, and with large text only 76 fit
+    return { win: fit(wins, 14, 70), why: fit([out + no, out, no, ''].flatMap(t => I.map(i => i + t)), 25, 170), short: fit(l, 99, 48) };
   }
   /** Probe the box makes the puzzle, or null if it finds a fault. The same cards, question and shown run give the same puzzle on every device. For one question in twenty it hangs on the draw whether its search gets there, so it draws up to six times. */
   function* make(steps, asked, shown, view) {

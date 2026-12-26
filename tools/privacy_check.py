@@ -26,6 +26,8 @@ It fails (exit 1) on any of these:
   - a time labelled UTC that lies after its commit's own time (a local clock written as UTC);
   - a session folder or session id (the harness's /tmp scratchpad path carries the chat session's id);
   - camera or location metadata in an image (EXIF make, model or GPS; XMP GPS);
+  - in a PDF (its information and its XMP): an author, creator or producer other than the Chimera community, a date that
+    isn't marked as UTC, or information that can't be read (encrypted, or a filter this script doesn't know);
   - a file identical (SHA-256) to one the owner sent;
   - a file named like a private one (BRIEF.md, RULES.md, .privacy.local);
   - any private string listed in .privacy.local or in PRIVACY_STRINGS.
@@ -222,14 +224,68 @@ def image_meta(data, where, rep):
             rep.add(where, 'camera or location metadata in an image', f'{key}')
 
 
-def pdf_text(data):
+PDF_MAKER = 'Chimera community'      # the only name a PDF of ours may carry
+PDF_ESC = {b'n': b'\n', b'r': b'\r', b't': b'\t', b'b': b'\b', b'f': b'\f'}
+PDF_STRING = rb'\((?:[^()\\]|\\.|\((?:[^()\\]|\\.)*\))*\)|<[0-9A-Fa-f\s]*>'
+PDF_UTC = re.compile(r"^D:\d{4,14}(?:Z(?:00'?00'?)?|[+-]00'?(?:00'?)?)$")
+XMP_UTC = re.compile(r'^\d{4}-\d\d-\d\dT[\d:.]+(?:Z|[+-]00:00)$')
+
+
+def pdf_string(raw):
+    """The text of a string as it stands in a PDF: (literal) or <hex>, one byte a letter or UTF-16."""
+    if raw[:1] == b'<':
+        h = re.sub(rb'\s', b'', raw[1:-1]); out = bytes.fromhex((h + b'0' * (len(h) % 2)).decode())
+    else:
+        out = re.sub(rb'\\([0-7]{1,3}|\r?\n|.)', lambda m: bytes([int(m[1], 8) & 255]) if m[1][:1].isdigit() else b'' if m[1][-1:] == b'\n' else PDF_ESC.get(m[1], m[1]), raw[1:-1], flags=re.S)
+    if out[:2] in (b'\xfe\xff', b'\xff\xfe'):
+        return out.decode('utf-16', 'replace')
+    return out[3:].decode('utf-8', 'replace') if out[:3] == b'\xef\xbb\xbf' else out.decode('latin-1')
+
+
+def pdf_parts(data):
+    """The file as it is, and every stream that can be unpacked."""
     parts = [data]
-    for m in re.finditer(rb'stream\r?\n(.*?)\r?\nendstream', data, re.S):
+    for m in re.finditer(rb'stream\r?\n(.*?)\r?\n?endstream', data, re.S):
         try:
-            parts.append(zlib.decompress(m.group(1)))
-        except Exception:
+            parts.append(zlib.decompressobj().decompress(m.group(1)))
+        except zlib.error:
             pass
-    return b'\n'.join(parts).decode('latin-1', 'replace')
+    return parts
+
+
+def pdf_text(data):
+    """Everything readable: the bytes, and the strings once more as text, because a path or a name can stand there as UTF-16 or in hex."""
+    parts = pdf_parts(data)
+    strings = [pdf_string(m.group(0)) for x in parts for m in re.finditer(rb'\((?:\\376\\377|\xfe\xff)(?:[^()\\]|\\.)*\)|<[Ff][Ee][Ff][Ff][0-9A-Fa-f\s]*>', x, re.S)]
+    return b'\n'.join(parts).decode('latin-1', 'replace') + '\n' + '\n'.join(strings)
+
+
+def pdf_meta(data, where, rep):
+    """Who made it, with what and when: the information dictionary (also inside object streams) and the XMP."""
+    if re.search(rb'/Encrypt\s*(?:\d+\s+\d+\s+R|<<)', data):
+        rep.add(where, 'an encrypted PDF', 'its information can’t be read'); return
+    parts = pdf_parts(data); objects = b'\n'.join(p for p in parts if b'beginbfchar' not in p[:4000])
+    for key, raw in re.findall(rb'/(Author|Creator|Producer|CreationDate|ModDate)\s*(' + PDF_STRING + rb'|\d+\s+\d+\s+R)', objects, re.S):
+        key = key.decode()
+        if raw.endswith(b'R'):
+            rep.add(where, 'PDF information that can’t be read', f'{key} points to another object'); continue
+        val = pdf_string(raw)
+        if key in ('Author', 'Creator', 'Producer'):
+            if val and val != PDF_MAKER:
+                rep.add(where, f'PDF {key.lower()} is not the {PDF_MAKER}', val[:80])
+        elif not PDF_UTC.match(val):
+            rep.add(where, 'a PDF date that is not marked as UTC', f'{key} {val[:40]}')
+    packets = [m.group(0).decode('utf-8', 'replace') for p in parts for m in re.finditer(rb'<rdf:RDF.*?</rdf:RDF>', p, re.S)]
+    if re.search(rb'/Type\s*/Metadata', objects) and not packets:
+        rep.add(where, 'PDF information that can’t be read', 'there is XMP, but not in a form this script knows')
+    for x in packets:
+        for key, val in re.findall(r'<(dc:creator|xmp:CreatorTool|pdf:Producer|pdf:Author|photoshop:\w+)\b[^>]*>(.*?)</\1>', x, re.S) + re.findall(r'\b(xmp:CreatorTool|pdf:Producer|pdf:Author|photoshop:\w+)="([^"]*)"', x):
+            for v in (re.findall(r'<rdf:li[^>]*>(.*?)</rdf:li>', val, re.S) or [val]):
+                if v.strip() and v.strip() != PDF_MAKER:
+                    rep.add(where, f'XMP {key} is not the {PDF_MAKER}', v.strip()[:80])
+        for key, val in re.findall(r'<(\w+:(?:\w*Date|when))\b[^>]*>([^<]*)<', x) + re.findall(r'\b(\w+:(?:\w*Date|when))="([^"]*)"', x):
+            if not XMP_UTC.match(val.strip()):
+                rep.add(where, 'an XMP date that is not marked as UTC', f'{key} {val.strip()[:40]}')
 
 
 def check_blob(data, path, where, cfg, rep, seen=None):
@@ -244,6 +300,7 @@ def check_blob(data, path, where, cfg, rep, seen=None):
         return
     if path.lower().endswith('.pdf') or data[:5] == b'%PDF-':
         check_text(pdf_text(data), where, cfg, rep)
+        pdf_meta(data, where, rep)
         return
     if path.lower().endswith('.zip') or data[:4] == b'PK\x03\x04':
         try:
@@ -345,6 +402,24 @@ def self_test():
     rep = Report(); check_blob(b'\x00\x01OTTO' + bytes(range(256)) * 8, 'font.woff2', 'sample', cfg, rep)
     if rep.items:
         ok = False; print('self-test: false alarm in a clean binary file', rep.items)
+    # one good PDF, and the same with one thing wrong each: in the information, in the XMP, packed or as it is
+    def small_pdf(author='Chimera ' + 'community', date="D:20260101120000+00'00'", xdate='2026-01-01T12:00:00Z', tool='Chimera ' + 'community', title=b'(The guide)', pack=False, more=b''):
+        xmp = f'<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF><rdf:Description xmp:CreatorTool="{tool}"><dc:creator><rdf:Seq><rdf:li>{author}</rdf:li></rdf:Seq></dc:creator><xmp:CreateDate>{xdate}</xmp:CreateDate></rdf:Description></rdf:RDF></x:xmpmeta>'.encode()
+        info = f'<</Author ({author})/Creator (Chimera community)/Producer <{"Chimera community".encode().hex()}>/CreationDate ({date})/Title '.encode() + title + b'>>'
+        stream = lambda kind, x: b'<<' + kind + b'/Length %d>>\nstream\n%s\nendstream' % (len(x), x)
+        body = b'1 0 obj\n' + (stream(b'/Type/ObjStm/Filter/FlateDecode', zlib.compress(info)) if pack else info) + b'\nendobj\n2 0 obj\n' + stream(b'/Type/Metadata/Subtype/XML' + (b'/Filter/FlateDecode' if pack else b''), zlib.compress(xmp) if pack else xmp) + b'\nendobj\n'
+        return b'%PDF-1.7\n' + body + more + b'trailer <</Info 1 0 R>>\n%%EOF\n'
+    path16 = ('/ho' + 'me/alice/guide.html').encode('utf-16')
+    path16 = b'<' + (path16 if path16[:2] == b'\xfe\xff' else b'\xfe\xff' + ('/ho' + 'me/alice/guide.html').encode('utf-16-be')).hex().encode() + b'>'
+    for pack in (False, True):
+        rep = Report(); check_blob(small_pdf(pack=pack), 'guide.pdf', 'sample', cfg, rep)
+        if rep.items:
+            ok = False; print('self-test: false alarm in a clean PDF', rep.items)
+        for what, args, rule in (('another author', {'author': 'Jane Doe'}, 'PDF author'), ('another author in the XMP', {'author': 'Jane Doe'}, 'XMP dc:creator'), ('a program that names itself', {'tool': 'Mozilla/5.0 (X11)'}, 'XMP xmp:CreatorTool'), ('a date with an offset', {'date': "D:20260101120000+02'00'"}, 'a PDF date'),
+                                 ('a date without a zone', {'date': 'D:20260101120000'}, 'a PDF date'), ('an XMP date with an offset', {'xdate': '2026-01-01T12:00:00+02:00'}, 'an XMP date'), ('a home folder in UTF-16', {'title': path16}, 'home-folder'), ('an encrypted PDF', {'more': b'<</Encrypt 9 0 R>>\n'}, 'an encrypted PDF')):
+            rep = Report(); check_blob(small_pdf(pack=pack, **args), 'guide.pdf', 'sample', cfg, rep)
+            if not any(x[1].startswith(rule) for x in rep.items):
+                ok = False; print(f'self-test: not caught in a PDF{" with packed streams" if pack else ""}: {what}')
     if not future_utc_stamps('- [2026-11-18 17:55 ' + 'UTC, from A to B]', '2026-11-18 15:55:00 +0000'):
         ok = False; print('self-test: not caught: a UTC stamp two hours after its commit')
     if future_utc_stamps('- [2026-11-18 15:40 ' + 'UTC, from A to B]', '2026-11-18 15:55:00 +0000'):

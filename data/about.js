@@ -1,6 +1,6 @@
 /* What the app says about itself (CONTRACTS-M4 §3, PLAN §17). Texts: CC BY-SA 4.0. {name}, {version}, {kinds} are filled in by js/ui/about.js. `played` is set by hand before a build that is meant for others: how many people have played it so far. */
 globalThis.TR.about = {
-  played: 0,
+  played: 2,
   parts: [
     { h: 'What this is', p: ['{name} trains the thinking you use when nothing you know fits: finding a rule, testing it, dropping it, building something that has to work. There are {kinds} kinds of puzzles, and you meet a new one every few rounds, so no trick lasts for long.', 'It is free, and there is no account. Nothing leaves this device unless you copy it.'] },
     { h: 'How to train with it', p: ['Before you tap Check, hold your answer against everything you see. Stay with a puzzle a little longer than is comfortable, and take *Show me* when you’re really stuck. Come back when you like: a day off costs nothing here.'], guide: true },

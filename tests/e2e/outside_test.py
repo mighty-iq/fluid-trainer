@@ -39,5 +39,8 @@ with sync_playwright() as pw:
     def paste(t): p.evaluate("()=>TR.app.go('play')"); p.wait_for_timeout(200); p.click('[data-go=code]'); p.fill('#cd', t); p.click('.sheet [data-act=ok]'); p.wait_for_timeout(500)
     paste(text); ok(p.evaluate("()=>TR.flow.screen&&TR.flow.screen.item.idea") == '_hid' and '“Doubler”' in p.inner_text('.ihead'), 'the whole message in the field opens it, now without the controls: ' + p.inner_text('#app')[:80])
     paste('m1.a2x3.7'); ok('This code isn’t complete.' in p.inner_text('body') and p.query_selector('.page'), 'a code that was cut off says so'); p.goto('about:blank'); p.goto(url + '#m=' + code); wait(); p.wait_for_timeout(600); ok(p.evaluate("()=>TR.flow.screen&&TR.flow.screen.item.idea") == '_hid' and '#' not in p.url, 'the address opens it and is clean again: ' + p.url[-40:])
+    # somebody who has never been here comes by the link of a friend
+    p = b.new_context(viewport={'width': 360, 'height': 560}).new_page(); p.on('pageerror', lambda e: errs.append(str(e))); p.goto(url + '#m=' + code); wait(); ok(p.query_selector('.hero') and '#' not in p.url, 'a newcomer is welcomed first'); p.click('[data-ok]'); p.wait_for_timeout(500); ok('how it works' in p.inner_text('#app'), 'then sees how a box works')
+    solve(); ok('“Doubler”' in p.inner_text('.ihead'), 'then gets the machine'); solve(); ok('Cracked' in p.inner_text('#app') and p.inner_text('[data-ok]') == 'Start' and p.evaluate("()=>TR.app.state.intro") == 0, 'and starts from the beginning afterwards: ' + p.inner_text('#app')[:160])
     ok(not errs, 'errors: ' + ' | '.join(errs[:3])); b.close()
 print(f'outside: {n} checks,', 'all ok' if not bad else f'{bad} failed'); sys.exit(1 if bad else 0)

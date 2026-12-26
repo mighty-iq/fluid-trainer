@@ -214,6 +214,8 @@
     }
   };
   const PARTS2 = () => [s1('id', undefined, 0.9)].concat(nums(1, 9).map(k => s1('+', k, 1)), [s1('*', 2, 1), s1('*', 3, 1.1)], nums(8, 20).map(k => s1('to', k, 1.4)), nums(5, 16).map(k => s1('=', k, 1.2)));
+  /** A list of machines from outside this world (js/engine/hide.js: every machine of two cards a player can lay). */
+  W.add = (name, make) => { LIBS[name] = make; };
   const libs = new Map();
   /** name is a word or [word, …what it needs]. Every entry: { r: rule, w: weight, f }. */
   W.lib = name => {
