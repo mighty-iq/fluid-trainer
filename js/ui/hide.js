@@ -1,7 +1,8 @@
 /* Hide a machine, the screens (docs/dev/CONTRACTS-M4.md §1). The maker lays step cards into a box, sees five runs at once, gives it a name and sends it. js/engine/hide.js decides what works and writes every sentence about the box.
      TR.hide.open()   where the player left: the maker, the hidden machine or the shelf. Everything stands in S.made.draft and is saved after every tap; S.here is 'hide' meanwhile, so a reload comes back here.
      draft: { page: 'make' | 'done' | 'shelf', steps, slot: the open one, pick: null | 'kinds' | the kind that waits for its number, xs: the five numbers, cur: which run the box shows, shown: the run the friend sees first, name, look, guide: step of the guided first go or null, code, out: what was hidden, back: where the shelf was opened }
-   The friend's last screen: TR.hide.end of the engine writes its sentences, here it gets the open box and the reply (at the end of this file). */
+     TR.hide.resume()                 the maker again after a reload, if it was closed there a moment ago; else false
+     TR.hide.wait(code, then)         the closed box while a phone works out its first machine · peek(code, w, h) that box as a picture (the end of this file) */
 (function () {
   'use strict';
   const TR = globalThis.TR, U = TR.ui, F = TR.flow, H = TR.hide, W = TR.worlds.machines, esc = TR.esc, P = () => TR.params.hide, S = () => TR.app.state, save = () => TR.app.save();
@@ -28,7 +29,8 @@
     if (!d || !good(d.steps) || !Array.isArray(d.look)) d = m.draft = fresh(!s.seen.hide); undo = []; note = ''; gone = null; s.here = 'hide'; save(); H.warm(); page();
   };
   const leave = () => { halt(); if (stop) stop(); stop = null; H.warm(); root.onclick = root.onkeydown = root.oninput = root.onchange = null; document.body.dataset.at = ''; TR.app.go('play'); };
-  const resume = F.resume; F.resume = () => S().here === 'hide' && S().made.draft && Date.now() - S().visit.at < TR.params.round.visit_ends_after_minutes * 6e4 ? (H.open(), true) : resume();      // closed in the middle of making one: the same screen again
+  /** Closed in the middle of making one: the same screen again. */
+  H.resume = () => S().here === 'hide' && !!S().made.draft && Date.now() - S().visit.at < TR.params.round.visit_ends_after_minutes * 6e4 && (H.open(), true);
   function page(to) {
     if (to) { d.page = to; save(); } halt(); document.body.dataset.at = 'hide'; root.onclick = click; root.onkeydown = key; root.oninput = type; root.onchange = named;
     if (d.page === 'done' && d.out) done(); else if (d.page === 'shelf') shelf(); else { d.page = 'make'; make(); }
@@ -48,26 +50,29 @@
   /** The runs at once, the sentence when the engine has it. */
   function look(keep) {
     runs = H.runs(d.steps, d.xs || undefined); if (d.xs && runs.some(r => r.y === null)) runs = H.runs(d.steps); d.xs = runs.map(r => r.x); d.cur = TR.clamp(d.cur, 0, runs.length - 1);
-    if (d.shown !== null && !(H.runs(d.steps, [d.shown])[0] || {}).looks) d.shown = null; if (!keep) note = ''; ans = null; if (stop) stop();
-    stop = H.later(d.steps, d.shown, d.xs, a => { stop = null; if (!E || !E.hm.isConnected) return; if (a.what === 'run') { note = a.why; d.shown = null; save(); draw(false); return look(true); } ans = a; line(); bar(); if (wait) { wait = false; hide(); } });
+    if (d.shown !== null && !(H.runs(d.steps, [d.shown])[0] || {}).looks) d.shown = null; if (ans && TR.same(ans.of, d.steps)) for (const r of runs) { const o = ans.runs.find(q => q.x === r.x); if (o) r.show = o.show; } if (!keep) note = ''; const of = TR.clone(d.steps); ans = null; E.hm.classList.add('asks'); if (stop) stop();
+    stop = H.later(d.steps, d.shown, d.xs, a => { stop = null; if (!E || !E.hm.isConnected) return; if (a.what === 'run') { note = a.why; d.shown = null; save(); draw(false); return look(true); } ans = Object.assign(a, { of }); E.hm.classList.remove('asks'); runs = a.runs; tape(); cap(); line(); bar(); if (wait) { wait = false; hide(); } });
   }
   const run = (r, move) => box(d.steps.length && r.y !== null ? { feed: [r.x], out: r.y, move } : { feed: r.y === null ? null : [r.x], out: null });
   function draw(move) {
-    const w = E.tape.clientWidth || 340, r = runs[d.cur], empty = !d.steps.length; U.swap(E.box, run(r, move), 0); E.box.classList.toggle('big', r.y > 99);
+    const r = runs[d.cur], empty = !d.steps.length; U.swap(E.box, run(r, move), 0); E.box.classList.toggle('big', r.y > 99);
     const list = d.steps.map((s, i) => slot(i, card(s).sign, card(s).words)); if (d.steps.length < P().cards_most && (d.guide === null || empty)) list.push(slot(d.steps.length, 'empty', 'Empty. Lay a card into the box', true));
     U.swap(E.slots, `<span class="hm-end" aria-hidden="true">in</span>${list.join('<i class="hm-to" aria-hidden="true"></i>')}<span class="hm-end" aria-hidden="true">out</span>`, 0);
-    U.swap(E.tape, `<div class="mx-tape" style="--cw:${Math.floor(Math.min(76, (w - 47) / runs.length))}px"><div class="mx-row"><button class="hm-lab" data-do="more" aria-label="Other numbers"${d.guide === null && !empty ? '' : ' disabled'}><i>in</i><i>out</i><i>${ICON.more}</i></button>${runs.map(col).join('')}</div></div>`, 0);
-    cap(); tray(); line(); bar();
+    tape(); cap(); tray(); line(); bar();
+  }
+  /** The five runs. The eyes come with the answer: only a run with a fair question behind it can be shown. */
+  function tape() {
+    const w = E.tape.clientWidth || 340, empty = !d.steps.length; U.swap(E.tape, `<div class="mx-tape" style="--cw:${Math.floor(Math.min(76, (w - 47) / runs.length))}px"><div class="mx-row"><button class="hm-lab" data-do="more" aria-label="Other numbers"${d.guide === null && !empty ? '' : ' disabled'}><i>in</i><i>out</i><i>${ICON.more}</i></button>${runs.map(col).join('')}</div></div>`, 0);
   }
   function slot(i, sign, words, empty) {
     const open = i === d.slot, half = open && d.pick && d.pick !== 'kinds'; return `<button class="hm-slot${empty && !half ? ' none' : ''}${open ? ' on' : ''}" data-do="s${i}" aria-pressed="${open}" aria-label="${half ? kind(d.pick).words + ', choose a number' : `${empty ? '' : `Card ${i + 1}: `}${esc(words)}`}">${half ? `${kind(d.pick).sign} <u>?</u>` : sign}</button>`;
   }
   function col(r, i) {
     const on = d.shown === r.x, empty = !d.steps.length, out = empty ? '·' : r.y === null ? '–' : r.y;
-    return `<button class="mx-col hm-col${on ? ' first' : ''}${i === d.cur && !empty ? ' lit' : ''}${r.y > 99 ? ' big' : ''}" data-do="r${i}" aria-pressed="${on}" aria-label="${empty ? r.x : r.y === null ? `${r.x} can’t go in` : `${r.x} gives ${r.y}${r.looks ? `. Looks like ${r.looks}. Show it to your friend` : ''}`}"${empty ? ' disabled' : ''}><b class="in">${r.x}</b><b class="out">${out}</b><i class="ys">${!empty && r.looks ? ICON.eye : ''}</i></button>`;
+    return `<button class="mx-col hm-col${on ? ' first' : ''}${i === d.cur && !empty ? ' lit' : ''}${r.y > 99 ? ' big' : ''}" data-do="r${i}" aria-pressed="${on}" aria-label="${empty ? r.x : r.y === null ? `${r.x} can’t go in` : `${r.x} gives ${r.y}${r.show ? `. Looks like ${r.looks}. Show it to your friend` : ''}`}"${empty ? ' disabled' : ''}><b class="in">${r.x}</b><b class="out">${out}</b><i class="ys">${!empty && r.show ? ICON.eye : ''}</i></button>`;
   }
   function cap() {
-    const s = d.shown === null ? null : H.runs(d.steps, [d.shown])[0]; E.cap.innerHTML = d.guide !== null || !d.steps.length ? '' : s ? `<span class="on">${ICON.eye}<b>Your friend sees ${s.x} → ${s.y} first.</b></span>` : runs.some(r => r.looks) ? `<span>${ICON.eye}Tap a run to show it to your friend.</span>` : '<span>What goes in and what comes out.</span>';
+    const s = d.shown === null ? null : H.runs(d.steps, [d.shown])[0]; E.cap.innerHTML = d.guide !== null || !d.steps.length ? '' : s ? `<span class="on">${ICON.eye}<b>Your friend sees ${s.x} → ${s.y} first.</b></span>` : runs.some(r => r.show) ? `<span>${ICON.eye}Tap a run to show it to your friend.</span>` : ans ? '<span>What goes in and what comes out.</span>' : '';
   }
   function tray() {
     const c = d.steps[d.slot], op = d.pick === 'kinds' || !d.pick && !c ? null : d.pick || c[0], keys = kinds(); let html;
@@ -75,12 +80,12 @@
     else { const k = kind(op), n = k.cards.length + 1; html = `<div class="hm-nums" style="--n:${n < 7 ? n : 7}"><button class="key hm-kinds-key" data-do="kinds" aria-label="Another kind of card"${d.guide === null ? '' : ' disabled'}>${ICON.back}<b>${k.sign}</b></button>${k.cards.map(q => `<button class="key num${c && !d.pick && c[1] === q.k ? ' on' : ''}" data-do="n${q.k}" aria-label="${esc(q.words)}"${c && !d.pick && c[1] === q.k ? ' aria-pressed="true"' : ''}>${q.k}</button>`).join('')}</div>`; }
     U.swap(E.tray, html, 0); E.tray.setAttribute('aria-label', op ? 'Number: ' + kind(op).words : 'Kinds of cards');
   }
-  /** What most runs look like at first: said if several agree, else one of the five. */
+  /** What most runs look like at first: said if several agree and the box is not an easy one, else one of the five. */
   function first() {
-    const l = H.runs(d.steps, PAD).filter(r => r.looks), n = {}; for (const r of l) n[r.looks] = (n[r.looks] || 0) + 1; const top = Object.keys(n).sort((a, b) => n[b] - n[a])[0]; if (n[top] > 2) return `At first it looks like “${top}”.`;
-    const one = runs.find(r => /^(doubles|triples|halves)$/.test(r.looks || '')) || runs.find(r => r.looks); return one ? `${one.x} → ${one.y} looks like “${one.looks}”.` : 'No run misleads here.';
+    const l = H.runs(d.steps, PAD).filter(r => r.looks), n = {}; for (const r of l) n[r.looks] = (n[r.looks] || 0) + 1; const top = Object.keys(n).sort((a, b) => n[b] - n[a])[0]; if (n[top] > 2 && ans.tricky >= 0.2) return `At first it looks like “${top}”.`;
+    const good = runs.filter(r => r.show), one = good.find(r => /^(doubles|triples|halves)$/.test(r.looks)) || good[0]; return one ? `${one.x} → ${one.y} looks like “${one.looks}”.` : 'No single run misleads here.';
   }
-  const FIX = { nothing: 'Change a card.', always: 'Change a card.', big: 'Take smaller numbers.', easy: 'Change a card.' };
+  const FIX = { nothing: 'Change a card.', always: 'Change a card.', big: 'Take smaller numbers.', easy: 'Change a card.', thin: 'Change a card.', unfair: 'Change a card.' };
   function says() {
     const g = at(); if (g) return { text: g.say }; if (d.pick && d.pick !== 'kinds') return { text: `${d.pick === '/' ? 'One for every' : kind(d.pick).words[0].toUpperCase() + kind(d.pick).words.slice(1)} … which number?` }; if (!d.steps.length) return { text: 'Lay a card into the box first.' };
     if (note) return { text: note, kind: 'eq' }; if (!ans) return null; if (!ans.ok) return { text: ans.why + (FIX[ans.what] ? ' ' + FIX[ans.what] : ''), kind: 'eq', take: ans.take };
@@ -130,7 +135,7 @@
     }
     if (id === 'out' || id === 'take') { const i = id === 'take' ? ans && ans.take : d.slot; if (i === null || !d.steps[i]) return; keep(); d.steps = d.steps.filter((_, j) => j !== i); d.slot = TR.clamp(d.slot, 0, Math.max(0, d.steps.length - 1)); d.pick = null; TR.sound.play('set'); return change(d.steps.length > 0); }
     if (id === 'more') { keep(); more(); TR.sound.play('tap'); return change(false); }
-    if (/^r\d$/.test(id)) { const r = runs[n]; if (!r || r.y === null) return; keep(); d.cur = n; d.shown = d.shown === r.x ? null : r.x; note = ''; if (d.shown !== null && !r.looks) { const x = d.shown; d.shown = null; TR.sound.play('tap'); change(true); return why(x); } TR.sound.play('tap'); change(true); }
+    if (/^r\d$/.test(id)) { const r = runs[n]; if (!r || r.y === null) return; keep(); d.cur = n; d.shown = d.shown === r.x ? null : r.x; note = ''; if (d.shown !== null && (!r.looks || ans && !r.show)) { const x = d.shown; d.shown = null; TR.sound.play('tap'); change(true); return why(x); } TR.sound.play('tap'); change(true); }
   }
   /** After every change: the numbers are there with the tap, the box shows one of them, the sentence follows. */
   function change(move) { look(); draw(move); if (move && d.steps.length) sing(runs[d.cur]); save(); }
@@ -188,12 +193,13 @@
   function play(code) { gone = null; root.onclick = root.onkeydown = root.oninput = root.onchange = null; F.hidden(code); }
   addEventListener('resize', () => { if (E && E.hm && E.hm.isConnected) draw(false); });
 
-  /* ---------- the friend's last screen ---------- */
-  /** The engine's sentences with the open box above them and the reply as it will be sent. Whoever tried a machine of their own gets the way back to it instead. */
-  const plainEnd = H.end; H.end = function (h, r) {
-    const t = U.el(`<div>${plainEnd(h, r)}</div>`), left = r.skipped && !r.solved, own = H.kept(S()).some(x => x.code === h.code), it = h.item, pic = `<div class="hm-pic mx-m" aria-hidden="true">${W.draw(Object.assign({ look: it.data.look, kind: 'num', y: null, feed: [h.asked], move: !left, out: left ? '?' : it.answer[0] }, left ? {} : { cards: h.steps.map(s => card(s).sign) }))}</div>`, send = U.$('[data-back]', t), mine = U.$('[data-hide]', t);
-    if (own) { const p = U.$('p', t); U.$('h1', t).textContent = r.solved ? 'It works.' : 'That was your own machine.'; p.textContent = r.solved ? 'This is how your friend meets it.' : 'Your friend will meet it the same way.'; send.remove(); if (mine) { mine.textContent = 'Back to your machine'; mine.classList.add('go'); } }
-    else { send.classList.add('go'); send.insertAdjacentHTML('beforebegin', `<p class="hm-bubble" aria-label="Your reply"><span>${esc(H.back(h, r).split('\n')[0])}</span></p>`); }
-    return `<div class="hm-over${r.solved ? ' won' : ''}">${pic}${t.innerHTML}</div>`;
+  /* ---------- a friend's first machine ---------- */
+  /** The closed box of a code, as Play and the waiting page show it. */
+  H.peek = (code, w, h) => { const f = H.face(code); return f ? `<div class="mx" style="width:${w}px;height:${h}px"><div class="mx-m">${W.draw({ look: f.look, kind: 'num', y: null, feed: [f.asked], out: '?' })}</div></div>` : ''; };
+  /** The finder's list takes a slow phone a second or two. The box stands there meanwhile, and the list is made in bites. False if there is nothing to wait for. The code is kept in S.sent, so that a reload loses nothing. */
+  H.wait = function (code, then) {
+    const f = !H.ready() && H.face(code); if (!f) return false; if (F.screen && F.screen.destroy) F.screen.destroy(); F.screen = null; F.touch(); U.closeSheet(); root = document.getElementById('app'); root.onclick = root.onkeydown = root.oninput = root.onchange = null; S().sent = code; save();
+    root.innerHTML = `<div class="hm-page hm-wait"><div class="hm-in"><div class="hm-head"><span></span><b>A machine from a friend</b><span></span></div>${closed(f)}<div class="hm-txt" role="status">${f.name ? `<h1>“${esc(f.name)}”</h1>` : ''}<p>What comes out for ${f.asked}?</p><p class="mute">One moment. The box gets ready.</p></div></div></div>`;
+    const me = root.firstElementChild; H.fetch(code, () => { delete S().sent; if (!me.isConnected) return save(); save(); then(); }); return true;
   };
 })();

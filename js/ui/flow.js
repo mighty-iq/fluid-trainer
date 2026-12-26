@@ -419,10 +419,11 @@
   };
   /** A machine that a friend hid (js/engine/hide.js builds it from its code). Counts for nothing. */
   F.hidden = function (code, sure) {
+    const no = why => { if (S.side && S.side.hidden && S.side.hidden.code === code) delete S.side.hidden; return nothing(why); }, bad = TR.hide ? TR.hide.read(code).why : 'This machine needs another version of the app.'; if (bad) return no(bad);      // a broken code never closes the machine that is open
     const was = S.side && S.side.hidden, open = was && was.code === code && was.state ? was : null, half = was && was.code !== code && was.state && was.state.work;
     if (half && !sure) return U.sheet('<h2>Another machine is open</h2><p>You are in the middle of one. The new machine takes its place.</p><div class="row"><button class="btn" data-act="old">Go on with mine</button><button class="btn go" data-act="new" data-first>Open the new one</button></div>', { label: 'Another machine is open', on: (a, b, close) => { close(); if (a === 'old') F.side('hidden'); if (a === 'new') F.hidden(code, true); } });
-    if (TR.hide && TR.hide.wait && TR.hide.wait(code, () => F.hidden(code, true))) return;
-    const h = TR.hide && TR.hide.item(code); if (!h || !h.item) { if (h && S.side) delete S.side.hidden; return nothing(h ? h.why : 'This machine needs another version of the app.'); }
+    if (TR.hide.wait && TR.hide.wait(code, () => F.hidden(code, true))) return;
+    const h = TR.hide.item(code); if (!h.item) return no(h.why);
     F.touch(); if (open) go(); else { (S.side = S.side || {}).hidden = { mode: 'hidden', step: { type: h.item.type, recipe: h.item.recipe, role: 'hidden' }, state: null, code, t: Date.now() }; save(); beforeOwn(h.item.type, () => go()); }      // saved before anything is shown: who closes the app during the controls finds it again
     function go() {
       puzzle({ what: 'puzzle', type: h.item.type, recipe: h.item.recipe, role: 'hidden', slot: 'hidden' }, { mode: 'hidden', item: h.item, extra: { code }, title: h.title, state: open && open.state, then: r => {

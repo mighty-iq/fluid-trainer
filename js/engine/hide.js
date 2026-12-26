@@ -6,17 +6,18 @@
      TR.hide.runs(steps, xs)               at once, without the finder: [{ x, y, looks }] for these numbers, or for five that are worth seeing. y: null if x can't go in · looks: what x → y looks like at first sight ("doubles") and isn't; null if the run would mislead nobody
      TR.hide.check(steps, shown, xs)       everything about the box. shown: the number whose run the friend sees from the start, or null
                                            { ok, what, why, looks, from, asked, shown, needs, gets, tricky, take, runs, part }
-                                           what: null, or why it can't be hidden: 'empty' 'card' 'nothing' 'always' 'big' 'unknown' 'easy' 'unfair' 'run' (this run can't be the one that is shown) · why, looks, from: whole sentences for the maker; looks and from may be null
-                                           asked: the number the friend has to answer for · needs, gets: tests · tricky, 0 to 1: how often the simplest guess after any two runs is wrong · take: the card that has to go so that it works (counted from 0, the last one that will do), or null · part: the friend's puzzle
+                                           what: null, or why it can't be hidden: 'empty' 'card' 'nothing' 'always' 'big' 'easy' (only where it runs empty) 'thin' (too little to see) 'unfair' 'hard' (three cards nobody could find out) 'run' (this run can't be the one that is shown) · why, looks, from: whole sentences for the maker; looks and from may be null
+                                           asked: the number the friend has to answer for · needs, gets: tests; needs is also what the friend hears (“Two tests would have done.”) · tricky, 0 to 1: how often the simplest guess after any two runs is wrong · take: the card that has to go so that it works (counted from 0, the last one that will do), or null · part: the friend's puzzle · runs: as runs() gives them, and show: true if this run can be the one the friend sees first
      TR.hide.later(steps, shown, xs, then) the same in small bites between the taps; then(answer) once. A new call ends the one before; the function that comes back ends this one
      TR.hide.warm(then)                    makes the finder's list ready, in bites as well: to be called when the screen stands
      TR.hide.code(steps, asked, shown, name) → "m1.a2x3.12.-.9~Doubler" · read(code) → { steps, asked, shown, name } or { why } · find(text) → the first code in any text, or null · item(code) → { item, title, name, code, steps, asked, shown } or { why }
+     TR.hide.fetch(code, then) the same in small bites · ready() is the finder's list there · face(code) what the closed box looks like, without the list
      TR.hide.share(code, name) · end(h, r) · back(h, r)      texts: for the friend, the friend's last screen (html), the way back. h: what item(code) gave, r: the result of the puzzle
      TR.hide.keep(S, entry) · kept(S) · drop(S, code)        the machines a maker hid, the newest first: { code, name, … }
      TR.plainName(text, most)              a name as it may travel: letters, digits and single spaces, or '' */
 (function () {
   'use strict';
-  const TR = globalThis.TR, W = TR.worlds.machines, H = TR.hide = TR.hide || {}, VERSION = 1, LAST = 12, HIGH = 99, MARGIN = 0.25;      // the pad ends at 12, two digits come out at most, and a machine up to a quarter heavier is still as simple: as in data/ideas/probe.js
+  const TR = globalThis.TR, W = TR.worlds.machines, H = TR.hide = TR.hide || {}, VERSION = 1, LAST = 12, HIGH = 99, MARGIN = 0.25, TELLING = 3;      // the pad ends at 12, two digits come out at most, and a machine up to a quarter heavier is still as simple: as in data/ideas/probe.js
   const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i), XS = range(0, LAST), FEEDS = XS.map(x => [x]), text = x => x === null || x === undefined ? '' : String(x), set = () => TR.params.hide;
 
   /* ---------- the cards ---------- */
@@ -33,50 +34,72 @@
     const key = JSON.stringify(steps); let b = boxes.get(key); if (b) return b; const rule = { s: steps }, lo = W.lowest(rule), pad = range(lo, LAST);
     b = { all: outs(steps), lo, pad, ask: pad.filter(x => !W.below(rule, [[x]])) }; if (boxes.size > 60) boxes.clear(); boxes.set(key, b); return b;
   }
-  /** What somebody thinks who sees one run, in the order in which it comes to mind. */
-  function thoughts(x, y) {
-    if (x === y) return [['id']]; const plain = [y > x ? ['+', y - x] : ['-', x - y]]; if (x < 1 || y < 1) return plain; const times = l => l.filter(k => y === k * x).map(k => ['*', k]), part = l => l.filter(k => x === k * y).map(k => ['/', k]);
-    return x === 1 ? plain.concat(times([2])) : times([2, 3]).concat(part([2]), plain, times([4, 5]), part([3, 4]));
+  /** The first thing somebody thinks who sees one run. */
+  function thought(x, y) {
+    if (x === y) return ['id']; if (x > 1 && y > 0) { if (y === 2 * x) return ['*', 2]; if (y === 3 * x) return ['*', 3]; if (x === 2 * y) return ['/', 2]; } return y > x ? ['+', y - x] : ['-', x - y];
   }
-  /** The first thought about the run of x that is wrong for a number one can ask for, or null. `any`: also where the answer would be the number that came out of x, which nobody is asked. */
-  const lie = (b, x, any) => b.ask.includes(x) && b.all[x] <= HIGH && thoughts(x, b.all[x]).find(t => { const o = outs([t]); return b.ask.some(a => a !== x && o[a] !== b.all[a] && o[a] <= HIGH && (any || b.all[a] !== b.all[x])); }) || null;
+  /** The run of x as a decoy: { t: the first thought, o: what it makes of 0 to 12, at: the numbers a friend can be asked for because the thought is wrong there, no: null or why this run can't be one }. */
+  function decoy(b, x) {
+    if (!b.ask.includes(x) || b.all[x] > HIGH) return { t: null, at: [], no: 'This run can’t be shown.' }; const t = thought(x, b.all[x]), o = outs([t]), wrong = b.ask.filter(a => a !== x && o[a] !== b.all[a]), able = wrong.filter(a => o[a] <= HIGH && !W.below({ s: [t] }, [[a]])), at = able.filter(a => b.all[a] !== b.all[x]);
+    return { t, o, at, no: at.length ? null : !wrong.length ? 'This run gives it away.' : able.length ? 'The answer would stand there already.' : 'This run misleads nobody.' };      // wrong nowhere: the thought is the machine itself
+  }
   /** Low, middle and high numbers, and among them one whose run would mislead a friend, if there is any. */
   function five(b) {
-    const l = b.lo < 2 ? [1, 3, 5, 8, 12] : range(0, 4).map(i => Math.round(b.lo + i * (LAST - b.lo) / 4)), good = x => x > 0 && lie(b, x); if (l.some(good)) return l;
+    const l = b.lo < 2 ? [1, 3, 5, 8, 12] : range(0, 4).map(i => Math.round(b.lo + i * (LAST - b.lo) / 4)), good = x => x > 0 && !decoy(b, x).no; if (l.some(good)) return l;
     const x = b.pad.slice().reverse().find(good); if (x === undefined) return l; const near = l.reduce((p, q) => Math.abs(q - x) < Math.abs(p - x) ? q : p); return l.map(q => q === near ? x : q).sort((p, q) => p - q);
   }
   H.runs = function (steps, xs) {
-    const b = look(steps); return (xs || five(b)).map(x => { const t = steps.length && lie(b, x); return { x, y: b.pad.includes(x) ? b.all[x] : null, looks: t ? tell(t) : null }; });
+    const b = look(steps); return (xs || five(b)).map(x => { const q = steps.length && decoy(b, x); return { x, y: b.pad.includes(x) ? b.all[x] : null, looks: q && !q.no ? tell(q.t) : null }; });
   };
 
-  /* ---------- the finder's list as a table: every machine, what it makes of 0 to 12 ---------- */
+  /* ---------- the finder's list ---------- */
   let ones = null; const weight = steps => { if (!ones) ones = new Map(W.lib('num').filter(e => e.r.s && e.r.s.length < 2).map(e => [JSON.stringify(e.r.s[0]), e.w])); return steps.reduce((s, q) => s + ones.get(JSON.stringify(q)) + 0.2, -0.2); };
-  /* With the door W.add (js/worlds/machines.js) the list also holds every machine of two cards of the tray, so that none of them is refused as unknown. Without it: the list of the box. */
-  const LIST = W.add ? 'hid' : 'num'; let pairs = null;
+  /* The list 'hid' also holds every machine of two cards of the tray, so that none of them is refused as unknown and none stands there heavier than its cards. With [steps, weight] behind the name it holds this machine of three cards, too. */
+  const LIST = 'hid', CARDS = H.tray().flatMap(k => k.cards.map(c => c.step)); let pairs = null;
   function* pair() {
-    if (pairs) return; const cards = H.tray().flatMap(k => k.cards.map(c => c.step)), old = new Set(W.lib('num').map(e => W.run(e, FEEDS).join())), more = new Map(); yield;
-    for (const a of cards) { for (const b of cards) { const k = outs([a, b]).join(), w = weight([a, b]), e = more.get(k); if (!old.has(k) && (!e || w < e.w)) more.set(k, { r: { s: [a, b] }, w }); } yield; } pairs = [...more.values()];      // of those that do the same the lightest is enough
+    if (pairs) return; const best = new Map(), more = new Map(); for (const e of W.lib('num')) { const k = W.run(e, FEEDS).join(); if (!(best.get(k) <= e.w)) best.set(k, e.w); } yield;
+    for (const a of CARDS) { for (const b of CARDS) { const k = outs([a, b]).join(), w = weight([a, b]); if (!(best.get(k) <= w)) { best.set(k, w); more.set(k, { r: { s: [a, b] }, w }); } } yield; } pairs = [...more.values()];      // of those that do the same the lightest is enough
   }
-  if (W.add) W.add(LIST, () => { end(pair()); return W.lib('num').map(e => ({ r: e.r, w: e.w })).concat(pairs); });
+  W.add(LIST, (steps, w) => { end(pair()); return W.lib('num').concat(pairs, steps ? { r: { s: steps }, w } : []); });
+
+  /* ---------- three cards ---------- */
+  /* Every machine of three cards is one of two and a card more. Those of two that do the same are one entry here, the lightest first; `then`: what each card makes of whatever two cards give. Nothing else is kept, because all 636,056 are gone through in a moment. */
+  const TRIO = 3.4; let twos = null;      // the lightest machine of three cards
+  function* trio() {
+    if (twos) return; const best = new Map(); for (const a of CARDS) { for (const b of CARDS) { const o = outs([a, b]), k = o.join(), w = weight([a, b]), e = best.get(k); if (!e || w < e.w) best.set(k, { s: [a, b], o, w }); } yield; }
+    const l = [...best.values()].sort((p, q) => p.w - q.w), top = Math.max(...l.map(e => Math.max(...e.o))), then = []; for (const c of CARDS) { then.push({ c, w: weight([c]) + 0.2, m: Int16Array.from(W.play({ s: [c] }, range(0, top).map(v => [v]))) }); if (then.length % 20 === 0) yield; } twos = { l, then: then.sort((p, q) => p.w - q.w) };
+  }
+  /** The lightest rule of three cards that gives these numbers for those, or null: [[x, y], …]. */
+  function three(runs) {
+    end(trio()); let best = null; for (const p of twos.l) { if (best && p.w + 1.2 >= best.w) break; const v = runs.map(q => p.o[q[0]]); for (const c of twos.then) { if (best && p.w + c.w >= best.w) break; if (runs.every((q, i) => c.m[v[i]] === q[1])) best = { r: { s: p.s.concat([c.c]) }, w: p.w + c.w }; } } return best;
+  }
+  /* What fits a friend's answer in a hidden machine may have three cards as well, so nobody who holds such a rule is told that it breaks a run. The box asks for it through W.explain. */
+  const explain = W.explain; W.explain = (d, seq, outs, ask, answer, alive) => explain(d, seq, outs, ask, answer, alive) || ([].concat(d.lib)[0] === LIST ? three(seq.map((q, i) => [q[0], outs[i]]).concat(ask.want.map((i, j) => [ask.seq[i][0], answer[j]]))) : null);
+
+  /* ---------- the finder's list as a table: every machine, what it makes of 0 to 12 ---------- */
   const N = LAST + 1, ALL = (1 << N) - 1, bit = x => 1 << x, bits = l => l.reduce((s, x) => s | bit(x), 0); let table = null, sets = null;
   function* lay() {
-    if (table) return; if (W.add) yield* pair(); const l = W.lib(LIST), m = new Int16Array(l.length * N), w = new Float64Array(l.length); yield; for (let i = 0; i < l.length; i++) { m.set(W.run(l[i], FEEDS), i * N); w[i] = l[i].w; if (i % 3000 === 2999) yield; }
+    if (table) return; yield* pair(); const l = W.lib(LIST), m = new Int16Array(l.length * N), w = new Float64Array(l.length); yield; for (let i = 0; i < l.length; i++) { m.set(W.run(l[i], FEEDS), i * N); w[i] = l[i].w; if (i % 3000 === 2999) yield; }
     const s = range(0, set().good_most).map(() => []); for (let q = 0; q <= ALL; q++) { let n = 0; for (let p = q; p; p &= p - 1) n++; if (s[n]) s[n].push(q); } sets = s; table = { l, m, w };
   }
   function end(g) { let q; do q = g.next(); while (!q.done); return q.value; }
-  /** Compares every machine of the list with this box. light: for each set of numbers in which one differs, the weight of the lightest that does · twin: the lightest that never differs */
-  function compare({ all, lo }) {
-    end(lay()); const { l, m, w } = table, light = new Float64Array(ALL + 1).fill(99); let twin = null;
-    for (let i = 0, p = 0; i < l.length; i++, p += N) { let d = 0; for (let x = lo; x < N; x++) if (m[p + x] !== all[x]) d |= 1 << x; if (w[i] < light[d]) { light[d] = w[i]; if (!d) twin = l[i]; } } return { light, twin };
+  /** What is worked out once for a box, and kept for the last few, because the screen asks again after every run that is tapped: { steps, b: look(), light: for each set of numbers in which one differs, the weight of the lightest that does, view: what one sees from outside, or null, lib: the list its puzzle needs, sides, best }. */
+  const studied = new Map();
+  function* study(steps) {
+    const key = JSON.stringify(steps); let k = studied.get(key); if (k) return k; yield* lay(); const b = look(steps), { all, lo } = b, { l, m, w } = table, light = new Float64Array(ALL + 1).fill(99), twins = [];
+    for (let i = 0, p = 0; i < l.length; i++, p += N) { let d = 0; for (let x = lo; x < N; x++) if (m[p + x] !== all[x]) d |= 1 << x; if (w[i] < light[d]) light[d] = w[i]; if (!d) twins.push(l[i]); } yield;
+    const known = light[0], mine = Math.min(known, weight(steps));
+    if (mine > TRIO - MARGIN) { yield* trio(); let n = 0; for (const p of twos.l) { if (p.w + 1.2 >= mine + MARGIN) break; for (const c of twos.then) { const v = p.w + c.w; if (v >= mine + MARGIN) break; let d = 0; for (let x = lo; x < N; x++) if (c.m[p.o[x]] !== all[x]) d |= 1 << x; if (v < light[d]) light[d] = v; } if (++n % 400 === 0) yield; } }      // what is heavier than this can't be in the way
+    if (steps.length > 2) { yield* trio(); const { then } = twos; for (const p of then) for (const q of then) if (b.pad.every(x => q.m[p.m[x]] === all[x])) twins.push({ r: { s: [p.c, q.c] }, w: weight([p.c, q.c]) }); }      // the list has only the lightest of those that do the same
+    const plain = twins.filter(e => e.r.s && e.r.s.length < steps.length && e.w < weight(steps) - 1e-9 && !b.pad.some(x => W.below(e.r, [[x]]))).sort((p, q) => p.w - q.w)[0], best = Math.min(light[0], weight(steps)); light[0] = best;
+    k = { steps, b, light, view: plain ? W.tell(plain.r) : null, lib: best < known - 1e-9 ? [LIST, steps, +best.toFixed(2)] : LIST, sides: new Map(), best: new Map() }; if (studied.size > 2) studied.delete(studied.keys().next().value); studied.set(key, k); return k;      // from outside: fewer cards, and nothing on the way that only comes out because the box stops at nothing
   }
-  /** The same twin for somebody who only opens a code: without the table. */
-  const twinOf = b => W.track(LIST, b.pad.map(x => [x]), b.pad.map(x => b.all[x])).reduce((t, m) => !t || m.e.w < t.w ? m.e : t, null);
   /** For the question a: right[S], wrong[S] = the lightest machine that differs from ours only within S and gives the same answer, another answer. */
-  function sides(light, a) {
-    const A = bit(a), right = new Float64Array(ALL + 1).fill(99), wrong = new Float64Array(ALL + 1).fill(99);
+  function sides({ light, sides: kept }, a) {
+    if (kept.has(a)) return kept.get(a); const A = bit(a), right = new Float64Array(ALL + 1).fill(99), wrong = new Float64Array(ALL + 1).fill(99);
     for (let d = 0; d <= ALL; d++) if (light[d] < 99) { if (!(d & A)) right[d] = light[d]; else if (light[d] < wrong[d ^ A]) wrong[d ^ A] = light[d]; }
     for (let x = 0; x < N; x++) if (x !== a) for (let s = 0, B = bit(x); s <= ALL; s++) if (s & B) { if (right[s ^ B] < right[s]) right[s] = right[s ^ B]; if (wrong[s ^ B] < wrong[s]) wrong[s] = wrong[s ^ B]; }
-    return { right, wrong, rest: ALL ^ A };
+    const q = { right, wrong, rest: ALL ^ A }; kept.set(a, q); return q;
   }
 
   /* ---------- the friend's puzzle ---------- */
@@ -84,48 +107,54 @@
   /** Cards inside a sentence: "+2, then triples, then never more than 8". Where that gets too long: "at most 8", and where that still does: "rest of 4". */
   const SHORT = { cap: 'at most ', least: 'at least ', to: 'missing to ', left: 'left after packs of ', only: 'packs of ' }, TINY = Object.assign({}, SHORT, { left: 'rest of ', '/': '÷', '*': '×' });
   const inside = steps => [{}, SHORT, TINY].map(brief => steps.map(s => s[0] === '+' || s[0] === '-' ? sign(s) : brief[s[0]] ? brief[s[0]] + s[1] : tell(s).replace(/^gives /, '')).join(', then '));
-  /** What one sees from outside, if a lighter machine than these cards does the same; else null. */
-  const outside = (twin, steps) => twin && twin.w < weight(steps) - 1e-9 && !TR.same(twin.r, { s: steps }) ? W.tell(twin.r) : null;
   const fit = (l, words, letters) => l.find(t => t.split(/\s+/).length <= words && t.length <= letters) || l[l.length - 1];
   function words(steps, asked, shown, door, view, all) {
     const l = inside(steps), I = l.map(t => `Inside: ${t}.`), y = all[asked], out = view ? ` From outside: ${/[:.]/.test(view) ? `“${view}”` : view}.` : '', no = door ? ` ${shown} → ${all[shown]} only looked like “${tell(door)}”.` : '';
-    const wins = I.flatMap(t => [`${y} it is. ${t}`, `${y}. ${t}`]).concat(`${y}. ${I[2].replace(/, then /g, ', ')}`).filter(t => t.length < 48 || t.length > 55);      // the box adds “Three tests would have done.” up to 84 letters in all, and with large text only 76 fit
+    const wins = I.flatMap(t => [`${y} it is. ${t}`, `${y}! ${t}`]).concat(`${y}! ${I[2].replace(/, then /g, ', ')}`).filter(t => t.length < 48 || t.length > 55);      // the box adds “Three tests would have done.” up to 84 letters in all, and with large text only 76 fit
     return { win: fit(wins, 14, 70), why: fit([out + no, out, no, ''].flatMap(t => I.map(i => i + t)), 25, 170), short: fit(l, 99, 48) };
   }
-  /** Probe the box makes the puzzle, or null if it finds a fault. The same cards, question and shown run give the same puzzle on every device. For one question in twenty it hangs on the draw whether its search gets there, so it draws up to six times. */
-  function* make(steps, asked, shown, view) {
-    const b = look(steps), door = shown === null ? null : lie(b, shown), key = front(steps, asked, shown); if (shown !== null && !door) return null; const say = Object.assign({ lib: LIST }, words(steps, asked, shown, door, view, b.all), door ? { auto: false, easy: true, door: { s: [door] } } : {});
+  /** How often this number comes out most often, among those that a friend can feed, and how many runs say anything else. */
+  const most = l => Math.max(...l.map(y => l.filter(z => z === y).length)), telling = (b, a) => { const l = b.pad.filter(x => x !== a).map(x => b.all[x]); return l.length - most(l); };
+  /** The questions that are fair behind this run (or null for none), the best one first. How many cards count for the answer, how few tests settle it, how often the simplest guess after any two runs is right. */
+  function* questions(k, shown) {
+    const { steps, b } = k, { all, pad } = b, door = shown === null ? null : decoy(b, shown), first = door ? bit(shown) : 0, least = door ? 1 : 2, less = steps.map((_, i) => outs(steps.filter((_, j) => j !== i))), doors = door ? bits(pad.filter(x => door.o[x] !== all[x])) : 0, l = [];
+    for (const a of door ? door.at : b.ask) {
+      const { right, wrong, rest } = sides(k, a), free = bits(pad) & ~bit(a) & ~first, able = s => !(s & ~free), after = s => rest & ~(s | first), done = s => wrong[after(s)] > right[after(s)] + MARGIN && (!door || !!(s & doors));      // done: nothing as simple as our machine gives another answer, and the first thought about the shown run is gone (“adds 14” stands on no list)
+      const n = sets.findIndex(l => l.some(s => able(s) && done(s))); if (n < 1) continue; const hit = m => { const l = sets[m].filter(able); return l.length ? TR.sum(l.map(s => { const d = right[after(s)] - wrong[after(s)]; return d < -1e-9 ? 1 : d < 1e-9 ? 0.5 : 0; })) / l.length : 1; };
+      l.push({ a, n: Math.max(n, least), hit: hit(least), able, done, telling: telling(b, a), count: less.filter(o => o[a] !== all[a]).length }); if (l.length % 4 === 0) yield;
+    } return l.sort((p, q) => q.count - p.count || q.n - p.n || Math.round(10 * p.hit) - Math.round(10 * q.hit) || q.a - p.a);
+  }
+  /** Probe the box makes the puzzle, or null if it finds a fault. The same cards, question and shown run give the same puzzle on every device. For one question in twenty it hangs on the draw whether its search gets there, so it draws up to six times. The tests that would have done are as few as can be: the maker and the friend hear the same number. */
+  function* make(k, q, shown) {
+    const { steps, b, view, lib } = k, door = shown === null ? null : decoy(b, shown).t, key = front(steps, q.a, shown), say = Object.assign({ lib }, words(steps, q.a, shown, door, view, b.all), door ? { auto: false, easy: true, door: { s: [door] } } : {});
     for (let i = 0; i < 6; i++) {
-      if (i) yield; const part = TR.places.probe.fromRule({ s: steps }, asked, shown, i ? key + '+' + i : key, say), d = part && part.data; if (!part) continue; if (d.good.length + d.shown.length > 1) return part;
-      const x = d.good[0][0], more = d.pad.filter(q => q !== x).sort((p, q) => Math.abs(q - x) - Math.abs(p - x)).find(q => holds(part, [[x], [q]])); if (more === undefined) continue; d.good.push([more]); d.tests++; return part;      // one run never shows a rule: "adds 20" fits it as well as "triples"
+      const part = TR.places.probe.fromRule({ s: steps }, q.a, shown, i ? key + '+' + i : key, say); yield; if (!part) continue; const d = part.data, good = bits(d.good.map(f => f[0])), will = s => q.able(s) && q.done(s) && holds(part, d.shown.concat(XS.filter(x => s & bit(x)).map(x => [x])));
+      for (let n = q.n; n < sets.length; n++) { const s = d.good.length === n && will(good) ? good : sets[n].find(will); if (s === undefined) { yield; continue; } if (s !== good) d.good = XS.filter(x => s & bit(x)).map(x => [x]); d.tests = Math.max(d.tests, n + 2); return part; }
     } return null;
   }
   /** After these runs no rule as simple as the machine gives another answer, whether it stands on the list or not. */
   const holds = (part, runs) => { const d = part.data, [mine, other] = W.rivals(d, runs, W.play(d.rule, runs), d.ask, part.answer); return other >= mine + MARGIN; };
+  /** The best question behind this run, with its puzzle: { q, part }, or {}. None that leaves a friend with nearly the same number everywhere: that would be a guess. */
+  function* best(k, shown) {
+    if (k.best.has(shown)) return k.best.get(shown); let out = {}; for (const q of yield* questions(k, shown)) { if (q.telling < TELLING) continue; yield; const part = yield* make(k, q, shown); if (part) { out = { q, part }; break; } } k.best.set(shown, out); return out;
+  }
 
   /* ---------- the check ---------- */
   /* inner: asked by the check itself, for what is left when a card is out */
   function* think(steps, shown, xs, inner) {
     if (shown === undefined) shown = null; const r = { ok: false, what: null, why: '', looks: null, from: null, asked: null, shown, needs: null, gets: null, tricky: null, take: null, runs: [], part: null }, no = (what, why) => Object.assign(r, { what, why });
-    if (!steps.every(card)) return no('card', 'I don’t know this card.'); if (steps.length > set().cards_most) return no('card', `No more than ${set().cards_most} cards fit in.`); const b = look(steps), { all, lo, pad } = b; r.runs = H.runs(steps, xs); if (!steps.length) return no('empty', 'Lay a card into the box first.');
+    if (!steps.every(card)) return no('card', 'I don’t know this card.'); if (steps.length > set().cards_most) return no('card', `No more than ${set().cards_most} cards fit in.`); const b = look(steps), { all, lo, pad } = b; r.runs = H.runs(steps, xs).map(q => Object.assign(q, { show: false })); if (!steps.length) return no('empty', 'Lay a card into the box first.');
     if (pad.every(x => all[x] === x)) return no('nothing', 'This does nothing: 7 stays 7.'); if (pad.every(x => all[x] === all[lo])) return no('always', `It always gives ${all[lo]}.`);
     const over = r.runs.filter(q => q.y > HIGH).map(q => q.x).concat(pad.filter(x => all[x] > HIGH))[0]; if (over !== undefined) return no('big', `Too big for the box: ${over} gives ${all[over]}.`);
-    yield; yield* lay(); yield; const { light, twin } = compare(b); if (!twin) { for (let i = steps.length - 1; i >= 0 && r.take === null && steps.length > 1 && !inner; i--) if ((yield* think(steps.filter((_, j) => j !== i), null, null, true)).ok) r.take = i; return no('unknown', 'I know no simple box that does this. Take a card out.'); } const view = outside(twin, steps); if (view) r.from = `From outside this is “${view}”.`;
-    const door = shown === null ? null : lie(b, shown), wrong = door && outs([door]); if (shown !== null && !door) return no('run', !b.ask.includes(shown) ? 'This run can’t be shown. Pick another.' : lie(b, shown, true) ? 'The answer would stand there already. Pick another run.' : 'This run gives it away. Pick another.'); yield;
-    /* the questions: how many cards count for the answer, how few tests settle it, how often the simplest guess after any two runs is right */
-    const first = shown === null ? 0 : bit(shown), least = first ? 1 : 2, less = steps.map((_, i) => outs(steps.filter((_, j) => j !== i))), doors = door ? bits(pad.filter(x => wrong[x] !== all[x])) : 0, l = [];
-    for (const a of b.ask) {
-      if (a === shown || door && (wrong[a] === all[a] || wrong[a] > HIGH || all[a] === all[shown])) continue; const { right, wrong: other, rest } = sides(light, a), free = bits(pad) & ~bit(a) & ~first, able = s => !(s & ~free), after = s => rest & ~(s | first), done = s => other[after(s)] > right[after(s)] + MARGIN && (!door || !!(s & doors));      // done: nothing as simple as our machine gives another answer, and the first thought about the shown run is gone (“adds 14” stands on no list)
-      const n = sets.findIndex(l => l.some(s => able(s) && done(s))); if (n < 1) continue; const two = sets[least].filter(able), hit = TR.sum(two.map(s => { const d = right[after(s)] - other[after(s)]; return d < -1e-9 ? 1 : d < 1e-9 ? 0.5 : 0; })) / two.length;
-      l.push({ a, n: Math.max(n, least), hit, able, done, count: less.filter(o => o[a] !== all[a]).length }); if (l.length % 4 === 0) yield;
+    yield; const k = yield* study(steps); if (k.view) r.from = `From outside this is “${k.view}”.`; yield;
+    const door = shown === null ? null : decoy(b, shown); if (door && door.no) return no('run', door.no + ' Pick another.'); const got = yield* best(k, shown);
+    if (!got.part) {
+      if (door) return no('run', 'I find no fair question behind this run. Pick another.'); if (b.ask.every(a => all[a] === a)) return no('easy', 'It only does something when it runs empty, and that is no fair question.');
+      const l = pad.map(x => all[x]), top = most(l); if (b.ask.every(a => telling(b, a) < TELLING) && 2 * top > l.length) return no('thin', `Most numbers give ${l.find(y => l.filter(z => z === y).length === top)}. That’s too little to go on.`); if (steps.length < 3 || k.lib === LIST) return no('unfair', 'I find no fair question for this one.');
+      if (!inner) for (let i = steps.length - 1; i >= 0 && r.take === null; i--) if ((yield* think(steps.filter((_, j) => j !== i), null, null, true)).ok) r.take = i; return no('hard', 'Too hard to find out. Take a card out.');
     }
-    l.sort((p, q) => q.count - p.count || q.n - p.n || Math.round(10 * p.hit) - Math.round(10 * q.hit) || q.a - p.a);
-    for (const q of l) {
-      yield; const part = yield* make(steps, q.a, shown, view); if (!part) continue; yield; const d = part.data; let n = q.n;
-      while (n < d.good.length && !sets[n].some(s => q.able(s) && q.done(s) && holds(part, d.shown.concat(XS.filter(x => s & bit(x)).map(x => [x]))))) n++;
-      return Object.assign(r, { ok: true, why: `A careful friend needs ${n} ${n === 1 ? 'test' : 'tests'}. Yours gets ${d.tests}.`, looks: door ? `After ${shown} → ${all[shown]} it will look like “${tell(door)}”.` : null, asked: q.a, needs: n, gets: d.tests, tricky: 1 - q.hit, part });
-    }
-    return shown !== null ? no('run', 'I find no fair question behind this run. Pick another.') : b.ask.every(a => all[a] === a) ? no('easy', 'Nobody needs a test for this one.') : no('unfair', 'I find no fair question for this one. Change a card.');
+    if (!inner) for (const q of r.runs) if (q.looks) q.show = q.x === shown || !!(yield* best(k, q.x)).part;
+    const { q, part } = got, n = part.data.good.length; return Object.assign(r, { ok: true, why: `A careful friend needs ${n} ${n === 1 ? 'test' : 'tests'}. Yours gets ${part.data.tests}.`, looks: door ? `After ${shown} → ${all[shown]} it will look like “${tell(door.t)}”.` : null, asked: q.a, needs: n, gets: part.data.tests, tricky: 1 - q.hit, part });
   }
   H.check = (steps, shown, xs) => end(think(steps, shown, xs));
   let turn = 0; const bites = (g, then) => { const me = ++turn, go = () => { if (me !== turn) return; const q = g.next(); if (!q.done) return setTimeout(go, 0); if (then) then(q.value); }; setTimeout(go, 0); return () => { if (me === turn) turn++; }; };
@@ -145,17 +174,27 @@
     if (!steps.every(card) || steps.length > set().cards_most) return { why: OTHER }; if (front(steps, asked, shown) !== t) return { why: BROKEN }; const { ask } = look(steps); if (!ask.includes(asked) || shown !== null && (!ask.includes(shown) || shown === asked)) return { why: OTHER };
     return { steps, asked, shown, name: TR.plainName(text(m[5]).replace(/_/g, ' '), set().name_most) };
   };
-  const WHOLE = /(?:^|[^a-z0-9])(m\d{1,2}\.(?:[a-z]\d{1,2}){1,9}\.\d{1,2}\.(?:\d{1,2}|-)\.)([a-z0-9])(?![a-z0-9])(?:~([a-z0-9_]{1,60}))?/gi, SOME = /(?:^|[^a-z0-9])(m\d{1,2}\.[a-z]\d[a-z0-9.~_-]{0,60})/i;
+  const WHOLE = /(?:^|[^a-z0-9])(m\d{1,2}\.(?:[a-z]\d{1,2}){1,9}\.\d{1,2}\.(?:\d{1,2}|-)\.)([a-z0-9])(?![a-z0-9])(?:~([a-z0-9_]{1,60}))?/gi, SOME = /(?:^|[^a-z0-9])(m\d{1,2}\.[a-z]\d[a-z0-9.~_-]{0,60})/i, NEWER = /(?:^|[^a-z0-9])(m\d{1,2}(?:\.[a-z0-9-]{1,40}){3,8})/gi;
   /** The first machine in a pasted text, written as code() writes it. If there is only a broken one: that one, so that item() can say what is wrong. */
   H.find = function (t) {
     t = text(t).slice(0, 2e5).replace(/%7e/gi, '~').replace(/[\u00ad\u200b-\u200d\u2060\ufeff]/g, '').replace(/[\u2010-\u2015\u2212]/g, '-').replace(/\s{0,9}\.\s{1,9}/g, '.').split(FOOT).join(' '); let first = null;      // what a messenger, a keyboard or a field without line breaks may have done to it
     for (const m of t.matchAll(WHOLE)) { const c = m[1].toLowerCase() + m[2].toUpperCase(), q = H.read(m[3] ? c + '~' + m[3] : c); if (q.steps) return H.code(q.steps, q.asked, q.shown, q.name); if (!first) first = c; }
+    for (const m of t.matchAll(NEWER)) for (let l = m[1].split('.'); l.length > 3; l.pop()) if (H.read(l.join('.')).why === OTHER) return l.join('.');      // of a later version, whatever its fields are: the last sign is right
     const some = !first && SOME.exec(t); return first || some && some[1] || null;
   };
-  H.item = function (code) {
-    const q = H.read(code); if (q.why) return q; const part = end(make(q.steps, q.asked, q.shown, outside(twinOf(look(q.steps)), q.steps))); if (!part) return { why: OTHER };
-    return Object.assign({ item: TR.custom('probe.machines', part, 'hid'), title: 'A machine from a friend' + (q.name ? `: “${q.name}”` : ''), code: H.code(q.steps, q.asked, q.shown, q.name) }, q);
-  };
+  function* puzzle({ steps, asked, shown }) { const k = yield* study(steps); if (shown !== null && decoy(k.b, shown).no) return null; const q = (yield* questions(k, shown)).find(q => q.a === asked); return q ? yield* make(k, q, shown) : null; }
+  const items = new Map();      // the last few, because Play draws an open machine again and again
+  function* open(code) {
+    const old = items.get(code); if (old) return old; const q = H.read(code); if (q.why) return q; const part = yield* puzzle(q); if (!part) return { why: OTHER };
+    const h = Object.assign({ item: TR.custom('probe.machines', part, 'hid'), title: 'A machine from a friend' + (q.name ? `: “${q.name}”` : ''), code: H.code(q.steps, q.asked, q.shown, q.name) }, q); if (items.size > 2) items.delete(items.keys().next().value); items.set(code, h); return h;
+  }
+  H.item = code => end(open(code));
+  /** The same in small bites, for a phone that opens its first machine; then(h) once. */
+  H.fetch = (code, then) => bites(open(code), then);
+  /** Is the finder's list there? Then item() is a matter of a moment. */
+  H.ready = () => !!table;
+  /** What the closed box looks like, without the finder's list: { look, asked, shown, name }, or null. */
+  H.face = function (code) { const q = H.read(code); if (q.why) return null; const r = TR.rng('hide:' + front(q.steps, q.asked, q.shown)); return { look: [r.int(W.bodies), r.int(W.faces), r.int(4), r.int(W.roofs)], asked: q.asked, shown: q.shown, name: q.name }; };
 
   /* ---------- what goes to a friend and comes back ---------- */
   const link = code => `${TR.brand.address ? TR.brand.address + '#m=' + code : 'Code: ' + code}\n${FOOT}: <${TR.brand.chimera}>`;
@@ -163,9 +202,11 @@
   /** "3 tests": the friend's own ones, without those that the box made after a wrong answer. */
   const tests = r => { const w = r.work || {}, n = (w.fed || []).filter((q, i) => q !== 'r' && !(w.plus || []).includes(i)).length; return n ? `${n} ${n === 1 ? 'test' : 'tests'}` : ''; };
   const how = r => { const n = tests(r); return r.helped ? 'with a hint' + (n && ' and ' + n) : (r.first ? '' : 'on the second try, ') + (n ? 'with ' + n : 'without a test'); };
+  /** The friend's last screen: the open box, what was in it, and the reply as it will be sent. Whoever tried a machine of their own gets the way back to it instead. */
   H.end = function (h, r) {
-    const n = h.name ? `“${TR.esc(h.name)}”` : 'The machine', left = r.skipped && !r.solved;
-    return `<h1>${r.solved ? 'Cracked.' : 'Not cracked this time.'}</h1><p>${r.solved ? `${n}, ${how(r)}.` : left ? `${n} keeps its secret.` : `${n} beat you.`}</p>${left ? '' : `<p>${TR.esc(h.item.data.why)}</p>`}<button class="btn" data-back>Send it back${left ? '' : ' with your result'}</button>${typeof H.open === 'function' ? '<button class="btn" data-hide>Hide one yourself</button>' : ''}<p class="sm">People to tell: <a href="${TR.esc(TR.brand.chimera)}" target="_blank" rel="noopener">Chimera on Discord</a></p>`;
+    const n = h.name ? `“${TR.esc(h.name)}”` : 'The machine', left = r.skipped && !r.solved, S = TR.app && TR.app.state, own = !!S && H.kept(S).some(x => x.code === h.code), d = h.item.data, hide = typeof H.open === 'function' ? own ? '<button class="btn go" data-hide>Back to your machine</button>' : '<button class="btn" data-hide>Hide one yourself</button>' : '';
+    const box = W.draw(Object.assign({ look: d.look, kind: 'num', y: null, feed: [h.asked], move: !left, out: left ? '?' : h.item.answer[0] }, left ? {} : { cards: h.steps.map(sign) })), head = own ? r.solved ? ['It works.', 'This is how your friend meets it.'] : ['That was your own machine.', 'Your friend will meet it the same way.'] : [r.solved ? 'Cracked.' : 'Not cracked this time.', r.solved ? `${n}, ${how(r)}.` : left ? `${n} keeps its secret.` : `${n} beat you.`];
+    return `<div class="hm-over${r.solved ? ' won' : ''}"><div class="hm-pic mx-m" aria-hidden="true">${box}</div><h1>${head[0]}</h1><p>${head[1]}</p>${left ? '' : `<p>${TR.esc(d.why)}</p>`}${own ? '' : `<p class="hm-bubble" aria-label="Your reply"><span>${TR.esc(H.back(h, r).split('\n')[0])}</span></p><button class="btn go" data-back>Send it back${left ? '' : ' with your result'}</button>`}${hide}<p class="sm">People to tell: <a href="${TR.esc(TR.brand.chimera)}" target="_blank" rel="noopener">Chimera on Discord</a></p></div>`;
   };
   H.back = (h, r) => `${r.solved ? `Cracked ${h.name ? `“${h.name}”` : 'your machine'} ${how(r)}` : `${h.name ? `“${h.name}”` : 'Your machine'} beat me`}. Your turn.\n${link(h.code)}`;
 
@@ -178,14 +219,21 @@
   /* ---------- names ---------- */
   const ALIKE = { ß: 'ss', æ: 'ae', œ: 'oe', ø: 'o', đ: 'd', ð: 'd', ł: 'l', þ: 'th', ı: 'i' }, LETTER = { 0: 'o', 3: 'e', 4: 'a', 5: 's', 7: 't', 8: 'b', 9: 'g' };
   /** Letters, digits and single spaces, at most `most`; accents and other signs go. A name with a word of data/unshown.js is no name. */
+  const letters = t => t.replace(/[^A-Za-z0-9]+/g, ' ').trim();
   TR.plainName = function (name, most) {
-    const t = text(name).slice(0, 300).replace(/[’'`]/g, '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[ßæœøđðłþı]/gi, c => { const l = ALIKE[c.toLowerCase()]; return c === c.toLowerCase() ? l : l[0].toUpperCase() + l.slice(1); }).replace(/[^A-Za-z0-9]+/g, ' ').trim().slice(0, most).trim(); return unshown(t) ? '' : t;
+    const raw = text(name).slice(0, 300).replace(/[’'`]/g, '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[ßæœøđðłþı]/gi, c => { const l = ALIKE[c.toLowerCase()]; return c === c.toLowerCase() ? l : l[0].toUpperCase() + l.slice(1); }), t = letters(raw).slice(0, most).trim();
+    return unshown(t) || unshown(letters(raw.replace(/!(?=[a-z])/gi, 'i').replace(/\$/g, 's').replace(/@/g, 'a')).slice(0, most)) ? '' : t;
   };
-  /** Does this name hold a word of the list? Digits are read as the letters they stand for, single letters with spaces between them as one word, "fuuun" as "fun". */
+  /** Does this name hold a word of the list? Read are also: digits and z for the letters they stand for, letters that stand there twice or more often as one or two, and up to four neighbours as one word if it begins with the first of them ("fu nny", but not "Push it"). */
   let list = null; const back = s => s.replace(/[a-z]/g, c => String.fromCharCode((c.charCodeAt(0) - 84) % 26 + 97)).split(' ');
+  const READ = [w => w, w => w.replace(/\d/g, c => c === '1' ? 'i' : LETTER[c] || c), w => w.replace(/\d/g, c => c === '1' ? 'l' : LETTER[c] || c)], EVERYDAY = ['an', 'who'];
+  /** Every way to read it if a letter that stands there twice or more often is one or two: "fuunny" is "funy", "funny", "fuuny" and "fuunny". */
+  const folded = w => { let n = 0; return w.split(/((.)\2+)/).filter((p, i) => i % 3 < 2).reduce((l, p, i) => i % 2 && ++n < 7 ? l.flatMap(q => [p[0], p[0] + p[0], p].slice(0, p.length).map(x => q + x)) : l.map(q => q + (i % 2 ? p[0] : p)), ['']); };
   function unshown(name) {
     if (!TR.unshown || !name) return false; if (!list) list = { whole: new Set(back(TR.unshown.whole)), inside: back(TR.unshown.inside), fine: new Set(back(TR.unshown.fine)) };
-    const l = name.toLowerCase().split(' '), all = l.concat(l.filter(w => w.length < 2).join('')), read = one => w => w.replace(/\d/g, c => c === '1' ? one : LETTER[c] || c), more = all.concat(all.map(read('i')), all.map(read('l')));
-    return more.concat(more.map(w => w.replace(/(.)\1{2,}/g, '$1')), more.map(w => w.replace(/(.)\1{2,}/g, '$1$1'))).some(w => w && !list.fine.has(w) && (list.whole.has(w) || list.whole.has(w.replace(/s$/, '')) || list.inside.some(q => w.includes(q))));
+    const l = name.toLowerCase().split(' '), whole = w => list.whole.has(w) || list.whole.has(w.replace(/s$/, '')), read = w => [...new Set(READ.flatMap(f => [f(w), f(w).replace(/z/g, 's')]).flatMap(folded))], bad = w => !list.fine.has(w) && (whole(w) || list.inside.some(q => w.includes(q)));
+    const first = w => !list.fine.has(w) && (whole(w) || list.inside.some(q => w.startsWith(q)));
+    for (let i = 0; i < l.length; i++) { if (list.fine.has(l[i])) continue; if (read(l[i]).some(bad)) return true; for (let k = i + 1, w = l[i]; k < l.length && k < i + 4; k++) { w += l[k]; if (EVERYDAY.includes(l[i]) ? whole(w) || list.inside.includes(w) : read(w).some(first)) return true; } }      // "who read" and "an all" are no such words
+    const one = l.filter(w => w.length < 2).join(''); return one.length > 2 && read(one).some(bad);
   }
 })();

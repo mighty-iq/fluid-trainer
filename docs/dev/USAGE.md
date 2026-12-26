@@ -283,6 +283,9 @@ The counts of "found" are the numbered points in each report, not single puzzles
 | Engine of Make a world | builder | Opus | max | 257,103 | world | 21 patterns, 1,050 rules, 39 planted breaks noticed; tokens since the last restart only | |
 | Last fixes of the new cases | builder | Opus | high | 511,230 | cases | 8 points and most wishes in; two dull ones out, 236 cases in all | |
 | Kept-back ideas and settings, engine | builder | Opus | max | 234,267 | measurement | rule changed from the contract with a simulation; tokens since the last restart only | |
+| 24 cases in kept-back settings | writer | Fable | high | 502,621 | cases, measurement | two per thought, six per setting | |
+| Hide a machine, round of fixes | builder | Opus | max | 384,737 | hide | twelve points; the old engine fails seven groups of the new test; tokens since the last restart only | |
+| Screens of Make a world | builder | Opus | high | 407,781 | world | 552 checks, 54 planted breaks noticed; tokens since the last restart only | |
 
 "Last run": a restart of the machine at about 18:04 UTC stopped these six builders after two to three hours. They went on from their saved state, and only the part after the restart has a number.
 
