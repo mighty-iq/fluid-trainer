@@ -13,8 +13,8 @@ Phase 2, build. PLAN v4 is approved; the owner said go on. The fourth build ("To
 
 ## In progress
 At most four helpers at once. After a restart SendMessage to the id; if its settings are lost, start a new one with the same brief. Helpers that wait for a web page stop everything: no web without the owner.
-- **Engine, last look** (`REVIEW-ENGINE.md`, frozen/m4z = 2b51a25): A a674b0cbda8c55039 (Fable), B a12f309b9482e0e50 (Opus); notes `review-engine-last-A.md`, `-B.md`.
-- **24 kept-back cases, Fable's check:** aa6c8bacdab422916, `review3-cases5-fable.md`; then last fixes (builder a29f21fd148f4a54b).
+- **Engine, last look: done** (A 7, B 4 serious; `review-engine-last-A.md`, `-B.md`). Fixes decided in `ENGINE-FIX.md`, two builders since 26 December, 12:22 UTC: **level** (abf8445f532b69727; own working copy `wt/level` in the private folder, notes `engine-level-notes.md`, patch `engine-level.patch`) and **flow** (a5c7174de027f8426; this folder, notes `engine-flow-notes.md`). Merge both, run everything, commit. Then both reviewers look once more, as part of phase 3.
+- 24 kept-back cases and the nine backlog points: done and committed.
 - **Guide:** all 37 claims are checked in the papers (the last three on 26 December, 12:00 UTC, by the lead). Only the interval of Scherer's 0.15 is unsure; it isn't printed. `python3 guide/build.py --check --release` fails until `brand.address` is set.
 - Backlog of small things: the pen on triangle paper is cut off at a phone's right edge; Probe the box `same`, level 2, never takes away; `guess.figures/corners` never counts corners; a few trained rival boards have a far-fetched second reading (`copies`); sideways the solution screen of the cases hides story and claim; room 5 best single run 56 %; films with fewer than 40 versions (hide 7, mould 8, mower 2, spiralfar 9); film cells of 31 px sideways; Make a world: 2 % of the cards after a miss are medium.
 - Frozen copies in the private folder beside the repository, `frozen/`; pages for players: `nplist.py`, `nplist2.py` (cases), `nplisttest.py`; usage lines: `usage.py`; reviewers' programs: `revprog/`; safety copies: `safety/`.
