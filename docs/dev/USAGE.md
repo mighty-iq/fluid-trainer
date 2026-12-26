@@ -297,6 +297,8 @@ The counts of "found" are the numbered points in each report, not single puzzles
 | Kept-back ideas, round of fixes | builder | Opus | max | 503,986 | measurement | 13 points, 22 planted breaks noticed; tokens since the last restart only | |
 | Players' guide, round of fixes | builder | Opus | high | 334,741 | guide | all 26 points, 32 pages | |
 | Blind reader of the guide | player | Haiku | default | 101,502 | guide | 9 of 10 questions right, one half; would play now | |
+| 24 kept-back cases after the fixes | check | Fable | max | 510,638 | cases, measurement | 12 found, 1 serious; blind 99 of 99; as easy to read as their partners, a little easier to solve | |
+| 24 kept-back cases, last fixes | builder | Opus | high | 448,791 | cases, measurement | 12 points, each with a test | |
 
 "Last run": a restart of the machine at about 18:04 UTC stopped these six builders after two to three hours. They went on from their saved state, and only the part after the restart has a number.
 

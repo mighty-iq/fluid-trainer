@@ -90,6 +90,8 @@ Compared, in the same people: first tries right at the kept-back idea less first
 | Harder | "{N} people shared their results. In settings we had kept back, they got {D} fewer of 100 right than in practised stories of the same kind (between {A} and {B}). The stories may simply be harder to read." |
 | Hardly harder | "{N} people shared their results. In settings we had kept back, they got {D} of 100 {fewer / more} right than in practised stories of the same kind. So a new setting costs less than 10 of 100, if anything." |
 
+The other way round, too: an AI reader who solved all 24 beside 48 practised stories rated them as easy to read (3.4 against 3.3 of 7) and a little easier to solve (3.2 against 3.7). So "no difference" may hide a small cost, and we say that with it.
+
 If a new setting costs about 12 of 100, 60 files say so in 100 % of the simulated cases. If it costs nothing and the stories are equally hard, 100 files say *hardly* in 92 %, and in 3 % they find a cost that isn't there.
 
 ## One player
