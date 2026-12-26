@@ -64,6 +64,7 @@
     "styles/item2.css",
     "styles/loop.css",
     "styles/climb.css",
+    "styles/hide.css",
     "styles/visitor.css",
     "styles/vgames.css",
     "styles/vcontrol.css",
@@ -202,6 +203,7 @@
     "js/places/twoways-machines.js",
     "data/ideas/twoways-machines.js",
     "data/cases3.js",
+    "data/cases4.js",
     "js/cases/box.js",
     "data/ideas/box.js",
     "data/laws.js",
@@ -242,6 +244,7 @@
     "js/ui/playtest.js",
     "js/ui/install.js",
     "js/ui/flow.js",
+    "js/ui/hide.js",
     "js/ui/app.js"
   ],
   "next": {
