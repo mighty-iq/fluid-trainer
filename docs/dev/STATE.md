@@ -1,6 +1,6 @@
 # STATE (rewrite at every milestone; under 100 lines)
 
-Phase 2, build. PLAN v4 is approved; the owner said go on. The third build is complete: all 53 kinds are open. The fourth build ("Together", `CONTRACTS-M4.md` version 2) has begun. 25 December 2026, 22:55 UTC. (`uptime` and file dates show local time; write `date -u` only.)
+Phase 2, build. PLAN v4 is approved; the owner said go on. The third build is complete: all 53 kinds are open. The fourth build ("Together", `CONTRACTS-M4.md` version 2) has begun. 26 December 2026, 02:10 UTC. (`uptime` and file dates show local time; write `date -u` only.)
 
 ## What stands
 - Go and repository name: 22 December 2026. The board had no answers, so its recommendations stand: name Isoline, Field map look, World maker later, the draw for everyone. The name lives in `data/brand.js` only.
@@ -12,11 +12,11 @@ Phase 2, build. PLAN v4 is approved; the owner said go on. The third build is co
 
 ## In progress
 At most four helpers at once. After a restart SendMessage to the id: they go on from their transcript.
-- **Hide a machine:** engine in (a308313). Screens: acf98ef11531322fb (Opus high; `js/ui/hide.js`, notes `m4-hide-screens-notes.md`). Reviewer A of the engine: ab4eda7b074c4dbf6 (Fable) on frozen/m4a, `REVIEW-HIDE.md`; reviewer B (Opus max) starts when a slot is free.
-- **Sealed puzzles:** both reviewers say yes to the draw. Last round before they are frozen: a356cc8c8427bac22, `SEALED-5.md`.
-- **Cases 153 to 240:** writer a91329b83bb6e28d3 (Fable), `cases4.js`, `cases-m4.md`; then review (Opus high), builder, Fable's check.
+- **Hide a machine:** engine in (a308313). Screens: acf98ef11531322fb (Opus high; `js/ui/hide.js`, notes `m4-hide-screens-notes.md`). Review A of the engine is in (`review-hide-A.md`: 2 serious, a rival machine that is as light; repair weights, not `old.has`). Review B: a601dcb9cc99e9720 (Opus max) on frozen/m4a, `review-hide-B.md`. Then one round of fixes by the engine's builder a5a47b4241299d7b4.
+- **Sealed puzzles, version 5:** in and frozen (both reviewers said yes; 13 boards exchanged after that). Nobody changes `data/sealed.js` any more.
+- **Cases 153 to 240:** builder aa471fb6d0d61bef9 (Opus high) puts 86 in after the first review (`review-cases4-opus.md`, `cases4-notes.md`); then Fable's check, new player.
+- **Kept-back ideas and settings** (CONTRACTS-M4 §8): a28670db37c94e7f8 (Opus max), `kept-notes.md`; then two reviewers; 24 cases for the four settings (Fable high).
 - **Guide:** first version in `guide/` (30 pages). To do: check against the papers (Fable max; it needs web pages, so while the owner is awake to allow them), blind reader (Haiku), part 25 once Hide and World have screens.
-- Open point of PLAN §5: nothing in the app plays the kept-back settings and pieces yet (bets E, G, X); build it or correct the plan.
 - The owner said yes (25 December): dated types only those finished at release, the five free ones dropped; host kit wanted, five samples first (`scratch/build/release/`, not in the repository before he has seen them).
 - New player Lena (films, pen): 10 of 12; drip 3 and a loop with hops at height 5 not understood. In Probe the box the idea `same`, level 2, never takes away.
 - Backlog of small things: sideways (640 × 360) the solution screen of the cases hides story and claim; room 5 best single run 56 %; some guess habits just over 55 %; films with fewer than 40 versions (hide 7, mould 8, mower 2, spiralfar 9); film cells of 31 px sideways.
