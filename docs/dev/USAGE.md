@@ -287,6 +287,10 @@ The counts of "found" are the numbered points in each report, not single puzzles
 | Hide a machine, round of fixes | builder | Opus | max | 384,737 | hide | twelve points; the old engine fails seven groups of the new test; tokens since the last restart only | |
 | Screens of Make a world | builder | Opus | high | 407,781 | world | 552 checks, 54 planted breaks noticed; tokens since the last restart only | |
 | New player Tom: Hide a machine, Make a world | player | Haiku | default | 140,219 | hide, world | understood in 20 and 30 s; fun 4 and 3; 11 of 12 lines written as a chatbot hold up | |
+| 24 cases in kept-back settings, first review | reviewer | Opus | high | 302,515 | cases, measurement | 17 found, 4 serious | blind 52 of 52 |
+| Kept-back ideas, reviewer A | reviewer | Fable | max | 529,971 | measurement | 15 found, 2 serious | wait for B; tokens since the last restart only |
+| Kept-back ideas, reviewer B | reviewer | Opus | max | 478,908 | measurement | 16 found, 4 serious | A alone: stories without a second opinion, hands/sharp solved by a habit, skipped pairs; B alone: second answers in rival/tally, dead end after an update; both: the inflated size, 'hardly' says too much, files of the same code, verdict without a test |
+| Make a world, engine and screens | reviewer | Fable | max | 357,695 | world | 4 found, 0 serious | 7 of 10 planted breaks noticed; tokens since the last restart only |
 
 "Last run": a restart of the machine at about 18:04 UTC stopped these six builders after two to three hours. They went on from their saved state, and only the part after the restart has a number.
 
