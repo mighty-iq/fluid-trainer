@@ -272,6 +272,7 @@ The counts of "found" are the numbered points in each report, not single puzzles
 | Sealed puzzles, version 4, reviewer A | reviewer | Fable | max | 745,911 | six kinds of the draw | 8 found, 0 serious | A alone: 2-1-02, 2-2-14, half sentences; B alone: the fork in songs, the page of twelve solutions, candle and cups; both: the lunch box doubles, bridges, near neighbours |
 | Engine of Hide a machine | builder | Opus | max | 744,284 | hide | 1.3 million checks, five changes to the contract | |
 | Players' guide, text and PDF | builder | Opus | high | 443,114 | guide | 30 pages, six planted mistakes caught | |
+| 88 everyday cases, 153 to 240 | writer | Fable | high | 540,879 | cases | 37 bets, 33 objections, 18 settle it; no case for the law *if* | |
 
 "Last run": a restart of the machine at about 18:04 UTC stopped these six builders after two to three hours. They went on from their saved state, and only the part after the restart has a number.
 

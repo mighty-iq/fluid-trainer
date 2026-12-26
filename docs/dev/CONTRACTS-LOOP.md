@@ -141,7 +141,7 @@ At most one notice; one that lost its place waits for the next card. Order: a ki
 
 ## 11. Not in this build
 
-The coin per place (no draw is made until 27 explanations exist), everyday cases in kept-back settings, held-back pieces of known kinds, held ideas above level 9, the world Glyphs. All come with the third build.
+Everyday cases in kept-back settings and kept-back ideas of known kinds: CONTRACTS-M4 §8. The coin per place and the world Glyphs were cut on 25 December.
 
 ## 12. Done
 

@@ -12,10 +12,13 @@ Phase 2, build. PLAN v4 is approved; the owner said go on. The third build is co
 
 ## In progress
 At most four helpers at once. After a restart SendMessage to the id: they go on from their transcript.
-- Engine of Hide a machine: a5a47b4241299d7b4 (Opus max; `js/engine/hide.js`, notes `m4-hide-engine-notes.md`). Then two reviewers and the screens (`js/ui/hide.js`: gives `TR.hide.open`, which switches the button on Play on).
-- Sealed puzzles, version 4, two reviewers on frozen/m3y (9ca0c00): A a1ab6962ab83f4247 (Fable), B ae6fd029945e94c18 (Opus); `SEALED-LAST-2.md`, notes `sealed-4-A.md`, `sealed-4-B.md`. Then Make a world.
+- **Hide a machine:** engine in (a308313). Screens: acf98ef11531322fb (Opus high; `js/ui/hide.js`, notes `m4-hide-screens-notes.md`). Reviewer A of the engine: ab4eda7b074c4dbf6 (Fable) on frozen/m4a, `REVIEW-HIDE.md`; reviewer B (Opus max) starts when a slot is free.
+- **Sealed puzzles:** both reviewers say yes to the draw. Last round before they are frozen: a356cc8c8427bac22, `SEALED-5.md`.
+- **Cases 153 to 240:** writer a91329b83bb6e28d3 (Fable), `cases4.js`, `cases-m4.md`; then review (Opus high), builder, Fable's check.
+- **Guide:** first version in `guide/` (30 pages). To do: check against the papers (Fable max; it needs web pages, so while the owner is awake to allow them), blind reader (Haiku), part 25 once Hide and World have screens.
+- Open point of PLAN §5: nothing in the app plays the kept-back settings and pieces yet (bets E, G, X); build it or correct the plan.
 - The owner said yes (25 December): dated types only those finished at release, the five free ones dropped; host kit wanted, five samples first (`scratch/build/release/`, not in the repository before he has seen them).
-- Not seen by a new player yet: the wider films, Set the machines with a pen after its last fixes.
+- New player Lena (films, pen): 10 of 12; drip 3 and a loop with hops at height 5 not understood. In Probe the box the idea `same`, level 2, never takes away.
 - Backlog of small things: sideways (640 × 360) the solution screen of the cases hides story and claim; room 5 best single run 56 %; some guess habits just over 55 %; films with fewer than 40 versions (hide 7, mould 8, mower 2, spiralfar 9); film cells of 31 px sideways.
 - Frozen copies in the private folder beside the repository, `frozen/`; pages for players: `nplist.py`, `nplist2.py` (cases), `nplisttest.py`; usage lines: `usage.py`; reviewers' programs: `revprog/`.
 All working files: `scratch/build/` (git-ignored, only in this container; the owner got a complete zip on 25 December, 17:03 UTC).

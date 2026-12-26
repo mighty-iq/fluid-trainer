@@ -57,16 +57,16 @@ Compared: the guests (kinds of puzzles nobody trains, each met once, eight puzzl
 
 **What this can't separate.** There is nobody to compare with who didn't practise. People also see their own counts of guests before they share, and somebody who likes them may share more readily. That is why a *yes* says "may" here and not in question 1: there nobody is shown the two sides against each other.
 
-## 3. Is it better to explain before or after two tries of your own?
+## 3. Does practice in a place help with ideas it never showed?
 
-From the third build on. Then a coin per place decides whether the first world of a place explains at once or after two tries. Compared: the first two tries in the **second** world of the same place. How many files it needs is worked out when the coin is built; about 100 is our guess today.
+Eighteen ideas in seven kinds are kept back and dealt once each, unannounced, from round 124 on. Compared: first tries right against what the app expected, for the kept-back ideas and for the last trained puzzles of the same kind and height, in the same people. How many files it needs is worked out when this part is built.
 
 | Result | What we will say | What happens then |
 |---|---|---|
-| Yes, own tries first is better | "In places where people first tried twice on their own, they got {D} more of 100 right at the start of the next world (between {A} and {B}). So from now on every place lets you try first." | every place lets you try first |
-| No difference | "It made no difference that we could see whether a place explained at once or after two tries (between {A} and {B} of 100). From now on you choose." | the player chooses |
-| Can't tell | "We can't tell yet whether explaining at once or after two tries is better: anything between {A} and {B} of 100 would fit." | the coin goes on |
-| Looks like harm, explaining first is better | "In places that explained at once, people got {D} more of 100 right at the start of the next world (between {A} and {B}). So from now on every place explains first." | every place explains first |
+| Yes | "At ideas a place had never shown, people did as well as at the ones they had practised (between {A} and {B} of 100 apart). So what they learned there wasn't only a stock of tricks." | nothing changes |
+| No | "At ideas a place had never shown, people got {D} fewer of 100 right than at trained ones (between {A} and {B}). So a good part of what they learned were the tricks themselves." | places get more ideas and fewer meetings with each |
+| Can't tell | "We can't tell yet: anything between {A} and {B} of 100 would fit." | we go on collecting |
+| Looks odd, kept-back ideas go better | "Kept-back ideas went better than trained ones ({D} of 100). That most likely means they are easier than we thought, so we draw nothing from it." | the ideas are rated anew |
 
 ## One player
 
