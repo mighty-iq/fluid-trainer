@@ -3,7 +3,7 @@
 **Paper 1.** Embretson, S. E. (1998). A cognitive design system approach to generating valid tests: Application to abstract reasoning. *Psychological Methods, 3*(3), 380–396.
 **Paper 2.** Primi, R. (2001). Complexity of geometric inductive reasoning tasks: Contribution to the understanding of fluid intelligence. *Intelligence, 30*, 41–70.
 
-Read level: FULL TEXT (owner-supplied copy)
+Read level: FULL TEXT
 
 Notes written 2026-12-18 (UTC). All wording is mine; "(inference)" marks my own reasoning rather than the authors' claims.
 

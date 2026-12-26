@@ -52,10 +52,10 @@ Sala & Gobet (2016/2017/2019) chess, music meta-analyses | 10.1016/j.edurev.2016
 
 ## Update 2026-12-18 (lead)
 - Now read from free copies by the lead (see R12): Gentner, Loewenstein & Thompson 2003 (full); Carpenter, Just & Shell 1990 (technical-report version, first half); Chollet 2019 (first half); Kovacs & Conway 2016 (target article, first part); Oravecz et al. 2022 (most of it); Fong & Nisbett 1991 (full). Klauer & Phye 2008: the unread second half of the copy R1 used is references and appendix, so the main text was read.
-- Still paywalled and sent to the owner (ranked): Sinha & Kapur 2021; Loesche, Wiley & Hasselhorn 2015; Embretson 1998; Primi 2001; Gonthier & Thomassin 2015; Herrnstein et al. 1986; Stine-Morrow et al. 2024; Bastani et al. 2025; Simon & Kotovsky 1963; Holzman, Pellegrino & Glaser 1983; Fischer 1973; Klinkenberg et al. 2011.
+- Still paywalled at first (ranked): Sinha & Kapur 2021; Loesche, Wiley & Hasselhorn 2015; Embretson 1998; Primi 2001; Gonthier & Thomassin 2015; Herrnstein et al. 1986; Stine-Morrow et al. 2024; Bastani et al. 2025; Simon & Kotovsky 1963; Holzman, Pellegrino & Glaser 1983; Fischer 1973; Klinkenberg et al. 2011.
 
 ## Update 2026-12-18, second round (lead)
-- Received from the owner and read in full (notes R13a–R13c): Embretson 1998; Primi 2001; Gonthier & Thomassin 2015 (without its online supplement); Bastani et al. 2025 (without the SI appendix; the content of the published correction is unknown); Klinkenberg et al. 2011; Fischer 1973; Holzman, Pellegrino & Glaser 1983.
+- Read in full later (notes R13a–R13c): Embretson 1998; Primi 2001; Gonthier & Thomassin 2015 (without its online supplement); Bastani et al. 2025 (without the SI appendix; the content of the published correction is unknown); Klinkenberg et al. 2011; Fischer 1973; Holzman, Pellegrino & Glaser 1983.
 - Read by the lead from an open copy: O'Brien, Mitchell, Duncan & Holmes 2022 (full, via the fetch summariser).
 - Correction: the DOI passed on earlier for Simon & Kotovsky (1963) was wrong; the confirmed one is 10.1037/h0043901.
 - Still not opened in full, ranked by how much the design leans on them:
@@ -67,9 +67,9 @@ Sala & Gobet (2016/2017/2019) chess, music meta-analyses | 10.1016/j.edurev.2016
   6. Herrnstein, Nickerson, de Sánchez & Swets (1986), Am Psychol 41(11), 1279–1289 | DOI not confirmed (pattern 10.1037/0003-066X.41.11.1279) | dose and effects of a reasoning curriculum | secondary
 
 ## Update 2026-12-18, third round (lead)
-- Received from the owner and read in full by the lead (notes R16): Duncan, Chylinski, Mitchell & Bhandari 2017 — main article; the supplementary figure with the full item set was not seen.
+- Read in full by the lead later (notes R16): Duncan, Chylinski, Mitchell & Bhandari 2017 — main article; the supplementary figure with the full item set was not seen.
 - Read from an open copy (notes R17): Loesche, Wiley & Hasselhorn 2015, as Part 2 of the first author's dissertation in the Frankfurt university repository (https://publikationen.ub.uni-frankfurt.de/opus4/files/41297/Dissertation_Loesche_Zweiseitig.pdf), through the fetch summariser in two passes; the journal version was not opened. The repository refused the first attempt and answered a later one.
-- Sinha & Kapur 2021: still abstract only (R12). The file the owner obtained under the confirmed DOI was a different paper (a mix-up at the site that served it). An open route not yet read: the first author's doctoral thesis at ETH Zurich (record: https://www.research-collection.ethz.ch/entities/publication/93a6fe24-dde9-4f59-ad42-fc4476064bdf; its PDF refused the fetch). The abstract already states what the plan uses (instruction first for domain-general skills and for young learners); the moderator tables would refine PLAN §6.4, not change it.
+- Sinha & Kapur 2021: still abstract only (R12). The file found under the confirmed DOI was a different paper. An open route not yet read: the first author's doctoral thesis at ETH Zurich (record: https://www.research-collection.ethz.ch/entities/publication/93a6fe24-dde9-4f59-ad42-fc4476064bdf; its PDF refused the fetch). The abstract already states what the plan uses (instruction first for domain-general skills and for young learners); the moderator tables would refine PLAN §6.4, not change it.
 - Still not opened in full; none blocks the build:
   1. Sinha & Kapur (2021), Rev Educ Res 91(5), 761–798 | 10.3102/00346543211019105 | moderator tables | abstract
   2. Stine-Morrow et al. (2024), Intelligence 104, 101829 | 10.1016/j.intell.2024.101829 | varied practice and learning to learn | abstract and news page; the publisher redirect gave no text

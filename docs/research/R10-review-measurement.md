@@ -123,5 +123,5 @@ ITT with baseline-adjusted ANCOVA; missing outcomes handled by multiple imputati
 | R1, R3, ACCESS.md in this repo | Read (as written by the original team) | retest, active-control and attrition figures quoted from them |
 Web searches used: 5 of 8 allowed. Not verified: Gobet & Sala figures (taken from R1), Scharfen 2018 numbers (from R1/R3), Math Garden RT scoring (abstract only per ACCESS.md).
 
-## 8. Items from ACCESS.md most relevant to measurement (for the owner's retrieval)
+## 8. Items from ACCESS.md most relevant to measurement (still to find)
 Klinkenberg et al. 2011 Math Garden, 10.1016/j.compedu.2011.02.003 (RT scoring; abstract only so far). Pahor et al. 2022, 10.1038/s41562-022-01384-w. Klauer & Phye 2008, 10.3102/0034654307313402. Bayesian retest model, 10.3389/fnagi.2022.897343. Condon & Revelle 2014 ICAR, 10.1016/j.intell.2014.01.004 (unverified DOI). Scharfen et al. 2018 is available at the Gwern copy listed in R3 (first ~100k of 160k read). Stine-Morrow et al. 2024 via the ideas.repec page listed in R1. Full list with links: `docs/research/ACCESS.md`.

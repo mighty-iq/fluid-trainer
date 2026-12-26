@@ -102,7 +102,7 @@ Search budget used: 12 of 12 (all between 09:00 and 09:10 UTC).
 ### Background knowledge used below, NOT read in this review (treat as unverified)
 Gick & Holyoak (1980, 1983) on schema induction from compared analogues and low spontaneous transfer without a hint; Quilici & Mayer (1996) on sorting problems by structure; Chen & Klahr (1999) on control-of-variables instruction transferring over months; Lehman, Lempert & Nisbett (1988) on graduate training and everyday reasoning; Fyfe, McNeil, Son & Goldstone (2014) on concreteness fading; Kaminski, Sloutsky & Heckler (2008) on abstract examples; Luchins (1942) on Einstellung; Stanovich's work separating rational thinking from intelligence; Collins' multiphase optimisation strategy for testing intervention components.
 
-### Sources I could not open (for the owner to fetch; add to `docs/research/ACCESS.md`)
+### Sources I could not open (still to find; add to `docs/research/ACCESS.md`)
 - Morewedge et al. (2015) Debiasing decisions — https://openaccess.city.ac.uk/id/eprint/12324/1/Debiasing_Decisions_PIBBS.pdf (bot protection) — need N, design, per-bias effects, transfer items.
 - Kretzschmar & Süß (2015) training of complex problem solving, Journal of Dynamic Decision Making — https://journals.ub.uni-heidelberg.de/index.php/jddm/article/download/15455/20157/75527 (bot protection; identity of the paper inferred, not confirmed) — need design and transfer results.
 - Stine-Morrow et al. (2024) Looking for transfer in all the wrong places, Intelligence 104, 101829 — https://doi.org/10.1016/j.intell.2024.101829 — need N per arm, effect sizes, any Gf outcome.

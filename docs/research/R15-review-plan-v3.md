@@ -1,6 +1,6 @@
 # R15 — Independent review of PLAN v3 (2026-12-18, UTC)
 
-Reviewer did not write the plan. Read: `docs/dev/PLAN.md` (all 400 lines); `R13a`, `R13b`, `R13c`, `R14`, `R11`, `R12` in full; targeted passages of `R1`–`R10`. Key numbers of the seven owner-supplied papers were re-checked against their full texts (Gonthier & Thomassin 2015 means and 15 s minimum; Bastani et al. 2025 percentages and the 51 % figure; Embretson 1998 form-variance share; Primi 2001 R², B and solving times; Klinkenberg et al. 2011 validity range, N and uncertainty schedule; Holzman et al. 1983 coefficients). One web search (Bastani correction): it found only the article and press pages; what the published correction changed is still unknown.
+Reviewer did not write the plan. Read: `docs/dev/PLAN.md` (all 400 lines); `R13a`, `R13b`, `R13c`, `R14`, `R11`, `R12` in full; targeted passages of `R1`–`R10`. Key numbers of the seven papers were re-checked against their full texts (Gonthier & Thomassin 2015 means and 15 s minimum; Bastani et al. 2025 percentages and the 51 % figure; Embretson 1998 form-variance share; Primi 2001 R², B and solving times; Klinkenberg et al. 2011 validity range, N and uncertainty schedule; Holzman et al. 1983 coefficients). One web search (Bastani correction): it found only the article and press pages; what the published correction changed is still unknown.
 
 ## 1. Verdict
 

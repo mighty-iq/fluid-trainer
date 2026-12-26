@@ -2,7 +2,7 @@
 
 Duncan, J., Chylinski, D., Mitchell, D. J., & Bhandari, A. (2017). Complexity and compositionality in fluid intelligence. Proceedings of the National Academy of Sciences, 114(20), 5295–5299. doi:10.1073/pnas.1621147114
 
-Read level: FULL TEXT (owner-supplied copy), main article read by the lead; the supplementary figure with the full item set was not available; mean accuracies per condition are given only as scatterplots. The statistics below were checked on the page image.
+Read level: FULL TEXT, main article read by the lead; the supplementary figure with the full item set was not available; mean accuracies per condition are given only as scatterplots. The statistics below were checked on the page image.
 
 ## What was done
 - Idea tested: the core limit in fluid-reasoning tests is "cognitive segmentation" — splitting a complex whole into simple parts that are attended one at a time — and not working-memory capacity or speed.

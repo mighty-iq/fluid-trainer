@@ -307,6 +307,10 @@ The counts of "found" are the numbered points in each report, not single puzzles
 | Last look at the puzzles, first half | reviewer | Fable | max | 572,699 | 27 kinds, own solvers for ten of them | 16 found, 3 serious | no other reviewer on this half; tokens since the last restart only |
 | Engine fixes, part 1: the level | builder | Opus | max | 782,940 | the level | new, smaller model; slips 82 -> 27 % too low, careful 4 -> 1 %; still slow for kinds that stand out and for ability 4 and more | |
 | Puzzle fixes after the last look | builder | Opus | max, then high | 282,613 | 15 kinds, 16 points | the first builder was stopped by the pause (its tokens are lost); these are the second one's | |
+| Final review: words and fixed rules | reviewer | Fable | max | 534,555 | whole app, guide, README, announcement | 49 found, 6 serious | only reader |
+| Final review: engine A | reviewer | Fable | max | 515,589 | engine | 14 found, 4 serious | wait for B |
+| Final review: engine B | reviewer | Opus | max | 622,162 | engine | 15 found, 5 serious | both: standing still said to people who improve, the stuck card names the wrong place; A alone: care that never ends for who misses often, 'the map keeps what you had' after a fall; B alone: a third place that never comes, 'every idea near your height', 'bring most of them back' |
+| Final review: privacy | reviewer | Opus | high | 250,949 | whole history and exports | 6 found, 1 serious | only reader |
 
 "Last run": a restart of the machine at about 18:04 UTC stopped these six builders after two to three hours. They went on from their saved state, and only the part after the restart has a number.
 

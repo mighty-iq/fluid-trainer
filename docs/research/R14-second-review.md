@@ -1,18 +1,18 @@
-# R14 — Second review of the plan, after the owner's papers (lead, 2026-12-18 UTC)
+# R14 — Second review of the plan, after more full texts (lead, 2026-12-18 UTC)
 
-The owner supplied full texts and asked for the plan to be reviewed again with far transfer in mind. This note records what was read, what it changes, what it does not change, and the parameters that now have a source. Full notes on the papers: `docs/research/R13a-embretson-primi.md`, `R13b-gonthier-bastani.md`, `R13c-klinkenberg-fischer-holzman.md`.
+More full texts were available, and the plan was reviewed again with far transfer in mind. This note records what was read, what it changes, what it does not change, and the parameters that now have a source. Full notes on the papers: `docs/research/R13a-embretson-primi.md`, `R13b-gonthier-bastani.md`, `R13c-klinkenberg-fischer-holzman.md`.
 
 ## 1. What was read this round
 
 | Source | Read level |
 |---|---|
-| Embretson (1998), Psychological Methods 3(3), 380–396 | FULL TEXT (owner-supplied copy); the weight table checked on the page image by the lead |
-| Primi (2001), Intelligence 30, 41–70 | FULL TEXT (owner-supplied copy); key numbers checked against the text by the lead |
-| Gonthier & Thomassin (2015), JEP: General 144(5), 916–924 | FULL TEXT (owner-supplied copy); Experiment 1's method and results read by the lead; the online supplement was not available |
-| Bastani et al. (2025), PNAS 122(26), e2422633122 | FULL TEXT (owner-supplied copy); key passages read by the lead; the SI appendix and the content of the published correction were not available |
-| Klinkenberg, Straatemeier & van der Maas (2011), Computers & Education 57, 1813–1824 | FULL TEXT (owner-supplied copy) |
-| Fischer (1973), Acta Psychologica 37, 359–374 | FULL TEXT (owner-supplied copy; two formulas only described in words) |
-| Holzman, Pellegrino & Glaser (1983), J. Educational Psychology 75(4), 603–618 | FULL TEXT (owner-supplied copy; some values read off plots) |
+| Embretson (1998), Psychological Methods 3(3), 380–396 | FULL TEXT; the weight table checked on the page image by the lead |
+| Primi (2001), Intelligence 30, 41–70 | FULL TEXT; key numbers checked against the text by the lead |
+| Gonthier & Thomassin (2015), JEP: General 144(5), 916–924 | FULL TEXT; Experiment 1's method and results read by the lead; the online supplement was not available |
+| Bastani et al. (2025), PNAS 122(26), e2422633122 | FULL TEXT; key passages read by the lead; the SI appendix and the content of the published correction were not available |
+| Klinkenberg, Straatemeier & van der Maas (2011), Computers & Education 57, 1813–1824 | FULL TEXT |
+| Fischer (1973), Acta Psychologica 37, 359–374 | FULL TEXT (two formulas only described in words) |
+| Holzman, Pellegrino & Glaser (1983), J. Educational Psychology 75(4), 603–618 | FULL TEXT (some values read off plots) |
 | O'Brien, Mitchell, Duncan & Holmes (2022). Cognitive segmentation and fluid reasoning in childhood. Quarterly Journal of Experimental Psychology. doi:10.1177/17470218221116054 — https://pmc.ncbi.nlm.nih.gov/articles/PMC7614553 | FULL TEXT via the fetch tool's summariser (lead's own search) |
 | Duncan, Chylinski, Mitchell & Bhandari (2017). Complexity and compositionality in fluid intelligence. PNAS 114(20), 5295–5299. doi:10.1073/pnas.1621147114 | ABSTRACT, plus its description in O'Brien et al. (2022); the publisher page refused the fetch |
 
@@ -97,4 +97,4 @@ An independent reviewer checked plan v3 against the notes and the papers (`docs/
 - §3.6: forms assembled from matched structures differed very little in the generated bank (forms explained .005 of between-person variance), so the reason for counterbalancing is that the battery's forms are short and not structure-matched; they are equated by design.
 - §7 table: the number-series ordering is the adult one; multiplication, division and magnitude are arithmetic-fluency features.
 - The battery's parts now carry distance ratings made in advance, the primary outcome uses only the parts rated far, the study starts with two arms, and the first playable milestone is smaller.
-- Duncan et al. (2017) was read in full after the owner sent it: see `docs/research/R16-duncan2017.md`. It adds that neither meeting the pre-split format first nor two guided practice problems helped adults on unsplit problems, which makes "Split it" the plan's longest shot.
+- Duncan et al. (2017) was read in full: see `docs/research/R16-duncan2017.md`. It adds that neither meeting the pre-split format first nor two guided practice problems helped adults on unsplit problems, which makes "Split it" the plan's longest shot.

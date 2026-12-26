@@ -5,7 +5,7 @@
 1. Gonthier, C., & Thomassin, N. (2015). Strategy use fully mediates the relationship between working memory capacity and performance on Raven's matrices. *Journal of Experimental Psychology: General, 144*(5), 916–924. https://doi.org/10.1037/xge0000101
 2. Bastani, H., Bastani, O., Sungu, A., Ge, H., Kabakcı, Ö., & Mariman, R. (2025). Generative AI without guardrails can harm learning: Evidence from high school mathematics. *Proceedings of the National Academy of Sciences, 122*(26), e2422633122. Published 25 June 2025. https://doi.org/10.1073/pnas.2422633122
 
-Read level: FULL TEXT (owner-supplied copy)
+Read level: FULL TEXT
 
 Pages/tables not read reliably:
 - Gonthier 2015: all 9 pages read; Tables 1–3 and Figures 1–2 checked on the page images. The supplemental materials (the independent study that validated the manipulation and the questionnaire) were NOT available; everything about them is second-hand through the main text.

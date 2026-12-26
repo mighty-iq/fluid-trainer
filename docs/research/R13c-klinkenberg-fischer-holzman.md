@@ -8,7 +8,7 @@ Notes compiled 2026-12-18 (UTC). All wording is my own paraphrase. Items marked 
 
 Klinkenberg, S., Straatemeier, M., & van der Maas, H. L. J. (2011). Computer adaptive practice of Maths ability using a new item response model for on the fly ability and difficulty estimation. *Computers & Education, 57*, 1813–1824.
 
-Read level: FULL TEXT (owner-supplied copy)
+Read level: FULL TEXT
 
 Not read reliably: nothing essential. Equations 1–9 were checked on the page image (the text layer was garbled for them). Figures 3 and 8 were read only approximately from the plots (values below marked "≈"). Figs 5, 6, 7, 9–13 were not extracted number by number. Equation 10 (transformed rating) was read from garbled text only, so its exact form is a reading, not verified on the image. The scoring rule itself comes from an unpublished (at the time) manuscript by Maris & van der Maas; this paper gives the rule but not its derivation.
 
@@ -91,7 +91,7 @@ Not read reliably: nothing essential. Equations 1–9 were checked on the page i
 
 Fischer, G. H. (1973). The linear logistic test model as an instrument in educational research. *Acta Psychologica, 37*, 359–374.
 
-Read level: FULL TEXT (owner-supplied copy)
+Read level: FULL TEXT
 
 Not read reliably / caveats: the OCR text layer was garbled for formulas, so I checked the key equations (5)–(14) and Tables 2 and 3 and Fig. 1 on page images. Eq. 3 (the weighted least-squares criterion of the earlier Scheiblechner approach) and the second-derivative matrix, Eq. 15 (asymptotic covariances), were not reproduced exactly; I only describe them in words. The Table 1 item formulas were not transcribed (only the count and the type are used). The paper does not print its own iteration scheme; it points to technical reports.
 
@@ -128,7 +128,7 @@ Not read reliably / caveats: the OCR text layer was garbled for formulas, so I c
 
 Holzman, T. G., Pellegrino, J. W., & Glaser, R. (1983). Cognitive variables in series completion. *Journal of Educational Psychology, 75*(4), 603–618.
 
-Read level: FULL TEXT (owner-supplied copy)
+Read level: FULL TEXT
 
 Not read reliably: nothing essential. Tables 1, 3, 4, 5 and Fig. 2 were checked on page images. Fig. 2 and Fig. 3 percentages are approximate readings from the plots (marked ≈); Fig. 3 (category of relation) was only described via text. Item-by-item counts of each feature (how many items per cell) are not given in the paper beyond a few figures (48 items with period 2–3; only 4 items with high magnitude in that subset; hierarchical items only at period length one). The abstract's "more than 10%" of variance is inconsistent with the text (70–78%); I treat it as a misprint.
 
