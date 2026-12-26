@@ -8,17 +8,17 @@ There are {{count.laws|word}} such thoughts. This guide names none of them, beca
 
 === lines2 | more |
 ## How a line grows
-1. **Dotted.** Two places are joined. A third one turns up, mostly within a few rounds.
+1. **Dotted.** Two places are joined. A third one turns up, usually within a few rounds.
 2. **Named.** The three puzzles play side by side, and you say what they have in common. Then you name the line, in any language.
 3. **Stops.** Now and then the app asks where one of your lines ran through a round. If you know, it gets a new stop. Sometimes the right answer is “None of them”.
-4. **Yours.** After {{p.lines.stops_for_yours|word}} stops, with at least {{p.lines.in_real_life|word}} of them in real life, noticed on your own most of the time.
+4. **Yours.** This takes {{p.lines.stops_for_yours|word}} stops, at least {{p.lines.in_real_life|word}} of them in real life. And most of the last times the app asked, you knew where the line ran.
 
-![A line with the player’s own name on it](map-named){66mm}
+![A line with the player’s own name on it](map-named){62mm}
 
 ## Why three, and why you name it last
-A week after comparing two stories, about one student in 14 used their idea on a new problem without a hint. After three examples, pointed questions and a problem worded to match, 17 of 23 did. Two small experiments, and three things were changed at once.[^why-three]
+A week after comparing two stories, one student of 15 used their idea on a new problem without a hint. After three examples, pointed questions and a problem worded to match, 17 of 23 did. These were two small experiments, and three things were changed at once.[^why-three]
 
-In a summary of 57 experiments, learners did best when the principle came after the comparison. That part rests on three experiments from one paper, and comparing helped less on tasks further away.[^name-it-last]
+In a summary of 57 experiments, learners did best when they were told the principle after the comparison. Here you say it yourself. That result rests on three experiments from one paper, and comparing helped less on tasks further away.[^name-it-last]
 
 === map | | Map, height, level
 # Map, height, level
@@ -36,7 +36,7 @@ Tap a hill to see what its heights mean. The names tell you what makes the next 
 **For good:** {{p.depth.held.0|word}} of {{p.depth.held.1|word}} right first time at a height, on {{p.depth.days|word}} different days. That mark stays, whatever happens later.
 :::
 
-*Easier* and *Harder* stand on every card. With *Harder* the toughest puzzle of a round goes wrong more often than not. Nothing is lost by switching.
+*Easier* and *Harder* stand on every card. With *Harder* the app chooses the toughest puzzle of a round so that you get it right about {{p.round.harder.peak|pct}} of the time. Nothing is lost by switching.
 
 ## A hard puzzle may just look hard
-When 313 students solved puzzles with the same rules drawn in two ways, the version with misleading groups took them 92 seconds instead of 60. Looks explained the difficulty better than the number of rules. It was one set of 64 puzzles; in another set the rules counted most.[^misleading-looks] When you’re stuck, ask what the picture wants you to see.
+When 313 students solved puzzles with the same rules drawn in two ways, the version with misleading groups took them 92 seconds instead of 60. Looks explained the difficulty better than the number of rules. It was one set of 64 puzzles.[^misleading-looks] When you’re stuck, ask what the picture wants you to see.

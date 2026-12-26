@@ -2,7 +2,7 @@
 """The pictures of the guide, made by the app's own code (dist/, so run `node tools/build.mjs` first) from a made-up player (guide/player.mjs).
      TZ=UTC python3 guide/pictures.py        writes guide/pics/: phone screens and puzzles as PNG, pieces of the map as SVG
 guide/build.py calls it, unless it is told --keep-pictures. Puzzles are the guided first ones that the app solves together with a player; no picture shows a solution."""
-import json, os, pathlib, subprocess, sys, tempfile
+import base64, json, os, pathlib, subprocess, sys, tempfile
 from playwright.sync_api import sync_playwright
 ROOT = pathlib.Path(__file__).resolve().parent.parent; OUT = ROOT / 'guide' / 'pics'
 
@@ -32,6 +32,7 @@ def make():
     with sync_playwright() as pw:
         b = pw.chromium.launch(); c = b.new_context(viewport={'width': 390, 'height': 700}, device_scale_factor=2.5, timezone_id='UTC', locale='en-GB'); p = c.new_page(); p.on('pageerror', lambda e: errors.append(str(e)))
         shot = lambda name, **k: p.screenshot(path=str(OUT / f'{name}.png'), **k)
+        upto = lambda name, last, less=0: shot(name, clip={'x': 0, 'y': 0, 'width': 390, 'height': p.evaluate('q => document.querySelector(q).getBoundingClientRect().bottom', last) - less})      # the screen from the top down to this part
         # ---- the app
         p.goto((ROOT / 'dist' / 'isoline.html').as_uri()); p.wait_for_function('globalThis.TR && TR.app && TR.app.state')
         take = lambda name: p.evaluate("x => { x.stamp = TR.stamp; x.created = new Date(Date.now() - 140 * 864e5).toISOString(); x.visit.at = Date.now(); Object.assign(x.settings, { calm: true, playtest: false, look: 'light' }); TR.app.take(x); }", sim[name])
@@ -52,6 +53,16 @@ def make():
         # the card of a Daily Machine as somebody could have played it
         for name, html in (('daily', "TR.daily.card(12, { stage: 2, done: true, signs: [['tall', 'mid'], ['tall', 'flat', 'tall'], ['mid', 'cross', 'tall', 'tall']] })"),):
             p.evaluate("h => { document.getElementById('app').innerHTML = '<div style=\"padding:14px;width:390px\" id=cut>' + h + '</div>'; for (const n of document.querySelectorAll('#cut .next')) n.remove(); }", p.evaluate(html)); p.wait_for_timeout(200); p.locator('#cut .card').screenshot(path=str(OUT / f'{name}.png'))
+        # the first lesson at the moment when the player has to tap
+        p.evaluate("() => { Object.assign(TR.app.state, { round: 9, rounds: 8 }); TR.lessonScreen(document.getElementById('app'), TR.app.state, 'fits', { play: async () => null, save() {}, state: null }, () => {}); }")
+        p.wait_for_function("() => document.querySelector('.les-row')", timeout=20000); p.wait_for_timeout(500); shot('lesson', clip={'x': 0, 'y': 48, 'width': 390, 'height': 606})
+        # what a player makes for a friend: a machine and a rule
+        if not p.evaluate("() => TR.hide.check([['*', 2], ['cap', 12]], 5).ok && TR.world.check('08bf', []).ok"): raise SystemExit('guide/pictures.py: the machine or the rule of the pictures does not hold up any more')
+        p.evaluate("() => { const S = TR.app.state; S.seen.hide = 1; S.made.draft = null; TR.hide.open(); Object.assign(S.made.draft, { steps: [['*', 2], ['cap', 12]], shown: 5, name: 'Tea machine', xs: null, cur: 2 }); TR.hide.open(); }")
+        p.wait_for_function("() => { const l = document.querySelector('.hm-line'); return l && !l.classList.contains('wait') && !document.querySelector('.hm.asks') && document.querySelector('.hm-meter small'); }", timeout=40000); p.wait_for_timeout(300); p.evaluate('() => document.activeElement.blur()'); upto('hide', '.hm-line')
+        p.evaluate("() => { const S = TR.app.state, no = ''; S.seen.world = 1; S.made.world = { page: 'make', title: no, rules: [], cur: { r: '08bf', deal: 5, name: 'Dress code' }, at: null, fix: null, gap: 0, guide: null, wish: no, answer: no, says: no, came: 0, refused: [], code: null, back: null, starts: 1 }; TR.world.open(); }"); p.wait_for_timeout(600); p.evaluate('() => document.activeElement.blur()'); upto('world', '.wm-line', 5)
+        # the picture that a finished Climb sends
+        p.evaluate("() => { TR.app.go('play'); TR.app.state.climb = { week: 3, i: 13, misses: 2, marks: [1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 0], over: true, page: null, stop: 'lineup' }; }"); data = p.evaluate("async () => { await document.fonts.load('800 36px Recursive'); return TR.climb.picture(TR.app.state).toDataURL('image/png'); }"); (OUT / 'climb.png').write_bytes(base64.b64decode(data.split(',')[1]))
         covers = p.evaluate("() => Object.keys(TR.places).filter(k => TR.places[k].visitor && TR.places[k].cover).slice(0, 9).map(k => [k, TR.places[k].cover()])")
         for k, svg in covers:
             p.evaluate("h => { document.getElementById('app').innerHTML = '<div id=cut style=\"width:190px;padding:4px\">' + h + '</div>'; }", svg); p.wait_for_timeout(60); p.locator('#cut').screenshot(path=str(OUT / f'visitor-{k}.png'))

@@ -2,7 +2,7 @@
    Patterns, words and the request stand in data/worldprompt.js; the puzzles are made by the two places themselves (P.fromRule at the end of data/ideas/guess.js and teach.js). Sister of js/engine/hide.js. No DOM; the screens are in js/ui/world.js.
 
    A rule is a short text, as in the code: two digits for the pattern and a letter for each gap. '08bf' is “Big ones must be full. Others go in.”
-   An entry is a rule in a world: { r: the rule, deal: 0 to 30, which cards it is dealt, name: '' or as TR.plainName leaves it, note?: the chatbot's own sentence, for the maker alone }. A world is { title, rules: [entry …] }. Nothing here changes what it is given.
+   An entry is a rule in a world: { r: the rule, deal: 0 to 30, which cards it is dealt, name: '' or as TR.plainName leaves it, lost?: 1 if letters of it can't travel, note?: the chatbot's own sentence, for the maker alone }. A world is { title, rules: [entry …] }. Nothing here changes what it is given.
 
      TR.world.patterns()               [{ n, r: an example, says, parts, hard: 1 to 5, sorter: true if the Sorter plays it, too }]
      TR.world.say(r) · parts(r)        the app's sentence · the same in pieces: [{ t, gap? }]: the pieces with a gap are the words that can be tapped
@@ -10,15 +10,16 @@
      TR.world.show(r)                  { ins, outs: up to ten cards each, goes, stays: how many of the 144 }
      TR.world.first(entry)             what a friend sees first: { cards: [{ card, y: true if it goes in }], idea: the rule the cards suggest, right: true if that is the rule, says: one line for the maker }
      TR.world.check(r, others)         { ok, what, why, r, hard, sorter }. others: the rules or entries that are there already · what: null or 'pattern' 'word' 'none' 'all' 'same' 'puzzle' · why: one sentence
-     TR.world.entry(r, name, note)     an entry with cards dealt by chance · again(entry): the same with other cards
-     TR.world.read(text, others)       a pasted answer, or the whole chat with the request in it: { title, kept: [entry …], refused: [{ line, why, name, n: the pattern or 0, r: the rule if it is one }], at most sixty, came: how many lines were meant as rules, says: “12 came back, 7 hold up.” }
+     TR.world.lost(name)               true if this name can't travel as it is (another script, or nothing left)
+     TR.world.entry(r, name, note)     an entry with cards dealt by chance; lost: 1 if its name was one that can't travel · again(entry): the same with other cards
+     TR.world.read(text, others)       a pasted answer, or the whole chat with the request in it: { title, lost: true if the title can't travel, kept: [entry …], refused: [{ line, why, name, n: the pattern or 0, r: the rule if it is one }], at most sixty, came: how many lines were meant as rules, says: “12 came back, 7 hold up.” }
      TR.world.request(wish)            the whole text for the chatbot
      TR.world.names(world)             every name that would travel: [{ at: 'title' or the number of the rule, name, says }] · rename(world, at, text): a new world with this name, '' drops it
      TR.world.code(world), null without rules · decode(code) → { title, rules } or { why } · find(text) → the first code in any text, or null · share(world) → the text for a friend
      TR.world.sets(world)              the puzzles, in sets of up to six: [[{ i: number of the puzzle, rule: number in world.rules, no: 3 for “Rule 3”, kind: 'gate' or 'sorter' }]]
      TR.world.set(world, n, turn)      set n (from 0) ready to play: the same entries with { type, item, title, note }. turn: 0, then 1, 2 … for “Again with new cards”
-     TR.world.result(world, log)       log[i] = { first, solved } of puzzle i. { over, first, of, beat: [names], lines: for the last screen } · back(world, log) → the text to send back
-     TR.world.kept(S) · keep(S, entry) · drop(S, code)      worlds in the save, the newest first: { code, … whatever the screens add } */
+     TR.world.result(world, log)       log[i] = { first, solved, skipped: 1 if it was left without an answer } of puzzle i. { over, first, of, beat: [names], lines: for the last screen } · back(world, log) → the text to send back
+     TR.world.kept(S) · keep(S, entry) · drop(S, code)      worlds in the save, the newest first: { code, own: 1 if the player made it, … whatever the screens add }. The last world.kept of one's own and as many from friends */
 (function () {
   'use strict';
   const TR = globalThis.TR, F = TR.worlds.figures, G = TR.places.guess.G, D = TR.worldprompt, W = TR.world = TR.world || {}, VERSION = 1, DEALS = 31, set = () => TR.params.world, text = x => x === null || x === undefined ? '' : String(x), up = s => s && s[0].toUpperCase() + s.slice(1);
@@ -70,8 +71,11 @@
     return { ok: true, what: null, why: '', r: x.r, hard: steps(x.p.hard), sorter: x.sorter };
   };
   /** A name as it may travel. Too long: as many whole words as fit. */
+  const vanish = c => !TR.plainName(c, 1);
+  /** True if a name can't travel as it was typed: nothing of it is left, or letters of another script are missing. */
+  W.lost = t => { const s = text(t).slice(0, 300).trim(); return !!s && (!TR.plainName(s, 300) || [...new Set(s.match(/\p{L}/gu) || [])].some(vanish)); };
   const named = t => { const n = TR.plainName(t, 300), most = set().name_most, i = n.lastIndexOf(' ', most); return n.length <= most ? n : TR.plainName(i > 5 ? n.slice(0, i) : n, most); };
-  const dealt = (r, name, note, deal) => { const e = { r: tidy(r) || text(r), deal: deal % DEALS, name: named(name) }; if (note) e.note = plain(note, set().note_most); return e; };
+  const dealt = (r, name, note, deal) => { const e = { r: tidy(r) || text(r), deal: deal % DEALS, name: named(name) }; if (W.lost(name)) e.lost = 1; if (note) e.note = plain(note, set().note_most); return e; };
   W.entry = (r, name, note) => dealt(r, name, note, Math.floor(Math.random() * DEALS)); W.again = e => Object.assign({}, e, { deal: (e.deal + 1) % DEALS });
 
   /* ---------- the puzzles ---------- */
@@ -86,13 +90,21 @@
     const part = gate(e, 0); if (!part) return null; const d = part.data, right = d.k === d.narrow, idea = G.tell(d.list[d.narrow]), told = G.play(d.list[d.k], d.given);
     return { cards: d.given.map((card, i) => ({ card, y: told[i] })), idea, right, says: right ? 'At first it looks like just what it is. That can be a trap, too.' : `At first it looks like “${idea}”` };
   };
-  /** Which puzzle comes when. The rules are dealt to the sets like cards, so that every set goes from an easy rule to a nasty one. The gate of a rule comes before its tray, with something else between them where that is possible; a tray can wait for the next set. */
+  /** Which puzzle comes when. The rules are dealt to the sets like cards, so that every set goes from an easy rule to a nasty one. The gate of a rule comes before its tray, with something else between them where that is possible; a tray can wait for the next set. Two rules of a set that the Sorter knows: at least two trays in it. */
+  /** How many rules for the Sorter, other rules and trays each set gets: [[a, p, t] …]. A set with two rules for the Sorter has two trays or more; a tray never comes before its rule; as even as that allows, and what is left over goes to the first ones, where most friends still are. */
+  const plans = new Map();
+  function plan(A, P) {
+    const key = A + ' ' + P; if (plans.has(key)) return plans.get(key); const all = 2 * A + P, of = Math.ceil(all / set().set), size = Array.from({ length: of }, (_, s) => Math.floor(all / of) + (s < all % of ? 1 : 0)), even = A / of; let best = null, top = 1e9;
+    (function go(s, a, t, cost, l) {      // a, t: rules for the Sorter and trays that are placed already
+      if (cost >= top) return; if (s === of) { if (a === A && t === A) { top = cost; best = l; } return; }
+      for (let x = 0; x <= Math.min(size[s], A - a); x++) for (let y = 0; y <= Math.min(size[s] - x, a + x - t); y++) { if (x > 1 && y < 2 || size[s] - x - y > P) continue; go(s + 1, a + x, t + y, cost + (y - even) ** 2 + (x - even) ** 2 / 2 + (a + x - t - y) / 4 + (x + y) * s / 100, l.concat([[x, size[s] - x - y, y]])); }
+    })(0, 0, 0, 0, []); plans.set(key, best); return best;
+  }
   W.sets = function (world) {
-    const l = world.rules.map((e, i) => ({ i, x: made(e.r) })).filter(q => q.x && !q.x.two), easy = (a, b) => a.x.p.hard - b.x.p.hard || a.i - b.i, all = l.length + l.filter(q => q.x.sorter).length, of = Math.ceil(all / set().set), hands = Array.from({ length: of }, () => []), out = []; let wait = [], n = 0, no = 0;
-    l.sort(easy).forEach((q, i) => hands[i % of].push(q));
-    for (let s = 0; s < of; s++) {
-      const size = Math.floor(all / of) + (s < all % of ? 1 : 0), gates = hands[s], trays = () => wait.concat(gates.filter(q => q.x.sorter)); let next;
-      while (gates.length + trays().length < size && (next = hands.find((h, i) => i > s && h.length))) gates.push(next.shift());      // too few of these rules are for the Sorter: a rule of the next set comes in
+    const l = world.rules.map((e, i) => ({ i, x: made(e.r) })).filter(q => q.x && !q.x.two), easy = (a, b) => a.x.p.hard - b.x.p.hard || a.i - b.i, two = [true, false].map(k => l.filter(q => q.x.sorter === k).sort(easy)); if (!l.length) return []; const P = plan(two[0].length, two[1].length), hands = P.map(() => []), out = []; let wait = [], n = 0, no = 0;
+    two.forEach((q, k) => { const room = P.map(p => p[k]); for (let s = k ? P.length - 1 : 0; q.length; s = (s + (k ? P.length - 1 : 1)) % P.length) if (room[s]) { room[s]--; hands[s].push(q.shift()); } });      // like cards, the ones from the front and the others from the back
+    for (let s = 0; s < P.length; s++) {
+      const gates = hands[s], size = gates.length + P[s][2], trays = () => wait.concat(gates.filter(q => q.x.sorter));
       gates.sort(easy); const own = trays(), here = own.slice(0, size - gates.length), piece = gates.map(q => ({ q, kind: 'gate' })).concat(here.map(q => ({ q, kind: 'sorter' }))); let best = null, top = -99;
       for (const o of orders(piece)) {      // at most 720
         let v = 0, g = 0; for (let i = 0; i < o.length && v > -99; i++) { if (o[i].kind === 'gate') { if (o[i].q !== gates[g++]) v = -99; } else { const j = o.findIndex(p => p.kind === 'gate' && p.q === o[i].q); if (j > i) v = -99; else if (j === i - 1 && j >= 0) v -= 5; } if (i && o[i].kind === o[i - 1].kind) v -= 1; }
@@ -130,11 +142,11 @@
   function bare(line) { let s = line.replace(/[*`_~#]/g, ' ').trim(); for (let i = 0; i < 4; i++) { const m = /^(?:[-•–—·>+]|\d{1,3}[.):])\s/.exec(s); if (!m) break; s = s.slice(m[0].length).trim(); } return s; }
   const RULED = /^[\s:|=\-–—]*$/, HEAD = /number|pattern|words/i;
   W.read = function (answer, others) {
-    const P = set(), t = text(answer), out = { title: '', kept: [], refused: [], came: 0, says: '' }, all = (others || []).slice(), full = P.rules_most, no = (c, why, n, r) => { if (out.refused.length < 5 * full) out.refused.push({ line: plain(c.filter(Boolean).join(' · '), 60), why, name: plain(c[0], P.name_most), n: n || 0, r: r || null }); };
+    const P = set(), t = text(answer), out = { title: '', lost: false, kept: [], refused: [], came: 0, says: '' }, title = t => { out.title = named(t); out.lost = W.lost(t); }, all = (others || []).slice(), full = P.rules_most, no = (c, why, n, r) => { if (out.refused.length < 5 * full) out.refused.push({ line: plain(c.filter(Boolean).join(' · '), 60), why, name: plain(c[0], P.name_most), n: n || 0, r: r || null }); };
     if (t.length > P.reply_most) { out.says = 'This text is too long. Paste only the lines with the rules.'; return out; } const asked = t.includes(D.first) && t.includes(D.last), from = asked ? t.lastIndexOf(D.last) + D.last.length : 0;      // the whole chat was copied: only what comes after the request is an answer
     for (const raw of t.slice(from).replace(/[\u00ad\u200b-\u200d\u2060\ufeff]/g, '').replace(/[｜│¦]/g, '|').split(/[\n\r\u2028\u2029]/)) {
-      if (!raw.includes('|')) { const m = !out.title && raw.length <= P.line_most && /^title\s?:(.*)$/i.exec(bare(raw)); if (m) out.title = named(m[1]); continue; } if (RULED.test(raw)) continue; const long = raw.length > P.line_most; let s = bare(long ? raw.slice(0, P.line_most) : raw); if (s[0] === '|') s = bare(s.slice(1));
-      let c = s.split('|').map(x => x.trim()); if (c.length > 3 && !c[c.length - 1]) c.pop(); if (c.length === 2 && /^(title|world|name)$/i.test(c[0]) && !out.title) { out.title = named(c[1]); continue; } if (c.length < 3) continue;
+      if (!raw.includes('|')) { const m = !out.title && raw.length <= P.line_most && /^title\s?:(.*)$/i.exec(bare(raw)); if (m) title(m[1]); continue; } if (RULED.test(raw)) continue; const long = raw.length > P.line_most; let s = bare(long ? raw.slice(0, P.line_most) : raw); if (s[0] === '|') s = bare(s.slice(1));
+      let c = s.split('|').map(x => x.trim()); if (c.length > 3 && !c[c.length - 1]) c.pop(); if (c.length === 2 && /^(title|world|name)$/i.test(c[0]) && !out.title) { title(c[1]); continue; } if (c.length > 3 && !c[1] && /^\D{0,12}\d{1,3}$/.test(c[2])) c.splice(1, 1); if (c.length < 3) continue;      // “Name || 1 | full”
       if (c.length > 4 && /^\d{1,3}$/.test(c[0]) && /\d/.test(c[2])) c = c.slice(1); else if (/^\d{1,3}$/.test(c[0]) && !/\d/.test(c[1])) c = [c[1], c[0]].concat(c.slice(2)); if (!/\d/.test(c[1]) && HEAD.test(c[1] + ' ' + c[2])) continue;      // a column of numbers in front, the number of the pattern in front, the heading of a table
       out.came++; if (long) { no(c, 'This line is too long.'); continue; } if (all.length >= full) { no(c, `A world holds ${full} rules.`); continue; }
       const m = /\d{1,4}/.exec(c[1]), n = m && +m[0], p = n && D.patterns[n - 1]; if (!p) { no(c, m ? `There is no pattern ${n}.` : 'I can’t find the number of a pattern.'); continue; }
@@ -147,20 +159,20 @@
 
   /* ---------- names ---------- */
   W.names = world => [{ at: 'title', name: world.title || '', says: 'The name of your world' }].concat(world.rules.map((e, i) => ({ at: i, name: e.name || '', says: W.say(e.r) })));
-  W.rename = function (world, at, name) { const n = named(name); return at === 'title' ? Object.assign({}, world, { title: n }) : Object.assign({}, world, { rules: world.rules.map((e, i) => i === at ? Object.assign({}, e, { name: n }) : e) }); };
+  W.rename = function (world, at, name) { const n = named(name); return at === 'title' ? Object.assign({}, world, { title: n }) : Object.assign({}, world, { rules: world.rules.map((e, i) => { if (i !== at) return e; const x = Object.assign({}, e, { name: n }); delete x.lost; return x; }) }); };
 
   /* ---------- the code ---------- */
   const SIGNS = '0123456789ABCDEFGHKMNPQRSTUVWXY', LETTERS = '0123456789cstderflb', BROKEN = 'This code isn’t complete.', OTHER = 'This world needs another version of the app.', FOOT = 'Made by the Chimera community';
   /** Two signs over all rules, not over the names: the plain sum and the sum by places, both modulo 31. So no changed sign passes, nor do two that changed places. */
   function seal(l) { const v = [VERSION].concat(...l.map(e => [...e.r].map(k => LETTERS.indexOf(k)).concat(e.deal))); return SIGNS[v.reduce((s, x) => s + x + 1, 0) % 31] + SIGNS[v.reduce((s, x, i) => s + (x + 1) * (i % 30 + 1), 0) % 31]; }
-  const worn = n => n.replace(/ /g, '_'), name = t => named(t.replace(/_/g, ' '));
+  const worn = n => n.replace(/ /g, '-'), name = t => named(t.replace(/[-_]/g, ' '));      // a space travels as “-”: between two “_” some chats set the words in italics and drop the signs
   /** The names of the rules travel with every letter thirteen places further on: the message with the code stands in the chat, and a friend shouldn't read there what the gate wants. The title stays as it is. */
   const veil = t => t.replace(/[a-z]/gi, c => String.fromCharCode((c.charCodeAt(0) - (c < 'a' ? 65 : 97) + 13) % 26 + (c < 'a' ? 65 : 97)));
   W.code = function (world) {
     const l = world.rules.map(e => Object.assign({}, e, { r: tidy(e.r), deal: ((e.deal || 0) % DEALS + DEALS) % DEALS, name: named(e.name) })); if (!l.length || l.length > set().rules_most || l.some(e => !e.r)) return null;
     const c = `w${VERSION}.${worn(named(world.title)) || '-'}.${l.map(e => e.r + SIGNS[e.deal] + (e.name ? '-' + veil(worn(e.name)) : '')).join('.')}.ok${seal(l)}`; return c.length > set().code_most ? null : c;
   };
-  const RULE = /^(\d\d)([a-z0-9]{0,3}?)([a-z0-9])(?:-([a-z0-9_]*))?$/i;
+  const RULE = /^(\d\d)([a-z0-9]{0,3}?)([a-z0-9])(?:-([a-z0-9_-]*))?$/i;
   W.decode = function (code) {
     const s = text(code).slice(0, set().code_most + 9).split('.'), v = /^w(\d{1,2})$/i.exec(s[0]), end = s.findIndex((x, i) => i > 1 && /^ok[0-9a-z]{2}$/i.test(x)); if (!v || end < 0 || end !== s.length - 1) return { why: BROKEN }; if (+v[1] !== VERSION) return { why: OTHER };
     const l = s.slice(2, end).map(x => { const m = RULE.exec(x); return m && { r: m[1] + m[2].toLowerCase(), deal: SIGNS.indexOf(m[3].toUpperCase()), name: m[4] ? name(veil(m[4])) : '' }; }); if (!l.length || l.some(e => !e || e.deal < 0 || !/^\d\d[cstderflb1-4]*$/.test(e.r)) || seal(l) !== s[end].slice(2).toUpperCase()) return { why: BROKEN };
@@ -179,9 +191,9 @@
   const link = code => `${TR.brand.address ? TR.brand.address + '#w=' + code : 'Code: ' + code}\n${FOOT}: <${TR.brand.chimera}>`;
   W.from = 'Made by a player, not by us.';
   W.share = function (world) { const n = world.rules.length, t = named(world.title), c = W.code(world); return !c ? '' : `${n === 1 ? `I made a rule${t ? `: “${t}”` : ''}. Can you find it?` : `I made a world${t ? `: “${t}”` : ''}. ${n} rules. Can you crack them all?`}\n${link(c)}`; };
-  /** Counted are the puzzles that were left behind; “first try” means without help. */
+  /** A rule whose gate was only skipped keeps its name; a tray has it in its title. Counted are the puzzles that were left behind; “first try” means without help. */
   W.result = function (world, log) {
-    const sets = W.sets(world), all = sets.flat(), done = all.filter(q => log[q.i]), first = done.filter(q => log[q.i].first === true).length, over = done.length === all.length, call = q => { const e = world.rules[q.rule]; return e.name && !log[q.i].skipped ? `“${e.name}”` : `Rule ${q.no}`; }, beat = [...new Map(all.filter(q => log[q.i] && !log[q.i].solved).map(q => [q.rule, call(q)])).values()];
+    const sets = W.sets(world), all = sets.flat(), done = all.filter(q => log[q.i]), first = done.filter(q => log[q.i].first === true).length, over = done.length === all.length, seen = new Set(done.filter(q => !log[q.i].skipped || q.kind === 'sorter').map(q => q.rule)), call = q => { const e = world.rules[q.rule]; return e.name && seen.has(q.rule) ? `“${e.name}”` : `Rule ${q.no}`; }, beat = [...new Map(all.filter(q => log[q.i] && !log[q.i].solved).map(q => [q.rule, call(q)])).values()];
     const many = beat.length > 3 ? beat.slice(0, 2).concat(`${beat.length - 2} more`) : beat, who = many.length ? up(list(many)) : '', title = named(world.title), left = all.length - done.length;
     return { over, first, of: done.length, beat, lines: [`${title ? title + ': ' : ''}${first} of ${done.length} first try${over ? '' : ' so far'}.`, who ? `${who} beat you.` : 'Nothing beat you.'].concat(over ? [] : [left === 1 ? 'One more to come.' : `${left} more to come.`]), who };
   };
@@ -190,5 +202,5 @@
   /* ---------- the worlds in the save ---------- */
   const shelf = S => { const m = S.made = S.made || {}; return m.worlds = Array.isArray(m.worlds) ? m.worlds : []; };
   W.kept = S => shelf(S).slice(); W.drop = (S, code) => { S.made.worlds = shelf(S).filter(x => x.code !== code); };
-  W.keep = (S, entry) => { S.made.worlds = [Object.assign({}, entry)].concat(shelf(S).filter(x => x.code !== entry.code)).slice(0, set().kept); };
+  W.keep = (S, entry) => { const n = [0, 0]; S.made.worlds = [Object.assign({}, entry)].concat(shelf(S).filter(x => x.code !== entry.code)).filter(x => n[x.own ? 1 : 0]++ < set().kept); };
 })();

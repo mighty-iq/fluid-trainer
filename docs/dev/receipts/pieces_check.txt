@@ -1,50 +1,61 @@
 1. What a player gets, 100 seasons at 24 rounds a week and 50 at 12: 18 ideas are kept back outside the draw, each with a partner this player knows
-      24 a week: ideas met with their partner by rounds 160, 200, 250, 300: 5, 12, 14, 15; stories 6, 9, 13, 18 of 24
-      12 a week: ideas met with their partner by rounds 160, 200, 250, 300: 5, 12, 14, 15; stories 7, 12, 17, 20 of 24
-      weak, middle and strong players by round 300: 12, 15, 16
-      least often met: rival/turns (52 %), roles.networks/looks (44 %), roles.networks/thicklines (43 %), rival/tally (40 %); 11 ideas by eight in ten players
-      ok   pairs by round 200 at 24 a week: 12.00 (the plan needs 8.00 to 18.00)
-      ok   pairs by round 300 at 24 a week: 15.00 (the plan needs 12.00 to 18.00)
-2. Which partner? Kept-back idea less partner, both against what the app expected, of 100 puzzles. A new idea costs nothing, or 0.71 logits, which is 10.0 of 100 at these heights
-      dealt for it: a known idea by lot, same height, same place of the round: −0.7 ± 1.8 | −12.0 ± 1.8
-      the last trained puzzle of the same type and height: −1.2 ± 1.9 | −8.6 ± 1.9
-      the last three of them: −0.9 ± 1.8 | −6.7 ± 1.8
-      the last two of them with an idea met for the first time: +0.5 ± 2.3 | −0.6 ± 2.6
-      for comparison, trained ideas only: first meeting less later ones: −0.8 ± 0.5 | −9.5 ± 0.5
-      in the last three trained puzzles of the same type and height the idea was itself new in 41 %
-      what the dealing alone adds to the difference, luck and hard ideas left out: −0.0 ± 0.1 of 100
-      ok   the dealing favours neither side, of 100: 0.04 (the plan needs 0.00 to 0.60)
+      24 a week: ideas met with their partner by rounds 160, 200, 250, 300: 5, 9, 12, 14; stories 6, 9, 13, 18 of 24
+      12 a week: ideas met with their partner by rounds 160, 200, 250, 300: 5, 9, 12, 14; stories 7, 12, 17, 22 of 24
+      weak, middle and strong players by round 300: 10, 14, 16
+      least often met: switch/oneof (44 %), rival/tally (41 %), unspoken/empty (41 %), unspoken/facing (36 %); 10 ideas by eight in ten players
+      ok   pairs by round 200 at 24 a week: 9.00 (the plan needs 8.00 to 18.00)
+      ok   pairs by round 300 at 24 a week: 14.00 (the plan needs 12.00 to 18.00)
+2. Which partner? Kept-back idea less partner, both against what the app expected, of 100 puzzles. A new idea costs nothing, or 0.73 logits, which is 10.0 of 100 at these heights
+      dealt for it: a known idea by lot, same height, same place of the round: −0.2 ± 1.7 | −8.6 ± 1.7
+      the last trained puzzle of the same type and height: +1.9 ± 2.0 | −5.3 ± 2.1
+      the last three of them: +2.6 ± 1.9 | −2.6 ± 1.8
+      the last two of them with an idea met for the first time: +6.5 ± 2.4 | +5.1 ± 2.1
+      for comparison, trained ideas only: first meeting less later ones: −1.1 ± 0.5 | −9.7 ± 0.5
+      in the last three trained puzzles of the same type and height the idea was itself new in 33 %
+      what the dealing alone adds to the difference, luck and hard ideas left out: −0.1 ± 0.1 of 100
+      ok   the dealing favours neither side, of 100: 0.11 (the plan needs 0.00 to 0.60)
 3. How many files (400 pools each, ideas of one height differ by 0.5 logits). “Costs”: the whole range lies below 0 and the trained ideas say the same. “Hardly”: all of it lies above −10 of 100
-      nothing there,  30 files: hardly 69, odd 5, can’t tell 26 · range ±8.0 · the pairs alone look like something in 5 %; if only people counted as chance, in 12 %
-      nothing there,  60 files: hardly 85, odd 6, can’t tell 9 · range ±6.3 · the pairs alone look like something in 6 %; if only people counted as chance, in 14 %
-      nothing there, 100 files: hardly 87, odd 8, can’t tell 6 · range ±5.6 · the pairs alone look like something in 8 %; if only people counted as chance, in 24 %
-      nothing there, 200 files: hardly 92, odd 6, can’t tell 2 · range ±5.1 · the pairs alone look like something in 6 %; if only people counted as chance, in 34 %
-      nothing there, 300 files: hardly 90, odd 8, can’t tell 2 · range ±4.7 · the pairs alone look like something in 8 %; if only people counted as chance, in 40 %
-      a new idea costs 10.0 of 100,  30 files: costs 76, can’t tell 24 · range ±7.8
-      a new idea costs 10.0 of 100,  60 files: costs 92, can’t tell 8 · range ±6.3
-      a new idea costs 10.0 of 100, 100 files: costs 97, can’t tell 3 · range ±5.6
-      a new idea costs 10.0 of 100, 200 files: costs 99, can’t tell 2 · range ±5.0
-      a new idea costs 10.0 of 100, 300 files: costs 100, can’t tell 1 · range ±4.8
-      a new idea costs 5.3 of 100, 100 files: costs 51, can’t tell 50 · range ±5.6
-      a new idea costs 5.3 of 100, 300 files: costs 59, can’t tell 41 · range ±4.8
-      files of people who have played 200 rounds, 60: it costs that much: costs 91, can’t tell 10; nothing there: hardly 74, odd 8, can’t tell 18
-      files of people who have played 200 rounds, 100: it costs that much: costs 93, can’t tell 7; nothing there: hardly 83, odd 6, can’t tell 11
-      if ideas differ by 0.35 logits, 100 files: it costs that much: costs 100; nothing there: hardly 90, odd 9, can’t tell 2
-      if ideas differ by 0.7 logits, 100 files: it costs that much: costs 85, can’t tell 16; nothing there: hardly 75, odd 7, can’t tell 19
-      nothing there, but help before the first try on 12 of 100 new ideas and on 3 of 100 known ones, 100 files: counted as wrong only, the pairs lie below 0 in 55 %; the rule says: hardly 38, odd 3, can’t tell 60
-      nothing there, but help before the first try on 12 of 100 new ideas and on 3 of 100 known ones, 300 files: counted as wrong only, the pairs lie below 0 in 69 %; the rule says: hardly 47, odd 3, can’t tell 50
-      ok   60 files say so when a new idea costs that much: 0.92 (the plan needs 0.75 to 1.00)
-      ok   100 files say so when nothing is there: 0.87 (the plan needs 0.75 to 1.00)
+      nothing there,  30 files: hardly 64, odd 4, can’t tell 33 · range ±8.2 · the pairs alone look like something in 4 %; if only people counted as chance, in 9 %
+      nothing there,  60 files: hardly 77, odd 6, can’t tell 17 · range ±6.7 · the pairs alone look like something in 7 %; if only people counted as chance, in 18 %
+      nothing there, 100 files: hardly 87, odd 5, can’t tell 9 · range ±5.8 · the pairs alone look like something in 8 %; if only people counted as chance, in 25 %
+      nothing there, 200 files: hardly 92, odd 4, can’t tell 4 · range ±5.0 · the pairs alone look like something in 7 %; if only people counted as chance, in 34 %
+      nothing there, 300 files: hardly 92, odd 2, can’t tell 6 · range ±4.8 · the pairs alone look like something in 6 %; if only people counted as chance, in 43 %
+      a new idea costs 10.0 of 100,  30 files: costs 74, can’t tell 26 · range ±8.1
+      a new idea costs 10.0 of 100,  60 files: costs 93, can’t tell 7 · range ±6.6
+      a new idea costs 10.0 of 100, 100 files: costs 96, can’t tell 4 · range ±5.7
+      a new idea costs 10.0 of 100, 200 files: costs 98, can’t tell 2 · range ±5.2
+      a new idea costs 10.0 of 100, 300 files: costs 99, can’t tell 1 · range ±5.0
+      a new idea costs 5.3 of 100, 100 files: costs 46, hardly 1, can’t tell 54 · range ±5.9
+      a new idea costs 5.3 of 100, 300 files: costs 61, can’t tell 39 · range ±4.9
+      files of people who have played 200 rounds, 60: it costs that much: costs 77, can’t tell 23; nothing there: hardly 68, odd 6, can’t tell 27
+      files of people who have played 200 rounds, 100: it costs that much: costs 90, can’t tell 10; nothing there: hardly 80, odd 6, can’t tell 14
+      files of people who leave anywhere between round 170 and 300, 60: it costs that much: costs 85, can’t tell 16; nothing there: hardly 71, odd 4, can’t tell 25
+      files of people who leave anywhere between round 170 and 300, 100: it costs that much: costs 91, can’t tell 10; nothing there: hardly 86, odd 5, can’t tell 9
+      a new idea costs 5.3 of 100 and the kept-back ones are 0 logits harder by nature, 100 files: costs 50, can’t tell 50 · when it says costs: the pairs 8.1, the size that is said 5.1, the truth in its range in 98 %
+      a new idea costs 5.3 of 100 and the kept-back ones are 0 logits harder by nature, 300 files: costs 59, can’t tell 41 · when it says costs: the pairs 7.3, the size that is said 5.1, the truth in its range in 90 %
+      a new idea costs 5.3 of 100 and the kept-back ones are 0.3 logits harder by nature, 100 files: costs 94, can’t tell 6 · when it says costs: the pairs 11.0, the size that is said 5.1, the truth in its range in 94 % · a new idea costs nothing: hardly 42, odd 16, can’t tell 43
+      a new idea costs 5.3 of 100 and the kept-back ones are 0.3 logits harder by nature, 300 files: costs 98, can’t tell 2 · when it says costs: the pairs 10.7, the size that is said 5.1, the truth in its range in 92 % · a new idea costs nothing: hardly 53, odd 1, can’t tell 47
+      a new idea costs 5.3 of 100 and the kept-back ones are 0.6 logits harder by nature, 100 files: costs 100 · when it says costs: the pairs 16.0, the size that is said 5.1, the truth in its range in 96 % · a new idea costs nothing: hardly 3, odd 28, can’t tell 69
+      a new idea costs 5.3 of 100 and the kept-back ones are 0.6 logits harder by nature, 300 files: costs 100 · when it says costs: the pairs 15.8, the size that is said 5.1, the truth in its range in 92 % · a new idea costs nothing: hardly 6, odd 2, can’t tell 93
+      if ideas differ by 0.35 logits, 100 files: it costs that much: costs 99, can’t tell 1; nothing there: hardly 93, odd 4, can’t tell 3
+      if ideas differ by 0.7 logits, 100 files: it costs that much: costs 80, can’t tell 20; nothing there: hardly 70, odd 6, can’t tell 25
+      nothing there, but help before the first try on 12 of 100 new ideas and on 3 of 100 known ones, 100 files: counted as wrong only, the pairs lie below 0 in 56 %; the rule says: hardly 33, odd 1, can’t tell 66
+      nothing there, but help before the first try on 12 of 100 new ideas and on 3 of 100 known ones, 300 files: counted as wrong only, the pairs lie below 0 in 76 %; the rule says: hardly 44, can’t tell 56
+      ok   the size that is said when the kept-back ideas are 0.3 logits harder, above the truth by of 100: -0.21 (the plan needs -3.00 to 2.00)
+      ok   the size that is said when the kept-back ideas are 0.6 logits harder, above the truth by of 100: -0.18 (the plan needs -3.00 to 2.00)
+      ok   100 files say so when a new idea costs that much and people leave: 0.91 (the plan needs 0.75 to 1.00)
+      ok   60 files say so when a new idea costs that much: 0.93 (the plan needs 0.75 to 1.00)
+      ok   100 files say so when nothing is there: 0.86 (the plan needs 0.75 to 1.00)
       ok   60 files, nothing there: they say it costs something: 0.00 (the plan needs 0.00 to 0.03)
       ok   100 files, nothing there: they say it costs something: 0.00 (the plan needs 0.00 to 0.03)
       ok   300 files, nothing there: they say it costs something: 0.00 (the plan needs 0.00 to 0.03)
 4. Everyday stories in settings that are kept back: the same calculation, 24 stories, no expectation and no second opinion. Assumed: two of three right first time where the setting is known
-      nothing there,  60 files: costs 2, hardly 89, odd 3, can’t tell 7 · range ±5.8
-      nothing there, 100 files: costs 2, hardly 90, odd 5, can’t tell 4 · range ±5.2
-      nothing there, 300 files: costs 3, hardly 94, odd 3, can’t tell 1 · range ±4.5
-      a new setting costs about 12 of 100,  60 files: costs 100 · range ±6.3
+      nothing there,  60 files: costs 2, hardly 88, odd 3, can’t tell 8 · range ±5.9
+      nothing there, 100 files: costs 3, hardly 92, odd 2, can’t tell 3 · range ±5.2
+      nothing there, 300 files: costs 4, hardly 92, odd 4, can’t tell 1 · range ±4.5
+      a new setting costs about 12 of 100,  60 files: costs 100, can’t tell 1 · range ±6.3
       a new setting costs about 12 of 100, 100 files: costs 100 · range ±5.6
-      a new setting costs about 12 of 100, 300 files: costs 100 · range ±4.9
-      ok   stories, 100 files, nothing there: they say it costs something: 0.01 (the plan needs 0.00 to 0.05)
+      a new setting costs about 12 of 100, 300 files: costs 100 · range ±4.8
+      ok   stories, 100 files, nothing there: they say it costs something: 0.03 (the plan needs 0.00 to 0.05)
 
 All as the plan says.

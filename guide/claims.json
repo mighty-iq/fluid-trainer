@@ -1,5 +1,5 @@
 {
- "about": "Statements about research for the players' guide. text = the sentence; limits = what has to stand near it, in our own words, or a remark for the writer. check \"paper\": the passage was found in the paper itself. read.seen \"page reader\": through a tool that answers questions about a page, so the wording of the page wasn't seen; \"own eyes\": in the text of the paper. All sentences are ours; nothing is quoted. DOIs marked false or missing weren't found on a page we opened: use the link. say_beside: the other claim that has to be on the same page. Written 25 December 2026 (UTC).",
+ "about": "Statements about research for the players' guide. text = the sentence; limits = what has to stand near it, in our own words, or a remark for the writer. check \"paper\": the passage was found in the paper itself. read.seen \"page reader\": through a tool that answers questions about a page, so the wording of the page wasn't seen; \"own eyes\": in the text of the paper. All sentences are ours; nothing is quoted. DOIs marked false or missing weren't found on a page we opened: use the link. say_beside: the other claim that has to be on the same page. Written 25 December 2026 (UTC). Corrected on 26 December 2026 (UTC) after a check by another model against the papers.",
  "counts": {
   "claims": 40,
   "checked_in_paper": 40
@@ -9,8 +9,8 @@
    "id": "find-rules",
    "part": "bets",
    "bet": "M",
-   "text": "In 74 experiments with about 3,600 children, lessons in how to find rules raised scores on intelligence tests by about half a standard deviation. In the nine experiments that also tried other extra lessons, those did nothing for the scores.",
-   "limits": "Children only, mostly compared with no extra lessons; nearly half of the studies came from the group that wrote the lessons; the tests look much like the lessons. Says nothing about adults or about playing alone.",
+   "text": "In 74 experiments with about 3,600 people, nearly all of them children, lessons in how to find rules raised scores on intelligence tests by about half a standard deviation. In the nine experiments that also tried other extra lessons, those did nothing for the scores.",
+   "limits": "Nearly all children (one of the studies seems to be about adults with disabilities: title seen, sample not), mostly compared with no extra lessons; nearly half of the studies came from the group that wrote the lessons; the tests are mostly reasoning tests of the pattern kind, whose tasks resemble the lessons (our reading). Says nothing about adults or about playing alone.",
    "source": {
     "authors": "Klauer, K. J., & Phye, G. D.",
     "year": 2008,
@@ -96,8 +96,8 @@
    "id": "knowing-is-not-using",
    "part": "three questions",
    "bet": "M",
-   "text": "Often the hard part is noticing that a thought fits. In one experiment 27 students learned a story that held the key to a puzzle: told to use it, 11 of 12 solved the puzzle; without that hint, 3 of 15 did.",
-   "limits": "One story, one puzzle, minutes apart, 27 people. The best reason we know for asking you afterwards where a line ran.",
+   "text": "Often the hard part is noticing that a thought fits. In one experiment 27 students learned three stories, one of which held the key to a puzzle: told that a story would help, 11 of 12 solved the puzzle; without that hint, 3 of 15 did.",
+   "limits": "One key story, one puzzle, minutes apart, 27 people. The best reason we know for asking you afterwards where a line ran.",
    "source": {
     "authors": "Gick, M. L., & Holyoak, K. J.",
     "year": 1980,
@@ -124,8 +124,8 @@
    "id": "hint-to-the-rule",
    "part": "three questions",
    "bet": "M",
-   "text": "A reminder alone may not be enough. Two groups of students (188 and 97) had a 15-minute lesson on a rule of logic; whether they later got a hint that it applies, wrote it down from memory or had it on paper made no difference on new kinds of problem.",
-   "limits": "Scores rose in every group, but everybody had the lesson, so nobody can say why. The new problems were still logic problems on the same rule. Speaks against our bet that a cue which fades will do; say so.",
+   "text": "A reminder alone may not be enough. Two groups of students (188 and 97) had a 15-minute lesson on a rule of logic; later, on new kinds of problem, it made no difference whether they got no help, a hint that the rule applies, wrote it down from memory first or had it on paper.",
+   "limits": "Scores rose in every group, but everybody had the lesson, so nobody can say why. The new problems were still logic problems on the same rule. The reminders were there and still did not help; the study says nothing about reminders that fade. Speaks against our bet; say so.",
    "source": {
     "authors": "van Peppen, L. M., van Gog, T., Verkoeijen, P. P. J. L., & Alexander, P. A.",
     "year": 2022,
@@ -266,7 +266,7 @@
    "part": "bets",
    "bet": "R",
    "text": "Telling a machine exactly what to do seems to train more than typing. Across 102 studies, people who learned to program gained about half a standard deviation more than comparison groups on tests of other skills, reasoning among them.",
-   "limits": "Fewer than half of the studies drew the groups by lot. Compared with groups that were taught something else the lead was 0.15 or 0.59, depending on whether one counts results or studies. It was larger for skills close to programming. No study used puzzles like ours.",
+   "limits": "Most studies were with schoolchildren (68 in primary school, 23 in secondary school, of 105). Fewer than half of the studies drew the groups by lot. Compared with groups that were taught something else the lead was 0.15 or 0.59, depending on whether one counts results or studies. It was larger for skills close to programming. No study used puzzles like ours.",
    "source": {
     "authors": "Scherer, R., Siddiq, F., & Sánchez Viveros, B.",
     "year": 2019,
@@ -283,7 +283,7 @@
     "effect": "g 0.47, 95 % 0.35–0.59",
     "reasoning": "g 0.37, 0.23–0.52",
     "taught_something_else": {
-     "counted by result": "0.15 (0.02–0.31)",
+     "counted by result": "0.15 (interval lost a minus sign in the copy, probably −0.02 to 0.31: look it up before it is printed)",
      "counted by study": "0.59 (0.34–0.84), no reliable difference from untaught groups"
     },
     "random_groups": "47 of 105 studies"
@@ -300,8 +300,8 @@
    "id": "wrong-on-purpose",
    "part": "bets",
    "bet": "R",
-   "text": "Getting it wrong on purpose can teach. In two experiments with 40 students each, people who wrote a believable mistake and then put it right used the ideas better in a new field than people who reworded the text correctly, or than people who corrected somebody else's mistakes.",
-   "limits": "Same session, small groups, texts and not puzzles, and the questions said which ideas to use. Correcting other people's mistakes was no better than rewording, and part of our game is exactly that: say it.",
+   "text": "Getting it wrong on purpose can teach. In two experiments with 40 students each, students used the ideas of a text better in a new field after writing a believable mistake and putting it right than after rewording the text (one experiment) or after correcting somebody else's mistakes (the other).",
+   "limits": "The same students did both, with two texts. Same session, small groups, texts and not puzzles, and the questions said which ideas to use. Correcting other people's mistakes seemed no better than rewording (a comparison across the two experiments, p = .41), and part of our game is exactly that: say it.",
    "source": {
     "authors": "Wong, S. S. H.",
     "year": 2023,
@@ -335,7 +335,7 @@
    "id": "two-cases",
    "part": "bets",
    "bet": "C",
-   "text": "Two cases side by side teach more than two cases one after the other. When 128 students compared two stories about bargaining, 48 % used the same idea in a new one; of those who read them separately, 19 % did.",
+   "text": "Two cases side by side teach more than two cases one after the other. Of 128 students half compared two stories about bargaining and half read them one after the other; 48 % of the first half used the stories' idea in a new case, 19 % of the second.",
    "limits": "It carried the idea that was compared, not others. Students, one session.",
    "source": {
     "authors": "Gentner, D., Loewenstein, J., & Thompson, L.",
@@ -366,7 +366,7 @@
    "id": "why-three",
    "part": "lines",
    "bet": "C",
-   "text": "A week after comparing two stories, about one student in 14 used their idea on a new problem without a hint. After three examples, pointed questions and a problem worded to match, 17 of 23 did.",
+   "text": "A week after comparing two stories, one student of 15 used their idea on a new problem without a hint. After three examples, pointed questions and a problem worded to match, 17 of 23 did.",
    "limits": "The two figures come from different experiments (15 and 23 people), the second without a comparison group, and three things were changed at once. The clearer wording alone took the first figure to 23 %.",
    "source": {
     "authors": "Catrambone, R., & Holyoak, K. J.",
@@ -395,7 +395,7 @@
    "part": "lines",
    "bet": "C",
    "text": "Here the name comes last, and there is a reason. In a summary of 57 experiments on comparing cases, learners did best when the principle was told after the comparison, and when they were asked what the cases have in common.",
-   "limits": "Told after 1.18, before 0.37, never 0.47 standard deviations; but the first figure rests on three experiments from one paper. Comparing helped less on far tasks (0.34) than on near ones (0.52). In the app you give the name; nobody tells you one.",
+   "limits": "Told after 1.18, before 0.37, never 0.47 standard deviations; but the first figure rests on three experiments from one paper. Comparing helped less on far tasks (0.34) than on near ones (0.52). There the principle was told; in the app you give the name yourself. Say so.",
    "source": {
     "authors": "Alfieri, L., Nokes-Malach, T. J., & Schunn, C. D.",
     "year": 2013,
@@ -429,7 +429,7 @@
    "part": "bets",
    "bet": "V",
    "text": "Mixing pays when you have to work out which method fits. In 54 school classes, drawn by lot, pupils whose maths exercises were mixed got 61 % right in a surprise test a month later; pupils who had them sorted by type got 38 %.",
-   "limits": "787 pupils of about 13. The mixed exercises probably took longer. A summary of 59 papers finds the same direction for things that look alike, and the opposite for word lists.",
+   "limits": "787 pupils in their seventh school year, 12 to 13 years old. The mixed exercises probably took longer. A summary of 59 papers finds the same direction for things that look alike, and the opposite for word lists.",
    "source": {
     "authors": "Rohrer, D., Dedrick, R. F., Hartwig, M. K., & Cheung, C.-N.",
     "year": 2020,
@@ -470,7 +470,7 @@
    "id": "feels-worse",
    "part": "how to train",
    "bet": "V",
-   "text": "Mixed practice feels worse than it is. In a repeat of a well-known study, 123 people learned painters' styles; pictures shown mixed were recognised better (75 against 66 %), yet 71 % were sure that sorted ones had taught them more.",
+   "text": "Mixed practice feels worse than it is. In a repeat of a well-known study, 123 people learned painters' styles; pictures shown mixed were recognised better (75 against 66 %), yet 71 % thought that sorted ones had taught them more.",
    "limits": "Painters' styles, one session, online. Use it to explain why a round jumps between places.",
    "source": {
     "authors": "Verkoeijen, P. P. J. L., & Bouwmeester, S.",
@@ -503,13 +503,13 @@
    "id": "slow-then-wide",
    "part": "bets",
    "bet": "V",
-   "text": "From tennis serves to foreign words, one pattern keeps turning up: many different examples slow you down at first and help later with new ones. Beginners do better when the variety starts small.",
-   "limits": "A review without one overall figure; mostly inside a single skill. About three studies in ten never tested new cases. Nobody has shown it for reasoning puzzles.",
+   "text": "From ball sports to foreign words, one pattern keeps turning up: many different examples slow you down at first and help later with new ones. Beginners do better when the variety starts small.",
+   "limits": "A review without one overall figure; mostly inside a single skill. About three studies in ten never tested new cases. Tennis serves are the authors' illustration, not a study: do not print them. The review has no study with puzzles like ours.",
    "source": {
     "authors": "Raviv, L., Lupyan, G., & Green, S. C.",
     "year": 2022,
     "title": "How variability shapes learning and generalization",
-    "journal": "Trends in Cognitive Sciences (volume and pages not on the open copy)",
+    "journal": "Trends in Cognitive Sciences",
     "doi": "10.1016/j.tics.2022.03.007",
     "doi_confirmed": true,
     "link": "https://par.nsf.gov/servlets/purl/10349008"
@@ -529,8 +529,8 @@
    "id": "variety-alone",
    "part": "bets",
    "bet": "V",
-   "text": "Variety alone is no magic. In one trial 188 adults trained their memory for ten half-hours: twenty varied tasks gave a small lead on some other memory tests over one task repeated, and almost none over a general-knowledge quiz.",
-   "limits": "Memory only, no reasoning test. This is why every kind of puzzle here practises the same three questions. Lead over the quiz 0.13 of a standard deviation with weak evidence, on one group of tests.",
+   "text": "Variety alone isn't enough. In one trial 188 adults took part for ten half-hours: twenty varied memory tasks gave a small lead on some other memory tests over one task repeated, and a smaller, uncertain one over a general-knowledge quiz.",
+   "limits": "On tasks like its own the one-task group was ahead. 65 of the 188 did the quiz. Memory only, no reasoning test. This is why every kind of puzzle here practises the same three questions. Lead over the quiz 0.13 of a standard deviation with weak evidence, on one group of tests.",
    "source": {
     "authors": "Ritakallio, L., Fellman, D., Jylkkä, J., Waris, O., Lönnroth, N., Nervander, R., Salmi, J., & Laine, M.",
     "year": 2022,
@@ -565,7 +565,7 @@
    "part": "bets",
    "bet": "G",
    "text": "Children of 7 to 9 played either puzzle and strategy games or quick reaction games, two hours a week for eight weeks. The first group solved about 4.5 more pattern problems afterwards, the second 1.7; on one test of speed it was the other way round.",
-   "limits": "28 children, drawn by lot, one school, nobody looked later; on a second test of speed both groups got better. The tested problems are close to such games.",
+   "limits": "The gains of the two groups on the pattern test do not differ reliably (t = 1.63, p = .058); what is reliable is the pattern over both kinds of test. Say so. 28 children, drawn by lot, one school, nobody looked later; on a second test of speed both groups got better. The tested problems are close to such games.",
    "source": {
     "authors": "Mackey, A. P., Hill, S. S., Stone, S. I., & Bunge, S. A.",
     "year": 2011,
@@ -601,7 +601,7 @@
    "part": "map and height",
    "bet": "G",
    "text": "What makes a pattern puzzle hard is often its looks. When 313 students solved puzzles with the same rules drawn in two ways, the version with misleading groups took them 92 seconds instead of 60, and it explained difficulty better than the number of rules.",
-   "limits": "One set of 64 puzzles, students. In another set the number and kind of rules counted most. This says what is hard, not what helps.",
+   "limits": "One set of 64 puzzles, students. (In another set the number and kind of rules counted most, but that is another paper, Embretson 1998, which is not in the list: not printed.) This says what is hard, not what helps.",
    "source": {
     "authors": "Primi, R.",
     "year": 2001,
@@ -632,8 +632,8 @@
    "id": "once-is-enough",
    "part": "bets",
    "bet": "X",
-   "text": "Some puzzles hide an assumption you don't know you have made. Of matchstick sums like that, 78 students solved 66 % in a first set; in a second set with new sums of the same kinds, 96 %.",
-   "limits": "So a trick is worth meeting once, and after that you know that trick. Other kinds of puzzle weren't tested. That's why ideas here retire.",
+   "text": "Some puzzles hide an assumption you don't know you have made. Of matchstick sums like that, 78 students solved 66 % in a first set; in a second set, for most of them with new sums of the same kinds, 96 %.",
+   "limits": "One of the four groups got the same six sums again. So a trick is worth meeting once, and after that you know that trick. Other kinds of puzzle weren't tested. That's why ideas here retire.",
    "source": {
     "authors": "Knoblich, G., Ohlsson, S., Haider, H., & Rhenius, D.",
     "year": 1999,
@@ -663,7 +663,7 @@
    "part": "bets",
    "bet": "E",
    "text": "One everyday idea in 15 minutes: small samples jump around. Two weeks after reading three worked examples of it, students still used it better than untrained students on questions from another field, by 0.44 of a standard deviation; in the field of the examples by 1.04.",
-   "limits": "231 students, one idea. A published comment points out that most of the trained students still didn't use the idea.",
+   "limits": "231 students, one idea, one booklet.",
    "source": {
     "authors": "Fong, G. T., & Nisbett, R. E.",
     "year": 1991,
@@ -682,7 +682,7 @@
    },
    "read": {
     "notes": "full (R12, V3)",
-    "now": "full; the comment (Ploger & Wilson 1991, same volume, 213–214) as an abstract only",
+    "now": "full. A published comment (Ploger & Wilson 1991, same volume, 213–214) was seen as an abstract only, so nothing from it is said",
     "seen": "page reader"
    },
    "check": "paper"
@@ -790,8 +790,8 @@
    "id": "near-not-far",
    "part": "earlier trainers",
    "bet": "all",
-   "text": "A look back over 14 earlier summaries (332 samples, almost 22,000 people) found that memory drills, video games, music or chess lessons moved unpractised skills by about a tenth of a standard deviation. Counting only comparisons with another activity, and allowing for unpublished results, nothing was left.",
-   "limits": "Practised skills and their close relatives did get better. In memory training the figure is 0.05 against another activity and 0.20 against doing nothing. The authors advise against looking further.",
+   "text": "A look back over 14 earlier summaries (332 samples, almost 22,000 people) found that memory drills, video games, music or chess lessons moved skills far from the practised ones by about a tenth of a standard deviation. Counting only comparisons with another activity, and allowing for unpublished results, nothing was left.",
+   "limits": "Practised skills and their close relatives did get better. The authors advise against looking further.",
    "source": {
     "authors": "Gobet, F., & Sala, G.",
     "year": 2023,
@@ -800,15 +800,6 @@
     "doi": "10.1177/17456916221091830",
     "doi_confirmed": true,
     "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9903001/"
-   },
-   "also": {
-    "authors": "Melby-Lervåg, M., Redick, T. S., & Hulme, C.",
-    "year": 2016,
-    "title": "Working memory training does not improve performance on measures of intelligence or other measures of \"far transfer\"",
-    "journal": "Perspectives on Psychological Science, 11(4), 512–534",
-    "doi": "10.1177/1745691616635612",
-    "doi_confirmed": true,
-    "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4968033"
    },
    "place": "Section on the second-order meta-analysis, Tables 1 and 2; conclusion in The Broader View",
    "numbers": {
@@ -829,8 +820,8 @@
    "id": "app-against-cards",
    "part": "earlier trainers",
    "bet": "all",
-   "text": "One of the newest trials set a paid brain-training app against free card games: 103 healthy adults over 60, three months, at least 15 minutes a day. The app's players got better at the app's games and no better at anything else than the card players.",
-   "limits": "Older adults; short games, not reasoning puzzles. Don't name the app.",
+   "text": "One of the newest trials set a commercial brain-training app against free card games: 103 healthy adults of 60 to 84, three months, at least 15 minutes a day. The app's players got better at the app's games and no better at anything else than the card players.",
+   "limits": "The paper calls the app \"commercially available\" and names no price: never say \"paid\". After correction one test differed, in favour of the card players, and the authors take it for chance. Older adults; short games, not reasoning puzzles. Don't name the app.",
    "source": {
     "authors": "Sutton, E., Catling, J., Veldhuijzen van Zanten, J. J. C. S., & Segaert, K.",
     "year": 2025,
@@ -848,7 +839,8 @@
     ],
     "months": 3,
     "games_better": "all 7 kinds",
-    "other_tests": "no reliable difference after correction"
+    "other_tests": "no reliable difference after correction",
+    "ages": "60 to 84"
    },
    "read": {
     "notes": "not in the notes (new, 2025)",
@@ -937,7 +929,7 @@
    "part": "help",
    "bet": "—",
    "text": "At one school in Turkey pupils practised maths with a chat program and then sat a test without it. Practice went 48 % better than in classes without the program, and the test 17 % worse.",
-   "limits": "Nearly a thousand pupils, 2023, one school, test straight afterwards. With a careful tutor that gave hints and no answers, practice went up 127 % and the test came out the same as without it.",
+   "limits": "Nearly a thousand pupils, 2023, one school, test straight afterwards. With the same program set up as a careful tutor (hints, no answers; a teacher-written prompt), practice went up 127 % and the test came out the same as without it.",
    "source": {
     "authors": "Bastani, H., Bastani, O., Sungu, A., Ge, H., Kabakcı, Ö., & Mariman, R.",
     "year": 2025,
@@ -1059,7 +1051,7 @@
    "part": "help",
    "bet": "—",
    "text": "Hints aren't free. In a puzzle game about fractions, 40,000 young players had one of four hint systems and 10,000 had none; on the test levels those without hints won 78 %, the others between 75.5 and 77 %.",
-   "limits": "Drawn by lot; small differences. Hints that named a piece did better than hints that asked a question. The hints ignored what the player had already done. Here help comes only when you ask, and the puzzle returns without it.",
+   "limits": "Drawn by lot; small differences. Hints that named a piece did better than hints that asked a question. The hints had to be fetched in the study, too (found on the board or earned and kept; none was pushed), so \"ours waits until you ask\" is no answer to it. They ignored what the player had already done. Mostly primary-school children. Here the puzzle returns without help.",
    "source": {
     "authors": "O'Rourke, E., Ballweber, C., & Popović, Z.",
     "year": 2014,
@@ -1243,7 +1235,7 @@
    "id": "pay-for-play",
    "part": "left out",
    "bet": "—",
-   "text": "Expected rewards can wear out the fun. Over 92 experiments, people who had been promised a prize for an interesting task chose it less often later, when nobody was looking, than people who had been promised nothing; honest praise worked the other way.",
+   "text": "Expected rewards can wear out the fun. Over 92 experiments, people who had been promised a prize for an interesting task went back to it less later, when nobody was looking, than people who had been promised nothing; praise worked the other way for students, and hardly at all for children.",
    "limits": "About a third of a standard deviation each way. Mostly children and students in laboratories, with real prizes, not points in a game: points are our reading of it.",
    "source": {
     "authors": "Deci, E. L., Koestner, R., & Ryan, R. M.",
@@ -1344,7 +1336,7 @@
    "id": "knowing-the-rules",
    "part": "measuring",
    "bet": "—",
-   "text": "A few minutes of being told the rules can lift a score. In an online test of pattern puzzles with 287 adults, people who had just been shown the difficult kinds of rule found 95 % of the rules (the middle person), people who hadn't 88 %.",
+   "text": "A few minutes of being told the rules can lift a score. In an online test of pattern puzzles with 287 adults, people who had just been shown the difficult kinds of rule found 95 % of the rules (the middle person), people who had been shown nothing 88 %.",
    "limits": "Drawn by lot; a well-educated group; showing all rules helped less (92 %) and not reliably. So getting better at a kind you know is partly knowing how it works, and the app calls it practice.",
    "source": {
     "authors": "Krautter, K., Lehmann, J., Kleinort, E., Koch, M., Spinath, F. M., & Becker, N.",

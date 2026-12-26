@@ -1,9 +1,11 @@
-/* What the third and the fourth build of the everyday cases ask of every case (tests/cases3.test.mjs, tests/cases4.test.mjs): one answer, near misses, lengths, words, tricks that read only the options,
-   sentences of the laws, pictures without holes. What belongs to single cases stands in the two tests. */
+/* What the third and the fourth build of the everyday cases and the ones that are kept back ask of every case (tests/cases3.test.mjs, tests/cases4.test.mjs, tests/cases5.test.mjs): one answer, near misses, lengths, words, tricks that read only the options,
+   sentences of the laws, pictures without holes. What belongs to single cases stands in the three tests. */
 import fs from 'node:fs'; import { ok } from './load.mjs';
 export const FORMS = ['bet', 'objection', 'settle'], words = s => s.trim().split(/\s+/).length, f2 = x => x.toFixed(2), eq = (a, b) => Math.abs(a - b) < 1e-9, strip = s => s.replace(/^.*? was the better bet\. /, '');
 export const nums = s => (String(s).match(/\d+(?:[.,:]\d+)*/g) || []).map(x => /^\d{1,3}(,\d{3})+$/.test(x) ? +x.replace(/,/g, '') : x.includes(':') ? x : +x);
-const banned = /doctor|disease|cancer|pill|medicine|church|god|pray|vote|election|party|president|war\b|beer|wine|drunk|\bkill|gun\b|\bsick\b|\bill\b|hospital|garden|plant|flower|choir|orchestra|librar|museum|volunteer|attribute|relation|invariant|hypothesis/i;
+const banned = /doctor|disease|cancer|pill|medicine|church|god|pray|vote|election|party|president|war\b|beer|wine|drunk|\bkill|gun\b|\bsick\b|\bill\b|hospital|attribute|relation|invariant|hypothesis/i;
+/* The words of the four settings that are kept free of practice (params.case.held_settings): no practised story may name them, and only the stories of data/cases5.js play there. */
+export const KEPT = /garden|plant|flower|choir|orchestra|librar|museum|volunteer/i;
 const overlap = o => { const w = o.map(x => new Set(x.toLowerCase().match(/\p{L}+/gu))); return w.map((a, i) => w.reduce((t, b, j) => i === j ? t : t + [...a].filter(y => b.has(y)).length / a.size, 0)); };
 const tricks = {
   first: () => 0, last: o => o.length - 1, longest: o => o.reduce((b, x, i) => x.length > o[b].length ? i : b, 0), shortest: o => o.reduce((b, x, i) => x.length < o[b].length ? i : b, 0), numbers: o => { const n = o.map(x => (x.match(/\d/g) || []).length); return n.indexOf(Math.max(...n)); },
@@ -17,7 +19,8 @@ const box = s => { const m = /viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(s), [w, h] =
 export function bank(TR, file, before, count) {
   const src = {}, keep = TR.cases.add; TR.cases.add = (form, list) => { src[form] = Object.fromEntries(list.map(c => [c.id, c])); }; new Function(fs.readFileSync(new URL('../data/' + file, import.meta.url), 'utf8'))(); TR.cases.add = keep;
   const all = FORMS.flatMap(f => TR.places[f].ideas.map(i => i.id)), fresh = f => TR.places[f].ideas.slice(before[f], before[f] + count[f]); ok(new Set(all).size === all.length, 'every id once');
-  for (const f of FORMS) ok(fresh(f).length === count[f] && fresh(f).every(i => src[f][i.id]) && Object.keys(src[f]).length === count[f], f + ': number of cases'); return { TR, src, fresh, all };
+  for (const f of FORMS) ok(fresh(f).length === count[f] && fresh(f).every(i => src[f][i.id]) && Object.keys(src[f]).length === count[f], f + ': number of cases');
+  const held = TR.params.case.held_settings, back = FORMS.every(f => fresh(f).every(i => held.includes(i.setting))); return { TR, src, fresh, all, settings: back ? held : TR.cases.settings, avoid: back ? /(?!)/ : KEPT };
 }
 export const draws = (TR, f, id, n = 80) => Array.from({ length: n }, (_, s) => TR.make(f, id, 1, s + 1));
 
@@ -48,17 +51,17 @@ export function pictures({ TR, src, fresh }) {
 }
 
 /** Every case, many draws. again(id, data, answer): the bet worked out from its words; said(id, data, item): the numbers of an objection; stands: how often a claim should stand. */
-export function stories({ TR, src, fresh }, { SEEDS, SHOW, again, said, stands }) {
+export function stories({ TR, src, fresh, settings: SETTINGS, avoid }, { SEEDS, SHOW, again, said, stands }) {
   const most = {}, times = [], settings = {};
   for (const form of FORMS) {
     const P = TR.places[form], T = {}, S = { n: 0, stands: 0, like: 0 };
     for (const i of fresh(form)) {
-      const seen = new Set(), heard = new Set(); settings[i.setting] = (settings[i.setting] || 0) + 1; ok(TR.cases.settings.includes(i.setting), 'setting ' + i.setting); ok(i.lv[0] === 1 && i.lv[1] === 12 && i.say, i.id + ': levels and the thought');
+      const seen = new Set(), heard = new Set(); settings[i.setting] = (settings[i.setting] || 0) + 1; ok(SETTINGS.includes(i.setting), 'setting ' + i.setting); ok(i.lv[0] === 1 && i.lv[1] === 12 && i.say, i.id + ': levels and the thought');
       for (let s = 1; s <= SEEDS; s++) {
         const level = 1 + s % 12, t = performance.now(), it = TR.make(form, i.id, level, s); times.push(performance.now() - t); if (!ok(it, `${i.id} ${s}: an item`)) continue;
         const d = it.data, bad = TR.lint(it), n = words(d.text) + (d.claim ? words(d.claim) : 0), texts = [it.ask, d.text, d.claim, d.say, d.why, d.miss, d.world && d.world.cap, ...(d.replies || []), ...(d.opts || d.facts || d.checks.flatMap(x => [x.q, ...x.r])), ...(d.sides || []).filter(x => typeof x === 'string')].filter(Boolean);
         ok(!bad.length, `${it.recipe}: ${bad.join('; ')}`); ok(TR.same(TR.remake(it.recipe), it), it.recipe + ' rebuilds'); ok(n <= 32, `${i.id}: ${n} words: ${d.text}`); most[i.id] = Math.max(most[i.id] || 0, n); ok(it.setting === i.setting && it.caseId === i.id, 'setting and caseId'); ok(!/undefined/.test(TR.cases.picture(d.pic)), i.id + ': a picture');
-        for (const x of texts) { if (heard.has(x)) continue; heard.add(x); ok(!banned.test(x), i.id + ': a word to avoid: ' + x); ok(!/[{}"']|undefined|NaN|\s\s|[–—]/.test(x), i.id + ': a hole, a dash or a straight quote: ' + x); ok(/^[\p{Lu}\d“−]/u.test(x), i.id + ': starts small: ' + x); }
+        for (const x of texts) { if (heard.has(x)) continue; heard.add(x); ok(!banned.test(x) && !avoid.test(x), i.id + ': a word to avoid: ' + x); ok(!/[{}"']|undefined|NaN|\s\s|[–—]/.test(x), i.id + ': a hole, a dash or a straight quote: ' + x); ok(/^[\p{Lu}\d“−]/u.test(x), i.id + ': starts small: ' + x); }
         if (it.law) for (const x of TR.laws[it.law.id].names.concat(TR.laws[it.law.id].say)) ok(!(d.text + it.ask).toLowerCase().includes(x.toLowerCase().replace(/\.$/, '')), i.id + ': names its law');
         seen.add(JSON.stringify(d)); const o = d.opts || d.facts || d.checks.map(x => x.q); S.n++; ok(new Set(o).size === o.length, i.id + ': two options are the same'); ok(words(strip(d.why)) <= 25, i.id + ': a long reason: ' + d.why);
         if (form === 'bet') { ok(it.retry === false, 'one try'); ok(/ was the better bet\. /.test(d.say) && d.why.split(' was the better bet')[0] === d.say.split(' was the better bet')[0], i.id + ': the verdict: ' + d.say); ok(!/\b0 of\b|\b0 times|only 0\b/.test(d.miss), i.id + ': none of a hundred: ' + d.miss); again(i.id, Object.assign({ ask: it.ask }, d), it.answer); }
@@ -95,12 +98,12 @@ export function shown({ TR, fresh }) {
   for (let s = 1; s <= 12; s++) { const d = TR.make(f, i.id, 1, s).data; for (const x of [d.say, d.why, ...(f === 'settle' ? d.checks.map(c => c.q) : d.facts || [])]) ok(!strip(x).includes(h.replace(/[.?]$/, '')), i.id + ': the sentence hands over the answer'); } }
 }
 
-/** Who doesn't think: the fact with most words of the story, and the check without ask, again, same. */
-export function habits({ TR, src, fresh }) {
+/** Who doesn't think: the fact with most words of the story, and the check without ask, again, same. asking: in how many cases a check with such a word is the right one. */
+export function habits({ TR, src, fresh }, asking = 5) {
   const S = src.settle, take = (f, id, n) => draws(TR, f, id, n);
   const W = s => new Set(s.toLowerCase().replace(/[^\p{L}\d ]/gu, ' ').split(/\s+/).filter(w => w.length > 3)), ov = (a, b) => [...a].filter(x => b.has(x)).length, share = (a, xs) => { const m = Math.max(...xs), l = xs.map((x, i) => x === m ? i : -1).filter(i => i >= 0); return l.includes(a) ? 1 / l.length : 0; };
   for (const i of fresh('objection')) { const l = take('objection', i.id, 400), v = TR.sum(l.map(it => it.answer === 'stand' ? 0 : share(it.answer, it.data.facts.map(f => ov(W(f), W(it.data.text + ' ' + it.data.claim)))))) / l.length; ok(v < 0.6, `${i.id}: the words of the story give the fact away in ${f2(v)}`); }
-  const M = /\b(ask|again|once more|same|closely)\b/i, l = fresh('settle').flatMap(i => take('settle', i.id, 200)), v = TR.sum(l.map(it => share(it.answer, it.data.checks.map(c => M.test(c.q) ? 0 : 1)))) / l.length; ok(v < 0.4, 'settle: never ask, never again: ' + f2(v)); ok(fresh('settle').filter(i => S[i.id].split.some(x => M.test(x.q))).length >= 5, 'settle: asking can be right'); console.log('settle: never ask, never again ' + f2(v));
+  const M = /\b(ask|again|once more|same|closely)\b/i, l = fresh('settle').flatMap(i => take('settle', i.id, 200)), v = TR.sum(l.map(it => share(it.answer, it.data.checks.map(c => M.test(c.q) ? 0 : 1)))) / l.length; ok(v < 0.4, 'settle: never ask, never again: ' + f2(v)); ok(fresh('settle').filter(i => S[i.id].split.some(x => M.test(x.q))).length >= asking, 'settle: asking can be right'); console.log('settle: never ask, never again ' + f2(v));
 }
 
 /** The sentences of the laws, also when a claim stands or a row is turned. never: the claims that can't be true in any version. */

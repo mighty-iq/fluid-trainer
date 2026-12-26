@@ -69,20 +69,20 @@
     elephant: { h: ['mem', 1], name: 'The elephant', say: 'He remembers what you did last time, and beats it.', good: '“I never forget a move. You changed yours.”' },
     /* held back: they train nothing */
     postman: { h: ['you2', 0], name: 'The postman', say: 'He plays what you played the round before last.', good: '“The post takes a day.”' },
-    twinsA: { h: ['turns', ['own2', 1], Y(0)], name: 'The twins', say: 'Two of them take turns.', two: ['One goes on: rock, paper, scissors', 'The other copies you'], good: '“My brother and I look alike.”' },
-    twinsB: { h: ['turns', Y(0), ['own2', 1]], name: 'The twins', say: 'Two of them take turns.', two: ['One copies you', 'The other goes on: rock, paper, scissors'], good: '“My brother and I look alike.”' },
+    twinsA: { h: ['turns', ['own2', 1], Y(0)], name: 'The twins', say: 'He does two things in turn.', two: ['One goes on: rock, paper, scissors', 'The other copies you'], good: '“My brother and I look alike.”' },
+    twinsB: { h: ['turns', Y(0), ['own2', 1]], name: 'The twins', say: 'He does two things in turn.', two: ['One copies you', 'The other goes on: rock, paper, scissors'], good: '“My brother and I look alike.”' },
     bookkeeper: { h: ['tally', 1], name: 'The bookkeeper', say: 'He beats the sign you have played most.', good: '“I have it all written down.”' }
   };
   /** A light habit as somebody would say it who believes it. */
   function claim(h) {
     const k = h[1]; switch (h[0]) {
       case 'fix': return `He plays ${SIGN[k]} every time`; case 'own': return ['He always plays the same again', 'He goes rock, paper, scissors', 'He goes rock, scissors, paper'][k];
-      case 'you': return ['He copies you', 'He beats your last sign', 'He plays what your last sign beats'][k]; case 'you2': return ['He copies you two rounds late', 'He beats your sign from two rounds ago', 'He plays what your sign from two rounds ago beats'][k];
+      case 'you': return ['He copies you', 'He beats your last sign', 'He plays what your last sign beats'][k];
       case 'said': return ['He plays what he says', 'He plays what beats his word', 'He beats whoever believes him'][k]; case 'res': return h.join() === BOOK.mule.h.join() ? 'He keeps his sign until it loses' : 'He plays the sign that won';
       default: return 'He never changes while ahead';
     }
   }
-  const LIGHT = seq(3).flatMap(k => [['fix', k], O(k), Y(k)]).concat([['you2', 0], ['you2', 1]]);
+  const LIGHT = seq(3).flatMap(k => [['fix', k], O(k), Y(k)]).slice();      // nothing here looks back two rounds: that thought is held back, and a run may not say it aloud
 
   /* ---------- a game ---------- */
   const tables = d => d.t || [d], habit = T => BOOK[T.c].h;
@@ -270,7 +270,7 @@
     const d = D(it), n = out[0].t, t = out[q].t, pair = out.map(x => x.y).join(); let top = null;
     for (const h of (d.s ? [S(0), S(1), S(2)] : []).concat(LIGHT, d.near || [])) {
       if (believer(h, T, n).join() !== pair) continue; let hit = 0, said = 0, b = -1; for (let i = 0; i < t; i++) { const x = next(h, T, i); if (x < 0) continue; said++; if (x === T.r[i]) hit++; else if (b < 0) b = i; } if (b < 0) continue;
-      const score = hit / Math.max(said, 4) - (h[0] === 'fix' || h[0] === 'said' ? 0 : h[0] === 'you2' ? 0.08 : 0.03) + b / 200; if (!top || score > top.score) top = { h, b, score };
+      const score = hit / Math.max(said, 4) - (h[0] === 'fix' || h[0] === 'said' ? 0 : 0.03) + b / 200; if (!top || score > top.score) top = { h, b, score };
     }
     return top;
   }
@@ -347,7 +347,7 @@
 
   TR.place({
     id: 'rival', name: 'Read the rival', version: 1, ruleFits: true,
-    how: 'Rock, paper, scissors. Every column is a round: his card above, yours below, the winner’s filled. He goes by one habit from the first round to the last. His next card lies there already, face down; the one after it he picks when he has seen yours. The keys below the record draw arrows: what did he play after his own sign, after yours, after a win or a loss? They cost nothing. Tap two signs, then Play.',
+    how: 'Rock, paper, scissors. Every column is a round: his card above, yours below, the winner’s filled. His habit is the same from the first round to the last. His next card lies there already, face down; the one after it he picks when he has seen yours. The keys below the record draw arrows: what did he play after his own sign, after yours, after a win or a loss? They cost nothing. Tap two signs, then Play.',
     levels: ['He looks at your sign', 'He knows what you did', 'Who won the last one?', 'When does he do that?', 'Give one, take one', 'He expects you'],
     ideas: [], script: {},
     controls: () => ({ ask: 'He plays rock every time. Win both rounds.', level: 1, answer: [[1, 1]], data: { c: 'stone', y: [2, 0, 1, 2], r: [0, 0, 0, 0], good: 'Two rounds won. He plays rock, every time.', why: 'He plays rock every time, and paper beats rock.' },

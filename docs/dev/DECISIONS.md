@@ -214,3 +214,6 @@ Reasons and what was not followed: R22 §9. Where these lines differ from the bl
 - 2026-12-26 **Make a world** has 21 patterns (1,050 rules); "both or neither", "never both" and "two or three" stay out because they stand beside held-back thoughts.
 - 2026-12-26 **No dated type comes with the first release** unless one is finished by then; the opening month by month starts after it.
 - 2026-12-26 **Host kit left out** until the owner asks for it.
+- 2026-12-26 **What a new idea costs** is said as the smallest of three numbers (pairs counted both ways, trained ideas at their first meeting): kept-back ideas that are harder by nature would otherwise inflate it (11 to 16 said at a true 5). About stories in kept-back settings the page says only what was counted.
+- 2026-12-26 **Make a world** shows what a chatbot sent at once; the covered rules went, because names travelled that the maker had never seen.
+- 2026-12-26 The guide introduces the nine bets first and tells of the study that found little right after them.

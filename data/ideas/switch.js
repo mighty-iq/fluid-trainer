@@ -349,13 +349,13 @@
 
   /* ---------- held back for the measurement: two wires, mirror and oneof, and what they ask for, that no idea above uses ---------- */
   add('mirror', [7, 10], 'A wire from dark to dark is a plain wire seen from behind: light runs along it against its arrow.', {
-    held: true, turn: 0.4, mix: (lv, t) => t ? [[0, 2, 1], [0, 1, 1], [0, 1, 2], [0, 3, 0], [1, 1, 1]] : [[2, 0, 1], [1, 0, 1], [1, 0, 2], [2, 0, 2], [1, 1, 1]],
+    held: true, turn: 0.4, mix: (lv, t) => t ? [[1, 1, 1], [1, 2, 1], [1, 1, 2], [2, 1, 1]] : [[2, 0, 1], [1, 0, 1], [1, 0, 2], [2, 0, 2], [1, 1, 1]],
     build(r, lv, B, dark) {
       const n = [2, 2, 3, 3][lv - 7], no = (a, b) => B.if(a, b, 0, 0);
-      if (dark) { let a = B.lamp(0); const l = [a]; for (let i = 0; i < n; i++) l.push(a = no(a, B.lamp())); const Z = B.lamp(); no(Z, r.pick(l.slice(1))); if (lv > 7) B.if(l[1], B.lamp(), r.pick([0, 1])); if (r.chance(0.5)) no(B.lamp(1), B.lamp()); return { must: [last(l), Z], l, Z, dark }; }
+      if (dark) { let a = B.lamp(0); const l = [a]; for (let i = 0; i < n; i++) l.push(a = no(a, B.lamp())); const Z = B.lamp(); no(Z, r.pick(l.slice(1))); if (lv > 7) B.if(l[1], B.lamp(), r.pick([0, 1])); const X = B.lamp(), Y = B.lamp(1); no(X, Y); return { must: [last(l), Z, X], l, Z, dark, X, Y }; }      // X has to be read against its arrow: without that nobody would need the thought
       let b = B.lamp(1); const l = [b]; for (let i = 0; i < n; i++) { const a = B.lamp(); no(a, b); l.push(b = a); } const Z = no(l[0], B.lamp()); if (lv > 7) B.if(l[1], B.lamp(), 1, r.pick([0, 1])); if (r.chance(0.5)) no(B.lamp(), l[0]); return { must: [last(l), Z], l, Z, dark };
     },
-    quick: (x, T, t) => t ? 'last' : 'forward', why: (n, x, T, t) => t ? `${n(x.l[0])} is dark, and the dark runs on: ${list(x.l.slice(1).map(n))} dark, too. ${n(x.Z)} only leads in, so it stays open.` : `With ${n(x.l[1])} dark, ${n(x.l[0])} would be dark, but it is lit. So ${list(x.l.slice(1).map(n))} ${x.l.length > 2 ? 'are' : 'is'} on. ${n(x.Z)} stays open.`
+    quick: (x, T, t) => t ? 'last' : 'forward', why: (n, x, T, t) => t ? `From ${n(x.l[0])} the dark runs on to ${list(x.l.slice(1).map(n))}. With ${n(x.X)} dark, ${n(x.Y)} would be dark, so ${n(x.X)} is on. ${n(x.Z)} stays open.` : `With ${n(x.l[1])} dark, ${n(x.l[0])} would be dark, but it is lit. So ${list(x.l.slice(1).map(n))} ${x.l.length > 2 ? 'are' : 'is'} on. ${n(x.Z)} stays open.`
   });
   add('oneof', [8, 11], 'Exactly one: light out of darkness, and darkness out of light.', {
     held: true, mix: lv => [[1, 1, 1], [1, 2, 0], [1, 2, 1], [2, 1, 1], [1, 1, 2], [2, 2, 0]],

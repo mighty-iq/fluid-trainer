@@ -31,7 +31,7 @@ If something is wrong or unclear, tell us on [Discord]({{brand.chimera}}). A puz
 The code is under the MIT licence. The texts, the puzzles and this guide are under [CC BY-SA {{=4.0|the licence}}](https://creativecommons.org/licenses/by-sa/4.0/): share them and change them, name the Chimera community as the source, and pass them on under the same licence. The typeface is Recursive, under the [SIL Open Font License](https://openfontlicense.org/).
 
 ## About the sources
-All statements about studies were checked against the paper named beside them. Most papers were read through a tool that answers questions about a page. Those marked ● were read as they are. Three of them are preprints or a working paper; the list says which.
+All statements about studies were checked against the paper named beside them. Most papers were read through a tool that answers questions about a page. Those marked ● were read directly. Three of the sources ({{ref.second-try}}, {{ref.help-that-teaches}} and {{ref.streaks-can-work}}) are preprints or a working paper; the list says which.
 
 Some studies we would have liked to use couldn’t be read in full, so they are left out. The most painful gap is a study of pupils who teach a program, the closest relative of our Sorter.
 

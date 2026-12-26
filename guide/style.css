@@ -33,7 +33,7 @@ figure{margin:1mm auto 3mm}figure img{display:block;width:100%}figcaption{font-s
 .phones{display:grid;grid-template-columns:repeat(3,1fr);gap:3.4mm;margin:2mm 0 1mm}.phones figure{margin:0}.phones img{border:.4mm solid var(--ink);border-radius:2.4mm}
 .side{display:grid;grid-template-columns:46mm 1fr;column-gap:5mm;margin:1mm 0 2mm}.side>figure{grid-column:1;grid-row:1/20;margin:0}.side>figure img{border:.4mm solid var(--ink);border-radius:2.4mm}.side>p{grid-column:2}
 .side>.p-voice{border:0}.side:has(.p-voice){grid-template-columns:22mm 1fr}.p-voice svg{width:22mm;height:auto;display:block}
-.sheet>figure img{border-radius:3mm}.daily{grid-template-columns:52mm 1fr}
+.sheet>figure img{border-radius:3mm}.daily{grid-template-columns:60mm 1fr}
 .asks{display:grid;gap:2.2mm;margin:2mm 0 3.6mm}.asks p{margin:0;border:.4mm solid var(--ink);border-radius:2.4mm;padding:2.2mm 3.4mm}.asks b{display:block;font-size:12.5pt;font-weight:800;color:var(--mark)}
 .habits{margin:2mm 0 1mm}.habits p{border-top:.4mm solid var(--ink);padding-top:1.6mm;margin:0 0 2.4mm}.habits b{display:block;font-size:12.5pt;font-weight:800}
 .bars{margin:.5mm 0 3.6mm;display:grid;gap:1.3mm}.bar{display:grid;grid-template-columns:47mm 1fr;gap:3mm;align-items:center;font-size:9pt;line-height:1.2}.bt{display:flex;align-items:center;gap:1.6mm;border-left:.3mm solid var(--edge);padding-right:15mm}.bt i{display:block;height:3.4mm;background:#a9aeb3;border-radius:0 1mm 1mm 0;flex:none}.bar.on .bt i{background:var(--mark)}.bt b{font:700 9.5pt "Mono";white-space:nowrap}
@@ -48,3 +48,7 @@ figure{margin:1mm auto 3mm}figure img{display:block;width:100%}figcaption{font-s
 .map .quest circle{fill:var(--bg);stroke:var(--mark);stroke-width:2.4}.map .quest text{font-weight:800;font-size:16px;fill:var(--mark)}.map .tag rect{fill:var(--mark);stroke:var(--bg);stroke-width:2.5}.map .tag text{fill:var(--onmark);font-size:14px;font-weight:700}
 .p-map .svg{border:.4mm solid var(--ink);border-radius:3mm;overflow:hidden;background:var(--bg)}.cover .p-map .svg{border:0;border-radius:0}
 .sources .go{white-space:nowrap}
+
+/* two things side by side */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:6mm;margin:2mm 0 3mm}.one figure{margin:0 0 2.4mm}.one img{border:.4mm solid var(--ink);border-radius:2.4mm}
+.slim{grid-template-columns:38mm 1fr}

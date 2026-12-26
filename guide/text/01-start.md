@@ -23,7 +23,7 @@ The little numbers in the text lead to the studies at the end of the guide. A ta
 
 === hello | | Hello
 # Hello
-{{brand.name}} trains the thinking you use when nothing you know fits: finding a rule, testing it, dropping it again, and building something that has to work.
+{{brand.name}} is practice for the thinking you use when nothing you know fits. You find a rule, test it and drop it again, or you build something that has to work.
 
 There are {{live.kinds}} kinds of puzzles in it, and {{live.cases}} small stories from everyday life. You teach a stubborn sorter, feed machines you can’t look into and read a rival who thinks he’s clever. A new kind arrives every few rounds, so no trick lasts for long.
 
@@ -49,7 +49,7 @@ Open the app and tap *Start*. There is no account. Everything you do stays on yo
 2. **The Plotter** does exactly what it’s told. Lay an order card, watch, and run it.
 3. **The map** appears with your first two places on it.
 
-That takes about {{sim.opening|round}} minutes. Then the first round begins. At its end a dotted line mostly joins two of your places: something links them, and you’re about to find out what.
+That takes about {{sim.opening|round}} minutes. Then the first round begins. At its end a dotted line usually joins two of your places. Something links them, and in the next rounds you find out what.
 
 ::: small
 On the first screen, *I have saved progress* brings a backup from another device. The times in this guide come from simulated players with a middle speed.

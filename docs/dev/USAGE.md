@@ -291,6 +291,11 @@ The counts of "found" are the numbered points in each report, not single puzzles
 | Kept-back ideas, reviewer A | reviewer | Fable | max | 529,971 | measurement | 15 found, 2 serious | wait for B; tokens since the last restart only |
 | Kept-back ideas, reviewer B | reviewer | Opus | max | 478,908 | measurement | 16 found, 4 serious | A alone: stories without a second opinion, hands/sharp solved by a habit, skipped pairs; B alone: second answers in rival/tally, dead end after an update; both: the inflated size, 'hardly' says too much, files of the same code, verdict without a test |
 | Make a world, engine and screens | reviewer | Fable | max | 357,695 | world | 4 found, 0 serious | 7 of 10 planted breaks noticed; tokens since the last restart only |
+| 24 kept-back cases put into the app | builder | Opus | high | 405,865 | cases, measurement | 45 more texts shortened, 32 old texts make the test fail | |
+| Make a world, last fixes | builder | Opus | high | 509,564 | world | six points, 716 checks | |
+| Guide against papers and app | check | Fable | max | 346,666 | guide | 26 found, 1 serious; 34 of 37 claims checked in the paper; tokens since the last restarts only | |
+| Kept-back ideas, round of fixes | builder | Opus | max | 503,986 | measurement | 13 points, 22 planted breaks noticed; tokens since the last restart only | |
+| Players' guide, round of fixes | builder | Opus | high | 334,741 | guide | all 26 points, 32 pages | |
 
 "Last run": a restart of the machine at about 18:04 UTC stopped these six builders after two to three hours. They went on from their saved state, and only the part after the restart has a number.
 

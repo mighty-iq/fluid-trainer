@@ -108,7 +108,7 @@
   };
   const P = TR.place({
     id: 'order.drawing', name: 'Do the same', version: 2, world: 'a pen that draws', plateAgain: true, again: 'Your row is still there. Tap a card in it to change it.',
-    how: 'The arrow is the pen. Tap cards: the pen does them one after the other. Right and left turn it on the spot, seen from the pen. Hop goes on without a line. “Times” repeats 2 to 6 times what is in its frame, up to the end of the row or an “end” card. Grow draws more in every lap, mirror swaps right and left, other ink changes the ink. To change a card, tap it and then a key. A line may be drawn twice.',
+    how: 'The arrow is the pen. Tap cards: the pen does them one after the other. Right and left turn it on the spot, seen from the pen. Hop goes on without a line. “Times” repeats 2 to 6 times what is in its frame, up to the end of the row or an “end” card. Grow draws more in every lap. Any other card is explained when it comes. To change a card, tap it and then a key. A line may be drawn twice.',
     levels: ['A piece, so many times', 'Turn and go on', 'There and back', 'Squares from squares', 'Laps that overlap', 'One lap looks odd'],
     ideas: [], script: {}, controls: () => null,
 

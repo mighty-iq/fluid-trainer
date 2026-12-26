@@ -1,7 +1,7 @@
 /* Make a world, the screens (docs/dev/CONTRACTS-M4.md §2). A maker sets rules for cards, one at a time or with the answer of any chatbot, and sends them as a code; a friend plays them in sets of six. js/engine/world.js decides what holds up, makes the puzzles and writes every sentence about a rule.
      TR.world.open()           where the maker was. Everything stands in S.made.world and is saved after every tap; S.here is 'worldmake' meanwhile, so a reload comes back here.
          { page: 'make' one rule · 'kinds' the list · 'world' all rules · 'ask' the wish and the request · 'paste' the answer · 'came' what came back · 'send' names and message · 'shelf',
-           title, rules: [entry, with hid: 1 while it came from a chatbot and nobody has looked at it], cur: the rule on the table, at: its number in rules or null, fix: which refused line it repairs or null, gap: the open word or null, guide: 0 to 2 in the first go or null,
+           title, rules: [entry, with now: 1 if it is of the answer that was read last], cur: the rule on the table, at: its number in rules or null, fix: which refused line it repairs or null, gap: the open word or null, guide: 0 to 2 in the first go or null,
            wish, answer, says, came, refused, code: this world on the shelf, back: where the shelf was opened }
      TR.world.receive(code)    a world from outside: its first page. S.made.play = { page: 'cover' | 'end', code }, S.here 'worldplay'
      TR.world.play(code)       the next puzzle, or the last screen. The puzzle itself lies in S.side.world, everything else on the shelf: { code, own, log: what became of each puzzle, set, turn, t, open: a puzzle that was left for another world }
@@ -16,6 +16,7 @@
     deal: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 8a8 8 0 1 0 1 6M20 4v5h-5"/></svg>', list: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>', dice: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3.500"/><path d="M9 9h.01M15 9h.01M12 12h.01M9 15h.01M15 15h.01"/></svg>'
   };
   let m = null, root = null, E = null, undo = [], gone = null, first = null, sets = null, timer = 0;
+  const TOLD = 'This name can’t travel. Pick another.';
   const many = (n, one, more) => `${NUM[n] || n} ${n === 1 ? one : more || one + 's'}`, cap = s => s[0].toUpperCase() + s.slice(1), clean = name => W.entry('19', name).name, world = () => ({ title: m.title, rules: m.rules }), others = () => m.rules.filter((_, i) => i !== m.at), pattern = r => +r.slice(0, 2) - 1, strip = e => ({ r: e.r, deal: e.deal, name: clean(e.name) });
   const bars = n => `<span class="wm-bars" role="img" aria-label="${HARD[n - 1]}">${HARD.map((_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`;
 
@@ -97,7 +98,7 @@
   }
   /** The rule on the table goes into the world. False if it doesn't hold up. */
   function keep() {
-    if (!W.check(m.cur.r, others()).ok) return false; const e = Object.assign({}, m.cur, { name: clean(m.cur.name) }); delete e.hid; if (m.at !== null) m.rules[m.at] = e; else m.rules.push(e); if (m.fix !== null) m.refused.splice(m.fix, 1); const next = m.fix !== null && m.refused.length ? 'came' : 'world'; S().seen.world = 1; m.cur = m.at = m.fix = m.guide = null; undo = []; return next;
+    if (!W.check(m.cur.r, others()).ok) return false; const e = Object.assign({}, m.cur, { name: clean(m.cur.name) }); delete e.now; delete e.lost; if (m.fix !== null) e.now = 1; if (m.at !== null) m.rules[m.at] = e; else m.rules.push(e); if (m.fix !== null) m.refused.splice(m.fix, 1); const next = m.fix !== null && m.refused.length ? 'came' : 'world'; S().seen.world = 1; m.cur = m.at = m.fix = m.guide = null; undo = []; return next;
   }
 
   /* ---------- the kinds of rules ---------- */
@@ -111,14 +112,15 @@
   }
 
   /* ---------- the whole world ---------- */
+  /** Below a rule: its name, and what the chatbot wrote. */
+  const tag = e => `<small${e.lost ? ' class="wm-lost"' : ''}>${e.lost ? TOLD : e.name ? `“${esc(e.name)}”` : 'No name'}</small>${e.note ? `<small class="wm-wrote">The chatbot wrote: ${esc(e.note)}</small>` : ''}`;
   const full = () => m.rules.length >= P().rules_most;
   function all() {
-    const hid = m.rules.filter(e => e.hid).length, n = m.rules.length;
-    const row = (e, i) => e.hid ? '' : `<li><button class="wm-row1" data-do="e${i}" aria-label="Rule ${i + 1}: ${esc(W.say(e.r))} ${e.name ? `“${esc(e.name)}”.` : ''} Change it"><i>${i + 1}</i><span><b>${esc(W.say(e.r))}</b><small>${e.name ? `“${esc(e.name)}”` : 'No name'}</small>${e.note ? `<small class="wm-wrote">The chatbot wrote: ${esc(e.note)}</small>` : ''}</span>${bars(W.check(e.r, []).hard)}</button><button class="icon" data-do="x${i}" aria-label="Throw out rule ${i + 1}">${U.icon('no')}</button></li>`;
+    const n = m.rules.length;
+    const row = (e, i) => `<li><button class="wm-row1" data-do="e${i}" aria-label="Rule ${i + 1}: ${esc(W.say(e.r))} ${e.name ? `“${esc(e.name)}”.` : ''} Change it"><i>${i + 1}</i><span><b>${esc(W.say(e.r))}</b>${tag(e)}</span>${bars(W.check(e.r, []).hard)}</button><button class="icon" data-do="x${i}" aria-label="Throw out rule ${i + 1}">${U.icon('no')}</button></li>`;
     sheet(head(field('title', m.title, 'Name your world'), shelfKey()), `<h1 class="vh" tabindex="-1">Your world, ${many(n, 'rule')}</h1>${gone ? '<p class="wm-gone" role="status">Thrown out. <button class="link" data-do="undrop">Bring it back</button></p>' : ''}
       ${m.refused.length ? `<div class="wm-box"><p>${m.refused.length === 1 ? 'One line of the chatbot doesn’t' : cap(many(m.refused.length, 'line')) + ' of the chatbot don’t'} hold up.</p><button class="btn" data-do="came">Look at ${m.refused.length === 1 ? 'it' : 'them'}</button></div>` : ''}
-      ${hid ? `<div class="wm-box wm-hid"><p><b>${cap(many(hid, 'rule'))} from the chatbot</b></p><p>You haven’t seen ${hid === 1 ? 'it' : 'them'} yet. So you can play ${hid === 1 ? 'it' : 'them'} yourself.</p><button class="btn" data-do="uncover">Show me the rule${hid === 1 ? '' : 's'}</button></div>` : ''}
-      ${n > hid ? `<ol class="wm-list">${m.rules.map(row).join('')}</ol>` : ''}<div class="wm-two"><button class="btn" data-do="add"${full() ? ' disabled' : ''}>${n ? 'Add a rule' : 'Make a rule'}</button><button class="btn" data-do="ask"${full() ? ' disabled' : ''}>Ask a chatbot</button></div><p class="sm mute">${full() ? `A world holds ${P().rules_most} rules.` : n ? `${n === 1 ? 'One rule is enough to send. ' : ''}Up to ${P().rules_most} fit in.` : ''}</p>`,
+      ${n ? `<ol class="wm-list">${m.rules.map(row).join('')}</ol>` : ''}<div class="wm-two"><button class="btn" data-do="add"${full() ? ' disabled' : ''}>${n ? 'Add a rule' : 'Make a rule'}</button><button class="btn" data-do="ask"${full() ? ' disabled' : ''}>Ask a chatbot</button></div><p class="sm mute">${full() ? `A world holds ${P().rules_most} rules.` : n ? `${n === 1 ? 'One rule is enough to send. ' : ''}Up to ${P().rules_most} fit in.` : ''}</p>`,
     `<button class="btn go" data-do="send"${n ? '' : ' disabled'}>Send it to a friend</button><button class="btn" data-do="play"${n ? '' : ' disabled'}>Play it myself</button>`);
   }
 
@@ -132,11 +134,11 @@
   const ready = () => { const b = U.$('[data-do=read]', root); if (b) b.setAttribute('aria-disabled', !m.answer.trim()); };
   function read() {
     if (!m.answer.trim()) return nudge(U.$('textarea', root)); const q = W.read(m.answer, m.rules); if (!q.came) { m.says = q.says; TR.sound.play('shake'); return page('paste'); }
-    m.rules = m.rules.concat(q.kept.map(e => Object.assign({}, e, { hid: 1 }))); if (!m.title && q.title) m.title = q.title; m.refused = q.refused.map(x => ({ line: x.line, why: x.why, name: x.name, n: x.n, r: x.r })); m.came = q.kept.length; m.says = q.says; m.answer = ''; m.at = m.fix = m.guide = null; S().seen.world = 1; TR.sound.play(q.kept.length ? 'place' : 'set'); page('came');
+    m.rules = m.rules.map(e => { const x = Object.assign({}, e); delete x.now; return x; }).concat(q.kept.map(e => Object.assign({}, e, { now: 1 }))); if (!m.title) { m.title = q.title; m.lost = q.lost; } m.refused = q.refused.map(x => ({ line: x.line, why: x.why, name: x.name, n: x.n, r: x.r })); m.came = q.kept.length; m.says = q.says; m.answer = ''; m.at = m.fix = m.guide = null; S().seen.world = 1; TR.sound.play(q.kept.length ? 'place' : 'set'); page('came');
   }
   function came() {
-    const n = m.refused.length, row = (x, i) => `<li><p><b>${esc(x.line || 'An empty line')}</b></p><p class="wm-why"><i class="sign">${U.icon('no')}</i><span>${esc(x.why)}</span></p><div class="wm-two"><button class="btn" data-do="f${i}"${full() ? ' disabled' : ''} aria-label="Repair ${esc(x.name || 'this line')}">Repair it</button><button class="btn" data-do="t${i}" aria-label="Throw out ${esc(x.name || 'this line')}">Throw it out</button></div></li>`;
-    sheet(head('<b>What came back</b>'), `<h1 class="wm-big" tabindex="-1">${esc(m.says)}</h1>${m.came ? `<p>${m.came === 1 ? 'It is' : 'They are'} in your world now. ${m.came === 1 ? 'It stays' : 'They stay'} covered, so you can play ${m.came === 1 ? 'it' : 'them'} yourself.</p>` : '<p>You can repair a line by hand, or ask the chatbot again.</p>'}${n ? `<ul class="wm-bad">${m.refused.map(row).join('')}</ul>${n > 1 ? '<button class="link" data-do="tall">Throw them all out</button>' : ''}` : ''}`, m.rules.length ? '<button class="btn go" data-do="world">On to my world</button>' : '<button class="btn go" data-do="paste">Try another answer</button>');
+    const n = m.refused.length, now = m.rules.filter(e => e.now), row = (x, i) => `<li><p><b>${esc(x.line || 'An empty line')}</b></p><p class="wm-why"><i class="sign">${U.icon('no')}</i><span>${esc(x.why)}</span></p><div class="wm-two"><button class="btn" data-do="f${i}"${full() ? ' disabled' : ''} aria-label="Repair ${esc(x.name || 'this line')}">Repair it</button><button class="btn" data-do="t${i}" aria-label="Throw out ${esc(x.name || 'this line')}">Throw it out</button></div></li>`;
+    sheet(head('<b>What came back</b>'), `<h1 class="wm-big" tabindex="-1">${esc(m.says)}</h1>${m.came ? '' : '<p>You can repair a line by hand, or ask the chatbot again.</p>'}${m.lost ? `<p class="wm-lost">The name of the world can’t travel. Pick another.</p>` : ''}${n ? `<ul class="wm-bad">${m.refused.map(row).join('')}</ul>${n > 1 ? '<button class="link" data-do="tall">Throw them all out</button>' : ''}` : ''}${now.length ? `${n ? '<h2>These are in your world</h2>' : ''}<ul class="wm-list wm-now">${now.map(e => `<li><span class="wm-row1"><span><b>${esc(W.say(e.r))}</b>${tag(e)}</span>${bars(W.check(e.r, []).hard)}</span></li>`).join('')}</ul>` : ''}`, m.rules.length ? '<button class="btn go" data-do="world">On to my world</button>' : '<button class="btn go" data-do="paste">Try another answer</button>');
   }
   /** A line that didn't hold up, as near as possible to what was meant. */
   function repair(i) {
@@ -155,8 +157,8 @@
   }
   function name(at) {
     const x = W.names(world()).find(q => String(q.at) === at); if (!x) return; const what = x.at === 'title' ? 'The name of your world' : `The name of rule ${x.at + 1}`, put = t => { const w = W.rename(world(), x.at, t); m.title = w.title; m.rules = w.rules; page('send'); const b = U.$(`[data-do="n${at}"]`, root); if (b) b.focus({ preventScroll: true }); };
-    U.sheet(`<h2>${what}</h2><input type="text" id="wm-one" data-first maxlength="${P().name_most}" autocomplete="off" spellcheck="false" enterkeyhint="done" aria-label="${what}" value="${esc(x.name)}"><div class="row"><button class="btn" data-act="none">Use no name</button><button class="btn go" data-act="ok">Use this one</button></div>`, { label: what, on: (a, b, close, el) => { const t = U.$('#wm-one', el).value; close(); if (a === 'ok' && t.trim() && !clean(t)) return U.toast('This name doesn’t work. Try another one.'); put(a === 'ok' ? t : ''); } });
-    const i = U.$('#wm-one'); i.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); U.$('.sheet [data-act=ok]').click(); } };
+    U.sheet(`<h2>${what}</h2><input type="text" id="wm-one" data-first maxlength="${P().name_most}" autocomplete="off" spellcheck="false" enterkeyhint="done" aria-label="${what}" value="${esc(x.name)}"><div class="row"><button class="btn" data-act="none">Use no name</button><button class="btn go" data-act="ok">Use this one</button></div>`, { label: what, on: (a, b, close, el) => { const t = U.$('#wm-one', el).value; close(); if (a === 'ok' && W.lost(t)) return U.toast(TOLD); put(a === 'ok' ? t : ''); } });
+    const i = U.$('#wm-one'); i.select(); i.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); U.$('.sheet [data-act=ok]').click(); } };
   }
   const entry = code => W.kept(S()).find(x => x.code === code) || null;
   /** This world as it is now, on the shelf. A changed one takes the place of the old one. */
@@ -166,14 +168,12 @@
   }
 
   /* ---------- the shelf ---------- */
-  const result = (w, x) => {      // a rule that was only skipped keeps its name to itself
-    const seen = new Set(W.sets(w).flat().filter(q => x.log[q.i] && !x.log[q.i].skipped).map(q => q.rule)); return Object.assign({}, w, { rules: w.rules.map((e, i) => seen.has(i) ? e : Object.assign({}, e, { name: '' })) });
-  };
   function shelf() {
     const row = x => { const w = W.decode(x.code), n = w.rules ? w.rules.length : 0, r = w.rules && Object.keys(x.log || {}).length ? W.result(w, x.log) : null, b = (id, t) => `<button class="btn" data-do="${id}" data-code="${esc(x.code)}">${t}</button>`; return `<li><b>${w.title ? `“${esc(w.title)}”` : 'No name'}</b><small>${w.rules ? `${cap(many(n, 'rule'))}, ${x.own ? 'made by you' : 'from a friend'}${r ? `. ${r.first} of ${r.of} first try${r.over ? '' : ' so far'}` : ''}` : esc(w.why)}</small><div class="wm-acts">${w.rules ? b('open', 'Play') + (x.own || r && r.over ? b('change', 'Change') : '') + b('again', 'Copy') : ''}${b('drop', 'Throw away')}</div></li>`; }, l = W.kept(S());
-    sheet(head(title('Your worlds')), `${gone ? '<p class="wm-gone" role="status">Thrown away. <button class="link" data-do="undrop">Bring it back</button></p>' : ''}${l.length ? `<ul class="wm-shelf">${l.map(row).join('')}</ul>` : '<p class="wm-none">Nothing here yet. Worlds you send or play stand here.</p>'}<p class="sm mute">Your last ${P().kept} stay here. Anyone with the code can still open them when they’re gone from here.</p>`, '<button class="btn go" data-do="new">Make a new world</button>');
+    sheet(head(title('Your worlds')), `${gone ? '<p class="wm-gone" role="status">Thrown away. <button class="link" data-do="undrop">Bring it back</button></p>' : ''}${l.length ? `<ul class="wm-shelf">${l.map(row).join('')}</ul>` : '<p class="wm-none">Nothing here yet. Worlds you send or play stand here.</p>'}<p class="sm mute">Your last ${P().kept} stay here, and the last ${P().kept} from friends. Anyone with the code can still open them when they’re gone from here.</p>`, '<button class="btn go" data-do="new">Make a new world</button>');
   }
-  function change(code) { const x = entry(code), w = W.decode(code); if (!w.rules) return; if (m.rules.length) shelve(); m = fresh(); m.title = w.title; m.rules = w.rules; m.code = x && x.own ? code : null; page('world'); }
+  /** My own world on the table again. Copied, too, it goes through the page with all its names. */
+  function change(code, to) { const x = entry(code), w = W.decode(code); if (!w.rules) return; if (m.rules.length) shelve(); m = fresh(); m.title = w.title; m.rules = w.rules; m.code = x && x.own ? code : null; page(to || 'world'); }
 
   /* ---------- taps ---------- */
   function click(e) { const b = e.target.closest('[data-do]'); if (!b || b.disabled || !root.contains(b)) return; act(b.dataset.do, b); }
@@ -191,9 +191,9 @@
     if (/^i\d$/.test(id)) { m.wish = WISHES[n]; U.$('#wm-wish', root).value = m.wish; U.$('.wm-req', root).textContent = W.request(m.wish); return save(); }
     if (id === 'copyreq') { U.give(W.request(m.wish), 'Copied. Now paste it into your chatbot.'); m.says = ''; return page('paste'); } if (id === 'read') return read(); if (id === 'came' || id === 'world') return page(id); if (/^f\d+$/.test(id)) return repair(n);
     if (/^t\d+$/.test(id) || id === 'tall') { if (id === 'tall') m.refused = []; else m.refused.splice(n, 1); return page(m.refused.length ? 'came' : m.rules.length ? 'world' : 'paste'); }
-    if (id === 'uncover') { m.rules = m.rules.map(e => { const x = Object.assign({}, e); delete x.hid; return x; }); return page('world'); } if (id === 'add') { if (!m.cur) start(); m.at = m.fix = null; return page('make'); } if (/^e\d+$/.test(id)) { m.at = n; m.fix = null; m.cur = m.rules[n]; m.gap = W.parts(m.cur.r).some(p => p.gap !== undefined) ? 0 : null; undo = []; return page('make'); } if (/^x\d+$/.test(id)) return out(n);
+    if (id === 'add') { if (!m.cur) start(); m.at = m.fix = null; return page('make'); } if (/^e\d+$/.test(id)) { m.at = n; m.fix = null; m.cur = m.rules[n]; m.gap = W.parts(m.cur.r).some(p => p.gap !== undefined) ? 0 : null; undo = []; return page('make'); } if (/^x\d+$/.test(id)) return out(n);
     if (id === 'send') return page('send'); if (/^n(title|\d+)$/.test(id)) return name(id.slice(1)); if (id === 'copy') { shelve(); save(); return U.give(W.share(world()), 'Copied. Now paste it to a friend.'); } if (id === 'play') { const c = shelve(); save(); if (c) { off(); W.play(c); } return; }
-    if (id === 'new') { if (m.rules.length) shelve(); begin(); return page('make'); } if (id === 'shelf') { m.back = m.page; return page('shelf'); } if (id === 'open') { off(); return W.play(code); } if (id === 'change') return change(code); if (id === 'again') return U.give(W.share(W.decode(code)), 'Copied. Now paste it to a friend.');
+    if (id === 'new') { if (m.rules.length) shelve(); begin(); return page('make'); } if (id === 'shelf') { m.back = m.page; return page('shelf'); } if (id === 'open') { off(); return W.play(code); } if (id === 'change') return change(code); if (id === 'again') { if ((entry(code) || {}).own) return change(code, 'send'); return U.give(W.share(W.decode(code)), 'Copied. Now paste it to a friend.'); }
     if (id === 'drop') { const side = s.side && s.side.world; gone = { all: W.kept(s), side: side && side.world === code ? side : null }; W.drop(s, code); if (gone.side) delete s.side.world; return page('shelf'); } if (id === 'undrop' && gone) { if (gone.rules) m.rules = gone.rules; if (gone.all) { s.made.worlds = gone.all; if (gone.side) s.side.world = gone.side; } gone = null; return page(); }
   }
   function out(i) { gone = { rules: m.rules }; m.rules = m.rules.filter((_, j) => j !== i); page('world'); }
@@ -205,14 +205,13 @@
   const help = () => U.sheet('<h2>Make a world</h2><ol class="help-steps"><li><b>Set a rule</b>Tap a word to change it. You see at once which cards go in.</li><li><b>Mislead your friend</b>The first cards should look like another rule. Deal again until they do.</li><li><b>Keep it and send it</b>One rule is enough. Your friend sends cards to a gate and has to find the rule. The name shows after that, so it can be a joke about it.</li></ol><button class="btn go" data-act="close" data-first>Got it</button>', { label: 'How this works' });
 
   /* ---------- typing ---------- */
-  const TOLD = 'This name doesn’t work. Try another one.';
   function type(e) {
     const id = e.target.dataset.in, v = e.target.value; if (!id || !m) return; if (id === 'rule' && m.cur) m.cur = Object.assign({}, m.cur, { name: v }); if (id === 'title') m.title = v; if (id === 'wish') { m.wish = v; U.$('.wm-req', root).textContent = W.request(v); } if (id === 'answer') { m.answer = v.slice(0, P().reply_most + 1); ready(); }      // one sign more than allowed, so that it is still too long after a reload
     clearTimeout(timer); timer = setTimeout(save, 300);
   }
-  function named(e) { const id = e.target.dataset.in; if (id !== 'rule' && id !== 'title') return; const raw = e.target.value.trim(), n = clean(raw); e.target.value = n; if (id === 'rule') { if (m.cur) m.cur = Object.assign({}, m.cur, { name: n }); } else m.title = n; if (raw && !n) U.toast(TOLD); save(); }
+  function named(e) { const id = e.target.dataset.in; if (id !== 'rule' && id !== 'title') return; const raw = e.target.value.trim(), n = clean(raw); e.target.value = n; if (id === 'rule') { if (m.cur) { m.cur = Object.assign({}, m.cur, { name: n }); delete m.cur.lost; } } else { m.title = n; delete m.lost; } if (W.lost(raw)) U.toast(TOLD); save(); }
   function key(e) {
-    const t = e.target.matches('input,textarea'); if (e.key === 'Enter' && e.target.matches('input')) { e.preventDefault(); e.target.blur(); } else if (e.key === 'Escape' && !U.sheetOpen()) { if (t) e.target.blur(); else act('back'); } else if (e.key === 'z' && (e.ctrlKey || e.metaKey) && !t && E) { e.preventDefault(); act('undo'); }
+    const t = e.target.matches('input,textarea'); if (e.key === 'Enter' && e.target.matches('input')) { e.preventDefault(); const b = U.$({ rule: '[data-do=keep]', title: '[data-do=send]', wish: '[data-do=copyreq]' }[e.target.dataset.in], root); if (b && !b.disabled) b.focus({ preventScroll: true }); else e.target.blur(); } else if (e.key === 'Escape' && !U.sheetOpen()) { if (t) e.target.blur(); else act('back'); } else if (e.key === 'z' && (e.ctrlKey || e.metaKey) && !t && E) { e.preventDefault(); act('undo'); }
   }
 
   /* ---------- playing ---------- */
@@ -234,16 +233,14 @@
   };
   /** The last screen of a set, and of a world. */
   function end(code) {
-    const w = W.decode(code), x = place(code), r = W.result(result(w, x), x.log), list = W.sets(w), next = list[x.set + 1], l = r.lines, dot = q => { const o = x.log[q.i]; return `<i class="${!o ? '' : o.first === true ? 'm2' : o.solved ? 'm1' : 'm0'}"></i>`; };
+    const w = W.decode(code), x = place(code), r = W.result(w, x.log), list = W.sets(w), next = list[x.set + 1], l = r.lines, dot = q => { const o = x.log[q.i]; return `<i class="${!o ? '' : o.first === true ? 'm2' : o.solved ? 'm1' : 'm0'}"></i>`; };
     const b = (id, t, go) => `<button class="btn${go ? ' go' : ''}" data-do="${id}">${t}</button>`, more = next && `Next ${NUM[next.length] || next.length}`, again = b('anew', 'Again with new cards'), on = `<button class="link" data-do="on">${S().intro ? 'Enough for now' : 'Start my own rounds'}</button>`;
-    sheet('<span></span>', `<div class="tries wm-tries" role="img" aria-label="${r.first} of ${r.of} first try">${list.map(s => `<span>${s.map(dot).join('')}</span>`).join('')}</div><h1 class="wm-big" tabindex="-1">${w.title ? `<span>${esc(w.title)}:</span> ` : ''}<span>${esc(w.title ? l[0].slice(w.title.length + 2) : l[0])}</span></h1><p class="wm-beat">${esc(l[1])}</p>${l[2] ? `<p class="mute">${esc(l[2])}</p>` : ''}${x.own ? r.over ? '<p>Your friend meets it the same way.</p>' : '' : `<h2 class="wm-lab">Your reply</h2>${bubble(reply(w, x).split('\n')[0])}`}<p class="sm">People to tell: <a href="${esc(TR.brand.chimera)}" target="_blank" rel="noopener">Chimera on Discord</a></p>`,
+    sheet('<span></span>', `<div class="tries wm-tries" role="img" aria-label="${r.first} of ${r.of} first try">${list.map(s => `<span>${s.map(dot).join('')}</span>`).join('')}</div><h1 class="wm-big" tabindex="-1">${w.title ? `<span>${esc(w.title)}:</span> ` : ''}<span>${esc(w.title ? l[0].slice(w.title.length + 2) : l[0])}</span></h1><p class="wm-beat">${esc(l[1])}</p>${l[2] ? `<p class="mute">${esc(l[2])}</p>` : ''}${x.own ? r.over ? '<p>Your friend meets it the same way.</p>' : '' : `<h2 class="wm-lab">Your reply</h2>${bubble(W.back(w, x.log).split('\n')[0])}`}<p class="sm">People to tell: <a href="${esc(TR.brand.chimera)}" target="_blank" rel="noopener">Chimera on Discord</a></p>`,
       next ? `${b('next', more, true)}${x.own ? b('mine', 'Back to my world') : b('reply', 'Send back')}${on}` : x.own ? `${b('mine', 'Back to my world', true)}${again}${on}` : `${b('reply', 'Send back', true)}<div class="wm-two">${again}${b('make', 'Make one yourself')}</div>${on}`, 'wm-mid'); if (r.over && r.first === r.of) TR.sound.play('place');
   }
-  /** What goes back: the first line without the names of rules that were only skipped, then the code as it came. */
-  const reply = (w, x) => [W.back(result(w, x), x.log).split('\n')[0]].concat(W.back(w, x.log).split('\n').slice(1)).join('\n');
   function played(id) {
     const p = S().made.play, code = p.code, x = place(code), w = W.decode(code), done = () => { delete S().made.play; off(); }; if (id === 'back' || id === 'home') { done(); return leave(); } TR.sound.play('tap');
-    if (id === 'start') return W.play(code); if (id === 'reply') return U.give(reply(w, x), 'Copied. Now send it back.'); if (id === 'next') { x.set++; save(); return W.play(code); } if (id === 'anew') { x.turn++; x.set = 0; x.log = {}; save(); return W.play(code); }
+    if (id === 'start') return W.play(code); if (id === 'reply') return U.give(W.back(w, x.log), 'Copied. Now send it back.'); if (id === 'next') { x.set++; save(); return W.play(code); } if (id === 'anew') { x.turn++; x.set = 0; x.log = {}; save(); return W.play(code); }
     if (id === 'on') { const s = S(); done(); s.here = null; save(); return s.intro ? TR.app.go('play') : F.on(); } if (id === 'make') { m = S().made.world; if (m && m.page === 'shelf') m.page = m.rules.length ? 'world' : 'make'; return W.open(); }
     if (id === 'mine') { m = S().made.world; if (!m || m.code !== code) { if (!m) m = fresh(); return change(code); } m.page = 'world'; return W.open(); }
   }

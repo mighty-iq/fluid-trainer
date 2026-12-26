@@ -84,9 +84,9 @@
     } return out;
   }
   const sign = r => r.fits ? 'x' : r.first === true ? '+' : r.first === false ? '-' : 'o';
-  /** What was kept back, each with its partner, the nearest one if a pair before this one was given up; one whose partner hasn't come yet isn't in it. */
+  /** What was kept back, each with its partner, the nearest one if a pair before this one was given up; one whose partner hasn't come yet isn't in it. After a backup was brought back two halves may stand there that don't belong together, at another height or in the same round: those don't count as a pair. */
   function pairs(rows, kept, partner, more) {
-    const out = {}, far = (a, b) => Math.abs(a.round - b.round); for (const a of rows) { const b = a.role === kept && a.pair && rows.filter(r => r.role === partner && r.pair === a.pair).sort((x, y) => far(x, a) - far(y, a))[0]; if (b) out[a.pair] = Object.assign(more(a, b), { rounds: [a.round, b.round], new: sign(a), known: sign(b) }); } return out;
+    const out = {}, far = (a, b) => Math.abs(a.round - b.round); for (const a of rows) { const b = a.role === kept && a.pair && rows.filter(r => r.role === partner && r.pair === a.pair && r.level === a.level && far(r, a) >= P().held_pieces.apart).sort((x, y) => far(x, a) - far(y, a))[0]; if (b) out[a.pair] = Object.assign(more(a, b), { rounds: [a.round, b.round], new: sign(a), known: sign(b) }); } return out;
   }
   function newKinds(rows) {
     const met = new Map(); for (const r of rows) if (r.role === 'practice' && !r.rematch && tried(r)) { const k = kindOf(r.type); if (k === undefined) continue; if (!met.has(k)) met.set(k, []); if (met.get(k).length < 2) met.get(k).push([r.first ? 1 : 0, r.expected || 0]); }
@@ -108,7 +108,7 @@
     rows = (rows || []).slice().sort((a, b) => a.t < b.t ? -1 : a.t > b.t ? 1 : 0); events = (events || []).slice().sort((a, b) => a.t < b.t ? -1 : a.t > b.t ? 1 : 0); if (!S || !S.rounds && !S.puzzles) return '';
     const both = !moved(S) && !mixed(S, rows); return text({
       format: FORMAT, v: VERSION, code: S.poolCode, app: TR.version, week: Math.max(1, 1 + Math.floor((Date.now() - Date.parse(S.created)) / 6048e5) || 1), rounds: S.rounds, puzzles: S.puzzles, helped: o && typeof o.ai === 'boolean' ? o.ai : null, moved: moved(S), restored: S.restored || 0, mixed: mixed(S, rows),
-      draw: both ? draw(S, rows) : null, visitors: both ? visitors(S, rows) : null, types: types(rows), ideas: ideas(rows), pieces: both ? pairs(rows, 'piece', 'practice', (a, b) => ({ level: a.level, expected: [a.expected, b.expected], met: b.met || 0 })) : null, stories: both ? pairs(rows, 'keptcase', 'case', a => ({ law: a.law ? a.law.id : null })) : null, questions: questions(S, rows), traps: traps(rows), tests: tests(rows), claims: claims(rows), newKinds: newKinds(rows), lines: lines(S, rows, events)
+      draw: both ? draw(S, rows) : null, visitors: both ? visitors(S, rows) : null, types: types(rows), ideas: ideas(rows), pieces: both ? pairs(rows, 'piece', 'practice', (a, b) => ({ level: a.level, expected: [a.expected, b.expected], met: b.met || 0, guided: !!a.guided })) : null, stories: both ? pairs(rows, 'keptcase', 'case', a => ({ law: a.law ? a.law.id : null })) : null, questions: questions(S, rows), traps: traps(rows), tests: tests(rows), claims: claims(rows), newKinds: newKinds(rows), lines: lines(S, rows, events)
     });
   };
   X.read = function (t) { try { const x = JSON.parse(t); return x && x.format === FORMAT && x.v === VERSION ? x : null; } catch (e) { return null; } };

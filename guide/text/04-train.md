@@ -11,13 +11,13 @@ Play *Continue*. It picks what fits, and you need no plan. Three habits make the
 :::
 
 ## When it goes badly
-Two misses in a row bring an easier puzzle. If a whole kind goes badly for a while, the app notices from your answers, changes one thing for you and tells you which: the kind comes one step lower, or one of the three questions stands beside the puzzles again. After {{p.loop.stuck_recount_puzzles|word}} more puzzles you see both counts, before and after.
+Two misses in a row bring an easier puzzle. If a whole kind goes badly for a while, the app notices from your answers, changes one thing for you and tells you which: you get easier puzzles of this kind, or one of the three questions stands beside them again. After {{p.loop.stuck_recount_puzzles|word}} more puzzles you see both counts, before and after.
 
 You can do something too. Go to another region for a few rounds. Take a rematch. Or ask on Discord how others see it.
 
 === train2 | more |
 ## How much, and what it brings
-Under *You* you can set a goal of {{p.goal_rounds_per_week.0}}, {{p.goal_rounds_per_week.1}} or {{p.goal_rounds_per_week.2}} rounds a week. It starts afresh every Monday, and nothing happens when you miss it.
+The tab *You* has a weekly goal of {{p.goal_rounds_per_week.0}}, {{p.goal_rounds_per_week.1}} or {{p.goal_rounds_per_week.2}} rounds, if you want one. It starts afresh every Monday, and nothing happens when you miss it.
 
 | Rounds a week | Time a week | Puzzles in twelve weeks | Kinds met | Lines named |
 |---|---|---|---|---|
@@ -32,7 +32,7 @@ Medians of {{sim.players}} simulated players for each row, at a middle speed. Re
 ## Why rounds jump about
 A round takes you from a table to a rival and on to a story. That feels less smooth than ten of the same kind in a row, and it’s on purpose.
 
-Mixed practice feels worse than it is. In one study 123 people learned the styles of painters. They recognised 75 % when the pictures had been mixed and 66 % when they had been sorted. Yet 71 % were sure that sorting had taught them more. It was a single session, online, about paintings.[^feels-worse]
+Mixed practice feels worse than it is. In one study 123 people learned the styles of painters. They recognised 75 % when the pictures had been mixed and 66 % when they had been sorted. Yet 71 % thought that sorting had taught them more. It was a single session, online, about paintings.[^feels-worse]
 
 %bars feels-worse | 100 | % | Learned from mixed pictures = 75 | Learned from sorted pictures = 66
 

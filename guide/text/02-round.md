@@ -15,12 +15,12 @@ After a second miss the right rule plays slowly, with one sentence that explains
 
 === round2 | more |
 ## Why there is a second try
-A second look is worth a lot. In one study 1,729 adults shared out 800 picture puzzles with a rule to discover. Of the easier set they got 60 % right at the first try and 73 % by the second; of the harder set 48 % and 60 %. The study shows how often a second try helps. It didn’t ask whether it teaches, and its puzzles differ from ours. It hasn’t been reviewed by other researchers yet.[^second-try]
+A second look is worth a lot. In one study 1,729 adults each tried a few of 800 picture puzzles with a rule to discover. In the easier set they got 60 % right at the first try and 73 % by the second. In the harder set it was 48 % and 60 %. The study shows how often a second try helps. It didn’t ask whether it teaches, and its puzzles differ from ours. It hasn’t been reviewed by other researchers yet.[^second-try]
 
 %bars second-try | 100 | % | Right by the second try = 73 | Right at the first try = 60
 
 ## You can always
-- **Skip.** It costs nothing. The puzzle’s sister waits on the shelf.
+- **Skip.** The puzzle’s sister waits on the shelf. After {{p.recovery.after_misses_in_a_row|word}} skips in a row you get an easier one.
 - **Say “My rule fits too”.** Some puzzles have this button. If your rule really fits everything you were shown, the puzzle doesn’t count for or against you.
 - **Pause.** The two bars at the top left keep everything as it is.
 - **Stop.** After every round there are two buttons of the same size, *Continue* and *Enough for now*. After {{p.round.suggest_stop_after|word}} rounds in a row the app says once that this is a good place to stop.
@@ -48,16 +48,21 @@ Each question has a short lesson, after rounds {{p.moves.lesson_after_round.0}},
 
 === questions2 | more |
 ## How a question becomes yours
-1. **Shown.** The lesson, at most {{p.moves.lesson_seconds}} seconds.
-2. **Cued.** The question stands beside {{p.moves.cued|word}} puzzles.
-3. **Asked.** After {{p.moves.asked_after|word}} more puzzles you’re asked what decided it.
-4. **Silent.** Nothing reminds you any more. From here on it counts.
+::: side slim
+![The first lesson: the Voice is sure that four is right](lesson)
 
-Many puzzles have a quick answer, the one that comes to mind without the question. When you give it only rarely in silence, for weeks, the app says that the question is yours: at most {{p.loop.yours.quick_misses|word}} times in your last {{p.loop.yours.chances|word}} chances, and at most {{p.loop.yours.quick_misses|word}} times among your last {{p.loop.yours.misses|word}} misses. You see the counts under *You*. The third question only has its count, because too few puzzles can tell.
+**First you’re shown.** The lesson takes at most {{p.moves.lesson_seconds}} seconds.
+
+**Then you’re reminded.** The question stands beside {{p.moves.cued|word}} puzzles.
+
+**Then you’re asked.** After {{p.moves.asked_after|word}} more puzzles the app wants to know what decided it.
+
+**Then it goes quiet.** Nothing reminds you any more. From here on the app counts how often you give the quick answer, the first one that comes to mind.
+:::
+
+If you hardly ever give it for weeks, the app calls the question yours. You see the counts under *You*. For the third question there is only the count, because too few puzzles can show whether you asked it.
 
 ## Why we go to this trouble
-Knowing something and thinking of it are two different things. In an experiment 27 students learned a story that held the key to a puzzle. Told to use it, 11 of 12 solved the puzzle. Without that hint, 3 of 15 did. It was one story and one puzzle, minutes apart.[^knowing-is-not-using]
+Knowing something doesn’t mean that you think of it. In an experiment 27 students learned three stories, and one of them held the key to a puzzle. Told that a story would help, 11 of 12 solved the puzzle. Without that hint, 3 of 15 did. It was one puzzle, minutes after the stories.[^knowing-is-not-using]
 
-%bars knowing-is-not-using | 100 | % | With the hint to use it = 92 | Without the hint = 20
-
-And here is a study that speaks against us. Two groups of students, 188 and 97 of them, had a 15-minute lesson on a rule of logic. Later some got a hint that the rule applies, some wrote it down from memory and some had it on paper. On new kinds of problem it made no difference.[^hint-to-the-rule] So a reminder that fades may not be enough. That is why the app watches what you do after the reminders are gone.
+And here is a study that speaks against us. In two experiments, 188 and 97 students had a 15-minute lesson on a rule of logic. Then came new kinds of problem, for some without help. Others got a hint that the rule applies, wrote it down from memory first or had it on paper. The help made no difference.[^hint-to-the-rule] A reminder alone may not be enough, so the app watches what you do after the reminders are gone.

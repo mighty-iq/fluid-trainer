@@ -12,7 +12,7 @@ The build stops (exit 1) when
   - the PDF names a file, another author, a time that isn't UTC, or has a link that isn't https
 
 The text: small markdown. `=== id | flags | label` begins a page (flags: `if:draw`, `cover`, `plain`); # ## ### headings (# and ## become bookmarks), lists, tables, **bold**, *italic*, [text](address),
-[^claim-id] a source, ![what it shows](picture){width}, ::: class … ::: a box, %name a … a piece made here (see PIECES)."""
+[^claim-id] a source ([^claim-id:1] or :2 where a claim has two), {{ref.claim-id}} its number, ![what it shows](picture){width}, ::: class … ::: a box, %name a … a piece made here (see PIECES)."""
 import argparse, datetime, hashlib, html, json, os, pathlib, re, subprocess, sys, tempfile
 os.environ['TZ'] = 'UTC'
 ROOT = pathlib.Path(__file__).resolve().parent.parent; G = ROOT / 'guide'; TEXT = G / 'text'; PICS = G / 'pics'; MAKER = 'Chimera community'
@@ -36,11 +36,11 @@ def numbers():
         if not m: fail('not found in the receipts: ' + what)
         return [float(x) if '.' in x else int(x) for x in m.groups()] if m else [0] * 9
     d = {'brand': js('data/brand.js'), 'p': json.loads(read('docs/dev/params.json')), 'count': {k: len(v) if isinstance(v, (list, dict)) else v for k, v in cat.items()}, 'live': {}, 'week': {}, 'sim': {}}
-    node = "import('" + (ROOT / 'tests/load.mjs').as_uri() + "').then(({ load }) => { const TR = load(), t = TR.registry; console.log(JSON.stringify({ kinds: t.filter(x => !x.case).length, cases: t.filter(x => x.case).reduce((s, x) => s + TR.places[x.place].ideas.length, 0), version: TR.version, questions: TR.moves.name, played: TR.about.played, chimera: TR.about.chimera, visitors: Object.values(TR.places).filter(x => x.visitor).length })) })"
+    node = "import('" + (ROOT / 'tests/load.mjs').as_uri() + "').then(({ load }) => { const TR = load(), t = TR.registry; console.log(JSON.stringify({ kinds: t.filter(x => !x.case).length, cases: t.filter(x => x.case).reduce((s, x) => s + TR.places[x.place].ideas.filter(i => !TR.params.case.held_settings.includes(i.setting)).length, 0), version: TR.version, questions: TR.moves.name, played: TR.about.played, chimera: TR.about.chimera, visitors: Object.values(TR.places).filter(x => x.visitor).length })) })"
     r = subprocess.run(['node', '-e', node], capture_output=True, text=True, cwd=ROOT)
     if r.returncode: raise SystemExit('the app does not load: ' + r.stderr[-300:])
     d['live'] = json.loads(r.stdout.strip().splitlines()[-1]); n = d['live']['played']
-    d['live']['people'] = 'No person outside the project has tested this version yet.' if n < 1 else f"{n} {'person has' if n == 1 else 'people have'} tested it so far."
+    d['live']['people'] = 'No person outside the project has tested this version yet.' if n < 1 else f"{word(n).capitalize()} {'person has' if n == 1 else 'people have'} tested it so far."
     for w in d['p']['goal_rounds_per_week']:
         h, puzzles, cases, types, kinds, lines, _, _ = find(season, rf'\n\s*{w} \| ([\d.]+) \| (\d+) \| (\d+) \| (\d+) \| (\d+) \| (\d+) \| ([\d.]+) \| ([\d.]+) \|', f'the season at {w} rounds a week')
         d['week'][str(w)] = {'rounds': w, 'minutes': h * 60 / 12, 'puzzles': puzzles, 'cases': cases, 'types': types, 'lines': lines}
@@ -51,7 +51,7 @@ def numbers():
     for k in (30, 100): d['sim'][f'files{k}'], = find(three, rf'\n\s*{k} files: plus or minus [\d.]+ SD, ([\d.]+) of 100', f'visitors, {k} files')
     for k in (60, 100): d['sim'][f'draw{k}'], = find(measure, rf'\n\s*{k} files: 0\.2 SD is seen in \d+ %, 0\.3 SD is seen in (\d+) %', f'the draw, {k} files')
     d['sim']['falseUp'], = find(measure, r'no gain: "up" at ten hours \d+ %, by twenty hours (\d+) %', 'false up'); d['sim']['seenUp'], = find(measure, r'1 SD by twenty hours, 70 % of it by ten: "up" at ten hours \d+ %, by twenty hours (\d+) %', 'up')
-    d['where'] = f"[{d['brand']['address'].replace('https://', '').rstrip('/')}]({d['brand']['address']})" if d['brand']['address'] else 'its web address'
+    d['where'] = f"[{d['brand']['address'].replace('https://', '').rstrip('/')}]({d['brand']['address']})" if d['brand']['address'] else d['brand']['name'] + '’s web page'
     return d
 
 def value(d, path):
@@ -68,6 +68,7 @@ def fill(text, d, where):
             return MARK + v.strip() + MARK
         path, *fs = [q.strip() for q in x.split('|')]
         if path.startswith('pageof.'): return MARK + '\x04' + path[7:] + '\x04' + MARK
+        if path.startswith('ref.'): return MARK + '\x05' + path[4:] + '\x05' + MARK
         try: v = value(d, path)
         except (KeyError, IndexError, TypeError, ValueError): fail(f'{where}: nothing fills {{{{{x}}}}}'); return '?'
         for f in fs:
@@ -83,7 +84,7 @@ def by_hand(text, claims, where):
     """Numbers that nobody filled in: each has to stand in one of the claims named in the same block."""
     known = ' '.join(json.dumps([c['text'], c['limits'], c['numbers'], c['source']['year']], ensure_ascii=False) for c in claims); have = {plain(x).rstrip('.') for x in re.findall(r'\d[\d,.]*', known)}
     have |= {str(round(float(x))) for x in have if re.fullmatch(r'\d+\.\d+', x)}
-    t = re.sub(MARK + '.*?' + MARK, ' ', text, flags=re.S); t = re.sub(r'\]\([^)]*\)(\{[^}]*\})?|\[\^[\w-]+\]', ' ', t)
+    t = re.sub(MARK + '.*?' + MARK, ' ', text, flags=re.S); t = re.sub(r'\]\([^)]*\)(\{[^}]*\})?|\[\^[\w-]+(:[12])?\]', ' ', t)
     for x in re.findall(r'\d[\d,.]*', t):
         if plain(x).rstrip('.') not in have: fail(f'{where}: the number {x} was typed by hand and no claim here has it: {" ".join(t.split())[:70]} …')
 
@@ -93,17 +94,19 @@ class Guide:
     def __init__(self, d, on):
         self.d, self.on = d, on; C = json.loads((G / 'claims.json').read_text(encoding='utf-8')); self.all = C; self.claims = {c['id']: c for c in C['claims']}
         self.refs, self.refOf, self.pages, self.used = [], {}, [], {}      # refs: sources in the order in which they are met · used: claim → page
-    def ref(self, claim, page):
-        """The number of a claim's source(s)."""
-        c = self.claims[claim]; self.used.setdefault(claim, page); out = []
-        for s in [c['source']] + ([c['also']] if c.get('also') else []):
+    def ref(self, claim, page, which=None):
+        """The number of a claim's source(s); which: 1 the source, 2 the one under `also`."""
+        c = self.claims[claim]; self.used.setdefault(claim, page); out = []; both = [c['source']] + ([c['also']] if c.get('also') else [])
+        if which and int(which) > len(both): fail(f'page {page}: {claim} has no source {which}'); which = None
+        for s in both[int(which) - 1:int(which)] if which else both:
             key = s['link'] if not s.get('doi') else s['doi']
             if key not in self.refOf: self.refOf[key] = len(self.refs) + 1; self.refs.append((s, c, c.get('also') is s))
             out.append(self.refOf[key])
         return out
+    def source_of(self, claim): s = self.claims[claim]['source']; return self.refOf[s['doi'] or s['link']]
     def inline(self, t, page):
         t = esc(t.replace(MARK, ''), quote=False).replace(' %', '\u00a0%')
-        t = re.sub(r'\[\^([\w-]+)\]', lambda m: ('<sup>' + '<span class="vh">, </span>'.join(f'<a href="#s{n}" aria-label="Source {n}">{n}</a>' for n in self.ref(m[1], page)) + '</sup>') if m[1] in self.claims else (fail(f'page {page}: no claim {m[1]}') or ''), t)
+        t = re.sub(r'\[\^([\w-]+)(?::([12]))?\]', lambda m: ('<sup>' + '<span class="vh">, </span>'.join(f'<a href="#s{n}" aria-label="Source {n}">{n}</a>' for n in self.ref(m[1], page, m[2])) + '</sup>') if m[1] in self.claims else (fail(f'page {page}: no claim {m[1]}') or ''), t)
         t = re.sub(r'\[([^\]]+)\]\(([^)]+)\)', lambda m: f'<a href="{m[2]}">{m[1]}</a>', t)
         t = re.sub(r'\*\*(.+?)\*\*', r'<b>\1</b>', t); return re.sub(r'(?<![*\w])\*(?!\s)(.+?)\*', r'<i>\1</i>', t)
     def block(self, lines, page):
@@ -142,7 +145,7 @@ class Guide:
                 out.append('<table><thead><tr>' + ''.join(f'<th scope="col">{self.inline(c, page)}</th>' for c in cells[0]) + '</tr></thead><tbody>' + ''.join('<tr>' + ''.join((f'<th scope="row">{self.inline(c, page)}</th>' if not k else f'<td>{self.inline(c, page)}</td>') for k, c in enumerate(r)) + '</tr>' for r in cells[1:]) + '</tbody></table>'); continue
             para.append(l.strip())
         flush(); return '\n'.join(out)
-    def numbers(self, t, page): by_hand(t, [self.claims[c] for c in re.findall(r'\[\^([\w-]+)\]', t) if c in self.claims], f'page {page}')
+    def numbers(self, t, page): by_hand(t, [self.claims[c] for c in re.findall(r'\[\^([\w-]+)(?::[12])?\]', t) if c in self.claims], f'page {page}')
     def picture(self, alt, name, size, page, cap=''):
         f = next((PICS / (name + e) for e in ('.svg', '.png') if (PICS / (name + e)).exists()), None)
         if not f: fail(f'page {page}: no picture {name} (guide/pictures.py makes them)'); return ''
@@ -174,7 +177,7 @@ class Guide:
     def sources(self, a, z):
         out = ''
         for n, (s, c, also) in list(enumerate(self.refs, 1))[a:z]:
-            names = s['authors'].split('., '); who = esc(curly(s['authors'] if len(names) < 7 else '., '.join(names[:3]) + '., and others')); link = 'https://doi.org/' + s['doi'] if s.get('doi') and s.get('doi_confirmed') else s['link']
+            names = s['authors'].split('., '); who = esc(curly(s['authors'].replace(', et al.', ', and others') if len(names) < 7 else '., '.join(names[:3]) + '., and others')); link = 'https://doi.org/' + s['doi'] if s.get('doi') and s.get('doi_confirmed') else s['link']
             seen = c['read']['seen'].split(';'); eyes = seen[-1 if also else 0]; open_ = '' if link == s['link'] else f' · <a href="{esc(s["link"])}">copy we read</a>'
             out += f'<li id="s{n}" value="{n}">{who} ({s["year"]}). <i>{esc(curly(s["title"]))}</i>{"" if s["title"][-1] in "?!." else "."} {esc(s["journal"])}. <span class="go"><a href="{esc(link)}">{"DOI" if "doi.org" in link else "where to find it" if "own eyes" in eyes else "copy we read"}</a>{open_}{" · ●" if "own eyes" in eyes else ""}</span></li>'
         return f'<ol class="sources">{out}</ol>'
@@ -192,6 +195,7 @@ class Guide:
                 self.pages.append({'id': pid, 'n': n, 'flags': flags, 'label': label, 'html': self.block(body.split('\n'), n), 'raw': body})
         at = {p['id']: p['n'] for p in self.pages}
         for p in self.pages: p['html'] = re.sub('\x04(.+?)\x04', lambda m: f'<a href="#{m[1]}">{at[m[1]]}</a>' if m[1] in at else (fail(f'{p["id"]}: no page {m[1]}') or '?'), p['html'])
+        for p in self.pages: p['html'] = re.sub('\x05(.+?)\x05', lambda m: f'<a href="#s{self.source_of(m[1])}">{self.source_of(m[1])}</a>' if m[1] in self.used else (fail(f'{p["id"]}: no page uses {m[1]}') or '?'), p['html'])
         self.numbered = [p for p in self.pages if p['label'] and 'more' not in p['flags']]
         for p in self.pages:
             p['html'] = p['html'].replace('\x03contents\x03', '<ol class="contents">' + ''.join(f'<li><a href="#{q["id"]}"><span>{esc(q["label"])}</span><b>{q["n"]}</b></a></li>' for q in self.numbered if q['id'] != p['id']) + '</ol>')
@@ -310,6 +314,7 @@ def main():
     g = Guide(d, on).make(); stamp = G / 'built.json'; main_ = G / f"{d['brand']['file']}-guide.pdf"
     if o.check:
         if o.release:
+            if not d['brand']['address']: fail('data/brand.js has no address: the page about the home screen has to print it')
             got = json.loads(stamp.read_text()) if stamp.exists() else {}
             if got.get('text') != g.digest(): fail('the PDF was built from another text or other numbers: TZ=UTC python3 guide/build.py')
             if not main_.exists() or hashlib.sha256(main_.read_bytes()).hexdigest()[:16] != got.get('pdf'): fail(f'{main_.name} is not the file that was built last')

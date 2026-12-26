@@ -298,7 +298,7 @@ class Player:
             for i in s.open:
                 if i not in KEPT or BY[i]['kind'] in DRAW or i in s.lateopen or s.un[i] < H['after_own_tries'] or not room(i): continue
                 t = BY[i]; lv = min(L['levels'], max(1, math.floor((s.aim(s.target('second', s.T['second'])) + s.K[t['kind']] + s.W[t['world'] or t['place']] - L['zero']) / L['logits_per_level']) + 1))
-                c += [(i, x, min(b, max(a, lv))) for x, a, b in KEPT[i] if (i, x) not in K['met'] and a - H['heights_beside'] <= lv <= b + H['heights_beside'] and any(abs(h[0] - min(b, max(a, lv))) <= 1 for h in s.hist[i][:-1])]      # the last one stands for: some idea of this height is known
+                c += [(i, x, min(b, max(a, lv))) for x, a, b in KEPT[i] if (i, x) not in K['met'] and a - H['heights_beside'] <= lv <= b + H['heights_beside'] and sum(abs(h[0] - min(b, max(a, lv))) <= 1 for h in s.hist[i][:-1]) >= 2 * H['known_met']]      # the last one stands for: some idea of this height was met `known_met` times (this program doesn't know which idea a puzzle had)
             if not c: return False
             i, x, lv = s.kr.choice(c); K['pair'] = {'type': i, 'idea': x, 'level': lv, 'next': s.kr.choice(('new', 'known')), 'from': s.rd, 'half': 0}; K['start'] = s.rd
         p = K['pair']; t = BY[p['type']]
