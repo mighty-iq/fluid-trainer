@@ -183,7 +183,7 @@
   const put = (w, o) => { const n = Object.assign({}, w, o); for (const k of ['fresh', 'fixed']) if (!(k in o)) delete n[k]; return n; };
   const P = TR.place({
     id: 'guess', name: 'Guess my rule', version: 1, ruleFits: true, G, left, seqOf, told, done, library,
-    how: 'The gate has a rule. Build a card with the keys, send it, and see whether it gets in. Answer shows four rules; choose the one that says exactly what goes in. From height 4 on you can look at them at any time and go back to send the cards that are left.',
+    how: 'The gate has a rule. Build a card with the keys, send it, and see whether it goes in. Answer shows four rules; choose the one that says exactly what goes in. From height 4 on you can look at them at any time and go back to send the cards that are left.',
     /** The question changes: testing first, then choosing. */
     ask: (it, w) => w.mode === 'ask' ? 'Which one says exactly what goes in?' : D(it).open && !w.sent.length ? `${D(it).mem ? 'This gate remembers.' : 'What is its rule?'} Tap Answer to see four rules, then come back.` : it.ask,
     levels: ['One look counts', 'What keeps them out', 'Each look alone', 'How far does it go?', 'Nobody tried that yet', 'It remembers'],

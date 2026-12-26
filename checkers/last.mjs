@@ -5,7 +5,7 @@
      track     "Take turns to move the stone along an arrow. Who can't move loses."
      path      "Move one to N fields toward the flag(, or take the token and stay where you are). (Holes count as fields, but nobody can stop on one.) Who reaches the flag wins."  one token for both, gone when it is taken
      rows      "Take as many stones as you like from one row. Who takes the last stone wins / loses."  at least one
-               "Take stones from one row, or the same number from both rows. Who takes the last stone wins."
+               "Take stones from one row, or the same number from both: tap a stone in each. Who takes the last stone wins."
      walkers   "Move one of your walkers forward, as far as you like. No jumping. Who can't move loses."  blue is mine and goes right, the hat goes left
      crate     "Push the crate any distance A or B. (Walls stop it.) Who gets it into the corner wins, who can't push loses."
      wall      "Take a brick: the whole block above and to the right of it goes too. Who must take the red one loses."   everything above, right, and above right

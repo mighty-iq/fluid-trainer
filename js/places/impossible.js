@@ -43,6 +43,8 @@
   const stays = (name, d, id, s) => { const v = value(name, d, id, s); for (const e of reach(name, d, s).values()) if (value(name, d, id, e.s) !== v) return false; return true; };
   /** Can a finished state have this value? */
   const fits = (name, d, id, s) => (S[name].goals ? S[name].goals(d, s) : [d.goal]).some(t => value(name, d, id, t) === value(name, d, id, s));
+  /** A number that changes and is a proof all the same: it only goes in steps of two (or three), and the goal's lies between them. Seven free fields never become none with planks of two. */
+  const steps = (name, d, id, s) => { const v = t => thing(name, id).f(d, t), a = v(s); if (typeof a !== 'number') return false; const goals = (S[name].goals ? S[name].goals(d, s) : [d.goal]).map(v), on = [...reach(name, d, s).values()].map(e => v(e.s)); return [2, 3].some(m => on.every(x => (x - a) % m === 0) && goals.every(x => (x - a) % m !== 0)); };
   const parity = n => ((n % 2) + 2) % 2, oe = n => parity(n) ? 'odd' : 'even', and = l => l.length ? list(l) : 'nobody';
 
   /* ---------- people on seats ---------- */
@@ -349,7 +351,7 @@
     id: 'impossible', name: 'Impossible?', version: 2,
     how: 'Tap those that can reach the goal with the move shown, then Next. One more question follows. Both answers are checked together.',
     levels: ['Easy to try', 'Well hidden', 'Something else', 'Only some places', 'Looks hopeless', 'It stays, and yet …'],
-    ideas: [], script: {}, systems: S, reach, far, way, attempt, stays, fits, step, value, thing,
+    ideas: [], script: {}, systems: S, reach, far, way, attempt, stays, fits, steps, step, value, thing,
     controls: () => ({
       ask: 'Goal: a crab on the star.', answer: { m: [1, 0], s: 'w1,0' },
       data: { sys: 'board', who: 'crab', d: { w: 4, h: 2, leap: [1, 0], goal: 3, hole: [1, 5] }, starts: [2, 0], can: [1, 0], order: [0, 1], kind: 'way', one: 1, reasons: null, ways: [{ o: ['1,0', '0,1'], right: '1,0' }, { o: ['0,1'], right: null }], why: 'Crab A has a way to the star. Crab B is shut in by holes.', good: 'Crab A is there. Crab B is shut in by holes.' },

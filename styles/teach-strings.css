@@ -15,3 +15,4 @@
 .teach-strings-tools{display:grid;justify-items:center;gap:4px}
 .teach-strings-deal{display:flex;align-items:center;gap:6px;height:32px;font-size:14px;color:var(--mute);font-weight:600}.teach-strings-deal i{width:22px;height:15px;border:2px solid var(--mark);border-radius:4px;background:var(--mark2)}.teach-strings-deal .teach-strings-used{border-color:var(--edge);background:none}
 .teach-strings-habit{margin:0;font-size:14px;line-height:18px;font-weight:650}.teach-strings-habit small{font-size:13px;color:var(--mute);font-weight:500}
+.teach-strings-order{margin:0;font-size:13px;line-height:17px;font-weight:650;text-align:center;text-wrap:balance}.teach-strings-order small,.teach-strings-order i{line-height:1}.teach-strings-order small{font-size:12.5px;color:var(--mute);font-weight:500}.teach-strings-order span{white-space:nowrap;margin:0 2px}.teach-strings-order i{font-style:normal;color:var(--mute);font-weight:500;font-size:.88em}

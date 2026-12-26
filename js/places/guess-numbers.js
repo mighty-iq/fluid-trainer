@@ -11,15 +11,15 @@
 (function () {
   'use strict';
   const TR = globalThis.TR, NU = TR.worlds.numbers, ID = 'guess-numbers', same = TR.same, ALL = Array.from({ length: 99 }, (_, i) => i + 1), WORD = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'], num = n => WORD[n] || String(n), cap = s => s[0].toUpperCase() + s.slice(1), an = d => (d === 8 ? 'an ' : 'a ') + d;
-  const tens = n => Math.floor(n / 10), ones = n => n % 10, S = n => String(n), last = l => l[l.length - 1], row = k => `${k}, ${2 * k}, ${3 * k} and so on`;
+  const tens = n => Math.floor(n / 10), ones = n => n % 10, S = n => String(n), last = l => l[l.length - 1];
 
   /* ---------- the gate's rules ----------
      Every rule: [test(n, args…), words(args…)]. The words are a name for the numbers that go in: “… go in.” stands behind it.
      Rules that remember get s: all numbers sent before, and w: those of them that went in. The first number always goes in. */
-  const KIND = ['numbers', 'odd numbers', 'even numbers'], kin = (n, k) => !k || n % 2 === k % 2;
+  const KIND = ['numbers', 'odd numbers', 'even numbers'], kin = (n, k) => !k || n % 2 === k % 2, table = (k, kind) => `${KIND[kind || 0]} from the ${k} times table`;
   const PLAIN = {
     any: [() => true, () => 'every number'],
-    pack: [(n, k, kind) => n % k === 0 && kin(n, kind), (k, kind) => kind ? `${KIND[kind]} from the row ${k}, ${2 * k}, ${3 * k} …` : k === 2 ? 'even numbers' : row(k)],
+    pack: [(n, k, kind) => n % k === 0 && kin(n, kind), (k, kind) => !kind && k === 2 ? 'even numbers' : table(k, kind)],
     odd: [n => n % 2 === 1, () => 'odd numbers'],
     end: [(n, d) => ones(n) === d, d => `numbers that end in ${d}`],
     begin: [(n, d) => S(n)[0] === S(d), d => `numbers that begin with ${d}`],
@@ -37,7 +37,7 @@
       (up, alike, down) => up && down && !alike ? 'two different odd digits' : 'two odd digits' + (up && alike && down ? '' : up && alike ? ', the second not less than the first' : alike && down ? ', the second not more than the first' : up ? ', the second more than the first' : down ? ', the second less than the first' : ', the same twice')],
     /* two digits g apart · way 1: only upwards, −1: only downwards, 0: either · kind 1: odd numbers, 2: even numbers, 0: both */
     apart: [(n, g, way, kind) => n > 9 && (way ? way * (ones(n) - tens(n)) === g : Math.abs(ones(n) - tens(n)) === g) && kin(n, kind), (g, way, kind) => `${KIND[kind || 0]} with ${way ? `the second digit ${g} ${way > 0 ? 'more' : 'less'} than the first` : `digits that are ${g} apart`}`],
-    table: [(n, k, kind) => n % k === 0 && kin(n, kind), (k, kind) => `${KIND[kind || 0]} from the ${k} times table`],
+    table: [(n, k, kind) => n % k === 0 && kin(n, kind), table],
     share: [(n, t, most) => t % n === 0 && n <= most, (t, most) => `groups up to ${most} that can share ${t} sweets evenly`],
     group: [(n, t) => n <= t, t => `groups of ${t} at most`],
     or: [(n, a, b) => plain(a, n) || plain(b, n), (a, b) => `${name(a)}, and ${name(b)}`]
@@ -131,7 +131,7 @@
   /** One place on the tape. says: what a rule says about it: undefined, or true / false. */
   const cell = (n, y, says) => `<b class="${ID}-n num">${n}</b>${tag(y)}<i class="${ID}-says">${says === undefined ? '' : says === y ? TICK : `<em>${says ? 'in' : 'out'}</em>`}</i>`;
   function geometry(it, w, box) {
-    const n = D(it).given.length + w.sent.length + Math.max(1, left(it, w)), W0 = Math.min(box.w, 480), rows = W0 / n < 33 ? 2 : 1, per = Math.ceil(n / rows), cw = Math.floor(Math.min(box.h > 430 ? 60 : 50, (W0 - 4) / per)), ch = box.h > 430 ? 38 : box.h < 215 ? 25 : 29, tape = rows * (ch + 35) + 6, gh = Math.round(TR.clamp(box.h - tape - 40, 60, 220));
+    const n = D(it).given.length + w.sent.length + Math.max(1, left(it, w)), W0 = Math.min(box.w, 480), rows = W0 / n < 33 ? 2 : 1, per = Math.ceil(n / rows), cw = Math.floor(Math.min(box.h > 430 ? 60 : 50, (W0 - 4) / per)), ch = box.h > 430 ? 38 : box.h < 215 ? 25 : 29, tape = rows * (ch + 35) + 6, W1 = Math.min(W0, 400) - 4, k = (D(it).dress ? BAG : 1) * 150 / 130, gh = Math.round(TR.clamp(box.h - tape - 40, 60, Math.min(220, Math.max(W1 / (k + 0.62), (W1 - 104) / k))));      // while somebody types, the card and the gate with its bag stand side by side
     return { rows, per, cw, ch, W0, gh, card: Math.round(TR.clamp(gh * 0.62, 50, 104)) };
   }
   /** v: { mood, card: the number on the card (null: nothing typed yet, undefined: no card), inside, cap, cls, says, wrong } */
@@ -140,9 +140,11 @@
     const cells = seq.map((x, i) => `<div class="${c('cell', i >= n && 'own', w.plus && w.plus.includes(i - n) && 'plus', v.wrong === i && 'wrong', w.fresh && i === seq.length - 1 && 'print')}" data-at="t${i}" style="width:${g.cw}px;--ch:${g.ch}px">${cell(x, y[i], v.says ? v.says[i] : undefined)}</div>`).concat(Array.from({ length: blanks }, (_, i) => `<div class="${c('cell', 'blank', !(left(it, w) > i && w.mode === 'test') && 'dim')}" ${i ? '' : 'data-at="more"'} style="width:${g.cw}px;--ch:${g.ch}px"></div>`));
     return `<div class="${ID}-board" style="width:${g.W0}px"><div class="${ID}-scene" data-at="gate" style="width:${wide}px;height:${g.gh}px">${front(d, v, g)}</div><p class="${c('cap', v.cls)}" data-at="cap"><span>${v.cap}</span></p><div class="${c('tape', d.mem && 'order')}" style="grid-template-columns:repeat(${g.per},${g.cw}px)">${cells.join('')}</div></div>`;
   }
+  /** How much wider than the gate it is with what hangs beside it. */
+  const BAG = 1.09;
   /** The gate and the card. The card stands on the left, or in the open gate. */
   function front(d, v, g) {
-    const wide = Math.min(g.W0, 400), gw = Math.round(g.gh * 150 / 130), on = v.card !== undefined, s = Math.round(g.card * (v.inside ? 0.72 : 1)), gx = Math.round(on ? wide - gw - (wide - gw - g.card) * 0.22 : (wide - gw) / 2), x = v.inside ? gx + (gw - s) / 2 : (wide - gw - s) * 0.3, y = g.gh - s - (v.inside ? 8 : 5);
+    const wide = Math.min(g.W0, 400), gw = Math.round(g.gh * 150 / 130), all = Math.round(gw * (d.dress ? BAG : 1)), on = v.card !== undefined, s = Math.round(g.card * (v.inside ? 0.72 : 1)), gx = Math.round(on ? wide - all - (wide - all - g.card) * 0.22 : (wide - gw) / 2), x = v.inside ? gx + (gw - s) / 2 : (wide - all - s) * 0.3, y = g.gh - s - (v.inside ? 8 : 5);
     return `<div class="${ID}-ground" style="top:${g.gh - 6}px"></div><div class="${ID}-stand" data-k="gate" style="left:${gx}px">${gate(v.mood, g.gh, d.dress)}</div>${on ? `<div class="${c('card', v.inside && 'inside', v.mood === 'no' && 'back', v.card === null && 'none', v.full && 'full' + v.full)}" data-k="card" style="left:${Math.round(x)}px;top:${Math.round(y)}px;width:${s}px;height:${s}px;font-size:${Math.round(s * 0.5)}px"><b class="num">${v.card === null ? '?' : v.card}</b></div>` : ''}`;
   }
   /** The same alone, for the run. */
@@ -176,7 +178,7 @@
   const put = (w, o) => { const n = Object.assign({}, w, o); for (const k of ['fresh', 'fixed', 'full']) if (!(k in o)) delete n[k]; return n; };
   const P = TR.place({
     id: 'guess.numbers', name: 'Guess my rule', world: 'numbers', version: 1, ruleFits: true, G, left, seqOf, told, done, library,
-    how: 'The gate has a rule. Type a number from 1 to 99, send it, and see whether it gets in. Answer shows four rules; choose the one that says exactly what goes in. As long as you have numbers left, you can go back and send them.',
+    how: 'The gate has a rule. Type a number from 1 to 99, send it, and see whether it goes in. Answer shows four rules; choose the one that says exactly what goes in. As long as you have numbers left, you can go back and send them.',
     /** The question changes: testing first, then choosing. */
     ask: (it, w) => w.mode === 'ask' ? 'Which one says exactly what goes in?' : D(it).open && !w.sent.length ? `${D(it).mem ? 'This gate remembers.' : D(it).dress === 'sweets' ? 'Each number is a group of children.' : 'What is its rule?'} Tap Answer to see four rules, then come back.` : it.ask,
     levels: ['Wider than it looks', 'Digits and borders', 'Where do they part?', 'Rules that look alike', 'It remembers', 'What does it remember?'],

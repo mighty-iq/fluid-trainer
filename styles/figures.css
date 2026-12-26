@@ -17,7 +17,7 @@
 .sorter.tall{--hd:106px;gap:9px}.tall .who{margin-bottom:-9px}.sorter.tall .rule{font-size:calc(18px*var(--fs));padding:6px 14px}.tall .bubble{font-size:calc(17px*var(--fs))}
 /* a phone on its side: everything a little closer together */
 .sorter.short{gap:4px;--hd:62px}.short .who{margin-bottom:-4px}.sorter.short .rule{font-size:calc(14.5px*var(--fs));line-height:1.2;padding:2px 8px}.sorter.short .rule small{font-size:calc(12px*var(--fs))}.sorter.short .rule b{display:inline}.sorter.short .habit{font-size:calc(13px*var(--fs))}
-.sorter.short .bubble{font-size:calc(13.5px*var(--fs));line-height:1.18;padding:3px 9px;margin-bottom:6px;min-height:0}.short .bubble::before{bottom:5px}.short .pocket{padding-bottom:3px}.short .pocket>b{font-size:calc(10.5px*var(--fs));line-height:1.15}
+.sorter.short .bubble{font-size:calc(13.5px*var(--fs));line-height:1.18;padding:3px 9px;margin-bottom:6px;min-height:0}.short .bubble::before{bottom:5px}.short .pocket{padding-bottom:3px}.short .pocket>b{font-size:calc(11px*var(--fs));line-height:1.15}
 .bubble{position:relative;margin:0 0 12px 10px;align-self:center;justify-self:start;background:var(--panel);border:1.5px solid var(--ink);border-radius:12px;padding:5px 11px;font-size:calc(15px*var(--fs));line-height:1.28;min-height:calc(31px*var(--fs))}
 .bubble::before{content:"";position:absolute;left:-7px;bottom:9px;width:11px;height:11px;background:var(--panel);border:1.5px solid var(--ink);border-width:0 0 1.5px 1.5px;transform:rotate(45deg)}
 .belly{display:flex;border:2px solid var(--ink);border-radius:12px;background:var(--panel)}

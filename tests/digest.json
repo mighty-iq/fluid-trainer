@@ -7,7 +7,7 @@
  "order.grids": {
   "version": 1,
   "n": 231,
-  "h": "529034973"
+  "h": "3790475856"
  },
  "probe.machines": {
   "version": 1,
@@ -17,7 +17,7 @@
  "missing.figures": {
   "version": 1,
   "n": 93,
-  "h": "1439872379"
+  "h": "2576697414"
  },
  "last": {
   "version": 2,
@@ -27,7 +27,7 @@
  "impossible": {
   "version": 2,
   "n": 114,
-  "h": "3669592293"
+  "h": "3550704137"
  },
  "truth": {
   "version": 1,
@@ -52,7 +52,7 @@
  "sort.figures": {
   "version": 1,
   "n": 282,
-  "h": "3435915106"
+  "h": "118849421"
  },
  "guess.figures": {
   "version": 1,
@@ -82,7 +82,7 @@
  "who": {
   "version": 1,
   "n": 240,
-  "h": "3222093162"
+  "h": "1635831467"
  },
  "knows": {
   "version": 1,
@@ -102,7 +102,7 @@
  "fault": {
   "version": 1,
   "n": 330,
-  "h": "3144111467"
+  "h": "1841698505"
  },
  "barter": {
   "version": 1,
@@ -142,7 +142,7 @@
  "sort.strings": {
   "version": 1,
   "n": 147,
-  "h": "2843478344"
+  "h": "3798019561"
  },
  "sequence.networks": {
   "version": 1,
@@ -207,17 +207,17 @@
  "teach.strings": {
   "version": 1,
   "n": 141,
-  "h": "3720292331"
+  "h": "1226720999"
  },
  "missing.grids": {
   "version": 1,
   "n": 192,
-  "h": "2780328664"
+  "h": "4277989185"
  },
  "guess.numbers": {
   "version": 1,
   "n": 105,
-  "h": "3242988332"
+  "h": "4037853161"
  },
  "flaw.numbers": {
   "version": 1,
@@ -242,17 +242,17 @@
  "sort.grids": {
   "version": 1,
   "n": 156,
-  "h": "1700965576"
+  "h": "790675090"
  },
  "teach.numbers": {
   "version": 1,
   "n": 102,
-  "h": "3897509470"
+  "h": "1023033408"
  },
  "twoways.numbers": {
   "version": 1,
   "n": 129,
-  "h": "896752313"
+  "h": "3414870830"
  },
  "order.drawing": {
   "version": 2,
@@ -262,7 +262,7 @@
  "bet": {
   "version": 1,
   "n": 3780,
-  "h": "4170098529"
+  "h": "1123144649"
  },
  "objection": {
   "version": 1,

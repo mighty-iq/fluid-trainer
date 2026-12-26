@@ -12,19 +12,19 @@
   const bits = n => { let c = 0; while (n) { n &= n - 1; c++; } return c; }, mask = l => l.reduce((m, i) => m | 1 << i, 0), clean = l => l.slice().sort((a, b) => a - b), list = m => { const l = []; for (let i = 0; m >> i; i++) if (m >> i & 1) l.push(i); return l; };
 
   /* ---------- rules ---------- */
-  const dsum = n => Math.floor(n / 10) + n % 10, row = k => `${k}, ${2 * k}, ${3 * k} …`;
+  const dsum = n => Math.floor(n / 10) + n % 10;
   /** “it is even and more than 20”, “it ends in 5 or is less than 10”. */
   const join = (p, w, q) => { const a = tell(p), b = tell(q).slice(3); return `${a} ${w} ${/^it is /.test(a) ? b.replace(/^is /, '') : b}`; };
   /** [test, words]: “it …”, a statement about one number. */
   const RULES = {
-    more: [(n, a) => n > a, a => `it is more than ${a}`], less: [(n, a) => n < a, a => `it is less than ${a}`], even: [n => n % 2 === 0, () => 'it is even'], odd: [n => n % 2 === 1, () => 'it is odd'], row: [(n, k) => n % k === 0, k => `it is in the row ${row(k)}`], end: [(n, d) => n % 10 === d, d => `it ends in ${d}`],
-    norow: [(n, k) => n % k !== 0, k => `it is not in the row ${row(k)}`], noend: [(n, d) => n % 10 !== d, d => `it doesn’t end in ${d}`], span: [(n, a, b) => n >= a && n <= b, (a, b) => `it is from ${a} to ${b}`], outer: [(n, a, b) => n < a || n > b, (a, b) => `it is less than ${a} or more than ${b}`],
+    more: [(n, a) => n > a, a => `it is more than ${a}`], less: [(n, a) => n < a, a => `it is less than ${a}`], even: [n => n % 2 === 0, () => 'it is even'], odd: [n => n % 2 === 1, () => 'it is odd'], row: [(n, k) => n % k === 0, k => `it is in the ${k} times table`], end: [(n, d) => n % 10 === d, d => `it ends in ${d}`],
+    norow: [(n, k) => n % k !== 0, k => `it is not in the ${k} times table`], noend: [(n, d) => n % 10 !== d, d => `it doesn’t end in ${d}`], span: [(n, a, b) => n >= a && n <= b, (a, b) => `it is from ${a} to ${b}`], outer: [(n, a, b) => n < a || n > b, (a, b) => `it is less than ${a} or more than ${b}`],
     sum: [(n, t) => dsum(n) === t, t => `its digits add up to ${t}`], both: [(n, p, q) => fits(p, n) && fits(q, n), (p, q) => join(p, 'and', q)], either: [(n, p, q) => fits(p, n) || fits(q, n), (p, q) => join(p, 'or', q)]
   };
   const fits = (r, n) => RULES[r[0]][0](n, ...r.slice(1)), tell = r => RULES[r[0]][1](...r.slice(1));
   /** The step in which a rule comes to its mind. */
   const STEP = { more: 'border', less: 'border', even: 'parity', odd: 'parity', row: 'row', end: 'digit', norow: 'but', noend: 'but', span: 'two', outer: 'two', sum: 'sum', both: 'both', either: 'either' }, ORDER = ['border', 'parity', 'row', 'digit', 'but', 'two', 'sum', 'both', 'either'], stepOf = r => STEP[r[0]];
-  const SAYS = { border: 'one border', parity: 'even or odd', row: 'a row like 3, 6, 9', digit: 'the last digit', but: 'one row or last digit stays out', two: 'two borders', sum: 'the digits make one sum', both: 'two of these at once', either: 'one or the other of two' };
+  const SAYS = { border: 'one border', parity: 'even or odd', row: 'a times table', digit: 'the last digit', but: 'one table or last digit stays out', two: 'two borders', sum: 'the digits make one sum', both: 'two of these at once', either: 'one or the other of two' };
   const ROWS = [3, 4, 5, 6, 7, 8, 9, 10], PLAIN = { parity: [['even'], ['odd']], row: ROWS.map(k => ['row', k]), digit: span(10).map(d => ['end', d]), but: ROWS.map(k => ['norow', k]).concat(span(10).map(d => ['noend', d])), sum: span(17).map(t => ['sum', t + 1]) }, PROPS = [...PLAIN.parity, ...PLAIN.row, ...PLAIN.digit];
 
   /* ---------- the Sorter's head ---------- */
@@ -90,7 +90,7 @@
 
   const P = TR.place({
     id: 'teach.numbers', name: 'Teach the sorter', world: 'numbers', version: 1, RULES, STEP, ORDER, SAYS, belief, taught, double, exact, par, base, extOf, fits, named: tell, mask, bits, list, stepOf, ROWS, PROPS, steps: steps_,
-    how: 'You know the rule, the Sorter doesn’t. Tap a number to show it, tap again to take it back. The Sorter keeps the first idea below that fits all it has seen. A border lies halfway between the nearest two. Rows go from 3, 6, 9 to 10, 20, 30. If two ideas of one kind fit, it picks a wrong one. “Two of these” joins even, odd, a row, a last digit or one border. Only these eight numbers count.',
+    how: 'You know the rule, the Sorter doesn’t. Tap a number to show it, tap again to take it back. The Sorter keeps the first idea below that fits all it has seen. A border lies halfway between the nearest two. Times tables go from 3 to 10. If two ideas of one kind fit, it picks a wrong one. “Two of these” joins even, odd, a times table, a last digit or one border. Only these eight numbers count.',
     levels: ['Where the border lies', 'In, out, in', 'The last digit', 'Another order', 'Two things at once', 'Near misses only'],
     ideas: [], script: {}, controls: () => null,
 

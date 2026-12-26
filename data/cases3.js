@@ -166,7 +166,7 @@
         { w: 1, rule: 'Every time it snows, the school bus comes late.', how: 'on time', sure: 'No, for sure not', p: { do: 'rule', know: [1, 0] }, better: 0, impulse: 0, say: 'With snow it would be late.', why: 'With snow the bus is always late. It was on time, so there was no snow.', miss: 'Snow would have made the bus late. It was on time.' },
         { w: 1, rule: 'The school bus comes late every time it snows, and only then.', how: 'late', sure: 'Yes, for sure', cap: 'Four kinds of mornings. This rule crosses two out.', p: { do: 'rule', both: true, know: [1, 1] }, better: 0, impulse: 0, turned: true, say: 'Late only when it snows.', why: 'This bus is late only when it snows. So a late bus means snow.', miss: 'Nothing else makes this bus late.' }],
       text: '{rule} This morning the bus came {how}. {A} has not looked out of the window yet.',
-      ask: 'Did it snow?', opts: ['{sure}', 'You can’t tell'], best: ['“{sure}”', '“You can’t tell”'],
+      ask: 'Did it snow?', opts: ['{sure}', 'Can’t be known'], best: ['“{sure}”', '“Can’t be known”'],
       world: { model: 'sure', view: 'rule', names: ['snow', 'no snow', 'bus late', 'bus on time'], cap: 'Four kinds of mornings. The rule crosses one out.' },
       say: 'Other things make it late, too.', why: 'Snow always makes the bus late. But a late bus can have other reasons.',
       miss: 'A late bus can have many reasons. Snow is only one.' },

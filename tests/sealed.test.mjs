@@ -1,7 +1,7 @@
 /* The sealed puzzles (data/sealed.js): what is in the file, that every idea gets harder from band to band, that nothing in it changes, that a second program finds the same answers, that every drawn order is fair, and that no door of the app lets anybody practise one.
    node tests/sealed.test.mjs              all of it, about a minute
    node tests/sealed.test.mjs --write      writes the marks again (tests/sealed.json). Once the draw is on (data/brand.js) it only renews the marks of how a puzzle looks and what is said: look at the pictures first */
-import fs from 'node:fs'; import path from 'node:path'; import vm from 'node:vm'; import { look, STEPS, FIELDS, SHAPE, FORM, LAZY, ONCE, TWINS } from '../tools/workshop/sealed.mjs'; import { load, ok, end, root } from './load.mjs';
+import fs from 'node:fs'; import path from 'node:path'; import vm from 'node:vm'; import { look, STEPS, FIELDS, SHAPE, FORM, LAZY, ONCE, TWINS } from '../tools/workshop/sealed.mjs'; import { load, ok, end, root, stand } from './load.mjs';
 import * as sort from '../checkers/sort.mjs'; import * as lineup from '../checkers/lineup.mjs'; import * as who from '../checkers/who.mjs'; import * as barter from '../checkers/barter.mjs'; import * as evidence from '../checkers/evidence.mjs'; import * as fault from '../checkers/fault.mjs';
 const TR = load(), CHECK = { sort, lineup, who, barter, evidence, fault }, P = TR.params, D = P.draw, M = TR.measure, C = TR.composer, L = TR.level, R = TR.record, Q = TR.moves, sum = TR.sum, mean = l => sum(l) / l.length, line = x => console.log('  ' + x), range = n => Array.from({ length: n }, (_, i) => i);
 const kinds = Object.entries(TR.sealed.kinds).map(([k, x]) => ({ kind: +k, type: x.type, place: x.type.split('.')[0], bands: x.bands })), every = kinds.flatMap(k => k.bands.flatMap((b, i) => b.map((x, n) => Object.assign({ k, band: i, n }, x))));
@@ -79,7 +79,7 @@ for (const x of every) { const bad = CHECK[x.k.place].check(TR, TR.clone(x.part)
 /** Six kinds in the draw: 2, 7, 8 early, 10, 13, 15 late. o: round, open: types in play */
 function save(seed, o = {}) {
   const S = TR.store.fresh(); Object.assign(S, { player: 'sealed' + seed, intro: 4, round: o.round || 30, rounds: o.round || 30, puzzles: 90, created: new Date(20000 * 864e5).toISOString() }); S.draws = { kinds: [0, 1, 2, 3, 4, 5], seed, visitors: [] }; Object.assign(S.sealed, { on: true, band: null, off: Array(10).fill(0) });
-  const e = [S.level.off, S.level]; S.level = Object.assign(L.start(), { G: o.G === undefined ? -0.6 : o.G }); delete S.level.tries; if (!S.level.off && e[0]) S.level.off = []; S.seen = {}; for (const t of o.open || ['teach.figures', 'order.grids', 'probe.machines', 'missing.figures', 'last']) C.open(S, t); return S;
+  stand(S, o.G === undefined ? -0.6 : o.G); S.seen = {}; for (const t of o.open || ['teach.figures', 'order.grids', 'probe.machines', 'missing.figures', 'last']) C.open(S, t); return S;
 }
 const held = it => !it || !M.free(it), names = it => it ? it.recipe : 'nothing', asked = new Map(), say = (door, n) => asked.set(door, (asked.get(door) || 0) + n), DAY = 20040;
 const guides = kinds.flatMap(k => TR.places[k.place].ideas.filter(i => i.held).flatMap(i => Object.keys(TR.places[k.place].script).filter(s => s === 'first_' + i.id).map(s => TR.scripted(k.type, s)))), guests = Object.values(TR.places).filter(p => p.visitor).flatMap(p => range(P.visitors.items).map(i => TR.scripted(p.id, 'v' + (i + 1)))).filter(Boolean);

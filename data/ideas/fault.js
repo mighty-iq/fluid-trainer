@@ -175,23 +175,23 @@
     return done(d, m, ['p' + near], why, 0.1 + 0.07 * n + 0.15 * (k - 2) + (rung ? 0.1 : 0));
   }
   /* ---------- which curtain? ---------- */
-  /** The curtains somebody opens who only looks where they hang, one per habit: the first · the last · right before the first dark window · right after the last one · nearest to a dark one · farthest from them ·
+  /** The curtains somebody opens who only looks where they hang, one per habit: the first · the last · right before the first dark window · right after the last one (none there: no such habit) · nearest to a dark one · farthest from them ·
       nearest of those that hang on another part than the dark ones · nearest to the source · farthest from it · in the row of a dark one, before it · the first in the row of a dark one · the middle one. */
   const habits = P.habits = (d, hide) => {
     const N = net(d), at = i => d.n[N.W[i]], sq = (a, b) => { const x = (a[0] - b[0]) * d.size[0], y = (a[1] - b[1]) * d.size[1]; return x * x + y * y; }, dark = d.seen.map((x, i) => x ? -1 : i).filter(i => i >= 0), pick = (l, f) => l.slice().sort((a, b) => f(a) - f(b) || a - b)[0], src = d.n[N.S[0]], own = i => N.near[N.W[i]][0][0];
     const far = i => Math.min(...dark.map(j => sq(at(i), at(j)))), end = i => sq(at(i), src), h = hide.slice().sort((a, b) => a - b), before = h.filter(i => i < dark[0]), after = h.filter(i => i > dark[dark.length - 1]), other = h.filter(i => !dark.some(j => own(j) === own(i))), row = h.filter(i => dark.some(j => at(i)[1] === at(j)[1])), left = row.filter(i => dark.some(j => at(i)[1] === at(j)[1] && at(i)[0] < at(j)[0]));
-    return [h[0], h[h.length - 1], before.length ? before[before.length - 1] : h[0], after.length ? after[0] : h[h.length - 1], pick(h, far), pick(h, i => -far(i)), pick(other.length ? other : h, far), pick(h, end), pick(h, i => -end(i)), d.shape === 'floors' && left.length ? pick(left, far) : -1, row.length ? pick(row, i => Math.abs(at(i)[0] - src[0])) : -1, h[h.length >> 1]];
+    return [h[0], h[h.length - 1], before.length ? before[before.length - 1] : -1, after.length ? after[0] : -1, pick(h, far), pick(h, i => -far(i)), pick(other.length ? other : h, far), pick(h, end), pick(h, i => -end(i)), d.shape === 'floors' && left.length ? pick(left, far) : -1, row.length ? pick(row, i => Math.abs(at(i)[0] - src[0])) : -1, h[h.length >> 1]];
   };
-  function curtain(r, lv, how, wrong) {
+  function curtain(r, lv, how, wrong, place, drawn) {      // place: 0 to 1, where among the drawn curtains the telling one hangs, drawn: how many are drawn: both are settled before a map is tried, so that every place comes equally often
     const k = how === 'one' ? 1 : 2; let d;
     if (how === 'ring') { const g = ring(r, { p: [5, 8], w: [6, 8], rung: r.chance(0.4) ? 1 : 0 }); if (!g) return null; d = put(r, 'village', g); }
     else d = r.chance(0.35) ? map(r, { w: [6, 6], p: [6, 9], deep: 3, own: 0.5, top: 0.5 }, 'tree', r.pick(['house', 'news'])) : map(r, { f: [4, 5], p: [6, 9], w: [6, 8], skip: 0.15, long: k > 1 || r.chance(0.5) }, 'floors', r.pick(['house', 'news']));
     if (!d) return null; const N = net(d), n = N.P.length, w = N.W.length;
     return many(r, 30, () => {
-      const m = mask(r.sample(range(n), k)), x = N.dark(m); d.ask = 'look'; if (!x || x === all(N)) return null; const real = seen(N, m), hide = r.sample(range(w), r.range(4, Math.min(5, w - 2)));
+      const m = mask(r.sample(range(n), k)), x = N.dark(m); d.ask = 'look'; if (!x || x === all(N)) return null; const real = seen(N, m), hide = r.sample(range(w), drawn);
       d.seen = real.map((q, i) => hide.includes(i) ? 2 : q); if (!d.seen.includes(0) || !d.seen.includes(1)) return null;
       const l = stories(d, k); if (l.length !== 2 || size(l[0]) !== k) return null; const diff = (N.dark(l[0]) ^ N.dark(l[1])) & mask(hide); if (size(diff) !== 1) return null;
-      const good = bits(diff)[0], H = habits(d, hide); if (wrong.some(k => H[k] === good) || (how === 'ring' && other(d, diff, 'down'))) return null;
+      const good = bits(diff)[0]; if (hide.filter(i => i < good).length !== Math.floor(place * hide.length)) return null; const H = habits(d, hide); if (wrong.some(k => H[k] === good) || (how === 'ring' && other(d, diff, 'down'))) return null;
       const same = hide.filter(i => i !== good), both = same.filter(i => N.dark(l[0]) >> i & 1), door = r.pick(both.length && r.chance(0.75) ? both : same); d.real = r.int(2);
       const people = d.set === 'news', o = { ask: people ? k > 1 ? 'Two people slept, and two pairs would fit. Whom do you ask to know which?' : 'One person slept, and two would fit. Whom do you ask to know which?' : k > 1 ? 'Two parts broke, and two pairs would fit. Which curtain do you open?' : 'One part broke, and two would fit. Which curtain do you open to know?' };
       d.rule = people ? 'You may ask one person. Whoever slept passed nothing on.' : how === 'ring' ? 'You may open one curtain. Light can come from either side.' : 'You may open one curtain. Behind a broken part it is dark.';
@@ -379,7 +379,7 @@
   }
 
   const I = (id, lv, say, draw, more) => P.ideas.push(Object.assign({ id, lv, say, draw }, more));
-  const plain = f => (r, lv) => many(r, 12, () => f(r, lv)), look = how => (r, lv) => { const wrong = range(12).filter(k => r.chance(k === 2 || k === 6 ? 0.66 : 0.48)); return many(r, 250, () => curtain(r, lv, how, wrong)); }, both = (share, f) => (r, lv) => { const turned = r.chance(share); return many(r, 80, () => f(r, lv, turned)); };      // which habits of place must be wrong is drawn once, then maps are tried until they are: so none of them is right in much more than a third
+  const plain = f => (r, lv) => many(r, 12, () => f(r, lv)), look = how => (r, lv) => { const place = r(), n = r.chance(0.15) ? 5 : 4; return many(r, 8, () => { const wrong = [2, 3, 4, 5, 6, 7, 8, 9, 10].filter(k => r.chance(k === 2 || k === 6 || k === 9 ? 0.68 : 0.48)); return many(r, 60, () => curtain(r, lv, how, wrong, place, n)); }); }, both = (share, f) => (r, lv) => { const turned = r.chance(share); return many(r, 80, () => f(r, lv, turned)); };      // the place of the telling curtain and how many there are are drawn once, and which habits of place must be wrong only again if sixty maps didn't do; then maps are tried until they are: so none of them is right in much more than a third
   I('shared', [1, 3], 'The culprit stands before everything that is dark and before nothing that is lit.', plain((r, lv) => one(r, lv, 'tree')));
   I('floors', [1, 3], 'The first dark floor tells you where it broke, not the last one.', plain((r, lv) => one(r, lv, 'floors')));
   I('apart', [3, 6], 'A lit window between dark ones means that two things broke.', (r, lv) => { const turned = r.chance(0.28); return many(r, 60, () => two(r, lv, r.pick(['tree', 'tree', 'floors']), turned)); }, { law: { id: 'two' } });

@@ -306,6 +306,7 @@ The counts of "found" are the numbered points in each report, not single puzzles
 | Engine fixes, part 2: the flow | builder | Opus | max | 578,153 | engine and screens, 16 points | the plateau check, skip with a reason, *Fewer*, hard puzzle in every kind of round; F8 for the weakest missed | |
 | Last look at the puzzles, first half | reviewer | Fable | max | 572,699 | 27 kinds, own solvers for ten of them | 16 found, 3 serious | no other reviewer on this half; tokens since the last restart only |
 | Engine fixes, part 1: the level | builder | Opus | max | 782,940 | the level | new, smaller model; slips 82 -> 27 % too low, careful 4 -> 1 %; still slow for kinds that stand out and for ability 4 and more | |
+| Puzzle fixes after the last look | builder | Opus | max, then high | 282,613 | 15 kinds, 16 points | the first builder was stopped by the pause (its tokens are lost); these are the second one's | |
 
 "Last run": a restart of the machine at about 18:04 UTC stopped these six builders after two to three hours. They went on from their saved state, and only the part after the restart has a number.
 

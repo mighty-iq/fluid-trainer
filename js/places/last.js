@@ -87,7 +87,7 @@
 
   /* ---------- rows of stones ---------- */
   G.rows = {
-    rule: d => d.both ? 'Take stones from one row, or the same number from both rows. Who takes the last stone wins.' : `Take as many stones as you like from one row. Who takes the last stone ${d.lose ? 'loses' : 'wins'}.`,
+    rule: d => d.both ? 'Take stones from one row, or the same number from both: tap a stone in each. Who takes the last stone wins.' : `Take as many stones as you like from one row. Who takes the last stone ${d.lose ? 'loses' : 'wins'}.`,
     key: (d, s) => s.r.slice().sort((a, b) => a - b).join(),
     moves(d, s) {
       const o = [], t = (s.t || 0) % 2, take = (id, n) => o.push([id, { r: s.r.map((x, j) => x - n[j]), o: s.o.map((x, j) => Array(n[j]).fill(t).concat(x)), t: (s.t || 0) + 1 }]);

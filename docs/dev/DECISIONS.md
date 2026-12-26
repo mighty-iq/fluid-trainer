@@ -238,3 +238,18 @@ Reasons and what was not followed: R22 §9. Where these lines differ from the bl
 - 2026-12-26 **A puzzle skipped as too easy counts 35 % of a right answer,** too hard counts like help, not now says nothing.
 - 2026-12-26 Tried and left out: harder puzzles after five right in a row in a kind (even players paid for it), a map of 405 weights (no better than 25 numbers), reading the second try (nothing is known about how real people do there).
 - 2026-12-26 **No extra rule for the weakest.** "The easiest height after two misses in the first eight rounds" changed no number: the new level is already down there by then. Three misses in a row in rounds 1 to 8, weakest fifth: 57 % on the old level, 41 % on the new one.
+- 2026-12-26 In or out, strings: every board of every idea now speaks against 46 forms of plain readings (`common`) that fit a board now and then (world Strings, NEAR), whatever its own rule weighs; they only weed and are never said, so no other kind changes.
+- 2026-12-26 In or out, grids: single cells, inner lines and halves of one colour are now rules like the others (also said aloud after a wrong answer); quarters, slants, "used lines" and the like only weed.
+- 2026-12-26 What is missing, `cloth`, heights 4 and 5: the uncovered part has to show a circle of strips (A over B over C over A); without one it could be a pile, and the covered cells could be anything.
+- 2026-12-26 Teach the Sorter, strings: the Sorter leaves out no idea any more, also not one that all eight rows share, because the "?" never said so. `deaf` therefore only gets rules that say nothing simpler at the same time (height 4: no X, ends alike, two alike touch; height 5: ends unlike, again, no two alike touch, X never first, X never last).
+- 2026-12-26 Teach the Sorter, strings: the order of its ideas stands on the screen in 14 short stretches, down to those as simple as the player's rule; it gives way where the tray would get less than 40 px a row (360 x 560 from height 5 on, 640 x 300 from height 8 on).
+- 2026-12-26 Guess, numbers: the gate gets smaller when a bag or a purse hangs beside it, so that card, gate and bag stand side by side while somebody types.
+- 2026-12-26 Bets: a solution names an answer only with the words that stand on its button.
+- 2026-12-26 "Row" is a line of beads, cells or numbers in cells; 3, 6, 9 ... is "the 3 times table" in all kinds with numbers.
+- 2026-12-26 Do the same, machines: the "?" says that a number that can't be halved evenly gets stuck; the idea about odd numbers keeps its trick (which card helps them).
+- 2026-12-26 What is missing, sameStart and loud: coins settle whether most rows, the first and the one above go the way of the last one, so no such shortcut is right in more than about half.
+- 2026-12-26 Impossible?: a number that only changes in steps past the goal's is a proof, too, and is never offered beside the key; the closing sentence follows the key.
+- 2026-12-26 In or out, figures: two-part ideas speak against every pair of plain sentences joined by "and"; "only" against "one stands alone as the biggest". Rules joined by "or" are left.
+- 2026-12-26 What broke?, curtains: the place of the telling curtain and the number of curtains are drawn once per puzzle, before a map is tried.
+- 2026-12-26 Do the same, grids: no card lies on a tray that no answer needs at that height or up to two higher; two Climb rungs (weeks 1 and 26) got a fresh puzzle of the same idea and height.
+- 2026-12-26 Words: "Can't be known", "Nothing more needed", "goes in / stays out"; main buttons that only check say Check, those that open the answers say Answer or Predict, the others name what happens.

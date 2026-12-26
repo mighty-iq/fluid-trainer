@@ -19,6 +19,11 @@
     return LUCK[id] = { blind: hit ? hit / rows.length * out / all : 1, stuck: stuck || !hit };
   }
 
+  /** Plain readings that fit a board of any idea now and then: every board speaks against all of them, whatever its own rule weighs, or they say the same. */
+  const pairsOf = l => l.flatMap((a, i) => l.slice(i + 1).map(b => [a, b]));
+  const common = ks => [...ks.flatMap(k => [['restapart', k], ['resttouch', k], ['onlytwin', k], ['othertwin', k], ['bothorno', k], ['oneend', k], ['feud', k], ['evenk', k], ['oddk', k], ['single', k], ['nosingle', k], ['gapsome', k, 1], ['not', 'gapsome', k, 1], ['not', 'early', k, 2], ['not', 'late', k, 2]]), ...pairsOf(ks).flatMap(([a, b]) => [['startsin', a, b], ['endsin', a, b], ['secondin', a, b], ['lastbutin', a, b], ['shuns', a, b], ['tie', a, b]]),
+    ...[2, 3].flatMap(n => [['somerun', n], ['maxrun', n], ['longrun', n], ['not', 'longrun', n]]), ...[2, 3, 4, 5].map(n => ['runs', n]), ['oddruns', 0], ['oddruns', 1], ['firstlong'], ['lastshort'], ['inner2'], ['endtwin'], ['midtwin'], ['onetwin'], ['aliketwo'], ['first3'], ['last3'], ['thrice'], ['not', 'thrice']];
+
   let plan = null;      // which sides the four new rows go to: drawn once for a puzzle and kept while boards are tried, else the easier ones would come more often
   /** o: { rule, ks: the kinds in this puzzle, ns: how long rows are, ins, outs: functions that make rows of a kind that should be seen, ok: a row that may turn up at all, fine: the same for the player's row, if it may be freer there, doors: rules that are half of the truth: they come first when the wrong door is chosen,
           see: how many of the first functions in and out have to be on the board, near: readings close to the thought: the board has to speak against every one of them, or they say the same, late: on the higher one of an idea's heights only one row on the board speaks against the lazy rule, on the lower one two or more, any: makes a row without any aim, len: the length of the row that is built (the longest), fixed: how many beads are fixed (2), fix, free: a kind that is one of them, or never is, idle: filling up without a thought may go in, because it is the rule itself, if at most this share of the changes afterwards leads out, right, why } */
@@ -30,13 +35,15 @@
     for (let i = 0; i < 14; i++) { take(i % 3 ? inFns[i % inFns.length] : any, true, 60); take(i % 3 ? outFns[i % outFns.length] : any, false, 40); }
     for (let i = 0; i < 10 && pool[1].length; i++) { take(() => turn(r.pick(pool[1])), false, 20); take(() => turn(r.pick(pool[1])), true, 20); }      // near misses: one bead changed
     const want = form ? [] : r.shuffle(plan), news = form ? 0 : 4; if (pool[1].length < room[1] + news || pool[0].length < room[0] + news) return null;
-    const own = Y.weight(rule), lim = Math.max(own + 0.5, 3.5), id = JSON.stringify(rule), shown = [], lib = Y.library([...ks].sort(), ns), near = (o.near || []).map(Y.entry), must = lib.filter(q => q.w <= lim && q.key !== id).concat(near);
+    const own = Y.weight(rule), lim = Math.max(own + 0.5, 3.5), id = JSON.stringify(rule), shown = [], lib = Y.library([...ks].sort(), ns), near = (o.near || []).concat(common(o.ks)).map(Y.entry).filter(q => q.key !== id), must = lib.filter(q => q.w <= lim && q.key !== id).concat(near);
     const add = c => { const t = goes(c); shown.push(c); room[+t]--; pool[+t].splice(pool[+t].indexOf(c), 1); };      // what the explanation speaks about has to be seen: `see`, so many of the first ones in and out
     for (const t of [1, 0]) { const m = (o.see || [1, 1])[t ? 0 : 1]; if (first[t].length < m) return null; for (const c of first[t].slice(0, m)) add(c); }
+    const lure = o.late && o.doors ? Y.entry(r.pick(o.doors)) : null, off = c => lure && !!lure.t(c) !== goes(c); let spent = shown.some(off);      // on the higher height the first idea should hold for all rows but one
+    if (lure && [1, 0].reduce((n, t) => n + Math.max(0, room[t] - pool[t].filter(c => !off(c)).length), 0) > (spent ? 0 : 1)) return null;      // not enough such rows here: known before the long part
     // every rule that could be meant instead; two rules that never differ here are one rule
     const all = pool[1].concat(pool[0], many(14, any).filter(ok)), truth = all.map(goes), side0 = shown.map(goes); let alive = [];
     for (const q of form ? must : must.concat(lib.filter(q => q.w > lim && q.w <= own + 2 && !q.odd))) { let k = 0; while (k < shown.length && !!q.t(shown[k]) === side0[k]) k++; if (k < shown.length) continue; const says = all.map(c => !!q.t(c)); if (says.some((s, i) => s !== truth[i])) alive.push({ q, says, light: q.w <= lim || near.includes(q) }); }
-    const index = new Map(all.map((c, i) => [c, i])), lure = o.late && o.doors ? Y.entry(r.pick(o.doors)) : null, off = c => lure && !!lure.t(c) !== goes(c); let spent = shown.some(off);      // on the higher height the first idea should hold for all rows but one
+    const index = new Map(all.map((c, i) => [c, i]));
     while (room[1] + room[0] > 0) {      // the row that speaks against most of them comes next
       let best = null, top = -1; for (const t of [1, 0]) if (room[t]) for (const c of pool[t]) { const i = index.get(c); let k = r() * 0.3 + room[t] * 0.01; for (const a of alive) if (a.says[i] !== !!t) k += a.light ? 1 : 0.2; if (spent && off(c)) k -= 2.5; if (k > top) { top = k; best = c; } }
       if (!best) return null; const i = index.get(best); alive = alive.filter(a => a.says[i] === truth[i]); if (off(best)) spent = true; add(best);

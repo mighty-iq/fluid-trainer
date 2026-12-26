@@ -488,7 +488,7 @@
    "region": "true",
    "kind": 19,
    "role": "solver",
-   "does": "Is it settled yet? Tap the answer or \"Can't be known yet\". Later also: which fact, scale or leaf would settle it?",
+   "does": "Is it settled yet? Tap the answer or \"Can't be known\". Later also: which fact, scale or leaf would settle it?",
    "answer": "tap",
    "depth": "a clue that looks useful and is not",
    "check": "every world that fits is listed; one answer in all of them = settled",

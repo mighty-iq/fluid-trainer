@@ -17,6 +17,7 @@
 .barter-give{align-self:end;justify-self:stretch;display:grid;place-items:end center;margin:0 3px 4px 2px;border-bottom:3px solid var(--c2);min-height:calc(var(--g)*.8)}
 .barter-face .tt-p{width:var(--f);height:calc(var(--f)*1.050)}.barter-face{align-self:end;height:calc(var(--f)*.98);overflow:hidden}
 .barter-heap{display:grid;grid-template-columns:repeat(var(--m),calc(var(--g)*.8));justify-content:center;padding-right:calc(var(--g)*.2)}.barter-flat .barter-stall .barter-heap{grid-template-columns:repeat(var(--l),calc(var(--g)*.8))}.barter-low .barter-heap{grid-auto-rows:calc(var(--g)*.74);padding-bottom:calc(var(--g)*.16)}
+.barter-side .barter-stall{grid-template-columns:minmax(max-content,1fr) var(--f) minmax(max-content,1fr)}
 .barter-ring .barter-stall{grid-template-columns:max-content var(--f) minmax(0,1fr);column-gap:7px;padding-left:5px}
 .barter-or{display:flex;align-items:center;gap:3px}.barter-or em{font-style:normal;font-size:12px;font-weight:700;color:var(--mute)}
 .barter-p{display:block;width:var(--g);height:calc(var(--g)*.92);position:relative}.barter-p svg{width:var(--g);height:var(--g);margin-top:calc(var(--g)*-.04)}
@@ -56,4 +57,4 @@
 .barter-low .barter-name{top:0}
 
 /* eight and more different visits: all stay in sight, the letters matter */
-.barter-tight{display:grid;grid-template-columns:repeat(calc(var(--q) - 1),minmax(0,1fr)) 44px;gap:2px;width:100%}.barter-tight .barter-chip{min-width:0;width:auto;border-radius:6px;overflow:hidden}.barter-tight .barter-chip b{font-size:12px;white-space:nowrap}.barter-tight .barter-chip small{font-size:10px}.barter-tight .barter-chip svg{width:15px;height:15px}.barter-tight .barter-last em{display:none}
+.barter-tight{display:grid;grid-template-columns:repeat(calc(var(--q) - 1),minmax(0,1fr)) 44px;gap:2px;width:100%}.barter-tight .barter-chip{min-width:0;width:auto;border-radius:6px;overflow:hidden}.barter-tight .barter-chip b{font-size:12px;white-space:nowrap}.barter-tight .barter-chip small{font-size:11px}.barter-tight .barter-chip svg{width:15px;height:15px}.barter-tight .barter-last em{display:none}

@@ -121,6 +121,8 @@
 
   /* ================================================================== the ideas ================================================================== */
   const COL = 'bog', other = (x, y, w, h) => (h - 1 - y) * w + w - 1 - x;
+  /** Woven or a mere pile of strips? Only a circle in sight tells: A over B over C over A. Strips X (columns) and Y (rows), c: the covered cells. What lies on nothing is taken away again and again; with a circle something is left. */
+  const circle = (l, w, X, Y, c) => { let on = X.flatMap(x => Y.filter(y => !c.includes(y * w + x)).map(y => l[y * w + x] === 'b' ? ['x' + x, 'y' + y] : ['y' + y, 'x' + x])); for (;;) { const rest = on.filter(([, b]) => on.some(e => e[0] === b)); if (rest.length === on.length) return on.length > 0; on = rest; } };
   /** Something that looks back: ears, eyes, arms, legs. The half from the middle outwards. */
   function creature(r, w, h, three) {
     const hw = Math.ceil(w / 2), m = [], odd = w % 2; let k = r.range(Math.max(1, hw - 1), hw); for (let y = 0; y < h; y++) { m.push(k); k = Math.max(1, Math.min(hw, k + r.pick([-1, 0, 0, 1]))); }
@@ -176,12 +178,12 @@
         return P.build(r, { level, full: text(l, w), rule: R, n: level === 4 ? 3 : 4, ok: c => (level < 6 || c.some(root)) && c.some(i => l[i] === b) && range(w * h).filter(i => root(i) && shows(c, i)).length > 1,
           doors: level === 6 ? [['shadow', a, b, 0, 1, false], ['shadow', a, b, dx, 0, false]] : level === 5 ? [['shadow', a, b, dx, dy, false]] : [], why: long ? `From every ${WORD[a]} one a stripe of ${WORD[b]} runs ${TO[dx + ',' + dy]} to the edge. There is nothing else.` : level === 6 ? `Every ${WORD[a]} one throws a ${WORD[b]} shadow: one down and one to the ${dx > 0 ? 'right' : 'left'}. There is nothing else.` : `${cap(dy ? 'right below' : dx > 0 ? 'on the right of' : 'on the left of')} every ${WORD[a]} one stands ${b === 'o' ? 'an' : 'a'} ${WORD[b]} one, and nowhere else.`, win: long ? 'The paint runs to the edge.' : 'Every one has its shadow.' });
       } },
-    /* 3: green where they cross · 4: over and under in turn · 5: more threads, and two of the covered cells lie where they cross */
+    /* 3: green where they cross · 4: over and under in turn · 5: more threads, and two of the covered cells lie where they cross. 4 and 5: what is in sight can't be a pile of strips */
     { id: 'cloth', lv: [3, 5], say: 'Blue columns and orange rows, at uneven gaps; what counts is what happens where they cross.',
       draw(r, level) {
         const w = 6, h = level === 5 ? 6 : 5, how = level === 3 ? 'mix' : 'weave', X = r.sample(range(w), level === 5 ? 4 : 3).sort((a, b) => a - b), Y = r.sample(range(h), level === 3 ? 2 : 3).sort((a, b) => a - b), gaps = l => new Set(l.slice(1).map((x, i) => x - l[i])).size > 1; if (!gaps(X) || Y.length > 2 && !gaps(Y)) return null; const f = r.int(2);
         const l = draw(w, h, (x, y) => { const a = X.indexOf(x), b = Y.indexOf(y); return a < 0 ? b < 0 ? '.' : 'o' : b < 0 ? 'b' : how === 'mix' ? 'g' : (a + b + f) % 2 ? 'b' : 'o'; }); if (!plain(l, w, h)) return null; const cross = i => X.includes(i % w) && Y.includes(Math.floor(i / w)), R = ['layers', how];
-        return P.build(r, { level, full: text(l, w), rule: R, n: level === 5 ? 4 : 3, ok: c => c.filter(cross).length > (level === 5 ? 1 : 0) && c.some(i => !cross(i)), doors: r.shuffle([['per', w, 1], ['per', 1, h]]), only: true, why: how === 'mix' ? 'Blue columns and orange rows lie on top of each other. Where they cross, it is green.' : 'Blue columns and orange rows are woven. Where they cross, one lies on top, then the other, in turn.', win: how === 'mix' ? 'Blue columns, orange rows, green where they cross.' : 'Over and under, like cloth.' });
+        return P.build(r, { level, full: text(l, w), rule: R, n: level === 5 ? 4 : 3, ok: c => c.filter(cross).length > (level === 5 ? 1 : 0) && c.some(i => !cross(i)) && (how === 'mix' || circle(l, w, X, Y, c)), doors: r.shuffle([['per', w, 1], ['per', 1, h]]), only: true, why: how === 'mix' ? 'Blue columns and orange rows lie on top of each other. Where they cross, it is green.' : 'Blue columns and orange rows are woven. Where they cross, one lies on top, then the other, in turn.', win: how === 'mix' ? 'Blue columns, orange rows, green where they cross.' : 'Over and under, like cloth.' });
       } },
     /* 5: out of a corner, four rings · 6: five or six rings, any corner, some of them empty · 7: out of one cell at an edge, like a rainbow */
     { id: 'corner', lv: [5, 7], say: 'Rings that don’t sit in the middle: they grow out of one corner.',

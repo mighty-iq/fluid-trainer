@@ -39,7 +39,7 @@
 
   const P = TR.place({
     id: 'order.machines', name: 'Do the same', version: 1, world: 'machines', plateAgain: true, again: 'Your cards are still there. Change something.',
-    how: 'Tap a card: it goes into the machine, the first one at the top. Tap a card in the machine to take it out. Numbers fall through all cards from top to bottom. The pink number is only there for you to try. Run it sends the shown numbers through your machine.',
+    how: 'Tap a card: it goes into the machine, the first one at the top. Tap a card in the machine to take it out. Numbers fall through all cards from top to bottom. A number that can’t be halved evenly gets stuck. The pink number is only there for you to try. Run it sends the shown numbers through your machine.',
     levels: ['One card', 'Two cards', 'Which one first?', 'Without a jam', 'Round and back', 'A card for a card'],
     ideas: [], script: {}, controls: () => null,
 

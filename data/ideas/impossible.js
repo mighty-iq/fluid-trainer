@@ -1,7 +1,7 @@
 /* The ideas of Impossible?. Each one is a system of moves and something that these moves can't touch (or only seem not to touch). Where nothing stands in the way,
    the puzzle itself says that the first sentence of the law does not hold (law.holds of the item).
    `deal` lays out four starts: some look nearly finished and can't be done, some look hopeless and can. In about one puzzle of three no start is a false friend,
-   but a hopeless one can be done (law.turned). Every reason on offer is tested on every state that can be reached.
+   but a hopeless one can be done (law.turned). Every reason on offer is tested on every state that can be reached; a number that changes only in steps past the goal's is a proof, too, and isn't offered beside the right one.
    What is not on the screen at the start (which one is asked about, which reasons are offered) is worked out from the four starts, so the same starts always make the same puzzle. */
 (function () {
   'use strict';
@@ -11,9 +11,9 @@
 
   /** Four reasons for one start: exactly one of them proves that it can't. Things that sound alike (same g) never stand side by side. */
   function offer(q, sys, d, s, can, o) {
-    const T = id => P.thing(sys, id), still = id => P.stays(sys, d, id, s), right = q.shuffle(o.right.filter(id => can || (still(id) && !P.fits(sys, d, id, s))))[0]; if (!right) return null;
+    const T = id => P.thing(sys, id), still = id => P.stays(sys, d, id, s) || !can && P.steps(sys, d, id, s), right = q.shuffle(o.right.filter(id => can || (P.stays(sys, d, id, s) && !P.fits(sys, d, id, s))))[0]; if (!right) return null;
     const used = [right].concat(o.same || []).map(id => T(id).g), len = id => T(id).text(d).length, wrong = [], pool = q.shuffle(o.wrong).filter(id => can || !still(id));
-    if (!can && o.same && (!still(o.same) || !P.fits(sys, d, o.same, s))) return null;
+    if (!can && o.same && (!P.stays(sys, d, o.same, s) || !P.fits(sys, d, o.same, s))) return null;
     const want = o.same ? 2 : 3, longer = pool.find(id => len(id) >= len(right) && !used.includes(T(id).g)); if (longer) { wrong.push(longer); used.push(T(longer).g); }      // the right one should not be known by its length
     for (const id of pool) if (wrong.length < want && !used.includes(T(id).g)) { wrong.push(id); used.push(T(id).g); }
     return wrong.length < want ? null : { o: q.shuffle(wrong.concat(right, o.same || [])), right: can ? null : right };
@@ -47,7 +47,7 @@
     if (!reasons && !ways) return null;
     const kind = !reasons ? 'way' : ways && q.chance(0.42) ? 'way' : 'why', rank = i => (kind === 'way' && !fine.includes(i) ? 9 : 0) + (kind === 'why' ? 'ABCD' : 'BCAD').indexOf(mix[i][0]), order = q.shuffle(range(n)).sort((a, b) => rank(a) - rank(b));
     const no = order.find(i => !can[i]), key = reasons && no !== undefined ? reasons[no].right : null, why = typeof o.why === 'function' ? o.why(key) : o.why;
-    const data = { sys, d, starts, can, show: o.show, note: o.note || null, order, kind, reasons, ways, why, good: o.good }; if (o.who) data.who = o.who;
+    const data = { sys, d, starts, can, show: o.show, note: o.note || null, order, kind, reasons, ways, why, good: typeof o.good === 'function' ? o.good(kind === 'why' ? key : null) : o.good }; if (o.who) data.who = o.who;
     return finish({ ask: o.ask, data, d: TR.clamp(0.35 + 0.1 * can.filter(x => !x).length + (kind === 'why' ? 0.1 : 0), 0, 1) }, can, habit, turned || !!allCan, allCan ? o.free : null);
   }
   /* The right answer, and what the habit says: its marks, and the first thing on offer after them. */
@@ -105,11 +105,11 @@
     } },
     { id: 'dials', lv: [5, 7], say: 'One to the right, one to the left: the turns added up stay the same.', law: holds([1, 1, 0, 0], { 2: 'The hands stay where they are.', 3: WHOLE }), draw(r, level) {
       const n = level === 5 ? 3 : 4, d = { n }, pool = range(60).map(() => { const p = r.pick([0.7, 0.2, 0]); return range(n).map(() => r.chance(p) ? 0 : r.range(1, 3)); });
-      return deal(r, level, 'dials', d, pool, { hi: n === 3 ? 0.6 : 0.5, lo: n === 3 ? 0.34 : 0.25, max: 5, right: ['sum', 'flat', 'flat'], wrong: ['up', 'down', 'ends', 'kinds', 'first'], ask: 'Goal: every hand points up.', show: Array(n).fill(0), why: 'Count quarter turns from up: right 1, down 2, left 3. One hand gains one, the other loses one, and four are a full round.', good: 'Right. The total of quarter turns never changes.' });
+      return deal(r, level, 'dials', d, pool, { hi: n === 3 ? 0.6 : 0.5, lo: n === 3 ? 0.34 : 0.25, max: 5, right: ['sum', 'flat', 'flat'], wrong: ['up', 'down', 'ends', 'kinds', 'first'], ask: 'Goal: every hand points up.', show: Array(n).fill(0), why: 'Count quarter turns from up: right 1, down 2, left 3. One hand gains one, the other loses one, and four are a full round.', good: key => key === 'flat' ? 'Right. Two hands turn, so odd stays odd.' : 'Right. The total of quarter turns never changes.' });
     } },
     { id: 'tiles', lv: [6, 8], say: 'Every plank covers one light and one dark field.', law: holds([1, 0, 0, 0], { 1: 'With every move there is one plank more.', 2: 'Nothing swaps places here.', 3: WHOLE }), draw(r, level) {
       const w = 4, h = level === 6 ? 3 : 4, n = level === 6 ? 8 : 10, d = { w, h }, rag = c => c.filter(x => [x % w < w - 1 && x + 1, x % w > 0 && x - 1, x + w, x - w].filter(t => t !== false && c.includes(t)).length === 1).length, pool = range(26).map(i => ({ c: floor(r, w, h, i % 6 === 5 ? n - 1 : n), p: [] }));
-      return deal(r, level, 'tiles', d, pool, { cheap: s => rag(s.c) <= 1 ? 1 : 0, max: 5, right: ['lead', 'equal', 'odd'], wrong: ['count', 'rows', 'cols', 'lone'], ask: 'Goal: planks cover every field.', show: null, note: 'all covered', why: 'Coloured like a chessboard, every plank covers one light and one dark field. So there must be as many light as dark ones.', good: 'Right. One light, one dark, every time.' });
+      return deal(r, level, 'tiles', d, pool, { cheap: s => rag(s.c) <= 1 ? 1 : 0, max: 5, right: ['lead', 'equal', 'odd'], wrong: ['count', 'rows', 'cols', 'lone'], ask: 'Goal: planks cover every field.', show: null, note: 'all covered', why: key => key === 'odd' ? 'Every plank covers two fields. So an odd number of fields never gets covered, whatever goes where.' : 'Coloured like a chessboard, every plank covers one light and one dark field. So there must be as many light as dark ones.', good: key => key === 'odd' ? 'Right. Two fields every time, so odd stays odd.' : 'Right. One light, one dark, every time.' });
     } },
     { id: 'panel', lv: [7, 8], say: 'Only four lamps count: the corners, or four that make a square.', law: holds([1, 1, 0, 0], { 2: 'The lamps stay where they are.', 3: WHOLE }), draw(r, level) {
       const d = { n: 3 }, make = () => { let s = ones(9); for (let k = r.range(2, 4); k > 0; k--) s = r.pick(S.panel.moves(d, s))[1]; return s; }, pool = range(24).map(make).concat(bits(r, 9, 40));
@@ -117,11 +117,11 @@
     } },
     { id: 'garden', lv: [7, 8], say: 'Every watering reaches one plant of each pair across.', law: holds([1, 0, 0, 0], { 1: 'New leaves grow with every watering.', 2: 'The plants stay where they are.', 3: WHOLE }), draw(r, level) {
       const d = { top: 6 }, pool = range(50).map(() => { const b = r.range(1, 4); return range(4).map(() => TR.clamp(b + r.range(-3, 3) * (r.chance(0.5) ? 1 : 0), 0, 5)); });
-      return deal(r, level, 'garden', d, pool, { hi: 0.82, lo: 0.6, max: 7, right: ['cross', 'even', 'odd'], wrong: ['tall', 'same', 'left', 'who', 'gap'], ask: 'Goal: four plants of the same height, no matter how tall.', show: [3, 3, 3, 3], note: 'all equal', why: key => key === 'odd' ? 'Every watering adds two leaves, so an odd number of leaves stays odd. Four equal plants have an even number.' : 'Every watering reaches one of A and C and one of B and D. So the lead of one pair over the other never changes.', good: 'Right. The lead of one pair stayed the same.' });
+      return deal(r, level, 'garden', d, pool, { hi: 0.82, lo: 0.6, max: 7, right: ['cross', 'even', 'odd'], wrong: ['tall', 'same', 'left', 'who', 'gap'], ask: 'Goal: four plants of the same height, no matter how tall.', show: [3, 3, 3, 3], note: 'all equal', why: key => key === 'odd' ? 'Every watering adds two leaves, so an odd number of leaves stays odd. Four equal plants have an even number.' : 'Every watering reaches one of A and C and one of B and D. So the lead of one pair over the other never changes.', good: key => key === 'odd' ? 'Right. Two leaves more each time, so odd stays odd.' : 'Right. The lead of one pair stayed the same.' });
     } },
     { id: 'table', lv: [9, 10], say: 'Round a table of five, odd and even seats are not apart.', law: holds(SEAT, NOSPLIT), draw: (r, level) => keep(r.chance(0.22) ? 5 : 6, n => {
       const d = { n, gap: 2, ring: 1, goal: letters(n) }, five = n === 5, half = s => S.table.things.set.f(d, s).join('') === S.table.things.set.f(d, d.goal).join('') ? 1 : 0;
-      return deal(r, level, 'table', d, people(r, d, 50), { cheap: five ? half : undefined, hi: 0.5, lo: 0.34, max: 5, allCan: five, free: holds([0, 1, 1, 0], { 0: 'At a table for five, everybody can get everywhere.', 3: 'Nobody is split up here.' }), right: five ? null : ['set'].concat(letters(n).map(x => 'two:' + x)), wrong: ['top', 'right', 'across:A', 'across:B', 'across:C'].concat(letters(4).map(x => 'next:' + x)), ask: 'Goal: the people sit as at the small table on top.', show: d.goal, why: five ? 'With five at the table, going round twice by twos visits every seat. So nobody is tied to every second one.' : 'With six at the table, a swap always leads to every second seat. So those three seats keep their people.', good: five ? 'Right. Round a table of five, all can.' : 'Right. Every second seat kept its people.' });
+      return deal(r, level, 'table', d, people(r, d, 50), { cheap: five ? half : undefined, hi: 0.5, lo: 0.34, max: 5, allCan: five, free: holds([0, 1, 1, 0], { 0: 'At a table for five, everybody can get everywhere.', 3: 'Nobody is split up here.' }), right: five ? null : ['set'].concat(letters(n).map(x => 'two:' + x)), wrong: ['top', 'right', 'across:A', 'across:B', 'across:C'].concat(letters(4).map(x => 'next:' + x)), ask: 'Goal: everybody on the same seat as at the small table.', show: d.goal, why: five ? 'With five at the table, going round twice by twos visits every seat. So nobody is tied to every second one.' : 'With six at the table, a swap always leads to every second seat. So those three seats keep their people.', good: five ? 'Right. Round a table of five, all can.' : 'Right. Every second seat kept its people.' });
     }) },
     { id: 'frog', lv: [9, 10], say: 'The frog beside the star has a way after all.', law: holds([1, 1, 0, 0], { 2: 'The frogs jump alone. Nobody swaps.', 3: WHOLE }), draw: (r, level) => keep(r.pick([0, 0, 0, 1, 2, 2, 2]), kind => {
       const near = kind > 0, d = { w: 5, h: near ? r.pick([4, 5]) : 5, leap: near ? [1, 2] : [1, 3], goal: 0 }, all = range(d.w * d.h), tint = c => (c % d.w + Math.floor(c / d.w)) % 2, away = s => Math.abs(s % d.w - d.goal % d.w) + Math.abs(Math.floor(s / d.w) - Math.floor(d.goal / d.w));

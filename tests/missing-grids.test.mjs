@@ -119,6 +119,8 @@ const OWN = /^\w+ stands (?:below|above|(?:down |up )?(?:right|left) of) every \
 /* ---------- plain rules somebody would hold, found by the first review: they fit everything shown and may not say something else ---------- */
 const ways_ = (b, D, it) => { const H = holes(D), k = H.length, val = '.' + D.inks, out = []; for (let i = 0; i < val.length ** k; i++) { let x = i, a = ''; for (let j = 0; j < k; j++) { a += val[x % val.length]; x = Math.floor(x / val.length); } out.push(a); } return out; };
 const key_ = l => l.slice().sort().join(''), open_ = l => l.includes('?');
+/** Could what is in sight be a pile of straight strips, each of one colour, one laid on the other? The top one is taken away again and again: a row or a column whose cells that still show are all of one colour. Then nothing coloured may be left. */
+function pile(b) { const off = new Set(), lines = seq(b.h).map(y => seq(b.w).map(x => [x, y])).concat(seq(b.w).map(x => seq(b.h).map(y => [x, y]))), show = l => l.filter(q => !off.has(q.join()) && b.at(...q) !== '?'); for (let go = true; go;) { go = false; for (const l of lines) { const q = show(l); if (!q.length || b.at(...q[0]) === '.' || q.some(z => b.at(...z) !== b.at(...q[0]))) continue; l.forEach(z => off.add(z.join())); go = true; } } return !show(cells(b)).some(q => b.at(...q) !== '.'); }
 /** Returns the names of the plain rules that fit and cannot be true together with the answer. */
 function plain(D, it) {
   const b = board(D), z = board(D, it.answer), R = c => seq(b.h).map(y => seq(b.w).map(x => c.at(x, y))), C = c => seq(b.w).map(x => seq(b.h).map(y => c.at(x, y))), out = [];
@@ -138,6 +140,8 @@ function plain(D, it) {
   if (it.idea === 'snake' && b.w === b.h) for (const p of ['.obg', '.gob', '.bgo', 'b.og', 'ob.g', 'gbo.']) for (const m of [([x, y]) => [y, x], ([x, y]) => [b.w - 1 - y, b.w - 1 - x]]) { const l = cells(b).filter(q => m(q).join() !== q.join()), pair = l.filter(q => b.at(...q) !== '?' && b.at(...m(q)) !== '?'); if (pair.length > 11 && pair.every(q => turn(p, b.at(...q)) === b.at(...m(q))) && holes(D).every((q, k) => m(q).join() !== q.join() && b.at(...m(q)) !== '?' && turn(p, b.at(...m(q))) === it.answer[k])) out.push('no path needed, a slanting mirror gives it all'); }
   /* shutters: light where all are alike, where an even number is shut */
   if (it.idea === 'shutters') { const k = it.level === 12 ? 3 : 2, light = D.inks[1], f = { 'where they are alike': l => new Set(l).size === 1, 'where an even number is shut': l => l.filter(q => q === 'b').length % 2 === 0 }; for (const n in f) if (ways_(b, D, it).some(a => { if (a === it.answer) return false; const y = board(D, a); return cells(y).every(([u, v]) => v % (k + 1) !== k ? 'b.'.includes(y.at(u, v)) : y.at(u, v) === (f[n](seq(k).map(j => y.at(u, v - 1 - j))) ? light : '.')); })) out.push('light ' + n); }
+  /* cloth: over and under in turn, or just a pile? A row that is orange wherever one can see it may not be blue under the cover */
+  if (it.idea === 'cloth' && pile(b) && !ways_(b, D, it).some(a => a === it.answer && pile(board(D, a)))) out.push('a pile of strips');
   /* edges: a covered edge cell that could be empty */
   if (it.idea === 'edges' && it.level < 12) for (const a of ways_(b, D, it)) { if (a === it.answer) continue; const y = board(D, a); if (cells(y).every(([u, v]) => !u || !v ? u + v > 0 || y.at(0, 0) === '.' : y.at(u, v) === (y.at(u, 0) === y.at(0, v) ? y.at(u, 0) : '.'))) { out.push('the edge may be empty'); break; } }
   return [...new Set(out)];
@@ -171,6 +175,7 @@ for (const idea of P.ideas) for (let level = idea.lv[0]; level <= idea.lv[1]; le
     for (const x of plain(D, it)) R.push(`${it.recipe}: “${x}”`);
     if (idea.id === 'films') for (const has of ['bg', 'og']) { const g = { w: b.w, h: b.h, at: (x, y) => { const c = b.at(x, y); return c === null || c === '?' ? c : has.includes(c) ? 'b' : '.'; } }, seen = cells(g).filter(q => g.at(...q) === 'b').length; for (const [id, f, need] of readings(D.w, D.h)) { if (/ [.bog]{4}$|<>/.test(id)) continue; const x = f(g); if (!x || x.n < need + 2 || seen < 4) continue; if (H.some(([u, v], k) => { const c = x.says[u + ',' + v]; return c !== undefined && c !== (has.includes(it.answer[k]) ? 'b' : '.'); })) R.push(`${it.recipe}: ${has[0]} alone: “${id}” (${x.n})`); } }
     for (const [id, c, v] of twins(b).concat(beside(b))) { const k = H.findIndex(q => q.join() === c); if (it.answer[k] !== v) R.push(`${it.recipe}: “${id}”`); }
+    if (idea.id === 'cloth' && level > 3) say(!pile(b), tag + ': what is in sight could be a mere pile of strips');
     if (idea.id === 'shutters' && level === 11) say(/sill/.test(P.plate(it, P.start(it), { w: 340, h: 400 })), tag + ': nothing shows where the second window begins');
     /* players without a rule */
     for (const [id, f] of Object.entries(PLAY)) { const a = H.map(([x, y]) => f(b, x, y)).join(''); S[id] = (S[id] || 0) + (a === it.answer); }
@@ -196,8 +201,8 @@ function hint(it, D, x, q) {
   return false;
 }
 
-/* two puzzles of the third review that had a second answer */
-for (const x of ['missing.grids~1~census~9~8m', 'missing.grids~1~census~9~on3hb9']) { const it = TR.remake(x); ok(!it || !plain(it.data, it).length, `${x}: ${it && plain(it.data, it)}`); }
+/* two puzzles of the third review and one of the last look that had a second answer */
+for (const x of ['missing.grids~1~census~9~8m', 'missing.grids~1~census~9~on3hb9', 'missing.grids~1~cloth~4~1x1t2mw']) { const it = TR.remake(x); ok(!it || !plain(it.data, it).length, `${x}: ${it && plain(it.data, it)}`); }
 
 /* ---------- what came out ---------- */
 const RULE = { card: 'upside down' };

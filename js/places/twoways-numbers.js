@@ -81,7 +81,7 @@
   /* ---------- rules about one step ----------
      [f(n, k), words(k)] */
   const STEPS = {
-    more: [(n, k) => n + k, k => `${num(k)} more`], less: [(n, k) => n - k, k => `${num(k)} less`], double: [n => 2 * n, () => 'double'], next: [(n, k) => (Math.floor(n / k) + 1) * k, k => k === 2 ? 'on to the next even number' : `on to the next number in the row ${k}, ${2 * k}, ${3 * k}`], ten: [n => (Math.floor(n / 10) + 1) * 10, () => 'on to the next ten'],
+    more: [(n, k) => n + k, k => `${num(k)} more`], less: [(n, k) => n - k, k => `${num(k)} less`], double: [n => 2 * n, () => 'double'], next: [(n, k) => (Math.floor(n / k) + 1) * k, k => k === 2 ? 'on to the next even number' : `on to the next number in the ${k} times table`], ten: [n => (Math.floor(n / 10) + 1) * 10, () => 'on to the next ten'],
     clock: [(n, k) => (n + k + 11) % 12 + 1, k => `${num(Math.abs(k))} ${Math.abs(k) === 1 ? 'hour' : 'hours'} ${k > 0 ? 'later' : 'earlier'} on a clock`], turn: [n => rev(n), () => 'the digits change places'], each: [(n, k) => (Math.floor(n / 10) + k + 10) % 10 * 10 + (n % 10 + k + 10) % 10, k => k > 0 ? `every digit ${num(k)} on, and after 9 comes 0` : `every digit ${num(-k)} back, and before 0 comes 9`], digits: [n => n + dsum(n), () => 'its own digits come on top'], ones: [n => n + n % 10, () => 'its last digit comes on top'], tens: [n => n + Math.floor(n / 10), () => 'its first digit comes on top']
   };
   const doStep = (r, n) => STEPS[r[0]][0](n, ...r.slice(1)), sayStep = r => STEPS[r[0]][1](...r.slice(1));

@@ -28,16 +28,16 @@
   /** From level 4 on such a player may be right now and then, but not often. */
   let now = null;                                                      // the draw that is running: its random stream, if its level is guarded
   const guard = idea => { const draw = idea.draw; idea.draw = (r, level) => { now = level < 4 ? null : r; const p = draw(r, level); now = null; return p; }; return idea; };
-  const tooEasy = (d, answer) => now && [['rarest', 0.25], ['above', 0.4], ['repeat', 0.4]].some(([who, keep]) => W.look(P[who](d)) === W.look(answer) && !now.chance(keep));
+  const tooEasy = (d, answer, two) => now && [['rarest', 0.25], ['above', two ? 1 : 0.4], ['repeat', two ? 1 : 0.4]].some(([who, keep]) => keep < 1 && W.look(P[who](d)) === W.look(answer) && !now.chance(keep));
   /** Checks a full table: every feature of the gap has one lightest rule, nothing as light (or up to `more` heavier: 1) says something else, and the untouched start is wrong.
-      o: { gap, cover: [[i, j]…], dir, why, right, more, trap: { move, a } | fn, law, needs: per feature, rules of which one must fit, upto: per feature, the weight up to which nothing may say something else } */
+      o: { gap, cover: [[i, j]…], dir, why, right, more, trap: { move, a } | fn, law, needs: per feature, rules of which one must fit, upto: per feature, the weight up to which nothing may say something else, two: it goes one of two ways, so the change of the row above is right half the time and nothing is held against it } */
   function build(full, o) {
     if (!legal(full)) return null;
     const [gi, gj] = o.gap, answer = full[gi][gj], t = full.map((row, i) => row.map((a, j) => i === gi && j === gj ? null : (o.cover || []).some(c => c[0] === i && c[1] === j) ? 0 : a));
     const d = { t, gap: o.gap, dir: o.dir || 'r', why: o.why }; for (const k of ['right', 'waves', 'door', 'doorSay']) if (o[k]) d[k] = o[k];
     if (W.look(P.start0(d)) === W.look(answer)) return null;
     if (o.quick && W.look(P.quick(d)) === W.look(answer)) return null;
-    if (tooEasy(d, answer)) return null;
+    if (tooEasy(d, answer, o.two)) return null;
     for (const f of [3, 1, 2, 0]) {
       const s = T.solve(t, o.gap, f, answer, o.more === undefined ? 1 : o.more); if (!s || !s.sure || s.best.says !== answer[f]) return null;
       if (T.readings(t, o.gap, f, answer).some(q => q.says !== answer[f] && P.fair(q))) return null;
@@ -144,17 +144,16 @@
   function decides(r, level, loud) {
     const g = loud ? r.pick([0, 2]) : 1, vals = g === 0 ? r.sample([0, 1, 2, 3], 2) : [2, 0], up = r.chance(0.5) ? 0 : 1, way = v => v === vals[up] ? 1 : -1, shapes = r.sample([0, 1, 2, 3], 3), z0 = r.int(3), f0 = [0, 2];
     const row = (v, fill, n, s) => { const a = [s === undefined ? r.pick(shapes) : s, fill, z0, n]; if (g === 0) a[0] = v; if (g === 1) a[1] = v; if (g === 2) a[2] = v; const b = a.slice(); b[3] += way(v); return [a, b]; };
-    const n = r.range(2, 3), v = r.pick(vals), o = vals.find(x => x !== v), start = x => way(x) > 0 ? r.range(1, 3) : r.range(2, 4); let rows, last;
-    if (!loud) { last = row(v, 0, n); rows = [row(o, 0, n, last[0][0]), row(v, 0, start(v)), row(v, 0, start(v)), row(o, 0, start(o)), row(r.pick(vals), 0, 0)]; const w = rows[4][0]; rows[4] = row(w[1], 0, start(w[1])); }
-    else { const L = r.pick(f0), M = 2 - L; last = row(v, L, n); rows = [row(o, L, n, last[0][0]), row(o, L, start(o)), row(v, L, start(v)), row(v, M, start(v)), row(v, M, start(v))]; }
+    const n = r.range(2, 3), v = r.pick(vals), o = vals.find(x => x !== v), start = x => way(x) > 0 ? r.range(1, 3) : r.range(2, 4); let rows, last; const most = r.chance(0.5), top = r.chance(0.5), near = r.chance(0.5);      // coins: do most rows, the first one and the one above go the way of the last one? So none of them tells anything
+    if (!loud) { last = row(v, 0, n); rows = [row(o, 0, n, last[0][0]), row(v, 0, start(v)), row(v, 0, start(v)), row(o, 0, start(o)), row(most ? v : o, 0, 0)]; const w = rows[4][0]; rows[4] = row(w[1], 0, start(w[1])); }
+    else { const L = r.pick(f0), M = 2 - L; last = row(v, L, n); rows = [row(o, L, n, r.chance(0.7) ? last[0][0] : undefined), row(o, L, start(o)), row(v, L, start(v)), row(v, M, start(v)), most ? row(v, M, start(v)) : row(o, M, start(o))]; }
     if (level === 8 && !loud) { const zs = [0, 2]; rows.concat([last]).forEach(q => { const z = r.pick(zs); q[0][2] = q[1][2] = z; }); }
-    rows = r.shuffle(rows).concat([last]); if (new Set(rows.map(q => W.look(q[0]))).size < 6) return null;
+    rows = r.shuffle(rows); for (const [i, yes] of [[0, top], [4, near]]) if ((rows[i][0][g] === v) !== yes) { const j = [1, 2, 3].find(j => (rows[j][0][g] === v) === yes); if (j === undefined) return null; [rows[i], rows[j]] = [rows[j], rows[i]]; }
+    rows.push(last); if (new Set(rows.map(q => W.look(q[0]))).size < 6) return null;
     const ways = rows.map(q => q[1][3] - q[0][3]); if (!ways.slice(0, 4).some((w, i) => w === ways[i + 1])) return null;
-    if (ways[0] === way(v) && r.chance(0.55)) return null;            // neither the first row nor the one above may give the answer away too often
-    if (ways[4] === way(v) && r.chance(0.35)) return null;
     const answer = last[1], without = answer.slice(); without[3] = n - way(v);
     const name = x => W.yes.noun(['is', g, x]), A = name(vals[up]), B = name(vals[1 - up]);
-    return build(rows, { gap: [5, 1], needs: { 3: ['switch'] }, ask: 'Build the last one.', right: `${W.cap(A)} get one more, ${B} one fewer.`, why: loud ? `Look at the ${g ? 'size' : 'shape'}: ${A} get one more, ${B} one fewer. Full or empty doesn’t matter.` : `The filling decides: ${A} get one more, ${B} one fewer. Shape${level === 8 ? ', size' : ''} and number don’t matter.`,
+    return build(rows, { gap: [5, 1], two: true, needs: { 3: ['switch'] }, ask: 'Build the last one.', right: `${W.cap(A)} get one more, ${B} one fewer.`, why: loud ? `Look at the ${g ? 'size' : 'shape'}: ${A} get one more, ${B} one fewer. Full or empty doesn’t matter.` : `The filling decides: ${A} get one more, ${B} one fewer. Shape${level === 8 ? ', size' : ''} and number don’t matter.`,
       door: { f: 3, id: 'switch', g: loud ? 1 : 3 }, law: { without }, waves: [vals[up], vals[1 - up]].map(x => rows.flatMap((q, i) => q[0][g] === x ? (i === 5 ? [[i, 0]] : [[i, 0], [i, 1]]) : [])).concat([[[5, 0], [5, 1]]]) });
   }
   /** Rows of three: whether the first two have the same shape decides what the last one looks like. */
@@ -176,7 +175,7 @@
     if (level === 12) { const zs = r.shuffle([0, 1, 2]); rows.forEach(q => q.forEach((a, j) => { a[2] = zs[j]; })); }
     const gap = [r.range(1, 3), 2], me = rows[gap[0]], prev = me[1], answer = me[2], without = answer.slice(); without[3] = prev[3] - way(prev[1]); if (without[3] < 1 || without[3] > 4) return null;
     const A = up ? 'full' : 'empty', B = up ? 'empty' : 'full';
-    return build(rows, { gap, needs: { 1: ['ends'], 3: ['sets'] }, right: 'Each one says how it goes on.', why: `Each piece says how it goes on: after ${up ? 'a full' : 'an empty'} one comes one more, after ${up ? 'an empty' : 'a full'} one comes one fewer.`, law: { without } });
+    return build(rows, { gap, needs: { 1: ['ends'], 3: ['sets'] }, right: 'Each one says how it goes on.', why: `After ${up ? 'a full' : 'an empty'} one comes one more, after ${up ? 'an empty' : 'a full'} one comes one fewer. The last one is filled like the first.`, law: { without } });
   }
 
   /* ---------- the opening ---------- */

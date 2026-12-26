@@ -1,7 +1,7 @@
 /* The eighty-four cases of the fourth build: node tests/cases4.test.mjs [seeds] [show]
    Checks: what tests/cases_shared.mjs asks of every case · every bet worked out a second time from the words on the screen (AGAIN: nothing of js/cases/worlds.js is used there; the examples a caption names are read from the caption) ·
    the numbers of the objections and of the checks (FACT, SETTLE) · the findings of the first review and of the builder: each of these checks fails on the text it was written for. */
-import { load, ok, end } from './load.mjs'; import { bank, draws as many, eq, habits, numbers, nums, pictures, sentences, shown, stories } from './cases_shared.mjs';
+import { load, ok, end } from './load.mjs'; import { bank, draws as many, eq, habits, named, numbers, nums, pictures, sentences, shown, stories } from './cases_shared.mjs';
 const TR = load(), SEEDS = +process.argv[2] || 150, SHOW = process.argv[3], K = bank(TR, 'cases4.js', { bet: 61, objection: 60, settle: 31 }, { bet: 34, objection: 32, settle: 18 }), { src, fresh, all } = K;
 for (const x of ['twopots', 'cutthendye', 'onespoon', 'frontcar']) ok(!all.includes(x), x + ' is left out after the reviews');
 
@@ -131,4 +131,8 @@ shown(K); habits(K); sentences(K, ['sixjune', 'mostabove', 'freetomorrow', 'bill
   for (const F of [['landearlier', 'friday13', 'timerclock', 'daybefore', 'sixjune', 'nextfriday', 'daymonth', 'wholehour'], ['fridgeopen', 'boilhigher', 'dialup', 'milkfirst', 'suntherm', 'coldmetal'], ['keyswap', 'lastsure', 'everykey'], ['bounce', 'tooearly', 'onetick', 'busgone']]) for (const a of F) for (const b of F) if (a !== b) ok((TR.cases.twins[a] || []).includes(b), `${a} and ${b} are kept apart`);
   /* the fact that matters is not always one of the long ones */
   { let short = 0, n = 0; for (const c of Object.values(O)) for (const it of draws('objection', c.id, 100)) if (it.answer !== 'stand') { const L = it.data.facts.map(x => x.length); n++; short += L[it.answer] === Math.min(...L) ? 1 : 0; } console.log(`objection: the right fact is the shortest in ${(short / n).toFixed(2)}`); ok(short / n > 0.12, 'objection: the right fact is hardly ever the shortest: ' + (short / n).toFixed(2)); } }
+/* one word for one thing: whatever can't be known is called “Can’t be known” on every button of a bet, and a gate's numbers and cards go in, they don't get in */
+{ const seen = new Set(); for (const i of TR.places.bet.ideas) for (let s = 1; s <= 12; s++) { const it = TR.make('bet', i.id, 1 + s % 12, s); if (it) for (const o of it.data.opts) seen.add(o); } const other = [...seen].filter(o => /known|tell/i.test(o) && o !== 'Can’t be known'); ok(seen.has('Can’t be known') && !other.length, 'another word for “Can’t be known”: ' + other.join(' · ')); for (const t of ['guess', 'guess.numbers']) ok(!/\bgets? in\b/.test(TR.places[t].how) && !TR.places[t].ideas.some(i => { const it = TR.make(t, i.id, i.lv[0], 1); return it && /\bgets? in\b/.test(it.ask); }), t + ': cards get in where they should go in'); }
+/* after the last look at all puzzles: “Near half” stood nowhere on the screen */
+{ const n = named(TR); ok(TR.places.bet.ideas.length > 100 && n > 8000, 'bets read: ' + n); console.log(`${n} names in the solutions of all ${TR.places.bet.ideas.length} bets read: each stands on the option`); }
 end('cases4');

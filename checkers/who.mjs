@@ -70,7 +70,7 @@ export function solve(page) {
     if (r === 'Nobody has their own umbrella.') rules.push(T => T[0].every((x, i) => page.things[0][x] !== page.people[i] + '’s umbrella'));
     else if (r === 'Nobody has their own present.') rules.push(T => T[0].every((x, i) => page.things[0][x] !== page.people[i] + '’s present'));
     else if (r === 'Nobody has two things of the same colour.') { const c = (k, x) => page.things[k][x].split(' ')[0]; rules.push(T => T[0].every((x, i) => c(0, x) !== c(1, T[1][i]))); }
-    else if (r === 'They come one after another, and each takes the best that is left.') { const seq = pick(n, n); rules.push(T => seq.some(o => { const left = new Set(page.things[0]); return o.every(i => { const x = page.likes[page.people[i]].find(y => left.has(y)); left.delete(x); return page.things[0][T[0][i]] === x; }); })); }
+    else if (r === 'They come one after another, nobody saw in what order, and each takes the best that is left.') { const seq = pick(n, n); rules.push(T => seq.some(o => { const left = new Set(page.things[0]); return o.every(i => { const x = page.likes[page.people[i]].find(y => left.has(y)); left.delete(x); return page.things[0][T[0][i]] === x; }); })); }
     else if (r === 'Nobody home? Then one of the others who is home keeps the parcel.') rules.push(T => T[0].every(x => T[0][x] === x)); else throw new Error('no such rule: ' + r);
   }
   const tests = page.clues.map(t => readClue(page, t)), rows = page.things.map(l => /parcel/.test(page.ask) ? any(n, n) : pick(l.length, n)); let T = rows[0].map(r => [r]); if (rows[1]) T = T.flatMap(a => rows[1].map(b => [a[0], b]));

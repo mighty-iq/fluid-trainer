@@ -8,8 +8,8 @@
   const tray = (r, rule, ins, f, g) => { const a = all.filter(n => fits(rule, n) && (!f || f(n))), b = all.filter(n => !fits(rule, n) && (!g || g(n))); return a.length < ins || b.length < 8 - ins ? null : r.sample(a, ins).concat(r.sample(b, 8 - ins)); };
   /** Places of the cards that go in (yes) or stay out (no), mixed; first those that pass a test. */
   const pick = (d, r, side, f) => { const l = r.shuffle(d.cards.map((_, i) => i).filter(i => fits(d.rule, d.cards[i]) === side && !d.given.includes(i))); return f ? l.filter(i => f(d.cards[i])).concat(l.filter(i => !f(d.cards[i]))) : l; };
-  const half = (d, a, b) => { const n = Math.ceil(d.budget / 2); return a.slice(0, n).concat(b.slice(0, d.budget - n)); }, ins = (l, d) => l.filter(n => fits(d.rule, n)), outs = (l, d) => l.filter(n => !fits(d.rule, n)), row = k => `${k}, ${2 * k}, ${3 * k}`;
-  /** Two of these that have nothing in common: no row, no last digit (and, if all, not both even or both odd). */
+  const half = (d, a, b) => { const n = Math.ceil(d.budget / 2); return a.slice(0, n).concat(b.slice(0, d.budget - n)); }, ins = (l, d) => l.filter(n => fits(d.rule, n)), outs = (l, d) => l.filter(n => !fits(d.rule, n));
+  /** Two of these that have nothing in common: no times table, no last digit (and, if all, not both even or both odd). */
   const apart = (l, all) => { for (const x of l) for (const y of l) if (x < y && !P.PROPS.some(p => (all || p.length > 1) && fits(p, x) && fits(p, y))) return [x, y]; return null; };
 
   /** One number from each side with the border exactly halfway, so that the Sorter can find it in the player's own words. q: the border, X: numbers on its side, Y: the others. Then the rest: none of them nearer. */
@@ -43,9 +43,9 @@
     const rule = r.pick(at(level, 6, [['row', 3], ['row', 5]], [['row', 3], ['row', 5], ['row', 7]]));
     return { rule, deaf: true, cards: tray(r, rule, 5), par: at(level, 6, [2, 2], [2, 3]), luck: at(level, 6, 0.2, 0.1), quick: (d, q) => half(d, pick(d, q, true), pick(d, q, false)), want: (l, d) => outs(l, d).length === 0, why: (d, l) => `What stays out tells this one nothing. ${l.slice(0, -1).join(', ')} and ${l[l.length - 1]} go in, and of its ideas only yours fits them all.` };
   });
-  add('butfirst', [7, 8], 'First it thinks that one row or one last digit stays out. Two that share nothing take that away.', (r, level) => {
+  add('butfirst', [7, 8], 'First it thinks that one times table or one last digit stays out. Two that share nothing take that away.', (r, level) => {
     const rule = level === 7 ? r.pick([['even'], ['odd']]) : ['row', r.pick([3, 4, 6])];
-    return { rule, order: ['but', 'border', 'parity', 'row', 'digit'], cards: tray(r, rule, 4), par: at(level, 7, [2, 3], [3, 4]), luck: at(level, 7, 0.15, 0.08), quick: plain, want: (l, d) => !!apart(outs(l, d)), why: (d, l) => `${apart(outs(l, d)).join(' and ')} stay out and share no row and no last digit. So it can’t be one row or last digit that stays out.` };
+    return { rule, order: ['but', 'border', 'parity', 'row', 'digit'], cards: tray(r, rule, 4), par: at(level, 7, [2, 3], [3, 4]), luck: at(level, 7, 0.15, 0.08), quick: plain, want: (l, d) => !!apart(outs(l, d)), why: (d, l) => `${apart(outs(l, d)).join(' and ')} stay out and share no times table and no last digit. So what stays out isn’t one table or last digit.` };
   });
   add('digitfirst', [7, 9], 'It looks at the last digit first. Show the same last digit once in and once out.', (r, level) => {
     const b = 5 * r.range(5, 13), rule = level === 9 ? r.pick([['row', 3], ['row', 4]]) : level === 8 ? ['row', r.pick([3, 4, 6, 7])] : r.pick([['more', b], ['less', b]]), pool = all.filter(n => level < 8 ? Math.abs(n - b) < 30 : n < 80), X = pool.filter(n => fits(rule, n)), Y = pool.filter(n => !fits(rule, n)), e = r.range(0, 9), end = l => r.pick(l.filter(n => n % 10 === e)); let x, y, more = [];

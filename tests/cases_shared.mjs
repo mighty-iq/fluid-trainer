@@ -40,6 +40,13 @@ export function numbers(TR, again, zero, fact) {
     } };
 }
 
+/** The solution of a bet calls the better option by words that stand on that option: all bets of all builds. */
+export function named(TR) {
+  const low = s => s.toLowerCase().replace(/[“”.!?]/g, '').trim(); let n = 0;
+  for (const i of TR.places.bet.ideas) for (let s = 1; s <= 40; s++) { const it = TR.make('bet', i.id, 1 + s % 12, s); if (!it) continue; const d = it.data, better = low(d.opts[it.answer]); for (const k of ['say', 'why']) { const m = /^(?:“([^”]+)”|(.+?)) was the better bet\. /.exec(d[k]), name = m && low(m[1] || m[2]).replace(/^the /, ''); n++; ok(!!name && better.includes(name), `${i.id}: the solution says “${m && (m[1] || m[2])}”, and the option says “${d.opts[it.answer]}”`); } }
+  return n;
+}
+
 /** Every row of every bet: it is dealt, the world says what the case says, and its picture has no holes and stays in its frame. */
 export function pictures({ TR, src, fresh }) {
   const V = TR.caseViews;

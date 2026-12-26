@@ -1,7 +1,7 @@
 /* Enough?: a picture, sometimes a note or two, and a question. Is it settled yet? The place lists every world that fits what is shown:
-   one answer in all of them = settled, two different answers = "Can't be known yet".
+   one answer in all of them = settled, two different answers = "Can't be known".
 
-   item.data = { set, form: 'who' (which one is it, or can't be known yet) | 'clue' (which fact would settle it, or is it settled already) | 'leaf' (which leaf has to go),
+   item.data = { set, form: 'who' (which one is it, or can't be known) | 'clue' (which fact would settle it, or is nothing more needed) | 'leaf' (which leaf has to go),
                  opts: [what can be the answer, in words], notes: [facts in words under the picture], more: [the facts on offer], voice: the option the Voice is sure of, why, … }
      set 'scale'   n parcels, facts: [{ l: [parcels], r: [parcels], s: 1 left goes down · 0 level · -1 right goes down }], q: 'most' | 'least'
      set 'times'   rows: [{ name, t: [hour, tens, ones], hide: [tens?, ones?] }], q: 'first' | 'last' | 'at' (v: the time asked for), sorted: the list runs from early to late, apart: no two buses in the same minute,
@@ -12,7 +12,7 @@
      set 'hooks'   people, coat: [is it on the hook?], rule: 'out' (nobody goes out without it) | 'in' (whoever is at home has hung it up), q: 'sing' (somebody inside) | 'ring' (somebody outside)
      set 'bill'    things: [{ one, many, p }], total, counts under leaves, the question: how many of the first; or pieces: how many things in all, tens: only the first digit of the total can be read
      set 'sum'     n different whole numbers with a sum, most: none is higher, hide: which is under the leaf (0 the lowest …), friend: did somebody who saw it know all of them?, ask: which one is asked for
-   answer    = 't0' … an option · 'x' can't be known yet · 'k0' … a fact on offer · 's' it is settled already
+   answer    = 't0' … an option · 'x' can't be known · 'k0' … a fact on offer · 's' nothing more needed
    work      { pick } */
 (function () {
   'use strict';
@@ -278,8 +278,8 @@
   const told = (d, k) => d.form === 'leaf' ? `the leaf on ${d.rows[d.leaves[k]].name}` : set(d).say(d.more[k], d);
   function tools(d, w) {
     const b = (id, html, cls, label) => `<button class="key enough-key${cls ? ' ' + cls : ''}" data-do="${id}" aria-pressed="${w.pick === id}"${label ? ` aria-label="${esc(label)}"` : ''}>${html}</button>`;
-    if (d.form === 'who') return `<div class="enough-opts"><div class="enough-row" style="--n:${d.opts.length}">${d.opts.map((t, i) => b('t' + i, `${set(d).icon(d, i)}<b>${esc(t)}</b>`, '', set(d).name(d, i))).join('')}</div>${b('x', '<b>Can’t be known yet</b>', 'enough-wide')}</div>`;
-    const pics = d.set === 'scale' && d.form === 'clue'; return `<div class="enough-opts"><div class="enough-row${pics ? ' enough-pics' : d.form === 'leaf' ? '' : ' enough-facts'}" style="--n:${pics || d.form === 'leaf' ? 3 : 2}">${range(3).map(k => b('k' + k, pics ? offer(d, k) : `<b>${d.form === 'leaf' ? `${LEAF}${esc(d.rows[d.leaves[k]].name)}` : offer(d, k)}</b>`, '', told(d, k))).join('')}${pics || d.form === 'leaf' ? '' : b('s', '<b>It is settled already</b>')}</div>${pics || d.form === 'leaf' ? b('s', '<b>It is settled already</b>', 'enough-wide') : ''}</div>`;
+    if (d.form === 'who') return `<div class="enough-opts"><div class="enough-row" style="--n:${d.opts.length}">${d.opts.map((t, i) => b('t' + i, `${set(d).icon(d, i)}<b>${esc(t)}</b>`, '', set(d).name(d, i))).join('')}</div>${b('x', '<b>Can’t be known</b>', 'enough-wide')}</div>`;
+    const pics = d.set === 'scale' && d.form === 'clue'; return `<div class="enough-opts"><div class="enough-row${pics ? ' enough-pics' : d.form === 'leaf' ? '' : ' enough-facts'}" style="--n:${pics || d.form === 'leaf' ? 3 : 2}">${range(3).map(k => b('k' + k, pics ? offer(d, k) : `<b>${d.form === 'leaf' ? `${LEAF}${esc(d.rows[d.leaves[k]].name)}` : offer(d, k)}</b>`, '', told(d, k))).join('')}${pics || d.form === 'leaf' ? '' : b('s', '<b>Nothing more needed</b>')}</div>${pics || d.form === 'leaf' ? b('s', '<b>Nothing more needed</b>', 'enough-wide') : ''}</div>`;
   }
 
   /* ---------- the run ---------- */
@@ -299,13 +299,13 @@
     const o = can(d, more(d, k)), l = keys(o).filter(x => x >= 0).sort((x, y) => (y === a) - (x === a) || x - y), two = [[l[0], o[l[0]]], [l[1] === undefined ? -1 : l[1], o[l[1] === undefined ? -1 : l[1]]]], plus = plusOf(d, k);
     return { two, steps: (k === undefined ? [] : [Object.assign(pic(d, {}, k), { t: 'plus' })]).concat({ at: 'low', show: worlds(d, [two[0], [0, null]], plus), ok: true, t: 'w0' }, { at: 'low', show: worlds(d, two, plus), ok: true, t: 'w1' }) };
   }
-  /** The two worlds that are shown when it can't be known yet: [[option, world], [option, world]]. The sentences name the same two. */
+  /** The two worlds that are shown when it can't be known: [[option, world], [option, world]]. The sentences name the same two. */
   E.pair = d => both(d, d.voice).two;
   const fail = steps => steps.map((s, i) => i < steps.length - 1 ? s : Object.assign({}, s, { ok: false }));
 
   const P = TR.place({
     id: 'enough', name: 'Enough?', version: 1,
-    how: 'Is it settled yet? If only one answer fits what you see, tap it. If two different answers fit, tap “Can’t be known yet”. Sometimes you choose the fact that would settle it. Everything in the picture and on the notes is true. The Voice is always sure and only sometimes right.',
+    how: 'Is it settled yet? If only one answer fits what you see, tap it. If two different answers fit, tap “Can’t be known”. Sometimes you choose the fact that would settle it. Everything in the picture and on the notes is true. The Voice is always sure and only sometimes right.',
     levels: ['Only what is asked', 'What is under the leaf?', 'Two ways, one end', 'What is missing?', 'One fact decides', 'Somebody else knew it'],
     ideas: [], script: {},
     controls: () => ({ ask: 'Which parcel is the heaviest?', level: 1, retry: false, data: { set: 'scale', form: 'who', n: 3, q: 'most', facts: [{ l: [0], r: [1], s: 1 }], notes: [], more: null, opts: ['A', 'B', 'C'], voice: 0, why: 'C was never on a scale. C can be the heaviest or the lightest.' }, answer: 'x',
@@ -322,7 +322,7 @@
       const d = it.data, right = a === it.answer, y = settled(d), k = a[0] === 'k' ? +a[1] : undefined, end = right ? 'right' : 'breaks', V1 = mood => ({ at: 'low', show: voice(d, mood), ok: true, t: 'v' });
       if (a === 'x' || a === 's') {
         const open = y === null, m = open ? both(d, d.voice) : null; if (open) return { end, say: right ? 'Both of these fit, with two different answers.' : 'It isn’t settled: both of these fit.', steps: right ? m.steps : fail(m.steps) };
-        const c = cross(d, y); return { end, say: right ? `Everything else is out. It was settled already.` : `It can be known: only ${short(d, y)} is left.`, steps: right ? c : fail(c) };
+        const c = cross(d, y); return { end, say: right ? `Everything else is out. Nothing more was needed.` : `It can be known: only ${short(d, y)} is left.`, steps: right ? c : fail(c) };
       }
       if (k === undefined) {
         const x = +a[1]; if (right) return { end, say: `Everything else is out. Only ${short(d, y)} fits.`, steps: cross(d, y) };
@@ -339,7 +339,7 @@
     words(it, w) {
       const d = it.data, s = { scale: () => d.facts.map((f, i) => `Scale ${i + 1}: ${list(f.l.map(j => LET[j]))} on the left, ${list(f.r.map(j => LET[j]))} on the right. ${f.s ? `The ${f.s > 0 ? 'left' : 'right'} side goes down.` : 'Both sides are level.'}`).join(' ') + (idle(d).length ? ` On no scale: ${list(idle(d).map(j => LET[j]))}.` : ''), times: () => 'Timetable: ' + d.rows.map(r => `${r.name} ${shown(r).replace(/▓/g, ' leaf ')}`).join('; ') + '.', order: () => `Timetable: ${list(d.rows.map(r => r.name))}. All times are under leaves.`, ship: () => `Bus ${shown(d.bus).replace(/▓/g, ' leaf ')}. Ships: ${d.rows.map(r => r.name + ' ' + clock(S.ship.at(r))).join(', ')}.`,
         snow: () => `${cap(NUM[d.n])} houses. Prints lead ${list(d.trails.map(t => `from ${t[0] + 1} to ${t[1] + 1}`))}.`, hooks: () => `Hooks: ${d.people.map((x, i) => `${x.name}, ${d.coat[i] ? 'coat' : 'empty'}`).join('; ')}.`, bill: () => `A bill: some ${list(d.things.map(x => `${x.many} at ${x.p} each`))}, ${d.pieces ? `${d.pieces} things, together ${d.tens} and a digit under a leaf` : `together ${d.total}`}. The numbers of things are under leaves.`, sum: () => `A note: ${d.n || 3} parcels, whole kilos, all different, together ${d.total} kilos. The number for the ${RANK(d.n)[d.hide]} is under a leaf. ${d.people[0].name}: I saw the number. ${d.friend ? `So I know all ${some(d)}.` : `I still don’t know all ${some(d)}.`}` }[d.set]();
-      return `${s} ${(d.lines || []).concat(d.notes.map((_, i) => words(d, i))).join(' ')} The Voice: ${set(d).voice(d, d.voice)}`.replace(/\s+/g, ' ') + (d.form !== 'who' ? ` On offer: ${range(3).map(k => told(d, k)).join(' ')}` : '') + (w.pick === null ? '' : ` You say: ${w.pick === 'x' ? 'can’t be known yet' : w.pick === 's' ? 'it is settled already' : w.pick[0] === 'k' ? told(d, +w.pick[1]) : d.opts[+w.pick[1]]}.`);
+      return `${s} ${(d.lines || []).concat(d.notes.map((_, i) => words(d, i))).join(' ')} The Voice: ${set(d).voice(d, d.voice)}`.replace(/\s+/g, ' ') + (d.form !== 'who' ? ` On offer: ${range(3).map(k => told(d, k)).join(' ')}` : '') + (w.pick === null ? '' : ` You say: ${w.pick === 'x' ? 'can’t be known' : w.pick === 's' ? 'nothing more needed' : w.pick[0] === 'k' ? told(d, +w.pick[1]) : d.opts[+w.pick[1]]}.`);
     },
     looks: it => it.data.form === 'who' ? [{ pick: 'x' }] : [{ pick: 's' }, { pick: 'k1' }],
     thumb(it, b) { const d = it.data, a = it.answer, t = a === 'x' ? '?' : a === 's' ? '✓' : a[0] === 'k' ? '+' : d.opts[+a[1]]; return `<svg viewBox="0 0 160 72" width="${b.w}" height="${b.h}"><g fill="var(--panel)" stroke="currentColor" stroke-width="2.200">${a === 'x' ? '<rect x="24" y="10" width="50" height="52" rx="7"/><rect x="86" y="10" width="50" height="52" rx="7"/>' : '<rect x="44" y="10" width="72" height="52" rx="7"/>'}</g>${(a === 'x' ? [[49, '?'], [111, '?']] : [[80, t]]).map(([x, s]) => `<text x="${x}" y="${String(s).length > 2 ? 43 : 47}" text-anchor="middle" font-size="${String(s).length > 2 ? 17 : 30}" font-weight="800">${esc(s)}</text>`).join('')}</svg>`; }

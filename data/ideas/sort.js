@@ -12,8 +12,26 @@
     return vote >= 0;
   }
 
+  /** Readings that the library doesn't hold and that are as plain as a rule of two parts: two sentences about a card joined by "and" ("there is a full one, and the one in the middle isn't full"). They only weed: no card is ever explained by one.
+      'two': all such pairs · 'alone': one stands alone as the biggest, smallest, fullest, emptiest */
+  const SAY = {};
+  function sentences(n) {
+    if (SAY[n]) return SAY[n]; const l = [], spots = n > 2 && n % 2 ? [0, n >> 1, n - 1] : [0, n - 1];
+    for (const f of ALL) { for (const v of vals(f)) { l.push(c => c.some(p => p[f] === v), c => !c.some(p => p[f] === v)); for (const i of spots) l.push(c => c[i][f] === v, c => c[i][f] !== v); } if (n > 2) l.push(c => c[0][f] === c[n - 1][f], c => c[0][f] !== c[n - 1][f]); l.push(c => c.every(p => p[f] === c[0][f]), c => c.some(p => p[f] !== c[0][f])); }
+    return SAY[n] = l;
+  }
+  const alone = [1, 2].flatMap(f => [1, -1].map(d => c => { const m = Math.max(...c.map(p => d * p[f])); return c.filter(p => d * p[f] === m).length === 1; }));
+  /** Those of them that put every shown card on its side and answer otherwise for one of `all`: [what each says about `all`]. */
+  function beside(kind, n, shown, side, all, truth) {
+    const out = [], keep = says => { if (says.some((s, i) => s !== truth[i])) out.push(says); }; if (kind === 'alone') { for (const f of alone) if (shown.every((c, i) => f(c) === side[i])) keep(all.map(f)); return out; }
+    const ins = shown.filter((_, i) => side[i]), no = shown.filter((_, i) => !side[i]), l = sentences(n).filter(f => ins.every(f)).map(f => ({ f, no: no.map(f), says: null })), of = x => x.says = x.says || all.map(x.f);
+    for (let i = 0; i < l.length; i++) for (let j = i; j < l.length; j++) if (l[i].no.every((v, k) => !(v && l[j].no[k]))) { const a = of(l[i]), b = of(l[j]); keep(a.map((v, k) => v && b[k])); }
+    return out;
+  }
+
   /** o: { rule, n: figures on a card (or a list of numbers), part: makes a figure, vary, ins, outs: functions that make cards of a kind that should be seen, yes, no: how many of each,
-          doors: rules that are half of the truth: they come first when the wrong door is chosen, most, two: every card is two couples, lock: [places that may be fixed], nail: makes the fixed figure, known: a look of it that a card inside shows at that place, ok: a card that may turn up at all, first: a card that may stand there at the start, right, why, fool: false if a player who goes by likeness may get it right, true if not even below height 4 } */
+          doors: rules that are half of the truth: they come first when the wrong door is chosen, most, two: every card is two couples, lock: [places that may be fixed], nail: makes the fixed figure, known: a look of it that a card inside shows at that place, ok: a card that may turn up at all, first: a card that may stand there at the start, right, why, fool: false if a player who goes by likeness may get it right, true if not even below height 4,
+          weed: 'two' or 'alone': readings beside the library that the board has to speak against as well } */
   function build(r, level, o) {
     const rule = o.rule, ns = [].concat(o.n), goes = c => R.fits(rule, c), form = level > 6, room = { 1: o.yes || (level < 4 ? 3 : 4), 0: o.no || (level < 3 ? 3 : 4) };
     const ok = o.ok || (() => true), card = () => { for (;;) { const c = Array.from({ length: r.pick(ns) }, (_, i) => o.part(i)); if (ok(c)) return c; } }, seen = new Set(), pool = { 1: [], 0: [] };
@@ -31,13 +49,14 @@
     // every rule that could be meant instead; two rules that never differ here are one rule
     const all = pool[1].concat(pool[0], Array.from({ length: 12 }, card)), truth = all.map(goes), side0 = shown.map(goes); let alive = [];
     for (const q of lib) { if (q.w > Math.max(lim, own + 2.5)) break; let k = 0; while (k < shown.length && q.t(shown[k]) === side0[k]) k++; if (k < shown.length || JSON.stringify(q.r) === id) continue; const says = all.map(q.t); if (says.some((s, i) => s !== truth[i])) alive.push({ q, says, light: q.w <= lim }); }
+    if (o.weed) for (const says of beside(o.weed, ns[0], shown, side0, all, truth)) alive.push({ q: null, says, light: true });
     const index = new Map(all.map((c, i) => [c, i]));
     while (room[1] + room[0] > 0) {      // the card that speaks against most of them comes next
       let best = null, top = -1; for (const t of [1, 0]) if (room[t]) for (const c of pool[t]) { const i = index.get(c); let k = r() * 0.3 + room[t] * 0.01; for (const a of alive) if (a.says[i] !== !!t) k += a.light ? 1 : 0.2; if (k > top) { top = k; best = c; } }
       if (!best) return null; const i = index.get(best); alive = alive.filter(a => a.says[i] === truth[i]); add(best);
     }
     if (alive.some(a => a.light)) return null; alive = alive.map(a => a.q);
-    if (form) { const wild = Array.from({ length: 80 }, () => Array.from({ length: ns[0] }, (_, i) => { const p = o.part(i); for (const f of o.most > 1 ? [0, 1, 2, 3] : ALL) if (r.chance(0.5)) p[f] = r.pick(vals(f)); return p; })).concat(all), right = wild.map(goes); for (const q of lib) { if (q.w > lim) break; if (JSON.stringify(q.r) !== id && shown.every(c => q.t(c) === goes(c)) && wild.some((c, i) => q.t(c) !== right[i])) return null; } }      // what the pool never showed the player may still build
+    if (form) { const wild = Array.from({ length: 80 }, () => Array.from({ length: ns[0] }, (_, i) => { const p = o.part(i); for (const f of o.most > 1 ? [0, 1, 2, 3] : ALL) if (r.chance(0.5)) p[f] = r.pick(vals(f)); return p; })).concat(all), right = wild.map(goes); for (const q of lib) { if (q.w > lim) break; if (JSON.stringify(q.r) !== id && shown.every(c => q.t(c) === goes(c)) && wild.some((c, i) => q.t(c) !== right[i])) return null; } if (o.weed && beside(o.weed, ns[0], shown, shown.map(goes), wild, right).length) return null; }      // what the pool never showed the player may still build
     // the lazy rule: the light one that is true of most cards. The cards that speak against it don't come first
     const side = shown.map(goes), half = (o.doors || []).map(x => lib.find(q => TR.same(q.r, x))).filter(q => q && shown.some((c, i) => q.t(c) !== side[i])), lazy = half.concat(lib.filter(q => q.w <= Math.min(2.5, own) && !q.odd).map(q => ({ q, n: shown.reduce((n, c, i) => n + (q.t(c) === side[i]), 0) })).filter(x => x.n < shown.length).sort((a, b) => b.n - a.n || a.q.w - b.q.w).slice(0, 10).map(x => x.q));
     const order = (l, t, q) => { const x = r.shuffle(l); if (q && x.length > 2 && q.t(x[0]) !== t) { const j = x.findIndex(c => q.t(c) === t); if (j > 0) [x[0], x[j]] = [x[j], x[0]]; } return x; };
@@ -110,7 +129,7 @@
     { id: 'only', lv: [3, 5], say: 'One of a kind on every card: none is too few, two are too many.',
       draw(r, level) {
         const f = level === 3 ? 0 : r.pick([0, 1, 2]), v = r.pick(f === 2 ? [0, 2] : vals(f)), vary = level === 3 ? [0, r.pick([1, 2])] : ALL, part = figures(r, vary), not = () => { const p = part(); if (p[f] === v) p[f] = r.pick(vals(f).filter(x => x !== v)); return p; }, is = () => { const p = part(); p[f] = v; return p; };
-        return build(r, level, { rule: ['exact', f, v, 1], n: 3, vary, part, ins: [() => r.shuffle([is(), not(), not()])], outs: [() => r.shuffle([is(), is(), not()]), () => [not(), not(), not()]], right: 'There can only be one.', why: `There is always exactly one ${thing(f, v)}. None is too few, two are too many.` });
+        return build(r, level, { rule: ['exact', f, v, 1], n: 3, weed: 'alone', vary, part, ins: [() => r.shuffle([is(), not(), not()])], outs: [() => r.shuffle([is(), is(), not()]), () => [not(), not(), not()]], right: 'There can only be one.', why: `There is always exactly one ${thing(f, v)}. None is too few, two are too many.` });
       } },
     { id: 'ends', lv: [3, 5], say: 'Only the two ends count, and they have to match.',
       draw(r, level) {
@@ -132,7 +151,7 @@
     { id: 'cats', lv: [5, 6], say: 'Two kinds that are never on the same card; each of them alone may go in.',
       draw(r, level) {
         const f = r.pick([0, 0, 1]), [v, u] = two(r, f), part = figures(r, ALL), rest = vals(f).filter(x => x !== v && x !== u), of = (...l) => () => r.shuffle(l.map(x => { const p = part(); p[f] = x === 'v' ? v : x === 'u' ? u : r.pick(rest); return p; }));
-        return build(r, level, { rule: ['never', f, v, f, u], n: 3, vary: ALL, part, ins: [of('v', '-', 'v'), of('u', '-', 'u'), of('v', '-', '-'), of('u', '-', '-')], outs: [of('v', 'u', '-'), of('v', 'u', 'u'), of('v', 'v', 'u')], right: 'Like cat and dog: never in one room.', why: `Never ${A(f, v)} and ${A(f, u)} together. One without the other may go in.` });
+        return build(r, level, { rule: ['never', f, v, f, u], n: 3, weed: 'two', vary: ALL, part, ins: [of('v', '-', 'v'), of('u', '-', 'u'), of('v', '-', '-'), of('u', '-', '-')], outs: [of('v', 'u', '-'), of('v', 'u', 'u'), of('v', 'v', 'u')], right: 'Like cat and dog: never in one room.', why: `Never ${A(f, v)} and ${A(f, u)} together. One without the other may go in.` });
       } },
     { id: 'onemore', lv: [4, 6], say: 'One more on one side, or two more. Exactly that many, always on the same side or on either.', set: r => ({ any: r.chance(1 / 3), d: r.pick([1, -1]), k: r.range(1, 2) }),
       draw(r, level, { any, d, k }) {
@@ -144,13 +163,13 @@
     { id: 'sandwich', lv: [5, 6], say: 'The ends are alike and the middle is different. Three alike stay out.',
       draw(r, level) {
         const f = r.pick(ALL), part = figures(r, level === 5 ? [f, r.pick(ALL.filter(g => g !== f))] : ALL), set = (...l) => { const [x, y, z] = r.shuffle(vals(f)), by = { x, y, z }; return l.map(k => { const p = part(); p[f] = by[k]; return p; }); };
-        return build(r, level, { rule: ['oddat', f, 'mid'], n: 3, vary: ALL, part, ins: [() => set('x', 'y', 'x')], outs: r.shuffle([() => set('x', 'x', 'x'), () => set('x', 'y', 'y'), () => set('x', 'x', 'y'), () => set('x', 'y', 'z')]), right: 'Bread, cheese, bread.', why: `The ends have the same ${LOOK[f]}, the middle another one. Three alike stay out.` });
+        return build(r, level, { rule: ['oddat', f, 'mid'], n: 3, weed: 'two', vary: ALL, part, ins: [() => set('x', 'y', 'x')], outs: r.shuffle([() => set('x', 'x', 'x'), () => set('x', 'y', 'y'), () => set('x', 'x', 'y'), () => set('x', 'y', 'z')]), right: 'Bread, cheese, bread.', why: `The ends have the same ${LOOK[f]}, the middle another one. Three alike stay out.` });
       } },
     { id: 'sign', lv: [4, 6], say: 'A rule about full ones says nothing about the others: only one mixture stays out.', law: { id: 'if' },
       draw(r, level) {
         const turned = r.chance(1 / 3), [f, g] = r.sample([0, 1], 2), v = r.pick(vals(f)), u = r.pick(vals(g)), part = figures(r, [0, 1]), not = (h, x) => r.pick(vals(h).filter(y => y !== x)), of = (a, b) => () => { const p = part(), q = part(); p[f] = a ? v : not(f, v); q[g] = b ? u : not(g, u); return [p, q]; }, late = () => { const p = part(), q = part(); p[f] = not(f, v); p[g] = not(g, u); q[f] = v; q[g] = not(g, u); return [p, q]; };      // late: the named one stands last, and nothing follows from it
         const rule = turned ? ['iff', 'first', f, v, 'last', g, u] : ['ifat', 'first', f, v, 'last', g, u], lazy = turned ? ['ifat', 'first', f, v, 'last', g, u] : ['at', 'last', g, u];
-        const item = build(r, level, { rule, n: 2, vary: [0, 1], part, ins: turned ? [of(1, 1), late, of(0, 0)] : [of(1, 1), late, of(0, 1), of(0, 0)], outs: turned ? [of(1, 0), of(0, 1)] : [of(1, 0)], right: turned ? `The rule speaks to ${THEM(f, v)}, and to all the others.` : `The rule only speaks to ${THEM(f, v)}.`, why: turned ? `After ${A(f, v)} there is always ${A(g, u)}, after anything else never.` : `After ${A(f, v)} there must be ${A(g, u)}. Otherwise, whatever you like.` });
+        const item = build(r, level, { rule, n: 2, weed: 'two', vary: [0, 1], part, ins: turned ? [of(1, 1), late, of(0, 0)] : [of(1, 1), late, of(0, 1), of(0, 0)], outs: turned ? [of(1, 0), of(0, 1)] : [of(1, 0)], right: turned ? `The rule speaks to ${THEM(f, v)}, and to all the others.` : `The rule only speaks to ${THEM(f, v)}.`, why: turned ? `After ${A(f, v)} there is always ${A(g, u)}, after anything else never.` : `After ${A(f, v)} there must be ${A(g, u)}. Otherwise, whatever you like.` });
         // the wrong door: "only with a circle" · in the turned puzzles, where the sign does run both ways: read one way only
         if (!item) return null; const without = item.data.news.map(c => +R.fits(lazy, c)); if (TR.same(without, item.answer)) return null;
         item.data.door = lazy; item.trap.answer = without; item.law = { turned, without }; return P.reason(item, without).end === 'breaks' ? item : null;
@@ -196,7 +215,7 @@
     { id: 'cream', lv: [9, 10], say: 'One of the two, but not both, and not neither.',
       draw(r, level) {
         const f = r.pick([0, 0, 1]), [v, u] = two(r, f), n = 3, vary = level === 9 ? [f, r.pick(ALL.filter(g => g !== f))] : ALL, part = figures(r, vary), rest = vals(f).filter(x => x !== v && x !== u), of = (...l) => () => r.shuffle(l.slice(0, n).map(x => { const p = part(); p[f] = x === 'v' ? v : x === 'u' ? u : r.pick(rest); return p; }));
-        return build(r, level, { rule: ['xor', f, v, f, u], n, vary, part, ins: [of('v', '-', '-'), of('u', '-', '-'), of('v', 'v', '-'), of('u', 'u', '-')], outs: [of('v', 'u', '-'), of('-', '-', '-')], right: 'Cream or nuts, but never both.', why: `There is ${A(f, v)} or ${A(f, u)} on it, never both. A card with neither stays out, too.` });
+        return build(r, level, { rule: ['xor', f, v, f, u], n, weed: 'two', vary, part, ins: [of('v', '-', '-'), of('u', '-', '-'), of('v', 'v', '-'), of('u', 'u', '-')], outs: [of('v', 'u', '-'), of('-', '-', '-')], right: 'Cream or nuts, but never both.', why: `There is ${A(f, v)} or ${A(f, u)} on it, never both. A card with neither stays out, too.` });
       } },
     { id: 'opposites', lv: [7, 9], say: 'What do the two have in common: nothing, everything but one thing, only one certain look, or everything but that look?', set: r => ({ k: r.int(4), f: r.int(3) }),
       draw(r, level, { k, f }) {

@@ -236,7 +236,7 @@
 
   const P = TR.place({
     id: 'knows', name: 'Who knows?', version: 1,
-    how: 'One card is meant. Each person sees only one thing about it, but everybody sees the whole table and hears every word. They think well and never say anything false. “Now I know it” means: not before. Tap the card that fits what they say. With “Put aside” you can lay cards down while you think; that changes nothing. “All back” stands them up again.',
+    how: 'One card is meant. Each person sees only one thing about it, but everybody sees the whole table and hears every word. They think well and never say anything false. “Now I know it” means: not before. What one person says in one go counts as one sentence. Tap the card that fits what they say. With “Put aside” you can lay cards down while you think; that changes nothing. “All back” stands them up again.',
     levels: ['One sentence', 'One after the other', 'Somebody missed it', 'What they are sure of', 'Not yet, still not', 'Three, and “if”'],
     ideas: [], script: {},
     controls: () => ({ ask: 'Ada talks about one of these cards. Which one?', level: 1, data: { set: 'cards', nums: true, rows: 3, cols: 2, cards: [[0, 0, 1, 0, 0], [0, 0, 2, 0, 1], [3, 0, 2, 1, 1], [4, 0, 1, 2, 0], [4, 0, 2, 2, 1]], people: [{ name: 'Ada', hair: 'bob', col: 0, has: [], sees: 'shape' }], talk: [{ t: 'yes', by: 0 }], rule: null, why: 'There is only one star. Ada sees only the shape, and that is enough.' }, answer: 2,

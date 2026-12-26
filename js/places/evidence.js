@@ -245,8 +245,8 @@
   /** The four keys. On a phone held sideways what the kinds are like stands here too. */
   const keys = pick => `<div class="evidence-keys">${FOUR.map(i => `<button class="key${pick === i ? ' on' : ''}" data-do="c${i}" aria-pressed="${pick === i}" aria-label="Number ${i + 1}">${i + 1}</button>`).join('')}</div>`;
   function tools(it, w, box) {
-    const d = D(it), low = `<div class="evidence-foot" data-at="keys">${keys(w.pick)}</div>`; if (!box || !box.wide) return low; const n = d.src && (d.c === 'mix' || d.c === 'gone') ? d.src.length : 2;
-    return `<div class="evidence-side${d.starts ? ' evidence-tight' : ''}">${legend(it, { wide: true, lh: d.starts ? 14.5 : n > 2 ? 17.5 : sold(d) ? 16.5 : 21 }, 330, false)}${low}</div>`;
+    const d = D(it), low = `<div class="evidence-foot" data-at="keys">${keys(w.pick)}</div>`; if (!box || !box.wide) return low; const n = d.src && (d.c === 'mix' || d.c === 'gone') ? d.src.length : 2, more = TR.clamp(((box.h || 148) - 148) / (n + (d.starts ? d.starts.length : 0)), 0, 7);      // whatever a window has over 300 px goes into the lines
+    return `<div class="evidence-side${d.starts ? ' evidence-tight' : ''}">${legend(it, { wide: true, lh: (d.starts ? 14.5 : n > 2 ? 17.5 : sold(d) ? 16.5 : 21) + more }, 330, false)}${low}</div>`;
   }
 
   /* ---------- the run: a hundred of each are opened ---------- */
@@ -281,7 +281,7 @@
     ideas: [], script: {},
     controls: () => ({ ask: S.plate.ask('Ada'), answer: 1, data: { c: 'mix', skin: 'plate', who: ['Ada', 'Bo'], types: ['star', 'heart'], src: [[8, 2], [2, 8]], four: [{ n: [1, 3] }, { n: [4, 0] }, { n: [0, 2] }, { n: [2, 2] }], why: 'Ada bakes mostly stars, Bo mostly hearts. Number 2 has four stars and no heart.' }, retry: false,
       guide: [{ say: 'Ada bakes many stars, Bo many hearts. Which plate has only stars? Tap it.', at: 'c1' }, { say: 'Check opens a hundred plates like each of these.', at: 'main' }] }),
-    start: () => ({ pick: null }), plate, tools, toolsHeight: (it, v) => v.wide ? 148 : it.guide ? 62 : 56,
+    start: () => ({ pick: null }), plate, tools, toolsHeight: (it, v) => v.wide ? 148 + TR.clamp((v.h || 300) - 300, 0, 40) : it.guide ? 62 : 56,
     tap: (it, w, id) => /^c[0-3]$/.test(id) && !w.open ? { pick: w.pick === +id[1] ? null : +id[1] } : w,
     main: (it, w) => ({ label: 'Check', ready: w.pick !== null, final: true, why: 'Tap one of the four first.' }),
     value: (it, w) => w.pick, fill: (it, a) => ({ pick: a }), judge: (it, a) => ({ right: isBest(it, a) }), keys: () => ({ 1: 'c0', 2: 'c1', 3: 'c2', 4: 'c3' }),

@@ -11,7 +11,7 @@
 
 .enough-sheet{display:grid;grid-auto-rows:minmax(0,1fr);width:min(100%,300px);height:100%;max-height:236px;background:var(--panel);border:2px solid var(--ink);border-radius:5px;box-shadow:4px 4px 0 var(--line);padding:4px 0}
 .enough-line{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 16px;border-top:1px solid var(--line);min-height:0}.enough-line:first-child{border-top:0}
-.enough-line b{font-weight:700;font-size:1.120em}.enough-t{font-size:1.620em;font-weight:650;font-variation-settings:"MONO" 1;line-height:1;white-space:nowrap}.enough-t i{font-style:normal;font-size:.62em;font-variation-settings:"MONO" 0;font-weight:550}
+.enough-line b{font-weight:700;font-size:1.120em}.enough-t{font-size:1.620em;font-weight:650;font-variation-settings:"MONO" 1;line-height:1;white-space:nowrap}.enough-t i{font-style:normal;font-size:max(11px,.62em);font-variation-settings:"MONO" 0;font-weight:550}
 .enough-sheet u{text-decoration:none;color:var(--mark);font-weight:800}
 .enough-leaf{width:.74em;height:1em;vertical-align:.05em;margin:-.2em -.03em;color:var(--ink)}.enough-line:nth-child(2n) .enough-leaf{transform:rotate(-13deg)}.enough-line:nth-child(3n) .enough-leaf{transform:rotate(15deg)}.enough-leaf+.enough-leaf{transform:rotate(9deg)}
 .enough-line.enough-lit{background:var(--line);box-shadow:inset 4px 0 0 var(--ink)}

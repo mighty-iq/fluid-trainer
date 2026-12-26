@@ -14,11 +14,11 @@
 .sort-mid{stroke:var(--line);stroke-width:1.5;fill:none}
 .sort-bar{stroke:var(--ok);stroke-width:3;stroke-linecap:round;fill:none}.sort-bar.sort-no{stroke:var(--mute);stroke-dasharray:.1 5.500}
 .sort-water{fill:var(--c1);opacity:.32}.sort-dry{color:var(--bg)}.sort-hand,.sort-beam{fill:none;stroke:var(--ok);stroke-width:2.600;stroke-linecap:round}.sort-beam{stroke:var(--ink)}.sort-foot{fill:var(--ink)}
-.sort-word{font-size:10.500px;font-weight:700;fill:var(--ok)!important}.sort-word.sort-no{fill:var(--mute)!important}
+.sort-word{font-size:11px;font-weight:700;fill:var(--ok)!important}.sort-word.sort-no{fill:var(--mute)!important}
 .sort-ok{position:absolute;right:-5px;top:-5px;width:18px;height:18px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 1.5px var(--bg);display:grid;place-items:center}.sort-ok svg{width:12px;height:12px;fill:none;stroke:var(--bg);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
 .sort-card.lit{filter:none;border-color:var(--ink)}.sort-card.bad{border-color:var(--bad);box-shadow:0 0 0 2px var(--bad);background:var(--bad2);z-index:4}.sort-card.bad .sort-bar{stroke:var(--bad)}
 /* the player's own card */
-.sort-lab{position:absolute;display:flex;align-items:center;gap:5px;font-size:12px;line-height:1;font-weight:600;color:var(--mute);white-space:nowrap}.sort-lab b{width:15px;height:15px;border-radius:50%;border:1.5px solid currentColor;display:grid;place-items:center;font-size:10px;font-weight:800;flex:none}
+.sort-lab{position:absolute;display:flex;align-items:center;gap:5px;font-size:12px;line-height:1;font-weight:600;color:var(--mute);white-space:nowrap}.sort-lab b{width:15px;height:15px;border-radius:50%;border:1.5px solid currentColor;display:grid;place-items:center;font-size:11px;font-weight:800;flex:none}
 .sort-lab.sort-on{color:var(--ink)}.sort-lab.sort-on b{background:var(--mark);border-color:var(--mark);color:var(--onmark)}.sort-big .sort-lab{font-size:13.500px}.sort-big .sort-lab b{width:18px;height:18px;font-size:11.500px}
 .sort-wait{position:absolute;border:1.5px dashed var(--line);border-radius:9px}
 .sort-card.sort-hidden{visibility:hidden}

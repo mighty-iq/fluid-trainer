@@ -62,4 +62,5 @@ console.log(report.filter(x => +x.split(': ')[1].split(' ')[0] < 40).join(' · '
 console.log('luck per level: ' + Object.entries(luck).map(([l, x]) => l + ': ' + Math.round(100 * x.p / x.n) + '%').join('  '));
 for (const [k, x] of Object.entries(score)) { const q = Object.entries(x), n = TR.sum(q.map(y => y[1][0])), g = TR.sum(q.map(y => y[1][1])); console.log(`${k}: ${Math.round(100 * g / n)}%  per level ` + q.map(([l, y]) => Math.round(100 * y[1] / y[0])).join(' ')); ok(g / n < 0.33, k + ' solves too much'); }
 console.log(`make: median ${times[times.length >> 1].toFixed(1)} ms, worst ${times[times.length - 1].toFixed(0)} ms · no move wins: ${Math.round(100 * late.none / late.n)}% from level 7`);
+ok(/tap a stone in each/.test(P.games.rows.rule({ both: 1 })), 'how to take from both rows');
 end('last');

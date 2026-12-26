@@ -11,7 +11,7 @@
 .routes-lines .arrow{fill:var(--ink);stroke:var(--panel);stroke-width:1}
 .routes-lines .trail{stroke:var(--mark);stroke-width:6}.routes-lines .trail.twice{stroke-width:12}.routes-lines .split{stroke:var(--bg);stroke-width:2}
 .routes-tag{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:2px;min-width:22px;height:21px;padding:0 5px;justify-content:center;border:1.600px solid var(--ink);border-radius:7px;background:var(--panel);font-size:14.500px;line-height:1;z-index:1}
-.routes-tag b{font-weight:800;font-variation-settings:"MONO" 1}.routes-tag small{font-size:10.500px;font-weight:750;color:var(--c2);color:color-mix(in srgb,var(--c2) 68%,var(--ink))}
+.routes-tag b{font-weight:800;font-variation-settings:"MONO" 1}.routes-tag small{font-size:11px;font-weight:750;color:var(--c2);color:color-mix(in srgb,var(--c2) 68%,var(--ink))}
 .routes-tag.blue{border-color:var(--c1);color:var(--c1)}.routes-tag.mud{border-color:var(--c2)}
 .routes-lines .rim.tram1{stroke:var(--c1);stroke-width:10}.routes-lines .road.tram1{stroke:var(--panel);stroke-width:5;stroke-dasharray:3 6;stroke-linecap:butt}.routes-lines .rim.tram2{stroke:var(--c3);stroke-width:10}.routes-lines .road.tram2{stroke:var(--c3)}
 .routes-tag.tram1{border-color:var(--c1);color:var(--c1)}.routes-tag.tram2{border-color:var(--c3);color:var(--c3)}

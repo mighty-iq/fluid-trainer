@@ -18,8 +18,8 @@
   const add = (id, lv, say, draw, more) => P.ideas.push(Object.assign({ id, lv, say, draw(r, level) { for (let i = 0; i < 30; i++) { const x = draw(r, level); if (x) return x; } return null; } }, more || {}));
 
   add('nexteven', [1, 3], 'An even start can’t tell “two more” from “on to the next even number”.', (r, level) => {
-    const k = at(level, 1, 2, r.pick([2, 5]), r.pick([3, 4, 5])), a = k * r.range(1, 5), into = k === 2 ? 'even numbers' : `numbers of the row ${k}, ${2 * k}, ${3 * k}`, top = Math.floor((level === 1 ? 39 : 70) / k);
-    return pickOf(r, { ex: [a, a + k], his: ['more', k], mine: ['next', k], tells: r => r.range(3, level === 1 ? 39 : 70), same: r => k * r.range(1, top), why: n => `From ${n} it is ${n + k} or ${P.doStep(['next', k], n)}. With ${into} both rules say the same.`, win: k === 2 ? 'An odd start had to do it.' : 'Only a start outside the row could tell.', tip: k === 2 ? 'What if the start isn’t even?' : `What if the start isn’t in the row ${k}, ${2 * k}, ${3 * k}?` });
+    const k = at(level, 1, 2, r.pick([2, 5]), r.pick([3, 4, 5])), a = k * r.range(1, 5), into = k === 2 ? 'even numbers' : `numbers from the ${k} times table`, top = Math.floor((level === 1 ? 39 : 70) / k);
+    return pickOf(r, { ex: [a, a + k], his: ['more', k], mine: ['next', k], tells: r => r.range(3, level === 1 ? 39 : 70), same: r => k * r.range(1, top), why: n => `From ${n} it is ${n + k} or ${P.doStep(['next', k], n)}. With ${into} both rules say the same.`, win: k === 2 ? 'An odd start had to do it.' : `Only a start outside the ${k} times table could tell.`, tip: k === 2 ? 'What if the start isn’t even?' : `What if the start isn’t in the ${k} times table?` });
   });
   add('clock', [1, 3], 'Numbers can go round: on a clock, one comes after twelve.', (r, level) => {
     const k = at(level, 1, 1, r.pick([2, 3]), r.pick([4, 5, 6])), up = r.chance(0.5), a = up ? r.range(1, 12 - k) : r.range(k + 1, 12), v = n => P.doStep(['clock', up ? k : -k], n);
