@@ -1,23 +1,22 @@
 # STATE (rewrite at every milestone; under 100 lines)
 
-Phase 2, build. PLAN v4 is approved; the owner said go on. The third build is complete: all 53 kinds are open. The fourth build ("Together", `CONTRACTS-M4.md` version 2) has begun. 26 December 2026, 02:10 UTC. (`uptime` and file dates show local time; write `date -u` only.)
+Phase 2, build. PLAN v4 is approved; the owner said go on. The third build is complete: all 53 kinds are open. The fourth build ("Together", `CONTRACTS-M4.md` version 2) has begun. 26 December 2026, 06:25 UTC. (`uptime` and file dates show local time; write `date -u` only.)
 
 ## What stands
 - Go and repository name: 22 December 2026. The board had no answers, so its recommendations stand: name Isoline, Field map look, World maker later, the draw for everyone. The name lives in `data/brand.js` only.
 - Repository: `main` has one commit; work happens on `build`.
-- **53 kinds of puzzles** and 152 everyday cases are open (`data/live.json`); the other 12 of 65 are dated types for after release. A new kind after every 9 puzzles once all are met.
+- **53 kinds of puzzles** and 236 everyday cases are open (`data/live.json`); the other 12 of 65 are dated types for after release. A new kind after every 9 puzzles once all are met.
 - **The loop is complete:** three lessons, *Show me*, Climb, weekly goal, new land, nine visitors, sealed puzzles and the draw (off in test builds), pool file, playtest tools. Contract: `docs/dev/CONTRACTS-LOOP.md`.
-- **Fourth build so far:** step 0 (doors: `F.hidden`, `F.world`, `TR.custom`, `P.fromRule`, *Open a code*, `S.made`; tests outside), the page About (`data/about.js`; `played` is set by hand), sources of the guide (`guide/claims.json`, 40, all found in the papers; `guide/outline.md`).
+- **Fourth build so far:** Hide a machine (engine, screens, two reviews, fixes), Make a world (engine, screens; review running), kept-back ideas and settings (engine; two reviews running), 236 everyday cases, About, README, announcement, guide (30 pages). New player Tom understood both new things within half a minute.
 - Test page and the single file for the owner's friends: 25 December, 22:51 UTC (53 kinds).
 
 ## In progress
 At most four helpers at once. After a restart SendMessage to the id: they go on from their transcript.
-- **Hide a machine:** engine in (a308313). Screens: acf98ef11531322fb (Opus high; `js/ui/hide.js`, notes `m4-hide-screens-notes.md`). Review A of the engine is in (`review-hide-A.md`: 2 serious, a rival machine that is as light; repair weights, not `old.has`). Review B: a601dcb9cc99e9720 (Opus max) on frozen/m4a, `review-hide-B.md`. Then one round of fixes by the engine's builder a5a47b4241299d7b4.
-- **Sealed puzzles, version 5:** in and frozen (both reviewers said yes; 13 boards exchanged after that). Nobody changes `data/sealed.js` any more.
-- **Cases 153 to 240:** builder aa471fb6d0d61bef9 (Opus high) puts 86 in after the first review (`review-cases4-opus.md`, `cases4-notes.md`); then Fable's check, new player.
-- **Kept-back ideas and settings** (CONTRACTS-M4 §8): a28670db37c94e7f8 (Opus max), `kept-notes.md`; then two reviewers; 24 cases for the four settings (Fable high).
+- **Kept-back ideas** (CONTRACTS-M4 §8, WHAT-WE-WILL-SAY §3): reviewers on frozen/m4k, `REVIEW-KEPT.md`: A a9955ad6940214799 (Fable), B aa3923270f082cc62 (Opus). Then fixes by the builder a28670db37c94e7f8.
+- **Make a world:** reviewer a37a33fcd3e89ce51 (Fable) on frozen/m4w, `review-world.md`. Then fixes (engine a956d25dfb665c3ed, screens a591242f066097575).
+- **24 cases in kept-back settings:** `scratch/build/cases5.js`, reviewer aeea9cb2fabb84d50 (Opus high), `review-cases5-opus.md`; then the builder of the cases aa471fb6d0d61bef9.
 - **Guide:** first version in `guide/` (30 pages). To do: check against the papers (Fable max; it needs web pages, so while the owner is awake to allow them), blind reader (Haiku), part 25 once Hide and World have screens.
-- The owner said yes (25 December): dated types only those finished at release, the five free ones dropped; host kit wanted, five samples first (`scratch/build/release/`, not in the repository before he has seen them).
+- The owner said yes (25 December): dated types only those finished at release, the five free ones dropped; host kit left out until he asks for it (26 December; samples in `scratch/build/release/`).
 - New player Lena (films, pen): 10 of 12; drip 3 and a loop with hops at height 5 not understood. In Probe the box the idea `same`, level 2, never takes away.
 - Backlog of small things: sideways (640 × 360) the solution screen of the cases hides story and claim; room 5 best single run 56 %; some guess habits just over 55 %; films with fewer than 40 versions (hide 7, mould 8, mower 2, spiralfar 9); film cells of 31 px sideways.
 - Frozen copies in the private folder beside the repository, `frozen/`; pages for players: `nplist.py`, `nplist2.py` (cases), `nplisttest.py`; usage lines: `usage.py`; reviewers' programs: `revprog/`.
