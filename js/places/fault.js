@@ -108,7 +108,7 @@
   };
   SET.night = Object.assign({}, SET.house, { lose: x => `Then ${x} would need a candle, too. There is only one.`, rule: 'One lit window has no power, only a candle. Behind a broken part there is no power.' });
   SET.levers = Object.assign({}, SET.house, { lose: x => `Then window ${x} would be dark. It is lit.`, keep: x => `Then window ${x} would be lit. It is dark.`, right: 'Every window fits.', ask: 'Not every switch does what it shows. What is stuck? Tap as few as you can.', rule: 'Light comes from the roof. Behind a switch that is off it should be dark.' });
-  SET.songs = Object.assign({}, SET.house, { on: '', off: '', right: 'Every song fits.', ask: 'The signs show who hears which song. What broke? Tap as few parts as you can.', rule: 'Joined means the same song, cut off another one. A broken part joins nothing.' });
+  SET.songs = Object.assign({}, SET.house, { on: '', off: '', right: 'Every song fits.', ask: 'The signs show who hears which song. What broke? Tap as few parts as you can.', rule: 'Joined: the same song. Cut off: another one. A broken part joins nothing.' });
   SET.cups = Object.assign({}, SET.garden, { ask: 'Something is blocked. What? Tap as few parts as you can.', rule: '' });
   /* Who did it. Shown on the part after a right answer; the second sentence is what the fixer says. */
   const BEAST = {
@@ -184,8 +184,10 @@
   const at = (x, y, w) => `left:calc(${f1(x)}% - var(--${w || 'u'})/2);top:calc(${f1(y)}% - var(--${w || 'u'})/2)`;
   function path(d, [a, b]) {
     const [x, y] = d.n[a], [X, Y] = d.n[b];
-    if (d.song && d.n[a][2] === 'p') {      // the box is the joint: every line leaves it on its own, so that nobody sees a fork below a broken part that still holds
-      const own = d.e.filter(e => e[0] === a).map(e => e[1]).sort((p, q) => d.n[p][0] - d.n[q][0]), row = 100 / d.size[1], at = f1(x + (own.length < 2 ? 0 : (own.indexOf(b) / (own.length - 1) - 0.5) * 36 / d.size[0])); return `M${at} ${f1(y)}V${f1(y + 0.4 * row)}L${f1(X)} ${f1(y + 0.7 * row)}V${f1(Y)}`;
+    if (d.song && d.n[a][2] === 'p') {      // the box is the joint: every line leaves it on its own and stays alone all the way, so that nobody sees a fork below a broken part that still holds. Of two that go to one side the outer one turns first
+      const own = d.e.filter(e => e[0] === a).map(e => e[1]).sort((p, q) => d.n[p][0] - d.n[q][0]), X0 = q => d.n[q][0] - x, row = 100 / d.size[1], cell = 100 / d.size[0], k = own.indexOf(b), flat = own.length < 3 && own.some(q => Math.abs(X0(q)) < 0.5);
+      const from = x + (own.length < 2 || Math.abs(X - x) < 0.5 && flat ? 0 : flat ? Math.sign(X - x) * 0.2 : (k / (own.length - 1) - 0.5) * 0.4) * cell; if (Math.abs(from - X) < 0.5) return `M${f1(X)} ${f1(y)}V${f1(Y)}`;
+      const side = own.filter(q => X0(q) * (X - x) > 0), turn = X < x ? side.indexOf(b) : side.length - 1 - side.indexOf(b), h = y + row * (side.length < 2 ? 0.5 : 0.42 + 0.16 * turn / (side.length - 1)); return `M${f1(from)} ${f1(y)}V${f1(h)}H${f1(X)}V${f1(Y)}`;
     }
     if (d.route !== 'bus' || x === X || y === Y) return `M${f1(x)} ${f1(y)}L${f1(X)} ${f1(Y)}`;
     const h = y + (100 / d.size[1]) * (d.n[a][2] === 's' ? 0.45 : 0.5); return `M${f1(x)} ${f1(y)}V${f1(h)}H${f1(X)}V${f1(Y)}`;

@@ -2,7 +2,7 @@
    1. By program, inside the six kinds of the draw: for every idea there is a small procedure (tools/workshop/procedures.mjs); each one is run over fresh puzzles of every held-back idea that the draw uses, from each of its three stages.
       More than 40 in 100 solved by what another idea teaches is a failure. The ideas marked spare were held back once and are practised thoughts in other clothes: three of them are the proof that this look finds such a thing.
    2. By hand, over ALL types, everyday cases and laws: tests/held_twins.json says for every held-back thought which practised ones come nearest and why they are not the same. A program can't compare thoughts, but it can see that something is there which nobody has compared:
-      an idea, a case or a law that is new, renamed or gone is a failure until somebody has looked.
+      an idea, a case, a law or a visitor that is new, renamed or gone is a failure until somebody has looked, and so is a new sentence of a held-back idea or of one of its neighbours. A new sentence anywhere else is only noted.
    WHEN IT FAILS BECAUSE SOMETHING IS NEW: read its sentence and play two of its puzzles. Go through the thoughts under `held` in the list. Is it close to one of them? Write it there under `near` with the difference. Does it teach the same? Then one of the two has to go (`gone`), or, for an
    everyday case, it has to wait (`waits` in the list and TWINS in tools/workshop/sealed.mjs). Only then:  node tests/held.test.mjs --seen
    node tests/held.test.mjs [puzzles a level]     --list: only the second look, a few seconds     --seen: marks everything as looked at */
@@ -11,13 +11,17 @@ const args = process.argv.slice(2), TR = load(['next']), N = +args.find(a => /^\
 
 /* ---------- the list: every type, every case ---------- */
 const FILE = path.join(root, 'tests/held_twins.json'), LIST = JSON.parse(fs.readFileSync(FILE, 'utf8')), short = s => String(s).length > 90 ? String(s).slice(0, 88) + ' …' : s;
-/** Everything that can be practised or is held back: { 'type/idea': { say, held, spare, kind } }, the cases too (their types are bet, objection and settle), and the laws as 'law/key'. */
-const ALL = () => Object.fromEntries(TR.registry.filter((t, i, l) => TR.places[t.place] && TR.places[t.place].ideas && l.findIndex(q => q.place === t.place) === i).flatMap(t => TR.places[t.place].ideas.map(i => [`${t.id}/${i.id}`, { say: i.say, held: !!i.held, spare: !!i.spare, kind: t.kind, real: !!t.case }])).concat(Object.entries(TR.laws).map(([k, l]) => ['law/' + k, { say: l.say[0] }])));
+/** Everything that can be practised or is held back: { 'type/idea': { say, held, spare, kind } }, the cases too (their types are bet, objection and settle), the laws as 'law/key' and the visitors as 'visitor/id'. */
+const ALL = () => Object.fromEntries(TR.registry.filter((t, i, l) => TR.places[t.place] && TR.places[t.place].ideas && l.findIndex(q => q.place === t.place) === i).flatMap(t => TR.places[t.place].ideas.map(i => [`${t.id}/${i.id}`, { say: i.say, held: !!i.held, spare: !!i.spare, kind: t.kind, real: !!t.case }])).concat(Object.entries(TR.laws).map(([k, l]) => ['law/' + k, { say: l.say[0] }]), Object.values(TR.places).filter(p => p.visitor).map(p => ['visitor/' + p.id, { say: told(p) }])));
+/** All that a visitor says after its eight puzzles. */
+function told(p) { let s = ''; for (let i = 1; i <= TR.params.visitors.items; i++) { const it = TR.scripted(p.id, 'v' + i); s += it ? (p.tell(it) || {}).say + ' ' : '? '; } return s; }
 const words = s => typeof s === 'string' ? s.trim().split(/\s+/).length : 0;
 /** What is missing or wrong in the list. all: ALL(), twins: TR.sealedTwins, used: { type: [ideas in the sealed puzzles] } */
 function gaps(list, all, twins, used) {
+  const old = id => { if (!id) return false; const [t, i] = id.split('/'), m = (list.seen[t] || {})[i]; return m !== undefined && all[id] && m !== String(TR.hash(all[id].say)); };
   const bad = [], seen = new Set(Object.entries(list.seen).flatMap(([t, l]) => Object.keys(l).map(i => `${t}/${i}`))), trained = id => all[id] && !all[id].held;
   for (const id in all) if (!seen.has(id)) bad.push(`new, or renamed: ${id} (“${short(all[id].say)}”). Nobody has compared it with the thoughts that are held back`);
+  for (const id of new Set([...Object.keys(list.held), ...Object.values(list.held).flatMap(e => Object.keys(e.near || {}).concat((e.waits || []).map(c => Object.keys(all).find(k => all[k].real && k.split('/')[1] === c)))), ...Object.values(list.gone).flatMap(e => e.practised || [])])) if (old(id)) bad.push(`${id} says something else now (“${short(all[id].say)}”), and a held-back thought was compared with the old sentence. Is the reason in the list still true?`);
   for (const id of seen) if (!all[id]) bad.push(`gone, or renamed: ${id}`);
   for (const id in all) if (all[id].held && !(all[id].spare ? list.gone : list.held)[id]) bad.push(`${id} is ${all[id].spare ? 'a spare' : 'held back'}, but the list says nothing about it under “${all[id].spare ? 'gone' : 'held'}”`);
   for (const [id, e] of Object.entries(list.held)) {
@@ -42,7 +46,7 @@ function gaps(list, all, twins, used) {
   /* the look itself, on lists that are spoilt on purpose */
   const spoil = f => { const l = TR.clone(LIST), a = TR.clone(all), t = TR.clone(TR.sealedTwins || {}); f(l, a, t); return gaps(l, a, t, used).length > bad.length; }, one = Object.keys(LIST.held)[0], shy = Object.keys(LIST.held).find(k => LIST.held[k].waits);
   ok(spoil((l, a) => { a['fault/brandnew'] = { say: 'A new thought.', held: false }; }), 'an idea that nobody has looked at is found'); ok(spoil((l, a) => { a['bet/brandnew'] = { say: 'A new case.', held: false, real: true }; }), 'a new everyday case is found');
-  ok(spoil((l, a) => { a['bet/renamed'] = a['bet/twobuses']; delete a['bet/twobuses']; }), 'a case with a new name is found'); ok(spoil((l, a) => { delete a['fault/shared']; }), 'an idea that is gone is found'); ok(spoil(l => { l.held[one].near = {}; }), 'a thought without neighbours is found');
+  ok(spoil((l, a) => { a['bet/renamed'] = a['bet/twobuses']; delete a['bet/twobuses']; }), 'a case with a new name is found'); ok(spoil((l, a) => { delete a['fault/shared']; }), 'an idea that is gone is found'); ok(spoil((l, a) => { a['fault/shared'].say = 'Another thought under the old name.'; }), 'a neighbour with another sentence is found'); ok(spoil((l, a) => { a['visitor/vbang'].say += ' And more.'; }), 'a visitor that says something else is found'); ok(!spoil((l, a) => { const id = Object.keys(a).find(k => !a[k].held && k.startsWith('kinds/') && !JSON.stringify(l).includes(`"${k}"`)); a[id].say = 'Other words.'; }), 'other words far from every held thought are only noted'); ok(spoil(l => { l.held[one].near = {}; }), 'a thought without neighbours is found');
   ok(spoil((l, a, t) => { delete t[LIST.held[shy].waits[0]]; }), 'a case that teaches a held thought and does not wait is found'); ok(spoil((l, a) => { a[Object.keys(l.held[one].near)[0]].held = true; }), 'a neighbour that nobody practises is found'); ok(spoil(l => { delete l.held['fault/' + used.fault[0]]; }), 'a sealed thought that nobody has compared is found');
 }
 if (args.includes('--list') || args.includes('--seen')) end('held, the list');

@@ -99,7 +99,7 @@
   /** The puzzles of the six that this pair opens, or null if one of them has been played already. */
   M.opening = (S, pair) => met(S, pair.kind, pair.part) ? null : six(S, pair).map(n => set(pair.kind).bands[S.sealed.band][n].part);
   /** The puzzle to show: a copy of the finished item. Null if this version doesn't have it. */
-  M.item = (S, step, k) => { const s = set(step.kind), z = step.list[k], x = s && z && (s.bands[S.sealed.band] || []).concat(s.bands.flat()).find(y => y.recipe === z.recipe); return x ? TR.clone(x.part) : null; };
+  M.item = (S, step, k) => { if (step.test) return step.list[k] && step.list[k].part ? TR.clone(step.list[k].part) : null; const s = set(step.kind), z = step.list[k], x = s && z && (s.bands[S.sealed.band] || []).concat(s.bands.flat()).find(y => y.recipe === z.recipe); return x ? TR.clone(x.part) : null; };
   /** Which puzzle of the step is open: 0 or 1; the length of the list when all are done. */
   M.at = (S, step) => { const done = step.test ? [] : (S.sealed.done[step.kind] || []).map(z => z.n), k = step.list.findIndex(x => !done.includes(x.n)); return k < 0 ? step.list.length : k; };
   /** One sealed puzzle is answered: save right after it. Called twice for the same puzzle it counts once. */
@@ -109,8 +109,10 @@
   };
   /** A finished set: the twelve puzzles of a kind with their marks, in the order they were met. Null as long as one is missing. */
   M.set = (S, kind) => { const k = set(kind), done = S.sealed.done[kind] || []; return k && done.length && left(S, kind, 'before') <= 0 && left(S, kind, 'after') <= 0 ? done.map(z => ({ item: TR.clone(k.bands[S.sealed.band][z.n].part), ok: z.ok, part: z.part, passed: !!z.passed })) : null; };
-  /** For the test tools, and only as long as the draw is off: two sealed puzzles that count nowhere. With the draw on any of them could be one of the player's own twelve. */
-  M.testPair = S => { const kind = S.sealed.on ? undefined : D().list.find(set); if (kind === undefined) return null; const k = set(kind); return { what: 'sealed', kind, part: 'before', test: true, list: k.bands[1].slice(-D().per_round).map((x, i) => ({ type: k.type, recipe: x.recipe, n: D().per_band - D().per_round + i })) }; };
+  /** For the test tools: puzzles that look like sealed ones and are none. They come from ideas that were held back once and given up (spare), so nobody who tests sees a real one, let alone its solution. [items], the ideas in turn. */
+  M.standIns = n => { const t = D().list.map(k => set(k)).filter(Boolean).map(k => TR.type(k.type)).map(t => [t, TR.places[t.place].ideas.filter(i => i.spare)]).sort((a, b) => b[1].length - a[1].length)[0], out = []; if (!t || !t[1].length) return out; for (let k = 0; out.length < n && k < 20 * n; k++) { const i = t[1][k % t[1].length], it = TR.make(t[0].id, i.id, TR.clamp(6, i.lv[0], i.lv[1]), 911 * k + 5); if (it) out.push(it); } return out; };
+  /** Two of them as a pair that counts nowhere, only as long as the draw is off. */
+  M.testPair = S => { const l = S.sealed.on ? [] : M.standIns(D().per_round); return l.length ? { what: 'sealed', kind: TR.type(l[0].type).kind, part: 'before', test: true, list: l.map((x, i) => ({ type: x.type, recipe: x.recipe, n: i, part: x })) } : null; };
 
   /* ---------- visitors ---------- */
   /** The visitor whose time has come by the number of rounds, or null. One that isn't in this build is passed over and comes when it is there. */

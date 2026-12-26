@@ -201,7 +201,7 @@
   /** The twelve solutions of a finished kind. back(): where to go afterwards. test: also when the set isn't done. */
   F.sealedShow = function (kind, back, test) {
     if (test && S.sealed.on) return;
-    let list = M.set(S, kind); if (!list && test) { const k = TR.sealed && TR.sealed.kinds[kind]; list = k ? k.bands[S.sealed.band === null ? 1 : S.sealed.band].slice(0, 12).map(x => ({ item: TR.clone(x.part), ok: 0 })) : null; }
+    let list = M.set(S, kind); if (!list && test) { const l = M.standIns(TR.params.draw.before + TR.params.draw.after); list = l.length ? l.map(item => ({ item, ok: 0 })) : null; }      // the test tools never show a real sealed puzzle: these come from ideas that were given up
     if (!list) return U.toast('They open when the set is done.'); show(); document.body.dataset.at = 'page'; TR.setPage(root, nameOf(list[0].item.place), list, () => { show(); (back || home)(); });
   };
   /** A visitor: before the planned round, which stays as it is. test: from the tools, it counts nowhere. */
@@ -401,7 +401,7 @@
     F.touch(); const n = TR.daily.number(F.time()), st = TR.daily.state(S, n); show(); if (st.done) return dailyCard(n, st); document.body.dataset.at = 'item';
     const run = () => { S.here = 'daily'; F.screen = TR.daily.play(root, S, n, { save, onPause: () => { show(); document.body.dataset.at = ''; TR.app.go('play'); }, row: (item, r, stage) => row({ type: item.type, role: 'daily' }, item, r, null, { mode: 'daily' }), onDone: end => { F.screen = null; S.here = null; if (end) { document.body.dataset.at = ''; return dailyCard(n, st); } run(); } }); }; run();
   };
-  function dailyCard(n, st) { U.full(root, TR.daily.card(n, st) + `<p class="sm">Compare cards with others: <a href="${TR.brand.chimera}" target="_blank" rel="noopener">Chimera on Discord</a></p>`, 'Done', () => TR.app.go('play')); also('[data-go=share-daily]', () => U.give(TR.daily.text(n, st), 'Card copied.')); }
+  function dailyCard(n, st) { U.full(root, TR.daily.card(n, st) + `<p class="sm">Compare cards with others: <a href="${TR.brand.chimera}" target="_blank" rel="noopener">Chimera on Discord</a></p>${TR.hide && TR.hide.open ? '<button class="btn" data-hide>Hide one yourself</button>' : ''}`, 'Done', () => TR.app.go('play')); also('[data-hide]', () => TR.hide.open()); also('[data-go=share-daily]', () => U.give(TR.daily.text(n, st), 'Card copied.')); }
   F.sent = function (recipe) {
     const it = TR.remake(recipe), t = it && TR.type(it.type); if (!it || t && t.case) return U.toast('This puzzle needs another version of the app.'); if (!t || !M.free(it)) return U.toast('This one is kept for later.'); if (M.closed(S, t.kind)) return U.toast(`${nameOf(t.place)} opens later for you.`);
     const open = S.side && S.side.sent && S.side.sent.step.recipe === recipe ? S.side.sent : null, how = r => r.helped ? 'Solved, with a hint' : r.first ? 'Solved, first try' : 'Solved, second try';

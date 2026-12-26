@@ -136,6 +136,8 @@ function found(d) {
     add(`every ${F[k]} on the card is there equally often`, c => uniq(tally(c.map(x => x[k]))) === 1);
     for (const v of vals(k)) {
       add(`the longest run is ${VAL[k][v]}`, c => { const l = runs(c, k), m = Math.max(...l.map(x => x[1])), t = l.filter(x => x[1] === m); return t.length === 1 && t[0][0] === v; }); add(`one of the longest runs is ${VAL[k][v]}`, c => { const l = runs(c, k), m = Math.max(...l.map(x => x[1])); return l.some(x => x[1] === m && x[0] === v); });
+      for (const q of looks) if (q !== k) for (const u of vals(q)) add(`every ${VAL[k][v]} is ${VAL[q][u]}, and there is one`, c => c.some(x => x[k] === v) && c.every(x => x[k] !== v || x[q] === u));
+      add(`if the first one is ${VAL[k][v]}, the last one is, too`, c => c[0][k] !== v || c[c.length - 1][k] === v);
       for (const u of vals(k)) if (u !== v) add(`exactly one ${VAL[k][v]} and no ${VAL[k][u]}`, c => c.filter(x => x[k] === v).length === 1 && c.every(x => x[k] !== u));
       if (numbers) for (const q of looks) if (q !== k) add(`the number on the left leads to a ${VAL[k][v]} with the ${F[q]} of the left one`, c => { const x = c[c[0][3]]; return !!x && x[k] === v && x[q] === c[0][q]; });
     }

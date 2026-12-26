@@ -273,6 +273,9 @@ The counts of "found" are the numbered points in each report, not single puzzles
 | Engine of Hide a machine | builder | Opus | max | 744,284 | hide | 1.3 million checks, five changes to the contract | |
 | Players' guide, text and PDF | builder | Opus | high | 443,114 | guide | 30 pages, six planted mistakes caught | |
 | 88 everyday cases, 153 to 240 | writer | Fable | high | 540,879 | cases | 37 bets, 33 objections, 18 settle it; no case for the law *if* | |
+| First review of the cases 153 to 240 | reviewer | Opus | high | 328,562 | cases | 40 found, 9 serious | blind 88 of 88 |
+| Sealed puzzles, version 5 | builder | Opus | max | 510,872 | six kinds of the draw | 13 boards exchanged, seven points repaired | |
+| Engine of Hide a machine, reviewer A | reviewer | Fable | max | 498,776 | hide | 9 found, 2 serious | wait for B |
 
 "Last run": a restart of the machine at about 18:04 UTC stopped these six builders after two to three hours. They went on from their saved state, and only the part after the restart has a number.
 
