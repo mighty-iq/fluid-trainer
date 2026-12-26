@@ -1,6 +1,6 @@
 # STATE (rewrite at every milestone; under 100 lines)
 
-**PAUSED at the owner's wish on 26 December 2026, 17:05 UTC. Nothing runs. Go on only when he says so.**
+Paused 26 December 2026, 17:05 to 17:50 UTC; the owner said to go on.
 End of phase 2; PLAN v4 is approved. Fixes from the last reviews are being merged, then phase 3: the review of everything before a release. (`uptime` and file dates show local time; write `date -u` only.)
 
 ## What stands
