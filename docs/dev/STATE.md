@@ -1,25 +1,23 @@
 # STATE (rewrite at every milestone; under 100 lines)
 
-Phase 2, build. PLAN v4 is approved; the owner said go on. The third build is complete: all 53 kinds are open. The fourth build ("Together", `CONTRACTS-M4.md` version 2) has begun. 26 December 2026, 06:25 UTC. (`uptime` and file dates show local time; write `date -u` only.)
+Phase 2, build. PLAN v4 is approved; the owner said go on. The fourth build ("Together") is complete; its last reviews run. Then phase 3: the review of everything before a release. 26 December 2026, 09:45 UTC. (`uptime` and file dates show local time; write `date -u` only.)
 
 ## What stands
 - Go and repository name: 22 December 2026. The board had no answers, so its recommendations stand: name Isoline, Field map look, World maker later, the draw for everyone. The name lives in `data/brand.js` only.
 - Repository: `main` has one commit; work happens on `build`.
 - **53 kinds of puzzles** and 236 everyday cases are open (`data/live.json`); the other 12 of 65 are dated types for after release. A new kind after every 9 puzzles once all are met.
 - **The loop is complete:** three lessons, *Show me*, Climb, weekly goal, new land, nine visitors, sealed puzzles and the draw (off in test builds), pool file, playtest tools. Contract: `docs/dev/CONTRACTS-LOOP.md`.
-- **Fourth build so far:** Hide a machine (engine, screens, two reviews, fixes), Make a world (engine, screens; review running), kept-back ideas and settings (engine; two reviews running), 236 everyday cases, About, README, announcement, guide (30 pages). New player Tom understood both new things within half a minute.
-- Test page and the single file for the owner's friends: 25 December, 22:51 UTC (53 kinds).
+- **Fourth build:** Hide a machine (two reviews, fixes), Make a world (one review, fixes), kept-back ideas (two reviews, fixes) and 24 cases in kept-back settings, 236 everyday cases, About, README, announcement, guide (32 pages, checked against the papers but three; a blind reader got 9 of 10). Cut: coin per place, Glyphs, host kit (until the owner asks), dated types before release.
+- Sealed puzzles, version 5: frozen. Nobody changes `data/sealed.js` any more.
+- Test page and the single file for the owner's friends: 26 December, 09:42 UTC (commit "Test tools: Hide a machine and Make a world").
 
 ## In progress
-At most four helpers at once. After a restart SendMessage to the id: they go on from their transcript.
-- **Kept-back ideas** (CONTRACTS-M4 §8, WHAT-WE-WILL-SAY §3): reviewers on frozen/m4k, `REVIEW-KEPT.md`: A a9955ad6940214799 (Fable), B aa3923270f082cc62 (Opus). Then fixes by the builder a28670db37c94e7f8.
-- **Make a world:** reviewer a37a33fcd3e89ce51 (Fable) on frozen/m4w, `review-world.md`. Then fixes (engine a956d25dfb665c3ed, screens a591242f066097575).
-- **24 cases in kept-back settings:** `scratch/build/cases5.js`, reviewer aeea9cb2fabb84d50 (Opus high), `review-cases5-opus.md`; then the builder of the cases aa471fb6d0d61bef9.
-- **Guide:** first version in `guide/` (30 pages). To do: check against the papers (Fable max; it needs web pages, so while the owner is awake to allow them), blind reader (Haiku), part 25 once Hide and World have screens.
-- The owner said yes (25 December): dated types only those finished at release, the five free ones dropped; host kit left out until he asks for it (26 December; samples in `scratch/build/release/`).
-- New player Lena (films, pen): 10 of 12; drip 3 and a loop with hops at height 5 not understood. In Probe the box the idea `same`, level 2, never takes away.
-- Backlog of small things: sideways (640 × 360) the solution screen of the cases hides story and claim; room 5 best single run 56 %; some guess habits just over 55 %; films with fewer than 40 versions (hide 7, mould 8, mower 2, spiralfar 9); film cells of 31 px sideways.
-- Frozen copies in the private folder beside the repository, `frozen/`; pages for players: `nplist.py`, `nplist2.py` (cases), `nplisttest.py`; usage lines: `usage.py`; reviewers' programs: `revprog/`.
+At most four helpers at once. After a restart SendMessage to the id; if its settings are lost, start a new one with the same brief. Helpers that wait for a web page stop everything: no web without the owner.
+- **Engine, last look** (`REVIEW-ENGINE.md`, frozen/m4z = 2b51a25): A a674b0cbda8c55039 (Fable), B a12f309b9482e0e50 (Opus); notes `review-engine-last-A.md`, `-B.md`.
+- **24 kept-back cases, Fable's check:** aa6c8bacdab422916, `review3-cases5-fable.md`; then last fixes (builder a29f21fd148f4a54b).
+- **Guide:** three papers still to be opened (Bastani 2025, Gonthier & Thomassin 2015, Primi 2001; the notes agree) and the interval of Scherer's 0.15; needs the owner to allow web pages. `python3 guide/build.py --check --release` fails until `brand.address` is set.
+- Backlog of small things: the pen on triangle paper is cut off at a phone's right edge; Probe the box `same`, level 2, never takes away; `guess.figures/corners` never counts corners; a few trained rival boards have a far-fetched second reading (`copies`); sideways the solution screen of the cases hides story and claim; room 5 best single run 56 %; films with fewer than 40 versions (hide 7, mould 8, mower 2, spiralfar 9); film cells of 31 px sideways; Make a world: 2 % of the cards after a miss are medium.
+- Frozen copies in the private folder beside the repository, `frozen/`; pages for players: `nplist.py`, `nplist2.py` (cases), `nplisttest.py`; usage lines: `usage.py`; reviewers' programs: `revprog/`; safety copies: `safety/`.
 All working files: `scratch/build/` (git-ignored, only in this container; the owner got a complete zip on 25 December, 17:03 UTC).
 
 ## How types are reviewed (switched on 24 December 2026, 15:52 UTC; the rules changed because of USAGE.md)
@@ -32,20 +30,19 @@ All working files: `scratch/build/` (git-ignored, only in this container; the ow
 - **At most four subagents at once** (since 25 December, 17:00 UTC).
 
 ## Next steps
-1. Fourth build in the order of CONTRACTS-M4 §7: Hide screens, cases 153 to 240 (first `node tests/held.test.mjs --seen`), Make a world, guide text and PDF, README, announcement.
-2. A second look at the engine by a reviewer who didn't build it (does "yours" hold). Larger differences between kinds in the level (start reviews, O17/F9). One more idea for the law *many* in What lights it?. Held ideas for heights 10 to 12.
-3. Dated types: seven named ones, two first reviewers each. Install on a real phone needs a web address (GitHub Pages, with the owner's yes).
+1. Fixes from the engine's reviews (builder of its own, Opus max), last fixes of the 24 cases, backlog points that change puzzles (before release, not after).
+2. Phase 3, on one frozen commit: code, play-through of the first two hours, new players (Haiku), items by sampling over all kinds, words and claims, privacy, install; then fixes, `node tests/run.mjs --browser --full`, table of every fixed requirement and every instruction in the brief, build log, lessons for the playbook.
+3. Release checklist as a page of taps for the owner; web address (GitHub Pages) and the merge to `main` only with his yes. Dated types after release.
 
 ## Open questions for the owner
 - Name, look, language models in the app, the draw: on the board, recommendations taken until the owner says otherwise.
 - Credit for ideas from community work: ask the authors first? Links to other trainers: none unless named.
 - A yes to `docs/dev/WHAT-WE-WILL-SAY.md` (how shared results are read) before release.
-- After M2: is a beta wanted? Before M4: a yes to the host kit and the monthly questions. (The words of the Chimera welcome are taken over from the earlier tools of the project.)
 - The picture that belongs to the community text discussed in R20 hasn't been seen; the note works from the words alone.
 
-## Last verified (25 December 2026, 22:50 UTC, commit "About page, sources of the guide …")
-- helps, lawlines, worlds, pool, held, sealed, outside; season, start and plan checks; in Chromium: second try of the five new types, save, item, late tap, tabs, puzzles from outside, eight rounds.
-- Full run with the browser (`tests/run.mjs --browser`) on cfe1cdb: two points, both repaired (a sampling limit of Order machines, the table of traps). A new one runs on the newest commit; output `/tmp/full2.txt`.
+## Last verified (26 December 2026, 09:40 UTC, commit 2b51a25)
+- digest, words, outside, pool, world, pieces, cases4, cases5, held, plan, traps, guide; in Chromium: kept, kept stories, world, hide, outside, tabs, eight rounds; a save of the version of 25 December brought back in the new one.
+- Full run with the browser on be986ef: no failure in all node tests, the browser tests and the fit of the first 27 kinds; stopped there because the commit was old. A new full run is due after the engine's fixes.
 
 ## Dead ends
 - Rows of a grid with hidden overflow shrink and hide buttons: `grid-auto-rows:max-content`.
