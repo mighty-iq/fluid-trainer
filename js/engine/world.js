@@ -181,7 +181,7 @@
   W.share = function (world) { const n = world.rules.length, t = named(world.title), c = W.code(world); return !c ? '' : `${n === 1 ? `I made a rule${t ? `: “${t}”` : ''}. Can you find it?` : `I made a world${t ? `: “${t}”` : ''}. ${n} rules. Can you crack them all?`}\n${link(c)}`; };
   /** Counted are the puzzles that were left behind; “first try” means without help. */
   W.result = function (world, log) {
-    const sets = W.sets(world), all = sets.flat(), done = all.filter(q => log[q.i]), first = done.filter(q => log[q.i].first === true).length, over = done.length === all.length, call = q => { const e = world.rules[q.rule]; return e.name ? `“${e.name}”` : `Rule ${q.no}`; }, beat = [...new Map(all.filter(q => log[q.i] && !log[q.i].solved).map(q => [q.rule, call(q)])).values()];
+    const sets = W.sets(world), all = sets.flat(), done = all.filter(q => log[q.i]), first = done.filter(q => log[q.i].first === true).length, over = done.length === all.length, call = q => { const e = world.rules[q.rule]; return e.name && !log[q.i].skipped ? `“${e.name}”` : `Rule ${q.no}`; }, beat = [...new Map(all.filter(q => log[q.i] && !log[q.i].solved).map(q => [q.rule, call(q)])).values()];
     const many = beat.length > 3 ? beat.slice(0, 2).concat(`${beat.length - 2} more`) : beat, who = many.length ? up(list(many)) : '', title = named(world.title), left = all.length - done.length;
     return { over, first, of: done.length, beat, lines: [`${title ? title + ': ' : ''}${first} of ${done.length} first try${over ? '' : ' so far'}.`, who ? `${who} beat you.` : 'Nothing beat you.'].concat(over ? [] : [left === 1 ? 'One more to come.' : `${left} more to come.`]), who };
   };
