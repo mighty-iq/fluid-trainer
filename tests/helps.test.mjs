@@ -255,5 +255,6 @@ for (const t of TR.registry) {
 }
 slow.sort((a, b) => a - b); ok(slow[slow.length - 1] < 400, `the slowest took ${slow[slow.length - 1].toFixed(0)} ms`);
 if (args.includes('--table')) for (const [k, T] of Object.entries(tally)) console.log(`${k.padEnd(11)} ${String(T.n).padStart(4)} puzzles · ${String(T.texts.size).padStart(4)} different sentences · finger on a right answer ${T.could ? Math.round(100 * T.hit / T.could) + ' %' : '–'} · asked what decided ${T.chance ? Math.round(100 * T.asked / T.chance) + ' % of ' + T.chance : '–'}`);
+/* puzzles without a quick answer: Show me has something to say all the same (it crashed here until 26 December 2026) */ for (const r of ['carry.figures~1~gap~3~8tqk', 'carry.figures~1~switch~9~ys1up3']) { const it = TR.remake(r); ok(!it || !!H.carry.where(it).say, `${r}: no second help`); if (it) H.carry.decided(it); }
 console.log(`${items} puzzles, ${sentences} sentences, ${asked} times "What decided it?", middle ${slow[slow.length >> 1].toFixed(1)} ms, slowest ${slow[slow.length - 1].toFixed(0)} ms`);
 end('helps');

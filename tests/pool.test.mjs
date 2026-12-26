@@ -48,7 +48,7 @@ const row = (type, idea, level, o) => Object.assign({ t: at(++clock), id: 'secre
   /* ---------- nothing private, and readable ---------- */
   Object.assign(S.settings, { look: 'dark' }); for (const w of [S.player, S.fileCode, 'Jo', 'secret', 'Whatever', String(S.draws.seed), 'seed', S.created.slice(0, 7), 'home', 'answer']) ok(!t.includes(w), 'in the file stands ' + w);
   ok(!/\d{4}-\d\d|\d\d:\d\d|\b1[5-9]\d{8,}|Mozilla|innerWidth|@|https?:/.test(t), 'a date, a time, a browser or an address stands in the file'); ok(t.split('\n').every(l => l.length < 700) && t.split('\n').length > 20, 'one thing a line'); ok(S.poolCode !== S.player && S.poolCode !== S.fileCode && t.includes(S.poolCode), 'its own code');
-  same(Object.keys(f), ['format', 'v', 'code', 'app', 'week', 'rounds', 'puzzles', 'helped', 'moved', 'restored', 'mixed', 'draw', 'visitors', 'types', 'questions', 'traps', 'tests', 'claims', 'newKinds', 'lines'], 'nothing else is in the file');
+  same(Object.keys(f), ['format', 'v', 'code', 'app', 'week', 'rounds', 'puzzles', 'helped', 'moved', 'restored', 'mixed', 'draw', 'visitors', 'types', 'ideas', 'pieces', 'stories', 'questions', 'traps', 'tests', 'claims', 'newKinds', 'lines'], 'nothing else is in the file');
 
   /* ---------- what is left out ---------- */
   for (const o of [{ dayShift: 7 }, { skipped: 20 }]) { const m = X.read(X.make(Object.assign(clone(S), o), rows, events, {})); same([m.moved, m.draw, m.visitors, m.rounds], [true, null, null, 131], 'days or rounds moved by hand: ' + JSON.stringify(o)); }

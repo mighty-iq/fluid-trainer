@@ -2,6 +2,7 @@
    TR.fake.visitors()  adds the visitors that aren't built yet: eight puzzles each, "tap the right one"
    TR.fake.sealed()    sets TR.sealed if data/sealed.js isn't there: six kinds, three bands, sixteen finished puzzles each, made from the held-back ideas; four ideas with four puzzles each, two with few steps and two with many
    TR.fake.next(rows)  adds the types that are still being built (tools/rows.mjs: waiting()) as copies of finished places, each with the laws and the kind of its own row: only the choosing is tested
+   TR.fake.kept()      adds stand-ins for the everyday stories in settings that are kept back, two for every thought, as long as the real ones aren't written. Before quick()
    TR.fake.quick()     keeps the real places with their ideas, levels, laws and scripts, and leaves out only the drawing of the puzzles: seasons of hundreds of rounds take seconds. Nothing of it can be played on a screen */
 (function () {
   'use strict';
@@ -62,6 +63,10 @@
       TR.places[t.place] = Object.assign({}, from, { id: t.place, ideas, script, world: t.place === t.hill ? undefined : t.world, standIn: true }); made.push(t.id);
       const src = TR.registry.find(x => x.place === from.id && !x.case), row = src && TR.traps && TR.traps[src.id], more = ELSE[t.id]; if (row) TR.traps[t.id] = more ? Object.assign(Object.fromEntries(Object.entries(row).map(([m, l]) => [m, l.map((v, i) => Math.min(v, 100 - more[i]))])), { else: more }) : row;
     } return made;
+  };
+  fake.kept = () => {
+    const SET = TR.params.case.held_settings, FORM = ['bet', 'objection', 'bet', 'objection', 'settle'], LAWS = Object.keys(TR.laws), n = TR.params.case.held_settings_cases; if (FORM.some(f => TR.places[f].ideas.some(i => SET.includes(i.setting)))) return;
+    for (let k = 0; k < n; k++) { const from = TR.places[FORM[k % 5]].ideas.find(i => i.law && !i.law.open); TR.places[FORM[k % 5]].ideas.push(Object.assign({}, from, { id: 'kept' + k, setting: SET[k % SET.length], law: Object.assign({}, from.law, { id: LAWS[k % LAWS.length] }), say: 'A stand-in for a story that is kept back.' })); }
   };
   fake.quick = () => {
     const T = id => TR.registry.find(t => t.place === id && !t.case) || TR.registry.find(t => t.place === id), CASE = { bet: { else: 65 }, objection: { fits: 100 }, settle: { settle: 100 } };

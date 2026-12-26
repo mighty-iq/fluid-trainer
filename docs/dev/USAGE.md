@@ -276,6 +276,8 @@ The counts of "found" are the numbered points in each report, not single puzzles
 | First review of the cases 153 to 240 | reviewer | Opus | high | 328,562 | cases | 40 found, 9 serious | blind 88 of 88 |
 | Sealed puzzles, version 5 | builder | Opus | max | 510,872 | six kinds of the draw | 13 boards exchanged, seven points repaired | |
 | Engine of Hide a machine, reviewer A | reviewer | Fable | max | 498,776 | hide | 9 found, 2 serious | wait for B |
+| Screens of Hide a machine | builder | Opus | high | 351,408 | hide | 197 checks, 43 planted breaks caught | |
+| 86 new cases put into the app | builder | Opus | high | 516,686 | cases | 83 repairs in, 15 drawings, all 9 serious points tested | |
 
 "Last run": a restart of the machine at about 18:04 UTC stopped these six builders after two to three hours. They went on from their saved state, and only the part after the restart has a number.
 

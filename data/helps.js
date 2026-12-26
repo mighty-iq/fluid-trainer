@@ -59,13 +59,13 @@
   const quoted = (it, w) => { const s = stop(it, w), q = s && said(s.say); return q && Object.assign(q, { at: s.at, rule: cap(q.rule) }); };
   H.sort = {
     ask: 'fits', kind: 'Try your rule on the cards that stay out, too.',
-    where(it) { const q = quoted(it); return fit(q.at, `“${q.rule}”? Look here: this one ${q.at[0] === 'i' ? 'is in' : 'stays out'}.`); },
-    decided(it) { const q = quoted(it); return fit(q.at, `“${q.rule}” breaks here: this one ${q.at[0] === 'i' ? 'is in' : 'stays out'}.`); }
+    where(it) { const q = quoted(it); return q && fit(q.at, `“${q.rule}”? Look here: this one ${q.at[0] === 'i' ? 'is in' : 'stays out'}.`); },
+    decided(it) { const q = quoted(it); return q && fit(q.at, `“${q.rule}” breaks here: this one ${q.at[0] === 'i' ? 'is in' : 'stays out'}.`); }
   };
   H.carry = {
     ask: 'fits', kind: 'Say in words what happened to a row. Then try it on the others.',
-    where(it) { const q = quoted(it); return fit(q.at, `“${q.rule}”? Look at row ${+q.at.slice(1) + 1}.`, `The first rule that comes to mind breaks in row ${+q.at.slice(1) + 1}.`); },
-    decided(it) { const q = quoted(it); return fit(q.at, `“${q.rule}” breaks in this row.`); }
+    where(it) { const q = quoted(it); return !q ? fit('e1', 'Take the first two rows. Say one sentence that is true of both.') : fit(q.at, `“${q.rule}”? Look at row ${+q.at.slice(1) + 1}.`, `The first rule that comes to mind breaks in row ${+q.at.slice(1) + 1}.`); },
+    decided(it) { const q = quoted(it); return q && fit(q.at, `“${q.rule}” breaks in this row.`); }
   };
   H.kinds = {
     ask: 'fits', kind: 'Say one rule for every jar. Are they all of one kind?',

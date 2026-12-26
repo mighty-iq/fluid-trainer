@@ -3,7 +3,7 @@
 Puzzles for the kind of thinking you use when nothing you know fits.
 
 You teach a stubborn sorter, test machines you can't look into, give orders to a plotter, outguess a rival and argue with a
-very sure voice. There are 53 kinds of puzzles and 152 small stories from everyday life, and you meet a new kind every few
+very sure voice. There are 53 kinds of puzzles and 238 small stories from everyday life, and you meet a new kind every few
 rounds, so no trick lasts for long.
 
 **Status:** test build. The name isn't final and nothing is released yet.
