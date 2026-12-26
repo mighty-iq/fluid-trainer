@@ -125,4 +125,76 @@
   P.controls = () => ({ level: 1, ask: 'Send cards to the gate. What is its rule?', answer: 1, trap: null,
     data: { given: [[0, 2, 2, 1]], list: [is(0, 0), is(1, 2), is(2, 2), ['yes', 'and', 1, 2, 0, 0]], k: 1, tests: 2, good: [[1, 2, 0, 1], [1, 0, 0, 1]], narrow: 3, mem: false, win: 'One look was all it wanted.', why: 'Full ones go in. The square was full and went in; the empty square stayed out.' },
     guide: [{ say: 'A big full circle went in. Why? Make your card a square.', at: 'shape1' }, { say: 'Now send it and watch the gate.', at: 'send' }, { say: 'It went in, too. So it needn’t be a circle. Make it empty.', at: 'fill0' }, { say: 'Send this one as well.', at: 'send' }, { say: 'It stayed out. That was your last card. Tap Answer.', at: 'main' }, { say: 'Which rule fits all three cards? Full ones.', at: 'r1' }, { say: 'Check it.', at: 'main' }] });
+
+  /* ---------- a rule from outside: a friend's world (docs/dev/CONTRACTS-M4.md §2) ----------
+     The gate has the given rule. Three others stand beside it, and all four fit the cards at the start. Two things are left open there, and the four rules are the four ways to settle them: any of the four could be the friend's, and two cards show which it is (three in `trio`).
+     Never among them: “never both”, “both or neither” and “two or three” (they stand beside held-back thoughts, tests/held_twins.json), and “all cards go in”, which nobody would send. */
+  const Y = W.yes, ANY = [0, 1, 2, 3], FIRST = [2, 0, 3, 1], EACH = 'Try each of the two looks without the other.', MIXED = 'Try both looks at once, and then none of them.', at = (l, f) => l.filter(x => x[0] === f).map(x => x[1]);      // a look is [feature, value]
+  /** A card with these looks and without those; everything else by lot. */
+  const card = (r, yes, no) => ANY.map(f => at(yes, f).length ? at(yes, f)[0] : other(r, f, ...at(no || [], f)));
+  /** A rule of the world Figures about two looks; they stand in the order in which the app says them. */
+  const duo = (k, A, C) => ['yes', k].concat(k !== 'must' && (A[0] === C[0] ? A[1] > C[1] : FIRST.indexOf(A[0]) > FIRST.indexOf(C[0])) ? C.concat(A) : A.concat(C)), one = A => is(...A), but = A => not(...A), who = A => Y.noun(['is', ...A]), both = (A, C) => Y.noun(duo('and', A, C).slice(1));
+  /** Two looks crossed inside a common one. */
+  const inB = (op, B, A, C) => ['cross', op, ...B].concat(op !== 'must' && op !== 'anot' && A[0] > C[0] ? C.concat(A) : A.concat(C));
+  /** B goes in, but no A. A number is said as a number; null where the gate has no sentence for it. */
+  const without = (B, A) => B[0] > 2 ? null : A[0] < 3 ? ['cross', 'nota', ...B, ...A, 3 - B[0] - A[0], 0] : A[1] === 1 ? ['count', ...B, 2, 4] : A[1] === 4 ? ['count', ...B, 1, 3] : ['skip', ...B, A[1]];
+  /** Three looks at once, or null where the gate has no sentence. */
+  const all3 = (...l) => { const [s, n] = [0, 3].map(f => l.find(x => x[0] === f)), o = l.filter(x => x !== s && x !== n); return !s ? null : !n ? ['cross', 'and', ...o.sort((p, q) => q[0] - p[0]).flat(), ...s] : n[1] > 1 ? ['group', ...o[0], s[1], n[1]] : null; };
+  const least = (k, ...l) => ['least', k, l.sort((p, q) => p[0] - q[0])], tell2 = (x, y, z) => `${W.cap(x)} and ${y}${z ? `, but no ${z}` : ''}: one card for each.`;
+  const LISTS = NUMBERS.filter(L => !L.sets.includes('23')).concat([{ k: 1, sets: ['1', '12', '123', '1234'], first: [3] }, { k: 4, sets: ['4', '34', '234', '1234'], first: [2] }]), TWO = LISTS.filter(L => L.sets.includes('134') && L.sets.includes('124'));
+  /** n looks of different features, from all four or from fs, those of the rule among them · a common look B, another one A, and three values of a third feature */
+  const some = (r, n, look, fs) => { const l = r.shuffle(fs || ANY), own = l.filter(f => look.own.includes(f)); return r.shuffle(own.concat(l.filter(f => !own.includes(f))).slice(0, n)).map(look); }, low = (r, look) => { const f = r.int(2), [B, A] = some(r, 2, look, ALL.filter(x => x !== f)); return [B, A, ...r.sample(S[f], 3).map(v => [f, v])]; };
+  /* What can stand around a rule. look(f): the rule's own look of this feature, or one by lot; look.own: the features the rule names. → [four rules, the first idea in front; the cards at the start; which cards would have shown it] */
+  const AROUND = {
+    two(r, look) { const [A, C] = some(r, 2, look); return [[duo('and', A, C), one(A), one(C), duo('or', A, C)], [card(r, [A, C]), card(r, [], [A, C]), r.chance(0.5) ? card(r, [A, C]) : card(r, [], [A, C])], EACH]; },
+    but(r, look) { const [A, C, Z] = some(r, 3, look); return [[one(Z), but(A), but(C), duo('nand', A, C)], [card(r, [Z], [A, C]), card(r, [A, C], [Z]), card(r, [Z], [A, C])], EACH]; },
+    none(r, look) { const [A, C] = some(r, 2, look, ALL); return [[but(A), inB('nor', [-1, 0], A, C), but(C), duo('nand', A, C)], [card(r, [], [A, C]), card(r, [A, C]), card(r, [], [A, C])], EACH]; },
+    only(r, look) { const [A, C, Z] = some(r, 3, look), no = r.chance(0.5) && without(C, A), y = no ? [C] : [C, Z]; return [[one(C), no || duo('and', C, Z), but(A), duo('must', A, C)], [card(r, y, [A]), card(r, [A], y), card(r, y, [A])], MIXED]; },
+    strict(r, look) { const [A, C, D, E] = some(r, 4, look); return [[but(A), duo('must', A, C), duo('must', A, D), duo('nand', A, E)], [card(r, [], [A]), card(r, [A, E], [C, D]), card(r, [], [A])], tell2(both(A, C), both(A, D))]; },
+    pairs(r, look) { const [A, C, D] = some(r, 3, look); return [[but(A), duo('nand', A, C), duo('nand', A, D), duo('nand', C, D)], [card(r, [], [A, C, D]), card(r, [A, C, D]), card(r, [], [A, r.pick([C, D])])], tell2(both(A, C), both(A, D))]; },
+    oneof(r, look) { const [A, C, D] = some(r, 3, look); return [[one(A), duo('or', A, C), duo('or', A, D), least(1, A, C, D)], [card(r, [A], [C, D]), card(r, [], [A, C, D]), r.chance(0.5) ? card(r, [A], [C, D]) : card(r, [], [A, C, D])], tell2(who(C), who(D), who(A))]; },
+    twice(r, look) { const [A, B, C, D] = some(r, 4, look), no = [B[0], other(r, B[0], B[1])]; return [[duo('and', A, B), least(2, A, B, C), least(2, A, B, D), but(no)], [card(r, [A, B], [C, D]), card(r, [A, no], [C, D]), card(r, [no], [A, C, D])], tell2(both(A, C), both(A, D), who(B))]; },
+    three(r, look) {      // as in the idea twoof above
+      const l = some(r, 3, look), [A, B, C] = l, Z = r.pick(THREE), c = card(r, l), name = ([f, v]) => `“${f === 3 ? `${W.num[v]} figure${v > 1 ? 's' : ''}` : W.word(f, v)}”`, rule = { AB: duo('and', A, B), A: one(A), B: one(B), 'A|B': duo('or', A, B), 'A|C': duo('or', A, C), 1: least(1, A, B, C), 2: least(2, A, B, C), 3: least(3, A, B, C) };
+      return [Z.rules.map(x => rule[x]), [turn(r, c, ...[B[0], C[0]].slice(Z.shown - 1)), turn(r, c, 0, 1, 2, 3)], `${Z.first === '100' ? `Leave only ${name(A)} right` : Z.shown > 2 ? `Take only ${name(B)} away` : Z.shown > 1 ? `Swap ${name(B)} for ${name(C)}` : `Swap ${name(A)} for ${name(B)}`}: that halves the list.`];
+    },
+    kinds(r) { const f = r.pick([0, 3]), [a, b, c, d] = r.shuffle(S[f]).map(v => [f, v]), x = card(r, [a]); return [[one(a), duo('or', a, b), duo('or', a, c), but(d)], [x, turn(r, x, ...ANY.filter(g => g !== f)), card(r, [d])], tell2(who(b), who(c))]; },
+    inside(r, look) { const [B, A, C] = some(r, 3, look, ALL); return [[all3(B, A, C), duo('and', B, A), duo('and', B, C), inB('or', B, A, C)], [card(r, [B, A, C]), card(r, [A, C], [B]), card(r, [B, A, C]), card(r, [B], [A, C])], EACH]; },
+    loose(r, look) { const [B, A, C] = some(r, 3, look); return [[all3(B, A, C), duo('and', B, A), duo('and', B, C), one(B)], [card(r, [B, A, C]), card(r, [A, C], [B]), card(r, [B, A, C])], tell2(both(B, A), both(B, C))]; },
+    trio(r, look) { const [B, A, C] = some(r, 3, look); return [[all3(B, A, C), duo('and', B, A), duo('and', B, C), duo('and', A, C)], [card(r, [B, A, C]), card(r, [], [B, A, C]), card(r, [B, A, C])], 'Take away one look at a time.']; },
+    four(r, look) { const [A, C] = some(r, 2, look, [1, 2]), B = look(0), N = look(3), l = [A, B, C, N], half = [r.pick([A, B]), r.pick([C, N])]; return [[duo('and', A, B), all3(A, B, C), all3(A, B, N), duo('and', C, N)], [card(r, l), card(r, half, l.filter(x => !half.includes(x))), card(r, [], l)], `Change only the number, then only the ${LOOK[C[0]]}.`]; },
+    minus(r, look) { const [B, A, e, c, d] = low(r, look); return [[all3(B, A, e), inB('anot', B, A, c), inB('anot', B, A, d), duo('and', B, A)], [card(r, [B, A, e]), card(r, [A, e], [B]), card(r, [B, e], [A])], tell2(all(B, A, c), all(B, A, d))]; },
+    except(r, look) { const [B, A, C] = some(r, 3, look, ALL); return [[without(B, A), inB('nor', B, A, C), without(B, C), inB('nand', B, A, C)], [card(r, [B], [A, C]), card(r, [B, A, C]), card(r, [B], [A, C]), card(r, [], [A, B, C])], EACH]; },
+    lean(r, look) { const [B, A, C] = some(r, 3, look, ALL); return [[duo('and', B, A), inB('anot', B, A, C), without(B, C), inB('must', B, C, A)], [card(r, [B, A], [C]), card(r, [B, C], [A]), card(r, [A], [B, C])], MIXED]; },
+    third(r, look) { const [B, A, e, c, d] = low(r, look); return [[without(B, A), inB('must', B, A, c), inB('must', B, A, d), inB('nand', B, A, e)], [card(r, [B], [A]), card(r, [B, A, e]), card(r, [], [A, B])], tell2(all(B, A, c), all(B, A, d))]; },
+    open(r, look) { const [B, A, e, c, d] = low(r, look); return [[duo('and', B, A), inB('or', B, A, c), inB('or', B, A, d), inB('must', B, e, A)], [card(r, [B, A, e]), card(r, [B, e], [A]), card(r, [A], [B])], tell2(both(B, c), both(B, d), who(A))]; },
+    neither(r, look) { const [B, A, e, c, d] = low(r, look); return [[without(B, A), inB('nor', B, A, c), inB('nor', B, A, d), inB('anot', B, e, A)], [card(r, [B, e], [A]), card(r, [B, e, A]), card(r, [e], [A, B])], tell2(both(B, c), both(B, d), who(A))]; },
+    numbers(r, look) { const [B] = some(r, 1, look, ALL), fits = l => l.filter(L => L.sets.some(s => G.tell(numbers(...B, s)) === look.says)), two = fits(TWO), L = r.pick(two.length && r.chance(0.5) ? two : fits(LISTS).concat(LISTS.slice(0, 1))), c = card(r, [B, [3, L.k]]), d = turn(r, c, ...ALL.filter(f => f !== B[0])); return [L.sets.map(s => numbers(...B, s)), [c].concat(L.out ? [count(r.pick([c, d]), L.out)] : [], [d, away(r, r.pick([c, d]), B[0])]), L.out ? `${W.cap(W.num[L.open[0]])} and ${W.num[L.open[1]]}: only both together tell.` : `${W.cap(W.num[L.first[0]])} first: that halves the list.`]; },
+    corners(r, look) {      // s1: another shape, with as many figures as it has corners. If that is the same number, a second long sentence stands in the list
+      const B = r.chance(0.5) ? some(r, 1, look, [1, 2])[0] : null, l = B ? [B] : [], word = B ? W.word(...B) + ' ' : '', s = r.pick([1, 2, 3]), q = r.pick(ANY.filter(v => v !== s)), s1 = r.pick([1, 2, 3].filter(v => v !== s && v !== q)), K = [3, W.corners[s]], A = [0, s], twin = W.corners[s1] === K[1] && r.chance(0.85), c = card(r, [...l, A, K]);
+      return [B ? [all3(B, A, K), duo('and', B, A), ['corner', ...B], twin ? least(2, A, B, K) : without(B, [0, q])] : [duo('and', A, K), one(A), ['yes', 'corners'], twin ? duo('or', A, K) : but([0, q])], [c, turn(r, c, ...[1, 2].filter(f => !B || f !== B[0])), card(r, [...l, [0, q]], [K, [3, W.corners[q]]])], `${W.cap(W.num[W.corners[s1]])} ${word}${W.word(0, s1)}s, then another number of ${word}${W.word(0, s)}s.`];
+    }
+  };
+  /** Three looks as a crowd: big full circles. */
+  const all = (...l) => G.tell(all3(...l)).replace(/ go in\.$/, '').toLowerCase();
+  /* Where a rule of each kind can stand. What stands there twice comes twice as often: so the longest sentence isn't always the friend's, and the first idea isn't always right. */
+  const STAND = { is: 'two but only oneof kinds loose three corners', not: 'but none only strict pairs kinds corners', and: 'two only loose inside lean open trio three twice corners four minus', or: 'two oneof three kinds kinds corners', nand: 'but none strict pairs', must: 'only strict strict strict', corners: 'corners', 'in and': 'inside loose trio four four four minus', group: 'loose trio four four corners',
+    'in nota': 'except lean only third neither corners', 'in or': 'inside open open', 'in nor': 'except neither neither', 'in nand': 'except third', 'in must': 'lean third third open open', corner: 'corners', least: 'twice twice three corners', count: 'numbers numbers only', skip: 'numbers numbers only', even: 'numbers', odd: 'numbers' };
+  /** What the gate says once the rule is found. */
+  function remark(q) {
+    const [k, ...a] = q[0] === 'yes' ? q.slice(1) : q, n = v => W.num[v] || '';
+    return { is: 'One look was all it wanted.', not: 'It minds only one thing.', and: 'It wanted both at once.', or: SHOW.or, nand: SHOW.nand, must: `It is strict only with ${who(a)}.`, corners: 'This gate counts corners.', corner: 'This gate counts corners.', group: SHOW.and, least: 'Two out of three is good enough.', even: 'They come in pairs, or not at all.', odd: 'One is always left over.',
+      skip: `${W.cap(n(a[2]) || '-')} is the only number it can’t stand.`, count: a[2] === 1 ? `More than ${n(a[3])} is a crowd.` : `Fewer than ${n(a[2])} is not worth opening.` }[k] || show(q);
+  }
+  /** A rule that somebody made becomes a gate: an item part, or null. The same rule and seed give the same gate on every device. spare: how many cards more than it takes. */
+  P.fromRule = function (rule, seed, spare) {
+    const r = TR.rng('world:' + seed), says = G.tell(rule), pairs = i => rule.slice(i, i + 2), own = rule[0] === 'least' ? rule[2] : rule[0] === 'group' ? [pairs(1), [0, rule[3]], [3, rule[4]]] : rule[0] === 'yes' || rule[0] === 'cross' ? [2, 4, 6].map(pairs).slice(0, rule[1] === 'nota' ? 2 : 3) : [pairs(1)], look = Object.assign(f => own.find(l => l[0] === f) || [f, r.pick(S[f])], { own: own.map(l => l[0]), says });
+    for (const name of r.shuffle(STAND[rule[0] === 'yes' ? rule[1] : rule[0] === 'cross' ? 'in ' + rule[1] : rule[0]].split(' '))) for (let i = 0; i < 90; i++) {
+      const [four, given, tip] = AROUND[name](r, look), said = four.map(q => q && G.tell(q)), j = said.indexOf(says); if (j < 0 || four.includes(null) || new Set(said).size < 4 || new Set(given.map(String)).size < given.length) continue;
+      const order = r.shuffle(ANY), d = { given, list: order.map(i => four[i]), k: order.indexOf(j), tests: 0, good: null, narrow: order.indexOf(0), mem: false, win: remark(rule), why: `${says} ${tip}`, open: true }, told = G.play(rule, given); if (!told.includes(true) || !d.list.every(q => TR.same(G.play(q, given), told))) continue;
+      d.good = G.good(d); d.tests = need(d) + (spare || 0); if (!d.good || !d.good.length || d.good.length > d.tests) continue; if (d.why.split(/\s+/).length > 25) d.why = says;
+      return { ask: 'Send cards to the gate. What is its rule?', data: d, answer: d.k, trap: j ? { move: 'settle', answer: d.narrow } : null };
+    }
+    return null;
+  };
 })();

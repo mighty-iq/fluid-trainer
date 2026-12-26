@@ -2,7 +2,7 @@
 Usage: python3 tools/plan_check.py"""
 import json, os, re, sys
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'docs', 'dev'); rd = lambda f: open(os.path.join(R, f), encoding='utf-8').read()
-P, C, A, S, M = rd('PLAN.md'), json.loads(rd('catalogue.json')), json.loads(rd('params.json')), rd('receipts/season_check.txt'), rd('receipts/measure_check.txt'); k = C['counts']; bad = []
+P, C, A, S, M = rd('PLAN.md'), json.loads(rd('catalogue.json')), json.loads(rd('params.json')), rd('receipts/season_check.txt'), rd('receipts/measure_check.txt'); O = rd('receipts/pieces_check.txt'); k = C['counts']; bad = []
 def says(text, why):
     if text not in P: bad.append(f'{why}: the plan does not say "{text}"')
 n = lambda x: f'{x:,}'
@@ -28,6 +28,12 @@ says(f"At most {X['right_at_most']} of the last {X['of_last']} first tries", 'st
 says('Three from rounds ' + '{}, {} and {}'.format(*V['first_set']) + ' on', 'visitors'); says('after rounds ' + '{}, {} and {}'.format(*A['moves']['lesson_after_round']), 'lessons'); says(f"about {g(r'measured again: (\d+)', S)} practice puzzles each", 'dose'); says(f"(about round {g(r'open kinds met: by round (\d+)', S)})", 'all kinds')
 c24 = rows[2][3]; c12 = rows[1][3]; says(f'At 24 rounds a week a player meets {c24} in twelve weeks, at 12 rounds {c12}', 'cases'); says(f"{A['case']['bank_at_release']} at release, {A['case']['bank_per_month']} more every month", 'case bank')
 W = dict(zip(range(1, 13), 'one two three four five six seven eight nine ten eleven twelve'.split())); N = A['novelty']; says(f"{W[N['first_puzzles']]} in its first {W[N['first_rounds']]} rounds", 'a new type'); says(f"One after every {N['new_type_every_puzzles_until_all_kinds_met']} puzzles until every open kind has been met", 'new types'); says(f"then one after every {N['then_every']}", 'new types'); says(f"has up to {W[1 + N['relief_most']]} lots", 'by lot'); says(f"by week {g(r'last new type at 24 rounds a week: round [0-9]+, week ([0-9]+)', S)}", 'the last new type')
+H, U = A['held_pieces'], A['case']; NTH = {4: 'fourth', 6: 'sixth'}; few = {3: 'three'}; kinds = re.search(r'ideas that are kept back outside the kinds of the draw: (\d+) in (\d+) types', S).groups()      # what is kept back
+says(f"come from round {H['from_round']} on, a new one every {NTH[H['every']]} round, each once: {kinds[0]} ideas in {({'7': 'seven'})[kinds[1]]} kinds outside the draw, in places where the player has at least {H['after_own_tries']} own tries", 'kept-back ideas')
+r200, r300 = re.search(r'24 a week: ideas met with their partner by rounds 160, 200, 250, 300: \d+, (\d+), \d+, (\d+)', O).groups(); says(f"By round 200 a player has met about {r200} of the {H['count']}, by round 300 about {r300}", 'how many of them')
+says(f"From round {U['held_settings_from_round']} on every {NTH[U['held_settings_every']]} everyday case plays in one of {({4: 'four'})[len(U['held_settings'])]} settings kept free for it, with a thought met at least {few[U['held_settings_after_meetings']]} times elsewhere", 'kept-back settings')
+says(f"60 files see a gap of 10 of 100 in {g(r'a new idea costs [0-9.]+ of 100,  60 files: costs (\d+)', O)} % of cases. If there is none, 100 files say \"less than {100 * H['read']['little']:.0f} of 100\" in {g(r'nothing there, 100 files: hardly (\d+)', O)} %", 'files for kept-back ideas')
+if 'All as the plan says.' not in O: bad.append('the check of the kept-back ideas has failed lines')
 dot, name = map(int, re.search(r'first dotted line comes after (\d+) minutes of play, the first name after (\d+)', S).groups()); says(f'{W[dot]} to the first dotted line, {W[name]} to the first name', 'first minutes')
 says(f"mostly within {W[L['third_place_within_rounds']]} rounds, nine times in ten within {W[int(g(r'third place: median [0-9.]+, nine in ten within ([0-9]+)', S))]}", 'third place')
 quoted, seen = int(g(r'really breaks down is noticed in ([0-9]+) % of cases', P)), int(g(r'really breaks down is noticed: ([0-9]+) %', S))      # the plan quotes 400 players, the receipt has 100: one standard error is 5 points

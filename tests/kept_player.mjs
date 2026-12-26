@@ -28,7 +28,7 @@ export function season(TR, o) {
   C.start(S, day);
   const round = () => {
     let things = 0; for (let guard = 0; guard < 14; guard++) {
-      const s = S.plan.step; if (!s) break; things++;
+      const s = S.plan.step; if (!s) break; if (s.what !== 'controls') things++;      // twenty seconds before a sealed pair
       if (s.what === 'puzzle') { if (!TR.type(s.type).case) for (const [, k] of C.guides(S, s.type, s.recipe.split('~')[2], TR.remake(s.recipe))) S.seen[k] = 1; const [item, res] = one(s); C.left(S, s, item, res, day); if (o.each) o.each(S, s, item, 'after'); }
       else { if (s.what === 'line') N.name(S, s.law, 'x', S.round, day); else if (s.what === 'lesson') Q.taught(S, s.move, day); else if (s.what === 'sealed') s.list.forEach((x, k) => M.sealed(S, s, k, r() < 0.55, day, false)); C.left(S, s, null, null, day); }
       if (S.plan.i < S.plan.slots.length) C.fill(S, day); else break;

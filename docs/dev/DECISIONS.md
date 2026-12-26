@@ -209,3 +209,8 @@ Reasons and what was not followed: R22 §9. Where these lines differ from the bl
 - 2026-12-25 **The owner's yes to two points:** the first release carries only the dated types that are finished by then, and the five free ones are dropped; a host kit of weekly posts is wanted, five samples first, nothing is posted by the project.
 - 2026-12-25 **Kept-back pieces and settings get built** (CONTRACTS-M4 §8): 18 held ideas outside the draw existed and nothing dealt them; only the simulation played them. Counted apart, never announced, each once.
 - 2026-12-25 **Cut:** the coin per place and the world Glyphs. One question about teaching isn't worth 27 more explanations, and the draw has its own held ideas.
+- 2026-12-26 **Kept-back ideas are compared in pairs** with known ideas of the same type and height, drawn by lot; every idea is one vote. Against "the last trained puzzles" a real gap was partly hidden, and with people as the only source of chance 100 files cried wolf in 24 % of runs. A gap of 10 of 100 is found by 60 files in 92 % (simulated).
+- 2026-12-26 **Hide a machine:** the lighter weight counts where two cards do what a listed machine does; the outside view only where it is true everywhere; a sent machine is saved before anything is shown.
+- 2026-12-26 **Make a world** has 21 patterns (1,050 rules); "both or neither", "never both" and "two or three" stay out because they stand beside held-back thoughts.
+- 2026-12-26 **No dated type comes with the first release** unless one is finished by then; the opening month by month starts after it.
+- 2026-12-26 **Host kit left out** until the owner asks for it.

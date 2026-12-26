@@ -131,7 +131,7 @@
   "box": {"fits":[100,100,100,100,100,100,100,100,100,100,100,100]}
  },
  "_traps": {
-  "teach.figures": "c0cc63a8e1",
+  "teach.figures": "c31b51678b",
   "order.grids": "8319204b8c",
   "probe.machines": "740eb75525",
   "missing.figures": "d3b690118b",
@@ -142,7 +142,7 @@
   "twoways.grids": "395b340613",
   "flaw.figures": "6ab42e6ba5",
   "sort.figures": "49915f7676",
-  "guess.figures": "2489bb0317",
+  "guess.figures": "6e72acc31b",
   "carry.figures": "657efa064b",
   "sequence.numbers": "f997c606f3",
   "kinds": "b91d24acc7",
@@ -161,12 +161,12 @@
   "sequence.strings": "b7e51ab191",
   "sort.strings": "c67c4d5ad4",
   "sequence.networks": "e7fff9853c",
-  "roles.networks": "60dc1b0f11",
+  "roles.networks": "d801af0eef",
   "switch": "2106dcd759",
   "mix": "6c9384a690",
   "works": "5c79acca21",
   "unspoken": "dd0a929d78",
-  "hands": "d4659bb445",
+  "hands": "e27f1e2d6b",
   "rival": "4f5ffe298f",
   "constraint": "7efcd19f5f",
   "setseen": "c2f8dbccfa",
@@ -182,7 +182,7 @@
   "sort.grids": "3080b7ecf7",
   "teach.numbers": "36a0ab42cc",
   "twoways.numbers": "ce1f1f8c48",
-  "order.drawing": "e8c2c0411c",
+  "order.drawing": "31399ee4f8",
   "box": "dffbde699c"
  },
  "_trapsAbout": "Written by tools/traps.mjs: per type and question the share of puzzles, level 1 to 12, whose quick answer belongs to it. _traps: a mark of the files behind each row."

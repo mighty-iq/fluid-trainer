@@ -43,7 +43,7 @@
         <button class="tile${climb.fresh ? ' new' : ''}" data-go="climb" ${climb.off ? 'disabled' : ''}>Climb<small>${climb.text}</small></button>
         <button class="tile" data-go="rematch" ${shelf || S.wall ? '' : 'disabled'}>Rematch<small>${shelf ? (shelf === 1 ? 'One is' : shelf + ' are') + ' waiting' : S.wall ? 'The wall stands' : 'Nothing waits'}</small></button></div>`}
       ${S.settings.playtest && !early ? '<button class="btn" data-go="kit">Test tools: see anything</button>' : ''}
-      ${S.round >= TR.params.hide.from_round && (TR.hide && TR.hide.open || TR.world) ? `<div class="row">${TR.hide && TR.hide.open ? '<button class="btn" data-go="hide">Hide a machine</button>' : ''}${TR.world ? '<button class="btn" data-go="world">Make a world</button>' : ''}</div>` : ''}
+      ${S.round >= TR.params.hide.from_round && (TR.hide && TR.hide.open || TR.world && TR.world.open) ? `<div class="row">${TR.hide && TR.hide.open ? '<button class="btn" data-go="hide">Hide a machine</button>' : ''}${TR.world && TR.world.open ? '<button class="btn" data-go="world">Make a world</button>' : ''}</div>` : ''}
       <button class="link sm" data-go="code">Open a code from a friend</button>`;
   }
   function map() {
@@ -89,8 +89,9 @@
   }
   /** Opens the first thing somebody sent in a text: a puzzle, a hidden machine or a world. False if there is none. */
   function found(t) {
-    const m = /[a-z.]+~\d+~[A-Za-z0-9_.-]+~\d+~[0-9a-z]+/.exec(t); if (m) { F.sent(m[0]); return true; }
-    const h = TR.hide && TR.hide.find(t); if (h) { F.hidden(h); return true; } const w = TR.world && TR.world.find(t); if (w) { TR.world.receive(w); return true; } return false;
+    if (S.sent) { delete S.sent; A.save(); }
+    const m = /(?:^|[^a-z.])([a-z.]{1,40}~\d{1,3}~[A-Za-z0-9_.-]{1,60}~\d{1,3}~[0-9a-z]{1,14})/.exec(t); if (m) { F.sent(m[1]); return true; }
+    const h = TR.hide && TR.hide.find(t); if (h) { F.hidden(h); return true; } const w = TR.world && TR.world.find(t); if (w && TR.world.receive) { TR.world.receive(w); return true; } return false;
   }
   function code() { U.sheet('<h2>Open a code</h2><p class="sm">Paste the whole message, or only the code.</p><input type="text" id="cd" data-first autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="missing.figures~1~…"><div class="row"><button class="btn" data-act="close">Cancel</button><button class="btn go" data-act="ok">Open</button></div>', { label: 'Open a code', on: (a, b, close, el) => { const t = U.$('#cd', el).value; close(); if (!found(t)) U.toast('That isn’t a code of this app.'); } }); }
 
@@ -98,7 +99,7 @@
   function welcome() {
     document.body.dataset.at = 'page';
     root.innerHTML = `<div class="full hero"><div class="in"><div class="art" aria-hidden="true">${TR.map.svg(TR.map.sample(), { crop: [0, 18, 360, 262], line: 'key', bare: true, grow: true })}</div><div class="come" style="display:grid;gap:12px;animation-delay:.25s"><h1>${esc(B.name)}</h1><p class="lead">${esc(B.line)}</p><p>${esc(B.name)} was built by the Chimera community on Discord. Say hi, share results, suggest puzzles: <a href="${B.chimera}" target="_blank" rel="noopener"><b>discord.gg/chmr</b></a></p><p class="sm mute">You’ll get better at these puzzles. Whether that helps with other thinking is what we’re trying to find out.</p></div></div><div class="foot"><button class="btn go" data-ok>Start</button><button class="${TR.install.standalone() ? 'btn' : 'link sm'}" data-old>I have saved progress</button>${TR.install.standalone() ? '<p class="sm mute">Played in the browser before? The app on the home screen starts empty. Bring your progress over first.</p>' : ''}</div></div>`;
-    root.onclick = e => { if (e.target.closest('[data-ok]')) { root.onclick = null; TR.sound.unlock(); TR.sound.play('set'); S.seen.welcome = 1; A.save(); F.on(); } else if (e.target.closest('[data-old]')) TR.you.restore(S, A); };
+    root.onclick = e => { if (e.target.closest('[data-ok]')) { root.onclick = null; TR.sound.unlock(); TR.sound.play('set'); S.seen.welcome = 1; A.save(); if (!S.sent || !found(S.sent)) F.on(); } else if (e.target.closest('[data-old]')) TR.you.restore(S, A); };
   }
   const hello = () => U.sheet(`<h2>${esc(B.name)}</h2><p>${esc(B.name)} was built by the Chimera community on Discord. Say hi, share results, suggest puzzles.</p><p class="sm">discord.gg/chmr</p><div class="row"><a class="btn" style="text-align:center;text-decoration:none;display:grid;place-items:center" href="${B.chimera}" target="_blank" rel="noopener">Join Chimera</a><button class="btn go" data-act="play" data-first>Play</button></div>`, { label: 'Welcome back', on: (a, b, close) => { if (a === 'play') { close(); F.on(); } } });
   function note() {
@@ -114,7 +115,9 @@
   (async function boot() {
     S = A.renew(await TR.store.boot()); F.bind(S, root); A.apply(); TR.playtest.measure(); TR.install.boot();
     const m = /#([pmw])=([^&]+)/.exec(location.hash || ''); let sent = null; try { sent = m && decodeURIComponent(m[2]); if (m) history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* previews don’t allow it */ }
-    if (!S.seen.welcome) { welcome(); if (sent) { const old = root.onclick; root.onclick = e => { if (!e.target.closest('[data-ok]')) return old(e); S.seen.welcome = 1; A.save(); if (!found(sent)) A.go('play'); }; } return; }
+    if (sent) { S.sent = sent; A.save(); } else sent = S.sent || null;      // saved before anything is shown: a reload on the welcome page loses nothing
+    addEventListener('hashchange', () => { const x = /#([pmw])=([^&]+)/.exec(location.hash || ''); if (!x) return; let t; try { t = decodeURIComponent(x[2]); history.replaceState(null, '', location.pathname + location.search); } catch (e) { return; } if (!S.seen.welcome) { S.sent = t; return A.save(); } A.go('play'); if (!found(t)) U.toast('That isn’t a code of this app.'); });      // a link tapped while the app is open in this tab
+    if (!S.seen.welcome) return welcome();
     const here = S.here, soon = here !== undefined && Date.now() - S.visit.at < TR.params.round.visit_ends_after_minutes * 6e4;      // closed a moment ago: no welcome, the same screen again
     if (sent) { A.go('play'); if (!found(sent)) U.toast('That isn’t a code of this app.'); return; } if (soon && F.resume()) return; A.go('play'); if (!soon) hello();
   })();

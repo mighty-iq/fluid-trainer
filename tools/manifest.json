@@ -65,6 +65,7 @@
     "styles/loop.css",
     "styles/climb.css",
     "styles/hide.css",
+    "styles/world.css",
     "styles/visitor.css",
     "styles/vgames.css",
     "styles/vcontrol.css",
@@ -227,7 +228,9 @@
     "js/engine/record.js",
     "js/engine/pool.js",
     "data/unshown.js",
-    "js/engine/hide.js"
+    "js/engine/hide.js",
+    "data/worldprompt.js",
+    "js/engine/world.js"
   ],
   "ui": [
     "js/core/sound.js",
@@ -245,6 +248,7 @@
     "js/ui/install.js",
     "js/ui/flow.js",
     "js/ui/hide.js",
+    "js/ui/world.js",
     "js/ui/app.js"
   ],
   "next": {

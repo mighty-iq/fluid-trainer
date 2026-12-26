@@ -278,6 +278,11 @@ The counts of "found" are the numbered points in each report, not single puzzles
 | Engine of Hide a machine, reviewer A | reviewer | Fable | max | 498,776 | hide | 9 found, 2 serious | wait for B |
 | Screens of Hide a machine | builder | Opus | high | 351,408 | hide | 197 checks, 43 planted breaks caught | |
 | 86 new cases put into the app | builder | Opus | high | 516,686 | cases | 83 repairs in, 15 drawings, all 9 serious points tested | |
+| Engine of Hide a machine, reviewer B | reviewer | Opus | max | 523,896 | hide | 17 found, 4 serious | A alone: questions with next to no evidence, list order untested; B alone: outside view against the answer, link in an open tab, frozen first code; both: heavier twins, newcomer by link, decoy sentence, bad words with a space |
+| Cases 153 to 238 after the fixes | check | Fable | max | 683,600 | cases | 8 found, 0 serious | 13 wishes; not solved blind |
+| Engine of Make a world | builder | Opus | max | 257,103 | world | 21 patterns, 1,050 rules, 39 planted breaks noticed; tokens since the last restart only | |
+| Last fixes of the new cases | builder | Opus | high | 511,230 | cases | 8 points and most wishes in; two dull ones out, 236 cases in all | |
+| Kept-back ideas and settings, engine | builder | Opus | max | 234,267 | measurement | rule changed from the contract with a simulation; tokens since the last restart only | |
 
 "Last run": a restart of the machine at about 18:04 UTC stopped these six builders after two to three hours. They went on from their saved state, and only the part after the restart has a number.
 

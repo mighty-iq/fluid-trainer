@@ -11,17 +11,21 @@
      questions  { stage, yours, untaught: [shown, quick answers], silent: [chances, misses, quick answers] }
      traps      type.idea → [shown to players before the lesson, quick answers]
      tests      own tests: how good they were on average, the first ten and the last ten · claims: false claims, [shown, let through], the first ten and the last ten
+     ideas      of the ideas that are trained, per type, once it has had eight own tries: first tries at an idea met for the first time, and at one met before: { new: [tries, right, how many were expected], known: [the same] }. Without rematches, without puzzles that hide a law, without the partners below
+     pieces     ideas that are kept back, by their name: each came once, together with an idea this player knew, at the same height. { level, rounds: [its own, the partner's], new: its mark, known: the partner's, expected: [for it, for the partner], met: how often the partner's idea had come before }
+                marks: + right at the first try, - wrong, o help before the first try or skipped, x "My rule fits too" or "Something's wrong"
+     stories    the same for everyday stories in a setting that is kept back: { law, rounds, new, known }. The partner tells the same thought in the same form, in a setting that is practised
      newKinds   of the first two tries without help in the first six kinds met and in the last six: [right, of, how many were expected]
      lines      law → { places, named, where: [asked, right, pictures shown], before: [first tries, right], after }: puzzles with this law, before and after it got its name
-   When days or rounds were moved with the test tools, the file says "moved": true and has no draw and no visitors: they are about time. So do saves from before the draw, for the draw.
-   restored: how often a backup was brought back. When the log holds a sealed puzzle or a visitor twice, or a sealed one that the save doesn't know, two devices went their own ways: "mixed": true, and no draw and no visitors either. */
+   When days or rounds were moved with the test tools, the file says "moved": true and has no draw, no visitors, no pieces and no stories: they are about time. So do saves from before the draw, for the draw.
+   restored: how often a backup was brought back. When the log holds a sealed puzzle, a visitor or a kept-back idea twice, or a sealed one that the save doesn't know, two devices went their own ways: "mixed": true, and none of the four either. */
 (function () {
   'use strict';
   const TR = globalThis.TR, P = () => TR.params, M = TR.measure, Q = TR.moves, X = TR.pool = {}, FORMAT = 'tr-results', VERSION = 1;
   const moved = S => !!(S.dayShift || S.skipped), sum = l => TR.sum(l), kindOf = id => { const t = TR.type(id); return t && t.kind; }, guests = S => Object.entries(S.visitors.done).filter(([, v]) => !v.test).sort((a, b) => a[1].round - b[1].round);
   const tried = r => r.first === true || r.first === false, ideaOf = r => String(r.recipe).split('~')[2] || '';
   /** Has something that is met once been met on two devices? */
-  const mixed = (S, rows) => { const l = rows.filter(r => r.role === 'sealed' || r.role === 'visitor').map(r => r.recipe), done = sum(Object.values(S.sealed.done).map(x => x.length)); return new Set(l).size < l.length || rows.filter(r => r.role === 'sealed').length > done; };
+  const mixed = (S, rows) => { const l = rows.filter(r => r.role === 'sealed' || r.role === 'visitor').map(r => r.recipe).concat(rows.filter(r => r.role === 'piece' || r.role === 'keptcase').map(r => r.pair)), done = sum(Object.values(S.sealed.done).map(x => x.length)); return new Set(l).size < l.length || rows.filter(r => r.role === 'sealed').length > done; };
 
   /* ---------- the draw ---------- */
   /** The puzzle a mark belongs to, or undefined when this build doesn't have it. */
@@ -69,6 +73,21 @@
       if (!r.first && !stands) { const it = TR.remake(r.recipe); if (!it) continue; wrong = it.answer !== 'stand'; } if (wrong) l.push(stands ? 1 : 0);
     } return Object.assign({ shown: l.length }, ends(l, x => [x.length, sum(x)]));
   }
+  /* ---------- new ideas against known ones ---------- */
+  /** The idea of a row; a puzzle of the opening script stands for the idea it shows. */
+  const shownIdea = r => { const i = ideaOf(r); return i[0] !== '_' ? i : (TR.scripted(r.type, i.slice(1)) || {}).sister || ''; };
+  function ideas(rows) {
+    const seen = new Set(), own = {}, out = {}; for (const r of rows) {
+      const t = TR.type(r.type), i = t && !t.case && shownIdea(r); if (!i) continue; const key = r.type + '/' + i, known = seen.has(key); seen.add(key);
+      if (r.role !== 'practice' || !tried(r)) continue; own[r.type] = (own[r.type] || 0) + 1; if (own[r.type] <= P().held_pieces.after_own_tries || r.fits || r.rematch || r.pair || r.law && !r.law.open) continue;
+      const l = (out[r.type] = out[r.type] || { new: [0, 0, 0], known: [0, 0, 0] })[known ? 'known' : 'new']; l[0]++; if (r.first) l[1]++; l[2] = +(l[2] + (r.expected || 0)).toFixed(2);
+    } return out;
+  }
+  const sign = r => r.fits ? 'x' : r.first === true ? '+' : r.first === false ? '-' : 'o';
+  /** What was kept back, each with its partner, the nearest one if a pair before this one was given up; one whose partner hasn't come yet isn't in it. */
+  function pairs(rows, kept, partner, more) {
+    const out = {}, far = (a, b) => Math.abs(a.round - b.round); for (const a of rows) { const b = a.role === kept && a.pair && rows.filter(r => r.role === partner && r.pair === a.pair).sort((x, y) => far(x, a) - far(y, a))[0]; if (b) out[a.pair] = Object.assign(more(a, b), { rounds: [a.round, b.round], new: sign(a), known: sign(b) }); } return out;
+  }
   function newKinds(rows) {
     const met = new Map(); for (const r of rows) if (r.role === 'practice' && !r.rematch && tried(r)) { const k = kindOf(r.type); if (k === undefined) continue; if (!met.has(k)) met.set(k, []); if (met.get(k).length < 2) met.get(k).push([r.first ? 1 : 0, r.expected || 0]); }
     const l = [...met.values()].filter(x => x.length === 2), of = x => [sum(x.flat().map(z => z[0])), 2 * x.length, +sum(x.flat().map(z => z[1])).toFixed(1)]; return { met: met.size, first: l.length ? of(l.slice(0, 6)) : null, last: l.length >= 12 ? of(l.slice(-6)) : null };
@@ -89,7 +108,7 @@
     rows = (rows || []).slice().sort((a, b) => a.t < b.t ? -1 : a.t > b.t ? 1 : 0); events = (events || []).slice().sort((a, b) => a.t < b.t ? -1 : a.t > b.t ? 1 : 0); if (!S || !S.rounds && !S.puzzles) return '';
     const both = !moved(S) && !mixed(S, rows); return text({
       format: FORMAT, v: VERSION, code: S.poolCode, app: TR.version, week: Math.max(1, 1 + Math.floor((Date.now() - Date.parse(S.created)) / 6048e5) || 1), rounds: S.rounds, puzzles: S.puzzles, helped: o && typeof o.ai === 'boolean' ? o.ai : null, moved: moved(S), restored: S.restored || 0, mixed: mixed(S, rows),
-      draw: both ? draw(S, rows) : null, visitors: both ? visitors(S, rows) : null, types: types(rows), questions: questions(S, rows), traps: traps(rows), tests: tests(rows), claims: claims(rows), newKinds: newKinds(rows), lines: lines(S, rows, events)
+      draw: both ? draw(S, rows) : null, visitors: both ? visitors(S, rows) : null, types: types(rows), ideas: ideas(rows), pieces: both ? pairs(rows, 'piece', 'practice', (a, b) => ({ level: a.level, expected: [a.expected, b.expected], met: b.met || 0 })) : null, stories: both ? pairs(rows, 'keptcase', 'case', a => ({ law: a.law ? a.law.id : null })) : null, questions: questions(S, rows), traps: traps(rows), tests: tests(rows), claims: claims(rows), newKinds: newKinds(rows), lines: lines(S, rows, events)
     });
   };
   X.read = function (t) { try { const x = JSON.parse(t); return x && x.format === FORMAT && x.v === VERSION ? x : null; } catch (e) { return null; } };

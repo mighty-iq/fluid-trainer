@@ -1,12 +1,14 @@
-/* Held back means: a thought that nobody has practised. Two looks at that.
+/* Held back means: a thought that nobody has practised. Three looks at that.
    1. By program, inside the six kinds of the draw: for every idea there is a small procedure (tools/workshop/procedures.mjs); each one is run over fresh puzzles of every held-back idea that the draw uses, from each of its three stages.
       More than 40 in 100 solved by what another idea teaches is a failure. The ideas marked spare were held back once and are practised thoughts in other clothes: three of them are the proof that this look finds such a thing.
    2. By hand, over ALL types, everyday cases and laws: tests/held_twins.json says for every held-back thought which practised ones come nearest and why they are not the same. A program can't compare thoughts, but it can see that something is there which nobody has compared:
       an idea, a case, a law or a visitor that is new, renamed or gone is a failure until somebody has looked, and so is a new sentence of a held-back idea or of one of its neighbours. A new sentence anywhere else is only noted.
+   3. By program, for the ideas outside the kinds of the draw, which come one by one (params.held_pieces; tools/workshop/passed_over.mjs): what is new in them stands in no puzzle that is practised; who passes over it and does what they always do is surely right in at most 40 of 100;
+      and a guided puzzle that comes right before one explains the new sign and no more: it can be solved without the thought.
    WHEN IT FAILS BECAUSE SOMETHING IS NEW: read its sentence and play two of its puzzles. Go through the thoughts under `held` in the list. Is it close to one of them? Write it there under `near` with the difference. Does it teach the same? Then one of the two has to go (`gone`), or, for an
    everyday case, it has to wait (`waits` in the list and TWINS in tools/workshop/sealed.mjs). Only then:  node tests/held.test.mjs --seen
    node tests/held.test.mjs [puzzles a level]     --list: only the second look, a few seconds     --seen: marks everything as looked at */
-import fs from 'node:fs'; import path from 'node:path'; import { load, ok, end, root } from './load.mjs'; import { solves } from '../tools/workshop/procedures.mjs';
+import fs from 'node:fs'; import path from 'node:path'; import { load, ok, end, root } from './load.mjs'; import { solves } from '../tools/workshop/procedures.mjs'; import * as Over from '../tools/workshop/passed_over.mjs';
 const args = process.argv.slice(2), TR = load(['next']), N = +args.find(a => /^\d+$/.test(a)) || 8, MOST = 0.4, KINDS = { sort: 'sort.figures', lineup: 'lineup', who: 'who', barter: 'barter', evidence: 'evidence', fault: 'fault' }, STAGES = [[3, 4], [5, 6], [8, 9]], TWICE = { kitchen: 'shared', hole: 'floors', paid: 'shells' };
 
 /* ---------- the list: every type, every case ---------- */
@@ -62,5 +64,21 @@ for (const [place, type] of Object.entries(KINDS)) {
     for (const i of P.ideas) if (i.id !== h.id && !i.spare) { const v = share(i.id); if (v > top[0]) top = [v, `${i.id} on ${h.id}, levels ${st.join(' and ')}`]; ok(v <= MOST, `${place}: what ${i.id} teaches solves ${(100 * v).toFixed(0)} in 100 of ${h.id}, levels ${st.join(' and ')}`); }
   }
   console.log(`  ${place}: ${n} puzzles, at most ${(100 * top[0]).toFixed(0)} in 100 solved by another idea${top[1] ? ` (${top[1]})` : ''}`);
+}
+
+/* ---------- outside the draw: what is new, and what comes of it for somebody who passes over it ---------- */
+{
+  const D = TR.params.draw.list, home = TR.registry.filter(t => !t.case && TR.places[t.place] && !D.includes(t.kind)), kept = home.flatMap(t => TR.places[t.place].ideas.filter(i => i.held && !i.spare).map(i => [t, i, `${t.id}/${i.id}`])), range = ([a, b]) => Array.from({ length: b - a + 1 }, (_, k) => a + k), item = (t, i, lv, s) => TR.make(t.id, i.id, lv, 101 * s + 7);
+  ok(kept.length === TR.params.held_pieces.count && kept.every(x => Over.KEYS.includes(x[2])) && Over.KEYS.length === kept.length, `the ideas outside the draw are those of passed_over.mjs: ${kept.map(x => x[2]).filter(k => !Over.KEYS.includes(k)).concat(Over.KEYS.filter(k => !kept.some(x => x[2] === k)))}`); let top = [0, ''], looked = 0, none = [];
+  for (const [t, i, key] of kept) {
+    const items = range(i.lv).flatMap(lv => Array.from({ length: N }, (_, s) => item(t, i, lv, s + 1))).filter(Boolean), blind = items.map(it => Over.solves(TR, it, key)); looked += items.length; ok(items.every(it => Over.sign(TR, it, key)), `${key}: a puzzle without what is new in it`);
+    if (blind[0] === null) none.push(key); else { const v = blind.filter(x => x === 1).length / blind.length; if (v > top[0]) top = [v, key]; ok(v <= MOST, `${key}: who passes over what is new is right all the same in ${(100 * v).toFixed(0)} of 100`); }
+    const g = TR.places[t.place].script['first_' + i.id] && TR.scripted(t.id, 'first_' + i.id); if (g) { const v = Over.solves(TR, g, key); ok(Over.sign(TR, g, key), `${key}: its guided puzzle doesn’t show what is new`); ok(v === null || v === 1 || key === 'order.drawing/ink', `${key}: its guided puzzle needs the thought that is kept back`); }      // the second ink can only be drawn with its card; what it does lap by lap isn't shown there
+  }
+  let seen = 0; const strings = t => t.world === 'strings'; for (const t of TR.registry.filter(t => !t.case && TR.places[t.place] && (kept.some(x => x[0] === t) || strings(t)))) {
+    const P = TR.places[t.place], own = kept.filter(x => x[0] === t).map(x => 'first_' + x[1].id), show = (it, what) => { if (!it) return; seen++; for (const key of Over.KEYS) ok(!Over.sign(TR, it, key), `${what} shows what is kept back as ${key}`); };
+    for (const i of P.ideas.filter(i => !i.held)) for (const lv of range(i.lv)) for (let s = 1; s <= Math.max(2, N >> 1); s++) { const it = item(t, i, lv, s); show(it, it && it.recipe); } for (const name of ['controls', ...Object.keys(P.script)]) if (!own.includes(name)) show(TR.scripted(t.id, name), `${t.id}, ${name}`);
+  }
+  console.log(`  outside the draw: ${kept.length} ideas, ${looked} puzzles; at most ${(100 * top[0]).toFixed(0)} in 100 surely solved by who passes over what is new (${top[1]}); nobody wrote that down for ${none.join(', ')}; ${seen} practised puzzles show none of it`);
 }
 end('held');

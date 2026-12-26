@@ -9,13 +9,19 @@
   const TR = globalThis.TR, P = () => TR.params, D = () => P().draw, V = () => P().visitors, L = TR.level, M = TR.measure = {};
 
   /* ---------- what may be trained ---------- */
+  /** Is this idea kept back? It is marked `held`, or it is a story in one of the settings no other story plays in. */
+  M.kept = i => !!i.held || !!i.setting && P().case.held_settings.includes(i.setting);
   /** The ideas of a place that may be trained. */
-  TR.trained = place => TR.places[place].ideas.filter(i => !i.held);
+  TR.trained = place => TR.places[place].ideas.filter(i => !M.kept(i));
   /** May this puzzle be played outside the measuring? Not a held-back idea, not the guided puzzle of one, not a visitor. */
   M.free = item => {
     const p = item && TR.places[item.place]; if (!p || p.visitor) return false;
-    const id = String(item.idea).replace(/^_first_/, ''), i = p.ideas.find(x => x.id === id); return !(i && i.held);
+    const id = String(item.idea).replace(/^_first_/, ''), i = p.ideas.find(x => x.id === id); return !(i && M.kept(i));
   };
+  /** What the player sees, as a short key: two recipes can build the same picture, and after an update one recipe can build another. */
+  M.look = item => TR.hash(item.place + JSON.stringify(item.data));
+  /** For playtests: a kept-back idea that this player has met, as another puzzle. Null as long as there is none; one that is still to come is never given away. */
+  M.pieceAgain = (S, seed) => { const r = TR.rng('again' + seed), l = Object.keys(S.pieces).map(k => k.split('/')).filter(([t]) => TR.type(t) && !TR.type(t).case); if (!l.length) return null; const [t, id] = r.pick(l), i = TR.placeOf(t).ideas.find(x => x.id === id); return i ? TR.make(t, id, i.lv[0], r.int(2 ** 31)) : null; };
   /** Without sight, when the player asked for it: only what stands in the list (data/live.json "unseen"), visitors too. */
   M.sees = (S, id) => !S.settings.unseen || !(TR.unseen && TR.unseen.length) || TR.unseen.includes(id);
 
@@ -162,11 +168,14 @@
   };
 
   /* ---------- after an update ---------- */
-  /** May the open puzzle of a sealed pair or of a visitor stay? Ask before S.now and the step of the plan are thrown away. True: leave both alone. False: throw both away.
+  /** May the open puzzle of a sealed pair, of a visitor or of an idea that is kept back stay? Ask before S.now and the step of the plan are thrown away. True: leave both alone. False: throw both away.
       A sealed puzzle that this version doesn't have any more counts as shown: the spare one of the same idea takes its number. A visitor goes on at the same number, S.visitors.now has its marks. */
   M.renew = S => {
     const now = S.now, step = S.plan && S.plan.step;
     if (now && now.mode === 'visitor') { const it = now.step && TR.remake(now.step.recipe); return !!(it && TR.places[it.place].visitor); }
+    if (step && step.pair) {      // a kept-back idea stays as long as its recipe still builds the same puzzle. If not, it has been shown all the same. A partner is dealt anew like any other puzzle. Both times the pair is over, and what hasn't been shown yet can come in another one
+      const it = step.look !== undefined && TR.remake(step.recipe); if (it && M.look(it) === step.look) return true; for (const k of ['idea', 'story']) if (S.partner[k] && S.partner[k].key === step.pair) S.partner[k] = null; return false;
+    }
     if (!step || step.what !== 'sealed' || step.test) return false; const k = set(step.kind); if (!k || S.sealed.band === null) return false;
     const here = k.bands[S.sealed.band], o = S.sealed.order[step.kind], done = (S.sealed.done[step.kind] || []).map(z => z.n), lost = step.list.filter(x => !done.includes(x.n) && here[x.n].recipe !== x.recipe); if (!lost.length) return true;
     for (const x of lost) { const spare = o.slice(D().before + D().after), n = spare.find(s => here[s].idea === here[x.n].idea), take = n === undefined ? spare[0] : n; if (take === undefined) continue; o.splice(o.indexOf(take), 1); o[o.indexOf(x.n)] = take; }

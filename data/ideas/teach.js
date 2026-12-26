@@ -150,4 +150,31 @@
   P.controls = () => ({ ask: 'Teach it your rule with one card.', level: 1,
     data: { rule: ['is', 2, 2], cards: [[1, 2, 2, 1], [0, 0, 2, 1], [1, 2, 0, 1], [0, 2, 0, 1], [2, 0, 0, 1]], given: [0], budget: 1, habit: null, most: 1, why: 'A square and a circle go in, one full and one empty. Both are big.', talk: true },
     answer: [1], trap: null, guide: [{ say: 'Only you know the rule. Tap this card to show it.', at: 'c1' }, { say: 'The card went in, and the Sorter got it. Now check it.', at: 'main' }] });
+
+  /* ---------- a rule from outside: a friend's world (docs/dev/CONTRACTS-M4.md §2) ----------
+     The same trays and the same demands as in the ideas above (strangers, twins, outsider, both, notBoth, either, mustBe, corners), around a rule that is given. */
+  /** Which cards may lie on the tray: three shapes and one or two of a kind. All shapes, all numbers where the rule names two of them, and three numbers where a simpler rule would do with fewer. */
+  function around(r, rule) {
+    const own = f => [1, 3].filter(i => i < rule.length - 1 && rule[i] === f).map(i => rule[i + 1]), some = (f, all, n) => own(f).length > 1 ? all : own(f).concat(r.shuffle(all.filter(v => !own(f).includes(v)))).slice(0, n), more = own(3).length && (['not', 'must'].includes(rule[0]) || own(3).some(v => v > 2) || own(3).length > 1);
+    const shapes = some(0, [0, 1, 2, 3], 3), numbers = some(3, more ? [1, 2, 3, 4] : [1, 2], more && rule[0] !== 'is' && rule[0] !== 'and' ? 3 : 2); return { keep: a => shapes.includes(a[0]) && numbers.includes(a[3]), most: Math.max(...numbers) };
+  }
+  /** What anybody would do with “big ones must be full”: a big one of every filling, and one that isn't big for every filling but full. */
+  const PLAN = q => (s, d) => { const [, f, v, g, w] = q, c = s.map(i => d.cards[i]), rest = [...new Set(d.cards.map(a => a[g]))].filter(x => x !== w); return c.some(a => a[f] === v && a[g] === w) && rest.every(x => c.some(a => a[f] === v && a[g] === x) && c.some(a => a[f] !== v && a[g] === x)); };
+  /* for each kind of rule: how many cards go in, how many stay out, and what build() has to find */
+  const TRAYS = {
+    is: q => [[4, 2, { spare: 1, par: [2, 2], luck: 0.5, want: (s, d) => outs(s, d).length === 0 && share(d.cards[s[0]], d.cards[s[1]]).length === 1, why: () => `Both go in, and only the ${NAME[q[1]]} is the same. So it can’t be anything else.` }],
+      [3, 5, { spare: 1, par: [2, 2], luck: 0.5, want: (s, d) => ins(s, d).length === 1 && share(d.cards[s[0]], d.cards[s[1]]).length === 3, why: () => `One goes in, one stays out, and only the ${NAME[q[1]]} is different. So that decides.` }]],
+    not: q => [[5, 3, { par: [3, 3], only: true, want: (s, d) => outs(s, d).length === 1, why: () => `One stays out. All else about it was seen going in, so it must be the ${NAME[q[1]]}.` }]],
+    and: q => [[3, 5, { par: [3, 4], why: () => `Some ${A(q)} stay out, some ${B(q)} stay out. So it takes both together.` }]],
+    nand: q => [[5, 3, { par: [3, 4], why: () => `Some ${A(q)} go in, some ${B(q)} go in. Only what is both stays out.` }]],
+    or: q => [[4, 4, { par: [3, 4], why: () => `${W.cap(A(q))} go in, ${B(q)} go in. Only what is neither stays out.` }]],
+    must: q => [[5, 3, { par: [4, 5], want: PLAN(q), why: () => `Among ${A(q)}, only ${B(q)} go in. All the others go in anyway.` }]]
+  };
+  /** A rule that somebody made becomes a tray of cards: an item part, or null. The same rule and seed give the same tray on every device. */
+  P.fromRule = function (rule, seed) {
+    const r = TR.rng('world:' + seed), corners = rule[0] === 'corners' && P.ideas.find(i => i.id === 'corners');
+    for (let i = 0; i < 600; i++) {
+      const [yes, no, ask] = corners ? [] : r.pick(TRAYS[rule[0]](rule)), k = corners ? null : around(r, rule), cards = k && tray(r, rule, yes, no, k.keep), p = corners ? corners.draw(r, 12) : cards && build(rule, cards, Object.assign({ most: k.most }, ask)); if (p) return p;
+    } return null;
+  };
 })();

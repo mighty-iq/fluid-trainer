@@ -1,4 +1,4 @@
-/* Eighty-six more everyday cases (fourth build, numbers 153 to 238): data only, the fields are explained in js/cases/cases.js, the worlds in js/cases/worlds.js.
+/* Eighty-four more everyday cases (fourth build, numbers 153 to 236): data only, the fields are explained in js/cases/cases.js, the worlds in js/cases/worlds.js.
    The format is that of data/cases3.js: a case with a law brings its sentences along (law.holds, law.breaks, law.turned for a claim that stands or a row marked `turned`);
    `twins`: older cases with a thought that is close, to be kept apart; `hint` is the sentence of Show me: a question or a fact, never the answer.
    Every number in a sentence is worked out a second time from the text alone in tests/cases4.test.mjs. */
@@ -73,7 +73,7 @@
              turned: { holds: [1, 0, 0, 0], breaks: { 1: 'Heat is moved. Nothing is counted in pieces.', 2: 'Nothing swaps places.', 3: 'Nothing is split.' } } },
       rows: [
         { w: 2, what: 'leaves the door of the fridge wide open all day', p: { do: 'sums', v: [['+', 100, 30], 100], ask: 'more' }, better: 0, impulse: 1 },
-        { w: 1, pic: 'window', what: 'runs an air cooler that blows its warm air out of the window through a hose', p: { do: 'sums', v: [0, 100], ask: 'more' }, better: 1, impulse: 1, turned: true, say: 'The heat goes outside.', why: 'The cooler takes heat from the room, and the hose carries it outside.', miss: 'The hose carries the heat outside, and the heat of the motor as well.' }],
+        { w: 1, pic: 'window', cap: 'Heat in made-up units. What leaves through the hose is gone.', what: 'runs an air cooler that blows its warm air out of the window through a hose', p: { do: 'sums', v: [0, 100], ask: 'more' }, better: 1, impulse: 1, turned: true, say: 'The heat goes outside.', why: 'The cooler takes heat from the room, and the hose carries it outside.', miss: 'The hose carries the heat outside, and the heat of the motor as well.' }],
       text: 'A hot day, no wind. To cool the closed kitchen, {A} {what}.',
       ask: 'What does that do to the kitchen?', opts: ['It gets warmer', 'It gets cooler'], best: ['“Warmer”', '“Cooler”'],
       world: { model: 'sure', view: 'amounts', bars: ['Heat given to the kitchen', 'Heat taken out of its air'], cap: 'Heat in made-up units. The motor adds 30 of its own.' },
@@ -129,7 +129,7 @@
       say: 'It lands at 19:00, before it left.', why: '20 plus 10 hours is 30 o’clock. Take 11 off for the clocks there: 19:00 on Monday.',
       miss: 'By the clocks there it is 19:00 on Monday.' },
 
-    { id: 'sortlast', idea: 'Sorting step by step, the last sort leads: what matters most comes last.', hint: 'After the second sort, which order is still whole?', setting: 'work', names: 1,
+    { id: 'sortlast', idea: 'Sorting step by step, the last sort leads: what matters most comes last.', hint: 'The program sorts. Which of the two things decides the big order in the end?', setting: 'work', names: 1,
       law: { id: 'back', holds: [1, 0, 0, 0], breaks: { 1: 'The step that looks best, town first, spoils it.', 2: 'What matters most must come last, not early.', 3: 'Nothing blocks the way.' },
              turned: { holds: [0, 0, 1, 0], breaks: { 0: 'Here nothing follows: it is one single step.', 1: 'There is only one step to take.', 3: 'Nothing blocks the way.' } } },
       rows: [
@@ -154,7 +154,7 @@
       say: 'Half a turn shows the same slot.', why: 'A slot has two ends that look alike. So half turns change nothing, and no quarter is left over.',
       miss: 'After half a turn the slot is upside down, and looks the same.' },
 
-    { id: 'friday13', idea: 'The 13th is one week and five days after the 1st: Sunday start, Friday the 13th.', hint: 'How many days after the 1st is the 13th? How many full weeks is that?', setting: 'friends', pic: 'month', names: 1,
+    { id: 'friday13', idea: 'The 13th is one week and five days after the 1st: Sunday start, Friday the 13th.', hint: 'How many days after the 1st is the 13th? How many full weeks is that?', setting: 'friends', twins: ['landearlier'], pic: 'month', names: 1,
       law: { id: 'round', holds: [1, 0, 0, 1], breaks: { 1: 'Nothing starts again. A date is looked for.', 2: 'The 13th is not the weekday the month began with.' },
              turned: { holds: [1, 0, 0, 1], breaks: { 1: 'Nothing starts again. A date is looked for.', 2: 'The 13th is not the weekday the month began with.' } } },
       rows: [
@@ -179,7 +179,7 @@
       say: 'Hinges show where it opens to.', why: 'A door swings towards the side where its hinges sit. Seen from here, it opens to here.',
       miss: 'The hinges are on this side, so the door comes this way.' },
 
-    { id: 'boilhigher', idea: 'Boiling water gets no hotter: a bigger flame only boils it away.', hint: 'How hot can water in an open pot get?', setting: 'food', pic: 'egg', names: 1,
+    { id: 'boilhigher', idea: 'Boiling water gets no hotter: a bigger flame only boils it away.', hint: 'How hot can water in an open pot get?', setting: 'food', twins: ['fridgeopen'], pic: 'egg', names: 1,
       law: { id: 'key', holds: [1, 0, 0, 0], breaks: { 1: 'One rule: boiling water stays at 100 degrees.', 2: 'Nothing gets more. The heat of the water stays.', 3: 'No lamp here. A flame.' },
              turned: { holds: [1, 0, 0, 0], breaks: { 1: 'One rule: water heats up until it boils.', 2: 'Only the heat of the water rises.', 3: 'No lamp here. A flame.' } } },
       rows: [
@@ -203,7 +203,7 @@
       say: 'It is the other scale.', why: 'No cake bakes at 350 of these degrees. On the other scale, 350 is about 180 here.',
       miss: '350 on the other scale is about 180 on this oven.' },
 
-    { id: 'timerclock', idea: 'A timer counts hours; a clock time moves with the clock.', hint: 'Which of the two alarms knows about the new clock time?', setting: 'home', pic: 'clocks', names: 2,
+    { id: 'timerclock', idea: 'A timer counts hours; a clock time moves with the clock.', hint: 'Which of the two alarms knows about the new clock time?', setting: 'home', twins: ['landearlier', 'friday13'], pic: 'clocks', names: 2,
       law: { id: 'key', holds: [1, 0, 0, 0], breaks: { 1: 'Each has one rule: clock time, or hours counted.', 2: 'Only the night gets longer or shorter.', 3: 'No lamp here.' },
              turned: { holds: [1, 0, 0, 0], breaks: { 1: 'Each has one rule: clock time, or hours counted.', 2: 'Only the night gets longer or shorter.', 3: 'No lamp here.' } } },
       rows: [
@@ -215,7 +215,7 @@
       say: 'The phone follows the new clock.', why: 'The timer counts 8 hours. From 23:00 to 7:00 on the clock are 9 hours tonight.',
       miss: '{A} sleeps 9 hours, {B} sleeps 8.' },
 
-    { id: 'dialup', idea: 'A heater that is on is on: a higher number on the dial heats no faster.', hint: 'What sets how fast it goes: the number asked for, or the thing that works?', setting: 'home', twins: ['boilhigher'], pic: 'room', names: 1,
+    { id: 'dialup', idea: 'A heater that is on is on: a higher number on the dial heats no faster.', hint: 'What sets how fast it goes: the number asked for, or the thing that works?', setting: 'home', twins: ['boilhigher', 'fridgeopen'], pic: 'room', names: 1,
       law: { id: 'narrow', holds: [1, 0, 0, 0], breaks: { 1: 'Nothing runs out. The heater gives what it can.', 2: 'A higher number on the dial adds nothing.', 3: 'Nothing has to get through. A room warms up.' },
              turned: { holds: [1, 0, 0, 1], breaks: { 1: 'Nothing runs out. Water runs in.', 2: 'Only a wider tap helps, nothing else.' } } },
       rows: [
@@ -227,14 +227,14 @@
       say: 'The heater can only be on.', why: 'On is on. The dial only says when the heater stops, and that comes after 21.',
       miss: 'Up to 21 degrees the heater runs just the same at both dials.' },
 
-    { id: 'glug', idea: 'Water leaves a bottle only as fast as air gets in: spinning water leaves a hole for it.', hint: 'What has to get into the bottle while the water gets out?', setting: 'home', pic: 'water', names: 1,
+    { id: 'glug', idea: 'Water leaves a bottle only as fast as air gets in: spinning water leaves a hole for it.', hint: 'When water runs out, what takes its place inside?', setting: 'home', pic: 'water', names: 1,
       law: { id: 'narrow', holds: [1, 0, 0, 1], breaks: { 1: 'Nothing runs out first. Air has to get in.', 2: 'Shaking or pressing adds little. Air must get in.' },
              turned: { holds: [0, 0, 0, 1], breaks: { 0: 'Here nothing is held back: no air is needed.', 1: 'Nothing runs out first.', 2: 'A swirl adds nothing here.' } } },
       rows: [
-        { w: 2, thing: 'glass bottle of water', cap: 'Seconds to empty it (for example). Spinning water leaves a hole for the air.', p: { do: 'sums', v: [7, 12], ask: 'same', eq: 1 }, better: 0, impulse: 1 },
-        { w: 1, thing: 'soft water bag that folds flat as it empties', cap: 'Seconds to empty it (for example). The bag needs no air.', p: { do: 'sums', v: [9, 9], ask: 'same', eq: 1 }, better: 1, impulse: 1, turned: true, say: 'A bag needs no air.', why: 'The bag folds flat as it empties. No air has to get in, so nothing holds the water back.', miss: 'The bag folds flat. No air has to get in at all.' }],
-      text: '{A} empties a full {thing} into the sink, upside down.',
-      ask: 'Does a quick swirl, so that the water spins, make it faster?', opts: ['Yes, faster', 'No, just as fast'], best: ['“Yes”', '“No”'],
+        { w: 2, thing: 'glass bottle of water', more: '', cap: 'Seconds to empty it (for example). Spinning water leaves a hole for the air.', p: { do: 'sums', v: [7, 12], ask: 'same', eq: 1 }, better: 0, impulse: 1 },
+        { w: 1, thing: 'soft water bag', more: ' It folds flat as it empties.', cap: 'Seconds to empty it (for example). The bag needs no air.', p: { do: 'sums', v: [9, 9], ask: 'same', eq: 1 }, better: 1, impulse: 1, turned: true, say: 'A bag needs no air.', why: 'The bag folds flat as it empties. No air has to get in, so nothing holds the water back.', miss: 'The bag folds flat. No air has to get in at all.' }],
+      text: '{A} holds a full {thing} upside down over the sink.{more}',
+      ask: 'Does a quick swirl, so that the water spins, make it empty faster?', opts: ['Yes, faster', 'No, just as fast'], best: ['“Yes”', '“No”'],
       world: { model: 'sure', view: 'amounts', bars: ['With a swirl', 'Straight down'], unit: ' s', cap: '' },
       say: 'The air needs a way in.', why: 'Water can only leave when air gets in. Spinning water leaves a hole in the middle for it.',
       miss: 'Without the swirl, water and air fight for the neck: glug, glug.' },
@@ -265,19 +265,7 @@
       say: '{B} can always make it four.', why: 'Whatever {A} adds, {B} adds the rest to 4. So {B} says 4, 8, 12, 16 and 20.',
       miss: '20 is five rounds of 4, and {B} ends each round.' },
 
-    { id: 'frontcar', idea: 'Get on where the stairs will be when you get off.', hint: 'Where on the platform do you want to be when the doors open there?', setting: 'travel', pic: 'train', names: 1,
-      law: { id: 'back', holds: [1, 0, 0, 0], breaks: { 1: 'Getting on right here looks best and costs time.', 2: 'Nothing is early or late. A place is chosen.', 3: 'Nothing blocks the way.' },
-             turned: { holds: [1, 1, 0, 0], breaks: { 2: 'Nothing is early or late. A place is chosen.', 3: 'Nothing blocks the way.' } } },
-      rows: [
-        { w: 2, where: 'front end', p: { do: 'sums', v: [0, 80], ask: 'less' }, better: 0, impulse: 1 },
-        { w: 1, where: 'middle', p: { do: 'sums', v: [80, 0], ask: 'less' }, better: 1, impulse: 1, turned: true, say: 'The stairs there are in the middle.', why: 'At Mill Street the stairs are where the middle of the train stops. No walk is needed.', miss: 'From the front, the stairs at Mill Street are 80 metres away.' }],
-      text: '{A} has two minutes to change trains at Mill Street. There, the only stairs are at the {where} of the platform. Here, {A} stands in the middle.',
-      ask: 'Where should {A} get on?', opts: ['At the front', 'In the middle'], best: ['“At the front”', '“In the middle”'],
-      world: { model: 'sure', view: 'amounts', bars: ['From the front carriage', 'From the middle one'], unit: ' m', cap: 'Metres to the stairs at Mill Street (for example).' },
-      say: 'Think of where you get off.', why: 'The walk along the train can be done now. At Mill Street there is no time for it.',
-      miss: 'From the middle, the stairs at Mill Street are 80 metres away.' },
-
-    { id: 'daybefore', idea: 'A chain of “before” and “after” is read from its end.', hint: 'Start with the last words of the message. Which day do they name?', setting: 'friends', pic: 'chat', names: 2,
+    { id: 'daybefore', idea: 'A chain of “before” and “after” is read from its end.', hint: 'Start with the last words of the message. Which day do they name?', setting: 'friends', twins: ['landearlier', 'friday13', 'timerclock'], pic: 'chat', names: 2,
       law: { id: 'back', holds: [1, 0, 0, 0], breaks: { 1: 'Reading from the front leads to the wrong day.', 2: 'Nothing is early or late. A day is worked out.', 3: 'Nothing blocks the way.' },
              turned: { holds: [1, 0, 0, 0], breaks: { 1: 'Reading from the front leads to the wrong day.', 2: 'Nothing is early or late. A day is worked out.', 3: 'Nothing blocks the way.' } } },
       rows: [
@@ -303,7 +291,7 @@
       say: 'Only Fridays were named.', why: 'The sentence is about Fridays: then only fish. About Tuesdays it says nothing at all.',
       miss: 'Fish on a Tuesday breaks nothing that was said about Fridays.' },
 
-    { id: 'milkfirst', idea: 'A hot cup loses heat fastest: cold milk in at once keeps the coffee warmer.', hint: 'When does a cup lose heat faster: when it is very hot, or just warm?', setting: 'work', pic: 'coffee', names: 1,
+    { id: 'milkfirst', idea: 'A hot cup loses heat fastest: cold milk in at once keeps the coffee warmer.', hint: 'When does a cup lose heat faster: when it is very hot, or just warm?', setting: 'work', twins: ['fridgeopen', 'boilhigher', 'dialup'], pic: 'coffee', names: 1,
       law: { id: 'order', holds: [1, 0, 1, 0], breaks: { 1: 'Neither step touches everything.', 3: 'It is about heat in a cup.' },
              turned: { holds: [1, 0, 1, 0], breaks: { 1: 'Neither step touches everything.', 3: 'It is about heat in a cup.' } } },
       rows: [
@@ -335,16 +323,6 @@
       say: 'Twelve months can’t hold thirteen.', why: 'Give every month one person: twelve are placed. The thirteenth must share a month.',
       miss: 'Thirteen people, twelve months: one month has two.' },
 
-    { id: 'onespoon', idea: 'One spoon tells about the whole pot, if the pot is stirred.', hint: 'Is the top of the pot like the rest of it?', setting: 'food', names: 1,
-      rows: [
-        { w: 2, how: 'The soup has just been stirred well.', p: { do: 'sums', v: [20, 20], ask: 'same', eq: 0 }, better: 0, impulse: 1 },
-        { w: 1, how: 'The salt went in a moment ago, on top, with no stirring.', p: { do: 'sums', v: [60, 20], ask: 'same', eq: 0 }, better: 1, impulse: 1, say: 'The salt still sits on top.', why: 'Without stirring, the salt is near the top. This spoon says little about the rest.', miss: 'The top spoon holds three times the salt of the rest.' }],
-      text: '{A} cooks soup for thirty in one huge pot. {how} {A} tastes one spoon from the top: is the salt right?',
-      ask: 'Does one spoon tell?', opts: ['Yes, it tells', 'No, not yet'], best: ['“Yes”', '“No”'],
-      world: { model: 'sure', view: 'amounts', bars: ['Salt in the spoon from the top', 'Salt in a spoon of the whole pot'], cap: 'Grains of salt in a spoon (for example).' },
-      say: 'Stirred soup is the same all over.', why: 'In a stirred pot every spoon is like every other. The size of the pot makes no difference.',
-      miss: 'A stirred pot has the same salt in every spoon.' },
-
     { id: 'clearnight', idea: 'Clouds are a blanket by night and a sunshade by day.', hint: 'What do clouds do to warmth that goes up, and to sun that comes down?', setting: 'news', pic: 'weather',
       rows: [
         { w: 2, pic: 'lowmoon', when: 'winter nights', p: { do: 'sums', v: [2, 7], ask: 'less' }, better: 0, impulse: 1 },
@@ -355,7 +333,7 @@
       say: 'Clouds are a blanket at night.', why: 'At night the ground gives its warmth to the sky. Clouds hold it back.',
       miss: 'Under clouds the night keeps more of the day’s warmth.' },
 
-    { id: 'lastsure', idea: 'Keys that opened a locked door have left the car: start from the last sure moment.', hint: 'When was the last moment at which the keys were surely used?', setting: 'home', twins: ['keys'], pic: 'keyring', names: 1,
+    { id: 'lastsure', idea: 'Keys that opened a locked door have left the car: start from the last sure moment.', hint: 'When was the last moment at which the keys were surely used?', setting: 'home', twins: ['keys', 'keyswap'], pic: 'keyring', names: 1,
       rows: [
         { w: 2, who: 'the door was locked, and nobody else was in', p: { do: 'rule', know: [0, 1] }, better: 0, impulse: 1 },
         { w: 1, who: 'a friend opened the door from inside', p: { do: 'rule', know: [0, 0] }, better: 1, impulse: 1, say: 'Nobody needed the keys.', why: 'The friend opened the door. So the keys may never have left the car.', miss: 'The door was opened from inside. The keys were not needed.' }],
@@ -369,7 +347,7 @@
       rows: [
         { w: 2, d: 70, diag: 221, p: { do: 'sums', v: [221, 220], ask: 'fits' }, better: 1, impulse: 0 },
         { w: 1, d: 60, diag: 218, spare: 2, p: { do: 'sums', v: [218, 220], ask: 'fits' }, better: 0, impulse: 0, say: 'Corner to corner just fits.', why: 'While tipping, the longest line is corner to corner: 218 cm. The room has 220.', miss: 'Corner to corner the side is 218 cm: nearly 2 cm to spare.' }],
-      text: '{A} has built a wardrobe, lying on its back: 210 cm tall and {d} cm deep. The ceiling of the room is 220 cm high.',
+      text: '{A} has built a wardrobe, lying on its back: 210 cm tall, 120 cm wide and {d} cm deep. The ceiling of the room is 220 cm high.',
       ask: 'Can {A} tip it up to stand?', opts: ['Yes, it fits', 'No, it gets stuck'], best: ['“Yes”', '“No”'],
       world: { model: 'sure', view: 'amounts', bars: ['Corner to corner', 'Ceiling'], unit: ' cm', cap: 'While it tips, the wardrobe stands on one edge. Then corner to corner must fit.' },
       say: 'Corner to corner is too long.', why: 'While tipping, it stands on an edge. From that edge to the far corner it is 221 cm.',
@@ -387,9 +365,9 @@
 
     { id: 'ringposts', idea: 'A ring has as many posts as gaps; a line has one more.', hint: 'Walk along the rope in your head and count: post, gap, post, gap.', setting: 'work', pic: 'path', twins: ['stairs'], names: 1,
       rows: [
-        { w: 2, shape: 'all the way round a pond', p: { do: 'sums', v: [['/', 20, 2], 10], ask: 'same', eq: 0 }, better: 0, impulse: 1 },
-        { w: 1, shape: 'in a straight line along a path, with a post at each end', p: { do: 'sums', v: [['+', ['/', 20, 2], 1], 10], ask: 'same', eq: 0 }, better: 1, impulse: 1, say: 'A line has two ends.', why: 'Along a path, 10 gaps of 2 metres need a post at each end: 11.', miss: 'Ten gaps in a line: eleven posts.' }],
-      text: '{A} sets up a rope fence {shape}, 20 metres long, with a post every 2 metres.',
+        { w: 2, shape: 'all the way round a pond', end: '', p: { do: 'sums', v: [['/', 20, 2], 10], ask: 'same', eq: 0 }, better: 0, impulse: 1 },
+        { w: 1, shape: 'in a straight line along a path', end: ', and one at each end', p: { do: 'sums', v: [['+', ['/', 20, 2], 1], 10], ask: 'same', eq: 0 }, better: 1, impulse: 1, say: 'A line has two ends.', why: 'Along a path, 10 gaps of 2 metres need a post at each end: 11.', miss: 'Ten gaps in a line: eleven posts.' }],
+      text: '{A} sets up a rope fence {shape}, 20 metres long. There is a post every 2 metres{end}.',
       ask: 'How many posts does {A} need?', opts: ['10 posts', '11 posts'], best: ['“10”', '“11”'],
       world: { model: 'sure', view: 'amounts', bars: ['Posts needed', 'Gaps of 2 metres'], cap: 'A ring has as many posts as gaps. A line has one more.' },
       say: 'A ring has no ends.', why: 'Round the pond, the last gap ends at the first post. So 10 gaps need 10 posts.',
@@ -407,9 +385,9 @@
 
     { id: 'samefence', idea: 'The same rope round another shape can hold far less room.', hint: 'The rope measures the way round. What measures the room inside?', setting: 'shopping', names: 1,
       rows: [
-        { w: 2, shape: 'a strip of 18 by 2 metres', p: { do: 'sums', v: [['*', 10, 10], ['*', 18, 2]], ask: 'same', eq: 0 }, better: 1, impulse: 0 },
-        { w: 1, shape: 'the same square, turned a little', p: { do: 'sums', v: [['*', 10, 10], ['*', 10, 10]], ask: 'same', eq: 0 }, better: 0, impulse: 0, say: 'A turned square is the same square.', why: 'Turning a shape changes neither the way round it nor the room inside.', miss: 'It is still 10 by 10: 100 square metres.' }],
-      text: '{A}’s market stall had a rope of 40 metres round a square of 10 by 10 metres. Now the same rope goes round {shape}.',
+        { w: 2, rope: 'the same rope', shape: 'a strip of 18 by 2 metres', p: { do: 'sums', v: [['*', 10, 10], ['*', 18, 2]], ask: 'same', eq: 0 }, better: 1, impulse: 0 },
+        { w: 1, rope: 'a rope of 50 metres', shape: 'a strip of 20 by 5 metres', p: { do: 'sums', v: [['*', 10, 10], ['*', 20, 5]], ask: 'same', eq: 0 }, better: 0, impulse: 1, say: 'More rope, the same room.', why: 'A strip of 20 by 5 metres holds 100 square metres, like 10 by 10. It takes more rope.', miss: '20 times 5 is 100, and so is 10 times 10.' }],
+      text: '{A}’s market stall had a rope of 40 metres round a square of 10 by 10 metres. Now {rope} goes round {shape}.',
       ask: 'Is there as much room inside as before?', opts: ['Yes, as much', 'No, less'], best: ['“Yes”', '“No”'],
       world: { model: 'sure', view: 'amounts', bars: ['Room before', 'Room now'], unit: ' m²', cap: 'Square metres inside the rope.' },
       say: 'Same rope, far less room.', why: 'The rope measures the way round. The room inside is 18 times 2: 36 square metres, not 100.',
@@ -473,14 +451,14 @@
              '{A} wrote the letter on Sunday evening.',
              'The phone call lasted 20 minutes.'],
       say: 'It can’t be there yet.', why: 'After two days, nothing would have come anyway. An empty letter box says something only after a week.',
-      whyStands: 'A letter that is always there the next day is two days late. It may well be lost.' },
+      whyStands: 'A letter that is always there the next day should have come yesterday. It may well be lost.' },
 
     { id: 'whotook', idea: 'Whoever holds the camera is in none of the photos.', hint: 'Who is never in a photo?', setting: 'travel', pic: 'phone', names: 2, stands: 0.4,
       law: { id: 'silence', holds: [1, 0, 0, 0], breaks: { 1: 'This silence has a plain reason: the camera.', 2: 'Waiting adds no photos.', 3: 'Nothing is dark. It is about photos.' },
              turned: { holds: [1, 0, 0, 0], breaks: { 1: 'This silence says that somebody was missing.', 2: 'Waiting adds no photos.', 3: 'Nothing is dark. It is about photos.' } } },
       text: '{A} shows 200 photos of the trip with friends. {B} is in none of them.',
       claim: '{B} wasn’t on the trip!', ask: WRONG,
-      sink: '{B} took nearly all of the photos.', help: 'A waiter and a guide took most of the photos.',
+      sink: '{B} took nearly all of the photos.', help: 'A waiter and a guide took all of the photos.',
       near: [['The trip lasted 5 days.', 'Five days. Time for many photos.'],
              ['Most of the photos show the group in front of the old bridge.', 'A fine bridge. It doesn’t say who was there.']],
       idle: ['They slept in a house with 4 rooms near the lake.',
@@ -507,7 +485,7 @@
       say: 'Zoom makes dots bigger, not more.', why: 'The plate is 6 dots wide, and zooming only makes each dot bigger. Nothing new can show.',
       whyStands: 'With 600 dots across the plate, the signs are in the picture. Zooming in shows them.' },
 
-    { id: 'suntherm', idea: 'A thermometer in the sun shows the air and the sun together.', hint: 'What else warms a thermometer, besides the air?', setting: 'home', pic: 'window', names: 1, stands: 0.4,
+    { id: 'suntherm', idea: 'A thermometer in the sun shows the air and the sun together.', hint: 'What else warms a thermometer, besides the air?', setting: 'home', twins: ['fridgeopen', 'boilhigher', 'dialup', 'milkfirst'], pic: 'window', names: 1, stands: 0.4,
       law: { id: 'two', holds: [1, 0, 0, 0], breaks: { 1: 'Two things heat it: the air and the sun.', 2: 'Nothing is fixed here.', 3: 'It is about heat.' },
              turned: { holds: [0, 1, 0, 0], breaks: { 0: 'Here nothing is mixed: only the air warms it.', 2: 'Nothing is fixed here.', 3: 'It is about heat.' } } },
       text: 'The thermometer on {A}’s balcony shows 35 degrees this afternoon.',
@@ -539,7 +517,7 @@
       say: 'Far things cross the eye slowly.', why: 'How fast a thing crosses your view depends on its speed and on how far away it is.',
       whyStands: 'Both are about as near. Then the one that crosses the view faster is faster.' },
 
-    { id: 'coldmetal', idea: 'A hand feels how fast a thing takes its warmth, not how warm the thing is.', hint: 'What does a hand feel: how warm a thing is, or how fast it takes warmth?', setting: 'home', twins: ['suntherm'], pic: 'chair', names: 1, stands: 0.4,
+    { id: 'coldmetal', idea: 'A hand feels how fast a thing takes its warmth, not how warm the thing is.', hint: 'What does a hand feel: how warm a thing is, or how fast it takes warmth?', setting: 'home', twins: ['suntherm', 'fridgeopen', 'boilhigher', 'dialup', 'milkfirst'], pic: 'chair', names: 1, stands: 0.4,
       law: { id: 'two', holds: [1, 0, 0, 0], breaks: { 1: 'Two things: how warm it is, how fast heat leaves.', 2: 'Nothing is fixed here.', 3: 'It is about heat.' },
              turned: { holds: [0, 1, 0, 0], breaks: { 0: 'Here one thing is enough: the metal is colder.', 2: 'Nothing is fixed here.', 3: 'It is about heat.' } } },
       text: 'A metal chair and a wooden chair stand in {A}’s cool hall. In the morning the metal one feels much colder.',
@@ -547,7 +525,7 @@
       sink: 'A thermometer shows 16 degrees on both chairs.', help: 'The metal chair stood out in the snow until a minute ago.',
       near: [['The hall has a stone floor.', 'Stone or carpet, both chairs stand on it.'],
              ['Both chairs were bought together, 3 years ago, at a market.', 'Same age, same market. That warms neither.']],
-      idle: ['The wooden chair has a red cushion.',
+      idle: ['The wooden chair once stood in a school.',
              'The hall is 5 metres long and has 2 doors.',
              '{A} gets up at 6 every morning.',
              'The metal chair weighs 4 kilos.',
@@ -563,7 +541,7 @@
       sink: 'Not one of them was in the line an hour ago.', help: 'The man in the red coat is still first in line.',
       near: [['Two of the three desks are open.', 'Two desks. That says how many work, not how fast.'],
              ['The queue reaches from the desks to the door, as at noon.', 'As long as at noon. That is what the Voice saw.']],
-      idle: ['The post office closes at 6, and on Saturdays at noon.',
+      idle: ['The post office closes at 6, and on Saturdays at 2.',
              'Stamps for a letter cost 1 dollar at this post office.',
              '{A} wants to send a parcel of 2 kilos to a friend.',
              'There is a bench with 4 seats by the window.',
@@ -571,7 +549,7 @@
       say: 'Same length, all new people.', why: 'A queue can stay as long while everybody in it changes. Length says nothing about speed.',
       whyStands: 'The same man is still first. So nobody was served in that hour.' },
 
-    { id: 'sixjune', idea: '6 June and 8 August are 63 days apart, nine full weeks: the same weekday in every year.', hint: 'How many days lie between the two dates, in any year?', setting: 'news', pic: 'calendar', names: 1, twins: ['fivefridays', 'birthday', 'friday13'],
+    { id: 'sixjune', idea: '6 June and 8 August are 63 days apart, nine full weeks: the same weekday in every year.', hint: 'How many days lie between the two dates, in any year?', setting: 'news', pic: 'calendar', names: 1, twins: ['fivefridays', 'birthday', 'friday13', 'landearlier', 'timerclock', 'daybefore'],
       law: { id: 'round', holds: [1, 0, 1, 1], breaks: { 1: 'Nothing starts again. Two dates are compared.' } },
       text: 'This year the 6th of June and the 8th of August are both Saturdays.',
       claim: 'A funny chance! Next year they will fall on different weekdays.', ask: WRONG,
@@ -620,9 +598,9 @@
     { id: 'bridgeway', idea: 'The way is not the line on the map: it goes over the bridge.', hint: 'A bird and a child leave the same house. Do they take the same way?', setting: 'school', pic: 'map', names: 2, stands: 0.4,
       law: { id: 'narrow', holds: [1, 0, 0, 1], breaks: { 1: 'Nothing runs out. A way is looked for.', 2: 'Only a nearer bridge would help.' },
              turned: { holds: [0, 0, 0, 0], breaks: { 0: 'Here nothing holds the way back.', 1: 'Nothing runs out.', 2: 'Nothing needs adding.', 3: 'Nothing has to get through here.' } } },
-      text: '{A}’s house is 300 metres from the school as the bird flies, {B}’s is 900 metres.',
+      text: 'A river runs through the town. {A}’s house is 300 metres from the school as the bird flies, {B}’s is 900 metres.',
       claim: 'So {A} has the shorter way to school!', ask: WRONG,
-      sink: 'A river lies between, and its only bridge is 2 km away.', help: 'A straight path leads from {A}’s door to the school.',
+      sink: '{A} lives across the river; its only bridge is 2 km away.', help: 'A straight path leads from {A}’s door to the school.',
       near: [['{A} walks, {B} rides a bike.', 'That changes the time, not the way.'],
              ['{B} lives on the same side of the river as the school does.', 'So {B} needs no bridge. That is all it says.']],
       idle: ['The school has 400 students and a big yard with 6 trees.',
@@ -697,12 +675,12 @@
       say: 'First out, then in.', why: 'Through a narrow door only one way goes at a time. Whoever pushes in blocks those coming out.',
       whyStands: 'With a half of the door for each way, nobody stands in anybody’s way.' },
 
-    { id: 'everykey', idea: '“For every door a key” is not “one key for every door”.', hint: '“Every child has a mother.” Is that one mother for all?', setting: 'work', pic: 'doors', names: 1, stands: 0.4,
+    { id: 'everykey', idea: '“For every door a key” is not “one key for every door”.', hint: '“Every child has a mother.” Is that one mother for all?', setting: 'work', twins: ['keyswap', 'lastsure'], pic: 'doors', names: 1, stands: 0.4,
       law: { id: 'order', holds: [1, 0, 0, 0], breaks: { 1: 'No step comes first. Words stand in an order.', 2: 'Nothing goes away.', 3: 'It is about words.' },
              turned: { holds: [0, 0, 0, 0], breaks: { 0: 'Here both readings name the same key.', 1: 'No step comes first.', 2: 'Nothing goes away.', 3: 'It is about words.' } } },
       text: 'The caretaker hands {A} a key ring and says: “For every door in this house there is a key on this ring.”',
       claim: 'So one of these keys opens every door!', ask: WRONG,
-      sink: 'The ring holds 12 keys, each cut for one single door.', help: 'The ring holds one key, and it fits all the locks.',
+      sink: 'The ring holds 12 keys, each cut for one single door.', help: 'The first key on the ring fits all the locks of the house.',
       near: [['The house has 12 doors.', 'Twelve doors. Each of them has a lock.'],
              ['The caretaker has worked in the house for more than 20 years.', 'Twenty years. The caretaker knows the keys.']],
       idle: ['Every door in this house has a round handle of brass.',
@@ -711,7 +689,7 @@
              'The stairs are made of wood and creak on every step.',
              'In the cellar there is a room for bikes and a washing room.'],
       say: 'A key for each is not one for all.', why: '“For every door a key” can mean twelve keys. “One key for every door” would be another sentence.',
-      whyStands: 'There is only one key on the ring. Then it must be the key for every door.' },
+      whyStands: 'One key on the ring fits all the locks. So that key does open every door.' },
 
     { id: 'extralessons', idea: 'Low marks bring students into extra lessons: the arrow runs the other way.', hint: 'Which came first: the lessons or the marks?', setting: 'school', twins: ['umbrella'], stands: 0.4,
       law: { id: 'other', holds: [1, 0, 0, 0], breaks: { 1: 'Something does it: low marks lead to lessons.', 2: 'The lessons are new, and they did not do it.', 3: 'No lamp here.' },
@@ -735,7 +713,7 @@
       text: 'Most students of class 9b cycle to school. Most people who cycle in this town wear a helmet.',
       claim: 'So most students of 9b wear a helmet!', ask: WRONG,
       sink: 'At this school, only students up to class 6 wear helmets.', help: 'Of the 20 in 9b who cycle, 17 wear a helmet.',
-      near: [['Class 9b has 26 students.', 'Twenty-six. So most of them cycle, as said.'],
+      near: [['Class 9b has 26 students.', 'Twenty-six. That says nothing about helmets.'],
              ['About 4,000 people in the town cycle, and 3,000 wear a helmet.', 'Most of the town, yes. Is 9b like the town?']],
       idle: ['The school has a shed for 200 bikes.',
              'A helmet costs about 30 dollars.',
@@ -788,7 +766,7 @@
              'The teacher marked it over the weekend.',
              'Next week there is a test in history.',
              'The class sits in room 12.'],
-      say: 'A few very low marks pull the average down.', why: 'Two zeros pull the average far down. The others lie close together, and most of them above it.' },
+      say: 'A few very low marks pull the average down.', why: 'Two zeros pull the average down. The others lie close together, and most of them above it.' },
 
     { id: 'upto', idea: '“Up to half off” names the biggest cut, not the usual one.', hint: 'What is the smallest cut that still fits the words in the window?', setting: 'shopping', names: 1, stands: 0.4,
       text: 'The shop window says in big letters: “Up to half off!” Inside, {A} likes a jacket with a tag of 80 dollars.',
@@ -813,7 +791,7 @@
       idle: ['The grade is made of 4 tests and 2 talks.',
              'The reports come out on the last Friday of June.',
              '{A} sits in the second row, next to the window.',
-             'Last term {A} had a 3 in this subject as well.',
+             'Last term {A} had a 3 in this subject.',
              'The teacher writes all grades with a green pen.'],
       say: 'Round once, from the exact number.', why: '2.45 lies below the middle between the two grades. Rounded once, it goes down, not up.',
       whyStands: 'The exact number is 2.50, the very middle. Rounded once, it goes up to 3.' },
@@ -888,7 +866,7 @@
     { id: 'latecard', idea: 'A card tells of the day it was sent, not of today.', hint: 'When were the words on the card true?', setting: 'friends', pic: 'postcard', names: 2, stands: 0.4,
       text: 'Today a postcard from {B} lies in {A}’s letter box: “Greetings from the sea! The sun shines every day.”',
       claim: 'So {B} is at the sea right now!', ask: WRONG,
-      sink: 'The card was stamped 12 days ago, on a trip of a week.', help: 'The card was stamped 2 days ago, on a trip of 3 weeks.',
+      sink: 'The card was stamped 12 days ago, on a trip of a week.', help: 'The card was stamped 2 days ago; the trip lasts 2 more weeks.',
       near: [['The card shows a boat.', 'A boat. Cards from the sea show boats.'],
              ['{B} has written {A} a card from every trip for many years.', 'An old habit. It tells no date.']],
       idle: ['The stamp shows a white bird.',
@@ -897,14 +875,14 @@
              'The letter box is green.',
              '{B} likes to swim.'],
       say: 'A card tells of the day it was sent.', why: 'The card is 12 days old, and the trip was over after a week. {B} is long back home.',
-      whyStands: 'The card is 2 days old and the trip goes on for weeks. {B} is still there.' },
+      whyStands: 'The card is 2 days old, and the trip lasts two more weeks. {B} is still there.' },
 
     { id: 'wobbly', idea: 'A square table that wobbles on bumpy ground stands firm somewhere within a quarter turn.', hint: 'Turn it a quarter: which legs stand where the others stood?', setting: 'repairs', pic: 'bumpy', names: 1, stands: 0.4,
       text: 'A square table with four legs wobbles on the bumpy stone floor of a terrace. {A} wants to fold a paper under one leg.',
       claim: 'Without paper it will never stand firm here!', ask: WRONG,
       sink: 'Turned slowly, it stands firm before a quarter turn is done.', help: 'One leg is 2 cm shorter than the other three.',
       near: [['The table is made of steel.', 'Steel or wood, four legs are four legs.'],
-             ['The terrace is 6 metres wide and laid with old, uneven stones.', 'Uneven stones. That is why it wobbles.']],
+             ['The terrace is 6 metres wide and laid with old, uneven stones.', 'Uneven stones. Many terraces have them.']],
       idle: ['The table is green and seats 4 people.',
              '{A} wants to drink tea outside.',
              'A cat sleeps on one of the chairs.',
@@ -927,7 +905,7 @@
              { q: 'Look at when {B} wrote the last time, a week ago', r: two('On Tuesday.') }],
       say: 'The mark shows if it arrived.', why: 'No answer fits both stories. But a message can only arrive on a phone that is on.' },
 
-    { id: 'busgone', idea: 'A bus that has not come leaves people waiting: an empty stop says it came.', hint: 'If the bus were late, who else would be standing there?', setting: 'travel', pic: 'bus', names: 1,
+    { id: 'busgone', idea: 'A bus that has not come leaves people waiting: an empty stop says it came.', hint: 'If the bus were late, who else would be standing there?', setting: 'travel', twins: ['bounce', 'tooearly', 'onetick'], pic: 'bus', names: 1,
       law: { id: 'silence', holds: [1, 0, 0, 0], breaks: { 1: 'Here an empty stop is bad news.', 2: 'Waiting helps only if the bus is late.', 3: 'Nothing is dark.' } },
       text: 'A busy stop on a work day. The bus is due at 8:05. {A} gets there at 8:07, and no bus is in sight.',
       ask: 'What tells {A} more?', sides: ['The bus has gone already.', 'The bus is late.'],
@@ -951,7 +929,7 @@
              { q: 'Read the date on the box it came in', r: two('Five years old.') }],
       say: 'Make it speak.', why: 'Silence fits both stories as long as there is no smoke. The button asks it a question.' },
 
-    { id: 'nextfriday', idea: 'Words that can be read in two ways are settled by words that can’t: a date.', hint: 'Which words for a day can’t be read in two ways?', setting: 'work', twins: ['daymonth'], pic: 'calendar', names: 2,
+    { id: 'nextfriday', idea: 'Words that can be read in two ways are settled by words that can’t: a date.', hint: 'Which words for a day can’t be read in two ways?', setting: 'work', twins: ['daymonth', 'landearlier', 'friday13', 'timerclock', 'daybefore', 'sixjune'], pic: 'calendar', names: 2,
       text: 'It is Monday. {B} says to {A}: “Let’s meet next Friday.”',
       ask: 'How can {A} find out?', sides: ['{B} means this week’s Friday.', '{B} means Friday of next week.'],
       split: [{ q: 'Ask {B}: which date is that?', r: ['“The 12th.”', '“The 19th.”'] },
@@ -962,7 +940,7 @@
              { q: 'Write “Friday” into the calendar in ink', r: two('It says Friday.') }],
       say: 'Ask for the date.', why: '“Next Friday” fits both stories. A date can be read in one way only.' },
 
-    { id: 'daymonth', idea: 'A number over 12 can only be a day: it shows in which order the dates are written.', hint: 'Which numbers can never be a month?', setting: 'work', pic: 'letters', names: 1,
+    { id: 'daymonth', idea: 'A number over 12 can only be a day: it shows in which order the dates are written.', hint: 'Which numbers can never be a month?', setting: 'work', twins: ['landearlier', 'friday13', 'timerclock', 'daybefore', 'sixjune'], pic: 'letters', names: 1,
       law: { id: 'key', holds: [1, 0, 0, 0], breaks: { 1: 'One rule in the whole letter: find it once.', 2: 'Nothing gets more or fewer.', 3: 'No lamp here.' } },
       text: 'In January, a letter from abroad says: “The course starts on 03/04.” {A} doesn’t know how they write dates there.',
       ask: 'What tells {A} more?', sides: ['It starts on the 3rd of April.', 'It starts on the 4th of March.'],
@@ -978,12 +956,12 @@
       law: { id: 'other', holds: [1, 0, 0, 0], breaks: { 1: 'Something melted it: the sun or the house.', 2: 'Nothing is new here.', 3: 'No lamp here.' } },
       text: 'After a night of snow, the roof of {A}’s house is bare by noon. Many other roofs are still white.',
       ask: 'What tells {A} more?', sides: ['The sun melted it.', 'Heat from inside melted it.'],
-      split: [{ q: 'Look at {A}’s shed: same roof, unheated', r: ['Bare, too.', 'Still white.'] },
+      split: [{ q: 'Look at {A}’s shed right beside it: the same roof, unheated', r: ['Bare, too.', 'Still white.'] },
               { q: 'Look at the roofs that face the same way as {A}’s', r: ['Bare, too.', 'Still white.'], say: 'Same sun, other houses.', why: 'A bare roof fits both stories. The sun shines just as much on every roof that faces the same way.' }],
       same: [{ q: 'Look at {A}’s own roof once more, late in the afternoon', r: two('Still bare.') },
              { q: 'Feel how warm the living room is', r: two('Warm.') },
-             { q: 'Measure the snow in the street', r: two('Ten cm.') },
-             { q: 'Ask a neighbour what they see', r: two('“Yours is bare.”') }],
+             { q: 'Measure how high the snow lies in the street in front of it', r: two('Ten cm.') },
+             { q: 'Ask a neighbour across the street what they see from there', r: two('“Yours is bare.”') }],
       say: 'Look at a roof with no heat under it.', why: 'A bare roof fits both stories. The sun shines on the shed as well; a heater doesn’t warm it.' },
 
     { id: 'streetlamp', idea: 'Two causes that go together today come apart on another day: look there.', hint: 'On which day would a clock and the dark not say the same?', setting: 'news', twins: ['fee'], pic: 'lamppost', names: 1,
@@ -997,15 +975,15 @@
              { q: 'Look how bright the lamp is', r: two('Quite bright.') }],
       say: 'Go where clock and dark part.', why: 'In October both stories say six. In deep winter the dark comes at four; a clock still says six.' },
 
-    { id: 'wholehour', idea: 'A gap of full hours is a setting, not a clock that runs wrong.', hint: 'What does a slow clock do to the minutes?', setting: 'travel', pic: 'clocks', names: 1,
+    { id: 'wholehour', idea: 'A gap of full hours is a setting, not a clock that runs wrong.', hint: 'What does a slow clock do to the minutes?', setting: 'travel', twins: ['landearlier', 'friday13', 'timerclock', 'daybefore', 'sixjune', 'nextfriday', 'daymonth'], pic: 'clocks', names: 1,
       law: { id: 'round', holds: [1, 0, 0, 0], breaks: { 1: 'Nothing starts again. Two clocks are compared.', 2: 'The clocks don’t end where they began.', 3: 'An hour is the round here.' } },
-      text: 'Back from a trip two time zones away, {A} sees: the watch and the kitchen clock differ.',
+      text: 'Back from a country two time zones away, {A} sees: the watch and the kitchen clock differ.',
       ask: 'What tells {A} more?', sides: ['The watch runs wrong.', 'The watch is still set to the time abroad.'],
       split: [{ q: 'Compare only the minutes that the two of them show', r: ['They differ.', 'The same.'] },
               { q: 'Leave out the full hours: how big is the gap then?', r: ['17 minutes.', 'Nothing.'] }],
       same: [{ q: 'Compare the two clocks once more right away', r: two('Still not alike.') },
-             { q: 'Clean the glass of the watch', r: two('Still not alike.') },
-             { q: 'Ask a guest which one looks right', r: two('“No idea.”') },
+             { q: 'Clean the glass of the watch and hold it into the light', r: two('Still not alike.') },
+             { q: 'Ask a guest which of the two looks right at first glance', r: two('“No idea.”') },
              { q: 'Shake the watch and listen', r: two('It ticks.') }],
       say: 'Look at the minutes.', why: 'A gap fits both stories. A watch set to another country differs by full hours; a bad watch drifts by minutes.' },
 
@@ -1015,8 +993,8 @@
       split: [{ q: 'Hold a pea at arm’s length over it, now and at midnight', r: ['Covers it only later.', 'Covers it both times.'] },
               { q: 'Photograph it now and at midnight, and measure both', r: ['Wider now.', 'As wide both times.'], say: 'A photo can be measured.', why: 'Both stories say: it looks huge. In the photos the moon is as wide both times.' }],
       same: [{ q: 'Look at it next to the houses once more', r: two('Huge.') },
-             { q: 'Ask the others on the street how it looks', r: two('“Huge!”') },
-             { q: 'Look at it through a window', r: two('Still huge.') },
+             { q: 'Ask the others on the street how big it looks to them', r: two('“Huge!”') },
+             { q: 'Look at it from the bedroom window, with all lamps out', r: two('Still huge.') },
              { q: 'Wait until it is a bit higher', r: two('A bit smaller.') }],
       say: 'Measure it against a fixed thing.', why: 'Both stories say: it looks huge. A pea at arm’s length is the same size both times, and so is the moon.' },
 
@@ -1026,19 +1004,19 @@
       split: [{ q: 'Pull a thread tight between the two cities on a globe', r: ['Runs south of the line.', 'Runs along the line.'] },
               { q: 'Measure both ways on a globe with a strip of paper', r: ['The line is longer.', 'The line is shorter.'], why: 'The bent line fits both stories. Measured on a globe, the bent line is the shorter way.' }],
       same: [{ q: 'Lay a ruler on the flat map, from the first city to the second', r: two('Straight, not bent.') },
-             { q: 'Ask the person in the next seat', r: two('“Odd, isn’t it?”') },
+             { q: 'Ask the person in the next seat what they think of the line', r: two('“Odd, isn’t it?”') },
              { q: 'Look at the screen for longer', r: two('A bent line.') },
-             { q: 'Look out of the window', r: two('Clouds.') }],
+             { q: 'Look out of the window and search for land or for the sea', r: two('Clouds.') }],
       say: 'Ask a globe, not a flat map.', why: 'The bent line fits both stories. On a globe, a tight thread shows the shortest way, and it runs north.' },
 
     { id: 'turnlevel', idea: 'A tool can test itself: turn it end for end. What stays is the shelf; what turns with it is the tool.', hint: 'If the tool is off, what happens to its fault when you turn it round?', setting: 'repairs', twins: ['bigmoon'], pic: 'level', names: 1,
       text: '{A} lays a spirit level on the new shelf. The bubble sits a little to the left.',
       ask: 'How can {A} find out?', sides: ['The shelf hangs crooked.', 'The spirit level is off.'],
       split: [{ q: 'Turn the level end for end, in the same place', r: ['Bubble still left.', 'Bubble now right.'] },
-              { q: 'Lay a second level beside the first', r: ['Bubble left.', 'Bubble in the middle.'], say: 'Ask a second tool.', why: 'A bubble to the left fits both stories. On a crooked shelf a second level shows the same; if the first is off, it doesn’t.' }],
+              { q: 'Lay a second level beside the first, on the same new shelf', r: ['Bubble left.', 'Bubble in the middle.'], say: 'Ask a second tool.', why: 'A bubble to the left fits both stories. On a crooked shelf a second level shows the same; if the first is off, it doesn’t.' }],
       same: [{ q: 'Lift the level and lay it down once more, just as it lay before', r: two('Bubble left.') },
-             { q: 'Look at the shelf from the door', r: two('Looks straight.') },
-             { q: 'Press the level down harder', r: two('Bubble left.') },
+             { q: 'Step back to the door and look at the shelf from there', r: two('Looks straight.') },
+             { q: 'Press the level down harder with both hands and look', r: two('Bubble left.') },
              { q: 'Clean the glass of the level', r: two('Bubble left.') }],
       say: 'Turn the tool round.', why: 'A bubble to the left fits both stories. A crooked shelf stays crooked; a fault of the tool turns with it.' },
 
@@ -1059,8 +1037,8 @@
       split: [{ q: 'Find out on a town map which way the shadows point', r: ['To the west.', 'To the east.'] },
               { q: 'Ask somebody from the town: where is east in this photo?', r: ['Where shadows come from.', 'Where shadows point.'] }],
       same: [{ q: 'Measure how long the shadows are', r: two('Very long.') },
-             { q: 'Look how bright the sky is', r: two('Quite bright.') },
-             { q: 'Count the people on the square', r: two('Only a few.') },
+             { q: 'Look how bright the sky is, and if there are any clouds', r: two('Quite bright.') },
+             { q: 'Count the people on the square and in the streets beside it', r: two('Only a few.') },
              { q: 'Look at what the people wear', r: two('Light jackets.') }],
       say: 'Length says low sun; direction says where.', why: 'Long shadows fit both stories. In the morning the sun stands in the east, so shadows point west.' },
 
@@ -1071,8 +1049,8 @@
               { q: 'Look at the clock on the oven, which runs on the same power', r: ['Shows the time.', 'Blinks at 0:00.'], say: 'Ask a clock on the same power.', why: 'Frozen hard fits both stories. A clock that was without power has lost the time.' }],
       same: [{ q: 'Feel how cold it is in there now', r: two('Very cold.') },
              { q: 'Knock on the frozen bread', r: two('Hard as stone.') },
-             { q: 'Listen if the freezer hums', r: two('It hums.') },
-             { q: 'Look at the dial of the freezer', r: two('Set to cold.') }],
+             { q: 'Listen for a while if the freezer hums in the quiet kitchen', r: two('It hums.') },
+             { q: 'Look at the dial of the freezer and at the light inside', r: two('Set to cold, light on.') }],
       say: 'Look for what thawing changes for good.', why: 'Frozen hard fits both stories. Ice cubes that melted and froze again are one lump, not cubes.' },
 
     { id: 'snore', idea: 'Who was asleep can’t be the witness: let something listen that was awake.', hint: 'Who was awake in that room?', setting: 'health', twins: ['catfed'], names: 2,
@@ -1092,20 +1070,20 @@
       split: [{ q: 'Count the seconds from flash to thunder, twice in a row', r: ['Fewer the second time.', 'More the second time.'] },
               { q: 'Count from flash to thunder now, and again in five minutes', r: ['Then fewer seconds.', 'Then more seconds.'] }],
       same: [{ q: 'Count the seconds from one flash to its thunder', r: two('Nine seconds.') },
-             { q: 'Listen to how loud the thunder is', r: two('Quite loud.') },
+             { q: 'Listen to how loud the thunder is, with your eyes closed', r: two('Quite loud.') },
              { q: 'Look how dark the sky is', r: two('Very dark.') },
-             { q: 'Feel if drops are falling', r: two('A few drops.') }],
+             { q: 'Hold out a hand and feel if drops are falling already', r: two('A few drops.') }],
       say: 'One count is a place; two are a way.', why: 'One count tells how far the storm is. Only two counts tell which way it moves.' },
 
     { id: 'catscale', idea: 'What won’t hold still is weighed as a difference: with it and without it.', hint: 'What can stand on the scale and hold the cat?', setting: 'home', pic: 'cat', names: 1,
       text: '{A} thinks the cat got heavier since spring, when it weighed 5 kilos. The cat won’t stay on the bathroom scale.',
       ask: 'How can {A} find out?', sides: ['The cat got heavier.', 'The cat weighs what it did.'],
       split: [{ q: 'Step on the scale with the cat in your arms, then alone', r: ['6 kilos apart.', '5 kilos apart.'] },
-              { q: 'Weigh the cat in its travel box, then the empty box', r: ['6 kilos apart.', '5 kilos apart.'] }],
+              { q: 'Weigh the cat in its travel box, and then the empty box alone', r: ['6 kilos apart.', '5 kilos apart.'] }],
       same: [{ q: 'Lift the cat and feel its weight', r: two('Feels heavy.') },
              { q: 'Put the cat on the scale by itself', r: two('It jumps down.') },
-             { q: 'Look at the cat from above', r: two('Round and soft.') },
-             { q: 'Weigh the cat’s food bowl', r: two('300 grams.') }],
+             { q: 'Look at the cat from above while it sleeps on the sofa', r: two('Round and soft.') },
+             { q: 'Weigh the cat’s food bowl on the kitchen scale, filled up', r: two('300 grams.') }],
       say: 'Weigh it as a difference.', why: 'What won’t hold still can be weighed with something that does. Take the one number from the other.' },
 
     { id: 'pile', idea: 'What is too small to measure once is measured a hundred times over, then divided.', hint: 'What can a ruler measure when one sheet is too thin for it?', setting: 'work', names: 1,
@@ -1114,8 +1092,8 @@
       split: [{ q: 'Measure a pile of 100 new sheets and a pile of 100 old ones', r: ['12 mm and 10 mm.', '10 mm and 10 mm.'] },
               { q: 'Lay 200 of each side by side and compare the two piles', r: ['The new one is higher.', 'Equally high.'], say: 'Many small differences add up.', why: 'One sheet is too thin to compare. In 200 of them, even a small difference shows.' }],
       same: [{ q: 'Hold one new sheet against the ruler', r: two('Too thin to read.') },
-             { q: 'Rub one sheet of each between two fingers', r: two('Hard to tell.') },
-             { q: 'Hold one sheet of each up to the light', r: two('Both let light through.') },
+             { q: 'Rub one sheet of each between two fingers, eyes closed', r: two('Hard to tell.') },
+             { q: 'Hold one sheet of each up to the lamp, one after the other', r: two('Both let light through.') },
              { q: 'Read the name on the pack', r: two('“Office paper.”') }],
       say: 'Measure many, then divide.', why: 'One sheet is too thin for the ruler. A hundred of them are thick enough to read.' }
   ]);

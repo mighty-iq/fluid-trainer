@@ -143,7 +143,7 @@
   };
   /** How long a round of this player takes, in seconds: the middle of the last eight, by the clock. rows: the log. Pauses don't count. Null with fewer than three rounds. */
   G.round = function (rows) {
-    const by = new Map(); for (const r of rows) if (['practice', 'case', 'lesson', 'sealed'].includes(r.role) && r.t && r.ms) (by.get(r.round) || by.set(r.round, []).get(r.round)).push([Date.parse(r.t), r.ms]);
+    const by = new Map(); for (const r of rows) if (['practice', 'case', 'piece', 'keptcase', 'lesson', 'sealed'].includes(r.role) && r.t && r.ms) (by.get(r.round) || by.set(r.round, []).get(r.round)).push([Date.parse(r.t), r.ms]);
     const len = [...by.entries()].sort((a, b) => a[0] - b[0]).slice(-8).filter(([, l]) => l.length > 2).map(([, l]) => { l.sort((a, b) => a[0] - b[0]); return l.reduce((s, [t, ms], i) => s + (i ? Math.min(Math.max(t - l[i - 1][0], ms), ms + 45000) : ms + 8000), 0) / 1000; }); return len.length < 3 ? null : TR.med(len);
   };
   /** "about 40 minutes", "about 2 hours", "about 2½ hours" */

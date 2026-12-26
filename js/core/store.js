@@ -25,7 +25,7 @@
       intro: 0, round: 0, rounds: 0, puzzles: 0, more: 0, restored: 0, level: TR.level ? TR.level.start() : null,
       open: [], places: {}, sinceNew: 0, born: {}, lines: {}, rematch: [], wall: null, met: {}, skips: {}, log: [], moves: { fits: move(), settle: move(), else: move() }, lessons: [], helped: {},
       goal: null, week: { id: null, rounds: 0 }, sealed: { on: !!(TR.brand && TR.brand.draw), band: null, level: null, order: {}, done: {}, last: 0, seenPage: false, opened: {}, shown: {} },
-      visitors: { done: {}, now: null, last: 0, notToday: null }, climb: null, climbs: [], stuck: { on: null, past: [], quiet: {}, tries: {} }, poolCode: id(),
+      visitors: { done: {}, now: null, last: 0, notToday: null }, pieces: {}, partner: { idea: null, story: null, start: 0, last: 0, at: 0, told: 0 }, climb: null, climbs: [], stuck: { on: null, past: [], quiet: {}, tries: {} }, poolCode: id(),
       plan: null, now: null, next: null, seen: {}, told: {}, daily: {}, visit: { at: 0, rounds: 0, n: 0, past: [], lesson: false, visitor: false, stay: {} }, caseDay: { day: null, n: 0 }, casesMet: {}, lit: {}, made: { machines: [], worlds: [] }
     };
   };
@@ -35,7 +35,7 @@
     if (core.v > VERSION) return { newer: true };
     const f = S.fresh(), old = core.v < 2, before = core.sealed === undefined;
     for (const k in f) if (core[k] === undefined) core[k] = f[k];
-    for (const k of ['draws', 'visit', 'sealed', 'visitors', 'stuck', 'moves', 'made']) for (const x in f[k]) if (core[k][x] === undefined) core[k][x] = f[k][x];
+    for (const k of ['draws', 'visit', 'sealed', 'visitors', 'partner', 'stuck', 'moves', 'made']) for (const x in f[k]) if (core[k][x] === undefined) core[k][x] = f[k][x];
     for (const k in core.moves) { const m = core.moves[k] = Object.assign(move(), core.moves[k]); if (before && m.step === 4) m.step = 3; if (!Array.isArray(m.last) || before) m.last = []; }
     if (old) {      // somebody who passed the two puzzles that used to open a lesson has never seen it: they get it, like everybody
       const order = TR.params.moves.order; core.lessons = core.lessons.filter((l, i) => { const m = l.move || order[i]; if (!l.known) return true; if (core.moves[m]) core.moves[m] = move(); return false; });
@@ -99,7 +99,7 @@
     const clean = list => (Array.isArray(list) ? list : []).filter(x => x && typeof x.id === 'string');
     return { ok: true, core, rows: clean(b.rows), events: clean(b.events) };
   };
-  /** What is met only once stays met, whichever of the two saves knows it: sealed puzzles, each with the earlier answer, the band with its orders, visitors, solutions that were shown. The rest is the backup's. */
+  /** What is met only once stays met, whichever of the two saves knows it: sealed puzzles, each with the earlier answer, the band with its orders, visitors, solutions that were shown, ideas and stories that are kept back. The rest is the backup's. */
   function once(core, now) {
     const s = core.sealed, t = now.sealed, v = core.visitors, w = now.visitors, n = core.now, step = n && n.step, size = x => Object.values(x.done).reduce((k, l) => k + l.length, 0), first = (a, b) => !b || a && a.round <= b.round ? a : b;
     s.on = s.on && t.on; if (t.band !== null && (s.band === null || t.band !== s.band && size(t) > size(s))) Object.assign(s, { band: t.band, level: t.level, order: TR.clone(t.order) }, s.band === null ? {} : { done: {} });      // two bands: each device had chosen one by itself, and the one with more puzzles stays
@@ -110,6 +110,8 @@
     for (const k in t.opened) s.opened[k] = Math.min(t.opened[k], s.opened[k] === undefined ? t.opened[k] : s.opened[k]); s.seenPage = s.seenPage || t.seenPage; if (s.band !== null) delete s.tries;
     for (const id in w.done) { const a = v.done[id], b = w.done[id]; v.done[id] = TR.clone(!a || a.test && !b.test ? b : b.test && !a.test ? a : first(a, b)); } if (!v.now && w.now) v.now = TR.clone(w.now); if (v.now && v.done[v.now.id]) v.now = null;
     for (const k in now.told) if (/^solutions:/.test(k) && core.told[k] === undefined) core.told[k] = now.told[k];
+    { const p = core.plan && core.plan.step, was = now.plan && now.plan.step, key = p && p.look !== undefined && p.pair; if (key && now.pieces[key] !== undefined && !(was && was.pair === key && was.look !== undefined)) { core.plan.step = null; if (n && n.step && n.step.pair === key) core.now = null; } }      // a kept-back idea that lay open in the backup and has been played since is dealt with
+    for (const k in now.pieces) core.pieces[k] = Math.min(now.pieces[k], core.pieces[k] === undefined ? now.pieces[k] : core.pieces[k]); for (const k of ['idea', 'story']) { const o = core.partner[k]; if (o && o.next === 'new' && core.pieces[o.key] !== undefined) core.partner[k] = null; }
     if (n && (n.mode === 'visitor' && v.done[n.id] || n.mode === 'sealed' && step && step.list && (s.done[step.kind] || []).some(z => step.list[n.at] && z.n === step.list[n.at].n))) core.now = null;      // what lay open in the backup has been answered since
   }
   /** Restores a backup. Rows and events are joined by id; the state before is kept for one undo. restored: how often that has happened, for the file with the results. */

@@ -6,7 +6,7 @@ Players are simulated; solving times are the catalogue's estimates; what people 
 
 Usage: python3 tools/sims/season_check.py [players per cell, default 60] [seed, default 0: other players; the limits have to hold for them too]
 """
-import json, math, os, random, sys
+import json, math, os, random, subprocess, sys
 from collections import Counter, defaultdict, deque
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'docs', 'dev')
@@ -40,7 +40,7 @@ TEXT_ONLY = {
     'moves.order': 'text', 'moves.recheck_days': 'tests/loop.test.mjs', 'moves.counts_if_untaught_fail': 'pool file',
     'lines.turned_share': 'bank test', 'lines.none_of_them_share': 'screen test', 'depth.down_after_misses': 'screen test', 'level.gauge_at': 'screen test',
     'stuck.change_for_rounds': 'app composer', 'stuck.overall_check_after': 'app composer', 'visitors.offer_to_stop_after_misses': 'screen test',
-    'draw.list': 'catalogue, tests/loop.test.mjs', 'draw.at': 'register test', 'draw.band_': 'tests/loop.test.mjs', 'case.again_after_rounds': 'tests/loop.test.mjs', 'visitors.counts_as': 'tests/loop.test.mjs, the pool file', 'loop.': 'tests/loop.test.mjs and the screens', 'draw.bands': 'register test', 'draw.per_band': 'register test', 'draw.kinds': 'catalogue', 'up.': 'tools/sims/measure_check.py', 'wall.': 'screen test', 'climb.': 'bank test', 'install.': 'screen test',
+    'held_pieces.known_rests_puzzles': 'tests/kept.test.mjs', 'case.held_settings': 'names, tests/kept.test.mjs', 'held_pieces.read.': 'tools/sims/pieces_check.mjs', 'draw.list': 'catalogue, tests/loop.test.mjs', 'draw.at': 'register test', 'draw.band_': 'tests/loop.test.mjs', 'case.again_after_rounds': 'tests/loop.test.mjs', 'visitors.counts_as': 'tests/loop.test.mjs, the pool file', 'loop.': 'tests/loop.test.mjs and the screens', 'draw.bands': 'register test', 'draw.per_band': 'register test', 'draw.kinds': 'catalogue', 'up.': 'tools/sims/measure_check.py', 'wall.': 'screen test', 'climb.': 'bank test', 'install.': 'screen test',
 }
 
 TYPES = [t for t in CAT['types'] if t['wave'] != 'dated']; BY = {t['id']: t for t in CAT['types']}
@@ -57,6 +57,7 @@ S = A['answer_seconds']
 sig = lambda x: 1 / (1 + math.exp(-x)); logit = lambda p: math.log(p / (1 - p))
 DAYS = {6: ([0, 2, 4], 2), 12: ([0, 1, 3, 5], 3), 24: ([0, 1, 2, 3, 4, 5], 4), 'one': ([0, 1, 2, 3, 4, 5], 1)}      # days of the week, rounds per visit
 SPEED = (.75, 1, 1.4)
+KEPT = json.loads(subprocess.run(['node', os.path.join(ROOT, '..', '..', 'tools', 'sims', 'pieces_check.mjs'), '--list'], capture_output=True, text=True, check=True).stdout)      # the ideas that are kept back outside the kinds of the draw, from the places themselves: { type: [[idea, lowest height, highest height], …] }
 GRID = [-6.5 + .15 * i for i in range(81)]                                     # the levels the start chooses between, as in js/engine/level.js
 
 # What people learn and how often they slip is assumed, not known. 1 SD between people = 1.2 logits. slips: the share of known puzzles that go wrong all the same, different from player to player.
@@ -73,7 +74,8 @@ class Player:
         s.open, s.active, s.un, s.kn = [], [], Counter(), Counter(); s.kindmet, s.typemet = {}, {}; s.sincenew = 0; s.woke = Counter(); s.newat = []; s.born = {}; s.begun = Counter(); s.first6 = []
         s.rd = 0; s.puz = 0; s.cases = 0; s.t = Counter(); s.secs_round = []; s.log = []; s.case_day = Counter(); s.day = 0; s.visit = 0
         k = DRAW[:]; r.shuffle(k); n = A['draw']['early']; s.early, s.late = k[:n], k[n:]; s.seal = deque(); s.sealed = Counter(); s.lastseal = -9; s.band = None; s.sealdone = Counter(); s.lateopen = {}
-        s.visitors = []; s.visit_lessons = {}; s.lessons = []; s.waited = 0; s.heldpieces = 0; s.visits = []; s.early_practice = 0; s.weekmeas = defaultdict(lambda: [0, 0]); s.named_at = []
+        s.visitors = []; s.visit_lessons = {}; s.lessons = []; s.waited = 0; s.visits = [];
+        s.kr = random.Random(seed + .75); s.kept = dict(met={}, pair=None, start=-99, last=-99, done={}); s.story = dict(met=Counter(), pair=None, at=-99, told=0, done=[]); s.lawshere = []; s.early_practice = 0; s.weekmeas = defaultdict(lambda: [0, 0]); s.named_at = []
         s.has = {x: (laws == 'has') or (laws == 'learns' and r.random() < LEARN['law_known_before']) for x in LAWS}; s.lawmode = laws; s.movemode = moves
         s.found = defaultdict(dict); s.pairs, s.dotted, s.third_at, s.named, s.stops, s.yours = set(), {}, {}, {}, defaultdict(dict), {}; s.lawmet = Counter(); s.chances = defaultdict(list); s.lastq = -99
         Y = A['loop']['yours']; s.mv = {m: dict(step=0, n=0, cue=None, last=deque(maxlen=Y['chances']), miss=deque(maxlen=Y['misses']), silent=0, yours=None) for m in A['moves']['order']}; s.mvi = 0; s.haste = random.Random(seed + .25)
@@ -161,7 +163,7 @@ class Player:
         return min(c, key=lambda x: (s.lawmet[x], s.r.random())) if c else None
 
     def law_result(s, x, place, ok, solved, items=4):
-        s.lawdone += not place.startswith('life:'); s.lawmet[x] += 1; N = A['lines']                         # an everyday case doesn't use up the round's law puzzle
+        s.lawdone += not place.startswith('life:'); s.lawmet[x] += 1; s.lawshere.append(x); N = A['lines']                         # an everyday case doesn't use up the round's law puzzle
         if x not in s.named:                                                                             # to find a line it is enough to have met the law: solved, or its solution watched
             life = [p for p in s.found[x] if p.startswith('life:')]
             if place.startswith('life:') and life: return                                              # at most one of the first three places is in Real life
@@ -274,18 +276,59 @@ class Player:
     def case(s, law=None):
         """The three cases of the script always come; the composer adds none before round 9 and never more than two a day."""
         if law is None and (s.rd < A['first_session']['own_cases_from_round'] or s.case_day[s.day] >= A['case']['per_day'] or (s.case_now is not None) >= A['case']['per_round']): return
-        s.case_day[s.day] += 1; s.cases += 1; s.add('case', CAT['cases']['secs'][s.sp] * s.pace + S['case_feedback'])
-        held = s.rd >= A['case']['held_settings_from_round'] and s.cases % A['case']['held_settings_every'] == 0
-        place = s.r.choice(SETTINGS); s.case_now = place
-        if held: return
+        s.case_day[s.day] += 1; s.cases += 1; place = s.r.choice(SETTINGS); s.case_now = place
         mine = [y for y in s.named if s.named[y][1] != s.day and place not in s.stops[y] and place not in s.found[y]]
         wait = [y for y in s.dotted if y not in s.named and len(s.found[y]) == 2 and not s.in_life(y) and not s.puzzle_place(y)]      # only a case can complete this line
-        x = law or (wait[0] if wait else None) or (s.pick_law(mine, place) if mine and s.r.random() < A['lines']['cases_for_named_lines'] else s.pick_law(LAWS, place))
+        s.story['told'] += s.rd >= A['case']['held_settings_from_round']; kept = None if law or wait else s.kept_story(); s.add('measured' if kept == 'new' else 'case', CAT['cases']['secs'][s.sp] * s.pace + S['case_feedback'])
+        if kept == 'new': return                                                                         # a story in a setting that is kept back: no line, no question
+        x = law or (wait[0] if wait else None) or kept or (s.pick_law(mine, place) if mine and s.r.random() < A['lines']['cases_for_named_lines'] else s.pick_law(LAWS, place))
         if x:
             ok = s.r.random() < (.75 if s.has[x] else A['lines']['wrong_door_avoided_by_luck_max'] + .1); s.law_result(x, place, ok, ok)
 
+    # ---------- what is kept back: each once, with a partner, by the rules of js/engine/composer.js ----------
+    def kept_piece(s):
+        """The second place of a round: a half of a pair, or False. The kept-back idea moves nothing; its partner is an ordinary puzzle of the same type and height with an idea this player knows."""
+        H, K = A['held_pieces'], s.kept
+        if s.rd < H['from_round'] or s.rd - K['last'] < H['apart'] or s.miss >= A['recovery']['after_misses_in_a_row'] or s.hard(): return False
+        here = Counter(k for z in s.window(3) for k in z['kinds']) + Counter(s.rk); room = lambda i: BY[i]['kind'] not in s.rk and here[BY[i]['kind']] < A['mix']['same_kind_max_in_4_rounds']
+        if K['pair'] and s.rd - K['pair']['from'] > H['half_waits_rounds']: K['pair'] = None
+        if not K['pair']:
+            if s.rd - K['start'] < H['every']: return False
+            L, c = A['level'], []
+            for i in s.open:
+                if i not in KEPT or BY[i]['kind'] in DRAW or i in s.lateopen or s.un[i] < H['after_own_tries'] or not room(i): continue
+                t = BY[i]; lv = min(L['levels'], max(1, math.floor((s.aim(s.target('second', s.T['second'])) + s.K[t['kind']] + s.W[t['world'] or t['place']] - L['zero']) / L['logits_per_level']) + 1))
+                c += [(i, x, min(b, max(a, lv))) for x, a, b in KEPT[i] if (i, x) not in K['met'] and a - H['heights_beside'] <= lv <= b + H['heights_beside'] and any(abs(h[0] - min(b, max(a, lv))) <= 1 for h in s.hist[i][:-1])]      # the last one stands for: some idea of this height is known
+            if not c: return False
+            i, x, lv = s.kr.choice(c); K['pair'] = {'type': i, 'idea': x, 'level': lv, 'next': s.kr.choice(('new', 'known')), 'from': s.rd, 'half': 0}; K['start'] = s.rd
+        p = K['pair']; t = BY[p['type']]
+        if not room(p['type']): return False
+        if p['next'] == 'new':
+            b = A['level']['zero'] + (p['level'] - .5) * A['level']['logits_per_level']; ok = s.kr.random() < sig(s.truth(t, b)) * (1 - s.slips); x = s.secs(t); K['met'][p['type'], p['idea']] = s.rd
+            s.add('measured', x + (S['right'] if ok else S['run_wrong'] + x * S['second_try_share'] + .4 * S['explain'])); s.puz += 1; s.today.add(t['id']); s.rk.append(t['kind']); s.rr.append(t['role']); s.rt.append(t['id'])
+        else: s.puzzle(t, None, 'second', level=p['level'])
+        K['last'] = s.rd; p['next'] = 'known' if p['next'] == 'new' else 'new'; p['half'] += 1
+        if p['half'] == 2: K['done'][p['type'], p['idea']] = s.rd; K['pair'] = None
+        return True
+    def kept_story(s):
+        """Every sixth case is one in a setting that is kept back, with a thought met at least three times elsewhere; another one is its partner, with the same thought. 'new', the thought of the partner, or None."""
+        C, H, K = A['case'], A['held_pieces'], s.story
+        if s.rd < C['held_settings_from_round']: return None
+        if K['pair'] and s.rd - K['pair']['from'] > H['half_waits_rounds']: K['pair'] = None
+        if s.rd - K['at'] < H['apart']: return None
+        if not K['pair']:
+            c = [x for x in LAWS if K['met'][x] < C['held_settings_cases'] // len(LAWS) and s.lawmet[x] >= C['held_settings_after_meetings'] and x not in s.lawshere]
+            if K['told'] < C['held_settings_every'] or not c: return None
+            K['pair'] = {'law': s.kr.choice(c), 'next': s.kr.choice(('new', 'known')), 'from': s.rd, 'half': 0}; K['told'] = 0
+        p = K['pair']
+        if p['law'] in s.lawshere: return None
+        was = p['next']; K['at'] = s.rd; p['next'] = 'known' if was == 'new' else 'new'; p['half'] += 1
+        if was == 'new': K['met'][p['law']] += 1
+        if p['half'] == 2: K['done'].append(s.rd); K['pair'] = None
+        return 'new' if was == 'new' else p['law']
+
     def one_round(s, first_in_visit):
-        s.rd += 1; s.cur = 0.0; s.asked = 0; s.lawdone = 0; s.where = None; s.case_now = None; s.rk, s.rr, s.rt, s.sealkinds = [], [], [], []
+        s.rd += 1; s.cur = 0.0; s.asked = 0; s.lawdone = 0; s.where = None; s.case_now = None; s.lawshere = []; s.rk, s.rr, s.rt, s.sealkinds = [], [], [], []
         V, M, D = A['visitors'], A['moves'], A['draw']; week = s.day / 7; budget = A['round']['seconds']; lesson_due = len(s.lessons) < 3 and s.rd > M['lesson_after_round'][len(s.lessons)]
         # a visitor takes the place of a round: never first in a visit, never soon after a lesson
         n = len(s.visitors); due = (n < 3 and s.rd >= V['first_set'][n]) or (3 <= n < 6 and s.rd >= V['second_set']['round'] and week >= V['second_set']['week']) or (6 <= n < 9 and s.rd >= V['third_set']['round'] and week >= V['third_set']['week'])
@@ -322,9 +365,7 @@ class Player:
             elif s.third(): s.practice('second', T['second'], s.third())
             elif sealed and s.miss < 2: s.sealed_pair()
             elif new: s.first_look(new, T)
-            elif s.rd >= A['held_pieces']['from_round'] and (s.rd - A['held_pieces']['from_round']) % A['held_pieces']['every'] == 0 and s.heldpieces < A['held_pieces']['count']:
-                t = BY[s.pick('second')]; s.add('measured', t['secs'][s.sp] * s.pace + 4); s.heldpieces += 1; s.puz += 1      # an idea, assumption or move system that is never trained
-            else: s.practice('second', T['second'])
+            elif not s.kept_piece(): s.practice('second', T['second'])
         if script is None or not any(e[0] == 'case' for e in (script.d if isinstance(script, Node) else script)): s.case()
         room = lambda x: s.cur + x * (.6, 1, 1.5)[s.sp] * s.pace < budget
         while room(105) and len(s.rk) < A['round']['puzzles_max'] - 1 and s.rd > 2: s.practice('peak', T['peak'] if not s.hard() else T['last'])
@@ -476,7 +517,11 @@ def main():
     check('a closed kind practised before its first six sealed puzzles are done', pc(sum(p.early_practice > 0 for p in al) / len(al)), not any(p.early_practice for p in al), 'never')
     one = [Player('one', 1, 31000 + i).play(300) for i in range(max(10, N // 3))]; check('visitors for people who play one round at a time', f'{med([len(p.visitors) for p in one])} of 9 in 300 rounds', med([len(p.visitors) for p in one]) >= 6, 'at least 6')
     nl = [Player(12, 1, 12000 + 10 * i + 1, learn=0).play(144) for i in range(N)]; print(f"         places with a mark held after twelve weeks: {med([p.marks() for p in nl])} for players who learn nothing, {med([p.snap[12]['held'] for p in mid[12]])} for the others")
-    print(f"         held-back pieces met in 300 rounds, median: {med([p.heldpieces for p in mid[24]])} of {A['held_pieces']['count']}")
+    H, C = A['held_pieces'], A['case']; many = sum(map(len, KEPT.values())); check('ideas that are kept back outside the kinds of the draw', f"{many} in {len(KEPT)} types", many == H['count'] and not any(BY[i]['kind'] in DRAW for i in KEPT), f"{H['count']}, as params.json says")
+    pairs = lambda g, r: med([sum(x <= r for x in p.kept['done'].values()) for p in mid[g]]); told = lambda g, r: med([sum(x <= r for x in p.story['done']) for p in mid[g]])
+    check('kept-back ideas met with their partner by rounds 160, 200 and 300', '; '.join(f"{', '.join(str(pairs(g, r)) for r in (160, 200, 300))} at {g} a week" for g in (12, 24)), pairs(24, 200) >= 8 and pairs(24, 300) >= 12, 'at least 8 by round 200 and 12 by round 300')
+    check('the same for stories in kept-back settings', '; '.join(f"{', '.join(str(told(g, r)) for r in (160, 200, 300))} at {g} a week" for g in (12, 24)), told(24, 200) >= 6 and told(24, 300) >= 10, f"at least 6 and 10 of {C['held_settings_cases']}")
+    first = min([r for p in al for r in p.kept['met'].values()] or [999]); check('no kept-back idea before its round', f'the first in round {first}', first >= H['from_round'], f"round {H['from_round']}")
     ok = all(not f for p in al for _, f, _ in p.visitors) and all(b[0] - a[0] >= 5 for p in al for a, b in zip(p.visitors, p.visitors[1:])); check('visitors: never first in a visit, five rounds apart', f'rounds {[med([p.visitors[i][0] for p in mid[6]]) for i in range(3)]} at 6 a week, {[med([p.visitors[i][0] for p in mid[24] if len(p.visitors) > i]) for i in range(9)]} at 24', ok, 'always')
     check('cases on one day', max(max(p.case_day.values()) for p in al), max(max(p.case_day.values()) for p in al) <= A['case']['per_day'], 'at most 2'); cs = med([p.snap[12]['cases'] for p in mid[24]]); check('the case bank lasts', f"{cs} of {A['case']['bank_at_release']} used in twelve weeks at 24 a week", cs <= A['case']['bank_at_release'], 'at least twelve weeks')
     I = A['ideas']; use = [sum(max(sum(ok for _, ok, d in h if d < 84) / I['retire_after_first_time'], sum(d < 84 for _, _, d in h) / I['retire_after_meetings']) for h in p.hist.values()) for p in mid[24]]      # an idea is used up after three first-time solutions, and after five meetings however they went

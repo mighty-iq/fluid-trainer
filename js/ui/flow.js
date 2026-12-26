@@ -37,7 +37,7 @@
     const report = (ok, passed) => { if (!o.report || (info && info.told)) return; info = Object.assign({}, info, { told: true }); o.report(ok, passed); };
     show(); document.body.dataset.at = 'item'; if (!o.test) S.here = side ? mode : 'now';
     F.screen = TR.itemScreen(root, item, Object.assign({
-      dots: o.dots, title: o.title, note: o.note, role: step.role, state: o.state, unlimited: o.unlimited, sealed: o.sealed, single: o.single, noSkip: o.noSkip, onLabel: o.onLabel, count: counts, left: !!S.settings.left,
+      dots: o.dots, title: o.title, note: o.note, role: step.role, state: o.state, unlimited: o.unlimited, sealed: o.sealed, single: o.single, noSkip: o.noSkip, onLabel: o.onLabel, count: counts || step.role === 'piece', left: !!S.settings.left,
       cue: asks && asks.stage === 'cued' ? Q.name[asks.move] : o.cue ? Q.name[o.cue] : null, after: !!(asks && asks.ask), help: HELP.includes(mode) && !step.shown && step.role !== 'lesson', helpKnown: !!S.seen.help, onHelpKnown: () => { S.seen.help = 1; save(); }, quick: HELP.includes(mode) && !step.shown && step.role !== 'lesson',
       onState: st => {
         F.touch(); if (o.save) o.save(st); else if (!o.test) { const x = Object.assign({ mode, step: mode === 'controls' ? S.plan.step : o.keep || step, state: st, before: info }, o.extra); x.t = Date.now(); if (side) (S.side = S.side || {})[mode] = x; else S.now = x; }
@@ -45,6 +45,7 @@
       },
       onFirst: (ok, answer) => {
         if (o.report) { report(TR.places[item.place].judge(item, answer).right, false); return { expected: null }; }
+        if (step.look !== undefined) { info = { expected: step.exp === undefined ? null : step.exp }; return { expected: info.expected }; }      // kept back: only the log hears of it
         if (!counts || !LEARN.concat('intro').includes(mode)) return { expected: null };
         const a = R.first(S, step, item, ok, day, !ok && R.quick(item, answer)); info = { before: a.before, expected: a.expected, marks: a.marks, rose: a.rose };
         sum.n++; if (!ok) sum.wrong++; for (const x of a.marks) sum.marks.push({ place: item.place, level: x }); if (a.rose && !sum.rose.includes(item.place)) sum.rose.push(item.place);
@@ -70,9 +71,9 @@
   function helped(step, r) { if (!r.helped || S.seen.alone || !(S.helped[TR.type(step.type).kind] >= P().loop.helped_in_a_row_before_a_word)) return; S.seen.alone = 1; U.toast('Only the ones you do alone lift a hill.'); }
   function row(step, item, r, info, o, asks) {
     const role = ['round', 'stay', 'rematch'].includes(o.mode || 'round') ? step.shown ? 'lesson' : step.role : o.mode;
-    TR.store.addRow(Object.assign({ round: S.round, place: S.plan ? S.plan.i : S.intro, type: step.type, recipe: item.recipe, level: item.level, difficulty: +L.difficulty(item).toFixed(2), expected: info && info.expected !== null && info.expected !== undefined ? +info.expected.toFixed(3) : null,
+    TR.store.addRow(Object.assign({ round: S.round, place: S.plan ? S.plan.i : S.intro, type: step.type, recipe: item.recipe, level: item.level, difficulty: +L.difficulty(item).toFixed(2), expected: info && info.expected !== null && info.expected !== undefined ? +info.expected.toFixed(3) : step.pair && step.exp !== undefined ? step.exp : null,
       role, view: innerWidth + 'x' + innerHeight, first: r.first, answer: r.firstAnswer, end: r.end, second: r.second, solved: r.solved, tapMs: r.tapMs, ms: r.ms, refuted: r.refuted, trap: r.trap, tests: r.tests, law: item.law ? { id: item.law.id, without: r.without, turned: item.law.turned, open: item.law.open } : null, skipped: r.skipped, fits: r.fits, setting: item.setting,
-      help: r.help || 0, move: asks ? asks.move : item.trap ? item.trap.move : null, stage: asks ? asks.stage : null, asked: r.asked || null, passed: !!r.passed }, step.part ? { part: step.part } : {}, step.rematch ? { rematch: true } : {}));
+      help: r.help || 0, move: asks ? asks.move : item.trap ? item.trap.move : null, stage: asks ? asks.stage : null, asked: r.asked || null, passed: !!r.passed }, step.part ? { part: step.part } : {}, step.rematch ? { rematch: true } : {}, step.pair ? { pair: step.pair, met: step.met || 0 } : {}));
   }
   const fewer = t => U.sheet(`<h2>Fewer of these?</h2><p>You skipped ${esc(nameOf(t.place, true))} three times.</p><div class="row"><button class="btn" data-act="no">Keep them</button><button class="btn go" data-act="yes">Fewer</button></div>`, { label: 'Fewer of these', on: (a, b, close) => { if (a === 'yes') (S.fewer = S.fewer || {})[t.kind] = true; close(); }, onClose: save });
 
@@ -99,6 +100,7 @@
   };
   /** The app was closed a moment ago, in the middle of something: the same screen again, paused. False if there is nothing to go back to. */
   F.resume = () => {
+    if (TR.hide && TR.hide.resume && TR.hide.resume()) return true;
     const h = S.here; if (!h || Date.now() - S.visit.at > VISIT() || !(h === 'now' ? S.now : h === 'daily' ? S.daily[TR.daily.number(F.time())] && S.daily[TR.daily.number(F.time())].now : S.side && S.side[h])) return false;
     if (h === 'now') F.on(true); else if (h === 'daily') F.daily(); else F.side(h);
     const f = F.screen; if (f && f.pause && ['answer', 'second'].includes(f.state.phase)) f.pause(); return true;
@@ -277,7 +279,7 @@
     if (s.what === 'line' || s.mode === 'line') return words('Three puzzles, one thought.<br>Which one?'); if (s.what === 'lesson' || s.mode === 'lesson') return `<div class="voice" style="max-width:300px">${U.voice}<p>I’ll show you how it’s done. I’m sure.</p></div>`;
     if (s.what === 'visitor') { const p = TR.places[n.id]; return `<div class="loop-cover">${p.cover ? p.cover() : ''}${words(esc(p.name))}</div>`; }
     try {
-      const it = s.what === 'sealed' ? M.item(S, s, n && n.at !== undefined ? n.at : Math.min(M.at(S, s), s.list.length - 1)) : s.what === 'controls' ? TR.scripted(s.type, s.guides.find(g => !S.seen[C.seenKey(s.type, g)]) || s.guides[0]) : TR.remake(s.recipe);
+      if (n && n.mode === 'world') return words('A world of puzzles.'); if (n && n.mode === 'hidden') return TR.hide.peek(n.code, w, h); const it = s.what === 'sealed' ? M.item(S, s, n && n.at !== undefined ? n.at : Math.min(M.at(S, s), s.list.length - 1)) : s.what === 'controls' ? TR.scripted(s.type, s.guides.find(g => !S.seen[C.seenKey(s.type, g)]) || s.guides[0]) : TR.remake(s.recipe);
       const p = TR.places[it.place], st = n && n.state && n.state.work && n.mode !== 'controls' ? n.state : null, work = st ? st.work : p.start(it); return p.plate(it, work, { w, h }).replace(/data-(do|k)="[^"]*"/g, '');
     } catch (e) { return ''; }
   };
@@ -373,12 +375,17 @@
     let it = null; for (const type of ['moving', 'probe.machines']) for (let lv = 2; lv < 9 && !it; lv++) for (const i of TR.trained(TR.type(type).place).filter(i => lv >= i.lv[0] && lv <= i.lv[1])) { const x = !it && TR.make(type, i.id, lv, 7 + S.puzzles), P = x && TR.places[x.place], w = x && P.fill(x, x.answer); if (x && TR.helps[x.place].decided(x, w)) it = x; }
     if (!it) return U.toast('No such puzzle came out.'); F.touch(); puzzle({ what: 'puzzle', type: it.type, recipe: it.recipe, role: 'lesson', slot: 'test' }, { mode: 'lesson', title: 'What decided it?', test: true, screen: { after: true }, then: () => { document.body.dataset.at = ''; home(); } });
   };
+  /** A kept-back idea again, one that this player has met: nobody sees one here that is still to come. */
+  F.pieceTest = function () {
+    const it = M.pieceAgain(S, Math.random()); if (!it) return U.toast(`You haven’t met one yet. They come from round ${P().held_pieces.from_round} on.`);
+    F.touch(); puzzle({ what: 'puzzle', type: it.type, recipe: it.recipe, role: 'lesson', slot: 'test' }, { mode: 'lesson', title: nameOf(it.place), test: true, then: () => { document.body.dataset.at = ''; home(); } });
+  };
   F.visitor = (id, test) => { if (S.sealed.on && test !== false) return; F.touch(); visitor(id, null, test !== false); };
   /** After an update. A recipe builds the same puzzle only within one build: what was open is dealt anew, except what is met only once. js/ui/app.js calls it with the save before anything is shown. */
   F.renew = function (core) {
     const n = core.now, stay = M.renew(core), can = x => !!(x && x.step && TR.remake(x.step.recipe)); let now = null;
-    if (n && n.mode === 'visitor') now = stay ? n : TR.places[n.id] ? Object.assign(n, { state: null }) : null; else if (n && n.mode === 'sealed') now = stay ? n : null; else if (n && n.mode === 'where') now = n; else if (n && n.mode === 'line' && core.plan && core.plan.step && core.plan.step.what === 'line') now = n; else if (n && n.mode === 'lesson' && n.move) now = can(n) ? n : Object.assign(n, { step: null, state: null });
-    core.now = now; if (core.plan && !(stay && core.plan.step && core.plan.step.what === 'sealed') && !(now && now.mode === 'line')) core.plan.step = null;
+    if (n && n.mode === 'visitor') now = stay ? n : TR.places[n.id] ? Object.assign(n, { state: null }) : null; else if (n && (n.mode === 'sealed' || n.mode === 'round' && n.step && n.step.look !== undefined)) now = stay ? n : null; else if (n && n.mode === 'where') now = n; else if (n && n.mode === 'line' && core.plan && core.plan.step && core.plan.step.what === 'line') now = n; else if (n && n.mode === 'lesson' && n.move) now = can(n) ? n : Object.assign(n, { step: null, state: null });
+    core.now = now; if (core.plan && !(stay && core.plan.step && (core.plan.step.what === 'sealed' || core.plan.step.look !== undefined)) && !(now && now.mode === 'line')) core.plan.step = null;
     const keep = {}, was = core.side || {}; if (was.climb && can(was.climb)) keep.climb = was.climb; for (const k of ['hidden', 'world']) if (was[k] && (was[k].code || was[k].world)) keep[k] = Object.assign(was[k], { state: null });      // a friend's machine and a world are built from their own code, so only the half-played state goes
     core.side = Object.keys(keep).length ? keep : null; return core;
   };
@@ -411,9 +418,12 @@
     } });
   };
   /** A machine that a friend hid (js/engine/hide.js builds it from its code). Counts for nothing. */
-  F.hidden = function (code) {
+  F.hidden = function (code, sure) {
+    const was = S.side && S.side.hidden, open = was && was.code === code && was.state ? was : null, half = was && was.code !== code && was.state && was.state.work;
+    if (half && !sure) return U.sheet('<h2>Another machine is open</h2><p>You are in the middle of one. The new machine takes its place.</p><div class="row"><button class="btn" data-act="old">Go on with mine</button><button class="btn go" data-act="new" data-first>Open the new one</button></div>', { label: 'Another machine is open', on: (a, b, close) => { close(); if (a === 'old') F.side('hidden'); if (a === 'new') F.hidden(code, true); } });
+    if (TR.hide && TR.hide.wait && TR.hide.wait(code, () => F.hidden(code, true))) return;
     const h = TR.hide && TR.hide.item(code); if (!h || !h.item) { if (h && S.side) delete S.side.hidden; return nothing(h ? h.why : 'This machine needs another version of the app.'); }
-    const open = S.side && S.side.hidden && S.side.hidden.code === code ? S.side.hidden : null; F.touch(); if (!open) beforeOwn(h.item.type, () => go()); else go();
+    F.touch(); if (open) go(); else { (S.side = S.side || {}).hidden = { mode: 'hidden', step: { type: h.item.type, recipe: h.item.recipe, role: 'hidden' }, state: null, code, t: Date.now() }; save(); beforeOwn(h.item.type, () => go()); }      // saved before anything is shown: who closes the app during the controls finds it again
     function go() {
       puzzle({ what: 'puzzle', type: h.item.type, recipe: h.item.recipe, role: 'hidden', slot: 'hidden' }, { mode: 'hidden', item: h.item, extra: { code }, title: h.title, state: open && open.state, then: r => {
         U.full(root, TR.hide.end(h, r), S.intro ? 'Continue' : 'Start', () => { root.onclick = null; if (S.intro) home(); else F.on(); }); also('[data-back]', () => U.give(TR.hide.back(h, r), 'Copied.')); also('[data-hide]', () => TR.hide.open());

@@ -44,12 +44,12 @@
     const DO = {
       places: () => TR.you.places(S), open: () => TR.you.open(S), pair: () => F.pairTest(), set: () => pair ? F.sealedShow(pair.kind, null, true) : U.toast('No sealed puzzles in this build.'), late: () => TR.latePage(root, S, late, () => app.go('play')),
       climb: () => { TR.climb.test(S, 0); app.save(); F.climb(); }, high: () => { TR.climb.test(S, 10); app.save(); F.climb(); }, end: () => { TR.climb.test(S, 12, true); app.save(); F.climb(); }, low: () => { TR.climb.test(S, 1, true); TR.climb.set(S, false); app.save(); F.climb(); },
-      stuck: () => card(S, { what: 'stuck', end: false, kind, place: seen, change: 'lower', move: null, before: [4, 13] }), counted: () => card(S, { what: 'stuck', end: true, kind, place: seen, change: 'lower', move: null, before: [4, 13], after: [6, 8] }), yours: () => card(S, { what: 'yours', move: 'fits' }), goal: () => card(S, { what: 'goal', rounds: goal, goal }), harder: () => card(S, { what: 'harder' }), dry: () => card(S, { what: 'dry', place: seen }), decided: () => F.decidedTest(),
+      stuck: () => card(S, { what: 'stuck', end: false, kind, place: seen, change: 'lower', move: null, before: [4, 13] }), counted: () => card(S, { what: 'stuck', end: true, kind, place: seen, change: 'lower', move: null, before: [4, 13], after: [6, 8] }), yours: () => card(S, { what: 'yours', move: 'fits' }), goal: () => card(S, { what: 'goal', rounds: goal, goal }), harder: () => card(S, { what: 'harder' }), dry: () => card(S, { what: 'dry', place: seen }), decided: () => F.decidedTest(), piece: () => F.pieceTest(),
       d1: () => skip(S, app, 1, 0), d7: () => skip(S, app, 7, 0), r1: () => skip(S, app, 0, 1), r10: () => skip(S, app, 0, 10), r120: () => skip(S, app, 0, rest)
     };
     for (const m of TR.params.moves.order) DO['l-' + m] = () => F.lesson(m); for (const id of TR.visitors()) DO['v-' + id] = () => F.visitor(id);
     U.sheet(`<h2>Test tools</h2><p class="sm mute">What you open here counts nowhere, except “Try any place”. Days and rounds can’t be taken back.</p><div class="kit">
-      <h3>Puzzles</h3><div>${b('places', 'Try any place')}${b('open', 'Open any puzzle')}${b('decided', 'What decided it?')}</div>${drawn ? '' : `
+      <h3>Puzzles</h3><div>${b('places', 'Try any place')}${b('open', 'Open any puzzle')}${b('decided', 'What decided it?')}${b('piece', 'A kept-back idea')}</div>${drawn ? '' : `
       <h3>Lessons</h3><div>${TR.params.moves.order.map(m => b('l-' + m, Q.name[m])).join('')}</div>
       <h3>Visitors</h3><div>${TR.visitors().map(id => b('v-' + id, TR.places[id].name)).join('')}</div>
       <h3>Sealed puzzles</h3><div>${b('pair', 'A pair')}${b('set', 'The solutions of a set')}${b('late', 'The scene of round 120')}</div>`}
@@ -68,7 +68,7 @@
       pace: S.settings.pace, left: !!S.settings.left, unseen: !!S.settings.unseen, calm: !!S.settings.calm, ahead: { days: S.dayShift || 0, rounds: S.skipped || 0 }, visit: S.visit,
       lessons: S.lessons.map(l => [l.move, l.round]), questions: Object.fromEntries(Object.entries(S.moves).map(([m, x]) => [m, { step: ['not shown', 'cued', 'asked after', 'silent'][x.step], n: x.n, silent: x.silent, miss: x.miss.map(y => y[0]).join(''), own: x.own !== null && !x.bad, last: (x.last || []).join('') }])),
       helpInARow: Object.fromEntries(Object.entries(S.helped).map(([x, n]) => [name(x), n])), sealed: { on: s.on, band: s.band, done: Object.fromEntries(Object.entries(s.done).map(([x, l]) => [name(x), l.map(z => z.part[0] + (z.passed ? 'p' : z.ok)).join(' ')])), opened: Object.keys(s.opened).map(name) },
-      visitors: { met: Object.fromEntries(Object.entries(v.done).map(([id, x]) => [id, { round: x.round, marks: x.marks.join(''), knew: x.knew, stopped: x.stopped, test: !!x.test }])), now: v.now, notToday: v.notToday },
+      kept: { met: S.pieces, partner: S.partner }, visitors: { met: Object.fromEntries(Object.entries(v.done).map(([id, x]) => [id, { round: x.round, marks: x.marks.join(''), knew: x.knew, stopped: x.stopped, test: !!x.test }])), now: v.now, notToday: v.notToday },
       climb: c && { week: c.week, marks: c.marks.join(''), over: c.over, stop: c.stop, test: !!c.test }, climbs: S.climbs, goal: S.goal, week: S.week, kinds: TR.climb.kinds(S),
       stuck: { on: k.on && { place: k.on.place, change: k.on.change, from: k.on.from, before: k.on.before, after: k.on.after }, past: k.past.map(x => [x.place, x.change, x.from, x.to, x.before, x.after]) }, card: S.card && S.card.notice ? S.card.notice.what : null, wall: S.wall && { since: S.wall.since, tries: S.wall.tries }, shelf: S.rematch.length
     };

@@ -1,8 +1,8 @@
 # What we will say
 
-**DRAFT. None of this counts before the owner has said yes.** Written on 24 December 2026 (UTC), before anybody has shared a file, and changed on the same day after two reviews. After the yes the sentences and the rules stay as they are; a change needs a new date, a reason, and a yes before we look again.
+**DRAFT. None of this counts before the owner has said yes.** Written on 24 December 2026 (UTC), before anybody has shared a file, and changed on the same day after two reviews. Question 3 was written anew on 26 December 2026 (UTC), when the part of the app that deals the kept-back ideas was built. After the yes the sentences and the rules stay as they are; a change needs a new date, a reason, and a yes before we look again.
 
-People who play can share a file with counts (`js/engine/pool.js`). This page fixes beforehand how the files are read and which sentence follows from which result, so that nobody picks the words after seeing the numbers. All numbers about certainty come from `docs/dev/receipts/measure_check.txt`. They hold if people differ from each other about as much as we assumed; nobody has played the whole of it yet.
+People who play can share a file with counts (`js/engine/pool.js`). This page fixes beforehand how the files are read and which sentence follows from which result, so that nobody picks the words after seeing the numbers. All numbers about certainty come from `docs/dev/receipts/measure_check.txt`, those of question 3 from `docs/dev/receipts/pieces_check.txt`. They hold if people differ from each other about as much as we assumed; nobody has played the whole of it yet.
 
 ## Which files count
 
@@ -10,11 +10,14 @@ People who play can share a file with counts (`js/engine/pool.js`). This page fi
 - Not counted: files that say an AI or somebody else helped; files that say days or rounds were moved by hand (`moved`); files in which something that is met only once was met twice, because one person played on two devices (`mixed`). Bringing back a backup is fine: the app keeps what was met.
 - Question 1 needs all six kinds of the draw, with at least four sealed puzzles in each of the two sets that are compared. A kind somebody opened by hand stays on the side it was drawn for.
 - Question 2 goes by the round in which a guest came: rounds 1 to 45 are the start, 120 to 200 about ten hours, 240 to 340 about twenty. It needs at least two guests at the start and two after about twenty hours. A guest that came at another time, or that the player knew before, is left out.
-- **What wasn't answered is counted both ways.** A sealed puzzle left open ("Pass") is wrong in the first count and left out in the second. When a guest was broken off, the puzzles that weren't played are wrong in the first count, and in the second the whole guest is left out. *Yes*, *no* and *harm* are said only if both counts give the same.
+- Question 3 needs at least six finished pairs in a file: the kept-back idea and its partner have both been met. A pair in which somebody tapped "My rule fits too" isn't counted, and an idea with fewer than five pairs in all files together is left out.
+- **What wasn't answered is counted both ways.** A sealed puzzle left open ("Pass") is wrong in the first count and left out in the second. When a guest was broken off, the puzzles that weren't played are wrong in the first count, and in the second the whole guest is left out. A kept-back idea or its partner that was skipped, or first solved with help, is wrong in the first count; in the second its pair is left out. *Yes*, *no* and *harm* are said only if both counts give the same.
 - **We look at two moments and no others: at 100 files that count, and at 300.** If there are fewer than 100 a year after release, we look at what is there, once. In between we only say how many files there are.
 - The sentence for the result is posted within two weeks, whatever it is: on Discord, in the guide, and in the app under *About*.
 
 ## The rule
+
+This table is for questions 1 and 2. Question 3 has its own limits, given there.
 
 Every result is a difference in **puzzles right of 100**, taken within the same person, with the range in which the true value lies in 95 of 100 cases.
 
@@ -57,16 +60,32 @@ Compared: the guests (kinds of puzzles nobody trains, each met once, eight puzzl
 
 **What this can't separate.** There is nobody to compare with who didn't practise. People also see their own counts of guests before they share, and somebody who likes them may share more readily. That is why a *yes* says "may" here and not in question 1: there nobody is shown the two sides against each other.
 
-## 3. Does practice in a place help with ideas it never showed?
+## 3. Are ideas a place never showed harder than ideas people know there?
 
-Eighteen ideas in seven kinds are kept back and dealt once each, unannounced, from round 124 on. Compared: first tries right against what the app expected, for the kept-back ideas and for the last trained puzzles of the same kind and height, in the same people. How many files it needs is worked out when this part is built.
+Eighteen ideas in seven kinds are kept back. From round 124 on each of them is dealt once, unannounced, in a place where the player has at least 8 tries of their own. It has a partner: an idea this player has met in that place before, drawn by lot, at the same height and in the same place of another round. Which of the two comes first is drawn, too. Both look like any other puzzle.
 
-| Result | What we will say | What happens then |
-|---|---|---|
-| Yes | "At ideas a place had never shown, people did as well as at the ones they had practised (between {A} and {B} of 100 apart). So what they learned there wasn't only a stock of tricks." | nothing changes |
-| No | "At ideas a place had never shown, people got {D} fewer of 100 right than at trained ones (between {A} and {B}). So a good part of what they learned were the tricks themselves." | places get more ideas and fewer meetings with each |
-| Can't tell | "We can't tell yet: anything between {A} and {B} of 100 would fit." | we go on collecting |
-| Looks odd, kept-back ideas go better | "Kept-back ideas went better than trained ones ({D} of 100). That most likely means they are easier than we thought, so we draw nothing from it." | the ideas are rated anew |
+Compared, in the same people: first tries right at the kept-back idea less first tries right at its partner, both against what the app expected. The calculation is `verdict()` in `tools/sims/pieces_check.mjs`. It keeps to two more rules.
+
+- **Every idea is one vote.** Some of the eighteen are harder than others for everybody. If only people counted as chance, 100 files would find a difference where there is none in 24 of 100 cases, and 300 files in 40. So the range never gets narrower than about ±5 of 100, however many files there are, and the limit here is 10 of 100 instead of 4.
+- **A second opinion.** The files also hold how trained ideas went when somebody met them for the first time, and how they went later. There every idea stands on both sides, so hard ideas can't fool us. A cost is said only if the trained ideas cost something, too: their whole range lies below −2 of 100. *Hardly* is said only if theirs lies above −5.
+
+| Result | When, in both counts | What we will say | What happens then | Files it needs |
+|---|---|---|---|---|
+| New ideas are harder | the whole range is below 0, and the trained ideas agree | "{N} people shared their results. At ideas a place had never shown, they got {D} fewer of 100 right than at ideas they knew there, at the same height (between {A} and {B}). So part of what practice gives is knowing these ideas." | places get more ideas and fewer meetings with each | 60 if a new idea costs 10 of 100: then this sentence comes in 92 % of cases, with 30 files in 76 %. If it costs half as much, 300 files say so in 59 % |
+| Hardly harder | the whole range is above −10, and the trained ideas agree. If the first row fits as well, we say the first | "{N} people shared their results. At ideas a place had never shown, they did nearly as well as at ideas they knew there, at the same height: at most {A} of 100 fewer. So knowing the particular idea isn't what counts most." | nothing changes | 100: if new ideas cost nothing, this sentence comes in 87 % of cases |
+| Looks odd | the whole range is above 0, or it is below 0 and the trained ideas don't agree | "The ideas we had kept back went {better / worse} than the others ({D} of 100), and what we know about the trained ideas doesn't explain it. Most likely they are {easier / harder} than we thought. So we draw nothing from it." | the eighteen are rated anew | if new ideas cost nothing, 8 % of cases with 100 files |
+| Can't tell | everything else | "{N} people shared their results. Between new and known ideas the difference was {D} of 100, but anything between {A} and {B} would fit these files. We can't tell yet. We look again at 300." The last time: "…We can't tell, and we stop here." | nothing changes | any number |
+
+**What this can't say.** Whether practice helped at all. If nobody had learned anything, new ideas would go as well as known ones, too. That is question 1.
+
+**The same with everyday stories.** From round 84 on every sixth everyday case plays in a garden, a music group, a library or museum, or among volunteers. Practice never goes there. Its thought is one the player has met at least 3 times elsewhere, and its partner tells the same thought in the same form in a setting that practice uses. There are 24 of them, two for each of the twelve thoughts. The table holds for them with two differences: there is no second opinion, and the sentences are these.
+
+| Result | What we will say |
+|---|---|
+| Harder | "{N} people shared their results. In settings practice never uses, they got {D} fewer of 100 right than with the same thoughts in settings they knew (between {A} and {B}). So part of what they learned hangs on the setting." |
+| Hardly harder | "{N} people shared their results. In settings practice never uses, they did nearly as well as with the same thoughts in settings they knew: at most {A} of 100 fewer. So the setting isn't what counts most." |
+
+If a new setting costs about 12 of 100, 60 files say so in 100 % of the simulated cases. If it costs nothing, 100 files say *hardly* in 90 %, and in 2 % they find a cost that isn't there. What this can't separate: these stories were written after the others. If all 24 are a little harder to read, that looks like a cost of the setting.
 
 ## One player
 
