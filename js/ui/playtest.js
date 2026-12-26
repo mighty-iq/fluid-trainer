@@ -44,12 +44,13 @@
     const DO = {
       places: () => TR.you.places(S), open: () => TR.you.open(S), pair: () => F.pairTest(), set: () => pair ? F.sealedShow(pair.kind, null, true) : U.toast('No sealed puzzles in this build.'), late: () => TR.latePage(root, S, late, () => app.go('play')),
       climb: () => { TR.climb.test(S, 0); app.save(); F.climb(); }, high: () => { TR.climb.test(S, 10); app.save(); F.climb(); }, end: () => { TR.climb.test(S, 12, true); app.save(); F.climb(); }, low: () => { TR.climb.test(S, 1, true); TR.climb.set(S, false); app.save(); F.climb(); },
-      stuck: () => card(S, { what: 'stuck', end: false, kind, place: seen, change: 'lower', move: null, before: [4, 13] }), counted: () => card(S, { what: 'stuck', end: true, kind, place: seen, change: 'lower', move: null, before: [4, 13], after: [6, 8] }), yours: () => card(S, { what: 'yours', move: 'fits' }), goal: () => card(S, { what: 'goal', rounds: goal, goal }), harder: () => card(S, { what: 'harder' }), dry: () => card(S, { what: 'dry', place: seen }), decided: () => F.decidedTest(), piece: () => F.pieceTest(),
+      stuck: () => card(S, { what: 'stuck', end: false, kind, place: seen, change: 'lower', move: null, before: [4, 13] }), counted: () => card(S, { what: 'stuck', end: true, kind, place: seen, change: 'lower', move: null, before: [4, 13], after: [6, 8] }), yours: () => card(S, { what: 'yours', move: 'fits' }), goal: () => card(S, { what: 'goal', rounds: goal, goal }), harder: () => card(S, { what: 'harder' }), dry: () => card(S, { what: 'dry', place: seen }), decided: () => F.decidedTest(), piece: () => F.pieceTest(), hide: () => TR.hide.open(), world: () => TR.world.open(),
       d1: () => skip(S, app, 1, 0), d7: () => skip(S, app, 7, 0), r1: () => skip(S, app, 0, 1), r10: () => skip(S, app, 0, 10), r120: () => skip(S, app, 0, rest)
     };
     for (const m of TR.params.moves.order) DO['l-' + m] = () => F.lesson(m); for (const id of TR.visitors()) DO['v-' + id] = () => F.visitor(id);
     U.sheet(`<h2>Test tools</h2><p class="sm mute">What you open here counts nowhere, except “Try any place”. Days and rounds can’t be taken back.</p><div class="kit">
-      <h3>Puzzles</h3><div>${b('places', 'Try any place')}${b('open', 'Open any puzzle')}${b('decided', 'What decided it?')}${b('piece', 'A kept-back idea')}</div>${drawn ? '' : `
+      <h3>Puzzles</h3><div>${b('places', 'Try any place')}${b('open', 'Open any puzzle')}${b('decided', 'What decided it?')}${b('piece', 'A kept-back idea')}</div>
+      <h3>For friends</h3><div>${b('hide', 'Hide a machine')}${b('world', 'Make a world')}</div>${drawn ? '' : `
       <h3>Lessons</h3><div>${TR.params.moves.order.map(m => b('l-' + m, Q.name[m])).join('')}</div>
       <h3>Visitors</h3><div>${TR.visitors().map(id => b('v-' + id, TR.places[id].name)).join('')}</div>
       <h3>Sealed puzzles</h3><div>${b('pair', 'A pair')}${b('set', 'The solutions of a set')}${b('late', 'The scene of round 120')}</div>`}
