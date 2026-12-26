@@ -141,9 +141,9 @@
   }));
   /** What a card is worth that stands before so many doublings. */
   const roomy = cards => { const l = cards.map((c, i) => ({ c, n: 2 ** cards.slice(i + 1).filter(x => x === 'double').length })).filter(x => x.c !== 'double' && x.n > 1), one = ({ c, n }) => `${q([c])} counts ${n === 2 ? 'twice' : 'four times'}`; return `${l.length > 1 && TR.same(l[0], l[1]) ? `Both ${q([l[0].c])} count twice` : l.map(one).join(', and ')}, because the doubling${l.some(x => x.n > 2) ? 's come' : ' comes'} after it.`; };
-  add('room', [5, 6], 'What is added before a doubling counts twice. That saves cards.', (r, lv) => each(r, at(lv, 5, [['+3', 'double', '+1'], ['+3', 'double', '+2'], ['+3', 'double', '+3'], ['+3', '+3', 'double'], ['+3', '+2', 'double']], [['double', '+3', 'double'], ['+3', 'double', 'double'], ['+2', 'double', 'double'], ['-1', 'double', 'double'], ['+1', 'double', '+3', 'double'], ['+3', 'double', '+1', 'double'], ['+3', 'double', '+2', 'double']]), 80, cards => {
+  add('room', [5, 6], 'What is added before a doubling counts twice. That saves cards.', (r, lv) => each(r, at(lv, 5, [['+3', 'double', '+1'], ['+3', 'double', '+2'], ['+3', 'double', '+3'], ['+3', '+3', 'double'], ['+3', '+2', 'double']], [['double', '+3', 'double'], ['+3', 'double', 'double'], ['+2', 'double', 'double'], ['-1', 'double', 'double'], ['+1', 'double', '+3', 'double'], ['+3', 'double', '+1', 'double'], ['+3', 'double', '+2', 'double']]), lv < 6 ? 250 : 80, cards => {
     const x = r.range(1, 9), y = r.range(2, at(lv, 5, 20, 14));
-    return make(r, { answer: cards, tray: TRAY.plain, max: cards.length, runs: [[x], [y]], next: news(r, 2, 30), alone: 0.5, ask: `Only ${num[cards.length]} cards go in this time. Build it.`, plain: true, d: 0.5, why: roomy(cards), win: 'Add early, and it counts more.' });
+    return make(r, { answer: cards, tray: TRAY.plain, max: cards.length, runs: [[x], [y]], next: news(r, 2, 30), alone: 0.5, easiest: lv < 6 ? 0.5 : 0, ask: `Only ${num[cards.length]} cards go in this time. Build it.`, plain: true, d: 0.5, why: roomy(cards), win: 'Add early, and it counts more.' });
   }));
 
   add('lid', [5, 7], 'All big numbers come out alike. That number tells what stands behind the lid.', (r, lv) => many(r, 60, () => {

@@ -66,6 +66,12 @@ for (const [lv, S] of Object.entries(sums)) {
 }
 ok(trapN / trapAll >= 0.5, 'half of the puzzles from level 5 on have a wrong reading');
 
+/* ---------- the same amount every time: half of the boxes on level 2 take away, and there the first run looks like half ---------- */
+{ let away = 0; const n = 200, both = new Set(); for (let s = 1; s <= n; s++) { const it = TR.make(TYPE, 'same', 2, s), d = it.data, [op, k] = d.rule.s[0], x = d.shown[0][0], out = r => W.play(r, d.shown).join(), what = it.recipe + ': ' + d.why; both.add(op); if (op !== '-') continue; away++;
+    ok(d.shown.length === 1 && x === 2 * k && same(d.door, { s: [['/', 2]] }) && out(d.door) === out(d.rule), what + ' the run shown fits half and take away'); ok(it.trap.answer[0] * 2 === d.ask.seq[0][0] && it.trap.answer[0] !== it.answer[0] && it.answer[0] === d.ask.seq[0][0] - k, what + ' half gives something else');
+    ok(d.good.length > 0 && d.tests > d.good.length && d.good.some(f => W.play(d.door, [f])[0] !== W.play(d.rule, [f])[0]) && d.pad.filter(f => f !== x && f !== x - 1).every(f => W.play(d.door, [[f]])[0] !== f - k), what + ' every test but one shows that it isn’t half'); }      // 7 → 3 is also half of 7, rounded down
+  ok(away >= n * 0.35 && away <= n * 0.65 && both.has('+'), `same, level 2: ${away} of ${n} boxes take away`); console.log(`same, level 2: ${away} of ${n} boxes take away`); }
+
 /* ---------- the run: any wrong answer ends well ---------- */
 const ends = {}; { const r = TR.rng(5); let n = 0;
   for (const idea of P.ideas) for (let s = 1; s <= 6; s++) {

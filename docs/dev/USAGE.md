@@ -299,6 +299,9 @@ The counts of "found" are the numbered points in each report, not single puzzles
 | Blind reader of the guide | player | Haiku | default | 101,502 | guide | 9 of 10 questions right, one half; would play now | |
 | 24 kept-back cases after the fixes | check | Fable | max | 510,638 | cases, measurement | 12 found, 1 serious; blind 99 of 99; as easy to read as their partners, a little easier to solve | |
 | 24 kept-back cases, last fixes | builder | Opus | high | 448,791 | cases, measurement | 12 points, each with a test | |
+| Engine, last look, reviewer B | reviewer | Opus | max | 751,514 | engine | 18 found, 4 serious | B alone: *Show it* does nothing at the first tap in 15 kinds, the plateau nobody looks for, a third of late rounds with nothing new; A alone: weakest players too hard for good, strong ones too easy at the start, the catch-up makes the level wander, a false sentence in *Fewer*; both: slips, kinds that stand out, skipping |
+| Engine, last look, reviewer A | reviewer | Fable | max | 190,077 | engine | 19 found, 7 serious | see B; tokens since the last restart only |
+| Backlog of small puzzle points | builder | Opus | max | 176,929 | probe, guess, pen, films, rival, cases, order.machines | nine points, numbers before and after; tokens since the last restart only | |
 
 "Last run": a restart of the machine at about 18:04 UTC stopped these six builders after two to three hours. They went on from their saved state, and only the part after the restart has a number.
 

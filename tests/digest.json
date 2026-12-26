@@ -12,7 +12,7 @@
  "probe.machines": {
   "version": 1,
   "n": 294,
-  "h": "229198010"
+  "h": "2890538052"
  },
  "missing.figures": {
   "version": 1,
@@ -57,7 +57,7 @@
  "guess.figures": {
   "version": 1,
   "n": 132,
-  "h": "798250334"
+  "h": "4076015535"
  },
  "carry.figures": {
   "version": 1,
@@ -182,7 +182,7 @@
  "rival": {
   "version": 1,
   "n": 192,
-  "h": "2972486923"
+  "h": "342039204"
  },
  "constraint": {
   "version": 1,
@@ -227,7 +227,7 @@
  "order.machines": {
   "version": 1,
   "n": 195,
-  "h": "355320580"
+  "h": "2576511531"
  },
  "twoways.machines": {
   "version": 1,
@@ -237,7 +237,7 @@
  "sequence.grids": {
   "version": 1,
   "n": 162,
-  "h": "776243915"
+  "h": "618649173"
  },
  "sort.grids": {
   "version": 1,
@@ -262,17 +262,17 @@
  "bet": {
   "version": 1,
   "n": 3780,
-  "h": "241781374"
+  "h": "4170098529"
  },
  "objection": {
   "version": 1,
   "n": 3636,
-  "h": "3706637126"
+  "h": "3905417056"
  },
  "settle": {
   "version": 1,
   "n": 1944,
-  "h": "4075414816"
+  "h": "3417114486"
  },
  "box": {
   "version": 1,

@@ -105,9 +105,9 @@
   P.ideas = [
     /* ---------- levels 1 to 4: one step, two steps ---------- */
     { id: 'same', lv: [1, 2], say: 'The same amount is added every time; the first run only looks like doubling.', draw(r, level) {
-      const k = r.range(3, 6), minus = level === 2 && r.chance(0.5), x0 = minus ? 2 * k : k, step = minus ? ['-', k] : ['+', k];
-      const x = r.pick(range(minus ? k + 1 : 2, 12).filter(q => q !== x0 && (!minus || q % 2 === 0)));
-      return build(r, level, { rule: S(step), door: minus ? S(['/', 2]) : S(['*', 2]), shown: [[x0]], span: minus ? [k, 12] : [0, 12], ask: ask([x]), move: 'settle',
+      const plus = r.range(3, 6), minus = level === 2 && r.chance(0.5), k = minus ? r.range(3, 7) : plus, top = minus ? 14 : 12, x0 = minus ? 2 * k : k, step = minus ? ['-', k] : ['+', k];
+      const x = r.pick(range(minus ? k + 1 : 2, top).filter(q => q !== x0 && (!minus || q % 2 === 0)));
+      return build(r, level, { rule: S(step), door: minus ? S(['/', 2]) : S(['*', 2]), shown: [[x0]], span: minus ? [k, top] : [0, top], ask: ask([x]), move: 'settle', easy: minus,      // 6 → 3: half, or 3 away? Both are thought of at once, as with double and plus. The finder's weights lie 0.2 apart there, so build would call the answer given away; the tests still have to rule out the half
         win: `${W.play(S(step), [[x]])[0]} it is. It ${say1(step)} every time.`, why: `It ${say1(step)} every time. ${x0} → ${W.play(S(step), [[x0]])[0]} only looked like ${minus ? 'half' : 'double'}.` });
     } },
     { id: 'full', lv: [1, 3], say: 'What comes out is what is missing to a full number.', draw(r, level) {

@@ -58,8 +58,11 @@
     const l = (own ? r : y).slice(Math.max(0, t - back), t), c = [0, 0, 0]; for (const x of l) c[x]++; const top = [0, 1, 2].filter(x => c[x] === Math.max(...c)), by = (f, sign) => top.slice().sort((a, b) => sign * (f(a) - f(b)))[0]; return up(tie === 'late' ? by(x => l.lastIndexOf(x), -1) : tie === 'last' ? by(x => l.lastIndexOf(x), 1) : tie === 'first' ? by(x => l.indexOf(x), 1) : by(x => tie.indexOf(x), 1), k);
   });
   for (const k of [0, 1, 2]) COUNTS.push((y, r, t) => { let now = y[0]; const c = [0, 0, 0]; for (let i = 0; i < t; i++) if (++c[y[i]] > c[now]) now = y[i]; return up(now, k); });      // stays with a sign of yours until another one has come more often
-  /** Does everybody who counts, and whose count fits every round, expect the same two signs? */
-  function counted(T) { const y = T.y, r = T.r, n = y.length, y1 = up(next(habit(T), T, n), 1), Y = y.concat(y1), R = r.concat(up(y1, 2)), b = next(habit(T), { y: Y, r: R }, n + 1); return COUNTS.every(f => { for (let t = n - 1; t > 0; t--) if (f(y, r, t) !== r[t]) return true; return f(y, r, n) === R[n] && f(Y, R, n + 1) === b; }); }
+  /** Does everybody who counts, and whose count fits every round, expect the same two signs as he really plays? moves: your two signs, or none: the ones that win. */
+  function counted(T, moves) {
+    const y = T.y, r = T.r, n = y.length, p = next(habit(T), T, n), Y = y.concat(moves ? moves[0] : up(p, 1)), R = r.concat(p), b = next(habit(T), { y: Y, r: R, s: T.s }, n + 1);
+    return COUNTS.every(f => { for (let t = n - 1; t > 0; t--) if (f(y, r, t) !== r[t]) return true; return f(y, r, n) === p && f(Y, R, n + 1) === b; });
+  }
 
   /* ---------- what tempts ---------- */
   /** A light habit held against the record: how much of it it explains, where it breaks, and what somebody plays who believes it. */
@@ -78,16 +81,16 @@
   function signs(r, n, o) { const y = []; while (y.length < n) { const a = y[y.length - 1], b = y[y.length - 2], x = o.again && a !== undefined && r.chance(o.again) ? a : r.int(3); if (x === a && a === b && y[y.length - 3] === a) continue; y.push(x); } return new Set(y).size === 3 ? y : null; }
   /** Whatever half of his habit the two rounds need has been seen twice in the record. */
   function seen(T, a) { const h = habit(T), n = T.y.length, X = turned(T, a); return [n, n + 1].every(t => { const m = look(h, X, t); return m && (!BOOK[T.c].two || seq(n).filter(i => i && (look(h, X, i) || {}).b === m.b).length > 1); }); }
-  /** o: { c, n: [from, to], door: the wrong habit that has to tempt, lead: [least, most] rounds he is ahead, again: how often you repeat a sign, scent: [least, most] share of the record that the best wrong habit explains, last(T): is the end of the record what the idea needs?, thought: no lens may show the habit at a glance, half, not: a character whose habit gives the right pair in too many of these records, says, arrows, counts: he counts signs, so everybody who counts in another way is asked as well, tries } */
+  /** o: { c, n: [from, to], door: the wrong habit that has to tempt, lead: [least, most] rounds he is ahead, again: how often you repeat a sign, scent: [least, most] share of the record that the best wrong habit explains, last(T): is the end of the record what the idea needs?, thought: no lens may show the habit at a glance, half, not: a character whose habit gives the right pair in too many of these records, says, arrows, counts: he counts signs himself, and the reason says who comes first where two are level; false: nobody who counts is asked (two ideas that are held back), tries } */
   function deal(r, o) {
-    const n = r.range(...o.n), want = r.chance(0.3), apart = o.not && r.chance(0.6) ? BOOK[o.not].h : null, light = /^(res|rep|score|turns)$/.test(BOOK[o.c].h[0]) ? 2 : 1, halves = BOOK[o.c].h.slice(1).filter(Array.isArray);
+    const n = r.range(...o.n), want = r.chance(0.3), apart = o.not && r.chance(0.6) ? BOOK[o.not].h : null, light = /^(res|rep|score|turns)$/.test(BOOK[o.c].h[0]) ? 2 : 1, halves = BOOK[o.c].h.slice(1).filter(Array.isArray), count = !o.arrows && o.counts !== false;      // the arrows say that his sign hangs on one sign alone, so nobody counts there
     for (let i = 0; i < (o.tries || 60); i++) {
       const y = signs(r, n, o); if (!y) continue; const s = o.says ? seq(n + 14).map(() => r.int(3)) : undefined, T = against(r, o.c, y, s), l = -lead(T, n); if (o.thought && glance(T)) continue; if (l < o.lead[0] || l > o.lead[1] || (o.last && !o.last(T))) continue;
       const p = o.arrows ? told(T) : agree(T, null, o.lib); if (!p) continue; const a = p.map(x => up(x, 1)); if (net(shell(T), [], a) !== 20) continue; if (a[0] === up(T.r[n - 1], 1) && !want && !o.free) continue;      // "beat his last sign" is right in one record of three at most
       if (!o.half && halves.some(h => J(believer(h, T, n)) === J(a))) continue;      // one half of his habit alone would do; `half`: this record may end like that, others of the idea don't
       if (apart && J(believer(apart, T, n)) === J(a)) continue;
-      const L = tempts(T, o); if (o.counts && !counted(T)) continue; if (L.some(x => J(x.pair) === J(a) && x.share > (o.half ? 0.85 : 0.6))) continue; if (!seen(T, a)) continue; const t = o.door ? L.find(x => J(x.h) === J(o.door) && J(x.pair) !== J(a)) : L.find(x => J(x.pair) !== J(a)); if (!t || t.share < o.scent[0] || t.share > o.scent[1]) continue;
-      if (!PAIRS.every(q => J(q) === J(a) || (o.arrows ? told(turned(T, q)) : agree(turned(T, q), null, light) && (!o.counts || counted(turned(T, q)))))) continue;      // the rematch
+      const L = tempts(T, o); if (L.some(x => J(x.pair) === J(a) && x.share > (o.half ? 0.85 : 0.6))) continue; if (!seen(T, a)) continue; const t = o.door ? L.find(x => J(x.h) === J(o.door) && J(x.pair) !== J(a)) : L.find(x => J(x.pair) !== J(a)); if (!t || t.share < o.scent[0] || t.share > o.scent[1]) continue;
+      if (count && !counted(T)) continue; if (!PAIRS.every(q => J(q) === J(a) || (o.arrows ? told(turned(T, q)) : agree(turned(T, q), null, light) && (!count || counted(turned(T, q)))))) continue;      // the rematch
       return { T, a, t };
     }
     return null;
@@ -121,7 +124,7 @@
   add('beats', [3, 5], 'He beats your last sign: he expects you to play it again.', (r, l) => ({ c: 'general', arrows: l < 4, n: by(l, 3, [8, 8], [8, 8], [8, 8]), lead: [1, 3], scent: by(l, 3, [0.3, 0.75], [0.45, 0.8], [0.5, 0.9]), again: 0.15, tries: 120 }));
 
   /* ---------- it hangs on something else as well ---------- */
-  add('sulks', [5, 6], 'He keeps his sign until it loses.', (r, l, beaten = r() < (l < 7 ? 0.5 : 0.47)) => ({ c: 'mule', half: beaten, n: by(l, 5, [7, 8], [8, 8], [8, 9], [9, 9]), lead: [0, 2], scent: by(l, 5, [0.5, 0.75], [0.5, 0.8], [0.6, 0.85], [0.7, 0.9]), again: 0.1, free: true, last: T => beaten ? end(T) > 0 : end(T) < 1, tries: 400 }));
+  add('sulks', [5, 6], 'He keeps his sign until it loses.', (r, l, beaten = r() < (l < 6 ? 0.58 : 0.5)) => ({ c: 'mule', half: beaten, n: by(l, 5, [7, 8], [8, 8], [8, 9], [9, 9]), lead: [0, 2], scent: by(l, 5, [0.5, 0.75], [0.5, 0.8], [0.6, 0.85], [0.7, 0.9]), again: 0.1, free: true, last: T => beaten ? end(T) > 0 : end(T) < 1, tries: 900 }));      // fewer records of the beaten kind stand up to everybody who counts, so height 5 asks for them more often: in the end it is nearly half and half
   add('draw', [6, 7], 'The rare case tells: after a draw he does something else.', (r, l, rare = r() < 0.52) => ({ c: 'gentleman', half: !rare, n: by(l, 6, [8, 9], [8, 9], [9, 9], [9, 10]), lead: [rare ? 1 : 0, 4], scent: by(l, 6, [0.4, 0.75], [0.5, 0.8], [0.55, 0.8], [0.6, 0.8]), again: 0.15, last: T => rare ? drawn(T) : end(T) > 0, tries: 800 }));
   add('patient', [8, 11], 'He forgives his sign one loss. When it loses twice in a row, he drops it.', (r, l, x = r(), how = x < by(l, 8, 0.25, 0.32, 0.36, 0.38) ? 0 : x < 0.8 ? 1 : 2) => ({ c: 'bear', half: how > 1, n: by(l, 8, [8, 9], [9, 9], [9, 10], [10, 10]), lead: [-6, 1], scent: by(l, 8, [0.5, 0.75], [0.55, 0.8], [0.6, 0.9], [0.7, 0.92]), again: 0.4, free: true, last: T => how === 1 ? down2(T) : how ? end(T) < 1 : end(T) > 0 && !down2(T), tries: 800 }));
   add('twice', [8, 12], 'He watches whether you repeat yourself.', (r, l, how = r.pick(l < 12 ? [0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2] : [0, 0, 0, 0, 0, 0, 1, 2, 2, 2])) => ({ c: 'cat', not: how === 2 ? 'fan' : undefined, half: how === 2, n: by(l, 8, [8, 9], [9, 9], [9, 9], [9, 10], [10, 10]), lead: [1, 2], scent: by(l, 8, [0.4, 0.75], [0.45, 0.8], [0.5, 0.85], [0.55, 0.9], [0.6, 0.9]), again: 0.4, last: T => { const [a, b, c] = T.y.slice(-3); return how === 2 ? b !== c : b === c && (a === b) === !how; }, tries: how ? 600 : 2500 }));
@@ -148,11 +151,11 @@
     /* What helps follows from the character. The banker: a draw, then your last sign. The clockmaker and the elephant: a draw, then the same sign again. Here the two look alike, and only his habit tells them apart, so most puzzles are of these two kinds, half and half.
        The clockmaker on the move (give it away, then the same again) is told by the sign that is gone alone; he comes now and then, so that a draw isn't always the first step. The general and the parrot would fit too, but the lens shows them at one glance. The mule, the bear and the fan can't be beaten like this, and against the moth, the cat and the gentleman both first signs help. */
     const x = r(), giving = x < 0.09, c = x < 0.62 && !giving ? 'banker' : giving || l < 11 ? 'clockmaker' : r.pick(['clockmaker', 'elephant', 'elephant']), n = by(l, 10, 9, 9, 10);
-    for (let i = 0; i < 700; i++) {
+    for (let i = 0; i < 1150; i++) {
       const y = signs(r, n, { again: 0.2 }); if (!y) continue; const T = against(r, c, y), h = BOOK[c].h, p = next(h, T, n); if (p < 0 || glance(T)) continue; const no = up(p, 1), then = z => next(h, turned(T, [z, z]), n + 1), ok = [p, up(p, 2)].filter(z => then(z) !== p && then(z) >= 0); if (ok.length !== 1 || (ok[0] !== p) !== giving) continue;
       const a = [ok[0], up(then(ok[0]), 1)], it = { data: { c, y, r: T.r, no } }, two = PAIRS.filter(q => can(it, q)), other = ok[0] === p ? up(p, 2) : p;
-      const after = q => { const X = { data: { c, y: y.concat(q), r: turned(T, q).r, no } }, v = two.map(z => net(X, [], z)); return Math.max(...v) > 8; }; if (!two.every(q => J(q) === J(a) || after(q)) || !seen(T, a) || !two.every(q => agree(T, q))) continue;      // whatever was lost, one more round can be won, sometimes in more than one way
-      if (!two.every(q => J(q) === J(a) || two.every(z => agree(turned(T, q), z, 2)))) continue;
+      const after = q => { const X = { data: { c, y: y.concat(q), r: turned(T, q).r, no } }, v = two.map(z => net(X, [], z)); return Math.max(...v) > 8; }; if (!two.every(q => J(q) === J(a) || after(q)) || !seen(T, a) || !two.every(q => agree(T, q) && counted(T, q))) continue;      // whatever was lost, one more round can be won, sometimes in more than one way
+      if (!two.every(q => J(q) === J(a) || two.every(z => agree(turned(T, q), z, 2) && counted(turned(T, q), z)))) continue;
       const loses = ok[0] !== p, last = turned(T, a).r[n + 1]; return { ask: `Your ${SIGN[no]} ${no === 2 ? 'are' : 'is'} gone. Win one of the two rounds.`, data: { c, y, r: T.r, no, why: `${FULL[c]} Your ${SIGN[a[0]]} ${verb(a[0], loses ? 'loses' : 'draws')} now, but then ${SIGN[last]} ${verb(last, 'comes')}, and ${SIGN[a[1]]} ${verb(a[1], 'wins')}.` }, answer: [a], trap: { move: 'plan', answer: [[other, other]] }, d: TR.clamp(0.35 + (loses ? 0.2 : 0) + 0.05 * (n - 9), 0, 0.9) };
     }
     return null;
@@ -189,8 +192,8 @@
   }
 
   /* ---------- held back ---------- */
-  add('delay', [6, 9], 'He copies what you played the round before last. It is settled already.', (r, l) => ({ c: 'postman', thought: true, n: by(l, 6, [7, 8], [8, 8], [8, 9], [9, 9]), lead: [1, 2], scent: by(l, 6, [0.35, 0.7], [0.4, 0.75], [0.45, 0.85], [0.5, 0.9]), again: 0.15, tries: 160 }), { held: true });
-  add('turns', [8, 11], 'Two rivals take turns, and each has his own habit.', (r, l) => ({ c: r.pick(['twinsA', 'twinsB']), thought: true, n: by(l, 8, [9, 9], [9, 10], [10, 10], [10, 10]), lead: [1, 2], scent: by(l, 8, [0.35, 0.7], [0.4, 0.75], [0.45, 0.85], [0.5, 0.9]), again: 0.15, tries: 200 }), { held: true });
+  add('delay', [6, 9], 'He copies what you played the round before last. It is settled already.', (r, l) => ({ c: 'postman', thought: true, n: by(l, 6, [7, 8], [8, 8], [8, 9], [9, 9]), lead: [1, 2], scent: by(l, 6, [0.35, 0.7], [0.4, 0.75], [0.45, 0.85], [0.5, 0.9]), again: 0.15, counts: false, tries: 160 }), { held: true });
+  add('turns', [8, 11], 'Two rivals take turns, and each has his own habit.', (r, l) => ({ c: r.pick(['twinsA', 'twinsB']), thought: true, n: by(l, 8, [9, 9], [9, 10], [10, 10], [10, 10]), lead: [1, 2], scent: by(l, 8, [0.35, 0.7], [0.4, 0.75], [0.45, 0.85], [0.5, 0.9]), again: 0.15, counts: false, tries: 200 }), { held: true });
   add('tally', [9, 12], 'He counts everything you ever played.', (r, l) => ({ c: 'bookkeeper', thought: true, n: [10, 10], lead: [1, 3], scent: by(l, 9, [0.35, 0.8], [0.4, 0.8], [0.45, 0.85], [0.5, 0.9]), again: 0.2, counts: true, tries: 1200 }), { held: true });
 
   /* ---------- Show me ---------- */

@@ -72,23 +72,33 @@
   G.live = (list, cards, told) => list.map((_, i) => i).filter(i => G.play(list[i], cards).every((y, j) => y === told[j]));
   const D = it => it.data, seqOf = (it, w) => D(it).given.concat(w ? w.sent : []), rule = it => D(it).list[D(it).k], told = (it, w) => G.play(rule(it), seqOf(it, w)), left = (it, w) => D(it).tests + (w.more || 0) - w.sent.length;
   const done = (it, w, a) => !D(it).mem && seqOf(it, w).some(b => same(a, b));      // it was sent already, and this gate doesn't remember
+  /* The cards that the app sends are small or big. On the tape nobody can tell a medium one from a big one, so it comes only where nothing else will do. */
+  const CLEAR = W.all.filter(a => a[2] !== 1), BETWEEN = W.all.filter(a => a[2] === 1);
   /** One more card with which rule i and the gate do different things: the one that is most like the cards at the start. */
   G.apart = function (it, i, cards) {
-    const d = D(it), mine = d.list[i], real = rule(it), near = a => cards.reduce((m, b) => Math.max(m, CARD.filter(f => a[f] === b[f]).length), 0), l = W.all.filter(a => (d.mem || !cards.some(b => same(a, b))) && G.fits(mine, a, cards) !== G.fits(real, a, cards)); let best = null, top = -1; for (const a of l) { const n = near(a) - a[3] * 0.01; if (n > top) { top = n; best = a; } } return best;
+    const d = D(it), mine = d.list[i], real = rule(it), near = a => cards.reduce((m, b) => Math.max(m, CARD.filter(f => a[f] === b[f]).length), 0), one = all => { let best = null, top = -1; for (const a of all) if ((d.mem || !cards.some(b => same(a, b))) && G.fits(mine, a, cards) !== G.fits(real, a, cards)) { const n = near(a) - a[3] * 0.01; if (n > top) { top = n; best = a; } } return best; };
+    return one(CLEAR) || one(BETWEEN);
+  };
+  /** The way to such a card where none does it at once: { pass: cards that go in with both rules, card }. Null only if nothing tells the two apart. */
+  G.way = function (it, i, cards) {
+    const d = D(it), mine = d.list[i], real = rule(it), pass = [], both = (a, l) => G.fits(mine, a, l) && G.fits(real, a, l); let card = G.apart(it, i, cards); if (card) return { pass, card };
+    for (let n = 0; n < 4 && both(d.given[0], cards.concat(pass)); n++) { pass.push(d.given[0]); if ((card = G.apart(it, i, cards.concat(pass)))) return { pass, card }; }      // a gate that counts: plain cards until the turn comes that tells
+    for (const a of CLEAR) if (both(a, cards) && (card = G.apart(it, i, cards.concat([a])))) return { pass: [a], card };      // a gate that remembers, and always the same card so far: another one in between, then the old one again
+    return null;
   };
   /** Tests after which only the gate's rule is left, as few as possible, the plain ones first. */
   G.good = function (d, from) {
     const l = greedy(d, from); if (d.mem || !l || l.length < 3) return l;
     // the greedy way took three: is there a card that halves the rules, so that a second one settles it?
     const start = from || d.given, real = d.list[d.k], open = G.live(d.list, start, G.play(real, start)), says = a => open.filter(i => G.fits(d.list[i], a, []) === G.fits(real, a, []));
-    for (const a of W.all) if (!start.some(c => same(a, c)) && says(a).length === 2) { const [i, j] = says(a), b = W.all.find(b => !start.concat([a]).some(c => same(b, c)) && G.fits(d.list[i], b, []) !== G.fits(d.list[j], b, [])); if (b) return [a, b]; }
+    for (const all of [CLEAR, W.all]) for (const a of all) if (!start.some(c => same(a, c)) && says(a).length === 2) { const [i, j] = says(a), b = all.find(b => !start.concat([a]).some(c => same(b, c)) && G.fits(d.list[i], b, []) !== G.fits(d.list[j], b, [])); if (b) return [a, b]; }
     return l;
   };
   const greedy = function (d, from) {
     const real = d.list[d.k], cards = (from || d.given).slice(), res = [];
     for (let n = 0; n < 6; n++) {
       const l = G.live(d.list, cards, G.play(real, cards)); if (l.length < 2) return res; let best = null, top = -1;
-      for (const a of W.all) { if (!d.mem && cards.some(b => same(a, b))) continue; const y = G.fits(real, a, cards), gone = l.filter(i => G.fits(d.list[i], a, cards) !== y).length, near = Math.max(...cards.map(b => CARD.filter(f => a[f] === b[f]).length)), s = gone * 10 + near - a[3] * 0.01; if (gone && s > top) { top = s; best = a; } }
+      for (const all of [CLEAR, BETWEEN]) { if (best) break; for (const a of all) { if (!d.mem && cards.some(b => same(a, b))) continue; const y = G.fits(real, a, cards), gone = l.filter(i => G.fits(d.list[i], a, cards) !== y).length, near = Math.max(...cards.map(b => CARD.filter(f => a[f] === b[f]).length)), s = gone * 10 + near - a[3] * 0.01; if (gone && s > top) { top = s; best = a; } } }
       if (!best && !d.mem) return null; if (!best) best = d.given[0]; res.push(best); cards.push(best);      // a gate that counts: this turn tells nothing, so a plain card passes it
     }
     return null;
@@ -220,7 +230,7 @@
         return { end: 'breaks', say: y[stop] ? 'That rule keeps this one out. But it went in.' : long ? 'That rule lets this one in. But it stayed out.' : `${own} But this one stayed out.`, steps, work: next(w.sent) };
       }
       // it fits every card: one more card shows the difference
-      cards.forEach((_, i) => steps.push(at(i, true))); const pass = []; let c = G.apart(it, a, cards); while (!c && pass.length < 4) { pass.push(d.given[0]); c = G.apart(it, a, cards.concat(pass)); } const real = G.fits(rule(it), c, cards.concat(pass));      // a gate that counts: plain cards until the turn comes that tells the two apart
+      cards.forEach((_, i) => steps.push(at(i, true))); const { pass, card: c } = G.way(it, a, cards), real = G.fits(rule(it), c, cards.concat(pass));
       pass.forEach((p, i) => steps.push({ at: 'gate', show: moment(it, w, { mood: 'yes', card: p, inside: true }), ok: true, t: 'p' + i }, { at: 'cap', show: '<span>This one goes in with both rules.</span>', ok: true, t: 'p' + i }));
       steps.push({ at: 'gate', show: moment(it, w, { mood: 'wait', card: c }), ok: true, t: 'try' }, { at: 'cap', show: '<span>One more card.</span>', ok: true, t: 'try' });
       steps.push({ at: 'gate', show: moment(it, w, { mood: real ? 'yes' : 'no', card: c, inside: real }), ok: true, t: 'end' }, { at: 'cap', show: `<span class="guess-mine">${own}</span>`, ok: true, t: 'end' }, { at: 'more', show: cell(c, real, g, !real), ok: false, t: 'end' });

@@ -290,7 +290,7 @@
     controls: () => ({ ask: 'What do you bet on?', level: 1, retry: false, setting: 'friends', caseId: 'die', data: { text: 'You throw one dice.', opts: ['A six', 'Not a six'], sides: [0, 1], pic: 'die', world: { model: 'start', p: { n: [1, 5], sets: [1, 1] }, seed: 4, view: 'piles', cap: 'Each dot is one throw.' }, say: '“Not a six” was the better bet. Five sides are not a six.', why: '“Not a six” was the better bet. Five of the six sides are not a six.', miss: 'A six came only 17 times in a hundred.' }, answer: 1, guide: [{ say: 'Five of the six sides are not a six. Tap that one.', at: 'o1' }, { say: 'Now tap Check and watch.', at: 'main' }] }),
     start: () => ({ pick: null }),
     plate(item, w, box) { const d = item.data; measure(d, box); return frame('cs-bet', box, (isWide(box) ? '' : story(d)) + `<div class="cs-world" data-at="world">${w.done ? world(d, F, w.pick) : C.picture(d.pic, 'cs-big')}</div>`); },
-    tools(item, w, box) { const two = `<div class="cs-two">${item.data.opts.map((x, i) => button('o' + i, TR.esc(x), w.pick === i)).join('')}</div>`; return isWide(box) ? `<div class="cs-side">${story(item.data)}${two}</div>` : two; },
+    tools(item, w, box) { const two = `<div class="cs-two">${item.data.opts.map((x, i) => button('o' + i, TR.esc(x), w.pick === i)).join('')}</div>`; return isWide(box) ? `<div class="cs-side">${story(item.data)}${w.told ? '' : two}</div>` : two; },      // told: the solution needs the room, and the picture names both answers
     toolsHeight: (item, v) => v.wide ? 148 : v.h < 600 ? 66 : 80,
     tap: (item, w, id) => /^o[01]$/.test(id) ? w.pick === +id[1] ? w : { pick: +id[1] } : w,
     main: (item, w) => ({ label: 'Check', ready: w.pick !== null, final: true, why: 'Tap one of the two first.' }),
@@ -301,7 +301,7 @@
       const d = item.data, right = a === item.answer, steps = Array.from({ length: F }, (_, i) => ({ at: 'world', show: world(d, i + 1, a), ok: right || i < F - 1 }));
       return { end: right ? 'right' : 'breaks', say: right ? d.say : d.miss, steps, work: { pick: a, done: true } };
     },
-    tell(item) { const w = { pick: before.recipe === item.recipe ? before.pick : null, done: true }; return { say: item.data.why, steps: [{ at: 'world', show: world(item.data, F, w.pick), ok: true }], work: w }; },
+    tell(item) { const w = { pick: before.recipe === item.recipe ? before.pick : null, done: true, told: true }; return { say: item.data.why, steps: [{ at: 'world', show: world(item.data, F, w.pick), ok: true }], work: w }; },
     refuted: (item, a) => a === item.answer ? null : { at: 'world' },
     why: item => item.data.why,
     words: (item, w) => `${item.data.text} You can bet on: ${item.data.opts.join('; or ')}.${w.pick === null ? '' : ' You bet on: ' + item.data.opts[w.pick] + '.'}`,

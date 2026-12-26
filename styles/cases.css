@@ -102,5 +102,11 @@
 .cw-van{fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}.cw-van.cab{fill:var(--mark2)}.cw-wh{fill:var(--panel);stroke:var(--ink);stroke-width:2.4}.cw-door{stroke:var(--ink);stroke-width:2.2;stroke-linecap:round}
 .cw-pc{fill:var(--panel);stroke:var(--ink);stroke-width:1.6}.cw-pc.no{fill:var(--bad2);stroke:var(--bad);stroke-width:2.4}.cw-pc.ok{fill:var(--ok2);stroke:var(--ok)}.cw-tick{fill:none;stroke:var(--ok);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 
-/* On a phone on its side the story and the claim stand beside the facts, among the keys: they stay there when the solution is told, or it would speak of something nobody sees any more. */
-.item.told:has(.tools .vo) .slot{grid-template-rows:auto minmax(0,1fr)}.item.told:has(.tools .vo) .tools{visibility:visible;margin-top:6px}.item.told:has(.tools .vo) .line{font-size:min(calc(16px*var(--fs)),18px);padding-top:4px}.item.told:has(.tools .vo) .say{font-size:1em!important}
+/* On a phone on its side the story, and what is claimed, stand among the keys. They stay there when the solution is told, or it would speak of something nobody sees any more: solution and story share the room between the head and the button, and nothing pushes the button out.
+   On a very low screen the fact in the bubble goes (it is marked among the facts), and large text gives way. The answers of a bet stand under the picture then, with a mark. */
+.item.wide.told:has(.tools .vo,.tools .cs-side){grid-template-rows:44px minmax(0,1fr) 0 56px}
+.item.wide.told .slot:has(.vo,.cs-side){grid-template-rows:auto minmax(0,1fr)}
+.item.wide.told .slot:has(.vo,.cs-side) .line{font-size:min(calc(16px*var(--fs)),17px);line-height:1.32;padding-top:4px}.item.wide.told .slot:has(.vo,.cs-side) .say{font-size:1em!important}
+.item.wide.told .tools:has(.vo,.cs-side){visibility:visible;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);height:auto;min-height:0;margin-top:6px;padding-bottom:0;container-type:size}
+.item.wide.told .tools>.cs{height:auto!important;min-height:0}.item.wide.told .cs-side{grid-template-rows:minmax(0,1fr) auto;height:auto;min-height:0}.item.wide.told .cs-side .cs-text{align-self:start}
+@container (max-height:150px){.item.wide.told .cs-side .cs-text{font-size:min(calc(14.5px*var(--fs)),15px);line-height:1.22}.item.wide.told .cs-ob .cs-in{gap:3px;justify-content:flex-start}.item.wide.told .cs-ob .cs-text{font-size:min(calc(13.2px*var(--fs)),14px);line-height:1.17}.item.wide.told .cs-ob .vo{padding:1px 0 2px}.item.wide.told .cs-ob .vo-b{font-size:min(calc(15.5px*var(--fs)),16px);padding:3px 10px}.item.wide.told .cs-ob .vo .vo-f{display:none}.item.wide.told .cs-ob .cs-voice{grid-row:auto;width:44px}}

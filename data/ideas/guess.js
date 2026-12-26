@@ -95,14 +95,14 @@
       } },
     { id: 'corners', lv: [7, 9], say: 'Number and shape belong together. Take the shape, take the number, then keep both and change them.',
       draw(r) {
-        const s = r.pick([1, 2, 3]), k = W.corners[s], b = r.pick([1, 2]), c = [s, r.int(3), r.int(3), k], n = away(r, c, b), d = turn(r, c, b === 1 ? 2 : 1), q = other(r, 0, s), m = c.slice(); m[0] = q; m[3] = r.pick([1, 2, 3, 4].filter(v => v !== k && v !== W.corners[q]));      // m: another shape with a number that is no good for any of the four
-        return build(r, { given: [c, n, d, m], list: [['group', b, c[b], s, k], ['group', b, c[b], s, null], ['group', b, c[b], null, k], ['corner', b, c[b]]], tests: 3, win: q => q[0] === 'corner' ? 'This gate counts corners.' : q[3] === null ? `${W.cap(W.num[k])}, please. The shape was just for show.` : q[4] === null ? 'It never counted.' : SHOW.and, tip: () => 'Take the shape without the number, then the number without the shape.' });
+        const s = r.pick([1, 2, 3]), k = W.corners[s], b = r.pick([1, 2]), c = [s, r.int(3), r.pick(S[2]), k], n = away(r, c, b), d = turn(r, c, b === 1 ? 2 : 1), q = other(r, 0, s), m = c.slice(); m[0] = q; m[3] = r.pick([1, 2, 3, 4].filter(v => v !== k && v !== W.corners[q]));      // m: another shape with a number that is no good for any of the four
+        return build(r, { given: [c, n, d, m], list: [['group', b, c[b], s, k], ['group', b, c[b], s, null], ['group', b, c[b], null, k], ['corner', b, c[b]]], tests: 3, win: q => q[0] === 'corner' ? 'This gate counts corners.' : q[3] === null ? `${W.cap(W.num[k])}, please. The shape was just for show.` : q[4] === null ? 'It never counted.' : SHOW.and, tip: () => s === 2 ? 'Change only the number, then only the shape, then both.' : `${W.cap(W.num[k])} ${W.word(b, c[b])} ${no(0, 4 - s)} first: that halves the list.` });      // square and diamond have four corners each, so one card halves the list; a triangle has no such twin and gets three cards. The longest rule has 14 words: 11 are left for the tip
       } },
     { id: 'open', lv: [9, 12], say: 'Only one mixture is known. Three are open, and there are three cards.',
       draw: r => crossed(r, { looks: [0].concat(r.shuffle([1, 2])), ops: ['and'].concat(r.sample(['a', 'c', 'or', 'iff', 'must', 'turn', 'all'], 3)), tests: 3, start: (card, n, x) => { const c = card(0, 1); return [c, away(r, c, x.b), card(0, n)]; }, tip: () => 'Only one mixture was known. Try the other three.' }) },
     { id: 'bored', lv: [10, 12], say: 'The same card gets another answer the second time: the gate looks at what came before.',
       draw(r, level) {
-        const x = [r.int(4), r.int(3), r.int(3), r.range(1, 4)], [g, h] = r.shuffle([1, 2]);      // height 12: two pairs of looks, so that every card has to be chosen with care
+        const x = [r.int(4), r.int(3), r.pick(S[2]), r.range(1, 4)], [g, h] = r.shuffle([1, 2]);      // height 12: two pairs of looks, so that every card has to be chosen with care
         return build(r, { mem: true, given: [x, x], list: [['mem', 0, 'ever', [0, 1, 2, 3]], ['mem', 0, 'last', [0, 1, 2, 3]], ['mem', 0, 'last', [0, g].sort()], ['mem', 0, 'last', level < 12 ? [0] : [0, h].sort()]], tests: 3, win: q => q[2] === 'ever' ? 'It never forgets a card.' : 'It gets bored easily.', tip: () => 'Send a card that is almost the same, then an old one again.' });
       } },
     { id: 'ledger', lv: [11, 12], say: 'What does it remember: the whole card or only how it looks? And how far back?',

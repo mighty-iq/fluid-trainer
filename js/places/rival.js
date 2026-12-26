@@ -259,7 +259,7 @@
   const value = (it, w) => w.g.concat([D(it).t ? w.a.concat(w.t === null ? [] : w.t) : w.a.slice()]);
   const fill = (it, a) => { const p = a[a.length - 1] || [null, null]; return { g: a.slice(0, -1).map(x => x.slice()), a: [p[0], p[1]], at: 1, t: D(it).t ? p[2] : null }; };
   const main = (it, w) => { const d = D(it), n = w.a.filter(x => x !== null).length, ready = n === 2; return { label: 'Play', ready, final: ready, why: d.t && w.t === null ? 'Tap the table where you want to sit down.' : n ? 'One round is still open. Lay a sign for it, too.' : 'Tap a sign for each of the two rounds.' }; };
-  const ask = (it, w) => { const d = D(it), n = w ? w.g.length : 0; if (w && w.sit) return 'First tap the table where you want to sit down.'; if (!n) return it.ask; return d.odds ? 'The same Rival, the same counts, two new rounds. Get as much as you can.' : d.no !== undefined ? `The same Rival and habit, two more rounds, still no ${SIGN[d.no]}. Win what you can.` : d.t ? 'The same two tables and habits, two more rounds. Win both.' : 'The same Rival, the same habit, two more rounds. Win both.'; };
+  const ask = (it, w) => { const d = D(it), n = w ? w.g.length : 0; if (w && w.sit) return 'First tap the table where you want to sit down.'; if (!n) return it.ask; return d.odds ? 'The same Rival, the same counts, two new rounds. Get as much as you can.' : d.no !== undefined ? `The same habit, two more rounds, still no ${SIGN[d.no]}. Win what you can.` : d.t ? 'The same two tables and habits, two more rounds. Win both.' : 'The same Rival, the same habit, two more rounds. Win both.'; };
 
   /* ---------- the run ---------- */
   /** The two signs of somebody who believes in a habit. */
