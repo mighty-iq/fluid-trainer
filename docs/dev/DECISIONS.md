@@ -278,4 +278,3 @@ Reasons and what was not followed: R22 §9. Where these lines differ from the bl
 - 2026-12-27 **Codes of hidden machines are scrambled (`m2.`).** They keep nothing secret from somebody who reads the source; they stop an accidental look. `m1.` codes open the same puzzles as before.
 - 2026-12-27 The digest of *Bet* was written anew: labels for the bars of four stories, and the shoes are a sum without a hundred dots. No answer and no recipe changed.
 - 2026-12-27 The privacy check looks for times after the commit only outside `tests/`: tests set made-up clocks.
-- 2026-12-27 13:09 UTC start. Baseline of the tree before my changes: private folder r1fix-play-base/ (js data styles tests guide docs).
