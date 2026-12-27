@@ -319,6 +319,8 @@ The counts of "found" are the numbered points in each report, not single puzzles
 | Final fixes G: what the player saw | builder | Opus | high | 633,397 | Last move, Missing piece, card, map, share texts | 10 points | |
 | New player Mia, phone | player | Haiku | default | 112,724 | the opening | stopped after the opening, fun 3 3 2 3 | |
 | New player Sam, computer | player | Haiku | default | 135,918 | the opening | stopped after the opening, fun 2 2 3 3 | |
+| Last check of the fixes, A | reviewer | Fable | max | 585,582 | engine, saves, release switch | 11 found, 2 serious | release: yes after two sentences |
+| Last check of the fixes, B | reviewer | Opus | max | 727,783 | engine, what the player saw, words | 12 found, 1 serious | A missed: the card that speaks of two places when three are found; both: good news to people who slip and stand still, the objection sentence in the guide |
 
 "Last run": a restart of the machine at about 18:04 UTC stopped these six builders after two to three hours. They went on from their saved state, and only the part after the restart has a number.
 

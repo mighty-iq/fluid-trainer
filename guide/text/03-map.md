@@ -33,7 +33,7 @@ Tap a hill to see what its heights mean. The names tell you what makes the next 
 
 **Down:** {{p.depth.down_after_misses.0|word}} misses in your last {{p.depth.down_after_misses.1|word}} tries there. One step at a time.
 
-**For good:** {{p.depth.held.0|word}} of {{p.depth.held.1|word}} right first time at a height, on {{p.depth.days|word}} different days. That height stays, whatever happens later. The map says *kept* beside it.
+**For good:** {{p.depth.held.0|word}} of {{p.depth.held.1|word}} right first time at a height, on {{p.depth.days|word}} different days. That height stays, whatever happens later. A pink number on the map is all yours.
 :::
 
 *Easier* and *Harder* stand on every card. With *Harder* the app chooses the toughest puzzle of a round so that you get it right about {{p.round.harder.peak|pct}} of the time. Nothing is lost by switching.

@@ -26,11 +26,12 @@
     const a = L.answer(S.level, step.type, item, ok, step.expected, beside(step), quick), D = P().depth, marks = [];
     p.n++; S.puzzles++; S.sinceNew++; p.hist = p.hist.concat([[item.level, ok ? 1 : 0, day]]).slice(-KEPT); before.whole = TR.stuck.whole.tried(S, item.place, ok, knew, R.atTop(item), !ok && quick ? item.trap.move : null);
     const solved = Math.max(0, ...p.hist.filter(h => h[1]).map(h => h[0])), g = S.level.tries ? Math.min(L.gauge(S.level, step.type), solved + P().start.above_hardest_solved) : L.gauge(S.level, step.type), last = p.hist.slice(-D.down_after_misses[1]).filter(h => !h[1]).length;
-    if (ok && g > p.gauge) p.gauge = g; else if (!ok && last >= D.down_after_misses[0] && p.gauge > 1 && g < p.gauge) { p.gauge--; before.fell = 1; }
+    if (ok && g > p.gauge) p.gauge = g; else if (!ok && last >= D.down_after_misses[0] && p.gauge > Math.max(1, p.held) && g < p.gauge) { p.gauge--; before.fell = 1; }
     for (let lv = p.held + 1; lv <= item.level; lv++) {
       const w = p.hist.filter(h => h[0] >= lv).slice(-D.held[1]);
       if (w.length === D.held[1] && TR.sum(w.map(h => h[1])) >= D.held[0] && new Set(w.map(h => h[2])).size >= D.days) { p.held = lv; marks.push(lv); }
     }
+    if (p.gauge < p.held) p.gauge = p.held;      // what is kept for good is never above the hill
     return { expected: a.expected, before, marks, rose: p.gauge > before.place.gauge, stood };
   };
   /** "My rule fits too": as if this one try had not been there. What was played since stays. */
@@ -90,14 +91,14 @@
   /** The one sentence on the card: the first that is true. A world that is solved for the first time on a hill that is lit already says its world, too. */
   R.sentence = function (S, round) {
     const n = round;
-    if (n.joined.length) return { kind: 'dotted', law: n.joined[0], text: 'Something links these two. A third place will turn up soon.' };
+    if (n.joined.length) return { kind: 'dotted', law: n.joined[0], text: Object.keys(S.lines[n.joined[0]].found).length > 2 ? 'Something links these three. In one of the next rounds you say what they have in common.' : 'Something links these two. A third place will turn up soon.' };
     if (n.named) return { kind: 'named', law: n.named, text: '“' + S.lines[n.named].named.name + '” is on your map now. It may run through other places.' };
     if (n.lit.length) return { kind: 'lit', place: n.lit[0], text: n.lit.length > 1 ? 'New lights on your map.' : 'New on your map: ' + stop(TR.nameOf(n.lit[0])) };
-    if (n.marks.length) { const id = n.marks[0].place; return { kind: 'mark', place: id, text: `${TR.nameOf(id)}: height ${S.places[id].held} is yours for good.` }; }
+    if (n.marks.length) { const id = n.marks[0].place; return { kind: 'mark', place: id, text: `In ${TR.nameOf(id)}, height ${S.places[id].held} is yours for good.` }; }
     const up = n.rose.find(x => S.places[x].gauge > (S.places[x].said || 0)); if (up) { S.places[up].said = S.places[up].gauge; return { kind: 'gauge', place: up, text: 'You got higher in ' + stop(TR.nameOf(up)) }; }      // a height that was named before isn't news
     if (n.rematch) return { kind: 'rematch', text: 'One that beat you before didn’t this time.' };
     if (n.second) return { kind: 'second', text: n.second > 1 ? 'You won ' + ['', '', 'two', 'three', 'four'][Math.min(4, n.second)] + ' back on the second try.' : 'You won one back on the second try.' };
-    const down = Object.keys(n.from || {}).filter(h => hill(S, h) < n.from[h]).length; if (down) return { kind: 'plain', text: down > 1 ? `${['', '', 'Two', 'Three', 'Four'][Math.min(4, down)]} hills went down a step. Right first tries there take them up again.` : 'One hill went down a step. Right first tries there take it up again.' };
+    const down = Object.keys(n.from || {}).filter(h => hill(S, h) < n.from[h]).length; if (down) return { kind: 'plain', text: down > 1 ? `${['', '', 'Two', 'Three', 'Four'][Math.min(4, down)]} hills went down a step. Right first tries there can take them up again.` : 'One hill went down a step. Right first tries there can take it up again.' };
     const back = R.rises(S, n)[0]; if (back) return { kind: 'back', place: back[0], text: 'You’re back up in ' + stop(TR.nameOf(back[0], true)) };      // as high as it was before
     return { kind: 'plain', text: 'The map keeps what you had. Every hill waits where you left it.' };
   };

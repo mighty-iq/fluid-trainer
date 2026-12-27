@@ -41,6 +41,7 @@
   /** Field by field. A healthy save comes out as it went in (tests/saves.test.mjs). */
   function repair(core, f) {
     if (typeof core.v !== 'number') core.v = core.sealed === undefined ? 1 : VERSION; if (typeof core.player !== 'string' || !core.player) core.player = f.player;
+    if (kind(core.places) === 'object') for (const p of Object.values(core.places)) if (kind(p) === 'object' && p.held > p.gauge) p.gauge = p.held;      // older versions let a hill sink below what is kept for good
     if (core.seen !== undefined && kind(core.seen) !== 'object') core.seen = { welcome: 1 };      // this player has been here before
     const cut = core.sealed !== undefined && (kind(core.sealed) !== 'object' || core.sealed.on !== undefined && typeof core.sealed.on !== 'boolean');      // whether this player is in the draw is no longer known
     if (kind(core.level) === 'object' && core.level.tries !== undefined && !Number.isFinite(core.level.tries)) core.level.tries = 0;      // the start is not played twice
@@ -111,7 +112,7 @@
     };
     kv.get('core').onsuccess = e => {
       try {
-        const old = e.target.result; if (old && old.v > VERSION) { told = 'newer'; return; } if (old && !m.force && old.player !== (base || m.core).player) { told = 'changed'; return; }
+        const old = e.target.result; if (old && old.v > VERSION) { told = 'newer'; return; } if (old && !m.force && !TR.same(old.player, (base || m.core).player)) { told = 'changed'; return; }
         if (m.clear) for (const x of ['kv', 'rows', 'events']) t.objectStore(x).clear(); if (m.before !== undefined) kv.put(m.before, 'before-restore');
         for (const x of rows) t.objectStore('rows').put(x); for (const x of events) t.objectStore('events').put(x); if (!core) return;
         if (old && !m.force && old.rev > (base ? base.rev : -1) && !sent.some(x => x.rev === old.rev && TR.same(x, old))) { told = 'conflict'; return; }

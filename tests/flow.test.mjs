@@ -71,7 +71,7 @@ const season = (n, rounds, o) => {
     if (n.first !== k) { n.first = k; was = now; held = keep; return; }      // the opening before the first card has its own page
     for (const h in now) { const x = (c.rose || []).find(r => r[0] === h), up = now[h] > (was[h] || 0); if (up) { n.rise++; if (!x || x[1] !== (was[h] || 0) || x[2] !== now[h]) { bad.rise++; ex.rise = `${h} ${was[h] || 0} → ${now[h]}: ${JSON.stringify(x)}`; } } else if (x && !x[3]) { bad.rise++; ex.rise = `${h} stands at ${now[h]} as before and is named: ${JSON.stringify(x)}`; }
       if (keep[h] > (held[h] || 0)) { n.kept++; if (!x || x[3] !== keep[h]) { bad.kept++; ex.kept = `${h} kept ${keep[h]}: ${JSON.stringify(x)}`; } } else if (x && x[3]) { bad.kept++; ex.kept = `${h} keeps no more than before: ${JSON.stringify(x)}`; } }
-    if (c.sentence.kind === 'mark' && c.sentence.text !== `${TR.nameOf(c.sentence.place)}: height ${S.places[c.sentence.place].held} is yours for good.`) { bad.kept++; ex.kept = c.sentence.text; }
+    if (c.sentence.kind === 'mark' && c.sentence.text !== `In ${TR.nameOf(c.sentence.place)}, height ${S.places[c.sentence.place].held} is yours for good.`) { bad.kept++; ex.kept = c.sentence.text; }
     if (c.sentence.kind === 'back') { n.back++; if (!(c.rose || []).some(r => r[0] === c.sentence.place && r[2] > r[1])) { bad.back++; ex.back = c.sentence.text; } } was = now; held = keep;
   } }); }
   line('the hills on the cards: ' + JSON.stringify(n)); ok(n.rise > 100 && !bad.rise, `every hill that rose stands on the card with its two numbers: ${bad.rise} of ${n.rise} wrong ${ex.rise || ''}`); ok(n.kept > 20 && !bad.kept, `what is kept for good is on the card when it grows: ${bad.kept} of ${n.kept} wrong ${ex.kept || ''}`); ok(!bad.back, `“You’re back up in X” only where a hill rose: ${bad.back} of ${n.back} ${ex.back || ''}`);
@@ -80,11 +80,16 @@ const season = (n, rounds, o) => {
   const S = made(8), p = S.places.last, blank = { joined: [], lit: [], marks: [], rose: ['last'], named: null }; Object.assign(p, { lit: 1, gauge: 6, said: 7 }); const a = R.sentence(S, Object.assign({}, blank, { from: { last: 5 } })), b = R.sentence(S, Object.assign({}, blank, { from: { last: 6 } }));
   ok(a.kind === 'back' && a.text === 'You’re back up in Last move.' && b.kind === 'plain' && TR.same(R.rises(S, Object.assign({}, blank, { from: { last: 5 } })), [['last', 5, 6, 0]]), `back up: ${a.text} · ${b.text}`);
 }
+{ /* a line that is drawn when three places are found already doesn't promise a third; what is kept for good is never above the hill */
+  const says = n => { const S = made(8), law = Object.keys(TR.laws)[0]; S.lines[law] = { found: Object.fromEntries(['last', 'truth', 'impossible'].slice(0, n).map(x => [x, { recipe: x }])), stops: {} }; return R.sentence(S, { joined: [law], lit: [], marks: [], rose: [], named: null }).text; };
+  ok(/these two\. A third/.test(says(2)) && /these three/.test(says(3)) && !/third place/.test(says(3)), `the card of a new line: ${says(3)}`);
+  const o = TR.store.fresh(); o.places.last = { lit: 1, n: 9, gauge: 2, held: 5, hist: [], met: {} }; ok(TR.store.migrate(TR.clone(o)).places.last.gauge === 5, 'an older save: the hill stands at least as high as what is kept');
+}
 { /* back on another day: one line, what is new and what waits, never a word about the days between */
   TR.daily = TR.daily || {}; TR.daily.next = TR.daily.next || (() => 'in 5 hours'); const S = made(9), tile = TR.climb.tile, days = TR.dailyDays, seen = new Set(); let odd = null; TR.dailyDays = TR.dailyDays && TR.dailyDays.length ? TR.dailyDays : [1];
   for (const daily of [null, { stage: 1 }, { done: true }]) for (const fresh of [true, false]) for (const wall of [null, { recipe: 'x', since: 3 }]) for (const now of [null, { step: {} }]) for (const k of [0, 1, 3]) {
     TR.climb.tile = () => ({ fresh }); S.daily = daily ? { 1: daily } : {}; S.wall = wall; S.now = now; S.rematch = Array(k).fill({}); const t = F.back(); seen.add(t);
-    if ((/Daily Machine is new/.test(t)) !== !daily || /Climb is new|so is the Climb/.test(t) !== fresh || /wall still stands/.test(t) !== !!wall || /day|week|missed|away|long|since|back/i.test(t.replace('Daily Machine', '')) || t.split(/[.] /).length > 2) odd = t;
+    if ((/Daily Machine is new/.test(t)) !== !daily || /week’s Climb is open/.test(t) !== fresh || /wall still stands/.test(t) !== !!wall || /day|week|missed|away|long|since|back/i.test(t.replace('Daily Machine', '').replace('week’s Climb', '')) || t.split(/[.] /).length > 2) odd = t;
   }
   ok(!odd && seen.size > 8, `the line for coming back: ${seen.size} kinds, ${odd || 'all true'}`); S.daily = { 1: { done: true } }; S.now = null; S.rematch = []; S.walls = []; S.wall = { recipe: 'x', since: F.day() }; delete S.seen.wall; const a = F.bye(), b = F.bye(); ok(/New under Rematch: the wall/.test(a) && !/New under/.test(b) && /The wall stands/.test(b), `the first wall is introduced once: ${a} · ${b}`); S.wall = null; TR.climb.tile = tile; TR.dailyDays = days;
 }

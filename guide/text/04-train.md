@@ -13,7 +13,7 @@ Play *Continue*. It picks what fits, and you need no plan. Three habits make the
 ## When it goes badly
 Two misses in a row bring an easier puzzle. If a whole kind goes badly for a while, the app notices from your answers, changes one thing for you and tells you which: you get easier puzzles of this kind, or one of the three questions stands beside them again. After {{p.loop.stuck_recount_puzzles|word}} more puzzles, or {{p.stuck.change_for_rounds|word}} rounds, you see both counts, before and after.
 
-It also compares you with {{p.stuck.whole.after_puzzles}} puzzles ago: it tells you if you’re a height higher, and changes one thing for {{p.stuck.change_for_rounds|word}} rounds if you’re about where you were.
+It also compares you with {{p.stuck.whole.after_puzzles}} puzzles ago: it tells you if your puzzles are a height harder than then, and changes one thing for {{p.stuck.change_for_rounds|word}} rounds if they’re about as hard as then.
 
 You can do something too. Go to another region for a few rounds. Take a rematch. Or ask on Discord how others see it.
 

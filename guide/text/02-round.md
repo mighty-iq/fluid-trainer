@@ -21,7 +21,7 @@ A second look is worth a lot. In one study 1,729 adults each tried a few of 800 
 
 ## You can always
 - **Skip.** One tap says why: *Too easy*, *Too hard* or *Not now*. After {{p.recovery.after_misses_in_a_row|word}} in a row that were too hard you get an easier one. *Not now* counts for nothing, unless you say it to puzzle after puzzle.
-- **Say “My rule fits too”.** Some puzzles have this button. If your rule really fits everything you were shown, the puzzle doesn’t count for or against you. If you say it more than {{p.recovery.objections.free|word}} times in {{p.recovery.objections.of_last|word}} puzzles, the next one counts like one solved with help.
+- **Say “My rule fits too”.** Some puzzles have this button. If your rule really fits everything you were shown, the puzzle doesn’t count for or against you. {{p.recovery.objections.free|Word}} times in {{p.recovery.objections.of_last|word}} puzzles that costs nothing. After that it counts like a puzzle solved with help.
 - **Pause.** The two bars at the top left keep everything as it is.
 - **Stop.** The card after a round shows which hills rose. Below it are two buttons of the same size, *Continue* and *Enough for now*. After {{p.round.suggest_stop_after|word}} rounds in a row the app says once that this is a good place to stop.
 

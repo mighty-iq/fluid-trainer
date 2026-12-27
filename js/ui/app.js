@@ -153,7 +153,7 @@
     const [h, text] = OUT[why](); U.full(root, `<h1>${h}</h1>${text}`, 'Reload', () => { TR.install.update(); shut(why); });
   }
   function rescue() {
-    U.full(root, `<h1>Your progress can’t be opened</h1><p>Something in it is damaged. It is still on this device, and nothing here changes it until you choose.</p><p>Copy it first. Somebody in the Chimera community may be able to put it right: <a href="${B.chimera}" target="_blank" rel="noopener"><b>discord.gg/chmr</b></a></p><button class="btn" data-back>Bring back a backup</button><button class="btn" data-new>Start new</button>`, 'Copy my save', () => {});
+    U.full(root, `<h1>Your progress can’t be opened</h1><p>Something in it is damaged. It is still on this device, and nothing here changes it until you choose.</p><p>Copy it first, so that nothing is lost. Then bring back an older backup, or start new.</p><button class="btn" data-back>Bring back a backup</button><button class="btn" data-new>Start new</button>`, 'Copy my save', () => {});
     root.onclick = async e => {
       if (e.target.closest('[data-ok]')) return U.give(await TR.store.backup(await TR.store.raw()), 'Copied. Keep it somewhere safe.'); if (e.target.closest('[data-back]')) return TR.you.restore(S, A);
       if (e.target.closest('[data-new]')) U.sheet('<h2>Start new?</h2><p>The damaged save on this device is deleted. This can’t be undone. Copy it first if you may want it back.</p><div class="row"><button class="btn" data-act="close" data-first>Keep it</button><button class="btn" data-act="yes" style="border-color:var(--bad);color:var(--bad)">Delete and start new</button></div>', { label: 'Start new', on: async (a, b, close) => { if (a === 'yes') { const next = await TR.store.wipe(); close(); A.fresh(next); } } });
