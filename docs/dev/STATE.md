@@ -9,13 +9,14 @@ End of phase 2; PLAN v4 is approved. Phase 3 runs: the review of everything befo
 - **The loop is complete:** three lessons, *Show me*, Climb, weekly goal, new land, nine visitors, sealed puzzles and the draw (off in test builds), pool file, playtest tools. Contract: `docs/dev/CONTRACTS-LOOP.md`.
 - **Fourth build:** Hide a machine (two reviews, fixes), Make a world (one review, fixes), kept-back ideas (two reviews, fixes) and 24 cases in kept-back settings, 236 everyday cases, About, README, announcement, guide (32 pages, checked against the papers but three; a blind reader got 9 of 10). Cut: coin per place, Glyphs, host kit (until the owner asks), dated types before release.
 - Sealed puzzles, version 5: frozen. Nobody changes `data/sealed.js` any more.
-- Last test build: commit 428f0be.
+- Last test build: commit 428f0be. `node tools/build.mjs --release` switches the playtest off.
 
 ## In progress
 After a restart SendMessage to the id; if its settings are lost, start a new one with the same brief. Helpers that wait for a web page stop everything: no web without the owner.
 - **Fixes after the last look at engine and puzzles: all merged** (commit 428f0be, 26 December, 18:55 UTC): flow, the new level, puzzles. Old saves go on.
-- **Phase 3: all reviews of `frozen/r1` (428f0be) are in** (notes `review-r1-engine-A, -engine-B, -words, -privacy, -play, -code.md`). Fixes decided in `R1-FIX.md`; builders, each with notes `r1-fix-<part>-notes.md`: **E** engine (af0449d5792016669), **W** words and release switch (a968d64edc07aa0d6), **C** saves, codes, clocks (ac0a0296ee71bad33). All work in this folder, uncommitted; copies in `safety/r1-fix/`. **G** (what the player saw) starts when E is finished.
-- Then: commit, short check of the fixes (engine by both models, the rest by one), two new players (Haiku), `node tests/run.mjs --browser --full`, release table, build log (`scratch/build/build-log-isoline.md`), playbook, checklist page.
+- **Phase 3: all reviews of r1 (428f0be) are in, all fixes are in** (`R1-FIX.md`, parts E, W, C, G; commit 86369ac = `frozen/r2`).
+- **Running on r2 since 15:25 UTC, 27 December:** last check A (Fable) and B (Opus) with `CHECK-R2.md`, notes `check-r2-A.md`, `-B.md`; new players Mia and Sam (Haiku), `newplayer8-*.md`; the full run: `fullrun.py` in the private folder, log `full-r2.log` (start it again after a restart: it goes on where it was).
+- Then: last fixes, release table, build log (`scratch/build/build-log-isoline.md`), playbook, checklist page, new test page and file for playtesters.
 - **Guide:** all 37 claims are checked in the papers . Only the interval of Scherer's 0.15 is unsure; it isn't printed. `python3 guide/build.py --check --release` fails until `brand.address` is set.
 - Backlog: more ideas at heights 11 and 12 (the strongest meet tricks again after about 200 rounds); a second question for roles.networks; films with fewer than 40 versions (tunnel 1 and 2, worm 2, diagonal 5, hide 5, ball 3); Make a world: 2 % of the cards after a miss are medium.
 - Frozen copies in the private folder beside the repository, `frozen/`; pages for players: `nplist.py`, `nplist2.py` (cases), `nplisttest.py`; usage lines: `usage.py`; reviewers' programs: `revprog/`; safety copies: `safety/`.
