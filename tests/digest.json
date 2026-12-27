@@ -67,7 +67,7 @@
  "sequence.numbers": {
   "version": 1,
   "n": 174,
-  "h": "918950690"
+  "h": "2324721609"
  },
  "kinds": {
   "version": 1,
@@ -117,7 +117,7 @@
  "routes": {
   "version": 1,
   "n": 186,
-  "h": "490795328"
+  "h": "1685853319"
  },
  "crates": {
   "version": 1,
@@ -137,7 +137,7 @@
  "sequence.strings": {
   "version": 1,
   "n": 144,
-  "h": "2250672002"
+  "h": "4254795453"
  },
  "sort.strings": {
   "version": 1,
@@ -147,7 +147,7 @@
  "sequence.networks": {
   "version": 1,
   "n": 147,
-  "h": "3972269497"
+  "h": "2561946870"
  },
  "roles.networks": {
   "version": 1,
@@ -177,7 +177,7 @@
  "hands": {
   "version": 1,
   "n": 186,
-  "h": "2706390549"
+  "h": "438150019"
  },
  "rival": {
   "version": 1,
@@ -207,7 +207,7 @@
  "teach.strings": {
   "version": 1,
   "n": 141,
-  "h": "1226720999"
+  "h": "1832992147"
  },
  "missing.grids": {
   "version": 1,
@@ -237,7 +237,7 @@
  "sequence.grids": {
   "version": 1,
   "n": 162,
-  "h": "618649173"
+  "h": "1045381199"
  },
  "sort.grids": {
   "version": 1,
@@ -262,12 +262,12 @@
  "bet": {
   "version": 1,
   "n": 3780,
-  "h": "1123144649"
+  "h": "4029424655"
  },
  "objection": {
   "version": 1,
   "n": 3636,
-  "h": "3905417056"
+  "h": "88274292"
  },
  "settle": {
   "version": 1,

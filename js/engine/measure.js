@@ -86,7 +86,7 @@
   /** Not too much without a run: at most one lesson, sealed pair or visitor in any two rounds in a row. A visitor comes before the round it is noted with. */
   M.quiet = S => S.round - Math.max(coldRound(S), (S.visitors.last || -99) - 1) >= P().loop.without_run_in_rounds;
   /** The player's own last five tries, true: a miss. A puzzle solved with help and a skipped one are no misses here: whoever takes help all the time would never meet anything new. */
-  const own = S => (S.level.log || []).filter(t => t[4] !== 2).slice(-P().recovery.hard_run[1]).map(t => !t[2] && t[4] !== 1);
+  const own = S => (S.level.log || []).filter(t => t[4] !== 2 && t[4] !== 5).slice(-P().recovery.hard_run[1]).map(t => !t[2] && t[4] !== 1);
   /** Three misses in the last five. */
   M.bad = S => own(S).filter(Boolean).length >= P().recovery.hard_run[0];
   /** A bad run, in which nothing new comes: that, or two misses in a row. late: it has been put off long enough, now only two in a row keep it away. Without that, whoever misses most would wait longest for what helps most. */

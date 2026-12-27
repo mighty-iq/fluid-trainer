@@ -1,6 +1,6 @@
 === round | | A round
 # A round
-You play in rounds of about {{p.round.seconds|min|word}} minutes: {{p.round.puzzles_min|word}} or {{p.round.puzzles_max|word}} puzzles, often with a small story from everyday life among them. The first and the last puzzle are the friendly ones. The hard one sits in between.
+A round takes most people five to eight minutes. It has {{p.round.puzzles_min|word}} or {{p.round.puzzles_max|word}} puzzles, often with a small story from everyday life among them. The first and the last puzzle are the friendly ones. The hard one sits in between.
 
 ## Your answer runs
 ::: side
@@ -11,7 +11,7 @@ You build most answers yourself. When you tap *Check*, your answer does somethin
 Then you try again from where you were. Watch the place where it stopped before you change anything: it is the best clue on the screen.
 :::
 
-After a second miss the right rule plays slowly, with one sentence that explains it. Another puzzle of the same sort goes on the *Rematch* shelf and comes back later.
+After a second miss the right rule plays slowly, with one sentence that explains it. Another puzzle of the same sort goes on the *Rematch* shelf. Many of them come back by themselves in a later round, and you can take one whenever you like. Under *Rematch* stands the wall, too: one very hard puzzle that never shows its solution.
 
 === round2 | more |
 ## Why there is a second try
@@ -20,13 +20,13 @@ A second look is worth a lot. In one study 1,729 adults each tried a few of 800 
 %bars second-try | 100 | % | Right by the second try = 73 | Right at the first try = 60
 
 ## You can always
-- **Skip.** One tap says why: *Too easy*, *Too hard* or *Not now*. After {{p.recovery.after_misses_in_a_row|word}} in a row that were too hard you get an easier one.
-- **Say “My rule fits too”.** Some puzzles have this button. If your rule really fits everything you were shown, the puzzle doesn’t count for or against you.
+- **Skip.** One tap says why: *Too easy*, *Too hard* or *Not now*. After {{p.recovery.after_misses_in_a_row|word}} in a row that were too hard you get an easier one. *Not now* counts for nothing, unless you say it to puzzle after puzzle.
+- **Say “My rule fits too”.** Some puzzles have this button. If your rule really fits everything you were shown, the puzzle doesn’t count for or against you. If you say it more than {{p.recovery.objections.free|word}} times in {{p.recovery.objections.of_last|word}} puzzles, the next one counts like one solved with help.
 - **Pause.** The two bars at the top left keep everything as it is.
-- **Stop.** After every round there are two buttons of the same size, *Continue* and *Enough for now*. After {{p.round.suggest_stop_after|word}} rounds in a row the app says once that this is a good place to stop.
+- **Stop.** The card after a round shows which hills rose. Below it are two buttons of the same size, *Continue* and *Enough for now*. After {{p.round.suggest_stop_after|word}} rounds in a row the app says once that this is a good place to stop.
 
 ## How hard it gets
-The app follows you. It aims at about {{p.round.targets.first|pct}} right first time for the first puzzle of a round and {{p.round.targets.peak|pct}} for the hardest one. After {{p.recovery.after_misses_in_a_row|word}} misses in a row it deals you one that you’ll most likely get.
+The app follows you: about four in five first puzzles of a round go right first time, and about three in five of the hardest ones. After {{p.recovery.after_misses_in_a_row|word}} misses in a row you get an easier one.
 
 === questions | | Three questions
 # Three questions
@@ -51,11 +51,11 @@ Each question has a short lesson, after rounds {{p.moves.lesson_after_round.0}},
 ::: side slim
 ![The first lesson: the Voice is sure that four is right](lesson)
 
-**First you’re shown.** The lesson takes at most {{p.moves.lesson_seconds}} seconds.
+**First you’re shown.** The lesson is made for {{p.moves.lesson_seconds}} seconds at most.
 
 **Then you’re reminded.** The question stands beside {{p.moves.cued|word}} puzzles.
 
-**Then you’re asked.** After {{p.moves.asked_after|word}} more puzzles the app wants to know what decided it.
+**Then you’re asked.** After {{p.moves.asked_after|word}} more puzzles the app names a quick idea and asks what decided against it.
 
 **Then it goes quiet.** Nothing reminds you any more. From here on the app counts how often you give the quick answer, the first one that comes to mind.
 :::

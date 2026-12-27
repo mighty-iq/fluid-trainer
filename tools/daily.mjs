@@ -1,10 +1,10 @@
-/* Makes data/daily.js: sixty days of the Daily Machine, three boxes a day (levels 3, 8 and 12 of Probe the box).
-     node tools/daily.mjs          writes the file and prints how well the days hold
+/* Makes data/daily.js: five hundred days of the Daily Machine, three boxes a day (levels 3, 8 and 12 of Probe the box).
+     node tools/daily.mjs          keeps every day that is in the file (they were given out), adds what is missing up to DAYS, and prints how well the days hold
      node tools/daily.mjs --check  only looks at the file that is there; exit 1 if something doesn't hold
    A day must differ from the day before in every idea and every look, an idea rests at least six days, no box comes twice and the same rule not within two weeks, a box must stay settled
    with everything fed that can be fed, and four ways of testing should give four different cards. */
 import fs from 'node:fs'; import path from 'node:path'; import { load, root } from '../tests/load.mjs';
-const TR = load(), P = TR.places.probe, W = TR.worlds.machines, TYPE = 'probe.machines', DAYS = 60, same = TR.same, file = path.join(root, 'data/daily.js');
+const TR = load(), P = TR.places.probe, W = TR.worlds.machines, TYPE = 'probe.machines', DAYS = 500, same = TR.same, file = path.join(root, 'data/daily.js');
 const IDEAS = { 3: ['full', 'lid', 'rest', 'lampbox', 'packs', 'price', 'floor', 'trade', 'fillup', 'pair'], 8: ['tempers', 'edge', 'missing', 'idle', 'near', 'dial', 'corridor', 'third', 'change'], 12: ['swap', 'tank', 'pairs', 'neck', 'clock', 'dicesum', 'top', 'push', 'anchor'] }, REST = 6, RULE = 14;      // an idea rests at least six days, one and the same rule two weeks
 
 /** With everything fed that can be fed nothing as light may say something else. Boxes with a memory: three long rows of feeds. */
@@ -56,9 +56,11 @@ function judge(days) {
   return bad;
 }
 if (!process.argv.includes('--check')) {
-  const days = [], used = new Set(), rules = new Map(), last = {}; let prev = null; const r = TR.rng('daily ideas');
+  const days = [], used = new Set(), rules = new Map(), last = {}; let prev = null; const old = TR.dailyDays || [], r = TR.rng('daily ideas' + (old.length || ''));
   const ruleKey = it => it.idea + JSON.stringify(it.data.rule);
-  for (let n = 0; n < DAYS; n++) {
+  const take = (day, its, n) => { day.forEach(q => used.add(q)); its.forEach(it => { rules.set(ruleKey(it), n); last[it.idea] = n; }); days.push(day); prev = its; };
+  old.forEach((day, n) => take(day, day.map(q => TR.remake(q)), n));
+  for (let n = old.length; n < DAYS; n++) {
     let day = null, its = null;
     const ideas = [3, 8, 12].map(lv => { const free = IDEAS[lv].filter(i => last[i] === undefined || n - last[i] > REST), old = r.shuffle(free).sort((a, b) => (last[a] === undefined ? -99 : last[a]) - (last[b] === undefined ? -99 : last[b])); return old[r.int(Math.min(2, old.length))]; });      // one of the two that rested longest
     for (let t = 0; t < 40; t++) {
@@ -66,8 +68,8 @@ if (!process.argv.includes('--check')) {
       if (!x.every(Boolean)) { if (t > 30) throw new Error(`day ${n + 1}: nothing for ${ideas}`); continue; } if (x[0].data.look[0] === x[1].data.look[0] || x[1].data.look[0] === x[2].data.look[0]) continue;
       const k = new Set(cardsOf(x).map(c => c.join('/'))).size; if (!day || k > day.k) { day = { k, r: x.map(i => i.recipe) }; its = x; } if (k === 4 && !x.every(it => P.lazy(it, 4).right === 1)) break;
     }
-    day.r.forEach(q => used.add(q)); its.forEach(it => { rules.set(ruleKey(it), n); last[it.idea] = n; }); days.push(day.r); prev = its;
+    take(day.r, its, n); if (n % 50 === 49) console.log('  ' + (n + 1) + ' days');
   }
-  fs.writeFileSync(file, '/* Made by tools/daily.mjs. Do not edit. Sixty days, three boxes each: levels 3, 8 and 12. */\nglobalThis.TR.dailyDays = ' + JSON.stringify(days).replace(/\],\[/g, '],\n [') + ';\n');
+  fs.writeFileSync(file, '/* Made by tools/daily.mjs. Do not edit. ' + days.length + ' days, three boxes each: levels 3, 8 and 12. */\nglobalThis.TR.dailyDays = ' + JSON.stringify(days).replace(/\],\[/g, '],\n [') + ';\n');
   process.exit(judge(days) ? 1 : 0);
 } else process.exit(judge(TR.dailyDays || []) ? 1 : 0);

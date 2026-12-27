@@ -213,7 +213,7 @@
   const thumb = (it, b) => { const d = D(it), q = 62 / d.R, x0 = 80 - d.C * q / 2; return `<svg viewBox="0 0 160 72" width="${b.w}" height="${b.h}">${it.answer.map((s, r) => [...s].map((v, c) => `<circle class="constraint-bulb constraint-${v === '#' ? 'lit' : 'dark'}" cx="${f1(x0 + (c + 0.5) * q)}" cy="${f1(5 + (r + 0.5) * q)}" r="${f1(q * 0.36)}"/>`).join('')).join('')}</svg>`; };
 
   TR.place({
-    id: 'constraint', name: 'Constraint grids', version: 1,
+    id: 'constraint', name: 'Lamps and signs', version: 1,
     how: 'Every lamp is lit or dark, and every sign holds. A sign at the end of a line speaks about that line; a sign between two lines speaks about both. What each sign means stands below the board. Tap a lamp to light it, tap it again to mark it dark, once more to clear it. Only the lit ones count. There is exactly one board that fits.',
     levels: ['A line at a time', 'What an eye can see', 'Two lines together', 'The whole board', 'What if it were lit?', 'Few signs, all needed'],
     ideas: [], script: {},

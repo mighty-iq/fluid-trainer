@@ -379,7 +379,7 @@
 
   const P = TR.place({
     id: 'unspoken', name: 'The table', version: 1,
-    how: 'Tap a thing, then tap where it goes: a free place, the edge of a tile, the top of a thing, or the table beside the mat. Tap it twice and it turns a quarter. A pin holds a thing in its place. What lies beside the mat doesn’t count, and tiles that touch are one number. The sentence says what must be so in the end. Check reads what lies on the mat, as anybody would who comes to the table.',
+    how: 'Tap a thing, then tap where it goes: a free place, the edge of a tile, the top of a thing, or the table beside the mat. Tap it twice and it turns a quarter. A pin holds a thing in its place. What lies beside the mat doesn’t count, and tiles that touch are one number. The sentence says what must be so in the end. “Check” reads what lies on the mat, as anybody would who comes to the table.',
     levels: ['Two or three things', 'Pins and frames', 'Rows and signs', 'Several frames', 'The whole table', 'Everything you know'],
     ideas: [], script: {}, things, begin, clone, put, turn, see, says, look, total, words1, fits, middleOf, pinned, isTile, keyOf, scene, geo, SIDE, num, cap, list, range, an,
     start: it => ({ s: begin(D(it)), c: null }), plate, tools, plateAgain: true, toolsHeight: (it, v) => (v.wide || v.h < 600 ? pins(D(it)) ? 62 : 46 : pins(D(it)) ? 92 : 70) + (it.guide ? 6 : 0), tap,

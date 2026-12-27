@@ -95,7 +95,7 @@
 
   const P = TR.place({
     id: 'order', name: 'Do the same', version: 1, ruleFits: true,
-    how: 'Tap cards to place them, one after the other; tap a placed card to take it out. Run it plays your cards on the examples.',
+    how: 'Tap cards to place them, one after the other; tap a placed card to take it out. “Run it” plays your cards on the examples.',
     levels: ['One card', 'One card with a blank', 'Two cards', 'Two cards, look twice', 'Cards that look around', 'The whole order first'],
     ideas: [], script: {}, controls: () => null,
 

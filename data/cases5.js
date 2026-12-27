@@ -84,8 +84,8 @@
       miss: 'Whatever book has the green dot, the rule is kept.' },
 
     { id: 'loopfilm', idea: 'Take away the full showings: the minutes left over say where the film is.', hint: 'How many minutes after 10:00 is that? How many full films fit in?', setting: 'music', pic: 'film', names: 1,
-      law: { id: 'round', holds: [1, 1, 0, 0], breaks: { 2: 'At that time the film is under way.', 3: 'A film of 9 minutes is the round.' },
-             turned: { holds: [1, 1, 1, 0], breaks: { 3: 'A film of 9 minutes is the round.' } } },
+      law: { id: 'round', holds: [1, 1, 0, 0], breaks: { 2: 'At that time the film is under way.', 3: 'A film of 9 minutes is one lap.' },
+             turned: { holds: [1, 1, 1, 0], breaks: { 3: 'A film of 9 minutes is one lap.' } } },
       rows: [
         { w: 2, t0: '11:00', t1: '11:03', p: { do: 'laps', len: 9, n: 60, yes: [0], names: ['start', '+1', '+2', '+3', '+4', '+5', '+6', '+7', '+8'] }, better: 1, impulse: 0 },
         { w: 1, t0: '11:15', t1: '11:12', p: { do: 'laps', len: 9, n: 75, yes: [0], names: ['start', '+1', '+2', '+3', '+4', '+5', '+6', '+7', '+8'] }, better: 1, impulse: 0, say: 'At 11:15 it is under way.', why: 'By 11:15, eight films of 9 minutes are over, and 3 minutes of the next. It started at 11:12.', miss: 'At 11:15 the film has run for 3 minutes already.' },

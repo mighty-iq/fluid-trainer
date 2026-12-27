@@ -170,12 +170,12 @@
 
   TR.place({
     id: 'truth', name: 'Truth-tellers', version: 1,
-    how: 'Everybody here either always lies or never does, and a sign is always true. Mark each person, below or by tapping the picture, then tap Check.',
+    how: 'Everybody here either always lies or never does, and a sign is always true. Mark each person, below or by tapping the picture, then tap “Check”.',
     levels: ['Each about one other', 'Someone about two', 'A sign about everybody', 'What one would say', 'Four, one about all', 'Would say, would say'],
     ideas: [], script: {},
     controls() {
       return { ask: ASK, level: 1, data: { people: [{ name: 'Ada', hair: 'bob', col: 0, has: [] }, { name: 'Bo', hair: 'crop', col: 1, has: ['hat'] }], says: [{ t: 'look', p: 1, f: 'hat' }, { t: 'lies', p: 0 }], sign: null, why: 'Bo does have a hat, so Ada never lies. Bo calls Ada a liar, so Bo lies.' }, answer: ['T', 'L'],
-        guide: [{ say: 'Bo does have a hat, so Ada never lies. Mark Ada.', at: 'T0' }, { say: 'So what Bo says is false. Bo lies. Mark Bo.', at: 'L1' }, { say: 'Everybody has a mark. Set it.', at: 'main' }] };
+        guide: [{ say: 'Bo does have a hat, so Ada never lies. Mark Ada.', at: 'T0' }, { say: 'So what Bo says is false. Bo lies. Mark Bo.', at: 'L1' }, { say: 'Everybody has a mark. Tap Check.', at: 'main' }] };
     },
     start: item => ({ marks: item.data.people.map(() => null) }),
     plate: (item, w, box) => plate(item.data, w.marks, box),

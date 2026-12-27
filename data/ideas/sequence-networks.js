@@ -73,13 +73,13 @@
   const lamp = until(300, (r, level) => {
     const t = level === 6 ? 1 : level === 7 ? r.pick([1, 2]) : level === 8 ? r.pick([2, 3]) : 3, c = level === 6 ? 5 : level === 7 ? r.pick([5, 6]) : r.pick([4, 5, 6]), side = level < 8 ? 0 : t + c < 8 ? r.pick([1, 2]) : 0, N = level === 6 ? r.range(30, 45) : level === 7 ? r.range(35, 60) : level === 8 ? r.range(45, 80) : r.range(60, 100), { g, l } = track(r, t, c, side), D = { k: 'far', g, start: l[0], steps: N, story: 'A light jumps along the arrows, one point every second.', th: 'lamp', how: 'one' }, x = l[t + (N - t) % c], L = P.readings(D).slice(1);
     if (x === l[l.length - 1] || L.some(q => /whole|every/.test(q.id) && q.says[0] === x)) return null; D.d = W.lay(r, g, { s: SEAT, cross: 0 }); if (!D.d) return null; const rest = (N - t) % c, full = Math.floor((N - t) / c);
-    D.why = `${cap(NUM[t])} ${t > 1 ? 'seconds' : 'second'} to get to the ring. The other ${N - t} go in rounds of ${NUM[c]}: ${rest ? NUM[rest] : 'none'} ${rest > 1 ? 'are' : 'is'} left over.`; D.win = `${full > 12 ? 'All the' : cap(NUM[full])} full rounds change nothing.`;
+    D.why = `${cap(NUM[t])} ${t > 1 ? 'seconds' : 'second'} to get to the ring. The other ${N - t} go in laps of ${NUM[c]}: ${rest ? NUM[rest] : 'none'} ${rest > 1 ? 'are' : 'is'} left over.`; D.win = `${full > 12 ? 'All the' : cap(NUM[full])} full laps change nothing.`;
     return done(D, [x], { doors: ['whole'], ask: `It starts at the light. Where is it after ${N} seconds?`, law: { id: 'round' } });
   });
   const hare = until(300, (r, level) => {
     const t = level === 7 ? r.pick([1, 2]) : level === 8 ? r.pick([2, 3]) : r.pick([1, 2]), c = level === 7 ? r.pick([4, 5]) : r.pick([5, 6]), { g, l } = track(r, t, c, 0), D = { k: 'race', g, snail: l[0], hare: l[0], story: 'Along the arrows: the snail goes one point a day, the hare two.', th: 'hare', how: 'one' };
     if (level === 9) { D.snail = r.pick(l); D.hare = r.pick(l.filter(p => p !== D.snail)); } const { S, n } = P.race(D), x = P.at(S, n); if (n < 3 || n > 7 || P.readings(D).length < 2) return null; D.d = W.lay(r, g, { s: SEAT, cross: 0 }); if (!D.d) return null; const same_ = D.snail === D.hare;
-    D.why = same_ ? `After ${NUM[n]} days the snail has gone ${NUM[n]} points and the hare ${NUM[2 * n] || 2 * n}. That is ${n === c ? 'just one round' : NUM[n / c] + ' rounds'} more.` : `After ${NUM[n]} days both are there: the snail after ${NUM[n]} points, the hare after ${NUM[2 * n] || 2 * n}.`; D.win = 'There the hare catches up with the snail.';
+    D.why = same_ ? `After ${NUM[n]} days the snail has gone ${NUM[n]} points and the hare ${NUM[2 * n] || 2 * n}. That is ${n === c ? 'just one lap' : NUM[n / c] + ' laps'} more.` : `After ${NUM[n]} days both are there: the snail after ${NUM[n]} points, the hare after ${NUM[2 * n] || 2 * n}.`; D.win = 'There the hare catches up with the snail.';
     return done(D, [x], { doors: same_ ? ['door', 'start', 'last'] : ['door', 'last', 'start'], ask: same_ ? 'They start together. Where do they meet again?' : 'They start on different points. Where do they meet?' });
   });
 
@@ -148,8 +148,8 @@
     { id: 'cat', lv: [4, 6], say: 'A new room first. If there is none, back the way it came, until a door is left that it hasn’t seen.', draw: cat },
     { id: 'train', lv: [8, 10], say: 'Every fork sends the train the other way than last time, and remembers that for itself.', draw: train },
     { id: 'party', lv: [5, 7], say: 'What counts is the way along the lines: the two with the longest one come last, however near they are drawn.', draw: party },
-    { id: 'lamp', lv: [6, 9], law: { id: 'round', holds: [1, 0, 0, 0], breaks: { 1: 'It starts again where the ring begins.', 2: 'It never comes back to where it began.', 3: 'A round has four, five or six points here.' } }, say: 'Full rounds change nothing. But the way to the ring is not part of the round.', draw: lamp },
-    { id: 'hare', lv: [7, 9], say: 'Both go round the ring, and the fast one comes from behind: they meet where one is a whole round ahead.', draw: hare },
+    { id: 'lamp', lv: [6, 9], law: { id: 'round', holds: [1, 0, 0, 0], breaks: { 1: 'It starts again where the ring begins.', 2: 'It never comes back to where it began.', 3: 'A lap has four, five or six points here.' } }, say: 'Full laps change nothing. But the way to the ring is not part of the lap.', draw: lamp },
+    { id: 'hare', lv: [7, 9], say: 'Both go round the ring, and the fast one comes from behind: they meet where one is a whole lap ahead.', draw: hare },
     { id: 'abc', lv: [7, 9], law: { id: 'narrow', holds: [1, 0, 0, 0], breaks: { 1: 'Nothing runs out here.', 2: 'A faster phone for the last one would change nothing.', 3: 'Nobody goes through here. People phone each other.' } }, say: 'Whoever has the most friends to tell is the slowest: the last one there waits longest, though it is near.', draw: abc },
     { id: 'rumour', lv: [7, 9], say: 'Where two things meet at the same moment both stop, and behind that nothing comes any more.', draw: rumour },
     { id: 'gossip', lv: [8, 10], say: 'It matters who called whom when: a secret can only go on in a call that comes later.', draw: talk(false) },
@@ -182,7 +182,7 @@
     gossip(D) { const c = D.g.e.map((e, i) => e[0] === D.who || e[1] === D.who ? i + 1 : 0).filter(Boolean); return ['p' + D.who, D.back ? `Its last call is number ${c[c.length - 1]}. What comes after that doesn’t count.` : `Its first call is number ${c[0]}. What comes before that doesn’t count.`]; }
   };
   const DECIDED = {
-    far: D => ['p' + P.path(D.g, D.start).ring[0], 'Here the ring begins. The way to it is not part of the round.'],
+    far: D => ['p' + P.path(D.g, D.start).ring[0], 'Here the ring begins. The way to it is not part of the lap.'],
     abc: D => { const { t, by } = P.calls(D), p = by[t.indexOf(Math.max(...t))], n = by.filter(y => y === p).length; return ['p' + p, `This one has ${many(n, 'friend')} to phone, one a day.`]; }
   };
   TR.helps['sequence.networks'] = {

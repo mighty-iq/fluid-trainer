@@ -86,7 +86,7 @@
   const say = a => PARTS.map((p, i) => NAME[p] + ' ' + STEPS[p[0]][a[i]]).join(', ');
   TR.place({
     id: 'vpuppet', name: 'Puppet', version: 1, visitor: true, ideas: [], script: TASKS,
-    how: 'Tap a handle to choose it, tap it again to let go. The arrow on a string shows which way it moves a part: one step, from dot to dot. Nothing moves until you tap Pull. If a part would go past its last dot, the strings get stuck and nothing moves at all.',
+    how: 'Tap a handle to choose it, tap it again to let go. The arrow on a string shows which way it moves a part: one step, from dot to dot. Nothing moves until you tap “Pull”. If a part would go past its last dot, the strings get stuck and nothing moves at all.',
     levels: ['one', 'two', 'three', 'four', 'five', 'six'],
     start: () => ({ pulled: [], done: false }), plate, tools: () => '', toolsHeight: () => 44,
     /* Pull moves the puppet and ends the try */

@@ -38,7 +38,7 @@
 
   const P = TR.place({
     id: 'twoways.machines', name: 'Two ways', version: 1, world: 'machines', plateAgain: true, again: 'Your answer is still there. Change something.',
-    how: 'More than one machine can make the shown numbers. Tap cards to build another one than the Voice; a tap on a card in your machine takes it out. The pink number falls through both and has to end differently. Higher up all machines stand there, and you find the number with which they end differently.',
+    how: 'More than one machine can make the shown numbers. Tap cards to build a machine that is not the Voice’s; a tap on a card in your machine takes it out. The pink number falls through both and has to end differently. Higher up all machines stand there, and you find the number with which they end differently.',
     levels: ['Another machine', 'Asleep or awake?', 'It fits, but …', 'Which number tells?', 'Nearly the same', 'Two or three machines'],
     ideas: [], script: {}, controls: () => null,
 

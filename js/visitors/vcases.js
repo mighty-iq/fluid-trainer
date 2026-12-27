@@ -117,7 +117,7 @@
 
   const place = TR.place({
     id: 'vcases', name: 'Small decisions', version: 1, visitor: true,
-    how: 'Tap one of the two choices, then one of the four reasons, then Done. More than one reason can be true: look for the one that settles it.',
+    how: 'Tap one of the two choices, then one of the four reasons, then “Done”. More than one reason can be true: look for the one that settles it.',
     levels: ['Case 1', 'Case 2', 'Case 3', 'Case 4', 'Case 5', 'Case 6'],
     script: Object.fromEntries(Object.keys(CASES).map(k => [k, () => part(k)])),
     start: () => ({ choice: null, reason: null }),

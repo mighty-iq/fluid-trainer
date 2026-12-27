@@ -9,7 +9,7 @@ A stop says that you saw a known thought in a new place.
 ## Visitors: what nobody can practise
 %visitors vpuppet vcopy vtongues vcontrol
 
-Now and then somebody knocks with {{p.visitors.items|word}} short puzzles of a kind you’ve never seen, and nobody tells you how it works. Three come soon after rounds {{p.visitors.first_set.0}}, {{p.visitors.first_set.1}} and {{p.visitors.first_set.2}}, three more after about ten hours of play, but not before week {{p.visitors.second_set.week}}, and the last three after about twenty hours, but not before week {{p.visitors.third_set.week}}.
+Now and then somebody knocks with {{p.visitors.items|word}} short puzzles of a kind you’ve never seen, and nobody tells you how it works. Three come at about rounds {{p.visitors.first_set.0}}, {{p.visitors.first_set.1}} and {{p.visitors.first_set.2}}, three more after about ten hours of play, but not before week {{p.visitors.second_set.week}}, and the last three after about twenty hours, but not before week {{p.visitors.third_set.week}}.
 
 You meet each visitor once, because people do better when they take a test again. Across 122 studies the second time brought a third of a standard deviation, with new questions about a quarter.[^again-is-better]
 
@@ -19,7 +19,7 @@ A visitor gives you a count, such as “{{=5|an example}} of {{p.visitors.items}
 ## Puzzles drawn by lot
 There is a second look at what nobody can practise. {{p.draw.kinds|Word}} kinds of puzzles take part in a draw. For you, half of them open early, from round {{p.draw.early_from_round}} on. The other half stay closed until about round {{p.draw.late_open_from_round}}. Which ones is decided by lot, and on the map their places say so.
 
-Each of these kinds has sealed puzzles that are never trained. They come in pairs, with one try each. You hear right or wrong, and the solutions open when the set is done.
+Each of these kinds has puzzles that are never trained. They come in pairs, with one try each. You hear right or wrong, and the solutions open when the set is done.
 
 Because chance decides which kinds open early, we can compare them fairly: the same people, on the same days, with kinds they have played and kinds they haven’t. That shows what playing a kind adds to new puzzles of that kind.
 
@@ -67,7 +67,7 @@ If visitors go better after a long time, something may have carried over to comp
 
 **The Climb.** {{p.climb.puzzles|Word}} puzzles, new every Monday, the same for everybody. They get harder, you have one try each, and the climb ends at the {{p.climb.ends_at_miss|nth}} miss. A skip is a miss here.
 
-It opens once you know {{p.climb.kinds_min|word}} different families of puzzle. Afterwards you can send the picture of your mountain.
+It opens once you know {{p.climb.kinds_min|word}} different kinds of puzzle. Afterwards you can send the picture of your mountain.
 :::
 
 **Send this puzzle.** Pause any practice puzzle and copy it for a friend. The code opens exactly that puzzle.
@@ -80,7 +80,7 @@ From round {{p.hide.from_round}} on you can make puzzles yourself.
 ::: one
 ![Hide a machine: two cards in the box, and what comes out for five numbers](hide)
 
-**Hide a machine.** Lay one to {{p.hide.cards_most|word}} cards into a box and see what it does to five numbers. Tap a run with an eye, and your friend sees that one first. This machine looks as if it doubles. The app tells you how tricky it is, and it says so if it’s too hard to find out. Tap *Hide it* and copy the code.
+**Hide a machine.** Lay one to {{p.hide.cards_most|word}} cards into a box and see what it does to five numbers. Tap a run with an eye, and your friend sees that one first. This machine looks as if it doubles. The app tells you how tricky it is, and it says so if it’s too hard to find out. Tap *Hide it* and copy the code. What is inside can’t be read in it.
 :::
 {if:world}
 ::: one

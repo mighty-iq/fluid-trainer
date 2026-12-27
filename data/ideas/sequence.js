@@ -73,7 +73,7 @@
   /* ---------- a song: a start, then the same round again and again; or every round higher ---------- */
   R.tune = p => [{ id: 'tune', w: 3, need: 3, say: `after the start always the same ${word(p.p)}`, next: one((h, i) => i >= p.q + p.p ? h[i - p.p] : undefined), tag: (h, i) => [i >= p.q && (i - p.q) % p.p === 0 ? 'round' : null] },
     { id: 'whole', w: 2, need: 2, say: 'all of it starts again', next: one((h, i) => i >= p.q + p.p ? h[i - p.q - p.p] : undefined) }];
-  R.climb = p => [{ id: 'climb', w: 3, need: 3, say: `each round ${p.g} higher`, next: one((h, i) => i >= p.p ? h[i - p.p] + p.g : undefined), tag: (h, i) => [i % p.p === 0 ? '+' + p.g : null] }];
+  R.climb = p => [{ id: 'climb', w: 3, need: 3, say: `each lap ${p.g} higher`, next: one((h, i) => i >= p.p ? h[i - p.p] + p.g : undefined), tag: (h, i) => [i % p.p === 0 ? '+' + p.g : null] }];
 
   /* ---------- a dog on a leash ---------- */
   R.leash = (p, D) => {
@@ -224,15 +224,15 @@
     { id: 'purses', lv: [5, 6], say: 'The richer one gives, so it never comes to rest.', draw(r, level) { const kind = r.int(4); return until(60, (r, level) => pair(r, level, 'purses', { k: level === 5 ? r.range(2, 4) : r.range(3, 7) }, kind))(r, level); } },
     { id: 'doubled', lv: [7, 9], say: 'The richer one doubles what the other has, and soon the other is the rich one.', draw(r, level) { const kind = r.pick(['now', 'later']); return until(20, (r, level) => pair(r, level, 'doubled', {}, kind))(r, level); } },
     { id: 'scared', lv: [6, 8], say: 'The jumps are odd because no number may have one certain digit in it.', draw: scared },
-    { id: 'tune', lv: [5, 8], say: 'Full rounds change nothing; but the start is not part of the round.', law: { id: 'round' },
+    { id: 'tune', lv: [5, 8], say: 'Full laps change nothing; but the start is not part of the lap.', law: { id: 'round' },
       draw(r, level) {
         const q = level < 7 ? 1 : 2, p = level === 5 ? 4 : r.pick([4, 5]), tones = r.sample(Array.from({ length: 19 }, (_, i) => i + 1), q + p), n = q + 2 * p + 1, N = level === 5 ? r.range(22, 40) : r.range(45, 100), far = N, v = [Array.from({ length: n }, (_, i) => i < q ? tones[i] : tones[q + (i - q) % p]).concat([0])], rest = (N - q) % p, ans = tones[q + (rest || p) - 1], whole = tones[(N - 1) % (q + p)]; if (whole === ans || tones[q + (N - 1) % p] === ans) return null; v[0][n] = ans;
-        return P.build(r, { level, habit: true, th: 'bird', v, n, far, rule: ['tune', { q, p }], say: `A bird sings on and on. What is its ${P.ord(N)} tone?`, trap: 'whole', needs: true, law: {}, why: `Leave out the start, then all full rounds of ${word(p)}. ${rest ? `${cap(word(rest))} ${rest > 1 ? 'are' : 'is'} left: it is number ${word(rest)} of the round.` : 'Nothing is left: it is the last of the round.'}`, win: `It is the ${rest ? nth(rest) : 'last'} tone of a round.` });
+        return P.build(r, { level, habit: true, th: 'bird', v, n, far, rule: ['tune', { q, p }], say: `A bird sings on and on. What is its ${P.ord(N)} tone?`, trap: 'whole', needs: true, law: {}, why: `Leave out the start, then all full laps of ${word(p)}. ${rest ? `${cap(word(rest))} ${rest > 1 ? 'are' : 'is'} left: it is number ${word(rest)} of the lap.` : 'Nothing is left: it is the last of the lap.'}`, win: `It is the ${rest ? nth(rest) : 'last'} tone of a lap.` });
       } },
-    { id: 'climb', lv: [9, 11], say: 'It looks like the same round again and again, but every round is a little higher, so here the rounds do count.', law: { id: 'round', turned: true },
+    { id: 'climb', lv: [9, 11], say: 'It looks like the same lap again and again, but every lap is a little higher, so here the laps do count.', law: { id: 'round', turned: true },
       draw(r, level) {
         const p = level === 9 ? 3 : 4, g = level === 9 ? 1 : r.range(1, 3), tones = r.sample([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], p), n = 2 * p + r.range(1, p - 1), most = Math.floor((98 - Math.max(...tones)) / g) * p, N = r.range(18, Math.min(60, most)), k = Math.floor((N - 1) / p), base = tones[(N - 1) % p], v = [Array.from({ length: n }, (_, i) => tones[i % p] + g * Math.floor(i / p)).concat([base + g * k])]; if (new Set(tones.map((x, i) => tones[(i + 1) % p] + (i === p - 1 ? g : 0) - x)).size < p) return null;
-        return P.build(r, { level, habit: true, th: 'bird', v, n, far: N, rule: ['climb', { p, g }], say: `A bird sings on and on. What is its ${P.ord(N)} tone?`, trap: [base], needs: true, law: {}, why: `Every round of ${word(p)} is ${g} higher. ${N} is in round ${k + 1}, so it is ${base} and ${k * g} more.`, win: 'Every round is a little higher.' });
+        return P.build(r, { level, habit: true, th: 'bird', v, n, far: N, rule: ['climb', { p, g }], say: `A bird sings on and on. What is its ${P.ord(N)} tone?`, trap: [base], needs: true, law: {}, why: `Every lap of ${word(p)} is ${g} higher. ${N} is in lap ${k + 1}, so it is ${base} and ${k * g} more.`, win: 'Every lap is a little higher.' });
       } },
     { id: 'leash', lv: [7, 9], say: 'The dog doesn’t follow: it lies still until the leash pulls, from whichever side.',
       draw: until(30, (r, level) => {
@@ -316,7 +316,7 @@
   /* ---------- fixed puzzles ---------- */
   P.controls = () => ({ ask: 'Every step is one higher. What are the next two numbers?', data: { th: ['walker'], v: [[1, 2, 3, 4, 5, null, null]], n: 5, ask: [[0, 5], [0, 6]], rule: ['steps', { s: [1] }], why: 'Every step is one higher than the last.', win: 'Up the stairs, one by one.' }, answer: [6, 7],
     guide: [{ say: 'Each step is one higher. Type the next number.', at: 'd6' }, { say: 'There is a second gap. Tap Next.', at: 'main' }, { say: 'What comes after 6?', at: 'd7' }, { say: 'Now tap Check.', at: 'main' }] });
-  P.script.first_tune = () => ({ ask: 'A bird sings on and on. What is its 12th tone?', level: 4, data: { th: ['bird'], v: [[4, 7, 2, 4, 7, 2, 4, 7, null]], n: 8, ask: [[0, 8]], far: 12, rule: ['tune', { q: 0, p: 3 }], why: 'The same three again and again. Twelve tones are four rounds, so it is the last of a round.', win: 'Four rounds, and it is the last one.' }, answer: [2],
+  P.script.first_tune = () => ({ ask: 'A bird sings on and on. What is its 12th tone?', level: 4, data: { th: ['bird'], v: [[4, 7, 2, 4, 7, 2, 4, 7, null]], n: 8, ask: [[0, 8]], far: 12, rule: ['tune', { q: 0, p: 3 }], why: 'The same three again and again. Twelve tones are four laps, so it is the last of a lap.', win: 'Four laps, and it is the last one.' }, answer: [2],
     guide: [{ say: 'Three tones go round: 4, 7, 2. Which one is the 12th? Type it.', at: 'd2' }, { say: 'Now tap Check.', at: 'main' }] });
   P.script.first_climb = P.script.first_tune; P.script.first_tune.once = 'far';
 })();

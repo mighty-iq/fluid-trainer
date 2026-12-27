@@ -355,7 +355,7 @@ return { S, few: true, say: 'It lights. But fewer things do it, too.' };        
 
   TR.place({
     id: 'spark', name: 'What lights it?', version: 1,
-    how: 'Tap things to put them on the machine, then tap Try. The same things always give the same answer. When you know the fewest things that light it, tap Answer, tap those things, then Check.',
+    how: 'Tap things to put them on the machine, then tap “Try”. The same things always give the same answer. When you know the fewest things that light it, tap “Answer”, tap those things, then “Check”.',
     levels: ['One thing lights it', 'It takes two', 'Something stops it', 'Which, or how much?', 'The usual one is lost', 'Out, and on again'],
     ideas: [], script: {}, controls: () => null,
     start, plate, tools, tap, main, value, fill, judge, keys, run, tell, refuted, tests, looks, words, demo, thumb,

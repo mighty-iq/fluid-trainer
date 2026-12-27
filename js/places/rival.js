@@ -347,7 +347,7 @@
 
   TR.place({
     id: 'rival', name: 'Read the rival', version: 1, ruleFits: true,
-    how: 'Rock, paper, scissors. Every column is a round: his card above, yours below, the winner’s filled. His habit is the same from the first round to the last. His next card lies there already, face down; the one after it he picks when he has seen yours. The keys below the record draw arrows: what did he play after his own sign, after yours, after a win or a loss? They cost nothing. Tap two signs, then Play.',
+    how: 'Rock, paper, scissors. Every column is a round: his card above, yours below, the winner’s filled. His habit is the same from the first round to the last. His next card lies there already, face down; the one after it he picks when he has seen yours. The keys below the record draw arrows: what did he play after his own sign, after yours, after a win or a loss? They cost nothing. Tap two signs, then “Play”.',
     levels: ['He looks at your sign', 'He knows what you did', 'Who won the last one?', 'When does he do that?', 'Give one, take one', 'He expects you'],
     ideas: [], script: {},
     controls: () => ({ ask: 'He plays rock every time. Win both rounds.', level: 1, answer: [[1, 1]], data: { c: 'stone', y: [2, 0, 1, 2], r: [0, 0, 0, 0], good: 'Two rounds won. He plays rock, every time.', why: 'He plays rock every time, and paper beats rock.' },

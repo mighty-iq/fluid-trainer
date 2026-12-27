@@ -11,7 +11,7 @@
                a row may also have pic, say, why, miss, cap (under the world) and parts of its own, and holds + breaks where the law reads differently in this row (updown);
                world.view 'amounts' shows two amounts: bars: what each stands for, unit, parts: names for the pieces of a sum
                world.view 'field' shows the model `share`; the views of the model `sure` are drawings of TR.caseViews (worlds.js)
-               miss: what is said after the other choice ({x} of a hundred). `say` and `why` begin with “… was the better bet.” by themselves.
+               miss: what is said after the other choice ({x} of a hundred). `say` and `why` begin with “… was the better bet.” by themselves; won: other words for it, where nothing is a bet.
    objection:  claim, sink, help, idle: [four or more], stands: how often the claim stands (help takes the place of sink), whyStands
                near: [[fact, what is said when it is chosen], …]: about the same thing as the claim, but nothing against it, whether it stands or falls. One of them and two idle ones are dealt
                (without `near`, as in the first twenty: three idle ones). So the only fact that belongs to the matter is no longer the right one by itself
@@ -42,9 +42,9 @@
     bet(r, c, v) {
       const flip = r.chance(0.5) ? [1, 0] : [0, 1], pos = side => flip.indexOf(side), seed = r.int(1e6), w = TR.caseWorlds[c.world.model](v.p, seed);
       if (w.better !== v.better || w.tally[v.better] < w.tally[1 - v.better] * 1.25) return null;           // the world must say clearly what the case says
-      const won = put(c.best[v.better], v) + ' was the better bet.', at = c.world, d = { text: put(c.text, v), opts: flip.map(s => put(c.opts[s], v)), sides: flip, world: { model: at.model, p: v.p, seed, view: at.view, cap: put(v.cap || at.cap, v) }, say: won + ' ' + put(v.say || c.say, v), why: won + ' ' + put(v.why || c.why, v), miss: put(v.miss || c.miss, Object.assign({ x: w.tally[1 - v.better] }, v)) };
+      const won = put(c.best[v.better], v) + ' ' + (c.won || 'was the better bet.'), at = c.world, d = { text: put(c.text, v), opts: flip.map(s => put(c.opts[s], v)), sides: flip, world: { model: at.model, p: v.p, seed, view: at.view, cap: put(v.cap || at.cap, v) }, say: won + ' ' + put(v.say || c.say, v), why: won + ' ' + put(v.why || c.why, v), miss: put(v.miss || c.miss, Object.assign({ x: w.tally[1 - v.better] }, v)) };
       if (at.names) d.world.names = at.names.map(x => put(x, v)); if (at.bars) d.world.bars = at.bars.map(x => put(x, v)); if (at.parts) d.world.parts = v.parts || at.parts;
-      for (const k of ['axis', 'range', 'kinds', 'glyph', 'unit', 'flag', 'of']) if (at[k]) d.world[k] = k === 'unit' ? put(at[k], v) : k === 'flag' ? [v.p.a[1], v.p.b[1]] : at[k];
+      for (const k of ['axis', 'range', 'kinds', 'glyph', 'unit', 'flag', 'of', 'bar']) if (at[k]) d.world[k] = k === 'unit' ? put(at[k], v) : k === 'flag' ? [v.p.a[1], v.p.b[1]] : at[k];
       const wrong = v.impulse !== v.better ? pos(v.impulse) : v.turned ? pos(1 - v.better) : null;
       return { part: { data: d, answer: pos(v.better), retry: false, trap: wrong === null ? null : { move: 'else', answer: wrong } }, without: pos(1 - v.better) };
     },
@@ -223,6 +223,10 @@
       body = `<div class="cw-one">${TR.caseViews[D.view](d, w, k, { w: Math.min(W0, 470), h: Math.min(h, 290), last })}</div><div class="cw-two cw-foot">` + [0, 1].map(i => `<div class="cw-ft${cls(i)}"><b>${TR.esc(d.opts[i])}</b>${last && d.sides[i] === w.better ? sign('ok') : last && i === pick ? sign('no') : ''}<em>${i === pick ? 'your bet' : ''}</em></div>`).join('') + '</div>';
       return `<div class="cw cw-v-sure${done}"><div class="cw-cap">${TR.esc(D.cap)}</div>${body}</div>`;
     }
+    if (D.view === 'cuts') {      // a sum, not a bet: the two ways side by side, and nothing that rolls a hundred times
+      body = `<div class="cw-one cw-sum">${cuts(d, k)}</div><div class="cw-two cw-foot">` + [0, 1].map(i => `<div class="cw-ft${cls(i)}"><b>${TR.esc(d.opts[i])}</b>${last && d.sides[i] === w.better ? sign('ok') : last && i === pick ? sign('no') : ''}<em>${i === pick ? 'your choice' : ''}</em></div>`).join('') + '</div>';
+      return `<div class="cw cw-v-sure${done}"><div class="cw-cap">${TR.esc(D.cap)}</div>${body}</div>`;
+    }
     if (D.view === 'field') {      // so many of a hundred on each side: the full ones count
       const cw = (W0 - 20) / 2, pitch = Math.min(cw / 10, Math.max(60, size.h - 100) / 10, 19), from = (k * 100) / F;
       body = '<div class="cw-two">' + [0, 1].map(i => {
@@ -254,7 +258,7 @@
         return `<div class="cw-col${cls(i)}"><svg viewBox="0 0 ${n1(pitch * 10)} ${n1(y0)}" style="width:${n1(pitch * 10)}px;height:${n1(y0)}px" preserveAspectRatio="xMidYMin meet">${groups}</svg>${head(d, i, last ? w.tally[s] + '<small> of 100</small>' : '', end)}</div>`;
       }).join('') + '</div>';
     } else {
-      const lead = D.view === 'cuts' ? 8 : 0, from = Math.max(0, k - lead) * 100 / (F - lead), per = 100 / (F - lead), top = D.view === 'piles' ? '' : D.view === 'bags' ? bags(D, w, k, from) : D.view === 'bars' ? bars(d, w, k, from) : cuts(d, w, k, from), topH = D.view === 'bags' ? 80 : D.view === 'piles' ? 0 : 78;
+      const from = k * 100 / F, per = 100 / F, top = D.view === 'piles' ? '' : D.view === 'bags' ? bags(D, w, k, from) : bars(d, w, k, from), topH = D.view === 'bags' ? 80 : D.view === 'piles' ? 0 : 92;
       const cw = (W0 - 20) / 2, room = Math.max(36, size.h - topH - 84), pitch = Math.min(cw / 10, room / 10, 17), H = Math.min(room, pitch * 10 + 50), n = [0, 0];
       const cols = [0, 1].map(i => {
         const s = d.sides[i], out = w.marks.map((m, j) => { if (m.s !== s || j >= from) return ''; const q = n[i]++; return mark(D.glyph && D.glyph[s], (q % 10 + 0.5) * pitch, H - (Math.floor(q / 10) + 0.5) * pitch, pitch * 0.42, 'cw-on' + (s ? ' cw-b' : ' cw-a'), Math.floor((from - 1 - j) / per), (i ? -1 : 1) * cw * 0.3, -H * 0.7); }).join('');
@@ -269,15 +273,15 @@
     const m = k === 0 ? { a: D.p.a, b: D.p.b } : w.marks[Math.min(99, Math.max(0, Math.round(from) - 1))], max = D.p.max, u = 50 / (max * 1.5), one = (x, v) => `<g transform="translate(${x} 0)"><path class="bag${v > max ? ' over' : ''}" d="M4 62V${n1(62 - v * u)}H76V62Z"/><path class="box" d="M4 10H76V62H4ZM28 10V3H52V10"/><text x="40" y="58" text-anchor="middle">${v % 1 ? v.toFixed(1) : v}</text></g>`;
     return `<svg class="cw-top" viewBox="0 0 240 68">${one(20, m.a)}${one(140, m.b)}<path class="cw-flag" d="M8 ${n1(62 - max * u)}H232"/><text class="lim" x="120" y="${n1(62 - max * u - 4)}" text-anchor="middle">${max}</text></svg>`;
   }
-  /* How good each of the two was this time: the longer bar gets the dot. At the end the bars show the average of the hundred. */
+  /* How good each of the two was this time: the longer bar gets the dot. At the end the bars show the average of the hundred. Above them stands what they measure. */
   function bars(d, w, k, from) {
     const D = d.world, [lo, hi] = D.range, L = D.of ? 230 : 262, j = Math.min(99, Math.max(0, Math.round(from) - 1)), mean = f => TR.sum(w.marks.map(m => m[f])) / 100, off = k === 0;
     const bar = (i, y) => { const s = d.sides[i], f = s ? 'y' : 'x', v = k >= F ? mean(f) : w.marks[j][f], len = off ? 0 : TR.clamp((v - lo) / (hi - lo), 0.02, 1) * L, t = Math.round(D.of ? v * D.of : v); return `<g transform="translate(0 ${y})"><path class="box" d="M0 0H${L}V23H0Z"/><path class="${s ? 'cw-b' : 'cw-a'} left" d="M0 0H${n1(len)}V23H0Z"/>${D.flag ? `<path class="cw-flag" d="M${n1((D.flag[s] - lo) / (hi - lo) * L)} -3V26"/>` : ''}<text class="nm" x="8" y="16.5">${TR.esc(d.opts[i])}</text>${off ? '' : `<text x="${L + 7}" y="17">${t}${D.of ? `<tspan class="of"> of ${D.of}</tspan>` : ''}</text>`}</g>`; };
-    return `<svg class="cw-top" viewBox="0 0 304 58">${bar(0, 3)}${bar(1, 32)}</svg>`;
+    return `<svg class="cw-top cw-bars" viewBox="0 0 304 73"><text class="bl" x="0" y="11">${TR.esc(D.bar || '')}${k >= F ? ', on average' : ''}</text>${bar(0, 18)}${bar(1, 47)}</svg>`;
   }
   /* What is left of a price after two cuts, once in each order. */
-  function cuts(d, w, k, from) {
-    const p = d.world.p, x = k <= 8 || k >= F ? p.price : w.marks[Math.min(99, Math.round(from) - 1)].x, step = k <= 2 ? 0 : k <= 5 ? 1 : 2, share = p.part[0] / p.part[1], L = 250, u = L / Math.max(x, 1);
+  function cuts(d, k) {
+    const p = d.world.p, x = p.price, step = k <= 4 ? 0 : k <= 11 ? 1 : 2, share = p.part[0] / p.part[1], L = 250, u = L / Math.max(x, 1);
     const bar = (s, y) => { const mid = s ? x * (1 - share) : x - p.off, end = s ? mid - p.off : mid * (1 - share), v = [x, mid, end][step], t = v % 1 ? v.toFixed(1) : v; return `<g transform="translate(0 ${y})"><path class="box" d="M0 0H${L}V22H0Z"/>${step > 0 ? `<path class="gone" d="M${n1(mid * u)} 0H${L}V22H${n1(mid * u)}Z"/>` : ''}${step > 1 ? `<path class="gone" d="M${n1(end * u)} 0H${n1(mid * u)}V22H${n1(end * u)}Z"/>` : ''}<path class="${s ? 'cw-b' : 'cw-a'} left" d="M0 0H${n1(v * u)}V22H0Z"/><text class="nm" x="8" y="16">${TR.esc(d.opts[d.sides.indexOf(s)])}</text><text x="${L + 7}" y="16.5">${t}</text></g>`; };
     return `<svg class="cw-top" viewBox="0 0 296 56">${bar(d.sides[0], 2)}${bar(d.sides[1], 31)}</svg>`;
   }
@@ -285,7 +289,7 @@
 
   TR.place({
     id: 'bet', name: 'Bet', version: 1,
-    how: 'Tap what you would bet on, then tap Check. Then the small world of the story plays out a hundred times. There is one try.',
+    how: 'Tap what you would bet on, then tap “Check”. Then the small world of the story plays out a hundred times. There is one try.',
     levels: Array(6).fill('An everyday bet'), ideas: [], script: {},
     controls: () => ({ ask: 'What do you bet on?', level: 1, retry: false, setting: 'friends', caseId: 'die', data: { text: 'You throw one dice.', opts: ['A six', 'Not a six'], sides: [0, 1], pic: 'die', world: { model: 'start', p: { n: [1, 5], sets: [1, 1] }, seed: 4, view: 'piles', cap: 'Each dot is one throw.' }, say: '“Not a six” was the better bet. Five sides are not a six.', why: '“Not a six” was the better bet. Five of the six sides are not a six.', miss: 'A six came only 17 times in a hundred.' }, answer: 1, guide: [{ say: 'Five of the six sides are not a six. Tap that one.', at: 'o1' }, { say: 'Now tap Check and watch.', at: 'main' }] }),
     start: () => ({ pick: null }),
@@ -353,7 +357,7 @@
   }
   TR.place({
     id: 'settle', name: 'Settle it', version: 1,
-    how: 'There are two explanations. Tap what would tell them apart, then tap Check. It is tried out in both stories.',
+    how: 'There are two explanations. Tap what would tell them apart, then tap “Check”. It is tried out in both stories.',
     levels: Array(6).fill('Two explanations'), ideas: [], script: {},
     controls: () => ({ ask: 'What would tell you which one is true?', level: 1, setting: 'home', caseId: 'crumbs', data: { text: 'The last cookie is gone. Ada ate it, or Bo did.', sides: ['Ada ate it.', 'Bo ate it.'], checks: [{ q: 'Is the box empty?', r: ['Yes.', 'Yes.'] }, { q: 'Who has chocolate on the shirt?', r: ['Ada.', 'Bo.'] }, { q: 'Did it taste good?', r: ['Yes.', 'Yes.'] }], pic: 'plate', say: 'Only there the two stories are different.', why: 'The box is empty in both stories. Only the chocolate is on different shirts.' }, answer: 1, guide: [{ say: 'The box is empty in both stories. The shirt tells. Tap it.', at: 'c1' }, { say: 'Now tap Check.', at: 'main' }] }),
     start: () => ({ pick: null, tried: [] }),

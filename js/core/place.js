@@ -97,19 +97,20 @@
   };
   /** A fixed puzzle: from the opening script, or 'controls'. */
   TR.scripted = function (type, name) {
-    const p = placeOf(type), part = !p ? null : name === 'controls' ? p.controls && p.controls() : p.script[name] && p.script[name]();
+    const p = placeOf(type), part = !p ? null : name === 'controls' ? p.controls && p.controls() : Object.prototype.hasOwnProperty.call(p.script, name) && typeof p.script[name] === 'function' ? p.script[name]() : null;      // only the place's own: a code can carry any word
     return part ? finish(type, p, part, '_' + name, part.level || 1, 0) : null;
   };
   /** A puzzle from outside (a friend's machine, a world): the place's own part, with an idea "_tag" that no recipe rebuilds. It is handed to F.play as o.item. */
   TR.custom = (type, part, tag, level) => finish(type, placeOf(type), part, '_' + tag, level || 1, TR.hash(JSON.stringify(part.data) + JSON.stringify(part.answer)));
-  /** Rebuilds an item from its recipe. Null if this version of the app does not know it. */
+  /** Rebuilds an item from its recipe. Null if this version of the app does not know it, or if the idea is never dealt at that height: a generator that is asked for one it wasn't made for can search for a minute. */
   TR.remake = function (recipe) {
     const m = /^([a-z.]+)~(\d+)~([A-Za-z0-9_.-]+)~(\d+)~([0-9a-z]+)$/.exec(String(recipe || ''));
     if (!m) return null;
     const p = placeOf(m[1]);
     if (!p || +m[2] !== p.version || !(p.visitor ? m[3][0] === '_' : TR.type(m[1]))) return null;
     if (m[3][0] === '_') return TR.scripted(m[1], m[3].slice(1));
-    const item = TR.make(m[1], m[3], +m[4], parseInt(m[5], 36));
+    const lv = +m[4], idea = p.ideas.find(i => i.id === m[3]); if (!idea || lv < Math.max(1, idea.lv[0]) || lv > Math.min(12, idea.lv[1])) return null;
+    const item = TR.make(m[1], m[3], lv, parseInt(m[5], 36));
     return item && item.recipe === recipe ? item : null;
   };
   /** Which ideas a place has for a level. */

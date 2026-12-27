@@ -318,7 +318,7 @@
 
   const P = TR.place({
     id: 'flaw', name: 'One is wrong', version: 1, ruleFits: true, readings, PLAIN, TRUE: (it, r) => r.fix.length === 1 && isFix(r, it.answer[0], it.answer[1]), walk, fair, reason, board, snail, turned, stepsBy, LOOK, A, span,
-    how: 'Exactly one piece breaks the pattern. Tap it, then change it with the keys: shape, filling, number and size. If you tap another piece, the first one goes back to what it was. When everything fits, tap Check.',
+    how: 'Exactly one piece breaks the pattern. Tap it, then change it with the keys: shape, filling, number and size. If you tap another piece, the first one goes back to what it was. When everything fits, tap “Check”.',
     levels: ['One simple pattern', 'Where it stands', 'Two breaks, one piece', 'The odd one is right', 'The one before it', 'What is around it'],
     ideas: [], script: {},
     controls() {

@@ -193,7 +193,7 @@
 
   TR.place({
     id: 'routes', name: 'The cheapest way', version: 1,
-    how: 'Tap the next stop, again and again, until the way is complete. Tap the stop you stand on to go back one. You may use a line more than once and pay each time. Walk it shows what your way costs.',
+    how: 'Tap the next stop, again and again, until the way is complete. Tap the stop you stand on to go back one. You may use a line more than once and pay each time. “Walk it” shows what your way costs.',
     levels: ['Add up the prices', 'A gift and a gate', 'Something to fetch', 'Is it worth fetching?', 'One-way lines', 'Prices that change'],
     ideas: [], script: {}, controls: () => null, map, walk, next, solve, rest, fork, step, first, done, list, letters, nameOf: name, side, pack,
     start: () => ({ way: [0] }), plate, tools,

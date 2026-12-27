@@ -13,17 +13,17 @@ Open `index.html` in a browser, or take the one file `dist/isoline.html` after a
 Everything stays on your device.
 
 ## What is in it
-- **Rounds of three or four puzzles.** Your answer always runs: a wrong one goes on until it breaks, so you see where. Then you try again.
-- **A map.** What you crack becomes a hill, and its isolines show how high you got.
+- **Rounds of three or four puzzles,** five to eight minutes for most people. Your answer always runs: a wrong one goes on until it breaks, so you see where. In most puzzles you then try again.
+- **A map.** What you crack becomes a hill, and its isolines show how high you stand there.
 - **Lines.** Some thoughts run through places that look nothing alike. The map joins two of them; you find the third and give the line a name.
 - **Three questions** that good solvers ask themselves, taught in short lessons and then left to you.
 - **The same for everybody:** a Daily Machine, a weekly Climb, and puzzles you can send to a friend.
-- **No daily streaks, no lives, no ranking.** A day off costs nothing.
+- **No daily streaks, no ranking, and no lives in practice.** A day off costs nothing.
 
 ## What it tries to find out
 Most people get better at the puzzles they practise. Whether that helps with other thinking isn't known. Isoline is built
-around nine bets on how it could, and it measures them with puzzles that nobody can practise. The studies behind each bet, with what
-speaks against it, are in `docs/research/`; the plan is in `docs/dev/PLAN.md`.
+around nine bets on how it could. It checks most of them, some with puzzles that nobody can practise. The studies behind each bet,
+with what speaks against it, are in `docs/research/`; the plan is in `docs/dev/PLAN.md`.
 
 ## Work on it
 - `node tools/build.mjs` writes the generated files and `dist/isoline.html`, one file with everything inside.

@@ -8,7 +8,7 @@ The contract of a place is the comment at the top of `js/core/place.js` plus `TR
 - `main()` may return `why`, what is still missing; the pale button says it when it is tapped. `refuted(item, answer, work)`. Optional: `same`, `keys`, `ruleFits`, `demo` (the examples move once on the card at the end of a round).
 - `heavier` the first time costs nothing: neutral sign, no miss, the try is still open.
 - `item.retry: false` for a bet: one try, then the better choice is named.
-- "My rule fits too" (or "Something is wrong here") asks once whether it fits everything, and takes a few words if the player likes. The puzzle then counts neither way.
+- "My rule fits too" (or "Something is wrong here") asks once whether it fits everything, and takes a few words if the player likes. The puzzle then counts neither way; from the third time in twenty puzzles on it counts like one solved with help (CONTRACTS-LOOP §15).
 - A bet can be a stop of a line but never a filled one: one of two is right by luck.
 - Every law puzzle of a round counts towards the limit of one, also a rematch and a puzzle from the script. A puzzle in which the law's first sentence isn't true (`law.holds[0] = 0`) never becomes one of the three.
 - The card says "Round n is done", shows one mark per puzzle (full: first try, half: second, empty: not yet), then the sentence.
@@ -120,6 +120,8 @@ Everything is written after every tap. Without a database, rows stay in memory a
 - **Events** (append only): lesson, dotted line, question about a line with the first tap, "Where?" with what was tapped and how many pictures were shown, stop, mark held, opening, update, install notice.
 
 Level, gauge, climb and the count of misses move at the first try. `before` holds their old values; "My rule fits too" puts them back. *Skip* before the first try is no try and moves nothing. After a first miss the miss stands. The second try starts from the player's own answer; the button stays pale until it differs.
+
+**When saving goes wrong** (27 December 2026; `js/core/store.js`, `js/ui/app.js`, `tests/saves.test.mjs`, `tests/e2e/windows_test.py`). What is owed stays in memory until its transaction has completed. A write that fails is tried once more over a new connection; then `store.lost` is true, one bar stands on Play and on the card, and it is tried again with every save and every five seconds. Before every write the window looks at what lies there: a save of a newer version, or of another player (deleted, or a backup brought back, in another window), is never written over; `store.out` says why, and one page with *Reload* takes the place of everything. *Delete everything* and a backup are written by force, in one step. `migrate` puts damaged fields right one by one; a save the app still can't show is left untouched behind a page with *Copy my save*, *Bring back a backup*, *Start new*. `TR.remake` builds nothing at a height the idea isn't dealt at.
 
 Merging two saves is a union by id. A backup holds everything. Import checks, shows what will change, and can be undone. Rows are never edited; a later correction is an event.
 

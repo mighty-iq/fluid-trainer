@@ -377,7 +377,7 @@
 
   TR.place({
     id: 'fault', name: 'What broke?', version: 1,
-    how: 'Tap the parts that you think are broken; tap again to take one back. Check breaks them and holds that against every window. Sometimes the question is which curtain to open: then tap one curtain.',
+    how: 'Tap the parts that you think are broken; tap again to take one back. “Check” breaks them and holds that against every window. Sometimes the question is which curtain to open: then tap one curtain.',
     levels: ['One thing broke', 'Behind a lit window', 'One new part', 'Light from two sides', 'Which look tells you?', 'Two stories left'],
     ideas: [], script: {}, SET, net, stories, fits, candles, trace, bits, mask, sets, list, LET, pair, after, clue, known,
     controls: () => null,

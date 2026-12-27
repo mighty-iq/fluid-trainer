@@ -276,7 +276,7 @@
 
   TR.place({
     id: 'evidence', name: 'How sure?', version: 1,
-    how: 'Four things stand side by side, each with its own clues. On top you see what to expect of each kind. Tap the one that is most likely what the question asks for, then Check. After that a hundred things that began just like each of the four are opened, and the dots show how many of them were it.',
+    how: 'Four things stand side by side, each with its own clues. On top you see what to expect of each kind. Tap the one that is most likely what the question asks for, then “Check”. After that a hundred things that began just like each of the four are opened, and the dots show how many of them were it.',
     levels: ['One clue is enough', 'For and against', 'Some clues weigh more', 'How it began', 'Who says so?', 'Against two others'],
     ideas: [], script: {},
     controls: () => ({ ask: S.plate.ask('Ada'), answer: 1, data: { c: 'mix', skin: 'plate', who: ['Ada', 'Bo'], types: ['star', 'heart'], src: [[8, 2], [2, 8]], four: [{ n: [1, 3] }, { n: [4, 0] }, { n: [0, 2] }, { n: [2, 2] }], why: 'Ada bakes mostly stars, Bo mostly hearts. Number 2 has four stars and no heart.' }, retry: false,

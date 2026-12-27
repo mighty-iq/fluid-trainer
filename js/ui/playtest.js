@@ -1,4 +1,4 @@
-/* Playtest mode: three taps after a round, a lesson, a visitor and a Climb, a note on every screen, the test tools, one report. It is on in test builds and stays on this device until the player sends the report. */
+/* Playtest mode: three taps after a round, a lesson, a visitor and a Climb, a note on every screen, the test tools, one report. It is on by itself only in test builds (data/brand.js, test); elsewhere the player switches it on under You, and nothing is stored or sent without a tap. */
 (function () {
   'use strict';
   const TR = globalThis.TR, U = TR.ui, esc = TR.esc, T = TR.playtest = { errors: [], frames: null };
@@ -9,7 +9,7 @@
   T.measure = () => { const t = []; const f = x => { t.push(x); if (t.length < 91) requestAnimationFrame(f); else { const d = t.slice(1).map((v, i) => v - t[i]).sort((a, b) => a - b); T.frames = { middle: +d[45].toFixed(1), worst: +d[89].toFixed(1) }; } }; requestAnimationFrame(f); };
   const ASK = [['fun', 'Fun'], ['clear', 'Clear'], ['hard', 'Hard']];
   const block = (n, i) => `<div class="taps">${n ? `<b>${esc(n)}</b>` : ''}${ASK.map(q => `<div class="t"><span>${q[1]}</span><span class="seg">${[1, 2, 3, 4, 5].map(n => `<button data-act="r" data-i="${i}" data-q="${q[0]}" data-n="${n}" aria-pressed="false" aria-label="${q[1]} ${n} of 5">${n}</button>`).join('')}</span></div>`).join('')}</div>`;
-  const SAY = '<p class="sm mute">1 is not at all, 5 is very much. Only in test builds.</p>', FOOT = '<div class="row"><button class="btn" data-act="close">Skip</button><button class="btn go" data-act="ok">Done</button></div>';
+  const SAY = '<p class="sm mute">1 is not at all, 5 is very much. Asked only while the test tools are on.</p>', FOOT = '<div class="row"><button class="btn" data-act="close">Skip</button><button class="btn go" data-act="ok">Done</button></div>';
   const mark = (got, b) => { got[+b.dataset.i][b.dataset.q] = +b.dataset.n; for (const x of b.parentNode.children) x.setAttribute('aria-pressed', x === b); };
   /** Comes by itself once after every round; one tap closes it. `then` runs when it is gone. Who found it easy is offered Harder. */
   T.rate = function (S, round, types, save, then) {
@@ -44,7 +44,7 @@
     const DO = {
       places: () => TR.you.places(S), open: () => TR.you.open(S), pair: () => F.pairTest(), set: () => pair ? F.sealedShow(pair.kind, null, true) : U.toast('No sealed puzzles in this build.'), late: () => TR.latePage(root, S, late, () => app.go('play')),
       climb: () => { TR.climb.test(S, 0); app.save(); F.climb(); }, high: () => { TR.climb.test(S, 10); app.save(); F.climb(); }, end: () => { TR.climb.test(S, 12, true); app.save(); F.climb(); }, low: () => { TR.climb.test(S, 1, true); TR.climb.set(S, false); app.save(); F.climb(); },
-      stuck: () => card(S, { what: 'stuck', end: false, kind, place: seen, change: 'lower', move: null, before: [4, 13] }), counted: () => card(S, { what: 'stuck', end: true, kind, place: seen, change: 'lower', move: null, before: [4, 13], after: [6, 8] }), still: () => card(S, { what: 'still', up: false, why: 'none', move: null }), up: () => card(S, { what: 'still', up: true, by: 1, from: S.round - 28 }), yours: () => card(S, { what: 'yours', move: 'fits' }), goal: () => card(S, { what: 'goal', rounds: goal, goal }), harder: () => card(S, { what: 'harder' }), dry: () => card(S, { what: 'dry', place: seen }), decided: () => F.decidedTest(), piece: () => F.pieceTest(), hide: () => TR.hide.open(), world: () => TR.world.open(),
+      stuck: () => card(S, { what: 'stuck', end: false, kind, place: seen, change: 'lower', move: null, before: [4, 13] }), counted: () => card(S, { what: 'stuck', end: true, kind, place: seen, change: 'lower', move: null, before: [4, 13], after: [6, 8] }), still: () => card(S, { what: 'still', up: false, why: 'none', move: null }), up: () => card(S, { what: 'still', up: true, by: 1 }), yours: () => card(S, { what: 'yours', move: 'fits' }), goal: () => card(S, { what: 'goal', rounds: goal, goal }), harder: () => card(S, { what: 'harder' }), dry: () => card(S, { what: 'dry', place: seen }), decided: () => F.decidedTest(), piece: () => F.pieceTest(), hide: () => TR.hide.open(), world: () => TR.world.open(),
       d1: () => skip(S, app, 1, 0), d7: () => skip(S, app, 7, 0), r1: () => skip(S, app, 0, 1), r10: () => skip(S, app, 0, 10), r120: () => skip(S, app, 0, rest)
     };
     for (const m of TR.params.moves.order) DO['l-' + m] = () => F.lesson(m); for (const id of TR.visitors()) DO['v-' + id] = () => F.visitor(id);
@@ -55,7 +55,7 @@
       <h3>Visitors</h3><div>${TR.visitors().map(id => b('v-' + id, TR.places[id].name)).join('')}</div>
       <h3>Sealed puzzles</h3><div>${b('pair', 'A pair')}${b('set', 'The solutions of a set')}${b('late', 'The scene of round 120')}</div>`}
       <h3>Climb</h3><div>${b('climb', 'From the start')}${b('high', 'From rung 11')}${b('end', 'A good card')}${b('low', 'A short one')}</div>
-      <h3>On the card after a round</h3><div>${b('stuck', 'Tough lately')}${b('counted', 'Counted again')}${b('still', 'Standing still')}${b('up', 'Higher again')}${b('yours', 'A question is yours')}${b('goal', 'Goal reached')}${b('harder', 'Harder?')}${b('dry', 'Nothing new here')}</div>
+      <h3>On the card after a round</h3><div>${b('stuck', 'Tough lately')}${b('counted', 'Counted again')}${b('still', 'Standing still')}${b('up', 'Higher')}${b('yours', 'A question is yours')}${b('goal', 'Goal reached')}${b('harder', 'Harder?')}${b('dry', 'Nothing new here')}</div>
       <h3>Time</h3><div>${b('d1', 'A day on')}${b('d7', 'A week on')}${b('r1', 'A round on')}${b('r10', 'Ten rounds on')}${rest > 0 ? b('r120', 'To round 120') : ''}</div></div><button class="btn" data-act="close">Close</button>`, { label: 'Test tools', on: (a, x, close) => { if (!DO[a]) return; close(); if (F.screen) return; DO[a](); } });
   };
 
@@ -85,12 +85,13 @@
       loop: T.loop(S), log: S.debug || [], last: rows.slice(-60).map(r => [r.round, r.recipe, r.first === true ? 1 : r.passed ? 'pass' : r.skipped ? 'skip' + (r.why ? ' ' + r.why : '') : r.help ? 'help ' + r.help : r.first === null ? '' : 0, r.second === null ? '' : r.second ? 1 : 0, r.end, Math.round(r.ms / 1000), r.first === false ? r.answer : undefined])
     };
   };
-  /** Sends the report to the page's own database when this is the private test page, and always offers to copy it. */
+  /** Sends the report to the page's own database when this is the private test page, and offers to copy it if it isn't. */
   T.send = async function (S, quiet) {
+    if (quiet && !(TR.brand && TR.brand.test)) return false;      // by itself only in a test build
     const rep = await T.report(S); let stored = false;
     try { const c = globalThis.claude, db = c && c.use ? await Promise.race([c.use('db'), U.wait(quiet ? 1500 : 6000)]) : null; if (db) { await db.doc('reports/' + S.fileCode).set(JSON.parse(JSON.stringify(rep))); stored = true; } } catch (e) { /* the copy below still works */ }
     if (quiet) return stored;
-    if (stored) U.toast('The report is saved on this page. You can just say “done”.'); else await U.give(JSON.stringify(rep), 'Playtest report copied.');
+    if (stored) U.toast('The report is saved on this page. That’s all.'); else await U.give(JSON.stringify(rep), 'Playtest report copied.');
     return stored;
   };
 })();

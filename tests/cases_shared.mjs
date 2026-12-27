@@ -1,7 +1,7 @@
 /* What the third and the fourth build of the everyday cases and the ones that are kept back ask of every case (tests/cases3.test.mjs, tests/cases4.test.mjs, tests/cases5.test.mjs): one answer, near misses, lengths, words, tricks that read only the options,
    sentences of the laws, pictures without holes. What belongs to single cases stands in the three tests. */
 import fs from 'node:fs'; import { ok } from './load.mjs';
-export const FORMS = ['bet', 'objection', 'settle'], words = s => s.trim().split(/\s+/).length, f2 = x => x.toFixed(2), eq = (a, b) => Math.abs(a - b) < 1e-9, strip = s => s.replace(/^.*? was the better bet\. /, '');
+export const FORMS = ['bet', 'objection', 'settle'], words = s => s.trim().split(/\s+/).length, f2 = x => x.toFixed(2), eq = (a, b) => Math.abs(a - b) < 1e-9, strip = s => s.replace(/^.*? (?:was the better bet|is cheaper)\. /, '');
 export const nums = s => (String(s).match(/\d+(?:[.,:]\d+)*/g) || []).map(x => /^\d{1,3}(,\d{3})+$/.test(x) ? +x.replace(/,/g, '') : x.includes(':') ? x : +x);
 const banned = /doctor|disease|cancer|pill|medicine|church|god|pray|vote|election|party|president|war\b|beer|wine|drunk|\bkill|gun\b|\bsick\b|\bill\b|hospital|attribute|relation|invariant|hypothesis/i;
 /* The words of the four settings that are kept free of practice (params.case.held_settings): no practised story may name them, and only the stories of data/cases5.js play there. */
@@ -43,7 +43,7 @@ export function numbers(TR, again, zero, fact) {
 /** The solution of a bet calls the better option by words that stand on that option: all bets of all builds. */
 export function named(TR) {
   const low = s => s.toLowerCase().replace(/[“”.!?]/g, '').trim(); let n = 0;
-  for (const i of TR.places.bet.ideas) for (let s = 1; s <= 40; s++) { const it = TR.make('bet', i.id, 1 + s % 12, s); if (!it) continue; const d = it.data, better = low(d.opts[it.answer]); for (const k of ['say', 'why']) { const m = /^(?:“([^”]+)”|(.+?)) was the better bet\. /.exec(d[k]), name = m && low(m[1] || m[2]).replace(/^the /, ''); n++; ok(!!name && better.includes(name), `${i.id}: the solution says “${m && (m[1] || m[2])}”, and the option says “${d.opts[it.answer]}”`); } }
+  for (const i of TR.places.bet.ideas) for (let s = 1; s <= 40; s++) { const it = TR.make('bet', i.id, 1 + s % 12, s); if (!it) continue; const d = it.data, better = low(d.opts[it.answer]); for (const k of ['say', 'why']) { const m = /^(?:“([^”]+)”|(.+?)) (?:was the better bet|is cheaper)\. /.exec(d[k]), name = m && low(m[1] || m[2]).replace(/^the /, ''); n++; ok(!!name && better.includes(name), `${i.id}: the solution says “${m && (m[1] || m[2])}”, and the option says “${d.opts[it.answer]}”`); } }
   return n;
 }
 

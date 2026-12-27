@@ -259,7 +259,7 @@
 
   TR.place({
     id: 'barter', name: 'Swap your way', version: 1,
-    how: 'The bubble of a stall says what is wanted there, the table what you get for it. Tap the stalls in the order in which you want to go, the same one again if you like. Tap the last one in the row to take it back. Swap walks your way with the things in your cart. Nothing is added up before that.',
+    how: 'The bubble of a stall says what is wanted there, the table what you get for it. Tap the stalls in the order in which you want to go, the same one again if you like. Tap the last one in the row to take it back. “Swap” walks your way with the things in your cart. Nothing is added up before that.',
     levels: ['Who wants what?', 'Don’t swap it all', 'Nothing left over', 'It melts on the way', 'Take it to sell it', 'Once round the market'],
     ideas: [], script: {}, controls: () => null, THING, first, price, stop, swap, reach, solve, end, circle, gives, likes, ledger, verdict, worth, some, an, one, more, num, cap, list, LET, amounts, sum,
     start: () => ({ way: [] }), plate, tools,

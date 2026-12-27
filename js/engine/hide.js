@@ -10,14 +10,14 @@
                                            asked: the number the friend has to answer for · needs, gets: tests; needs is also what the friend hears (“Two tests would have done.”) · tricky, 0 to 1: how often the simplest guess after any two runs is wrong · take: the card that has to go so that it works (counted from 0, the last one that will do), or null · part: the friend's puzzle · runs: as runs() gives them, and show: true if this run can be the one the friend sees first
      TR.hide.later(steps, shown, xs, then) the same in small bites between the taps; then(answer) once. A new call ends the one before; the function that comes back ends this one
      TR.hide.warm(then)                    makes the finder's list ready, in bites as well: to be called when the screen stands
-     TR.hide.code(steps, asked, shown, name) → "m1.a2x3.12.-.9~Doubler" · read(code) → { steps, asked, shown, name } or { why } · find(text) → the first code in any text, or null · item(code) → { item, title, name, code, steps, asked, shown } or { why }
+     TR.hide.code(steps, asked, shown, name) → "m2.k3v7wdc.9~Doubler": nobody can read the cards in it · key(steps, asked, shown) → "m1.a2x3.12.-", the machine in plain letters: the seed of its puzzle, and the first part of the codes that were sent before version 2; those still open · read(code) → { steps, asked, shown, name } or { why } · find(text) → the first code in any text, or null · item(code) → { item, title, name, code, steps, asked, shown } or { why }
      TR.hide.fetch(code, then) the same in small bites · ready() is the finder's list there · face(code) what the closed box looks like, without the list
      TR.hide.share(code, name) · end(h, r) · back(h, r)      texts: for the friend, the friend's last screen (html), the way back. h: what item(code) gave, r: the result of the puzzle
      TR.hide.keep(S, entry) · kept(S) · drop(S, code)        the machines a maker hid, the newest first: { code, name, … }
      TR.plainName(text, most)              a name as it may travel: letters, digits and single spaces, or '' */
 (function () {
   'use strict';
-  const TR = globalThis.TR, W = TR.worlds.machines, H = TR.hide = TR.hide || {}, VERSION = 1, LAST = 12, HIGH = 99, MARGIN = 0.25, TELLING = 3;      // the pad ends at 12, two digits come out at most, and a machine up to a quarter heavier is still as simple: as in data/ideas/probe.js
+  const TR = globalThis.TR, W = TR.worlds.machines, H = TR.hide = TR.hide || {}, VERSION = 2, LAST = 12, HIGH = 99, MARGIN = 0.25, TELLING = 3;      // the pad ends at 12, two digits come out at most, and a machine up to a quarter heavier is still as simple: as in data/ideas/probe.js
   const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i), XS = range(0, LAST), FEEDS = XS.map(x => [x]), text = x => x === null || x === undefined ? '' : String(x), set = () => TR.params.hide;
 
   /* ---------- the cards ---------- */
@@ -103,7 +103,7 @@
   }
 
   /* ---------- the friend's puzzle ---------- */
-  const front = (steps, asked, shown) => `m${VERSION}.${steps.map(([op, k]) => kind(op)[1] + k).join('')}.${asked}.${shown === null ? '-' : shown}`;
+  const front = H.key = (steps, asked, shown) => `m1.${steps.map(([op, k]) => kind(op)[1] + k).join('')}.${asked}.${shown === null ? '-' : shown}`;
   /** Cards inside a sentence: "+2, then triples, then never more than 8". Where that gets too long: "at most 8", and where that still does: "rest of 4". */
   const SHORT = { cap: 'at most ', least: 'at least ', to: 'missing to ', left: 'left after packs of ', only: 'packs of ' }, TINY = Object.assign({}, SHORT, { left: 'rest of ', '/': '÷', '*': '×' });
   const inside = steps => [{}, SHORT, TINY].map(brief => steps.map(s => s[0] === '+' || s[0] === '-' ? sign(s) : brief[s[0]] ? brief[s[0]] + s[1] : tell(s).replace(/^gives /, '')).join(', then '));
@@ -165,21 +165,37 @@
   const SIGNS = '0123456789ABCDEFGHKMNPQRSTUVWXY', VALUE = '0123456789.-atxdcfurpmgvqbhknsw', BROKEN = 'This code isn’t complete.', OTHER = 'This machine needs another version of the app.', FOOT = 'Made by the Chimera community';
   /** The last sign makes the sum of all signs, each times its place, a multiple of 31. So a changed letter never passes, nor do two that changed places; the same in every version of the code. */
   const value = c => { const i = VALUE.indexOf(c); return i < 0 ? { y: 10, e: 11 }[c] || 0 : i; }, seal = t => { const n = [...t].reduce((s, c, i) => s + (i % 30 + 1) * (value(c) + 1), 0), k = t.length % 30 + 1; return [...SIGNS].find(c => (n + k * (value(c.toLowerCase()) + 1)) % 31 === 0); };
+  /* Version 2 hides what is inside: the cards, the question and the shown run are one number, that number is scrambled (times MIX plus ADD, over the prime PRIME; BACK undoes it) and written with the 31 signs of the seal. The same machine has the same code everywhere. */
+  const PRIME = 27512614091, MIX = 17320508075, BACK = 2489344807, ADD = 9142135623, WIDE = 7, ONE = 226, MOST = ONE ** 3 * 13 * 14, LOW = SIGNS.toLowerCase();
+  const times = (a, b) => { let r = 0; for (const p of [b >= 2 ** 30 ? Math.floor(b / 2 ** 30) : 0, Math.floor(b / 2 ** 15) % 2 ** 15, b % 2 ** 15]) r = (r * 2 ** 15 + a * p) % PRIME; return r; };      // no step gets above 2 ** 53
+  const pack = (steps, asked, shown) => { let n = 0; for (let i = 2; i >= 0; i--) n = n * ONE + (steps[i] ? 1 + KINDS.indexOf(kind(steps[i][0])) * 25 + steps[i][1] : 0); n = (n * 13 + asked) * 14 + (shown === null ? 0 : shown + 1); n = (times(n, MIX) + ADD) % PRIME; let t = ''; for (let i = 0; i < WIDE; i++) { t = LOW[n % 31] + t; n = Math.floor(n / 31); } return t; };
+  function unpack(t) {
+    let n = 0; for (const c of t) { const v = LOW.indexOf(c); if (v < 0) return null; n = n * 31 + v; } if (n >= PRIME) return null; n = times((n - ADD + PRIME) % PRIME, BACK); if (n >= MOST) return null;
+    const shown = n % 14 - 1, asked = Math.floor(n / 14) % 13, steps = []; n = Math.floor(n / 182); for (let i = 0; i < 3; i++) { const v = n % ONE; n = Math.floor(n / ONE); if (v) { const k = KINDS[Math.floor((v - 1) / 25)]; if (!k || steps.length < i) return null; steps.push([k[0], (v - 1) % 25]); } }
+    return steps.length ? { steps, asked, shown: shown < 0 ? null : shown } : null;
+  }
   H.code = function (steps, asked, shown, name) {
-    if (!steps.length || !steps.every(card) || !Number.isInteger(asked)) return null; const t = front(steps, asked, shown === undefined ? null : shown), n = TR.plainName(name, set().name_most); return `${t}.${seal(t)}${n ? '~' + n.replace(/ /g, '_') : ''}`;
+    if (!steps.length || !steps.every(card) || !Number.isInteger(asked)) return null; const t = `m${VERSION}.${pack(steps, asked, shown === undefined ? null : shown)}`, n = TR.plainName(name, set().name_most); return `${t}.${seal(t)}${n ? '~' + n.replace(/ /g, '_') : ''}`;
   };
   H.read = function (code) {
-    const m = /^(m(\d{1,2})\.([a-z0-9.-]{1,60}))\.([a-z0-9])(?:~(.*))?$/i.exec(text(code).slice(0, 200)), t = m && m[1].toLowerCase(); if (!m || seal(t) !== m[4].toUpperCase()) return { why: BROKEN }; if (+m[2] !== VERSION) return { why: OTHER };
+    const m = /^(m(\d{1,2})\.([a-z0-9.-]{1,60}))\.([a-z0-9])(?:~(.*))?$/i.exec(text(code).slice(0, 200)), t = m && m[1].toLowerCase(); if (!m || seal(t) !== m[4].toUpperCase()) return { why: BROKEN }; const name = TR.plainName(text(m[5]).replace(/_/g, ' '), set().name_most); if (+m[2] > VERSION || !+m[2]) return { why: OTHER };
+    if (+m[2] === 2) { const q = m[3].length === WIDE && unpack(m[3].toLowerCase()); return !q || /^m0/i.test(code) ? { why: BROKEN } : fair(q, name); }
     const q = /^((?:[a-z]\d{1,2}){1,9})\.(\d{1,2})\.(\d{1,2}|-)$/.exec(m[3].toLowerCase()); if (!q) return { why: BROKEN }; const steps = q[1].match(/[a-z]\d+/g).map(c => [(KINDS.find(k => k[1] === c[0]) || [])[0], +c.slice(1)]), asked = +q[2], shown = q[3] === '-' ? null : +q[3];
-    if (!steps.every(card) || steps.length > set().cards_most) return { why: OTHER }; if (front(steps, asked, shown) !== t) return { why: BROKEN }; const { ask } = look(steps); if (!ask.includes(asked) || shown !== null && (!ask.includes(shown) || shown === asked)) return { why: OTHER };
-    return { steps, asked, shown, name: TR.plainName(text(m[5]).replace(/_/g, ' '), set().name_most) };
+    if (!steps.every(card) || steps.length > set().cards_most) return { why: OTHER }; if (front(steps, asked, shown) !== t) return { why: BROKEN }; return fair({ steps, asked, shown }, name);
   };
-  const WHOLE = /(?:^|[^a-z0-9])(m\d{1,2}\.(?:[a-z]\d{1,2}){1,9}\.\d{1,2}\.(?:\d{1,2}|-)\.)([a-z0-9])(?![a-z0-9])(?:~([a-z0-9_]{1,60}))?/gi, SOME = /(?:^|[^a-z0-9])(m\d{1,2}\.[a-z]\d[a-z0-9.~_-]{0,60})/i, NEWER = /(?:^|[^a-z0-9])(m\d{1,2}(?:\.[a-z0-9-]{1,40}){3,8})/gi;
+  /** A machine this version can lay, with a question a friend can be asked. */
+  function fair({ steps, asked, shown }, name) {
+    if (!steps.every(card) || steps.length > set().cards_most) return { why: OTHER }; const { ask } = look(steps); if (!ask.includes(asked) || shown !== null && (!ask.includes(shown) || shown === asked)) return { why: OTHER };
+    return { steps, asked, shown, name };
+  }
+  /** The same machine as this version writes it. */
+  const now = code => { const q = H.read(code); return q.steps ? H.code(q.steps, q.asked, q.shown, q.name) : code; };
+  const WHOLE = /(?:^|[^a-z0-9])(m1\.(?:[a-z]\d{1,2}){1,9}\.\d{1,2}\.(?:\d{1,2}|-)\.|m2\.[a-z0-9]{7}\.)([a-z0-9])(?![a-z0-9])(?:~([a-z0-9_]{1,60}))?/gi, SOME = /(?:^|[^a-z0-9])(m\d{1,2}\.[a-z]\d[a-z0-9.~_-]{0,60}|m2\.(?=[a-z]{0,6}\d)[a-z0-9]{4,7}(?![a-z0-9])[a-z0-9.~_-]{0,40})/i, NEWER = /(?:^|[^a-z0-9])(m\d{1,2}(?:\.[a-z0-9-]{1,40}){2,8})/gi;
   /** The first machine in a pasted text, written as code() writes it. If there is only a broken one: that one, so that item() can say what is wrong. */
   H.find = function (t) {
     t = text(t).slice(0, 2e5).replace(/%7e/gi, '~').replace(/[\u00ad\u200b-\u200d\u2060\ufeff]/g, '').replace(/[\u2010-\u2015\u2212]/g, '-').replace(/\s{0,9}\.\s{1,9}/g, '.').split(FOOT).join(' '); let first = null;      // what a messenger, a keyboard or a field without line breaks may have done to it
     for (const m of t.matchAll(WHOLE)) { const c = m[1].toLowerCase() + m[2].toUpperCase(), q = H.read(m[3] ? c + '~' + m[3] : c); if (q.steps) return H.code(q.steps, q.asked, q.shown, q.name); if (!first) first = c; }
-    for (const m of t.matchAll(NEWER)) for (let l = m[1].split('.'); l.length > 3; l.pop()) if (H.read(l.join('.')).why === OTHER) return l.join('.');      // of a later version, whatever its fields are: the last sign is right
+    for (const m of t.matchAll(NEWER)) for (let l = m[1].split('.'); l.length > 2; l.pop()) if (H.read(l.join('.')).why === OTHER) return l.join('.');      // of a later version, whatever its fields are: the last sign is right
     const some = !first && SOME.exec(t); return first || some && some[1] || null;
   };
   function* puzzle({ steps, asked, shown }) { const k = yield* study(steps); if (shown !== null && decoy(k.b, shown).no) return null; const q = (yield* questions(k, shown)).find(q => q.a === asked); return q ? yield* make(k, q, shown) : null; }
@@ -197,11 +213,11 @@
   H.face = function (code) { const q = H.read(code); if (q.why) return null; const r = TR.rng('hide:' + front(q.steps, q.asked, q.shown)); return { look: [r.int(W.bodies), r.int(W.faces), r.int(4), r.int(W.roofs)], asked: q.asked, shown: q.shown, name: q.name }; };
 
   /* ---------- what goes to a friend and comes back ---------- */
-  const link = code => `${TR.brand.address ? TR.brand.address + '#m=' + code : 'Code: ' + code}\n${FOOT}: <${TR.brand.chimera}>`;
+  const link = code => `${TR.brand.address ? TR.brand.address + '#m=' + now(code) : 'Code: ' + now(code)}\n${FOOT}: <${TR.brand.chimera}>`;
   H.share = (code, name) => { const n = TR.plainName(name, set().name_most); return `I hid a machine${n ? `: “${n}”` : ''}. Can you crack it?\n${link(code)}`; };
   /** "3 tests": the friend's own ones, without those that the box made after a wrong answer. */
   const tests = r => { const w = r.work || {}, n = (w.fed || []).filter((q, i) => q !== 'r' && !(w.plus || []).includes(i)).length; return n ? `${n} ${n === 1 ? 'test' : 'tests'}` : ''; };
-  const how = r => { const n = tests(r); return r.helped ? 'with a hint' + (n && ' and ' + n) : (r.first ? '' : 'on the second try, ') + (n ? 'with ' + n : 'without a test'); };
+  const how = r => { const n = tests(r); return r.helped ? 'with help' + (n && ' and ' + n) : (r.first ? '' : 'on the second try, ') + (n ? 'with ' + n : 'without a test'); };
   /** The friend's last screen: the open box, what was in it, and the reply as it will be sent. Whoever tried a machine of their own gets the way back to it instead. */
   H.end = function (h, r) {
     const n = h.name ? `“${TR.esc(h.name)}”` : 'The machine', left = r.skipped && !r.solved, S = TR.app && TR.app.state, own = !!S && H.kept(S).some(x => x.code === h.code), d = h.item.data, hide = typeof H.open === 'function' ? own ? '<button class="btn go" data-hide>Back to your machine</button>' : '<button class="btn" data-hide>Hide one yourself</button>' : '';
@@ -211,7 +227,7 @@
   H.back = (h, r) => `${r.solved ? `Cracked ${h.name ? `“${h.name}”` : 'your machine'} ${how(r)}` : `${h.name ? `“${h.name}”` : 'Your machine'} beat me`}. Your turn.\n${link(h.code)}`;
 
   /* ---------- the machines a maker hid ---------- */
-  const shelf = S => { const m = S.made = S.made || {}; return m.machines = Array.isArray(m.machines) ? m.machines : []; };
+  const shelf = S => { const m = S.made = S.made || {}; m.machines = Array.isArray(m.machines) ? m.machines : []; for (const x of m.machines) if (/^m1\./.test(x.code)) x.code = now(x.code); return m.machines; };      // hidden before version 2: from now on it goes out as the others do
   H.kept = S => shelf(S).slice();
   H.drop = (S, code) => { S.made.machines = shelf(S).filter(x => x.code !== code); };
   H.keep = (S, entry) => { S.made.machines = [Object.assign({}, entry)].concat(shelf(S).filter(x => x.code !== entry.code)).slice(0, TR.params.world.kept); };

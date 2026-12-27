@@ -259,7 +259,7 @@
 
   /* ---------- a chain with one gold bead ---------- */
   G.chain = {
-    rule: d => `Take ${d.max === 2 ? 'one or two' : 'one, two or three'} beads from one end of the chain. Who gets the gold one wins.`,
+    rule: d => `Take ${d.max === 2 ? 'one or two' : d.max === 3 ? 'one, two or three' : 'one to ' + num(d.max)} beads from one end of the chain. Who gets the gold one wins.`,
     why: () => 'Tap a bead near one end. It goes with all beads outside of it.',
     key: (d, s) => [d.gold - s.l, s.r - d.gold].sort((a, b) => a - b).join(),
     moves(d, s) { const o = [], n = s.r - s.l + 1, t = s.t % 2, put = (id, l, r) => { const take = s.take.slice(); for (let i = s.l; i <= s.r; i++) if (i < l || i > r) take.push([i, t]); o.push([id, { l, r, take, t: s.t + 1 }]); }; for (let k = 1; k <= Math.min(d.max, n); k++) put('L' + k, s.l + k, s.r); for (let k = 1; k <= Math.min(d.max, n); k++) put('R' + k, s.l, s.r - k); return o; },
@@ -309,7 +309,7 @@
   };
   const P = TR.place({
     id: 'last', name: 'Last move', version: 2,
-    how: 'Make one move by tapping on the board, then tap Play. After that the Rival answers and the game is played to its end.',
+    how: 'Make one move by tapping on the board, then tap “Play”. After that the Rival answers and the game is played to its end.',
     levels: ['Win at once', 'Win next time', 'Leave a lost position', 'Perhaps no move wins', 'A new board', 'A new way to win'],
     ideas: [], script: {}, games: G, all, line, look,
     controls: () => ({

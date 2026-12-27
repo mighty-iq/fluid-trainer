@@ -13,7 +13,10 @@
     const R = d.t.length, C = d.t[0].length, gap = 5, w = Math.min(box.w, 520), cw = Math.floor(Math.min((w - gap * (C - 1)) / C, 190)), ch0 = Math.floor((box.h - gap * (R - 1)) / R), ch = Math.min(ch0, Math.round(cw * (C > 2 ? 1 : 0.62)), 130);
     return { R, C, gap, cw: Math.min(cw, Math.round(ch * 2.7)), ch };
   }
+  /** The piece beside the gap. The ideas measure their puzzles against it, and a guided puzzle starts with it; no other one does: what is right in it would be right by the neighbour's grace. */
   const start = d => { const [i, j] = d.gap, near = [[i, j - 1], [i - 1, j], [i, j + 1], [i + 1, j]].map(([a, b]) => d.t[a] && d.t[a][b]).find(Boolean); return (near || d.t.flat().find(Boolean)).slice(); };
+  /** What stands in the gap at first: drawn from the recipe, every dial for itself, so that each is right by luck only as often as it has positions, on every height (one and the same piece would be right too often: fillings are empty or full far more often than striped). Never a piece that is on the table, and never the answer. */
+  const drawn = it => { const r = TR.rng('gap ' + (it.recipe || JSON.stringify(it.data.t))), out = it.data.t.flat().filter(Boolean).concat([it.answer]).map(W.look); for (;;) { const p = W.lo.map((lo, f) => r.range(lo, W.hi[f])); if (!out.includes(W.look(p))) return p; } };
   const fig = (a, g, o) => W.draw(a, { w: g.cw - 10, h: g.ch - 10 }, Object.assign({ max: 58 }, o));
   /** What stands in a cell; `other` is what a wrong rule would put there. */
   function cell(d, i, j, piece, g, other) {
@@ -70,12 +73,12 @@
 
   const P = TR.place({
     id: 'missing', name: 'Missing piece', version: 1, ruleFits: true,
-    how: 'The keys change the piece in the gap: shape, filling, number and size. When it looks right to you, tap Check.',
+    how: 'The keys change the piece in the gap: shape, filling, number and size. When it looks right to you, tap “Check”.',
     levels: ['One thing changes', 'Two things change', 'The first row misleads', 'One thing decides', 'Three rules', 'One behind another'],
     ideas: [], script: {}, controls: () => null, reason, tempt, fair, start0: start,
     verdict: (rule, line) => rule.split(' ').length > 7 ? `“${cap(rule)}”? ${line} says no.` : `Your piece says: ${rule}. ${line} says no.`,
 
-    start: it => ({ p: start(it.data) }),
+    start: it => ({ p: it.idea === '_controls' ? start(it.data) : drawn(it) }),
     plate(it, w, box) { last = box; return table(it.data, w.p, box); },
     tools(it, w) {
       const part = b => `<div>${b.v.map(v => `<button class="key" data-do="${NAME[b.f]}${v}" aria-pressed="${w.p[b.f] === v}" aria-label="${W.word(b.f, v)}">${key(w.p, b.f, v)}</button>`).join('')}</div>`;

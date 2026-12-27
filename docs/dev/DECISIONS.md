@@ -186,7 +186,7 @@ Reasons and what was not followed: R22 §9. Where these lines differ from the bl
 - 2026-12-24 **Set and seen holds nothing back:** its three held ideas were taught by Switchboard or solved by copying. It isn't one of the six kinds of the draw, so nothing is lost.
 - 2026-12-24 **The works never lets chance decide:** at least ten figures in every row that counts, and "helps" or "harms" only where chance hardly gives such a difference. The app's first everyday case teaches the same.
 - 2026-12-24 **Read the rival loses the habit "what he hasn't played for longest":** ties decided it, and nobody finds it by eye.
-- 2026-12-25 **One first reviewer is enough for puzzle types.** Fable's second look found in the three pairs done the new way 20, 23 and 9 points (4, 2 and 2 serious), in the three done the old way 12, 18 and 22 (6, 3 and 6 serious): 52 against 52, 8 serious against 15. Without wishes 32 against 39. Per pair that is 17 with wishes, more than the 9 to 10 of the second build, but in both groups alike: the reason lies in the types and in a stricter checker, not in the missing reviewer. The short check after the last fixes found nothing serious in the first two pairs.
+- 2026-12-25 **One first reviewer is enough for puzzle types.** Fable's second look found with one first reviewer 20, 23 and 9 points in three pairs (4, 2 and 2 serious), with two first reviewers 12, 18 and 22 (6, 3 and 6 serious): 52 against 52, 8 serious against 15. Without wishes 32 against 39. Per pair that is 17 with wishes, more than the 9 to 10 of the second build, but in both groups alike: the reason lies in the types and in a stricter checker, not in the missing reviewer. The short check after the last fixes found nothing serious in the first two pairs.
 - 2026-12-25 **From now on every second first review runs on high instead of max,** compared the same way.
 - 2026-12-25 **Set and seen doesn't open yet.** No serious problem is left, but two new players in a row didn't understand how it starts. Its first four heights are redesigned: the wires are drawn at first.
 - 2026-12-25 **What the app shows after the second miss is called "Solution".** Three test players took it for their own answer.
@@ -253,3 +253,27 @@ Reasons and what was not followed: R22 §9. Where these lines differ from the bl
 - 2026-12-26 What broke?, curtains: the place of the telling curtain and the number of curtains are drawn once per puzzle, before a map is tried.
 - 2026-12-26 Do the same, grids: no card lies on a tray that no answer needs at that height or up to two higher; two Climb rungs (weeks 1 and 26) got a fresh puzzle of the same idea and height.
 - 2026-12-26 Words: "Can't be known", "Nothing more needed", "goes in / stays out"; main buttons that only check say Check, those that open the answers say Answer or Predict, the others name what happens.
+- 2026-12-26 **The whole level is looked at once every hundred puzzles**, two averages of a hundred, 400 apart, never with the start in them. What is compared is the difficulty at which two of three go right: the level itself still moves while the slips are learned. *About where it was* needs a quarter of a height less, *higher* 1.1 heights more; in between the card says nothing.
+- 2026-12-26 **The card about a kind speaks of the kind** ("Puzzles like …"), and *stays one step lower* takes off only what the level hasn't learned by itself since.
+- 2026-12-26 **A dotted line promises a third place only when one can come.** Two places are joined only then; an old line that must wait says so.
+- 2026-12-26 **The care of the start ends** 40 counted tries after it. Slippery players come within about one height in 300 tries; careful ones get puzzles 0.2 to 0.5 heights harder.
+- 2026-12-26 Tried and left out: following a change of 1.5 logits faster. With a third of the wander coming back it takes 58 puzzles down and 46 up; the goal of 45 both ways would cost more than that. It stays at 79 and 55.
+- 2026-12-26 **Not now** weighs a quarter of a miss from the third in ten puzzles on, if the puzzle wasn't a sure one (chance under 80 %; "under 50 %" never happens, because the app deals puzzles known at 60 to 90 %). **My rule fits too** counts for nothing twice in 20 puzzles, then like one solved with help.
+- 2026-12-26 **Play here and the shelf** say much about their own kind and 5 % about the general level; every fifth such puzzle uses up a try of the start, so who plays only there leaves the start as well.
+- 2026-12-26 **"Fewer of these?"** once per type, and not again for 60 rounds after "Keep them".
+- 2026-12-26 **Rematch** brings a sister back from a chance of 70 %; the shelf holds 20.
+- 2026-12-26 A question that comes back as a cue has to become *yours* anew; the You page and the card say the same.
+- 2026-12-26 "The next ones are a little easier" once a visit and only if it is so. A height reached is named once per place. A round in which a hill fell says so.
+- 2026-12-26 **The wall never says that it beats almost everybody:** by the app's own picture of beginners about one in seven would know one.
+- 2026-12-26 The look at the whole level begins anew in saves from before this round: their lines held another number.
+- 2026-12-26 The start check looks at *Harder* after round 4, not 2: since the third round's puzzle prepares a line, it stays as it is by design.
+- 2026-12-27 **Nothing counts as saved before its transaction has completed.** A failed write is tried once more over a new connection, then with every save and every five seconds; one bar on Play and on the card says so.
+- 2026-12-27 **A window never writes over a save of a newer version or of another player.** It stops and shows one page with Reload, also at the start.
+- 2026-12-27 **A code builds only what the app itself could deal:** heights outside the idea's own are refused. 13,258 recipes of the app still build.
+- 2026-12-27 **A damaged save is put right field by field;** what can't be shown stays untouched behind a page with three buttons.
+- 2026-12-27 Memory grows in the first rounds because each kind builds its rule tables once and keeps them; the tables level off. Left as it is.
+- 2026-12-27 **The numbers in a rule are compared with the game by program** (`tests/rules.test.mjs`): what a sentence allows is read from the text, what is allowed is found out by playing. It found one wrong rule, the bead chain of Last move at height 12.
+- 2026-12-27 **Missing piece: the first piece in the gap is drawn from the recipe,** every dial for itself. As a copy of the neighbour each dial was right in 40 to 68 %; one fixed plain piece would have had the right filling in up to 47 % on some heights. The ideas still measure themselves against the neighbour, so recipes and answers stay.
+- 2026-12-27 **“What decided it?” is asked only where the quick idea has a name,** and names it. Kinds whose sentence can't name one (Impossible?, Switches and others) aren't asked in this stage; their chances count as before.
+- 2026-12-27 **Codes of hidden machines are scrambled (`m2.`).** They keep nothing secret from somebody who reads the source; they stop an accidental look. `m1.` codes open the same puzzles as before.
+- 2026-12-27 The digest of *Bet* was written anew: labels for the bars of four stories, and the shoes are a sum without a hundred dots. No answer and no recipe changed.

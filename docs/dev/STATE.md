@@ -12,7 +12,7 @@ End of phase 2; PLAN v4 is approved. Phase 3 runs: the review of everything befo
 - Last test build: commit 428f0be.
 
 ## In progress
-At most four helpers at once. After a restart SendMessage to the id; if its settings are lost, start a new one with the same brief. Helpers that wait for a web page stop everything: no web without the owner.
+After a restart SendMessage to the id; if its settings are lost, start a new one with the same brief. Helpers that wait for a web page stop everything: no web without the owner.
 - **Fixes after the last look at engine and puzzles: all merged** (commit 428f0be, 26 December, 18:55 UTC): flow, the new level, puzzles. Old saves go on.
 - **Phase 3: all reviews of `frozen/r1` (428f0be) are in** (notes `review-r1-engine-A, -engine-B, -words, -privacy, -play, -code.md`). Fixes decided in `R1-FIX.md`; builders, each with notes `r1-fix-<part>-notes.md`: **E** engine (af0449d5792016669), **W** words and release switch (a968d64edc07aa0d6), **C** saves, codes, clocks (ac0a0296ee71bad33). All work in this folder, uncommitted; copies in `safety/r1-fix/`. **G** (what the player saw) starts when E is finished.
 - Then: commit, short check of the fixes (engine by both models, the rest by one), two new players (Haiku), `node tests/run.mjs --browser --full`, release table, build log (`scratch/build/build-log-isoline.md`), playbook, checklist page.
@@ -21,14 +21,10 @@ At most four helpers at once. After a restart SendMessage to the id; if its sett
 - Frozen copies in the private folder beside the repository, `frozen/`; pages for players: `nplist.py`, `nplist2.py` (cases), `nplisttest.py`; usage lines: `usage.py`; reviewers' programs: `revprog/`; safety copies: `safety/`.
 All working files: `scratch/build/` (git-ignored, only in this container).
 
-## How types are reviewed (switched on 24 December 2026, 15:52 UTC; the rules changed because of USAGE.md)
-- **Old way** (two reviewers, fixes, Fable's second round, new player): Strings, Networks, Table (unspoken, hands). They had reviewers already.
-- **New way** (one Opus review and one new player on the same commit, fixes, Fable's check, last fixes, a short check by Opus high for several pairs, one new player): first switch and mix, then works and setseen, then rival and constraint; everything after that too. Sealed puzzles, engine, scoring and measurement keep two reviewers.
-- **Comparison, 25 December:** Fable's second look found 12, 22, 18 points (6, 6, 3 serious) the old way and 20, 23, 9 (4, 2, 2 serious) the new way; the short check found nothing serious in the first two pairs. One reviewer stays, unless the owner says otherwise.
-- **Effort test done** (DECISIONS, 25 December): first puzzle reviews run on **high** from now on.
+## How types are reviewed
+- New puzzle types: two first reviews (Opus and Fable, high) and a fresh player on one commit; fixes; a second look by Fable; last fixes; a short check. Changed types: one first review. Engine, scoring, measurement and sealed puzzles: always two reviewers. Numbers behind this: DECISIONS, 25 December, and USAGE.md.
 - Every fix of a serious problem comes with a test that fails without it. A fix round changes only what the lists name.
-- **New types from now on: two first reviewers again** (Opus and Fable, high): the short check of films and cards found two serious points.
-- **At most four subagents at once** (since 25 December, 17:00 UTC).
+- Never more than four helpers at a time.
 
 ## Next steps
 1. Phase 3, on one frozen commit: code, play-through of the first two hours, new players (Haiku), items by sampling over all kinds, words and claims, privacy, install; then fixes, `node tests/run.mjs --browser --full`, table of every fixed requirement and every instruction in the brief, build log, lessons for the playbook.

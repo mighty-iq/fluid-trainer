@@ -64,7 +64,7 @@
 
   const P = TR.place({
     id: 'sequence.networks', name: 'Keep it going', world: 'a network', version: 1, ruleFits: true,
-    how: 'Only the lines count: who is joined to whom. Where a point is drawn means nothing, and where two lines cross there is no point. Everything you see is true. Find out how it goes on and tap the points themselves. Undo takes back a tap.',
+    how: 'Only the lines count: who is joined to whom. Where a point is drawn means nothing, and where two lines cross there is no point. Everything you see is true. Find out how it goes on and tap the points themselves. “Undo” takes back a tap.',
     levels: ['Along the lines', 'Some don’t pass it on', 'Back the way it came', 'Two at the same time', 'It remembers', 'All look at each other'],
     ideas: [], script: {}, controls: () => null, kinds: K, readings, reason, layout, face, cells, letter, NUM, cap, uniq, sorted, all, same,
 
@@ -219,7 +219,7 @@
     names: (D, p) => letter(p), tells: (D, p) => p === D.start ? 'the light starts here' : '',
     readings(D) {
       const R = path(D.g, D.start), t = R.tail.length, c = R.ring.length, l = R.tail.concat(R.ring), N = D.steps, last_ = R.ring[c - 1], L = [{ id: 'rule', w: 1, say: '', says: [at(R, N)], stop: null }], add = (id, x, p, how) => { if (x !== undefined) L.push({ id, w: 1, say: how, says: [x], stop: { p, id } }); };
-      add('whole', l[N % (t + c)], last_, `${cap(NUM[t + c])} points, one round`); if (D.g.n > t + c) add('every', l[N % D.g.n], last_, `${cap(NUM[D.g.n])} points, one round`); add('lap', l[N % c], D.start, `${cap(NUM[c])} from the start`); add('ring', R.ring[N % c], D.start, 'the ring from the first second'); add('near', at(R, N - 1), at(R, N - 1), ''); add('near', at(R, N + 1), at(R, N + 1), ''); return L;
+      add('whole', l[N % (t + c)], last_, `${cap(NUM[t + c])} points, one lap`); if (D.g.n > t + c) add('every', l[N % D.g.n], last_, `${cap(NUM[D.g.n])} points, one lap`); add('lap', l[N % c], D.start, `${cap(NUM[c])} from the start`); add('ring', R.ring[N % c], D.start, 'the ring from the first second'); add('near', at(R, N - 1), at(R, N - 1), ''); add('near', at(R, N + 1), at(R, N + 1), ''); return L;
     },
     any(D, a) { return { id: 'point', w: 9, says: a, stop: { p: a[0], id: 'point' } }; },
     faces: D => all(D.g.n).map(() => ({})), mine: (D, i, o) => Object.assign({}, o, { c: 'mine' }), go: (D, f) => light(f, D.start),

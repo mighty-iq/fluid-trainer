@@ -349,7 +349,7 @@
 
   const P = TR.place({
     id: 'impossible', name: 'Impossible?', version: 2,
-    how: 'Tap those that can reach the goal with the move shown, then Next. One more question follows. Both answers are checked together.',
+    how: 'Tap those that can reach the goal with the move shown, then “Next”. One more question follows. Both answers are checked together.',
     levels: ['Easy to try', 'Well hidden', 'Something else', 'Only some places', 'Looks hopeless', 'It stays, and yet …'],
     ideas: [], script: {}, systems: S, reach, far, way, attempt, stays, fits, steps, step, value, thing,
     controls: () => ({
@@ -401,7 +401,7 @@
       const D = item.data, g = sys(item), wrong = a.m.findIndex((x, i) => x !== D.can[i]), unit = g.unit, q = step(item, a.m), all = D.starts.map((_, i) => i);
       if (wrong >= 0) {
         const can = D.can[wrong], states = can ? way(D.sys, D.d, D.starts[wrong]) : attempt(D.sys, D.d, D.starts[wrong]), m = a.m.map((x, i) => i === wrong ? can : x), who = cap(name(item, wrong)), steps = this.walk(item, wrong, can ? states : [D.starts[wrong]].concat(states.slice(1)), a.m, null, false);
-        steps.push({ at: 'q', show: `<p>First the marks. The second question comes after them.</p>`, ok: false, t: steps[steps.length - 1].t });
+        steps.push({ at: 'q', show: `<p>First the marks. The second question comes after them.</p>`, second: true, ok: false, t: steps[steps.length - 1].t });
         return { end: 'breaks', say: can ? `${who} can: ${many(states.length - 1, unit)}, and it is done.` : states.length < 2 ? `${who} can’t move at all.` : g.near(D.d, states[states.length - 1]) >= g.near(D.d, way(D.sys, D.d, D.starts[wrong]).pop()) - 1e-9 ? `${who} can’t. This is as near as it gets.` : `${who} can’t. It never gets nearer than it was.`, steps, work: { p: 'mark', m, set: [wrong], s: null, again: 1 } };
       }
       if (!this.judge(item, a).right) {

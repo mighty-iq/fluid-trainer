@@ -313,6 +313,9 @@ The counts of "found" are the numbered points in each report, not single puzzles
 | Final review: privacy | reviewer | Opus | high | 250,949 | whole history and exports | 6 found, 1 serious | only reader |
 | Final review: playing the first hours | reviewer | Fable | max | 404,307 | whole app by hand, 60 puzzles, Climb, day 2, week 3 | 12 found, 2 serious | tokens since the last restart only; the one who found that a rule text contradicts its game |
 | Final review: code and robustness | reviewer | Fable | max | 409,706 | saves, codes, windows, clocks | 12 found, 4 serious | only reader; tokens since the last restart only |
+| Final fixes E: engine | builder | Opus | max | 244,326 | 15 points | tokens since the limit stopped it only | |
+| Final fixes W: words, release switch, privacy check | builder | Opus | high | 440,358 | whole app | 503 of 19,002 puzzles changed, words only | |
+| Final fixes C: saves, codes, clocks | builder | Opus | max | 418,074 | save, windows, codes, Daily | 8 points; found three more faults by its own tests | |
 
 "Last run": a restart of the machine at about 18:04 UTC stopped these six builders after two to three hours. They went on from their saved state, and only the part after the restart has a number.
 

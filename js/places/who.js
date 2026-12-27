@@ -305,7 +305,7 @@
 
   TR.place({
     id: 'who', name: 'Who has what', version: 1,
-    how: 'Tap a thing, then a field. Or tap only the field: the next free thing goes in; tap again for the one after it. The last free thing goes in by itself. If nothing is free, two people swap. After the things comes “?”: can’t be known. When every field is full, tap Check.',
+    how: 'Tap a thing, then a field. Or tap only the field: the next free thing goes in; tap again for the one after it. The last free thing goes in by itself. If nothing is free, two people swap. After the things comes “?”: can’t be known. When every field is full, tap “Check”.',
     levels: ['Traces on a table', 'Two people, one line', 'Behind the cloud', 'Sums and doors', 'Who was home?', 'Half right'],
     ideas: [], script: {},
     controls: () => ({ ask: 'Who has which pet?', level: 1, data: { people: [{ name: 'Ada', hair: 'bob', col: 0, has: [] }, { name: 'Bo', hair: 'crop', col: 1, has: [] }, { name: 'Cem', hair: 'curls', col: 2, has: [] }], kinds: [{ id: 'pet', things: ['dog', 'cat', 'fish'] }], clues: [{ t: 'has', k: 0, p: 0, x: 0 }, { t: 'not', k: 0, p: 1, x: 1 }], key: [0, 1], why: 'Ada has the dog. Bo doesn’t have the cat, so Bo has the fish. The cat is left for Cem.' }, answer: [[0, 2, 1]],

@@ -86,7 +86,7 @@ place('moving', 'Three cups', 'rule', 14, 'solver', 'Where will the Rival hide t
 
 place('lineup', 'The queue', 'true', 7, 'solver', 'Put people in one line from what each of them says.', 'place', 'spare clues; a clue about a clue', 'one line fits')
 place('who', 'Who has what', 'true', 8, 'solver', 'Give everybody their things until every sentence is true. Some of it can not be known.', 'tap cells', 'spare clues; "cannot be known"', 'model count')
-place('constraint', 'Constraint grids', 'true', 8, 'solver', 'Fill a small board so that every line obeys its clues.', 'tap cells', 'clues that act together', 'solution count is one', 'branded number puzzles: own clue types and names')
+place('constraint', 'Lamps and signs', 'true', 8, 'solver', 'Fill a small board so that every line obeys its clues.', 'tap cells', 'clues that act together', 'solution count is one', 'branded number puzzles: own clue types and names')
 place('truth', 'Truth-tellers', 'true', 9, 'solver', 'Some always lie, some never. Suppose, follow, look for the contradiction. Mostly pictures, few words.', 'tap', 'speakers who speak about what others would say', 'all cases tried')
 place('switch', 'Switchboard', 'true', 9, 'solver', 'Follow if-then wires. What must be on, what may be on?', 'tap', 'the converse trap; blockers', 'truth table')
 place('knows', 'Who knows?', 'true', 18, 'solver', 'A knows the shape, B knows the colour. "I don\'t know." "Now I do." Which card is it?', 'tap', 'more rounds of not knowing', 'elimination; talks that can be solved without the first sentence are dropped')
@@ -245,7 +245,7 @@ VISITORS = [
     ('Copycats', 'Rows of signs with mistakes in them. Who copied whose row, who worked alone, whose row do two go back to?', 'One is wrong, The queue', 'far', 'right or wrong'),
     ('One grain', 'Heaps on a slope and one grain. Where must it fall so that the slide brings the flag down?', 'Switchboard, Draw the after', 'far', 'right or wrong'),
     ('The bang', 'Listening posts show how much later each heard it. Where was the bang?', 'Crack the lock, Who has what', 'middle', 'right or wrong'),
-    ('Puppet', 'Handles on strings that each move several parts. Which ones make the puppet stand like its shadow?', 'Switchboard, Constraint grids', 'middle', 'right or wrong'),
+    ('Puppet', 'Handles on strings that each move several parts. Which ones make the puppet stand like its shadow?', 'Switchboard, Lamps and signs', 'middle', 'right or wrong'),
 ]
 HELD = dict(
     world='Glyphs (invented strokes, a light skin on the attribute engine): never trained, used for never-practised puzzles only',

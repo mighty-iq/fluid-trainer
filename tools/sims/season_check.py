@@ -33,7 +33,7 @@ TEXT_ONLY = {
     'hide.': 'tests/hide.test.mjs', 'world.': 'tests/world.test.mjs, not played before the World maker is built',
     'level.away_most': 'tests/level.test.mjs', 'round.visit_ends_after_minutes': 'screen test', 'round.suggest_stop_after': 'screen test', 'round.puzzles_min': 'reported, not steered',
     'round.harder.': 'played by check "harder"', 'round.easier.': 'screen test', 'goal_rounds_per_week': 'the three cells',
-    'recovery.skips_of_a_kind_before_asking': 'screen test', 'recovery.help_counts': 'tools/sims/start_check.mjs', 'recovery.skip_counts': 'tests/level.test.mjs', 'recovery.offer_harder.': 'tools/sims/start_check.mjs', 'start.beside_counts': 'tools/sims/start_check.mjs', 'start.slip': 'the usual rate of slipping, tests/season.test.mjs', 'novelty.own_tries_before_told': 'coin, pool file',
+    'recovery.skips_of_a_kind_before_asking': 'tests/flow.test.mjs', 'recovery.asks_again_after_rounds': 'tests/flow.test.mjs', 'recovery.shelf': 'tests/loop.test.mjs', 'recovery.rematch_from': 'tests/loop.test.mjs', 'recovery.not_now.': 'tests/level.test.mjs', 'recovery.objections.': 'tests/level.test.mjs', 'level.stands_at': 'tests/level.test.mjs', 'recovery.help_counts': 'tools/sims/start_check.mjs', 'recovery.skip_counts': 'tests/level.test.mjs', 'recovery.offer_harder.': 'tools/sims/start_check.mjs', 'start.beside_counts': 'tests/level.test.mjs', 'start.beside_for_a_try': 'tests/level.test.mjs', 'start.slip': 'the usual rate of slipping, tests/season.test.mjs', 'novelty.own_tries_before_told': 'coin, pool file',
     'case.words_max': 'text test', 'case.bets_where_the_first_impulse_is_right': 'bank test', 'case.claims_that_stand': 'bank test', 'case.bank_per_month': 'bank test',
     'ideas.in_': 'bank test', 'ideas.per_place_with_own_engine': 'bank test', 'ideas.held_back': 'register test',
     'puzzle.': 'generator tests', 'questions.per_puzzle': 'screen test',
@@ -65,7 +65,7 @@ class Level:
     def __init__(s):
         S, N = A['start'], A['level']; s.slips = N['slips']; s.S, s.N = S.d, N.d; [S[k] for k in ('luck', 'puzzles', 'a_try', 'above_hardest_solved')]; [N[k] for k in ('a_try', 'puzzles_differ', 'slips_change', 'law_counts', 'miss_takes_back', 'care_gone_after')]      # read once here, so that the check for unread numbers knows them
         s.guess = [[share * w, N['start'] + x, S['each'] ** 2, i] for i, (share, _) in enumerate(s.slips) for w, x in S['guesses']]
-        s.K, s.W = {}, {}; s.kinds, s.worlds = N['kinds'], N['worlds']; s.moves = (N['kind_moves'], N['world_moves']); s.tries, s.wait, s.run, s.top = S['puzzles'], S['doors_wait'], 0, N['zero']; s.settle()
+        s.K, s.W = {}, {}; s.kinds, s.worlds = N['kinds'], N['worlds']; s.moves = (N['kind_moves'], N['world_moves']); s.tries, s.wait, s.mild, s.run, s.top = S['puzzles'], S['doors_wait'], N['care_ends_after'], 0, N['zero']; s.settle()
     @staticmethod
     def read(x, sorts):
         pull, weight = x or (0, 0); every = m = q = 0
@@ -78,7 +78,7 @@ class Level:
         for _ in range(12):
             c = (a + b) / 2; a, b = (c, b) if sum(x[0] * sig(max(-60, min(60, 1.7 * (c - x[1]) / math.sqrt(x[2])))) for x in g) < every / 2 else (a, c)
         s.G = (a + b) / 2; s.v = sum(x[0] * (x[2] + (x[1] - mean) ** 2) for x in g) / every; s.slip = sum(x[0] * s.slips[x[3]][1] for x in g) / every
-    def careful(s): return s.G - A['level']['care'] * s.v / (1 + s.run)
+    def careful(s): return s.G - A['level']['care'] * s.v / (1 + s.run) * (1 if s.tries else s.mild / s.N['care_ends_after'])      # after the start it fades, whatever is missed
     def expected(s, k, w, b): _, _, o, v = s.apart(k, w); luck = s.S['luck']; return luck + (1 - s.slip - luck) * sig(s.flat(s.v + v + s.N['puzzles_differ'] ** 2) * (s.G + o - b))
     def tried(s, k, w, b, ok, part, hides, quick):
         N, S = s.N, s.S; (mk, vk), (mw, vw), o, v = s.apart(k, w); luck = S['luck']; x = part * (N['law_counts'] if hides else 1); most = A['lines']['right_first_time_expected']['before_the_name'] if hides else 1
@@ -99,7 +99,7 @@ class Level:
                 n = []
                 for j in range(len(s.slips)): c = [g for g in s.guess if g[3] == j]; t = sum(g[0] for g in c); m = sum(g[0] * g[1] for g in c) / t; n.append([t, m, sum(g[0] * (g[2] + (g[1] - m) ** 2) for g in c) / t, j])
                 s.guess = n
-        elif s.wait: s.wait -= 1
+        else: s.wait, s.mild = max(0, s.wait - 1), max(0, s.mild - 1)
         s.settle()
     def rest(s, days):
         for g in s.guess: g[2] = min(max(g[2], A['level']['away_most']), g[2] + A['level']['a_day'] ** 2 * days)

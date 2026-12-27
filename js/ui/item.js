@@ -8,7 +8,7 @@
           state, count, noSkip, onLabel, cue: a question that stands after the puzzle's own, unlimited: as many tries as it takes,
           sealed: one try, a verdict and nothing else · single: one try with the run, then on · help: true = Show me is there · helpKnown: its first page was seen, onHelpKnown()
           why: true = Skip asks for the reason before a first try · after: true = "What decided it?" may be asked once it is solved · quick: true = after a first try that was right, the quick answer can be watched
-          onState(st), onFirst(ok, answer, st) → { expected }, onUndoFirst(), onWrong(), onFitsNote(text), onPause(), onDone(result) }
+          onState(st), onFirst(ok, answer, st) → { expected }, onUndoFirst(), objects(): true if one more "My rule fits too" counts like a puzzle solved with help, onWrong(), onFitsNote(text), onPause(), onDone(result) }
      result: { recipe, first, second, solved, skipped, why: 'easy' | 'hard' | 'later' if it was asked, end, … as below, help: 0..3, helped: solved with help, helpBefore: help was taken before the first try,
                asked: null | { at, tap: what was tapped or null }, passed: "Pass" } */
   const HAND = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12.500V5a1.700 1.700 0 0 1 3.400 0v5.500l5 1.100a2.300 2.300 0 0 1 1.800 2.500l-.5 3.900a3.500 3.500 0 0 1-3.500 3h-3.700a3.500 3.500 0 0 1-2.900-1.500l-3.800-5.400a1.500 1.500 0 0 1 2.200-2z"/></svg>';
@@ -26,7 +26,7 @@
       <header class="ihead"><button class="icon" data-ui="pause" aria-label="Pause">${U.icon('pause')}</button>${middle(o)}<button class="icon" data-ui="help" aria-label="How this screen works">?</button></header>
       <main class="plate"><div class="stage" role="group"></div></main>
       <section class="slot"><div class="line"><div class="say" aria-live="polite"></div></div><div class="tools"></div></section>
-      <div class="look" hidden><i>${HAND}</i></div><footer class="bar"><button class="icon" data-ui="undo" aria-label="Undo">${U.icon('undo')}</button><button class="quiet ihelp" data-ui="show" hidden>${HAND}<span></span></button><button class="quiet" data-ui="skip">Skip</button><button class="quiet" data-ui="fits" hidden></button><button class="quiet" data-ui="quick" hidden>The quick answer?</button><span class="sp"></span><button class="go" data-ui="main"></button></footer></div>`;
+      <div class="look" hidden><i>${HAND}</i></div><footer class="bar"><button class="icon" data-ui="undo" aria-label="Undo">${U.icon('undo')}</button><button class="quiet ihelp" data-ui="show" hidden>${HAND}<span></span></button><button class="quiet" data-ui="skip">Skip</button><button class="quiet" data-ui="fits" hidden></button><button class="quiet" data-ui="quick" hidden>See the quick answer fail</button><span class="sp"></span><button class="go" data-ui="main"></button></footer></div>`;
     const E = { item: U.$('.item', root), stage: U.$('.stage', root), plate: U.$('.plate', root), slot: U.$('.slot', root), line: U.$('.line', root), say: U.$('.say', root), tools: U.$('.tools', root), undo: U.$('[data-ui=undo]', root), skip: U.$('[data-ui=skip]', root), fits: U.$('[data-ui=fits]', root), quick: U.$('[data-ui=quick]', root), show: U.$('[data-ui=show]', root), look: U.$('.look', root), bar: U.$('.bar', root), main: U.$('[data-ui=main]', root) };
     let box = null, known = !!o.helpKnown, asking = 0; const helps = TR.helps && TR.helps[item.place];
     E.item.classList.toggle('left', !!o.left);
@@ -48,8 +48,15 @@
     function draw(ms) {
       U.swap(E.stage, p.plate(item, st.work, box.plate), ms);
       U.swap(E.tools, p.tools(item, st.work, box.tools), ms);
-      E.stage.setAttribute('aria-label', p.words(item, st.work)); if (!busy && (st.phase === 'broke' || st.phase === 'closed' && o.single && !st.won) && !st.free) stopped();
+      reach(); E.stage.setAttribute('aria-label', p.words(item, st.work)); if (!busy && (st.phase === 'broke' || st.phase === 'closed' && o.single && !st.won) && !st.free) stopped();
       bar();
+    }
+    /** Large text on a very small screen: where something to tap lies below the edge, that half of the screen scrolls, and its lower edge fades as long as there is more. */
+    function reach() {
+      for (const x of [E.plate, E.tools]) {
+        const b = x.getBoundingClientRect(), low = U.$$('[data-do]', x).some(n => { const r = n.getBoundingClientRect(); return r.height && r.bottom + x.scrollTop - b.bottom > r.height / 4; }); x.classList.toggle('reach', low);
+        x.onscroll = low ? () => x.classList.toggle('end', x.scrollTop + x.clientHeight > x.scrollHeight - 4) : null; if (low) x.onscroll();
+      }
     }
     /** After a miss the screen was drawn anew (opened again, turned): the run stands where it stopped. */
     function stopped() {
@@ -89,6 +96,7 @@
     /** After a miss the old answer is still there: it has to change first. */
     const stuck = () => st.phase === 'second' && p.main(item, st.work).final && TR.same(value(), st.lastAnswer);
     function hint() { const m = p.main(item, st.work); E.line.className = 'line'; E.say.innerHTML = `<span>${TR.esc(stuck() ? 'That’s the answer from before. Change something.' : m.why || 'Give an answer first.')}</span>`; E.main.classList.remove('nudge'); void E.main.offsetWidth; E.main.classList.add('nudge'); }
+    const THERE = rest => `That idea ${rest}`;
     function talk() {
       const g = st.guide !== null ? item.guide[st.guide] : null; let kind = '', text = p.ask ? p.ask(item, st.work) : item.ask;
       if (answering() && g) text = g.say;
@@ -96,16 +104,19 @@
       else if (stuck()) text = p.again || 'Your answer is still there. Change something.';      // again: what a second try can do here
       else if (!answering()) { kind = st.phase === 'right' || st.phase === 'closed' && st.won ? 'ok' : st.phase === 'broke' ? st.free ? 'eq' : 'no' : st.phase === 'closed' || st.phase === 'told' && !item.retry && !st.shown ? 'no' : ''; text = st.verdict && no(st.verdict); }
       let html = `<span>${st.phase === 'told' ? '<span class="sol">Solution<span class="vh">. </span></span>' : ''}${TR.esc(text)}</span>`, sign = kind;      // so that nobody takes it for his own answer
-      if (answering() && !g && st.hint) { sign = 'hand'; html = st.hint === 1 ? `<span><b>${TR.esc(TR.moves.name[st.ask.move])}</b> ${TR.esc(st.ask.kind)}</span>` : `<span>${TR.esc(st.look.say)}</span>`; }
-      if (st.phase === 'right' && st.asked && !asking) { sign = 'hand'; html = st.asked.tap === null ? '<span><b>What decided it?</b> Tap it in the picture.</span>' : `<span>${TR.esc(st.asked.say)}</span>`; }
+      if (answering() && !g && st.hint) { sign = 'hand'; html = st.hint === 1 ? `<span><b>${TR.esc(TR.moves.name[st.ask.move])}</b> ${TR.esc(st.ask.kind)}</span>` : `<span>${TR.esc(st.look ? st.look.say : asks())}</span>`; }
+      if (st.phase === 'right' && st.asked && !asking) { sign = 'hand'; html = st.asked.tap === null ? `<span><b>What decided it?</b> ${st.asked.idea ? `Some would say “${TR.esc(st.asked.idea)}”. Tap what rules that out.` : 'Tap it in the picture.'}</span>` : st.asked.idea ? `<span><b>${THERE(TR.esc(st.asked.rest))}</b> ${TR.esc(p.why(item))}</span>` : `<span>${TR.esc(st.asked.say)}</span>`; }
       E.line.className = 'line ' + (sign === 'hand' ? 'hint' : kind);
       E.say.innerHTML = (sign ? `<i class="sign">${sign === 'hand' ? HAND : U.icon(sign)}</i>` : '') + html;
-      E.say.style.fontSize = ''; for (let k = 0.95; k > 0.74 && E.say.scrollHeight > E.line.clientHeight - (st.phase === 'told' ? 12 : 0); k -= 0.05) E.say.style.fontSize = k.toFixed(2) + 'em';      // a long verdict in large text
+      const long = () => E.say.scrollHeight > E.line.clientHeight - (st.phase === 'told' ? 12 : 0), fit = least => { E.say.style.fontSize = ''; for (let k = 0.95; k > least && long(); k -= 0.05) E.say.style.fontSize = k.toFixed(2) + 'em'; return !long(); };      // a long verdict in large text
+      if (st.phase === 'right' && st.asked && st.asked.tap !== null && st.asked.idea && !asking && !fit(0.84)) E.say.innerHTML = E.say.innerHTML.replace(THERE(TR.esc(st.asked.rest)), 'There it breaks.');      // the ring shows where
+      if (!fit(0.74) && st.phase === 'right' && st.asked && st.asked.tap !== null && st.asked.idea && !asking) { E.say.innerHTML = E.say.innerHTML.replace('<b>There it breaks.</b> ', ''); fit(0.74); }
     }
 
     /* ---------- Show me ---------- */
     /** A help or a verdict quotes the rule that comes to mind and shows where it breaks. As a question (“Always double”? The 16 says no.) new players took it for a tip, so here it says no at once. */
     const no = s => String(s).replace(/^“([^”]+)”\? (?!Try |No )/, 'Not “$1”. ');
+    const asks = () => p.ask ? p.ask(item, st.work) : item.ask;
     /** First the question, then where to look, then the whole rule. After a tap in the puzzle the last step is shown again before the next one comes. */
     function show() {
       if (!canHelp()) return; const n = st.help || 0;
@@ -113,7 +124,7 @@
       if (n && !st.hint) st.hint = Math.min(2, n);
       else if (n < 2) {
         if (st.helpBefore === undefined) st.helpBefore = st.tries === 0;
-        st.help = st.hint = n + 1; if (n === 0) st.ask = TR.helps.read(item); else { const l = helps.where(item, st.work); st.look = l ? Object.assign({}, l, { say: no(l.say) }) : { at: '', say: p.ask ? p.ask(item, st.work) : item.ask }; }
+        if (n === 0) st.ask = TR.helps.read(item); else { const l = helps.where(item, st.work); st.look = l ? Object.assign({}, l, { say: no(l.say) }) : { at: '', say: asks() }; } st.help = st.hint = n + 1;
       } else return U.sheet('<h2>The whole rule?</h2><p>It plays now, slowly, and this puzzle is over.</p><button class="btn go" data-act="tell">Show it. Counts as a miss.</button><button class="btn" data-act="close" data-first>Not yet</button>', { label: 'The whole rule', on: (a, b, close) => { if (a !== 'tell') return; close(); if (!canHelp()) return; giveUp(); } });
       TR.sound.play('tap'); talk(); bar(); save();
     }
@@ -132,15 +143,16 @@
       return wrong || null;
     }
     async function quick() {
-      const q = quickRun(); if (!q || busy) return; const own = st.work; st.quick = true; st.work = q.work; busy = true; E.item.classList.remove('won'); E.line.className = 'line'; E.say.innerHTML = '<span>The quick answer:</span>'; draw(); const r = p.run(item, q.answer, q.work); await play(r.steps); if (dead) return;
+      const q = quickRun(); if (!q || busy) return; const own = st.work; st.quick = true; st.work = q.work; busy = true; E.item.classList.remove('won'); E.line.className = 'line'; E.say.innerHTML = '<span>The quick answer:</span>'; draw(); const r = p.run(item, q.answer, q.work); await play(r.steps.filter(s => !s.second)); if (dead) return;      // second: a word about the second question, for who has it still before them
       st.work = own; E.line.className = 'line'; E.say.innerHTML = `<i class="sign quick">${U.icon('no')}</i><span><b>The quick answer.</b> ${TR.esc(q.say)}</span>`; bar(); save();
     }
 
     /* ---------- what decided it? ---------- */
-    /** Asked once after a solved puzzle, if one thing among three or more on the plate decided it. No verdict on the tap. */
+    /** Asked once after a solved puzzle, if one thing among three or more on the plate decided it. The question names the quick idea it is about; after the tap comes where that idea breaks, and the rule that holds. No verdict on the tap. */
     function decide() {
       if (!o.after || st.help || o.sealed || o.single || !helps || !helps.decided || st.asked !== undefined) return; const x = helps.decided(item, st.work); st.asked = null;
-      if (x && spot(x.at) && E.stage.contains(spot(x.at)) && things().length > 2) st.asked = { at: x.at, say: x.say, tap: null };
+      const y = TR.helps.named(x);
+      if (y && spot(x.at) && E.stage.contains(spot(x.at)) && things().length > 2) st.asked = { at: x.at, say: x.say, idea: y.idea, rest: y.rest, tap: null };
     }
     const things = () => [...new Map(U.$$('[data-at],[data-do]', E.stage).map(n => [n.dataset.at || n.dataset.do, n])).values()];
     function open() { const on = st.phase === 'right' && !!st.asked && st.asked.tap === null && !asking; E.item.classList.toggle('asking', on); if (on) for (const n of things()) { n.setAttribute('tabindex', '0'); n.setAttribute('role', 'button'); } }
@@ -157,7 +169,7 @@
           const n = s.at && U.$('[data-at="' + CSS.escape(s.at) + '"]', root); if (!n) continue;
           if (s.show !== undefined && s.show !== null) U.swap(n, s.show, Math.min(300, gap * 0.9));
           for (const x of U.$$('.lit', root)) if (!groups[i].some(q => U.$('[data-at="' + CSS.escape(q.at || '') + '"]', root) === x)) x.classList.remove('lit');
-          n.classList.add('lit'); if (s.ok === false) n.classList.add('bad');
+          n.classList.add('lit'); if (s.ok === false) n.classList.add('bad'); if (n.closest('.reach')) n.scrollIntoView({ block: 'nearest' });
         }
         if (!quick) { TR.sound.play(groups[i].some(s => s.ok === false) ? 'broke' : groups.length > 10 ? 'tick' : 'step', i); for (let t = 0; t < gap && !stopped && !dead; t += 40) await U.wait(40); }
       }
@@ -260,9 +272,9 @@
         }
         if (a === 'pause') { save(); return o.onPause && o.onPause(); }
         if (a === 'help') return U.sheet(`<h2>${TR.esc(p.name)}</h2><p>${TR.esc(p.how)}</p><button class="btn go" data-act="close">Got it</button>`, { label: 'How this screen works' });
-        if (a === 'fits') return U.sheet(p.ruleFits ? `<h2>My rule fits too</h2><p>Hold it against everything you were shown. Does it fit all of it? Then this puzzle doesn’t count for or against you.</p><label class="sm" for="fr">Your rule in a few words, if you like</label><input id="fr" type="text" maxlength="160" autocomplete="off"><div class="row"><button class="btn" data-act="close">Not quite</button><button class="btn go" data-act="yes">It fits all of it</button></div>`
-          : `<h2>Something is wrong here</h2><p>If the puzzle itself is wrong or can’t be read, it doesn’t count for or against you.</p><label class="sm" for="fr">What is wrong, if you like</label><input id="fr" type="text" maxlength="160" autocomplete="off"><div class="row"><button class="btn" data-act="close">It’s fine</button><button class="btn go" data-act="yes">Don’t count it</button></div>`,
-          { label: 'About this puzzle', on: (x, b, close, el) => { if (x !== 'yes') return; const t = U.$('#fr', el).value.trim(); st.fits = true; if (o.onUndoFirst) o.onUndoFirst(st); if (o.onFitsNote) o.onFitsNote(t); close(); U.toast('Noted. This one doesn’t count.'); bar(); save(); } });
+        if (a === 'fits') { const often = !!o.objects && o.objects(), so = 'You’ve said so more than once lately, so this one counts like one solved with help.'; return U.sheet(p.ruleFits ? `<h2>My rule fits too</h2><p>Hold it against everything you were shown. Does it fit all of it? ${often ? so : 'Then this puzzle doesn’t count for or against you.'}</p><label class="sm" for="fr">Your rule in a few words, if you like</label><input id="fr" type="text" maxlength="160" autocomplete="off"><div class="row"><button class="btn" data-act="close">Not quite</button><button class="btn go" data-act="yes">It fits all of it</button></div>`
+          : `<h2>Something is wrong here</h2><p>${often ? 'Is the puzzle itself wrong, or can’t it be read? ' + so : 'If the puzzle itself is wrong or can’t be read, it doesn’t count for or against you.'}</p><label class="sm" for="fr">What is wrong, if you like</label><input id="fr" type="text" maxlength="160" autocomplete="off"><div class="row"><button class="btn" data-act="close">It’s fine</button><button class="btn go" data-act="yes">${often ? 'Yes, it is wrong' : 'Don’t count it'}</button></div>`,
+          { label: 'About this puzzle', on: (x, b, close, el) => { if (x !== 'yes') return; const t = U.$('#fr', el).value.trim(); st.fits = true; if (o.onUndoFirst) o.onUndoFirst(st); if (o.onFitsNote) o.onFitsNote(t); close(); U.toast(often ? 'Noted. It counts like one solved with help.' : 'Noted. This one doesn’t count.'); bar(); save(); } }); }
       }
       if (d && !d.disabled && (answering() || st.phase === 'broke' && (p.plateAgain || E.tools.contains(d)))      /* plateAgain: a place whose hand works on the plate */) act(d.dataset.do);
     }

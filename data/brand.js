@@ -5,6 +5,7 @@ globalThis.TR.brand = {
   "line": "Puzzles for the kind of thinking you use when nothing you know fits.",
   "address": "",
   "draw": false,
+  "test": true,
   "dayOne": "2026-12-22",
   "chimera": "https://discord.gg/chmr",
   "chimeraLine": "Built by the Chimera community on Discord."

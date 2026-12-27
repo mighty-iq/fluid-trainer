@@ -162,7 +162,7 @@ const film = w.film && !w.won ? `<div class="${ID}-film" style="--n:${D.n}">${ra
     if (lap) { for (let k = lap; k <= D.T; k += lap) l.add(k); for (let i = 1; i < 4; i++) if (lap * i / 4 % 1 === 0) l.add(lap * i / 4); const r = Math.floor(D.T / lap) * lap; for (let i = r; i < D.T; i += D.T - r > 6 ? 2 : 1) l.add(i); } else for (let i = 0; i < D.T; i += Math.ceil(D.T / 14)) l.add(i);
     let s = [...l].filter(i => i <= D.T).sort((a, b) => a - b); if (s.length > 22) { const must = new Set(D.steps.concat(D.T)); s = s.filter((i, k) => must.has(i) || i === 0 || k % 2 === 0 || lap && i % lap === 0 && s.length < 40); } return s;
   }
-  const caption = (D, i, lap) => D.far ? `<span>${i === 0 ? 'start' : `step ${i}`}${lap && i && i % lap === 0 ? ` · ${i / lap === 1 ? 'one round' : num(i / lap) + ' rounds'}` : ''}</span>` : `picture ${i + 1}`;
+  const caption = (D, i, lap) => D.far ? `<span>${i === 0 ? 'start' : `step ${i}`}${lap && i && i % lap === 0 ? ` · ${i / lap === 1 ? 'one lap' : num(i / lap) + ' laps'}` : ''}</span>` : `picture ${i + 1}`;
   function walk(it, q) {
     const D = data(it), g = layout(D, last), steps = [], stop = q.stop, right = q.own === 0, lit = right ? ID + '-yes' : '';
     for (const i of stations(D, q)) {
@@ -177,8 +177,8 @@ const film = w.film && !w.won ? `<div class="${ID}-film" style="--n:${D.n}">${ra
 
   const P = TR.place({
     id: 'sequence.grids', name: 'Keep it going', world: 'pictures', version: 1, ruleFits: true, plateAgain: true,
-    how: 'The small pictures are a film. Draw the picture that is asked for: pick a colour, tap a cell; a second tap empties it. Sometimes it begins as a copy of the last picture, sometimes empty. Black cells stay. Play shows the film.',
-    levels: ['Every step the same', 'Walls, floors and light', 'It grows, hides, turns', 'One moves the other', 'How long is a round?', 'Two things at once'],
+    how: 'The small pictures are a film. Draw the picture that is asked for: pick a colour, tap a cell; a second tap empties it. Sometimes it begins as a copy of the last picture, sometimes empty. Black cells stay. “Play” shows the film.',
+    levels: ['Every step the same', 'Walls, floors and light', 'It grows, hides, turns', 'One moves the other', 'How long is a lap?', 'Two things at once'],
     ideas: [], script: {}, controls: () => null, rules: {},
 
     start(it) { const D = data(it); return { a: D.keep ? ending(D) : bare(D), ink: D.inks[0] }; },

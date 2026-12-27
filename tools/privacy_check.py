@@ -11,6 +11,7 @@ Usage
   python3 tools/privacy_check.py --hook REMOTE [URL] the pre-push hook form (ref lines on stdin)
   python3 tools/privacy_check.py --tree REF          every file at REF (a full pass; no commit data)
   python3 tools/privacy_check.py --zip FILE          every member of a zip (build zips with `git archive`)
+  python3 tools/privacy_check.py --release [FILE]    the playtest must be off by itself: in data/brand.js, or in FILE, which is then looked at like with --zip
   python3 tools/privacy_check.py --self-test         known-bad samples must fail, clean ones pass
   python3 tools/privacy_check.py --history [REF…]    every commit reachable from REF (default: all refs), as if pushed
   Any form may start with --repo PATH to check another clone (private values still come from this one).
@@ -25,7 +26,12 @@ It fails (exit 1) on any of these:
   - a home-folder path (a user folder under /home or /Users, the root user's home, a Windows user folder);
   - a time labelled UTC that lies after its commit's own time (a local clock written as UTC);
   - a session folder or session id (the harness's /tmp scratchpad path carries the chat session's id);
-  - camera or location metadata in an image (EXIF make, model or GPS; XMP GPS);
+  - a time with another offset than UTC, or with the short name of a zone;
+  - camera or location metadata in an image (EXIF make, model or GPS; XMP GPS), and any other text or date in a picture
+    (PNG text, EXIF artist or software, a comment): our pictures carry none;
+  - a browser string or a playtest report;
+  - six or more words in a row from BRIEF.md (as they stand there; titles and the like are let through by `allow_run`);
+  - any of these in the name of a file, a branch or a tag, or in what a tag says;
   - in a PDF (its information and its XMP): an author, creator or producer other than the Chimera community, a date that
     isn't marked as UTC, or information that can't be read (encrypted, or a filter this script doesn't know);
   - a file identical (SHA-256) to one the owner sent;
@@ -39,6 +45,7 @@ No private value lives in this file. They come from the environment or from the 
                         and /mnt/user-data/uploads when they exist)
   sha256: HEX           the hash of a file the owner sent
   allow_email: ADDRESS  a public address that may appear (for example in a vendored licence)
+  allow_run: TEXT       words that stand in BRIEF.md and may be public too (the title of a paper, a term)
 Environment: TZ, PRIVACY_STRINGS (separated by '|'), PRIVACY_SENT_DIRS (separated by ':').
 """
 import hashlib
@@ -57,7 +64,7 @@ ZERO = '0' * 40
 NOREPLY = re.compile(r'^(?:noreply@anthropic\.com|noreply@github\.com|(?:\d+\+)?[A-Za-z0-9-]+@users\.noreply\.github\.com)$', re.I)
 EMAIL = re.compile(r'(?<![\w.%+-])[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,24}\b')
 LINKS = re.compile(
-    r'(?:\b[\w-]+\.)?claude\.ai/[^\s)>\]"\'`]*'           # chats, sessions, artifacts, projects
+    r'claude\.ai/[^\s)>\]"\'`]*'                          # any host of it: chats, sessions, artifacts, projects
     r'|\bClaude-Session\s*:'                              # the harness's session-link line
     r'|\b(?:chatgpt\.com|chat\.openai\.com)/(?:share|c|g)/[^\s)>\]"\']*'
     r'|\bgemini\.google\.com/(?:share|app)/[^\s)>\]"\']*'
@@ -80,6 +87,26 @@ PRIVATE_NAMES = {'BRIEF.md', 'RULES.md', '.privacy.local'}
 IMAGE_EXT = re.compile(r'\.(png|jpe?g|webp|gif|tiff?|heic|avif)$', re.I)
 
 
+# Times that say where somebody is: an offset that isn't zero (noon on 1 January 2026 is the made-up time of the samples below), or the short name of a zone behind a clock time (the names of the whole world, so the list says nothing).
+OFFSET = re.compile(r'\b(?!2026-01-01T12:00:00)20\d\d-\d\d-\d\d[T ]\d\d:\d\d(?::\d\d(?:\.\d+)?)? ?[+\u2212-](?!00:?00\b)\d\d:?\d\d\b|\b(?:UTC|GMT) ?[+\u2212-] ?(?!0?0(?::?00)?\b)\d{1,2}(?::?\d\d)?\b')
+ZONE = re.compile(r'\b\d{1,2}[:.]\d\d(?::\d\d)?(?: ?[ap]\.?m\.?)? \(?(?:EET|EEST|CET|CEST|MET|MEST|WET|WEST|BST|IST|MSK|TRT|GST|PKT|ICT|WIB|SGT|HKT|PHT|JST|KST|AWST|ACST|ACDT|AEST|AEDT|NZST|NZDT|SAST|EAT|CAT|WAT|BRT|ART|CLT|CLST|COT|PET|NST|NDT|AST|ADT|EST|EDT|CST|CDT|MST|MDT|PST|PDT|AKST|AKDT|HST)\b')
+BROWSER = re.compile(r'(?<!user_agent=[\'"])Mozilla/\d\.\d \([^)\n]*;[^)\n]*\)')      # not the one a browser test gives itself
+PLAYTEST = re.compile(r'\\?"format\\?"\s*:\s*\\?"playtest\\?"')
+WORD = re.compile(r'[a-z0-9]+')
+RUN = 6
+MONTHS = {m: i + 1 for i, m in enumerate('January February March April May June July August September October November December'.split())}
+LONG_STAMP = re.compile(r'\b(\d{1,2}) (' + '|'.join(MONTHS) + r') (20\d\d),? (?:at )?(\d\d):(\d\d) ?UTC\b')
+
+
+def words_of(text):
+    text = re.sub(r'(?<![\w.])[a-z.]{1,40}~\d{1,3}~[\w.~-]{1,90}', ' ', text)      # the code of a puzzle isn't words
+    return WORD.findall(text.lower().replace('\u2019', '').replace("'", ''))
+
+
+def runs_of(words):
+    return zip(*(words[i:] for i in range(RUN)))
+
+
 UTC_STAMP = re.compile(r'\b(20\d\d-\d\d-\d\d)[ T](\d\d):(\d\d)(?::\d\d)?\s*(?:UTC|Z)\b')
 
 
@@ -92,9 +119,10 @@ def future_utc_stamps(text, commit_iso, slack_min=20):
     except ValueError:
         return []
     out = []
-    for m in UTC_STAMP.finditer(text):
+    for m in list(UTC_STAMP.finditer(text)) + list(LONG_STAMP.finditer(text)):
+        day = m.group(1) if '-' in m.group(1) else f'{m.group(3)}-{MONTHS[m.group(2)]:02d}-{int(m.group(1)):02d}'
         try:
-            t = _dt.datetime.strptime(f'{m.group(1)} {m.group(2)}:{m.group(3)}', '%Y-%m-%d %H:%M')
+            t = _dt.datetime.strptime(f'{day} {m.group(m.re.groups - 1)}:{m.group(m.re.groups)}', '%Y-%m-%d %H:%M')
         except ValueError:
             continue
         if (t - ct).total_seconds() > slack_min * 60:
@@ -121,7 +149,8 @@ def load_config_from(root):
 
 
 def load_config():
-    cfg = {'strings': [], 'sent_dirs': [], 'sha256': set(), 'allow_email': set()}
+    cfg = {'strings': [], 'sent_dirs': [], 'sha256': set(), 'allow_email': set(), 'runs': set()}
+    allow = []
     f = ROOT / '.privacy.local'
     if f.exists():
         for line in f.read_text(encoding='utf-8').splitlines():
@@ -139,6 +168,13 @@ def load_config():
                 cfg['sha256'].add(val.lower())
             elif key == 'allow_email':
                 cfg['allow_email'].add(val.lower())
+            elif key == 'allow_run':
+                allow.append(val)
+    brief = ROOT / 'BRIEF.md'
+    if brief.exists():
+        cfg['runs'] = {r for r in runs_of(words_of(brief.read_text(encoding='utf-8'))) if sum(w.isalpha() for w in r) >= 3}      # rows of numbers say nothing
+        for val in allow:
+            cfg['runs'] -= set(runs_of(words_of(val)))
     cfg['strings'] += [s for s in os.environ.get('PRIVACY_STRINGS', '').split('|') if s.strip()]
     cfg['sent_dirs'] += [s for s in os.environ.get('PRIVACY_SENT_DIRS', '').split(':') if s.strip()]
     for d in ('/mnt/user-data/attachments', '/mnt/user-data/uploads'):
@@ -176,10 +212,24 @@ def excerpt(text, m):
     return text[a:b].replace('\n', ' ')
 
 
+def lines_with(text, sign):
+    """The lines that hold a sign, so that a slow pattern isn't tried on the rest."""
+    i = text.find(sign)
+    while i >= 0:
+        a, b = text.rfind('\n', 0, i) + 1, text.find('\n', i)
+        b = len(text) if b < 0 else b
+        yield text[max(a, i - 400):min(b, i + 400)] if b - a > 2000 else text[a:b]
+        i = text.find(sign, min(b, i + 400) if b - a > 2000 else b)
+
+
+LINK_SIGNS = ('claude', 'chatgpt', 'openai', 'gemini', 'discord')
+
+
 def check_text(text, where, cfg, rep):
-    for m in LINKS.finditer(text):
+    low = text.lower()
+    for m in LINKS.finditer(text) if any(s in low for s in LINK_SIGNS) else ():
         rep.add(where, 'link to a chat, session or private page', excerpt(text, m))
-    for m in EMAIL.finditer(text):
+    for m in (m for part in lines_with(text, '@') for m in EMAIL.finditer(part)):
         addr = m.group(0).lower()
         if NOREPLY.match(addr) or addr in cfg['allow_email']:
             continue
@@ -190,7 +240,20 @@ def check_text(text, where, cfg, rep):
         rep.add(where, 'home-folder path', excerpt(text, m))
     for m in SESSION.finditer(text):
         rep.add(where, 'session folder or session id', excerpt(text, m))
-    low = text.lower()
+    for rule, what in ((OFFSET, 'a time that is not in UTC'), (ZONE, 'a time with the name of a zone'), (BROWSER, 'a browser string'), (PLAYTEST, 'a playtest report')):
+        for m in rule.finditer(text):
+            rep.add(where, what, excerpt(text, m))
+    if cfg.get('runs'):
+        w = words_of(text)
+        if not cfg['runs'].isdisjoint(runs_of(w)):
+            i = 0
+            while i <= len(w) - RUN:
+                j = i
+                while j <= len(w) - RUN and tuple(w[j:j + RUN]) in cfg['runs']:
+                    j += 1
+                if j > i:
+                    rep.add(where, 'words in a row from BRIEF.md', f'{j - i + RUN - 1} words, beginning with “{" ".join(w[i:i + 3])} …”')
+                i = j + 1
     for s in cfg['tz']:
         i = low.find(s.lower())
         if i >= 0:
@@ -200,7 +263,46 @@ def check_text(text, where, cfg, rep):
             rep.add(where, 'private string from .privacy.local or PRIVACY_STRINGS', '(value not shown)')
 
 
+def png_parts(data):
+    """(kind, content) of every part of a PNG that holds words, a date or EXIF."""
+    out, i = [], 8
+    while i + 8 <= len(data):
+        n, kind = int.from_bytes(data[i:i + 4], 'big'), data[i + 4:i + 8]
+        if kind in (b'tEXt', b'zTXt', b'iTXt', b'tIME', b'eXIf'):
+            out.append((kind.decode(), data[i + 8:i + 8 + n]))
+        i += n + 12
+    return out
+
+
+def image_text(data, where, rep):
+    """Our pictures carry no words and no dates at all, so any of them is a finding. The content isn't printed."""
+    if data[:8] == b'\x89PNG\r\n\x1a\n':
+        for kind, body in png_parts(data):
+            rep.add(where, 'text, a date or EXIF in a picture', kind + ('' if kind in ('tIME', 'eXIf') else ' ' + body.split(b'\x00')[0].decode('latin-1')[:40]))
+        return
+    try:
+        from PIL import Image, ExifTags
+        im = Image.open(io.BytesIO(data)); ex = im.getexif()
+        tags = dict(ex); tags.update(ex.get_ifd(0x8769))
+    except Exception:
+        if b'Exif\x00\x00' in data[:65536] or b'http://ns.adobe.com/xap' in data[:65536]:
+            rep.add(where, 'text, a date or EXIF in a picture', 'EXIF or XMP marker present')
+        return
+    for tag, val in tags.items():
+        if isinstance(val, (str, bytes)) and len(val) and tag not in (0x9000, 0xA000, 0x9101, 0xA300, 0xA301):      # versions and channel orders are no words
+            rep.add(where, 'text, a date or EXIF in a picture', ExifTags.TAGS.get(tag, hex(tag)))
+    for key in ('comment', 'xmp', 'XML:com.adobe.xmp', 'photoshop'):
+        if (im.info or {}).get(key):
+            rep.add(where, 'text, a date or EXIF in a picture', key)
+
+
+def check_name(name, where, cfg, rep):
+    """The name of a file, a branch or a tag: as it stands, and with its signs read as spaces."""
+    check_text(name + '\n' + re.sub(r'[-_./+]+', ' ', name), where + ' (its name)', cfg, rep)
+
+
 def image_meta(data, where, rep):
+    image_text(data, where, rep)
     try:
         from PIL import Image
     except ImportError:
@@ -292,6 +394,8 @@ def check_blob(data, path, where, cfg, rep, seen=None):
     name = path.rsplit('/', 1)[-1]
     if name in PRIVATE_NAMES:
         rep.add(where, 'file named like a private one', name)
+    if seen is not None:
+        check_name(path, where, cfg, rep)
     digest = hashlib.sha256(data).hexdigest()
     if digest in cfg['sha256']:
         rep.add(where, 'file identical to one the owner sent', digest[:16])
@@ -339,7 +443,7 @@ def commits_to_push(local_sha, remote_sha, remote):
 
 
 def check_commits(commits, cfg, rep):
-    seen = set()
+    seen, names = set(), set()
     for c in commits:
         short = c[:7]
         meta = git('show', '-s', '--format=%an%x00%ae%x00%cn%x00%ce%x00%ai%x00%ci%x00%B', c).split('\x00')
@@ -358,13 +462,45 @@ def check_commits(commits, cfg, rep):
             sha = fields.split()[3]
             path = paths.split('\t')[-1]
             if sha in seen:
+                if path not in names:
+                    check_name(path, f'commit {short}: {path}', cfg, rep)
+                names.add(path)
                 continue
+            names.add(path)
             seen.add(sha)
             data = git('cat-file', 'blob', sha, binary=True)
-            check_blob(data, path, f'commit {short}: {path}', cfg, rep)
+            check_blob(data, path, f'commit {short}: {path}', cfg, rep, seen)
             if b'\x00' not in data[:4096]:
                 for st in future_utc_stamps(data.decode('utf-8', 'ignore'), cd):
                     rep.add(f'commit {short}: {path}', 'a time labelled UTC lies after the commit (a local clock written as UTC?)', st)
+
+
+def check_ref(ref, sha, cfg, rep):
+    """A branch or a tag: its name, and what an annotated tag says and who made it."""
+    name = re.sub(r'^refs/(?:heads|tags|remotes)/', '', ref)
+    check_name(name, ref, cfg, rep)
+    if sha == ZERO or git('cat-file', '-t', sha, check=False).strip() != 'tag':
+        return
+    text = git('cat-file', 'tag', sha)
+    m = re.search(r'^tagger (.*) <(.*?)> \d+ ([+-]\d{4})$', text, re.M)
+    if m:
+        if not NOREPLY.match(m.group(2)):
+            rep.add(ref, 'tagger email is not a noreply address', m.group(2))
+        if m.group(3) != '+0000':
+            rep.add(ref, 'tagger time is not in UTC', m.group(3))
+    check_text(text, ref + ' message', cfg, rep)
+
+
+TEST_ON = re.compile(r'"test"\s*:\s*true|\bplaytest\s*:\s*true\b')
+TEST_OFF = re.compile(r'"test"\s*:\s*false')
+
+
+def check_release(text, where, rep):
+    """In a release the playtest is off until a player switches it on."""
+    if TEST_ON.search(text):
+        rep.add(where, 'playtest is on by itself in a release', 'build with: node tools/build.mjs --release')
+    elif not TEST_OFF.search(text):
+        rep.add(where, 'nothing says that the playtest is off', 'data/brand.js needs "test": false')
 
 
 def check_tree(ref, cfg, rep):
@@ -372,7 +508,7 @@ def check_tree(ref, cfg, rep):
         meta, path = line.split('\t', 1)
         kind, sha = meta.split()[1:3]
         if kind == 'blob':
-            check_blob(git('cat-file', 'blob', sha, binary=True), path, f'{ref}:{path}', cfg, rep)
+            check_blob(git('cat-file', 'blob', sha, binary=True), path, f'{ref}:{path}', cfg, rep, set())
 
 
 def self_test():
@@ -387,6 +523,11 @@ def self_test():
     good = ['https://discord.gg/chmr', 'Co-Authored-By: Claude <noreply' + '@anthropic.com>',
             'https://docs.claude.com/en/docs', 'home/away', 'tests/e2e/out/x.png', '12345+someone' + '@users.noreply.github.com',
             'file:///ho' + 'me/someone/parallax/js/ui/play.js', 'C:' + '\\Users\\username\\x']
+    zone, ua = 'E' + 'ST', 'Mozilla' + '/5.0 (X11; Linux x86_64) Gecko/1'
+    cfg['runs'] = set(runs_of(words_of('the green horse sleeps under my old kitchen table')))
+    bad += ['saved 2026-12-26T20:00:00' + '+05:30', 'at 2026-12-26 20:00 ' + '-0800', 'noon in UTC' + '+3', 'Sat Dec 26 20:00:01 ' + zone + ' 2026', 'at 8:15 pm ' + zone, '{"ua":"' + ua + '"}',
+            '{"format"' + ': "playtest","app":"1"}', '{\\"format\\"' + ':\\"playtest\\"}', 'so The green horse sleeps, under my chair']
+    good += ['2026-12-26T20:00:00+00:00', '2026-12-26 20:00 +0000', '20:00 UTC', 'pages 12:30 E' + 'STONIA', 'ratio 10:15 is best', "format: 'playtest'", 'a green horse sleeps under your old kitchen table', '2026-12-26 to 2026-12-28']
     ok = True
     for s in bad:
         rep = Report(); check_text(s, 'sample', cfg, rep)
@@ -415,11 +556,45 @@ def self_test():
         rep = Report(); check_blob(small_pdf(pack=pack), 'guide.pdf', 'sample', cfg, rep)
         if rep.items:
             ok = False; print('self-test: false alarm in a clean PDF', rep.items)
-        for what, args, rule in (('another author', {'author': 'Jane Doe'}, 'PDF author'), ('another author in the XMP', {'author': 'Jane Doe'}, 'XMP dc:creator'), ('a program that names itself', {'tool': 'Mozilla/5.0 (X11)'}, 'XMP xmp:CreatorTool'), ('a date with an offset', {'date': "D:20260101120000+02'00'"}, 'a PDF date'),
+        for what, args, rule in (('another author', {'author': 'Jane Doe'}, 'PDF author'), ('another author in the XMP', {'author': 'Jane Doe'}, 'XMP dc:creator'), ('a program that names itself', {'tool': 'Mozilla' + '/5.0 (X11)'}, 'XMP xmp:CreatorTool'), ('a date with an offset', {'date': "D:20260101120000+02'00'"}, 'a PDF date'),
                                  ('a date without a zone', {'date': 'D:20260101120000'}, 'a PDF date'), ('an XMP date with an offset', {'xdate': '2026-01-01T12:00:00+02:00'}, 'an XMP date'), ('a home folder in UTF-16', {'title': path16}, 'home-folder'), ('an encrypted PDF', {'more': b'<</Encrypt 9 0 R>>\n'}, 'an encrypted PDF')):
             rep = Report(); check_blob(small_pdf(pack=pack, **args), 'guide.pdf', 'sample', cfg, rep)
             if not any(x[1].startswith(rule) for x in rep.items):
                 ok = False; print(f'self-test: not caught in a PDF{" with packed streams" if pack else ""}: {what}')
+    # pictures: words, dates and EXIF, by hand, so that this works without Pillow
+    part = lambda kind, body: len(body).to_bytes(4, 'big') + kind + body + zlib.crc32(kind + body).to_bytes(4, 'big')
+    png = lambda *more: b'\x89PNG\r\n\x1a\n' + part(b'IHDR', b'\0\0\0\1\0\0\0\1\x08\0\0\0\0') + part(b'IDAT', zlib.compress(b'\0\0')) + b''.join(part(*m) for m in more) + part(b'IEND', b'')
+    tag = lambda code, text: b'II*\0\x08\0\0\0\1\0' + code.to_bytes(2, 'little') + b'\2\0' + len(text).to_bytes(4, 'little') + (26).to_bytes(4, 'little') + b'\0\0\0\0' + text
+    rep = Report(); check_blob(png(), 'a.png', 'sample', cfg, rep)
+    if rep.items:
+        ok = False; print('self-test: false alarm in a clean picture', rep.items)
+    planted = [('PNG text', 'a.png', png((b'tEXt', b'Author\0Jane Doe'))), ('packed PNG text', 'a.png', png((b'zTXt', b'Comment\0\0' + zlib.compress(b'hello')))), ('a PNG date', 'a.png', png((b'tIME', b'\x07\xea\x0c\x1a\x14\0\0'))), ('EXIF in a PNG', 'a.png', png((b'eXIf', tag(0x013B, b'Jane Doe\0'))))]
+    try:
+        from PIL import Image
+        for what, code in (('EXIF artist', 0x013B), ('EXIF date', 0x0132), ('EXIF software', 0x0131)):
+            o, e = io.BytesIO(), Image.Exif(); e[code] = 'Something'; Image.new('RGB', (2, 2)).save(o, 'JPEG', exif=e); planted.append((what, 'a.jpg', o.getvalue()))
+        o = io.BytesIO(); Image.new('RGB', (2, 2)).save(o, 'JPEG'); rep = Report(); check_blob(o.getvalue(), 'a.jpg', 'sample', cfg, rep)
+        if rep.items:
+            ok = False; print('self-test: false alarm in a clean photo', rep.items)
+    except ImportError:
+        print('self-test: photos not tried, Pillow is missing')
+    for what, name, data in planted:
+        rep = Report(); check_blob(data, name, 'sample', cfg, rep)
+        if not any(x[1].startswith('text, a date') for x in rep.items):
+            ok = False; print('self-test: not caught in a picture:', what)
+    for name in ('notes/priv' + 'atevalue.md', 'the-green-horse_sleeps/under-my.txt', 'Olym' + 'pus-fix'):
+        rep = Report(); check_name(name, 'sample', cfg, rep)
+        if not rep.items:
+            ok = False; print('self-test: not caught in a name:', name)
+    rep = Report(); check_name('js/engine/level.js', 'sample', cfg, rep)
+    if rep.items:
+        ok = False; print('self-test: false alarm in a name', rep.items)
+    for text, want in (('"test"' + ': true', True), ('"test"' + ': false, playtest' + ': true', True), ('nothing', True), ('"test": false', False)):
+        rep = Report(); check_release(text, 'sample', rep)
+        if bool(rep.items) != want:
+            ok = False; print('self-test: a release with', text, 'was', 'not caught' if want else 'a false alarm')
+    if not future_utc_stamps('done on 18 November 2026, 17:55 ' + 'UTC', '2026-11-18 15:55:00 +0000') or future_utc_stamps('done on 18 November 2026, 15:40 ' + 'UTC', '2026-11-18 15:55:00 +0000'):
+        ok = False; print('self-test: a UTC stamp written out in words')
     if not future_utc_stamps('- [2026-11-18 17:55 ' + 'UTC, from A to B]', '2026-11-18 15:55:00 +0000'):
         ok = False; print('self-test: not caught: a UTC stamp two hours after its commit')
     if future_utc_stamps('- [2026-11-18 15:40 ' + 'UTC, from A to B]', '2026-11-18 15:55:00 +0000'):
@@ -441,8 +616,18 @@ def main(argv):
         return self_test()
     cfg = cfg or load_config()
     rep = Report()
-    if argv[:1] == ['--history']:
+    if argv[:1] == ['--release'] and len(argv) <= 2:
+        f = pathlib.Path(argv[1]) if len(argv) == 2 else ROOT / 'data/brand.js'
+        data = f.read_bytes()
+        check_blob(data, f.name, f.name, cfg, rep)
+        check_release(data.decode('utf-8', 'replace'), f.name, rep)
+        if len(argv) == 1:
+            check_release((ROOT / 'js/core/store.js').read_text(encoding='utf-8') + '"test": false', 'js/core/store.js', rep)
+        scope = f'{f.name} as a release'
+    elif argv[:1] == ['--history']:
         refs = argv[1:] or ['--all']
+        for line in git('for-each-ref', '--format=%(refname) %(objectname)', 'refs/heads', 'refs/tags', 'refs/remotes').splitlines():
+            check_ref(*line.split(' '), cfg, rep)
         commits = git('rev-list', '--reverse', *refs).split()
         check_commits(commits, cfg, rep)
         scope = f'{len(commits)} commit(s) reachable from {" ".join(refs)}'
@@ -459,6 +644,7 @@ def main(argv):
             parts = line.split()
             if len(parts) == 4:
                 commits += [c for c in commits_to_push(parts[1], parts[3], remote) if c not in commits]
+                check_ref(parts[2], parts[1], cfg, rep)
         check_commits(commits, cfg, rep)
         scope = f'{len(commits)} commit(s) to push to {remote}'
     else:
@@ -471,6 +657,7 @@ def main(argv):
             return 2
         local = git('rev-parse', f'refs/heads/{branch}').strip()
         r = subprocess.run(['git', 'rev-parse', '--verify', '-q', f'refs/remotes/{remote}/{branch}'], cwd=ROOT, capture_output=True, text=True)
+        check_ref(f'refs/heads/{branch}', local, cfg, rep)
         commits = commits_to_push(local, r.stdout.strip() or ZERO, remote)
         check_commits(commits, cfg, rep)
         scope = f'{len(commits)} commit(s) to push to {remote}/{branch}'

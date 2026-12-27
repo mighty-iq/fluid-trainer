@@ -100,7 +100,7 @@
   const two = (c, html, grow) => `<div class="climb"><div class="climb-see">${K.svg(c, grow)}</div><div class="climb-txt">${html}</div></div>`;
   K.page = function (S) {
     const c = S.climb, what = pageOf(c), n = c.marks.length, best = K.best(S), later = '<button class="link sm" data-climb="home">Not now</button>';
-    if (what === 'start') return two(c, `<h1>Climb ${c.week}</h1><p class="climb-lead">Fifteen puzzles, the same for everybody, new every Monday. The last ones are beyond almost everybody.</p><p>One try each. The second miss ends it, and a skip is a miss.</p><p class="mute sm">Your map stays as it is.${best && best.right > 2 ? ` Your highest so far: ${best.right} of ${OF()}.` : ''}</p>${later}`);
+    if (what === 'start') return two(c, `<h1>Climb ${c.week}</h1><p class="climb-lead">Fifteen puzzles, the same for everybody, new every Monday. The last ones are meant to be beyond almost everybody.</p><p>One try each. The second miss ends it, and a skip is a miss.</p><p class="mute sm">Your map stays as it is.${best && best.right > 2 ? ` Your highest so far: ${best.right} of ${OF()}.` : ''}</p>${later}`);
     if (what === 'slip') return two(c, `<h1>One slip is free.</h1><p class="climb-lead">You’ve used it now. The next miss ends the climb.</p>${later}`, true);
     return two(c, n === 5 ? `<h1>First camp.</h1><p class="climb-lead">Five rungs are behind you. From here it gets steep.</p>${later}` : `<h1>Second camp.</h1><p class="climb-lead">Ten rungs are behind you. The next five are meant to be beyond almost everybody.</p>${later}`, true);
   };
@@ -146,6 +146,8 @@
     const by = new Map(); for (const r of rows) if (['practice', 'case', 'piece', 'keptcase', 'lesson', 'sealed'].includes(r.role) && r.t && r.ms) (by.get(r.round) || by.set(r.round, []).get(r.round)).push([Date.parse(r.t), r.ms]);
     const len = [...by.entries()].sort((a, b) => a[0] - b[0]).slice(-8).filter(([, l]) => l.length > 2).map(([, l]) => { l.sort((a, b) => a[0] - b[0]); return l.reduce((s, [t, ms], i) => s + (i ? Math.min(Math.max(t - l[i - 1][0], ms), ms + 45000) : ms + 8000), 0) / 1000; }); return len.length < 3 ? null : TR.med(len);
   };
-  /** "about 40 minutes", "about 2 hours", "about 2½ hours" */
-  G.time = secs => { const m = secs / 60; if (m < 55) return `about ${Math.max(5, Math.round(m / 5) * 5)} minutes`; const h = Math.round(m / 30) / 2; return `about ${Math.floor(h)}${h % 1 ? '½' : ''} ${h === 1 ? 'hour' : 'hours'}`; };
+  /** "about 40 minutes", "about 70 minutes", "about 2 hours", "about 2 hours and 10 minutes": the same words as in the table of the guide (guide/build.py, span). */
+  G.time = secs => { const m = secs / 60; if (m < 90) return `about ${Math.max(5, Math.round(m / 5) * 5)} minutes`; const t = Math.round(m / 10) * 10, h = Math.floor(t / 60); return `about ${h} ${h === 1 ? 'hour' : 'hours'}${t % 60 ? ` and ${t % 60} minutes` : ''}`; };
+  /** What a goal takes in a week, in seconds: from the season check, like the table of the guide (TR.weekMinutes, written by the build), until the player's own rounds are known (js/ui/you.js, later). */
+  G.week = rounds => ((TR.weekMinutes || {})[rounds] || rounds * TR.params.round.seconds / 60) * 60;
 })();

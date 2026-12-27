@@ -428,7 +428,7 @@
   },
   "constraint": {
    "id": "constraint",
-   "name": "Constraint grids",
+   "name": "Lamps and signs",
    "region": "true",
    "kind": 8,
    "role": "solver",
@@ -1917,7 +1917,7 @@
   {
    "name": "Puppet",
    "does": "Handles on strings that each move several parts. Which ones make the puppet stand like its shadow?",
-   "nearest": "Switchboard, Constraint grids",
+   "nearest": "Switchboard, Lamps and signs",
    "distance": "middle",
    "scoring": "right or wrong"
   }

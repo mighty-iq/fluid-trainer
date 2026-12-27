@@ -58,7 +58,7 @@
   const zero = d => d.shows.indexOf(0), where = (d, i) => rooms(d).filter(t => can(d, t)).filter(t => { const x = ticks(d, t); return x[i] - x[zero(d)] === d.shows[i]; });
   TR.place({
     id: 'vbang', name: 'The bang', version: 1, visitor: true, ideas: [], script: TASKS,
-    how: 'The sound goes through the openings, never through the striped rock, and +2 means: heard 2 seconds after the first ear. Tap the room where the bang was, then tap Here.',
+    how: 'The sound goes through the openings, never through the striped rock, and +2 means: heard 2 seconds after the first ear. Tap the room where the bang was, then tap “Here”.',
     levels: ['one', 'two', 'three', 'four', 'five', 'six'],
     start: () => ({ at: null, done: false }), plate,
     toolsHeight: () => 44,

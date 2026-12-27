@@ -56,8 +56,8 @@
     return { move, stage, ask: stage === 'after' && (step.slot === 'stay' ? (S.visit.asked || 0) < most : !(plan && plan.asked + (plan.items.some(i => i.ask) ? 1 : 0) >= most)) };
   };
   const back = (S, move, step, day) => Object.assign(S.moves[move], { step, n: 0, cue: day, last: [], miss: [], since: 0 });
-  /** The question stands under the puzzles again (a kind that is stuck). */
-  M.recall = (S, move, day) => { if (S.moves[move].step) back(S, move, 1, day); };
+  /** The question stands under the puzzles again (a kind that is stuck, a level that stands still). If it was the player's own it has to be earned anew, as after a bad look: *You* doesn't call it theirs while a card says it is back. */
+  M.recall = (S, move, day) => { const m = S.moves[move]; if (!m.step) return; back(S, move, 1, day); if (m.own !== null) m.bad = true; };
   /** What the silent chances say. It is asked at every fifth of them only: asked after each one, luck would add up until everybody had it.
       The player's own: the quick answer in at most two of the last twenty chances, and in at most two of the last ten misses. It takes ten misses: somebody who never checks and plays easy puzzles gives the quick answer seldom, too, and only the misses show it. The last reminder is fourteen days back, the last "Show me" that named the question four.
       One stage back: the quick answer in eight of the last twenty. (Three of the last four misses, as it was before, happened to every careful player sooner or later: a third of their misses are the quick answer by luck.) */

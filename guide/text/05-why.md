@@ -23,11 +23,11 @@ This is the study that comes closest to this trainer, and it shows what the bets
 %bars closest-study | 0.5 | | Reasoning and planning puzzles = 0.17 | Memory, attention and maths = 0.22
 
 ::: small
-Gain over the quiz group, in standard deviations. A standard deviation is the usual difference between people: half of one takes somebody from the middle of a hundred to about place {{=31|normal curve, half a standard deviation above the middle}}.
+Gain over the quiz group, in standard deviations. A standard deviation is the usual difference between people. Line up a hundred people from best to worst: half of one takes the person at place {{=50|the middle of a hundred}} up to about place {{=31|normal curve, half a standard deviation above the middle}}.
 :::
 
 ## Build before you look
-Choices invite you to compare instead of think. 250 students got a set of pattern problems. Those who had to work out the answer first, and saw the choices only after at least 15 seconds, got about 13 of 18 right. The others got about 10. It helped people with a small working memory most, and it was measured in that same test only.[^build-first]
+Choices invite you to compare instead of think. 250 students got a set of pattern problems. Those who had to work out the answer first, and saw the choices only after at least 15 seconds, got about 13 of 18 right. The others got about 10. It helped those most who can keep only a little in mind at once, and it was measured in that same test only.[^build-first]
 
 %bars build-first | 18 | of 18 | Worked it out first = 13 | Saw the choices at once = 10
 
@@ -49,7 +49,7 @@ Changing one thing and leaving the rest alone can be taught too. In 72 studies, 
 In an online planning game some players heard how good their planning was, others only how good their move was. A day later they played a harder version. On a scale from 0 (chance) to 100 (about the best possible) the first group reached 81 and the second 49. Players without any comment reached 58. On a different planning task little of it was left: 52 against 49 and 44. All of this was planning, a cousin of testing ideas.[^feedback-on-how]
 
 ::: check
-**In the app** the card of the Daily Machine marks each of your tests: tall if it ruled out a lot, flat if it told you nothing. **We check** the worth of your first ten tests against your last ten.
+**In the app** the card of the Daily Machine marks each of your tests: tall if it ruled out many of the machines that were still possible, flat if almost none. **We check** the worth of your first ten tests against your last ten.
 :::
 
 === why4 | more |

@@ -146,7 +146,7 @@
 
   const P = TR.place({
     id: 'sequence.strings', name: 'Keep it going', world: 'beads', version: 1, ruleFits: true,
-    how: 'Every row is one step, the oldest on top. Everything you see is true. Build the row that is asked for with the keys. Tap a bead to change only that one. Where rows have numbers, some of them are not shown. With two rows to build, tap Next.',
+    how: 'Every row is one step, the oldest on top. Everything you see is true. Build the row that is asked for with the keys. Tap a bead to change only that one. Where rows have numbers, some of them are not shown. With two rows to build, tap “Next”.',
     levels: ['Every row one step on', 'It turns at the ends', 'All at the same moment', 'A bead calls the rule', 'What it meets counts', 'Each looks to both sides'],
     ideas: [], script: {}, controls: () => null, rules: {},
 

@@ -1,6 +1,6 @@
 === lines | | Lines
 # Lines
-Some thoughts run through places that look nothing alike. When you have met the same thought in two places, a dotted line joins them on your map. Finding the third place is up to you.
+Some thoughts run through places that look nothing alike. When you have met the same thought in two places and a third one is within reach, a dotted line joins them on your map. Finding the third place is up to you.
 
 ![Two places joined by a dotted line, and a question mark where the third will be](map-dotted){106mm}
 
@@ -33,7 +33,7 @@ Tap a hill to see what its heights mean. The names tell you what makes the next 
 
 **Down:** {{p.depth.down_after_misses.0|word}} misses in your last {{p.depth.down_after_misses.1|word}} tries there. One step at a time.
 
-**For good:** {{p.depth.held.0|word}} of {{p.depth.held.1|word}} right first time at a height, on {{p.depth.days|word}} different days. That mark stays, whatever happens later.
+**For good:** {{p.depth.held.0|word}} of {{p.depth.held.1|word}} right first time at a height, on {{p.depth.days|word}} different days. That height stays, whatever happens later. The map says *kept* beside it.
 :::
 
 *Easier* and *Harder* stand on every card. With *Harder* the app chooses the toughest puzzle of a round so that you get it right about {{p.round.harder.peak|pct}} of the time. Nothing is lost by switching.

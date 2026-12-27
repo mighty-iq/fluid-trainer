@@ -46,8 +46,8 @@
 
     /* ---------- back: 1 Take the step that looks best right now. · 2 The early one is the right one. · 3 Something blocks the way. ---------- */
     'barter.parts': { holds: [1, 0, 0, 0], breaks: { 1: 'The swap that looks good first leaves you short.', 2: NO_CLOCK, 3: 'Nothing blocks the way. The goods run out.' } },
-    'routes.gate': { holds: [1, 0, 0, 0], breaks: { 1: 'The cheapest next line leads to a dear way.', 2: NO_CLOCK, 3: 'Every line is open. It only costs.' } },
-    'routes.gate turned': { holds: [0, 0, 0, 0], breaks: { 0: 'Here the cheap line at the flag comes after dear ones.', 1: 'The cheapest next line leads to a dear way.', 2: NO_CLOCK, 3: 'Every line is open. It only costs.' } },
+    'routes.gate': { holds: [1, 0, 0, 0], breaks: { 1: 'The cheapest next line leads to a costly way.', 2: NO_CLOCK, 3: 'Every line is open. It only costs.' } },
+    'routes.gate turned': { holds: [0, 0, 0, 0], breaks: { 0: 'At the flag the cheap line comes after costly ones.', 1: 'The cheapest next line leads to a costly way.', 2: NO_CLOCK, 3: 'Every line is open. It only costs.' } },
     'crates.last': { holds: [1, 0, 0, 1], breaks: { 1: 'The push that looks good is the end here.', 2: NO_CLOCK } },
     'bet.van': { holds: [1, 0, 0, 1], breaks: { 1: 'First street first looks right, and it is wrong.', 2: 'The parcels for the first street go in last.' } },
     'bet.lastboat': { holds: [1, 0, 1, 0], breaks: { 1: 'Leaving late looks fine, but that bus is too late.', 3: 'Nothing blocks the way. The clock decides.' } },
@@ -72,15 +72,15 @@
     'objection.bank': { holds: [1, 0, 0, 0], breaks: { 1: 'Strangers may use the full name, too.', 2: FACT, 3: 'It is about messages.' } },
     'objection.bank turned': { holds: [1, 1, 0, 0], breaks: { 2: FACT, 3: 'It is about messages.' } },
 
-    /* ---------- round: 1 Everything starts again from the very first one. · 2 In the end it is back where it began. · 3 A week is the round. ---------- */
-    'sequence.tune': { holds: [1, 0, 0, 0], breaks: { 1: 'The start comes only once. Then the round begins.', 2: 'The first tone never comes back.', 3: 'A round has four or five tones here.' } },
-    'sequence.climb': { holds: [0, 0, 0, 0], breaks: { 0: 'Every round is a little higher. The rounds count.', 1: 'It starts again, but higher each time.', 2: 'It climbs. It never comes back to the start.', 3: 'A round has three or four tones here.' } },
+    /* ---------- round: 1 Everything starts again from the very first one. · 2 In the end it is back where it began. · 3 A week is one lap. ---------- */
+    'sequence.tune': { holds: [1, 0, 0, 0], breaks: { 1: 'The start comes only once. Then the laps begin.', 2: 'The first tone never comes back.', 3: 'A lap has four or five tones here.' } },
+    'sequence.climb': { holds: [0, 0, 0, 0], breaks: { 0: 'Every lap is a little higher. The laps count.', 1: 'It starts again, but higher each time.', 2: 'It climbs. It never comes back to the start.', 3: 'A lap has three or four tones here.' } },
     'bet.birthday': { holds: [1, 1, 0, 1], breaks: { 2: 'One day is left over. The birthday moves on.' } },
     'bet.birthday turned': { holds: [1, 1, 1, 1], breaks: {} },
-    'bet.nights': { holds: [1, 1, 0, 0], breaks: { 2: 'Nights are left over. It ends on a free night.', 3: 'A round has five or six nights here.' } },
-    'bet.nights turned': { holds: [1, 1, 1, 0], breaks: { 3: 'A round has five or six nights here.' } },
-    'objection.payday': { holds: [1, 1, 0, 0], breaks: { 2: 'Four weeks are left over: one more pay day.', 3: 'A round is four weeks here, not one.' } },
-    'objection.payday turned': { holds: [0, 1, 0, 0], breaks: { 0: 'Here one pay day is left out. That decides, not a rest.', 2: 'Money comes again and again. Nothing goes back.', 3: 'A round is four weeks here, not one.' } },
+    'bet.nights': { holds: [1, 1, 0, 0], breaks: { 2: 'Nights are left over. It ends on a free night.', 3: 'A lap has five or six nights here.' } },
+    'bet.nights turned': { holds: [1, 1, 1, 0], breaks: { 3: 'A lap has five or six nights here.' } },
+    'objection.payday': { holds: [1, 1, 0, 0], breaks: { 2: 'Four weeks are left over: one more pay day.', 3: 'A lap is four weeks here, not one.' } },
+    'objection.payday turned': { holds: [0, 1, 0, 0], breaks: { 0: 'One pay day is left out. That decides, not the laps.', 2: 'Money comes again and again. Nothing goes back.', 3: 'A lap is four weeks here, not one.' } },
 
     /* ---------- silence: 1 Silence means that all is well. · 2 Wait long enough and the answer comes by itself. · 3 Something stays dark. ---------- */
     'knows.quiet': { holds: [1, 0, 1, 0], breaks: { 1: 'Silent here only means: I don’t know it yet.', 3: OPEN } },

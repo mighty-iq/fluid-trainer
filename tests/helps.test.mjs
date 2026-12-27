@@ -115,8 +115,7 @@ const RULES = {
     [/^Look at the picture\. Is it true what (.+) says\?$/, (m, it, w, at) => it.data.people[idx(at)].name === m[1] && it.data.says[idx(at)].t === 'look'], [/^Say (.+) never lies, and follow/, (m, it, w, at) => it.data.people[idx(at)].name === m[1]],
     [/^The sign is true\. What does it say about (.+)\?$/, (m, it, w, at) => !!it.data.sign && known(it, ['sign']).includes(idx(at))], [/^Hold (.+)’s sentence against the sign\. That settles/, (m, it, w, at) => it.data.people[idx(at)].name === m[1] && known(it, ['sign', idx(at)]).length > 0],
     [/^Start with (.+)\. Can this be said/, (m, it, w, at) => it.data.people[idx(at)].name === m[1] && known(it, [idx(at)]).length > 0], [/^Take what (.+) and (.+) say together\. That settles/, (m, it) => { const i = [m[1], m[2]].map(n => it.data.people.findIndex(p => p.name === n)); return known(it, i).length > 0; }],
-    [/^“Nobody lies” breaks here: (.+)’s sentence is false then\.$/, (m, it, w, at) => { const d = it.data, i = idx(at); return d.people[i].name === m[1] && !TR.truth.val(d, d.says[i], (1 << d.people.length) - 1); }],
-    [/^Believe them one after the other, and it breaks at (.+)’s sentence\.$/, (m, it, w, at) => { const d = it.data, i = idx(at), a = quick(it), b = a.reduce((s, x, k) => x === 'T' ? s | 1 << k : s, 0); return d.people[i].name === m[1] && TR.truth.val(d, d.says[i], b) !== (a[i] === 'T'); }]
+    [/^“(Nobody lies|They all lie|Only (.+) (?:lie|lies))” breaks at (.+)’s sentence\.$/, (m, it, w, at) => { const d = it.data, i = idx(at), a = quick(it), b = a.reduce((s, x, k) => x === 'T' ? s | 1 << k : s, 0), who = m[1] === 'Nobody lies' ? [] : m[1] === 'They all lie' ? d.people.map(p => p.name) : m[2].split(/, | and /); return TR.same(who, d.people.filter((p, k) => a[k] === 'L').map(p => p.name)) && d.people[i].name === m[3] && TR.truth.val(d, d.says[i], b) !== (a[i] === 'T'); }]
   ],
   lineup: [
     [/^This one and (.+) can’t both be true\.$/, (m, it, w, at) => { const j = who(it, m[1]); return !!it.data.wrong && !lines(it).some(x => holds(it, idx(at), x) && holds(it, j, x)); }], [/^Say this one is false\./, (m, it) => !!it.data.wrong],
@@ -128,7 +127,8 @@ const RULES = {
     [/^This one leaves (.+?) only (\w+) of (\w+)(?: in the (.+) row)?\. Which\?$/, (m, it, w, at) => { const d = it.data, p = d.people.findIndex(x => x.name === m[1]), all = TR.who.space(d), c = d.clues[idx(at)], l = all.filter(T => TR.who.table[c.t].is(c, T, d)); return d.kinds.some((k, q) => (!m[4] || TR.who.kinds[k.id].label === m[4]) && uniq(l.map(T => T[q][p])).length === n_(m[2]) && uniq(all.map(T => T[q][p])).length === n_(m[3])); }],
     [/^Begin here\. This one alone takes away more than half of all the tables\.$/, (m, it, w, at) => { const d = it.data, all = TR.who.space(d), c = d.clues[idx(at)]; return count(all, T => TR.who.table[c.t].is(c, T, d)) * 2 < all.length; }],
     [/^Begin here\. It takes something away from (.+)\. What is left\?$/, (m, it, w, at) => { const d = it.data, all = TR.who.space(d), c = d.clues[idx(at)]; return all.some(T => !TR.who.table[c.t].is(c, T, d)); }],
-    [/^The first table that comes to mind breaks(?: at this sentence| here: .+)\.$/, (m, it, w, at) => { const c = it.data.clues[idx(at)]; return !TR.who.table[c.t].is(c, quick(it), it.data); }]
+    [/^“(.+)” breaks at this sentence\.$/, (m, it, w, at) => { const c = it.data.clues[idx(at)]; return !TR.who.table[c.t].is(c, quick(it), it.data) && cut(said(it)).includes(cut(m[1])); }],
+    [/^The first table that comes to mind breaks at this sentence\.$/, (m, it, w, at) => { const c = it.data.clues[idx(at)]; return !TR.who.table[c.t].is(c, quick(it), it.data); }]
   ],
   knows: [
     [/^(.+) sees only (?:the .+), and it was enough\./, (m, it, w, at) => { const s = it.data.talk[idx(at)]; return s.t === 'yes' && it.data.people[s.by].name === m[1]; }],
@@ -167,7 +167,7 @@ const RULES = {
     [/^(?:Only two|(\w+)) people sit wrong here\./, (m, it, w, at) => { const d = it.data; return count(d.starts[idx(at)], (x, i) => x !== d.d.goal[i]) === (m[1] && m[1] !== 'Only' ? n_(m[1]) : 2); }], [/^(\w+) cups? (?:is|are) upside down here\. And one move turns (\w+)\.$/, (m, it, w, at) => count(it.data.starts[idx(at)], x => !x) === n_(m[1]) && n_(m[2]) === it.data.d.k],
     [/^(?:Crab|Frog) ([A-D]) has (\w+) fields? to go to\./, (m, it) => { const d = it.data.d, s = it.data.starts['ABCD'.indexOf(m[1])], [a, b] = d.leap, x = s % d.w, y = Math.floor(s / d.w); let n = 0; for (let j = 0; j < d.h; j++) for (let i = 0; i < d.w; i++) { const u = Math.abs(i - x), v = Math.abs(j - y); if ((u === a && v === b || u === b && v === a) && !(d.hole || []).includes(j * d.w + i)) n++; } return n === n_(m[2]); }],
     [/^(\w+) dark drops? here\./, (m, it, w, at) => count(it.data.starts[idx(at)], x => x[1]) === n_(m[1])], [/^(\w+) hands? (?:is|are) off here\./, (m, it, w, at) => count(it.data.starts[idx(at)], x => x !== 0) === n_(m[1])], [/^(\w+|\d+) beads in (\w+) bowls\./, (m, it, w, at) => it.data.starts[idx(at)].flat().length === n_(m[1]) && it.data.starts[idx(at)].length === n_(m[2])],
-    [/^Most here are alike\. (\w+) (?:is|are) different\./, (m, it, w, at) => { const s = it.data.starts[idx(at)], top = Math.max(...[0, 1, 2].map(k => count(s, x => x === k))); return s.length - top === n_(m[1]) && top * 2 > s.length; }], [/^(\w+) lamps? (?:is|are) dark here\. And one move switches (\w+)\.$/, (m, it, w, at) => count(it.data.starts[idx(at)], x => !x) === n_(m[1]) && n_(m[2]) === it.data.d.n],
+    [/^Most here are alike\. (\w+) (?:is|are) different\./, (m, it, w, at) => { const s = it.data.starts[idx(at)], top = Math.max(...[0, 1, 2].map(k => count(s, x => x === k))); return s.length - top === n_(m[1]) && top * 2 > s.length; }], [/^(\w+) here are alike\. (\w+) (?:is|are) different\./, (m, it, w, at) => { const s = it.data.starts[idx(at)], top = Math.max(...[0, 1, 2].map(k => count(s, x => x === k))); return top === n_(m[1]) && s.length - top === n_(m[2]) && top * 2 <= s.length; }], [/^(\w+) lamps? (?:is|are) dark here\. And one move switches (\w+)\.$/, (m, it, w, at) => count(it.data.starts[idx(at)], x => !x) === n_(m[1]) && n_(m[2]) === it.data.d.n],
     [/^(\w+) plants? (?:is|are) lower than the tallest here\./, (m, it, w, at) => { const s = it.data.starts[idx(at)]; return count(s, x => x < Math.max(...s)) === n_(m[1]); }],
     [/^One field here has only one free neighbour\./, (m, it, w, at) => { const d = it.data.d, c = it.data.starts[idx(at)].c; return c.some(f => count(c, g => Math.abs(f % d.w - g % d.w) + Math.abs(Math.floor(f / d.w) - Math.floor(g / d.w)) === 1) === 1); }], [/^(\w+|\d+) fields here\. Every plank takes two\./, (m, it, w, at) => it.data.starts[idx(at)].c.length === n_(m[1])],
     [/^This one looks as if it could get there\. It never does\.$/, (m, it, w, at) => quick(it).m[idx(at)] === 1 && it.data.can[idx(at)] === 0]
@@ -203,7 +203,8 @@ const roll = (it, w) => { const X = P.moving.M, T = X.table(it.data, w.c); retur
 const known = (it, parts) => { const d = it.data, n = d.people.length, V = TR.truth.val, l = Array.from({ length: 1 << n }, (_, m) => m).filter(m => parts.every(i => i === 'sign' ? V(d, d.sign, m) : d.says[i].t === 'quiet' || V(d, d.says[i], m) === !!(m >> i & 1))); return l.length ? d.people.map((_, i) => i).filter(i => uniq(l.map(m => m >> i & 1)).length === 1) : []; };
 const perm = l => l.length < 2 ? [l] : l.flatMap((x, i) => perm(l.filter((_, j) => j !== i)).map(r => [x].concat(r))), PERM = {}, lines = it => { const d = it.data, n = d.people.length; PERM[n] = PERM[n] || perm(d.people.map((_, i) => i)); return PERM[n].filter(at => !d.old || d.old.length < 2 || d.old.every(q => q.every((p, i) => !i || at[q[i - 1]] < at[p]))); };
 const part = (it, i) => i === 'sign' ? it.data.sign : it.data.says[+String(i).replace('s', '')], holds = (it, i, at) => TR.lineup.val(it.data, part(it, i), at);
-const who = (it, t) => t === 'the sign' ? 'sign' : it.data.says.findIndex(s => s.t && (t === 'the photo' ? s.by === null : s.by !== null && it.data.people[s.by].name + '’s sentence' === t));
+const ORD = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth'];
+const who = (it, t) => t === 'the sign' ? 'sign' : / photo$/.test(t) && t !== 'the photo' ? it.data.says.map((s, i) => s.by === null ? i : -1).filter(i => i >= 0)[ORD.indexOf(t.split(' ')[1])] : it.data.says.findIndex(s => s.t && (t === 'the photo' ? s.by === null && it.data.says.filter(q => q.by === null).length === 1 : s.by !== null && it.data.people[s.by].name + '’s sentence' === t));
 const room = (it, l, name) => { const p = it.data.people.findIndex(x => x.name === name); return uniq(lines(it).filter(at => l.every(i => holds(it, i, at))).map(at => at[p])).length; };
 const broken = (it, t, at) => { const d = it.data, l = (t.match(/\d+/g) || []).map(x => 'p' + (x - 1)); return TR.same(l.slice().sort(), quick(it).slice().sort()) && stops(it, null, at) && !P.fault.fits(d, l.reduce((m, x) => m | 1 << idx(x), 0)); };
 
@@ -227,7 +228,7 @@ for (const t of TR.registry) {
   const h = H[t.place]; ok(h && MOVES.includes(h.ask) && typeof h.kind === 'string', `${t.place}: a question and a sentence`); if (!h) continue;
   for (const s of [h.kind, ...Object.values(h.kinds || {})]) ok(size(s) <= 14 && !OURS.test(s) && !grams(s).some(g => LAWS.has(g)), `${t.place}: the sentence for the kind: ${s}`);
 }
-const tally = {}; let sentences = 0, asked = 0, items = 0; const slow = [];
+const tally = {}; let sentences = 0, asked = 0, withName = 0, items = 0; const slow = [];
 for (const t of TR.registry) {
   if (only.length && !only.includes(t.place)) continue; const p = P[t.place], h = H[t.place], life = !!LIFE[t.place], T = tally[t.place] = { n: 0, hit: 0, could: 0, texts: new Set(), chance: 0, asked: 0 };
   const check = (it, w, x, when, html) => {
@@ -247,7 +248,7 @@ for (const t of TR.registry) {
       if (s <= 2) for (const w of (p.looks ? p.looks(it) : []).concat(quick(it) !== null ? [p.fill(it, quick(it))] : [])) if (!w.done && !w.told && !w.won) check(it, w, h.where(it, w), 'middle', plate(it));
       const full = p.fill(it, it.answer), r = p.run(it, it.answer, full), won = r.work || full, d = h.decided(it, won); ok(d === null || typeof d === 'object', `${t.place}: decided gives an object or null`);
       if (it.trap && MOVES.includes(it.trap.move)) { T.chance++; if (d) T.asked++; }
-      if (d) { asked++; check(it, won, d, 'decided', w => p.plate(it, w, BOX)); ok(it.trap || it.law, `${t.place}: asked without a quick answer`); }
+      if (d) { asked++; const y = H.named(d); if (y) { withName++; ok(!/quick|first (?:rule|idea|table)/i.test(y.idea) && size(y.idea) <= 14 && /^[a-z]/.test(y.rest) && /[.]$/.test(y.rest) && !/undefined|null/.test(p.why(it)), `${t.place}: the question can’t name “${d.say}”`); } check(it, won, d, 'decided', w => p.plate(it, w, BOX)); ok(it.trap || it.law, `${t.place}: asked without a quick answer`); }
       ok(JSON.stringify([it, start]) === keep, `${t.place}: something changed the puzzle`);
     }
   }
@@ -256,5 +257,5 @@ for (const t of TR.registry) {
 slow.sort((a, b) => a - b); ok(slow[slow.length - 1] < 400, `the slowest took ${slow[slow.length - 1].toFixed(0)} ms`);
 if (args.includes('--table')) for (const [k, T] of Object.entries(tally)) console.log(`${k.padEnd(11)} ${String(T.n).padStart(4)} puzzles · ${String(T.texts.size).padStart(4)} different sentences · finger on a right answer ${T.could ? Math.round(100 * T.hit / T.could) + ' %' : '–'} · asked what decided ${T.chance ? Math.round(100 * T.asked / T.chance) + ' % of ' + T.chance : '–'}`);
 /* puzzles without a quick answer: Show me has something to say all the same (it crashed here until 26 December 2026) */ for (const r of ['carry.figures~1~gap~3~8tqk', 'carry.figures~1~switch~9~ys1up3']) { const it = TR.remake(r); ok(!it || !!H.carry.where(it).say, `${r}: no second help`); if (it) H.carry.decided(it); }
-console.log(`${items} puzzles, ${sentences} sentences, ${asked} times "What decided it?", middle ${slow[slow.length >> 1].toFixed(1)} ms, slowest ${slow[slow.length - 1].toFixed(0)} ms`);
+console.log(`${items} puzzles, ${sentences} sentences, ${asked} times "What decided it?", ${withName} of them with a name for the quick idea, middle ${slow[slow.length >> 1].toFixed(1)} ms, slowest ${slow[slow.length - 1].toFixed(0)} ms`);
 end('helps');

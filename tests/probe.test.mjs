@@ -92,11 +92,11 @@ const ends = {}; { const r = TR.rng(5); let n = 0;
   console.log('\nrun of ' + n + ' wrong answers: ' + JSON.stringify(ends)); }
 
 /* ---------- an answer from before is replaced, never made longer ---------- */
-/* after a solve with more tests than `good`: how many would have done, and only then */
+/* after a solve with more tests than `good`: how many can settle it, and only then */
 let pars = 0; for (const i of P.ideas) for (let l = i.lv[0]; l <= i.lv[1]; l++) for (let s = 1; s <= 6; s++) {
   const it = TR.make(TYPE, i.id, l, s); if (!it) continue; const d = it.data, few = d.good.filter(f => f !== 'r').length, w = P.fill(it, it.answer), more = d.pad.map(x => d.kind === 'tray' || !d.y ? [x] : null).filter(f => f && !d.good.concat(d.shown).some(g => TR.same(g, f)));
   P.plate(it, w, { w: 366, h: 480 }); ok(P.run(it, it.answer, w).say === d.win, `${i.id} ${l}: with the fewest tests it says only its sentence`); if (!more.length || d.reset || d.kind === 'beat' || few >= d.tests) continue;
-  const w2 = Object.assign({}, w, { fed: w.fed.concat([more[0]]) }), x = P.run(it, it.answer, w2).say, m = /^(.*?)(?: (One|Two|Three|Four|Five) tests? would have done\.)?$/.exec(x); ok(m[1] === d.win && (!m[2] || ['', 'One', 'Two', 'Three', 'Four', 'Five'].indexOf(m[2]) === few) && x.length <= 90, `${i.id} ${l}: ${x}`); if (m[2]) pars++;
+  const w2 = Object.assign({}, w, { fed: w.fed.concat([more[0]]) }), x = P.run(it, it.answer, w2).say, m = /^(.*?)(?: (One|Two|Three|Four|Five) tests? can settle it\.)?$/.exec(x); ok(m[1] === d.win && (!m[2] || ['', 'One', 'Two', 'Three', 'Four', 'Five'].indexOf(m[2]) === few) && x.length <= 90, `${i.id} ${l}: ${x}`); if (m[2]) pars++;
 }
 ok(pars > 20, `the par is said (${pars} times)`);
 { const T = (it, w, ...ids) => ids.reduce((q, id) => P.tap(it, q, id), w); let it = TR.scripted(TYPE, 'lamp'), w = T(it, P.start(it), 'main', 'd2');
@@ -113,7 +113,7 @@ for (const i of P.ideas.filter(i => i.law)) { const L = TR.laws[i.law.id], W = i
 
 /* ---------- the Daily Machine ---------- */
 if (TR.dailyDays) {
-  const days = TR.dailyDays; ok(days.length >= 60, 'sixty days'); const used = new Set(); let before = null;
+  const days = TR.dailyDays; ok(days.length >= 500, 'five hundred days: ' + days.length); ok(TR.hash(JSON.stringify(days.slice(0, 60))) === 2044769796, 'the first sixty days were given out: they stay as they are'); const used = new Set(); let before = null;
   days.forEach((day, n) => { const its = day.map(q => TR.remake(q)); ok(its.every(Boolean) && same(its.map(i => i && i.level), [3, 8, 12]), `day ${n + 1} can be rebuilt`); if (!its.every(Boolean)) return;
     day.forEach(q => { ok(!used.has(q), 'twice: ' + q); used.add(q); }); if (before) its.forEach((it, j) => ok(it.idea !== before[j].idea && !same(it.data.look, before[j].data.look), `day ${n + 1}: same idea or looks as the day before`)); before = its; });
 }

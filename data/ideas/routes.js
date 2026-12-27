@@ -92,7 +92,7 @@
     return many(30, () => {
       const d = data(g, () => r.range(1, lv < 3 ? 7 : 9)), S = solve(d); if (S.way.length < (lv < 2 ? 3 : 4) || S.way.length > 7) return null; const greedy = cheapest(d); d.best = S.best; let trap, why;
       if ((lv > 2 && lucky(d)) || (lv > 3 && ((total(d, home(d)) === d.best && r.chance(0.7)) || easy(r, d, S.way)))) return null; if (total(d, fewest(d)) === d.best && r.chance(0.7)) return null; const start = next(d, first(d)).map(([to, k]) => [d.e[k][2], to, k]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-      { trap = greedy; const [p, to, k] = start[0]; if (!trap || p > 3 || start[1][0] < p + 2 || total(d, trap) <= d.best || S.way[1] === to || p + rest(d, step(d, first(d), to, k).s).cost <= d.best) return null; why = `${via(d, S.way)}: ${bill(d, S.way)}. The cheap ${p} at the start leads to dear lines.`; }
+      { trap = greedy; const [p, to, k] = start[0]; if (!trap || p > 3 || start[1][0] < p + 2 || total(d, trap) <= d.best || S.way[1] === to || p + rest(d, step(d, first(d), to, k).s).cost <= d.best) return null; why = `${via(d, S.way)}: ${bill(d, S.way)}. The cheap ${p} at the start leads to expensive lines.`; }
       return part(d, S.way, trap, why, hard(d, S.way));
     });
   }
@@ -101,7 +101,7 @@
   function gift(r, lv, turned) {
     const g = land(r, ...SIZE[lv < 3 ? lv : lv < 5 ? 3 : 4]); if (!g) return null; const least = lv < 2 ? 2 : lv < 4 ? 3 : 4;
     return many(50, () => {
-      const d = data(g, () => r.range(1, turned ? 6 : 5), { gift: 1, rule: 'The dearest line of your way is free. Only that one.' }); for (const k of r.sample(range(d.e.length), r.range(2, 4))) d.e[k][2] = r.range(7, 9);
+      const d = data(g, () => r.range(1, turned ? 6 : 5), { gift: 1, rule: 'The most expensive line of your way is free. Only that one.' }); for (const k of r.sample(range(d.e.length), r.range(2, 4))) d.e[k][2] = r.range(7, 9);
       const S = solve(d), W = walk(d, S.way), l = W.legs.map(q => q.pay).sort((a, b) => b - a); d.best = S.best; if (S.way.length <= least || S.way.length > 8 || (turned ? l[0] > 6 : l[0] < 7) || l[1] === l[0] || !caught(d) || lucky(d) || easy(r, d, S.way) || turned && lv < 3 && fewest(d).length >= S.way.length && r.chance(0.6)) return null;
       const over = l.length < 3 ? `${via(d, S.way)} the ${l[0]} is free, so it costs ${d.best}.` : `${via(d, S.way)} the ${l[0]} is the free one: ${bill(d, S.way)}.`; if (turned) { const x = reach(d, s => s.top > 6); if (!x || x.cost <= d.best) return null; const why = `${over} With a 7 or more it is at least ${x.cost}.`; return part(d, S.way, x.way, why.split(' ').length > 25 ? why.replace(' it is at least', ', at least') : why, hard(d, S.way) + 0.1); }      // over five stops the sentence gets too long
       const small = solve(bare(d)).way; return part(d, S.way, small, `${over} The way of small prices costs ${total(d, small)}.`, hard(d, S.way));
@@ -128,7 +128,7 @@
     return many(60, () => {
       const d = data(g, () => r.range(1, 9)), S = solve(d), greedy = cheapest(d), back = backwards(d); d.best = S.best; if (S.way.length < 4 || S.way.length > 7) return null; const G = total(d, greedy), B = total(d, back); if (G <= d.best || lucky(d) || easy(r, d, S.way)) return null;
       if (!back || (turned ? B <= d.best : !TR.same(back, S.way))) return null; const into = d.e.filter(e => e[0] === d.goal || e[1] === d.goal).map(e => e[2]).sort((a, b) => a - b), last = walk(d, S.way).legs.slice(-1)[0].pay; if (into[0] === into[1] || into[0] > 4) return null; if (turned) { const [q] = P.map(d).near[d.goal].filter(x => d.e[x[1]][2] === into[0]).map(x => x[0]); if (rest(d, first(d), q, 0).cost + into[0] <= d.best) return null; }
-      const why = turned ? `${via(d, S.way)}: ${bill(d, S.way)}. Here the cheap ${into[0]} at the flag comes after dear lines.` : `Seen from the flag, the cheap line leads on every time: ${sums(d, S.way).reverse().join(', ')}. Together ${d.best}.`; if (turned && last === into[0]) return null;
+      const why = turned ? `${via(d, S.way)}: ${bill(d, S.way)}. Here the cheap ${into[0]} at the flag comes after expensive lines.` : `Seen from the flag, the cheap line leads on every time: ${sums(d, S.way).reverse().join(', ')}. Together ${d.best}.`; if (turned && last === into[0]) return null;
       return part(d, S.way, turned ? back : greedy, why, hard(d, S.way), { law: { without: turned ? back : greedy, turned } });
     });
   }
@@ -243,16 +243,16 @@
   }
 
   const I = (id, lv, sentence, draw, more) => P.ideas.push(Object.assign({ id, lv, say: sentence, draw }, more)), again = f => (r, lv) => many(20, () => f(r, lv)), both = (share, f) => (r, lv) => { const turned = r.chance(share); return many(60, () => f(r, lv, turned)); };      // both: whether the puzzle is turned round is drawn once, before the map
-  I('bait', [1, 3], 'A cheap first line can lead to dear ones.', again(bait));
-  I('gift', [1, 6], 'If the dearest line is free, a dear line can be worth looking for.', (r, lv) => { const turned = r.chance([0.67, 0.76, 0.55, 0.62, 0.74, 0.74][lv - 1]); return many(60, () => gift(r, lv, turned)); });      // turned maps are harder to find, so they are asked for more often than they shall come: half of the puzzles up to level 4, then nearly two in three
+  I('bait', [1, 3], 'A cheap first line can lead to expensive ones.', again(bait));
+  I('gift', [1, 6], 'If the most expensive line is free, an expensive line can be worth looking for.', (r, lv) => { const turned = r.chance([0.67, 0.76, 0.55, 0.62, 0.74, 0.74][lv - 1]); return many(60, () => gift(r, lv, turned)); });      // turned maps are harder to find, so they are asked for more often than they shall come: half of the puzzles up to level 4, then nearly two in three
   I('change', [2, 7], 'What a line costs depends on the one before. A change has to earn its 3.', (r, lv) => { const turned = r.chance(lv < 4 ? 0.45 : 0.64); return many(150, () => change(r, lv, turned)); });
   I('key', [3, 8], 'Walking away from the gate can be the way through it.', (r, lv) => { const turned = r.chance(lv < 7 ? 0.12 : 0.45); return many(60, () => key(r, lv, turned)); });
   I('ticket', [5, 8], 'A ticket is worth the detour only if enough blue lines are still ahead.', (r, lv) => { const turned = r.chance(lv < 7 ? 0.12 : 0.45); return many(60, () => ticket(r, lv, turned)); });
   I('fetch', [5, 8], 'The nearest parcel first can cost more in the end.', again(fetch));
   I('arrows', [9, 12], 'The stop beside the flag may have no line into it: you pass it and come round.', again(arrows));
   I('letters', [9, 12], 'The stop you can’t leave comes last, however near it is.', again(letters));
-  I('mud', [9, 12], 'What you have used gets dearer: not twice over the same brown line.', again(mud));
-  I('stamps', [10, 12], 'Walk so that the dear line is the free one.', again(stamps));
+  I('mud', [9, 12], 'What you have used gets more expensive: not twice over the same brown line.', again(mud));
+  I('stamps', [10, 12], 'Walk so that the expensive line is the free one.', again(stamps));
   I('gate', [3, 8], 'Look from the flag: there the cheap way has fewer branches.', both(0.33, gate), { law: { id: 'back' } });
   I('bridge', [2, 9], 'Only the weakest bridge on the way counts.', again(bridge), { law: { id: 'narrow' } });
   I('piano', [5, 8], 'The same errands cost less in the other order.', both(0.24, piano), { law: Object.assign({ id: 'order' }, ORDER(false)) });
@@ -260,11 +260,11 @@
   /* ---------- fixed puzzles: how the screen works, and one before every idea with a rule of its own ---------- */
   const tip = (text, at) => ({ say: text, at }), GO = tip('Walk it shows what your way costs.', 'main');
   const fixed = (n, e, goal, way, trap, more, o) => { const d = Object.assign({ n, e, goal, things: [], need: 0, rule: PAY }, more); d.best = solve(d).best; return Object.assign({ ask: TO, answer: way, trap: { move: 'plan', answer: trap }, level: 5, d: 0.1, data: d }, o); };
-  P.controls = () => fixed([[50, 84], [16, 50], [84, 50], [50, 16]], [[0, 1, 1], [0, 2, 3], [1, 3, 7], [2, 3, 2]], 3, [0, 2, 3], [0, 1, 3], { why: 'Over B: 3+2 = 5. The cheap 1 at the start leads to dear lines.' },
+  P.controls = () => fixed([[50, 84], [16, 50], [84, 50], [50, 16]], [[0, 1, 1], [0, 2, 3], [1, 3, 7], [2, 3, 2]], 3, [0, 2, 3], [0, 1, 3], { why: 'Over B: 3+2 = 5. The cheap 1 at the start leads to expensive lines.' },
     { level: 1, guide: [tip('Two ways to the flag. Over A you pay 1 and 7, over B 3 and 2. Tap B.', 's2'), tip('Now tap the flag.', 's3'), GO] });
   P.script.first_key = () => fixed([[50, 84], [14, 74], [84, 50], [50, 16]], [[0, 1, 1], [0, 3, 2, { lock: 1 }], [0, 2, 5], [2, 3, 4]], 3, [0, 1, 0, 3], [0, 2, 3], { things: [[1, 'key1']], rule: 'The gate opens only if you have been at the key.', why: 'First to the key, then through the gate: 1+1+2 = 4. Without the gate it is 9.' },
     { guide: [tip('The short line has a gate. Its key lies at A. Tap A.', 's1'), tip('Now back to the house.', 's0'), tip('You have the key, so the gate opens. Tap the flag.', 's3'), GO] });
-  P.script.first_gift = () => fixed([[50, 84], [16, 50], [84, 50], [50, 16]], [[0, 1, 1], [0, 2, 3], [1, 3, 9], [2, 3, 2]], 3, [0, 1, 3], [0, 2, 3], { gift: 1, rule: 'The dearest line of your way is free. Only that one.', why: 'Over A the 9 is free, so it costs 1. The way of small prices costs 2.' },
+  P.script.first_gift = () => fixed([[50, 84], [16, 50], [84, 50], [50, 16]], [[0, 1, 1], [0, 2, 3], [1, 3, 9], [2, 3, 2]], 3, [0, 1, 3], [0, 2, 3], { gift: 1, rule: 'The most expensive line of your way is free. Only that one.', why: 'Over A the 9 is free, so it costs 1. The way of small prices costs 2.' },
     { level: 1, guide: [tip('Over B you pay 2, because the 3 is free. Over A the 9 is free. Tap A.', 's1'), tip('Take the 9. It costs nothing. Tap the flag.', 's3'), GO] });
   P.script.first_change = () => fixed([[50, 84], [16, 50], [84, 50], [50, 16]], [[0, 1, 1, { tram: 1 }], [0, 2, 3, { tram: 1 }], [1, 3, 2, { tram: 2 }], [2, 3, 1, { tram: 1 }]], 3, [0, 2, 3], [0, 1, 3], { change: 3, rule: 'Each change between blue and green costs 3 more.', why: 'Over B: 3+1 = 4, without a change. The way of small prices costs 6.' },
     { level: 2, guide: [tip('Over A it is 1 and 2, but blue turns into green: 3 more. Tap B.', 's2'), tip('Blue again, so no change. Tap the flag.', 's3'), GO] });

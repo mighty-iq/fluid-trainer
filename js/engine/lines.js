@@ -6,7 +6,7 @@
   const TR = globalThis.TR, P = () => TR.params.lines, E = TR.lines = {};
   const region = key => key.startsWith('life:') ? 'life' : (TR.worldsOf(key)[0] || TR.type(key)).region;
   const hasWords = law => TR.laws[law] && TR.laws[law].say.length > 0;      // a law without sentences can't get a name in this build
-  const inLife = l => Object.keys(l.found).some(k => k.startsWith('life:'));
+  const inLife = E.inLife = l => Object.keys(l.found).some(k => k.startsWith('life:'));
   E.of = (S, law) => S.lines[law] || (S.lines[law] = { found: {}, dotted: null, named: null, stops: {}, chances: [], yours: null });
   E.region = region;
   /** What the four sentences of a law are worth in this puzzle: { holds, breaks }. The puzzle's own word counts first, then data/lawlines.js ('place.idea', or 'place.idea turned'), then the idea. */
@@ -36,20 +36,18 @@
     if (item.law.open || l.stops[key] || l.found[key]) return null;
     return solved ? 'stop?' : null;
   };
-  const puzzlePlace = (S, law) => TR.registry.some(t => t.status === 'live' && S.open.includes(t.id) && t.laws.includes(law) && !E.of(S, law).found[TR.hillOf(t.id)] && TR.places[t.place].ideas.some(i => i.law && i.law.id === law));
-  /** At the end of a round: two places are joined only when a third one is open. Returns the laws joined now. */
+  /** At the end of a round: two places are joined only when a third one can come (TR.composer.hasThird): nobody waits for something that is out of reach. Returns the laws joined now. */
   E.join = (S, round) => {
     const now = [];
     for (const law of Object.keys(S.lines).sort()) {
       const l = S.lines[law], keys = Object.keys(l.found);
       if (l.dotted || l.named || keys.length < 2 || !hasWords(law) || new Set(keys.map(region)).size < P().regions_min) continue;
-      if (keys.length >= P().places_to_find || puzzlePlace(S, law) || !inLife(l)) { l.dotted = round; now.push(law); }
+      if (keys.length >= P().places_to_find || TR.composer.hasThird(S, law)) { l.dotted = round; now.push(law); }
     }
     return now;
   };
   /** Dotted lines still waiting for their third place, oldest first. */
   E.waiting = S => Object.keys(S.lines).filter(x => { const l = S.lines[x]; return l.dotted && !l.named && Object.keys(l.found).length === 2; }).sort((a, b) => S.lines[a].dotted - S.lines[b].dotted);
-  E.needsCase = (S, law) => !inLife(E.of(S, law)) && !puzzlePlace(S, law);
   /** Lines that can get their name now. */
   E.ready = (S, round) => Object.keys(S.lines).filter(x => {
     const l = S.lines[x], keys = Object.keys(l.found);

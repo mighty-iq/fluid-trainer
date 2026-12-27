@@ -36,11 +36,11 @@
   };
 
   /* ---------- a line, looked at again ---------- */
-  TR.shareLine = (S, law) => { const l = S.lines[law]; return `“${l.named.name}”: a thought that runs through ${Object.values(l.found).slice(0, 3).map(f => TR.placeOf(f.recipe.split('~')[0]).name).join(', ')} in ${TR.brand.name}.\n${TR.brand.chimera}`; };
+  TR.shareLine = (S, law) => { const l = S.lines[law]; return `“${l.named.name}”: a thought that runs through ${Object.values(l.found).slice(0, 3).map(f => TR.placeOf(f.recipe.split('~')[0]).name).join(', ')} in ${TR.brand.name}.\n${TR.brand.address ? TR.brand.address + '\n' : ''}${TR.brand.chimera}`; };
   TR.lineSheet = function (S, law) {
     const l = S.lines[law], items = Object.values(l.found).slice(0, 3).map(f => itemOf(f.recipe)).filter(Boolean), stops = Object.keys(l.stops).length;
-    U.sheet(l.named ? `<h2 style="color:var(--mark)">${esc(l.named.name)}</h2><p><b>${esc(TR.laws[law].say[0])}</b></p><div class="thumbs">${items.map(i => thumb(i)).join('')}</div><p class="sm mute">${stops ? `You found it again in ${stops === 1 ? 'one more place' : stops + ' more places'}.` : 'It may run through other places. When it did, you are asked where.'}</p><div class="row"><button class="btn" data-act="tell">Copy it to share</button><button class="btn go" data-act="close" data-first>Close</button></div>`
-      : `<h2>Something links these two</h2><div class="thumbs">${items.map(i => thumb(i)).join('')}</div><p class="sm mute">A third place will turn up in one of the next rounds. Then you say what they have in common.</p><button class="btn go" data-act="close" data-first>Close</button>`,
+    U.sheet(l.named ? `<h2 style="color:var(--mark)">${esc(l.named.name)}</h2><p><b>${esc(TR.laws[law].say[0])}</b></p><div class="thumbs">${items.map(i => thumb(i)).join('')}</div><p class="sm mute">${stops ? `You found it again in ${stops === 1 ? 'one more place' : stops + ' more places'}.` : 'It may run through other places. When it does, you’ll be asked where.'}</p><div class="row"><button class="btn" data-act="tell">Copy it to share</button><button class="btn go" data-act="close" data-first>Close</button></div>`
+      : `<h2>Something links these ${items.length > 2 ? 'three' : 'two'}</h2><div class="thumbs">${items.map(i => thumb(i)).join('')}</div><p class="sm mute">${items.length > 2 ? 'In one of the next rounds you say what they have in common.' : (TR.composer.hasThird(S, law) ? 'A third place will turn up in one of the next rounds.' : 'A third place is out of reach right now. It comes when you get there.') + ' Then you say what they have in common.'}</p><button class="btn go" data-act="close" data-first>Close</button>`,
       { label: 'Your line', on: a => { if (a === 'tell') U.give(TR.shareLine(S, law), 'Copied. Paste it anywhere.'); } });
   };
 

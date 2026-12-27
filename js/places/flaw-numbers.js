@@ -172,7 +172,7 @@
   const P = TR.place({
     HALF, trueOf, odder, counted,
     id: 'flaw.numbers', name: 'One is wrong', world: 'numbers', version: 1, ruleFits: true, FAMILIES, readings, mends, fair, reason, geometry, can, dsum, rev, num,
-    how: 'Exactly one number breaks the pattern. Tap it, then type the right one. If you tap another number, the first one goes back to what it was. When everything fits, tap Check.',
+    how: 'Exactly one number breaks the pattern. Tap it, then type the right one. If you tap another number, the first one goes back to what it was. When everything fits, tap “Check”.',
     levels: ['From left to right', 'What the digits do', 'Look two back', 'Two things at once', 'Rows and sums', 'It counts itself'],
     ideas: [], script: {}, controls: () => null,
 

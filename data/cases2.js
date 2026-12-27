@@ -114,11 +114,11 @@
       world: { model: 'sure', view: 'lanes', cap: 'Both ways to the boat, minute by minute.' },
       say: 'Only the 17:00 bus is in time.', why: 'The 17:30 bus gets there at {arr}, too late. So {A} needs the bus at 17:00.', miss: 'Then {A} gets there at {arr} and sees the boat go.' },
 
-    { id: 'nights', idea: 'Take away the full rounds of work and free nights. Only what is left tells you the night.', setting: 'work', names: 1, law: { id: 'round' },
-      rows: [{ on: 'three', off: 'two', n: 43, full: 8, len: 5, rest: 3, p: shift(43, 3, 5, 'work', 'free'), better: 0, impulse: 1 }, { on: 'four', off: 'two', n: 35, full: 5, len: 6, rest: 5, p: shift(35, 4, 6, 'work', 'free'), better: 0, impulse: 1 }, { on: 'three', off: 'two', n: 40, full: 8, len: 5, rest: 0, p: shift(40, 3, 5, 'work', 'free'), better: 1, impulse: 1, turned: true, say: 'Full rounds, and no night left.', why: 'Take away {full} full rounds of {len} nights. Nothing is left: a round starts again, with work.', miss: 'That night is a first night of work again.' }],
+    { id: 'nights', idea: 'Take away the full laps of work and free nights. Only what is left tells you the night.', setting: 'work', names: 1, law: { id: 'round' },
+      rows: [{ on: 'three', off: 'two', n: 43, full: 8, len: 5, rest: 3, p: shift(43, 3, 5, 'work', 'free'), better: 0, impulse: 1 }, { on: 'four', off: 'two', n: 35, full: 5, len: 6, rest: 5, p: shift(35, 4, 6, 'work', 'free'), better: 0, impulse: 1 }, { on: 'three', off: 'two', n: 40, full: 8, len: 5, rest: 0, p: shift(40, 3, 5, 'work', 'free'), better: 1, impulse: 1, turned: true, say: 'Full laps, and no night left.', why: 'Take away {full} full laps of {len} nights. Nothing is left: a lap starts again, with work.', miss: 'That night is a first night of work again.' }],
       text: '{A} works {on} nights, then has {off} nights free, again and again. Tonight is the first night of work. The big game is {n} nights after tonight.', ask: 'Is {A} free that night?', opts: ['Yes, free', 'No, at work'], best: ['“Yes”', '“No”'],
-      world: { model: 'sure', view: 'laps', cap: 'One dot is one night, one column is one round. The ring is the game.' },
-      say: 'Only the nights left over count.', why: 'Take away {full} full rounds of {len} nights. {rest} nights are left, and then {A} is free.', miss: 'That night is a free night.' },
+      world: { model: 'sure', view: 'laps', cap: 'One dot is one night, one column is one lap. The ring is the game.' },
+      say: 'Only the nights left over count.', why: 'Take away {full} full laps of {len} nights. {rest} nights are left, and then {A} is free.', miss: 'That night is a free night.' },
 
     { id: 'grey', idea: 'Every rainy day starts grey; not every grey morning brings rain.', setting: 'news', pic: 'grey', law: { id: 'if' },
       rows: [{ w: 2, r: 60, g: 120, p: { n: [60, 120], sets: [1, 1] }, better: 1, impulse: 0 }, { w: 1, r: 90, g: 30, p: { n: [90, 30], sets: [1, 1] }, better: 0, impulse: 0, turned: true, say: 'Few grey mornings stay dry here.', why: 'Only {g} dry days start grey, and {r} rainy ones. So a grey morning mostly brings rain here.', miss: 'It stayed dry on only {x} of a hundred grey mornings.' }],
@@ -129,7 +129,7 @@
     { id: 'repairshops', idea: 'Three people say little, but four hundred can show for sure that something is bad.', setting: 'repairs', pic: 'broken', law: { id: 'few' },
       rows: [{ w: 2, k: 2, n: 3, K: 120, N: 400, p: { a: [2, 3], b: [120, 400] }, better: 0, impulse: 1, turned: true }, { w: 1, k: 3, n: 4, K: 160, N: 400, p: { a: [3, 4], b: [160, 400] }, better: 0, impulse: 0, turned: true }, { w: 3, k: 2, n: 2, K: 270, N: 300, p: { a: [2, 2], b: [270, 300] }, better: 1, impulse: 0, say: '{K} of {N} is no luck.', why: '{n} people can be happy by luck. {K} of {N} is no luck.', miss: 'The new shop won only {x} of a hundred times.' }],
       text: 'Your phone is broken. One repair shop is new: {k} of {n} people were happy with it. The other is old: {K} of {N} were happy.', ask: 'Which shop gets your phone?', opts: ['The new shop', 'The old shop'], best: ['The new shop', 'The old shop'],
-      world: { model: 'few', view: 'bars', range: [0, 1], of: 100, cap: 'How good is each shop really? A hundred guesses that fit the numbers. Each dot goes to the better one.' },
+      world: { model: 'few', view: 'bars', range: [0, 1], of: 100, bar: 'How many of 100 people are happy with it', cap: 'How good is each shop really? A hundred guesses that fit the numbers. Each dot goes to the better one.' },
       say: '{K} of {N} is surely bad.', why: '{n} people say little. But {N} people show for sure that the old shop is bad.', miss: 'The old shop won only {x} of a hundred times.' },
 
     /* The option names its cut: “then cut” alone could mean “then cut what is still too long”, and that is never wrong. In half of the rows the wash takes just what is too long; there the cut is the same number again. */
@@ -147,7 +147,7 @@
     { id: 'groups', idea: 'Move one student, and both averages go up while nobody got better.', setting: 'school', names: 1, stands: 0.28, law: { id: 'never' },
       text: 'In maths, class 7a and class 7b both have a better average now than in autumn.', claim: 'So the students got better!', ask: WRONG,
       sink: 'No mark changed, but {A} moved from 7a to 7b.', help: 'Every single student has a better mark than in autumn.', near: [['Class 7a is still better than class 7b.', 'Both can get better, and 7a can still be ahead.'], ['In class 7b, there are still more bad marks than in class 7a.', 'Still bad, but they can be better than in autumn.']],
-      idle: ['Both classes have the same maths teacher as in autumn.', 'Class 7a has maths in the morning, class 7b after lunch.', 'The test had ten questions, like the one in autumn.', 'The two classes are next door to each other on the first floor.', 'In autumn, class 7b wrote the test one day later.'],
+      idle: ['Both classes have the same maths teacher as in autumn.', 'Class 7a has maths in the morning, class 7b after lunch.', 'The test had ten questions, like the one in autumn.', 'The two classes are next door to each other on the first floor.', 'In autumn, class 7b took the test one day later.'],
       say: 'Nobody got better. One student moved.', why: '{A} was below the average of 7a, but is above that of 7b. So one move lifts both.', whyStands: 'Every single student has a better mark. So they did get better.' },
 
     { id: 'oldchairs', idea: 'You only see the old things that lasted.', setting: 'home', pic: 'chair', names: 1, stands: 0.28, law: { id: 'silence' },
@@ -211,11 +211,11 @@
       idle: ['The paint for the walls is a light yellow.', 'The room has two windows, one door and a high ceiling.', 'One box of paint is enough for the whole ceiling.', '{A} paints with a wide brush on a long stick.', 'Nobody sleeps in this room until Sunday.'],
       say: 'Ceiling first, then the walls.', why: 'What comes down from the ceiling lands on the finished walls. So the ceiling comes first.', whyStands: 'On covered walls the paint does no harm. So here the walls may come first.' },
 
-    { id: 'track', idea: 'On a round track you see the place, not the rounds behind it.', setting: 'sport', pic: 'track', names: 2, stands: 0.28,      // no law: here the full rounds are what counts, whether the claim stands or not
+    { id: 'track', idea: 'On a round track you see the place, not the laps behind it.', setting: 'sport', pic: 'track', names: 2, stands: 0.28,      // no law: here the full rounds are what counts, whether the claim stands or not
       text: '{A} and {B} start together and run round the track. After 20 minutes they cross the start line side by side.', claim: 'So they are equally fast!', ask: WRONG,
-      sink: '{A} has run five rounds, {B} only four.', help: 'Both have run exactly five rounds of the track.', near: [['All the way, {B} takes shorter steps than {A} does.', 'Short steps can be just as fast.'], ['Neither of them stopped on the way.', 'No stop. But how far did each of them run?']],
-      idle: ['One round of the track is 400 metres long.', 'Both wear the blue shirts of their club.', 'It is a warm evening without wind.', 'They run on this track every Tuesday evening.', 'Nobody else is on the track.'],
-      say: 'One of them ran a round more.', why: 'On a round track you see only the place, not the full rounds behind it.', whyStands: 'Same time, same place, same number of rounds: then they are equally fast.' },
+      sink: '{A} has run five laps, {B} only four.', help: 'Both have run exactly five laps of the track.', near: [['All the way, {B} takes shorter steps than {A} does.', 'Short steps can be just as fast.'], ['Neither of them stopped on the way.', 'No stop. But how far did each of them run?']],
+      idle: ['One lap of the track is 400 metres long.', 'Both wear the blue shirts of their club.', 'It is a warm evening without wind.', 'They run on this track every Tuesday evening.', 'Nobody else is on the track.'],
+      say: 'One of them ran a lap more.', why: 'On a round track you see only the place, not the full laps behind it.', whyStands: 'Same time, same place, same number of laps: then they are equally fast.' },
 
     { id: 'boot', idea: 'Small bags fit into the gaps between big cases, but not the other way round.', setting: 'travel', names: 1, stands: 0.28, law: { id: 'order' },
       text: '{A} packs the car: first the small bags, then the big cases. Two cases don’t fit in.', claim: 'The car is too small!', ask: WRONG,

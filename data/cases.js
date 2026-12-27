@@ -11,8 +11,8 @@
       rows: [{ n: 3, k: 45, N: 50, p: { a: [3, 3], b: [45, 50] }, better: 1, impulse: 0 }, { n: 2, k: 36, N: 40, p: { a: [2, 2], b: [36, 40] }, better: 1, impulse: 0 }, { n: 4, k: 54, N: 60, p: { a: [4, 4], b: [54, 60] }, better: 1, impulse: 0 }],
       script: { row: 0, words: ['soup', 'pizza'] },
       text: 'Friends come tonight. You often make {old}: {k} of {N} people liked it. The {new} is new: {n} of {n} people liked it.', ask: 'Which one do you cook?', opts: ['The {new}', 'The {old}'], best: ['The {new}', 'The {old}'],
-      world: { model: 'few', view: 'bars', range: [0, 1], of: 100, cap: 'One dot is one evening. It goes to what more people liked.' },
-      say: '{n} of {n} can be luck.', why: '{n} people can like it by luck. {N} people can’t.', miss: 'The {new} won only {x} of a hundred evenings.' },
+      world: { model: 'few', view: 'bars', range: [0, 1], of: 100, bar: 'How many of 100 people like it', cap: 'One dot is one evening. It goes to what more people liked.' },
+      say: '{n} of {n} can be luck.', why: '{n} people can like it by luck. {N} people hardly can.', miss: 'The {new} won only {x} of a hundred evenings.' },
 
     { id: 'schools', idea: 'Small groups swing most, so they sit at both ends of every list.', setting: 'school', law: { id: 'few' },
       rows: [{ w: 3, end: 'last', below: 'below', p: { size: [15, 900], end: 'last' }, better: 0, impulse: 1 }, { w: 1, end: 'first', below: 'above', p: { size: [15, 900], end: 'first' }, better: 0, impulse: 0, turned: true }],
@@ -23,13 +23,13 @@
     { id: 'weather', idea: 'Thirty tries are enough when the gap is wide: more tries alone don’t win.', setting: 'news', pic: 'weather', law: { id: 'few' },
       rows: [{ k: 28, n: 30, K: 230, N: 330, p: { a: [28, 30], b: [230, 330] }, better: 0, impulse: 0, turned: true }, { k: 27, n: 30, K: 210, N: 320, p: { a: [27, 30], b: [210, 320] }, better: 0, impulse: 0, turned: true }],
       text: 'Two weather apps. The blue one is new: it was right on {k} of {n} days. The green one is old: it was right on {K} of {N} days.', ask: 'Which app do you ask about tomorrow?', opts: ['The blue app', 'The green app'], best: ['The blue app', 'The green app'],
-      world: { model: 'few', view: 'bars', range: [0, 1], of: 100, cap: 'One dot is one month. It goes to the app that was right more often.' },
+      world: { model: 'few', view: 'bars', range: [0, 1], of: 100, bar: 'On how many of 100 days it is right', cap: 'One dot is one month. It goes to the app that was right more often.' },
       say: '{k} of {n} is no luck.', why: '{k} of {n} is no luck, and {K} of {N} is worse.', miss: 'The green app won only {x} of a hundred months.' },
 
     { id: 'darts', idea: 'After a record day most people fall back to their usual score.', setting: 'sport', law: { id: 'few' }, names: 2,
       rows: [{ w: 2, u: 43, t: 58, o: 51, p: { a: [43, 58, 5], b: [51, 51, 3] }, better: 1, impulse: 0 }, { w: 1, u: 54, t: 63, o: 46, p: { a: [54, 63, 5], b: [46, 46, 3] }, better: 0, impulse: 0, turned: true, say: 'On a normal day, too.', why: 'The record won’t come back, but on a normal day {A} is better, too.', miss: '{B} was better on only {x} of a hundred days.' }],
       text: '{A} and {B} play darts. {A} gets about {u} points on most days. Today it was {t}, a record! {B} gets about {o} every day.', ask: 'Who gets more points tomorrow?', opts: ['{A}', '{B}'], best: ['{A}', '{B}'],
-      world: { model: 'drift', view: 'bars', range: [0, 75], flag: true, cap: 'One dot is one day. It goes to who got more points. Dashed: today.' },
+      world: { model: 'drift', view: 'bars', range: [0, 75], flag: true, bar: 'Points', cap: 'One dot is one day. It goes to who got more points. Dashed: today.' },
       say: 'A record doesn’t come back.', why: 'After a record day, most people are back at their normal points.', miss: '{A} was better on only {x} of a hundred days.' },
 
     { id: 'workshop', idea: 'The worse number comes from the harder jobs.', setting: 'repairs', law: { id: 'other' }, names: 2,
@@ -47,8 +47,8 @@
     { id: 'voucher', idea: 'A share of the full price is more than a share of what is left.', setting: 'shopping', law: { id: 'order', open: true, holds: [1, 0, 0, 1], breaks: { 1: 'Both touch the whole price.', 2: 'Nothing goes away here.' } },
       rows: [{ x0: 100, off: 20, part: 'a quarter', e0: 60, e1: 55, q0: 80, p: { price: 100, off: 20, part: [1, 4] }, better: 1, impulse: 0 }, { x0: 160, off: 40, part: 'a quarter', e0: 90, e1: 80, q0: 120, p: { price: 160, off: 40, part: [1, 4] }, better: 1, impulse: 0 }, { x0: 100, off: 30, part: 'half', e0: 35, e1: 20, q0: 70, p: { price: 100, off: 30, part: [1, 2] }, better: 1, impulse: 0 }],
       script: { row: 0 },
-      text: 'Shoes cost {x0}. You have a card for {off} off, and today everything is {part} off. You may choose which one comes first.', ask: 'What comes first?', opts: ['First {off} off', 'First {part} off'], best: ['First {off} off', 'First {part} off'],
-      world: { model: 'order', view: 'cuts', cap: 'One dot is one price. It goes to where you pay less.' },
+      text: 'Shoes cost {x0}. You have a card for {off} off, and today everything is {part} off. You may choose which one comes first.', ask: 'What comes first?', opts: ['First {off} off', 'First {part} off'], best: ['First {off} off', 'First {part} off'], won: 'is cheaper.',
+      world: { model: 'order', view: 'cuts', cap: 'The same two cuts, one after the other. Dashed: what is gone.' },
       say: '{e1}, not {e0}.', why: '{Part} of {x0} is more than {part} of {q0}.', miss: 'That way you pay {e0}. The other way it’s {e1}.' },
 
     { id: 'suitcases', idea: 'Moving things from bag to bag never changes what both weigh together.', setting: 'travel', names: 2, law: { id: 'never', holds: [1, 1, 0, 0], breaks: { 2: 'Things go across. Nothing has to come back.', 3: 'Nothing is split.' } },

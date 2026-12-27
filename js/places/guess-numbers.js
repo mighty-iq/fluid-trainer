@@ -176,11 +176,13 @@
   }
 
   const put = (w, o) => { const n = Object.assign({}, w, o); for (const k of ['fresh', 'fixed', 'full']) if (!(k in o)) delete n[k]; return n; };
+  /** What lies there at the start is what the gate saw first: “every second one” is counted from there. */
+  const mems = it => `This gate remembers. The ${D(it).given.length > 1 ? 'numbers' : 'number'} here ${D(it).given.length > 1 ? 'count' : 'counts'} as sent.`;
   const P = TR.place({
     id: 'guess.numbers', name: 'Guess my rule', world: 'numbers', version: 1, ruleFits: true, G, left, seqOf, told, done, library,
-    how: 'The gate has a rule. Type a number from 1 to 99, send it, and see whether it goes in. Answer shows four rules; choose the one that says exactly what goes in. As long as you have numbers left, you can go back and send them.',
+    how: 'The gate has a rule. Type a number from 1 to 99, send it, and see whether it goes in. “Answer” shows four rules. Choose the one that says exactly what goes in. As long as you have numbers left, you can go back and send them.',
     /** The question changes: testing first, then choosing. */
-    ask: (it, w) => w.mode === 'ask' ? 'Which one says exactly what goes in?' : D(it).open && !w.sent.length ? `${D(it).mem ? 'This gate remembers.' : D(it).dress === 'sweets' ? 'Each number is a group of children.' : 'What is its rule?'} Tap Answer to see four rules, then come back.` : it.ask,
+    ask: (it, w) => w.mode === 'ask' ? 'Which one says exactly what goes in?' : D(it).open && !w.sent.length ? `${D(it).mem ? mems(it) : D(it).dress === 'sweets' ? 'Each number is a group of children.' : 'What is its rule?'} Tap Answer to see four rules, then come back.` : D(it).mem ? it.ask.replace('This gate remembers.', mems(it)) : it.ask,
     levels: ['Wider than it looks', 'Digits and borders', 'Where do they part?', 'Rules that look alike', 'It remembers', 'What does it remember?'],
     ideas: [], script: {}, controls: () => null,
 
@@ -218,7 +220,7 @@
       if (a === d.k) {
         seq.forEach((_, i) => steps.push(at(i, true))); const others = G.live(d.list, seq, y).length - 1;
         steps.push({ at: 'gate', show: moment(it, w, { mood: 'yes' }), ok: true, t: 'end' }, { at: 'cap', show: `<span class="${ID}-real">${d.win}</span>`, ok: true, t: 'end' });
-        const few = others || w.out || !d.good ? 0 : G.good(d).length; return { end: 'right', say: few && few < w.sent.length ? `That’s the rule. ${cap(num(few))} ${few > 1 ? 'numbers' : 'number'} would have done.` : others ? `That’s the rule. But ${num(others)} ${others === 1 ? 'other fits' : 'others fit'} your numbers, too.` : w.sent.length ? 'That’s the rule, and your numbers leave no other.' : 'That’s the rule.', steps, work: put(w, { done: true }) };
+        const few = others || w.out || !d.good ? 0 : G.good(d).length; return { end: 'right', say: few && few < w.sent.length ? `That’s the rule. ${cap(num(few))} ${few > 1 ? 'numbers' : 'number'} can settle it.` : others ? `That’s the rule. But ${num(others)} ${others === 1 ? 'other fits' : 'others fit'} your numbers, too.` : w.sent.length ? 'That’s the rule, and your numbers leave no other.' : 'That’s the rule.', steps, work: put(w, { done: true }) };
       }
       const next = sent => round.work = put(w, { p: null, mode: 'ask', pick: a, out: (w.out || []).concat([a]), sent, more: sent.length - d.tests + 1 });      // exactly one more number, whatever was left
       if (stop >= 0) {

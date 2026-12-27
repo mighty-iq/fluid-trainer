@@ -58,7 +58,7 @@
 
   const place = TR.place({
     id: 'vkin', name: 'Family words', version: 1, visitor: true,
-    how: 'Tap a person to answer, then tap That one. Tap a sentence to see its two people in the family. Round is a woman, square a man. A double line joins a couple, lines lead down to their children, the oldest on the left.',
+    how: 'Tap a person to answer, then tap “That one”. Tap a sentence to see its two people in the family. Round is a woman, square a man. A double line joins a couple, lines lead down to their children, the oldest on the left.',
     levels: ['Word 1', 'Word 2', 'Word 3', 'Word 4', 'Word 5', 'Word 6'],
     script: Object.fromEntries(Object.keys(WORDS).map(k => [k, () => part(k)])),
     start: () => ({ pick: null, look: null }),

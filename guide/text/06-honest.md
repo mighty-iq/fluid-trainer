@@ -34,7 +34,7 @@ Some of the ways in which games pull you back have a cost.
 | Not here | In its place |
 |---|---|
 | Daily streaks | A weekly goal that starts afresh on Monday |
-| Lives | A second try, and *Skip* at any time |
+| Lives in practice | A second try, and *Skip* at any time |
 | Ranks | The same Climb for everybody, and cards to compare |
 | Random prizes | Visitors that turn up unannounced |
 | Points, clocks | Nothing |

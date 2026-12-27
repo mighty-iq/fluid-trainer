@@ -269,7 +269,7 @@ Answer: 3 full squares. Full ones grow, empty ones shrink. No row starts like th
  row 1  o x x o x o
 ```
   Answer: o (rows xoxo, xxx, oo, o).
-- **4d Count the neighbours** (*Constraint grids*). A number says how many fields beside it are marked. `. 0 . .` / `0 . . 3` / `. 1 . .` Answer: `. . . #` / `. . # .` / `. . # #`; one solution.
+- **4d Count the neighbours** (*Lamps and signs*). A number says how many fields beside it are marked. `. 0 . .` / `0 . . 3` / `. 1 . .` Answer: `. . . #` / `. . # .` / `. . # #`; one solution.
 - **Everyday, The tenth car.**
   > Ten cars wait at a red light. After green, every driver starts one and a half seconds after the car in front. Green lasts twelve seconds. Does the tenth car move in time?
 

@@ -64,7 +64,7 @@ A **law** is one thought that is the key to puzzles in unlike places. Players ne
 |---|---|---|---|---|---|---|---|---|---|---|
 | **The queue** | 7 One line from many links | solver | Put people in one line from what each of them says. | place | The clues are read out along your line and stop at the first that isn't true. | your line | spare clues; a clue about a clue | one line fits | G | own engine (M2) |
 | **Who has what** | 8 Cross out | solver | Give everybody their things until every sentence is true. Some of it can not be known. | tap cells | The clues light up in turn and stop at the first your table breaks. | your table | spare clues; "cannot be known" | model count | G | own engine (M2) |
-| **Constraint grids** | 8 Cross out | solver | Fill a small board so that every line obeys its clues. | tap cells | The lines light up in turn and stop at the first that breaks its clue. | your board | clues that act together | solution count is one | G | own engine (M3) |
+| **Lamps and signs** | 8 Cross out | solver | Fill a small board so that every line obeys its clues. | tap cells | The lines light up in turn and stop at the first that breaks its clue. | your board | clues that act together | solution count is one | G | own engine (M3) |
 | **Truth-tellers** | 9 Suppose | solver | Some always lie, some never. Suppose, follow, look for the contradiction. Mostly pictures, few words. | tap | The sentences light up in turn and stop at the first that this person can't have said. If your marks work but others do too: "This works. So does another." | your marks | speakers who speak about what others would say | all cases tried | G | own engine (M1) |
 | **Switchboard** | 9 Suppose | solver | Follow if-then wires. What must be on, what may be on? | tap | The current runs from your switches and stops at the first wire that says otherwise. | your switches | the converse trap; blockers | truth table | G | own engine (M3) |
 | **Who knows?** | 18 Who knows what? | solver | A knows the shape, B knows the colour. "I don't know." "Now I do." Which card is it? | tap | The talk is played again with your card and stops at the first sentence nobody could have said. | the other cards | more rounds of not knowing | elimination; talks that can be solved without the first sentence are dropped | G | own engine (M2) |
@@ -152,7 +152,7 @@ Seconds: quick / middle / slow for thinking and answering, without feedback. * =
 | Three cups | M2 | 40 / 75 / 120 | A few can fool you, Something else did it | * |
 | The queue | M2 | 20 / 40 / 70 | — | * |
 | Who has what | M2 | 45 / 85 / 150 | — | 4 x 3 at most on phones |
-| Constraint grids | M3 | 45 / 90 / 160 | — |  |
+| Lamps and signs | M3 | 45 / 90 / 160 | — |  |
 | Truth-tellers | M1 | 25 / 55 / 100 | "If" runs one way | * |
 | Switchboard | M3 | 22 / 45 / 80 | "If" runs one way, Start at the end, One thing decides | * |
 | Who knows? | M2 | 25 / 48 / 85 | Silence is an answer too |  |
@@ -184,7 +184,7 @@ Seconds: quick / middle / slow for thinking and answering, without feedback. * =
 - **Draw the after** — grid puzzles of the open research benchmark: own generator, no tasks copied.
 - **Teach the sorter** — card-sorting tests: here the player knows the rule and chooses the cards; no deck of four colours, shapes and numbers.
 - **Three cups** — card-sorting tests with hidden rule changes: never cards sorted by colour, shape or number; runs on strings, networks and the Rival.
-- **Constraint grids** — branded number puzzles: own clue types and names.
+- **Lamps and signs** — branded number puzzles: own clue types and names.
 - **Swap your way** — figure-weight tests: no pictured scales, no equations with a missing amount.
 - **Crack the lock** — branded code games: own look and answer rule.
 - **Left out on purpose:** pictured scales, rebuilding a pictured tower in the fewest moves, timed symbol keys, digit lists forwards or backwards, quizzes of nonsense syllables with same, opposite, more, less, hidden letter pairs in alphabet rows.
@@ -203,7 +203,7 @@ Nine kinds, eight short puzzles each. Three per checkpoint, in an order drawn on
 | **Copycats** | Rows of signs with mistakes in them. Who copied whose row, who worked alone, whose row do two go back to? | One is wrong, The queue | far | right or wrong |
 | **One grain** | Heaps on a slope and one grain. Where must it fall so that the slide brings the flag down? | Switchboard, Draw the after | far | right or wrong |
 | **The bang** | Listening posts show how much later each heard it. Where was the bang? | Crack the lock, Who has what | middle | right or wrong |
-| **Puppet** | Handles on strings that each move several parts. Which ones make the puppet stand like its shadow? | Switchboard, Constraint grids | middle | right or wrong |
+| **Puppet** | Handles on strings that each move several parts. Which ones make the puppet stand like its shadow? | Switchboard, Lamps and signs | middle | right or wrong |
 
 ## 6. Held-out register (first entries; fixed in M0, then only added to)
 

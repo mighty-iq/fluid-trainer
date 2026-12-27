@@ -232,7 +232,7 @@
     const next = o => put(w, Object.assign({ mode: 'test', x: null, more: (w.more || 0) + 1, old: olden(d, a) }, o));
     const me = ownMachine(it, a, seq);
     if (!me) return { end: 'none', say: noneSay(it, a), steps: [], work: next() };
-    const label = 'Your machine: ' + TR.esc(W.tell(me.e.r, d.y)), mine = W.run(me.e, seq);
+    const tale = TR.esc(W.tell(me.e.r, d.y)), long = tale.split(' ').length > 5, label = (long ? 'This fits your answer: ' : 'Your machine: ') + tale, mine      /* long: nobody had it in mind like that */ = W.run(me.e, seq);
     if (me.n < seq.length) {
       let tick = 0; for (let i = 0; i <= me.n; i++) tick = seq[i] === 'r' ? 0 : tick + 1;
       return { end: 'breaks', say: breakSay(it, seq[me.n], mine[me.n], outs[me.n], tick), steps: stepsFor(it, me.e, seq, outs, me.n + 1, label, true), work: next() };
@@ -242,13 +242,13 @@
     // everything fits both machines: one more test tells them apart
     const s2 = seq.concat(add), o2 = truth(it, s2), m2 = W.run(me.e, s2), last = s2.length - 1, f = s2[last], n = own(w), steps = stepsFor(it, me.e, seq, outs, seq.length, label, true);
     let tick = 0; for (const q of s2) tick = q === 'r' ? 0 : tick + 1;
-    steps.push({ at: 'm', show: mach(it, { feed: f, yv: f[1], out: trayOut(d, f, o2[last]), move: true }), ok: true, t: 'more' }, { at: 'cap', show: cap(label + (num(d) ? ', so ' + m2[last] : '') + '.', 'own') + ' ' + cap('The box: ' + boxWord(d, o2[last]) + '.', 'real'), ok: true, t: 'more' });
+    steps.push({ at: 'm', show: mach(it, { feed: f, yv: f[1], out: trayOut(d, f, o2[last]), move: true }), ok: true, t: 'more' }, { at: 'cap', show: cap(long ? `That ${num(d) || d.kind === 'tray' ? 'gives' : 'says'} ${boxWord(d, m2[last])} here.` : label + (num(d) ? ', so ' + m2[last] : '') + '.', 'own') + ' ' + cap('The box: ' + boxWord(d, o2[last]) + '.', 'real'), ok: true, t: 'more' });
     steps.push({ at: 'more', show: cells(d, f, o2[last], m2[last], tick), ok: false, t: 'more' });
-    return { end: 'breaks', say: `${n ? 'Your tests fit' : 'All runs fit'} both machines. This one doesn’t.`, steps, work: next({ fed: w.fed.concat(add), plus: (w.plus || []).concat([w.fed.length + add.length - 1]), more: (w.more || 0) + 1 + feeds(add).length }) };
+    return { end: 'breaks', say: n ? 'Your tests fit both machines. This one doesn’t.' : 'It fits all runs so far. This new one says no.', steps, work: next({ fed: w.fed.concat(add), plus: (w.plus || []).concat([w.fed.length + add.length - 1]), more: (w.more || 0) + 1 + feeds(add).length }) };
   }
   /** After a solve with more tests than it takes: `good` is a set of tests that settles it. Not where the box remembers: there the order counts, too. */
   function par(it, w) {
-    const d = D(it), few = feeds(d.good).length, s = few ? ` ${few === 1 ? 'One test' : ['', '', 'Two', 'Three', 'Four', 'Five'][few] + ' tests'} would have done.` : ''; return it.daily || d.reset || d.kind === 'beat' || few > 5 || !w || own(w) <= few || w.more || (d.win + s).length > 84 ? '' : s;
+    const d = D(it), few = feeds(d.good).length, s = few ? ` ${few === 1 ? 'One test' : ['', '', 'Two', 'Three', 'Four', 'Five'][few] + ' tests'} can settle it.` : ''; return it.daily || d.reset || d.kind === 'beat' || few > 5 || !w || own(w) <= few || w.more || (d.win + s).length > 84 ? '' : s;
   }
   function noneSay(it, a) {
     const bad = a.filter((v, j) => v !== it.answer[j]).length, d = D(it);
@@ -301,7 +301,7 @@
   TR.place({
     id: 'probe', name: 'Probe the box', version: 1,
     ask: (it, w) => w.mode === 'test' && !it.guide ? /[.] /.test(it.ask) ? it.ask + ' Test first.' : 'Test first. Then: ' + it.ask[0].toLowerCase() + it.ask.slice(1) : it.ask,
-    how: 'Feed the box, watch what comes out, and tap Predict when you think you know what it does. Only a box with a “start again” button remembers what went in before.',
+    how: 'Feed the box, watch what comes out, and tap “Predict” when you think you know what it does. Only a box with a “start again” button remembers what went in before.',
     levels: ['One step', 'Two steps', 'Only lamps answer', 'A hidden condition', 'It remembers', 'Two machines in one'],
     ideas: [], script: {}, controls: () => null, ruleFits: true,
     start, plate, tools, toolsHeight: () => 148, tap, main, value, fill, judge, keys, run, tell, refuted, worth, signs,

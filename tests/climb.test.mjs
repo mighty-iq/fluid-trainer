@@ -1,5 +1,5 @@
 /* Climb and the weekly goal: the rules of the ladder, the sixty weeks, the mountain, the words. node tests/climb.test.mjs */
-import { load, ok, end } from './load.mjs'; import { judge, LEVELS } from '../tools/climb.mjs';
+import fs from 'node:fs'; import { load, ok, end } from './load.mjs'; import { judge, LEVELS } from '../tools/climb.mjs';
 const TR = load(['js/ui/climb.js']), K = TR.climb, G = TR.goal, P = TR.params, same = TR.same, MON = Date.parse(TR.brand.dayOne + 'T00:00:00Z'), WEEK = 7 * 864e5;
 const player = kinds => { const S = TR.store.fresh(), seen = new Set(); S.open = TR.registry.filter(t => !t.case && !P.draw.list.includes(t.kind) && !seen.has(t.kind) && seen.add(t.kind)).slice(0, kinds).map(t => t.id); return S; };
 
@@ -50,5 +50,6 @@ const row = s => s.split('').map(Number);
 /* the goal */
 { const S = player(3), day = 20450; ok(G.line(S, day) === '', 'no goal, no ticks'); S.goal = 6; S.week = { id: TR.measure.week(day), rounds: 2 }; const on = h => (h.match(/class="on/g) || []).length, all = h => (h.match(/<i /g) || []).length; ok(all(G.line(S, day)) === 6 && on(G.line(S, day)) === 2, 'two of six ticks'); ok(on(G.line(S, day + 7)) === 0, 'a new week begins empty'); S.week.rounds = 9; ok(all(G.line(S, day)) === 6 && on(G.line(S, day)) === 6 && G.line(S, day).includes('Goal reached'), 'more than the goal'); ok(!/miss|left|only|still|fail/i.test(G.line(S, day + 7) + G.line(S, day)), 'it never scolds');
   const rows = []; let t = 1e12; for (let r = 1; r <= 5; r++) { t += 864e5; for (let k = 0; k < 4; k++) { t += 70000; rows.push({ round: r, role: 'practice', ms: 60000, t: new Date(t).toISOString() }); } } ok(Math.abs(G.round(rows) - 278) < 1, 'the length of a round by the clock: ' + G.round(rows)); rows[6].t = new Date(Date.parse(rows[6].t) + 36e5).toISOString(); ok(G.round(rows) < 400, 'a pause of an hour doesn’t count'); ok(G.round(rows.slice(0, 8)) === null, 'two rounds are too few');
-  ok(G.time(1500) === 'about 25 minutes' && G.time(3600) === 'about 1 hour' && G.time(5300) === 'about 1½ hours' && G.time(7200) === 'about 2 hours', 'times in words'); }
+  { const T = fs.readFileSync(new URL('../docs/dev/receipts/season_check.txt', import.meta.url), 'utf8'); for (const n of TR.params.goal_rounds_per_week) { const h = +new RegExp('^ *' + n + ' \\| ([\\d.]+) \\|', 'm').exec(T)[1]; ok(Math.abs(G.week(n) / 60 - h * 5) < 0.06, `${n} rounds a week: ${G.time(G.week(n))}, the season check has ${h} hours in twelve weeks`); } }
+  ok(G.time(1500) === 'about 25 minutes' && G.time(4200) === 'about 70 minutes' && G.time(5400) === 'about 1 hour and 30 minutes' && G.time(7140) === 'about 2 hours' && G.time(8070) === 'about 2 hours and 10 minutes', 'times in words'); }
 end('climb');

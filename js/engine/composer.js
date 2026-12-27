@@ -58,7 +58,7 @@
     o = o || {}; const id = placeOf(type), m = place(S, id).met, [least1, top] = L.span(type); level = TR.clamp(level, least1, top); const most = o.low ? level : highest(level), real = lv => lv >= least1 && lv <= top && lv <= most;
     const fits = (i, lv) => lv >= i.lv[0] && lv <= i.lv[1], left = C.ideasLeft(S, id), pool = left.some(i => !(i.law && !i.law.open) && i.lv[1] >= level - 1 && i.lv[0] <= most) ? left : TR.trained(id) /* those that may only be met a few times come once more rather than something far away */, seen = i => m[i.id] || { n: 0, won: 0, at: -99 }, isNew = i => fresh(seen(i)), rested = i => C.total(S) - seen(i).at >= P().ideas.rests_puzzles;
     let c = [], at = level, open = () => true;
-    if (law) for (let d = 0; d <= 3 && !c.length; d++) for (const lv of [level - d, level + d]) if (!c.length && real(lv) && lv <= level + 1) { c = pool.filter(i => i.law && i.law.id === law && !i.law.open && fits(i, lv)); at = lv; }
+    if (law) for (let d = 0; d < top && !c.length; d++) for (const lv of [level - d, level + d]) if (!c.length && real(lv) && lv <= level + 1) { c = pool.filter(i => i.law && i.law.id === law && !i.law.open && fits(i, lv)); at = lv; }
     if (!c.length) {
       law = null; for (const plain of [true, false]) for (let d = 0; d < (plain && !o.sure ? 3 : top) && !c.length; d++) for (const lv of o.up ? [level + d, level - d] : [level - d, level + d]) if (!c.length && (real(lv) || d > 2 && lv >= least1 && lv <= top)) { open = i => !(plain && i.law); c = pool.filter(i => open(i) && fits(i, lv)); at = lv; }
       const near = (o.sure || level <= P().ideas.low_heights ? [at - 1, at + 1, at + 2] : [at + 1, at - 1, at + 2]).filter(real), find = (f, list) => { for (const lv of list) { const x = pool.filter(i => open(i) && fits(i, lv) && f(i)); if (x.length) { c = x; at = lv; return true; } } return false; };      // every idea here is used up, or was here a moment ago: a new one from next door comes first, then a known one that has rested
@@ -264,12 +264,15 @@
   };
 
   /* ---------- everyday cases ---------- */
+  /** The stories that may be told now: one that tells a sealed thought waits until that kind has been counted. */
+  const stories = S => forms().flatMap(t => TR.trained(t.place).map(i => ({ t, i }))).filter(x => !M.waits(S, (TR.sealedTwins || {})[x.i.id])), heard = (S, x) => S.casesMet[x.i.id] || { n: 0, at: -99 };
+  /** Those of them that could be a place of this line. One the player has met lately isn't told again, however it went: some laws have two or three stories only. */
+  const telling = (S, law, all) => all.filter(c => c.i.law && c.i.law.id === law && !c.i.law.open && (!heard(S, c).n || S.round - heard(S, c).at >= P().case.again_after_rounds) && !(S.lines[law] && (S.lines[law].stops['life:' + c.i.setting] || S.lines[law].found['life:' + c.i.setting])));
   C.pickCase = function (S, day, law) {
     if (S.caseDay.day !== day) S.caseDay = { day, n: 0 };
-    const all = forms().flatMap(t => TR.trained(t.place).map(i => ({ t, i }))).filter(x => !M.waits(S, (TR.sealedTwins || {})[x.i.id])); if (!all.length) return null;      // a story that tells a sealed thought waits until that kind has been counted
-    const r = rnd(S, 'case'), seen = x => S.casesMet[x.i.id] || { n: 0, at: -99 }, share = P().case ? { bet: 0.4, objection: 0.4, settle: 0.2 } : {};
-    const tells = x => all.filter(c => c.i.law && c.i.law.id === x && !c.i.law.open && (!seen(c).n || S.round - seen(c).at >= P().case.again_after_rounds) && !(S.lines[x] && (S.lines[x].stops['life:' + c.i.setting] || S.lines[x].found['life:' + c.i.setting])));      // the stories that could be a place of this line. One the player has met lately isn't told again, however it went: some laws have two or three stories only
-    const wait = N.waiting(S).find(x => tells(x).length && (N.needsCase(S, x) || (!Object.keys(S.lines[x].found).some(k => k.startsWith('life:')) && !thirdPlaces(S, x).length))), named = Object.keys(S.lines).filter(x => S.lines[x].named && S.lines[x].named.day !== day);
+    const all = stories(S); if (!all.length) return null;
+    const r = rnd(S, 'case'), seen = x => heard(S, x), share = P().case ? { bet: 0.4, objection: 0.4, settle: 0.2 } : {}, tells = x => telling(S, x, all);
+    const wait = N.waiting(S).find(x => tells(x).length && !N.inLife(S.lines[x]) && !thirdPlaces(S, x).length), named = Object.keys(S.lines).filter(x => S.lines[x].named && S.lines[x].named.day !== day);
     const kept = law || wait ? null : C.story(S, all); if (kept) return kept;      // every sixth case is one that is kept back, or its partner; only a line that waits for a case goes before it
     law = law || wait || (named.length && r.chance(P().lines.cases_for_named_lines) ? N.pick(S, named.filter(x => tells(x).length), 'life:', day, r) : null);
     let c = law ? tells(law) : []; if (!c.length) c = all.filter(x => !(x.i.law && x.i.law.open));
@@ -382,7 +385,7 @@
   const hides = x => TR.places[TR.type(x.type).place].ideas.some(i => i.id === x.idea && i.law && !i.law.open);      // a sister with a wrong door is no sure puzzle
   C.first = function (S, T, day) {
     if (!lesson(S) && taken(S, day)) { const step = firstLook(S, T, day); if (step) return step; }
-    const i = S.rematch.findIndex(x => S.round - x.round >= 2 && TR.type(x.type) && may(S, TR.type(x.type)) && !C.fewer(S, x.type) && TR.trained(TR.type(x.type).place).some(q => q.id === x.idea) && !S.plan.kinds.includes(TR.type(x.type).kind) && !hides(x) && L.chance(S.level, x.type, L.difficulty({ level: x.level })) >= 0.8);
+    const i = S.rematch.findIndex(x => S.round - x.round >= 2 && TR.type(x.type) && may(S, TR.type(x.type)) && !C.fewer(S, x.type) && TR.trained(TR.type(x.type).place).some(q => q.id === x.idea) && !S.plan.kinds.includes(TR.type(x.type).kind) && !hides(x) && L.chance(S.level, x.type, L.difficulty({ level: x.level })) >= P().recovery.rematch_from);
     if (i >= 0 && !(windowOf(S, 1)[0] || {}).rematch && !Q.owed(S, 0).length) {
       const x = S.rematch[i], item = make(S, x.type, x.idea, x.level, rnd(S, 'rematch'));
       if (item) { S.rematch.splice(i, 1); C.note(S, 'rematch ' + x.type + ' ' + x.idea); if (item.law && !item.law.open) S.plan.lawDone++; return { what: 'puzzle', type: x.type, recipe: item.recipe, role: 'practice', slot: 'first', p: 0.8, exp: +chanceOf(S, x.type, item).toFixed(3), law: item.law && !item.law.open ? item.law.id : null, expected: item.law && !item.law.open ? +chanceOf(S, x.type, item).toFixed(3) : null, rematch: true }; }
@@ -392,10 +395,12 @@
   /** The lesson that comes now, never in a round in which a new kind has opened: one explanation is enough. C.lessonsBuilt: how many of the three the screens can show (js/ui/lesson.js says so). */
   const lesson = S => { const m = S.plan.fresh ? null : Q.due(S); return m && P().moves.order.indexOf(m) < C.lessonsBuilt ? m : null; };
   C.lessonsBuilt = 1;
-  /** Can this type show the law near this player's level? C.idea looks three levels down and one up. */
-  const reach = (S, t, law) => { const lv = L.levelFor(S.level, t.id, L.target(S.level, targets(S).second, targets(S), S.settings.pace), S.settings.pace === 'harder'); return TR.trained(t.place).some(i => i.law && i.law.id === law && !i.law.open && lv >= i.lv[0] - 1 && lv <= i.lv[1] + 3); };
+  /** Can this type show the law at this player's level? C.idea looks down as far as it goes, and one level up. */
+  const reach = (S, t, law) => { const lv = L.levelFor(S.level, t.id, L.target(S.level, targets(S).second, targets(S), S.settings.pace), S.settings.pace === 'harder'); return TR.trained(t.place).some(i => i.law && i.law.id === law && !i.law.open && lv >= i.lv[0] - 1); };
   /** The types that can be the third place of a dotted line now. */
   const thirdPlaces = (S, law) => live().filter(t => S.open.includes(t.id) && may(S, t) && t.laws.includes(law) && !S.lines[law].found[TR.hillOf(t.id)] && reach(S, t, law));
+  /** Can this line get its third place now, from a type or, if neither of its two is a story, from a story? Two places are joined only then (js/engine/lines.js), and only then a card or a sheet promises the third. */
+  C.hasThird = (S, law) => thirdPlaces(S, law).length > 0 || !N.inLife(S.lines[law]) && telling(S, law, stories(S)).length > 0;
   /** A dotted line that waits, and a type that can be its third place: [law, type] or null. */
   function third(S) {
     if (S.plan.lawDone || L.protectedNow(S.level, S.settings.pace) || L.hard(S.level) || S.level.miss >= 2) return null;
@@ -466,7 +471,7 @@
         { what: 'yours', move }               a question became the player's own
         { what: 'goal', rounds, goal }        the goal of this week is reached
         { what: 'stuck', … }                  as TR.stuck.look gives it: a kind that has been tough lately
-        { what: 'still', … }                  as TR.stuck.whole.look gives it: the whole level stands still, or has gone up since the card said so
+        { what: 'still', … }                  as TR.stuck.whole.look gives it: the whole level is about where it was 400 puzzles ago, or a height or more above that
       After a hard round only the first two. */
   C.notice = function (S, day) {
     const said = S.told, list = P().draw.list, stuck = K.look(S, day), whole = K.whole.look(S, day), hard = L.hard(S.level);

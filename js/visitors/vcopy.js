@@ -76,7 +76,7 @@
 
   TR.place({
     id: 'vcopy', name: 'Copycats', version: 1, visitor: true, ideas: [], script: TASKS,
-    how: 'The top row is right, and a wavy line marks every wrong sign in the other rows. Tap the row of the pupil you mean, then tap That one.',
+    how: 'The top row is right, and a wavy line marks every wrong sign in the other rows. Tap the row of the pupil you mean, then tap “That one”.',
     levels: ['one', 'two', 'three', 'four', 'five', 'six'],
     start: () => ({ pick: null }), plate, tools: () => '', toolsHeight: () => 44,
     tap(item, w, id) { const n = /^r([A-Z][a-z]+)$/.exec(id); return n && can(item.data).includes(n[1]) && n[1] !== w.pick ? { pick: n[1] } : w; },

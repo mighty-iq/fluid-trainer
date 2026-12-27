@@ -25,7 +25,7 @@ Players read: round, place, height, line, rematch, visitor, daily machine. Build
 - `tests/run.mjs` all tests · `tests/fake_places.js` stand-ins for fast tests of the flow
 
 ## Commands
-- `node tools/build.mjs` after every change that should be seen (writes `data/params.js`, `data/registry.js`, `index.html`, `dist/`); `node tests/run.mjs [--browser]`
+- `node tools/build.mjs` after every change that should be seen (writes `data/params.js`, `data/registry.js`, `index.html`, `dist/`); `--release` switches the playtest off (`data/brand.js`, `test`), writes `dist/release/isoline.html` to attach to a release and has the privacy check look at it, `--test` switches it on again, `--out DIR` leaves the repository alone; `node tests/run.mjs [--browser]`
 - `python3 tools/shot.py show <type> --script <name> --state start,trap,right --size phone,small,side,desk --look light,dark` · `python3 tools/shot.py fit <type>`
 - `python3 tools/catalogue/catalogue.py --write` — after every change of the tables
 - `python3 tools/sims/season_check.py 100 > docs/dev/receipts/season_check.txt` — after every change of `params.json` or the catalogue; must exit 0

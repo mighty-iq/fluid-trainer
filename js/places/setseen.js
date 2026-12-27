@@ -205,7 +205,7 @@
       if (!truth.includes('?')) go(A, SURE);
       if (truth.includes('?')) { const O = d.ask.filter((_, i) => truth[i] === '?'), P = up2(W, O[0]); add(Object.assign(pairOf(d, P), { ticks: true, cross: d.trees ? out() : undefined, cap: twice(P) ? ONCE : 'Nobody can know.' })); return done(nobody(O, P)); }
       if (d.trees && !sole) add(Object.assign(pairOf(d, W.slice(0, 2)), { ticks: true, cross: out(), cap: 'Both trees fit. They say the same.' }));
-      const left = d.tests ? possible(d, fed) : 1, par = left > 1 ? ` ${NUM[left]} answers were still open.` : d.tests && fed.length > d.good.length ? ` ${NUM[d.good.length]} ${d.good.length === 1 ? 'test' : 'tests'} would have done.` : ''; return done(sum(d, a) + par);
+      const left = d.tests ? possible(d, fed) : 1, par = left > 1 ? ` ${NUM[left]} answers were still open.` : d.tests && fed.length > d.good.length ? ` ${NUM[d.good.length]} ${d.good.length === 1 ? 'test' : 'tests'} can settle it.` : ''; return done(sum(d, a) + par);
     }
     /* heights 1 to 4: first the run that says no, on the stage and marked on the tape, then the tree and the next run in it, up to the mark that was wrong */
     if (truth[k] === '?') { const P = up2(W, x); add(Object.assign(pairOf(d, P), { ticks: true, bad: x, cross: d.trees ? out() : undefined, cap: twice(P) ? ONCE : 'Both trees fit.' }), false); return done(nobody([x], P)); }

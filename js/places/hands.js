@@ -133,7 +133,7 @@
 
   TR.place({
     id: 'hands', name: 'Two hands', version: 1,
-    how: 'Tap the jobs in the order in which you will do them. Tap one in your order to take it and all after it back. Every job needs your hands first; some then run alone on a machine, one load at a time, and need no hands at the end. You do one thing at a time. A job starts when your hands are free, all that it waits for is completely done and its machine is empty. Then Start runs the clock.',
+    how: 'Tap the jobs in the order in which you will do them. Tap one in your order to take it and all after it back. Every job needs your hands first; some then run alone on a machine, one load at a time, and need no hands at the end. You do one thing at a time. A job starts when your hands are free, all that it waits for is completely done and its machine is empty. Then “Start” runs the clock.',
     levels: ['Something runs alone', 'One waits for another', 'One machine, two loads', 'Rows of jobs', 'Three machines', 'Six jobs'],
     ideas: [], script: {}, play, solve, finish, lost, next, first, ready, after: start, empty, more, idle, valid, kind, load, num, cap, list, range, min, geo, lanes, NEVER,
     start: () => ({ o: [] }), plate, tools, toolsHeight(it, v) { const n = D(it).j.length > 3 ? 2 : 1, tall = D(it).j.some((x, j) => x[4].length || x[5]); return n * (v.wide || v.h < 600 ? tall ? 68 : 58 : tall ? 88 : 72) + (n - 1) * 6 + 6 + (it.guide ? 6 : 0); },

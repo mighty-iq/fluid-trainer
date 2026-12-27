@@ -128,9 +128,9 @@
   function guest(S) {
     const all = guests(S), WHEN = ['at the start', 'after about ten hours', 'after about twenty hours'], at = v => { const i = P().visitors.counts_as.findIndex(([from, to]) => v.round >= from && v.round <= to); return i < 0 ? WHEN.length : i; }, sets = WHEN.concat('at other times').map((_, i) => all.map(x => x[1]).filter(v => !v.knew && at(v) === i)), knew = all.filter(x => x[1].knew).length, out = [];
     const say = l => `${sum(l.map(v => sum(v.marks)))} of ${sum(l.map(v => v.of))}`, on = l => l.length > 1 ? 'on kinds you had never seen' : 'on a kind you had never seen', met = sets.filter(l => l.length); if (!all.length) return out;
-    if (met.length === 1) out.push(`Guests: ${say(met[0])} right, ${on(met[0])}.`);
-    else if (met.length > 1) out.push(`Guests, kinds you had never seen: ${sets.map((l, i) => l.length ? `${say(l)} ${WHEN[i] || 'at other times'}` : null).filter(Boolean).join(', ')}. Each was another puzzle, so this says neither better nor worse.`);
-    if (knew) out.push(knew > 1 ? `${Up(num(knew))} guests were no strangers to you. They aren’t counted here.` : 'One guest was no stranger to you. It isn’t counted here.'); return out;
+    if (met.length === 1) out.push(`Visitors: ${say(met[0])} right, ${on(met[0])}.`);
+    else if (met.length > 1) out.push(`Visitors, kinds you had never seen: ${sets.map((l, i) => l.length ? `${say(l)} ${WHEN[i] || 'at other times'}` : null).filter(Boolean).join(', ')}. Each was another puzzle, so this says neither better nor worse.`);
+    if (knew) out.push(knew > 1 ? `You knew ${num(knew)} visitors already. They aren’t counted here.` : 'You knew one visitor already. It isn’t counted here.'); return out;
   }
   /** What the last misses were: { quick, of }, as a sentence. */
   X.misses = ({ quick, of }) => !of ? '' : of === 1 ? `Your last miss ${quick ? 'was' : 'wasn’t'} the quick answer.` : `Of your last ${num(of)} misses, ${num(quick)} ${quick > 1 ? 'were' : 'was'} the quick answer.`;

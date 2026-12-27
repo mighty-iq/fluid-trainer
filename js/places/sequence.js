@@ -183,8 +183,8 @@
 
   const P = TR.place({
     id: 'sequence', name: 'Keep it going', version: 1, ruleFits: true,
-    how: 'Every pillar is one step, and its number says how high it is. Everything you see is true. Type what comes next. With more than one gap, tap the gap you want to fill, or tap Next. A striped pillar isn’t asked for.',
-    levels: ['Two steps take turns', 'A longer round', 'Something turns it round', 'It breaks late', 'It remembers', 'Each waits for the other'],
+    how: 'Every pillar is one step, and its number says how high it is. Everything you see is true. Type what comes next. With more than one gap, tap the gap you want to fill, or tap “Next”. A striped pillar isn’t asked for.',
+    levels: ['Two steps take turns', 'A longer lap', 'Something turns it round', 'It breaks late', 'It remembers', 'Each waits for the other'],
     ideas: [], script: {}, controls: () => null, rules: {},
 
     start: it => ({ a: it.data.ask.map(() => null), i: 0 }),

@@ -252,7 +252,7 @@
 
   const P = TR.place({
     id: 'lineup', name: 'The queue', version: 1,
-    how: 'Tap a person, then a place. Place 1 is on the left. Changed your mind? Tap somebody in the queue, then another place; tap them twice to send them back. Everybody tells the truth, unless the board says otherwise. Then tap Check.',
+    how: 'Tap a person, then a place. Place 1 is on the left. Changed your mind? Tap somebody in the queue, then another place; tap them twice to send them back. Everybody tells the truth, unless the board says otherwise. Then tap “Check”.',
     levels: ['Who is behind whom', 'A place nobody fills', 'Two queues, one lift', 'How far, which way', 'What they saw', 'Somebody is wrong'],
     ideas: [], script: {},
     controls: () => ({ ask: L.ASK, level: 1, data: { set: 'queue', people: [{ name: 'Ada', hair: 'bob', col: 0, has: [] }, { name: 'Bo', hair: 'crop', col: 1, has: [] }, { name: 'Cem', hair: 'curls', col: 2, has: [] }], says: [{ by: 0, t: 'first', a: 0 }, { by: 1, t: 'behind', a: 1, b: 2 }, { by: 2, chat: 'My feet hurt.' }], sign: null, key: [0, 1], why: 'Ada is first. Bo stands right behind Cem, so Cem comes second and Bo third.' }, answer: [0, 2, 1],

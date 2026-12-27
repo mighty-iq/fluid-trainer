@@ -164,7 +164,7 @@
 
   TR.place({
     id: 'mix', name: 'Mixtures', version: 1, low: 3,
-    how: 'Tap one end first (▲, the strongest), then the other (▼, the weakest). A second tap takes a mark back. Check pours everything into equal glasses and puts them in a row.',
+    how: 'Tap one end first (▲, the strongest), then the other (▼, the weakest). A second tap takes a mark back. “Check” pours everything into equal glasses and puts them in a row.',
     levels: ['Same water, same syrup', 'More of everything', 'Half and half', 'Poured together', 'What goes in counts', 'The jug nobody saw'],
     ideas: [], script: {}, DRESS,
     start: () => ({ a: [null, null], s: 0 }), plate, tools, toolsHeight: () => Math.round(50 * Math.max(1, 0.9 * (TR.ui && TR.ui.fs || 1))) + 8,

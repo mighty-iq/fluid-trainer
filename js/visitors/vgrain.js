@@ -79,7 +79,7 @@
   function steps(d, at) { const sim = drop(d, at); return [-1].concat(sim.waves.map((_, i) => i)).map(i => ({ at: 'slope', show: slope(d, { at, sim, from: i, upto: i + 1 }), ok: true })); }
   TR.place({
     id: 'vgrain', name: 'One grain', version: 1, visitor: true, ideas: [], script: TASKS,
-    how: 'Tap any shelf to put your one grain there, then tap Drop. It can’t go on the flag’s own shelf, and the striped blocks are rock.',
+    how: 'Tap any shelf to put your one grain there, then tap “Drop”. It can’t go on the flag’s own shelf, and the striped blocks are rock.',
     levels: ['one', 'two', 'three', 'four', 'five', 'six'],
     start: () => ({ at: null, done: false }), plate, tools: () => '', toolsHeight: () => 44,
     /* Drop is the player's own move: the slope answers, and the try is over */

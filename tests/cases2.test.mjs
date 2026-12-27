@@ -5,7 +5,7 @@
    a wrong “None of these” doesn't show which fact it was · rules of thumb in the bets · colours that agree with the words. */
 import { load, ok, end } from './load.mjs';
 const TR = load(), FORMS = ['bet', 'objection', 'settle'], SEEDS = +process.argv[2] || 150, SHOW = process.argv[3], words = s => s.trim().split(/\s+/).length, f2 = x => x.toFixed(2);
-const OLD = { bet: 8, objection: 8, settle: 4 }, NEW = { bet: 21, objection: 22, settle: 12 }, WAS = { bet: '4272503538', objection: '4024893604', settle: '928870310' };      // the digests of the twenty old cases (22 December 2026)
+const OLD = { bet: 8, objection: 8, settle: 4 }, NEW = { bet: 21, objection: 22, settle: 12 }, WAS = { bet: '1136526868', objection: '4024893604', settle: '928870310' };      // the digests of the twenty old cases (22 December 2026; bet: 27 December, one word in one of them, then what the bars measure, and the shoes as a sum instead of a bet)
 for (const f of FORMS) {
   let h = ''; for (const i of TR.places[f].ideas.slice(0, OLD[f])) for (let l = i.lv[0]; l <= i.lv[1]; l++) for (const s of [11, 222, 3333]) h = String(TR.hash(h + JSON.stringify(TR.make(f, i.id, l, s))));
   ok(h === WAS[f], f + ': the old cases still build the same puzzles'); ok(TR.places[f].ideas.length >= OLD[f] + NEW[f], f + ': number of cases ' + TR.places[f].ideas.length);

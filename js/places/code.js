@@ -217,7 +217,7 @@
 
   TR.place({
     id: 'code', name: 'Crack the lock', version: 1,
-    how: 'Cut a key: tap a height for each tooth, then tap Try it. The lock answers every key, and the answers stay on the rack. Keys that were tried before hang there already. How many keys you may cut stands above them.',
+    how: 'Cut a key: tap a height for each tooth, then tap “Try it”. The lock answers every key, and the answers stay on the rack. Keys that were tried before hang there already. How many keys you may cut stands above them.',
     levels: ['Wrong keys tell a lot', 'Two answers together', 'Your own keys', 'What is printed on it', 'A key that can’t be it', 'Torn notes and a lie'],
     ideas: [], script: {}, controls: () => null,
     start, plate, tools, tap, main, value, fill, judge, keys, run, tell, refuted, tests, looks, words, demo, thumb,

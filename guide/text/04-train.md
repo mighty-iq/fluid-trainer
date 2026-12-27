@@ -13,7 +13,7 @@ Play *Continue*. It picks what fits, and you need no plan. Three habits make the
 ## When it goes badly
 Two misses in a row bring an easier puzzle. If a whole kind goes badly for a while, the app notices from your answers, changes one thing for you and tells you which: you get easier puzzles of this kind, or one of the three questions stands beside them again. After {{p.loop.stuck_recount_puzzles|word}} more puzzles, or {{p.stuck.change_for_rounds|word}} rounds, you see both counts, before and after.
 
-The app looks at the whole as well. If you’re no higher overall than {{p.stuck.whole.after_puzzles}} puzzles ago, it says so, names the reason it found and changes one thing for {{p.stuck.change_for_rounds|word}} rounds.
+It also compares you with {{p.stuck.whole.after_puzzles}} puzzles ago: it tells you if you’re a height higher, and changes one thing for {{p.stuck.change_for_rounds|word}} rounds if you’re about where you were.
 
 You can do something too. Go to another region for a few rounds. Take a rematch. Or ask on Discord how others see it.
 
@@ -28,7 +28,7 @@ The tab *You* has a weekly goal of {{p.goal_rounds_per_week.0}}, {{p.goal_rounds
 | {{week.24.rounds}} | {{week.24.minutes|span}} | {{week.24.puzzles}} | {{week.24.types}} | {{week.24.lines}} |
 
 ::: small
-Medians of {{sim.players}} simulated players for each row, at a middle speed. Real people will differ.
+Each row is the middle of {{sim.players}} simulated players with a middle speed. Real people will differ.
 :::
 
 ## Why rounds jump about

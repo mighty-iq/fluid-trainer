@@ -131,7 +131,7 @@
   function run(it, a, w) {
     const D = it.data, seq = seqOf(it, w), g = layout(it, w, last || { w: 336, h: 288 });
     if (a === it.answer) {
-      const few = D.good.length, still = w ? open(D, seq) : 1, more = w && (still > 1 || !own(w)) ? other(it, seq) : null, sure = !more || own(w) > 0 && it.level < 4, word = more && said(D, more.r), s = few && w && own(w) > few && !w.more ? ` ${cap(NUM(few))} ${few > 1 ? 'tests' : 'test'} would have done.` : '';
+      const few = D.good.length, still = w ? open(D, seq) : 1, more = w && (still > 1 || !own(w)) ? other(it, seq) : null, sure = !more || own(w) > 0 && it.level < 4, word = more && said(D, more.r), s = few && w && own(w) > few && !w.more ? ` ${cap(NUM(few))} ${few > 1 ? 'tests' : 'test'} can settle it.` : '';
       const say = more ? `Right. But ${word.split(' ').length < 6 ? `“${word}”` : 'another box'} would fit, too: one more test tells.` : (D.win + s).split(/\s+/).length < 15 ? D.win + s : D.win; return { end: 'right', say, luck: { left: more ? Math.max(2, still) : 1, sure }, steps: steps(it, g, entry(D.rule), seq, seq.length, cap(said(D, D.rule)) + '.', false).concat([{ at: 'm', show: machine(D, g, { in: D.q, out: it.answer }), ok: true, t: 'q' }, { at: 'q', show: asked(D, g, a, { ok: true }), ok: true, t: 'q' }]), work: put(w, { won: 1 }) }; }
     const next = o => put(w, Object.assign({ mode: 'test', f: { r: '', at: null }, a: Object.assign({ r: a, at: null, old: 1 }, a === '' ? { none: true } : {}), more: (w.more || 0) + 1 }, o)), me = ownMachine(it, a, seq); if (!me) return { end: 'none', say: 'I know no simple box that does this.', steps: [], work: next() };
     const words = said(D, me.q.r), short = words.split(' ').length < 11, wide = g.W * (g.capH > 20 ? 1.7 : 1) / 7.4, label = words.length + 11 < wide ? 'Your box: ' + words : words.length + 1 < wide ? cap(words) : 'This is what your box would give.';
@@ -143,7 +143,7 @@
 
   const P = TR.place({
     id: 'probe.strings', name: 'Probe the box', world: 'beads', version: 1, top: 11, ruleFits: true, MORE, library, entry, out, act, tell, said, left, seqOf, truth, pool, alive, ownMachine, tellApart, un, re, gives,
-    how: 'Lay a row of up to four beads and tap Feed. The box always does the same, whatever went in before. When you think you know what it does, tap Predict and lay the row that comes out for the question. A short line means that nothing comes out; you can lay it, too. You can’t feed every bead that the question has.',
+    how: 'Lay a row of up to four beads and tap “Feed”. The box always does the same, whatever went in before. When you think you know what it does, tap “Predict” and lay the row that comes out for the question. A short line means that nothing comes out; you can lay it, too. You can’t feed every bead that the question has.',
     levels: ['It moves or it eats', 'Every bead counts', 'Twins and doubles', 'The first one decides', 'Rules in a row', 'One bead gives orders'],
     ideas: [], script: {}, controls: () => null,
     ask: (it, w) => it.guide ? it.ask : w.mode === 'test' ? it.level === 5 || it.level === 6 ? 'What does the box do? Two well-chosen tests are enough from here on.' : 'What does the box do? Test it.' : it.ask,

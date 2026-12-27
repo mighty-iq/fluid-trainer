@@ -4,7 +4,8 @@
      ask                 'fits' | 'settle' | 'else': the question that this kind of puzzle asks
      kind, kinds?        one sentence for the kind, at most 14 words; kinds: { settle: '…' } where some puzzles of a place carry another question
      where(item, work)   → { at, say }          one thing on the screen, and at most 16 words about it, worked out from this puzzle
-     decided(item, work) → { at, say } | null   after it is solved: the thing that rules out the quick answer; null where nothing on the plate does that alone
+     decided(item, work) → { at, say } | null   after it is solved: the thing that rules out the quick answer; null where nothing on the plate does that alone.
+                         The sentence begins with that answer or idea in quotes: “Circles go in” breaks here. The question names it before the player taps. A sentence without one isn't asked (TR.helps.named)
    }
    TR.helps.read(item)   → { move, kind }: the question for this puzzle, and its sentence. `read` isn't a place.
 
@@ -23,6 +24,9 @@
   /** The first of these that is short enough. */
   const fit = (at, ...l) => { const say = l.find(s => s && size(s) <= 16); return say ? { at, say } : null; };
   Object.defineProperty(H, 'read', { value: it => { const h = H[it.place], m = it.trap && it.trap.move, more = h.kinds || {}, move = ['fits', 'settle', 'else'].includes(m) && (m === h.ask || more[m]) ? m : h.ask; return { move, kind: more[m] || more[move] || h.kind }; } });
+
+  /** The quick idea in the sentence of `decided`, and what the sentence says of it: { idea, rest } or null, if it names none. */
+  Object.defineProperty(H, 'named', { value: d => { const m = d && /^“(.+?)[.]?” (.+)$/.exec(d.say); return m ? { idea: m[1], rest: m[2] } : null; } });
 
   /* ---------- rules that somebody would hold: the quick one, and where it stops ---------- */
   /** The full lines of a table, in the way its rule runs. */
@@ -241,6 +245,8 @@
 
 
   /* ---------- people who say something ---------- */
+  /** Who lies, by this answer. */
+  const lies = (it, a) => { const l = it.data.people.filter((p, i) => a[i] === 'L').map(p => p.name); return !l.length ? 'Nobody lies' : l.length === a.length ? 'They all lie' : `Only ${list(l)} ${l.length > 1 ? 'lie' : 'lies'}`; };
   H.truth = {
     ask: 'fits', kind: 'Take one sentence as true. Can all the others be said then?',
     /** The shortest way in: the fewest sentences from which something follows for somebody. */
@@ -252,7 +258,7 @@
       if (who.length === 2) return fit('p' + who[0], `Take what ${name(who[0])} and ${name(who[1])} say together. That settles something already.`);
       return fit('p' + who[0], `Say ${name(who[0])} never lies, and follow it through every sentence. Then try the other way.`);
     },
-    decided(it) { const s = stop(it), a = quick(it); if (!s || !/^p\d/.test(s.at)) return null; const n = it.data.people[+s.at.slice(1)].name; return fit(s.at, a.every(x => x === 'T') ? `“Nobody lies” breaks here: ${n}’s sentence is false then.` : `Believe them one after the other, and it breaks at ${n}’s sentence.`); }
+    decided(it) { const s = stop(it), a = quick(it); if (!s || !/^p\d/.test(s.at)) return null; const n = it.data.people[+s.at.slice(1)].name; return fit(s.at, `“${lies(it, a)}” breaks at ${n}’s sentence.`); }
   };
 
   /** How many different places a person can have in these lines. */
@@ -261,7 +267,7 @@
     ask: 'fits', kind: 'When the line stands, read every sentence once more.',
     where(it) {
       const d = it.data, n = d.people.length, ids = L.parts(d), says = i => L.clue(d, i), name = p => d.people[p].name, at = i => i === 'sign' ? 'sign' : 's' + i, base = L.perms(n).filter(x => !d.old || d.old.length < 2 || d.old.every(q => q.every((p, i) => !i || x.at[q[i - 1]] < x.at[p])));
-      const who = i => i === 'sign' ? 'the sign' : says(i).by === null ? 'the photo' : name(says(i).by) + '’s sentence';
+      const who = i => i === 'sign' ? 'the sign' : says(i).by === null ? (d.says.filter(x => x.by === null).length < 2 ? 'the photo' : `the ${['first', 'second', 'third', 'fourth', 'fifth', 'sixth'][d.says.slice(0, i).filter(x => x.by === null).length]} photo`) : name(says(i).by) + '’s sentence';
       if (d.wrong) {
         for (const i of ids) for (const j of ids) if (i !== 'sign' && j !== 'sign' && i < j && L.clash(d, says(i), says(j))) return fit(at(j), `This one and ${who(i)} can’t both be true.`);
         const s = stop(it); return fit(s && /^s\d/.test(s.at) ? s.at : at(ids[ids.length - 1]), 'Say this one is false. Can all the others be true together?');
@@ -282,7 +288,7 @@
       const { i, g } = best; if (g.m - g.x > 1 || g.x < g.m && g.m < 4) return fit('c' + i, `This one leaves ${d.people[g.p].name} only ${num(g.x)} of ${num(g.m)}${two ? ` in the ${W.kinds[d.kinds[g.q].id].label} row` : ''}. Which?`);
       return fit('c' + i, best.l * 2 < all.length ? `Begin here. This one alone takes away more than half of all the tables.` : `Begin here. It takes something away from ${d.people[g.p].name}. What is left?`);
     },
-    decided(it) { const s = stop(it); if (!s || !/^c\d/.test(s.at)) return null; return fit(s.at, `The first table that comes to mind breaks here: ${low(s.say.replace(/^In your table, /, '')).replace(/\.$/, '')}.`, 'The first table that comes to mind breaks at this sentence.'); }
+    decided(it) { const s = stop(it); if (!s || !/^c\d/.test(s.at)) return null; const m = /^In your table, (.+)\.$/.exec(s.say); return fit(s.at, m && `“${cap(m[1])}” breaks at this sentence.`, 'The first table that comes to mind breaks at this sentence.'); }
   };
 
   const SEES = { shape: ['the shape', 'shapes'], fill: ['the filling', 'fillings'], num: ['the number', 'numbers'], top: ['the top half', 'top halves'], bottom: ['the bottom half', 'bottom halves'] };
@@ -388,7 +394,7 @@
     drops: (d, s) => { const n = s.filter(x => x[1]).length; return `${cap(many(n, 'dark drop'))} here. Which kind of move takes dark ones away?`; },
     dials: (d, s) => { const n = s.filter(Boolean).length; return `${cap(many(n, 'hand'))} ${n === 1 ? 'is' : 'are'} off here. And a move always turns two.`; },
     bowls: (d, s) => { const n = TR.sum(s.map(x => x.length)); return `${cap(num(n))} beads in ${num(d.n)} bowls. How many would each bowl get?`; },
-    meet: (d, s) => { const c = [0, 1, 2].map(k => s.filter(x => x === k).length).sort((a, b) => b - a); return `Most here are alike. ${c[1] + c[2] === 1 ? 'One is' : cap(num(c[1] + c[2])) + ' are'} different. What does one meeting do?`; },
+    meet: (d, s) => { const c = [0, 1, 2].map(k => s.filter(x => x === k).length).sort((a, b) => b - a); return `${c[0] > c[1] + c[2] ? 'Most here are alike' : cap(num(c[0])) + ' here are alike'}. ${c[1] + c[2] === 1 ? 'One is' : cap(num(c[1] + c[2])) + ' are'} different. What does one meeting do?`; },
     panel: (d, s) => { const n = s.filter(x => !x).length; return `${cap(many(n, 'lamp'))} ${n === 1 ? 'is' : 'are'} dark here. And one move switches ${num(d.n)}.`; },
     garden: (d, s) => { const n = s.filter(x => x < Math.max(...s)).length; return `${cap(many(n, 'plant'))} ${n === 1 ? 'is' : 'are'} lower than the tallest here. Who grows along with ${n === 1 ? 'it' : 'them'}?`; },
     tiles: (d, s) => { const c = new Set(s.c), near = f => [f % d.w ? f - 1 : -1, f % d.w < d.w - 1 ? f + 1 : -1, f - d.w, f + d.w].filter(x => c.has(x)).length; return s.c.some(f => near(f) === 1) ? 'One field here has only one free neighbour. Lay that plank first.' : `${cap(num(s.c.length))} fields here. Every plank takes two. Start in a corner.`; }
@@ -432,7 +438,7 @@
     where: hand({
       recipes: 'How many people stand behind each of the two dishes?', schools: 'In which kind of school does one single student change the result more?', weather: 'The two apps weren’t counted over the same number of days. What does that change?', darts: 'Today was a record. What is usual for the two of them?', workshop: 'The first numbers are for all bikes. What is wrong with yours?',
       lamp: 'How often does the lamp go on in one evening, and for whom?', voucher: 'Work out both prices, one step after the other.', suitcases: 'Each bag may have 20. How much may two bags have, then?', twobuses: 'Which bus comes after the long wait, and which after the short one?', shortgame: 'One of them is better. Whom do more points help?',
-      pizza: 'A wider pizza is also longer. How much does that make?', queues: 'How often does somebody have to pay in each of the queues?', light: 'One of them forgets more often. But how many others are there?', birthday: 'How many weeks are that, and how many days besides?', oven: 'There is help with making them. And with baking them?',
+      pizza: 'A wider pizza is also longer. How much does that make?', queues: 'How often does somebody have to pay in each of the queues?', light: 'One of them forgets more often. But how many others are there?', birthday: 'How many weeks is that, and how many days are left over?', oven: 'There is help with making them. And with baking them?',
       van: 'The doors are at the back. What stands in the way when they open?', updown: 'Take the price and work it out step by step, once for each shop.', trainapp: 'Think of 30 such days. On how many is it late without a message?', stairs: 'Count from the first floor to the last: how many times does one go up?', taxi: 'How many of the yellow ones are taxis, and how many aren’t?',
       league: 'Every game has two players. How many games is that in all?', giftbags: 'How many bags is each of the three kinds enough for?', bikes: 'There are two numbers for each place. What does the second one change?', driving: 'You have never driven a car. Which numbers are about people like you?', lastboat: 'Which of the two buses still reaches the boat?',
       nights: 'After how many nights is it the same as tonight again?', grey: 'Count all the grey mornings of a year. After how many does it rain?', repairshops: 'How many people were asked at each of the two shops?', trousers: 'They get a tenth shorter. But a tenth of what?'
@@ -457,4 +463,6 @@
     },
     decided: () => null
   };
+  /* A fixed puzzle ("_…") may have no quick answer to start a hint from: then there is nothing to point at, and the line keeps the puzzle's own question. */
+  for (const h of Object.values(H)) for (const f of ['where', 'decided']) { const own = h[f]; if (typeof own === 'function') h[f] = (item, work) => { try { return own.call(h, item, work); } catch (e) { if (item.idea[0] !== '_') throw e; return null; } }; }
 })();

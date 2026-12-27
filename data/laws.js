@@ -35,8 +35,8 @@
     say: ['A rule runs one way. Turned round, it may be false.', 'What a rule does not name is not allowed.', 'The bigger group wins.', 'It is about shapes.']
   };
   L.round = {
-    names: ['Full rounds don’t count', 'What is left over?', 'Rounds and a rest'],
-    say: ['Take away the full rounds. What is left over decides.', 'Everything starts again from the very first one.', 'In the end it is back where it began.', 'A week is the round.']
+    names: ['Full laps don’t count', 'What is left over?', 'Laps and what is left'],
+    say: ['Take away the full laps. What is left over decides.', 'Everything starts again from the very first one.', 'In the end it is back where it began.', 'A week is one lap.']
   };
   L.silence = {
     names: ['Silence is an answer too', 'Nothing says something', 'What didn’t happen?'],

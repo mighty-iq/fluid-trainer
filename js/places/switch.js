@@ -342,7 +342,7 @@
   const keep = (w, n) => { if (w.bad !== undefined) n.bad = w.bad; return n; };
   TR.place({
     id: 'switch', name: 'Switchboard', version: 1,
-    how: 'The start of a wire shows when it speaks: while its lamp is on, or while it is dark. The end shows what it says. A wire through a box says that the lamps on both sides of the “=” are alike. The signs under the board say the same in words. Tap a ringed lamp, then On, Dark or Can’t be known. Check sends the current through the wires.',
+    how: 'The start of a wire shows when it speaks: while its lamp is on, or while it is dark. The end shows what it says. A wire through a box says that the lamps on both sides of the “=” are alike. The signs under the board say the same in words. Tap a ringed lamp, then “On”, “Dark” or “Can’t be known”. “Check” sends the current through the wires.',
     levels: ['Follow the light', 'Dark tells you, too', 'Joints, rings, boxes', 'What if it were on?', 'One tells on another', 'Both ways at once'],
     ideas: [], script: {}, ASK,
     start: item => ({ m: item.data.ask.map(() => null), s: item.data.ask[0] }),
