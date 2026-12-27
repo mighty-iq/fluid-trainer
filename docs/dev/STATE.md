@@ -1,6 +1,6 @@
 # STATE (rewrite at every milestone; under 100 lines)
 
-End of phase 2; PLAN v4 is approved. Phase 3 runs: the review of everything before a release. (`uptime` and file dates show local time; write `date -u` only.)
+**Release gate.** All reviews and fixes are done; the release check is with the owner. Nothing goes to `main` without a yes. (`uptime` and file dates show local time; write `date -u` only.)
 
 ## What stands
 - Name Isoline, Field map look, World maker later, the draw for everyone. The name lives in `data/brand.js` only.
@@ -9,14 +9,13 @@ End of phase 2; PLAN v4 is approved. Phase 3 runs: the review of everything befo
 - **The loop is complete:** three lessons, *Show me*, Climb, weekly goal, new land, nine visitors, sealed puzzles and the draw (off in test builds), pool file, playtest tools. Contract: `docs/dev/CONTRACTS-LOOP.md`.
 - **Fourth build:** Hide a machine (two reviews, fixes), Make a world (one review, fixes), kept-back ideas (two reviews, fixes) and 24 cases in kept-back settings, 236 everyday cases, About, README, announcement, guide (32 pages, checked against the papers but three; a blind reader got 9 of 10). Cut: coin per place, Glyphs, host kit (until the owner asks), dated types before release.
 - Sealed puzzles, version 5: frozen. Nobody changes `data/sealed.js` any more.
-- Last test build: commit 428f0be. `node tools/build.mjs --release` switches the playtest off.
+- Last test build: commit 4f7a92e. `node tools/build.mjs --release` switches the playtest off.
 
 ## In progress
 After a restart SendMessage to the id; if its settings are lost, start a new one with the same brief. Helpers that wait for a web page stop everything: no web without the owner.
-- **Fixes after the last look at engine and puzzles: all merged** (commit 428f0be, 26 December, 18:55 UTC): flow, the new level, puzzles. Old saves go on.
-- **Phase 3: all reviews of r1 (428f0be) are in, all fixes are in** (`R1-FIX.md`, parts E, W, C, G; commit 86369ac = `frozen/r2`).
-- **Running on r2 since 15:25 UTC, 27 December:** last check A (Fable) and B (Opus) with `CHECK-R2.md`, notes `check-r2-A.md`, `-B.md`; new players Mia and Sam (Haiku), `newplayer8-*.md`; the full run: `fullrun.py` in the private folder, log `full-r2.log` (start it again after a restart: it goes on where it was).
-- Then: last fixes, release table, build log (`scratch/build/build-log-isoline.md`), playbook, checklist page, new test page and file for playtesters.
+- **Release candidate: 4f7a92e** (27 December 2026). Reviews r1 and r2, their fixes and the release table (`VERIFICATION.md`) are in.
+- **Full run** on `frozen/r3` (25f8182, before two wording fixes): `fullrun.py FOLDER LOG node|browser` in the private folder, logs `full-r3-node.log`, `full-r3-browser.log`; it goes on where it was after a restart. The one failure (a label in the case `repairshops`) is fixed. Afterwards run what changed since: teach, teach-strings, cases2, cases_side, fit of teach.figures and teach.strings.
+- **At the yes:** answers of the check; `brand.address`, `brand.draw`, release date; `python3 guide/build.py` and `--check --release`; announcement with the address; `node tools/build.mjs --release`, commit, privacy `--history`; merge `build` into `main`; Pages from `main`; look at the live page; `--test` again on `build`; build log (`scratch/build/build-log-isoline.md`) and status note into the project.
 - **Guide:** all 37 claims are checked in the papers . Only the interval of Scherer's 0.15 is unsure; it isn't printed. `python3 guide/build.py --check --release` fails until `brand.address` is set.
 - Backlog: more ideas at heights 11 and 12 (the strongest meet tricks again after about 200 rounds); a second question for roles.networks; films with fewer than 40 versions (tunnel 1 and 2, worm 2, diagonal 5, hide 5, ball 3); Make a world: 2 % of the cards after a miss are medium.
 - Frozen copies in the private folder beside the repository, `frozen/`; pages for players: `nplist.py`, `nplist2.py` (cases), `nplisttest.py`; usage lines: `usage.py`; reviewers' programs: `revprog/`; safety copies: `safety/`.
@@ -28,17 +27,15 @@ All working files: `scratch/build/` (git-ignored, only in this container).
 - Never more than four helpers at a time.
 
 ## Next steps
-1. Phase 3, on one frozen commit: code, play-through of the first two hours, new players (Haiku), items by sampling over all kinds, words and claims, privacy, install; then fixes, `node tests/run.mjs --browser --full`, table of every fixed requirement and every instruction in the brief, build log, lessons for the playbook.
-2. Release checklist as a page of taps for the owner; web address (GitHub Pages) and the merge to `main` only with the owner's yes. Dated types after release.
+1. The release (list above). 2. What playtesters report. 3. Dated types; ideas at heights 11 and 12.
 
 ## Open questions for the owner
 - Name, look, language models in the app, the draw: on the board, recommendations taken until the owner says otherwise.
 - Credits and links to other trainers: none unless named.
 - A yes to `docs/dev/WHAT-WE-WILL-SAY.md` (how shared results are read) before release.
 
-## Last verified (26 December 2026, 09:40 UTC, commit 2b51a25)
-- digest, words, outside, pool, world, pieces, cases4, cases5, held, plan, traps, guide; in Chromium: kept, kept stories, world, hide, outside, tabs, eight rounds; a save of the version of 25 December brought back in the new one.
-- Full run with the browser on be986ef: no failure in all node tests, the browser tests and the fit of the first 27 kinds; stopped there because the commit was old. A new full run is due after the engine's fixes.
+## Last verified (27 December 2026)
+- See the full run above. Two reviewers on r2: yes to a release after a few sentences, which are fixed. Three new players: the first puzzle in a few taps, trouble in the second to fourth.
 
 ## Dead ends
 - Rows of a grid with hidden overflow shrink and hide buttons: `grid-auto-rows:max-content`.
