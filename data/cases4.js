@@ -1065,7 +1065,7 @@
       say: 'Who sleeps can’t be the witness.', why: '{A} was asleep and heard nothing in either story. Something that was awake has to listen.' },
 
     { id: 'stormnear', idea: 'One measure is a place; it takes two to see which way a thing moves.', hint: 'How many times must you measure to see which way a thing moves?', setting: 'travel', pic: 'tower', names: 1,
-      text: 'Thunder rolls over the hills. {A} is out walking and wants to know if the storm comes nearer.',
+      text: 'It thunders. {A} is out walking and wants to know if the storm comes nearer.',
       ask: 'What tells {A} more?', sides: ['The storm is coming nearer.', 'The storm is moving on.'],
       split: [{ q: 'Count the seconds from flash to thunder, twice in a row', r: ['Fewer the second time.', 'More the second time.'] },
               { q: 'Count from flash to thunder now, and again in five minutes', r: ['Then fewer seconds.', 'Then more seconds.'] }],
