@@ -27,9 +27,10 @@
 .hands-card .hands-pic{width:calc(18px*var(--fs));height:calc(18px*var(--fs));flex:none}.hands-name{display:flex;align-items:center;gap:5px;font-size:calc(14.500px*var(--fs))}.hands-name b{font-weight:750;white-space:nowrap}.hands-name i{margin-left:auto;font-style:normal;font-weight:800;font-size:.86em;background:var(--mark);color:var(--onmark);border-radius:50%;width:1.500em;height:1.500em;display:grid;place-items:center;flex:none}
 .hands-times{display:flex;gap:9px;align-items:center;font-size:calc(15px*var(--fs))}.hands-times>span{display:flex;align-items:center;gap:3px}.hands-times b{font-weight:800;font-variation-settings:"MONO" 1}.hands-times small{font-size:.76em;font-weight:650;white-space:nowrap}
 .hands-c1 .hands-alone,.hands-card.hands-c1 .hands-name .hands-pic{color:var(--c1)}.hands-c2 .hands-alone,.hands-card.hands-c2 .hands-name .hands-pic{color:var(--c2)}.hands-c3 .hands-alone,.hands-card.hands-c3 .hands-name .hands-pic{color:var(--c3)}
-.hands-card{container-type:inline-size;font-size:calc(14.500px*var(--fs))}@container (max-width:6.600em){.hands-in .hands-name .hands-pic{display:none}.hands-card em{font-size:calc(11px*var(--fs))}}
+.hands-card{container-type:inline-size;font-size:calc(14.500px*var(--fs))}@container (max-width:6.600em){.hands-in .hands-name .hands-pic{display:none}}
 .hands-card em{font-style:normal;font-size:calc(12.500px*var(--fs));font-weight:700;color:var(--ink);white-space:nowrap}.hands-card em.hands-good{color:var(--bad)}
 .hands-card.hands-in{border-color:var(--mark);background:var(--mark2)}.hands-card.hands-in .hands-times{opacity:.8}.hands-card.hands-later{border-style:dashed}.hands-card:disabled{opacity:1}.hands-card.hands-later em{color:var(--ink)}
-.hands-card.hands-both{gap:0;line-height:1.04}.hands-both em{font-size:calc(11px*var(--fs))}
+.hands-card.hands-both{gap:0;line-height:1.04}.hands-both em{font-size:min(calc(11px*var(--fs)),12.500px)}
 @media (max-width:380px),(max-height:400px){.hands-card{padding:3px 6px}}
 .item.off .hands-chip{cursor:default}
+@container (max-width:6.600em){.hands-card em,.hands-both em{font-size:min(calc(11px*var(--fs)),12.500px)}}      /* after the rules above, or they win */
