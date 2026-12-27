@@ -149,10 +149,10 @@
       let t = 0; const show = (o, ok) => steps.push(...scene(d, Object.assign({ ins: v.ins.slice(), outs: v.outs.slice() }, o), box, t++, ok));
       show({ mood: 'think', says: 'Hmm …' }, true); show({ mood: 'sure', says: sure }, true); show({ mood: 'sure', says: sure }, true);
       for (const i of q.order) { (Y.fits(q.b, d.cards[i]) ? v.ins : v.outs).push(i); show({ mood: 'sure', says: sure }, true); }
-      const rule = Y.tell(q.b), long = rule.split(' ').length > 6;
+      const rule = Y.tell(q.b), long = rule.split(' ').length > 5;
       if (right) { show({ mood: 'glad', says: `<b>${rule}</b> ${add('I knew it.')}` }, true); return { end: 'right', say: enough(d, a.length), steps, work: { given: a.slice(), done: true } }; }
       show({ mood: 'oops', says: `<b>${rule}</b> ${add('I’m … oh.')}`, wrong: q.wrong }, false);
-      return { end: 'breaks', say: `“${rule}” But this one ${goes(d, q.wrong) ? (long ? 'goes in.' : 'has to go in too.') : long ? 'stays out.' : 'has to stay out.'}`, steps, work: { given: w && w.given ? w.given.slice() : a.slice(), said: because(d, q) } };
+      return { end: 'breaks', say: `“${rule}” ${goes(d, q.wrong) ? long ? 'But this one belongs in.' : 'So it left this one out. It belongs in.' : long ? 'But this one belongs out.' : 'So it took this one in. It belongs out.'}`, steps, work: { given: w && w.given ? w.given.slice() : a.slice(), said: because(d, q) } };
     },
     tell(it) {
       let t = 0; const d = it.data, box = last, steps = [], a = it.answer.slice().sort((x, y) => goes(d, y) - goes(d, x)), show = (o, list) => steps.push(...scene(d, Object.assign(side(d, list), { key: d.given.concat(a) }, o), box, t++, true));
