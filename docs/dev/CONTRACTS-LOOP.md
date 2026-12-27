@@ -197,3 +197,7 @@ Two reviewers of the engine played the same frozen build with players of their o
 7. **A question that is the player's own** and comes back as a cue has to be earned anew (`bad`, as after a bad look): *You* doesn't call it theirs meanwhile.
 8. **The wall** remembers the chance this player had when it was picked (`wall.p`); `F.wallSays()` says what is true for it.
 9. `tests/flow.test.mjs` plays whole seasons through `js/ui/flow.js` and holds every sentence of a card against the save.
+10. **What the player sees after the final review.** `R.rises(S, round)` gives the hills that rose or keep more for good, `[[hill, from, to, kept]]`; the card keeps them as `S.card.rose` and shows four. `mark` says "X: height 9 is yours for good."; the kind `back` stands for a height that was named before. The map writes *kept* beside a hill, the hill's sheet says what the next height takes (from `params.depth`).
+11. **"What decided it?"** names the quick idea (`TR.helps.named(decided(…))` → `{ idea, rest }`) and is asked only where there is one; after the tap comes where it breaks, and the place's `why`. With no room the first half goes first.
+12. **`F.back()`** is the line at the top of *Play* on another day, until the next round is done. The first wall (`seen.wall`) and the two buttons for makers (`seen.makers`, the number of rounds when they came) are introduced once.
+13. **A step of a run with `second: true`** speaks of a second question that is still to come; the quick answer, watched after a solve, leaves it out.

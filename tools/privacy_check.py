@@ -470,7 +470,7 @@ def check_commits(commits, cfg, rep):
             seen.add(sha)
             data = git('cat-file', 'blob', sha, binary=True)
             check_blob(data, path, f'commit {short}: {path}', cfg, rep, seen)
-            if b'\x00' not in data[:4096]:
+            if b'\x00' not in data[:4096] and not path.startswith('tests/'):      # tests set made-up clocks
                 for st in future_utc_stamps(data.decode('utf-8', 'ignore'), cd):
                     rep.add(f'commit {short}: {path}', 'a time labelled UTC lies after the commit (a local clock written as UTC?)', st)
 

@@ -110,7 +110,7 @@
       E.say.innerHTML = (sign ? `<i class="sign">${sign === 'hand' ? HAND : U.icon(sign)}</i>` : '') + html;
       const long = () => E.say.scrollHeight > E.line.clientHeight - (st.phase === 'told' ? 12 : 0), fit = least => { E.say.style.fontSize = ''; for (let k = 0.95; k > least && long(); k -= 0.05) E.say.style.fontSize = k.toFixed(2) + 'em'; return !long(); };      // a long verdict in large text
       if (st.phase === 'right' && st.asked && st.asked.tap !== null && st.asked.idea && !asking && !fit(0.84)) E.say.innerHTML = E.say.innerHTML.replace(THERE(TR.esc(st.asked.rest)), 'There it breaks.');      // the ring shows where
-      if (!fit(0.74) && st.phase === 'right' && st.asked && st.asked.tap !== null && st.asked.idea && !asking) { E.say.innerHTML = E.say.innerHTML.replace('<b>There it breaks.</b> ', ''); fit(0.74); }
+      if (!fit(0.74) && st.phase === 'right' && st.asked && st.asked.tap !== null && st.asked.idea && !asking) { E.say.innerHTML = E.say.innerHTML.replace('<b>There it breaks.</b> ', ''); fit(0.59); }
     }
 
     /* ---------- Show me ---------- */

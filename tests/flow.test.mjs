@@ -81,7 +81,7 @@ const season = (n, rounds, o) => {
   ok(a.kind === 'back' && a.text === 'You’re back up in Last move.' && b.kind === 'plain' && TR.same(R.rises(S, Object.assign({}, blank, { from: { last: 5 } })), [['last', 5, 6, 0]]), `back up: ${a.text} · ${b.text}`);
 }
 { /* back on another day: one line, what is new and what waits, never a word about the days between */
-  const S = made(9), tile = TR.climb.tile, days = TR.dailyDays, seen = new Set(); let odd = null; TR.dailyDays = TR.dailyDays && TR.dailyDays.length ? TR.dailyDays : [1];
+  TR.daily = TR.daily || {}; TR.daily.next = TR.daily.next || (() => 'in 5 hours'); const S = made(9), tile = TR.climb.tile, days = TR.dailyDays, seen = new Set(); let odd = null; TR.dailyDays = TR.dailyDays && TR.dailyDays.length ? TR.dailyDays : [1];
   for (const daily of [null, { stage: 1 }, { done: true }]) for (const fresh of [true, false]) for (const wall of [null, { recipe: 'x', since: 3 }]) for (const now of [null, { step: {} }]) for (const k of [0, 1, 3]) {
     TR.climb.tile = () => ({ fresh }); S.daily = daily ? { 1: daily } : {}; S.wall = wall; S.now = now; S.rematch = Array(k).fill({}); const t = F.back(); seen.add(t);
     if ((/Daily Machine is new/.test(t)) !== !daily || /Climb is new|so is the Climb/.test(t) !== fresh || /wall still stands/.test(t) !== !!wall || /day|week|missed|away|long|since|back/i.test(t.replace('Daily Machine', '')) || t.split(/[.] /).length > 2) odd = t;

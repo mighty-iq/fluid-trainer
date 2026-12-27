@@ -274,6 +274,7 @@ Reasons and what was not followed: R22 §9. Where these lines differ from the bl
 - 2026-12-27 Memory grows in the first rounds because each kind builds its rule tables once and keeps them; the tables level off. Left as it is.
 - 2026-12-27 **The numbers in a rule are compared with the game by program** (`tests/rules.test.mjs`): what a sentence allows is read from the text, what is allowed is found out by playing. It found one wrong rule, the bead chain of Last move at height 12.
 - 2026-12-27 **Missing piece: the first piece in the gap is drawn from the recipe,** every dial for itself. As a copy of the neighbour each dial was right in 40 to 68 %; one fixed plain piece would have had the right filling in up to 47 % on some heights. The ideas still measure themselves against the neighbour, so recipes and answers stay.
-- 2026-12-27 **“What decided it?” is asked only where the quick idea has a name,** and names it. Kinds whose sentence can't name one (Impossible?, Switches and others) aren't asked in this stage; their chances count as before.
+- 2026-12-27 **“What decided it?” is asked only where the quick idea has a name,** and names it. Kinds whose sentence can't name one (Impossible?, Switchboard and others) aren't asked in this stage; their chances count as before.
 - 2026-12-27 **Codes of hidden machines are scrambled (`m2.`).** They keep nothing secret from somebody who reads the source; they stop an accidental look. `m1.` codes open the same puzzles as before.
 - 2026-12-27 The digest of *Bet* was written anew: labels for the bars of four stories, and the shoes are a sum without a hundred dots. No answer and no recipe changed.
+- 2026-12-27 The privacy check looks for times after the commit only outside `tests/`: tests set made-up clocks.
