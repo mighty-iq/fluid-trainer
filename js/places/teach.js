@@ -97,14 +97,14 @@
     if (d.habit === 'but' && kind === 'not') return `${said} That comes first, remember?`;
     if (d.habit === 'accident' && q.shown.some(i => Y.fits(q.b, d.cards[i]) !== goes(d, i))) return `${said} One card said no. An accident!`;
     if (d.habit === 'deaf') return `${said} It fits all that went in.`;
-    return w < own ? `${said} It was the simplest that fits.` : `${said} It fits too, and it is as simple as yours.`;
+    return w < own ? `${said} That fits your cards, and it’s simpler than yours.` : `${said} That fits your cards, too.`;
   }
   /** After a solve: how many cards it took, and whether fewer would have done. */
   function enough(d, n) { const p = S.par(d), few = p ? p.par : n, cards = k => k === 1 ? 'One card' : cap(W.nums(k)) + ' cards'; return n > few ? `It has your rule. ${cards(few)} would have done.` : `${cards(n)} ${n === 1 ? 'was' : 'were'} enough. It has your rule.`; }
   const add = t => `<span>${t}</span>`, talk = r => `<b>${Y.tell(r)}</b> ${add('I’m sure.')}`;
 
   const P = TR.place({
-    id: 'teach', name: 'Teach the sorter', version: 1, again: 'Your cards are still there. Tap one to take it back.',
+    id: 'teach', name: 'Teach the sorter', version: 1, again: 'Swap a card, so that its idea breaks. Tap one to take it back.',
     how: 'Tap a card to show it, tap it again to take it back. The Sorter tries simple rules first, in the order you meet them here: one look, “anything but”, two looks together, and so on. If two are as simple, it picks the wrong one.',
     levels: ['One look decides', 'Look-alikes', 'Anything but', 'A Sorter with a habit', 'Two looks together', 'One look against another'],
     ideas: [], script: {}, controls: () => null, S, HABITS,
@@ -149,10 +149,10 @@
       let t = 0; const show = (o, ok) => steps.push(...scene(d, Object.assign({ ins: v.ins.slice(), outs: v.outs.slice() }, o), box, t++, ok));
       show({ mood: 'think', says: 'Hmm …' }, true); show({ mood: 'sure', says: sure }, true); show({ mood: 'sure', says: sure }, true);
       for (const i of q.order) { (Y.fits(q.b, d.cards[i]) ? v.ins : v.outs).push(i); show({ mood: 'sure', says: sure }, true); }
-      const rule = Y.tell(q.b), long = rule.split(' ').length > 8;
+      const rule = Y.tell(q.b), long = rule.split(' ').length > 6;
       if (right) { show({ mood: 'glad', says: `<b>${rule}</b> ${add('I knew it.')}` }, true); return { end: 'right', say: enough(d, a.length), steps, work: { given: a.slice(), done: true } }; }
       show({ mood: 'oops', says: `<b>${rule}</b> ${add('I’m … oh.')}`, wrong: q.wrong }, false);
-      return { end: 'breaks', say: `“${rule}” But this one ${goes(d, q.wrong) ? (long ? 'goes in.' : 'goes in too.') : 'stays out.'}`, steps, work: { given: w && w.given ? w.given.slice() : a.slice(), said: because(d, q) } };
+      return { end: 'breaks', say: `“${rule}” But this one ${goes(d, q.wrong) ? (long ? 'goes in.' : 'has to go in too.') : long ? 'stays out.' : 'has to stay out.'}`, steps, work: { given: w && w.given ? w.given.slice() : a.slice(), said: because(d, q) } };
     },
     tell(it) {
       let t = 0; const d = it.data, box = last, steps = [], a = it.answer.slice().sort((x, y) => goes(d, y) - goes(d, x)), show = (o, list) => steps.push(...scene(d, Object.assign(side(d, list), { key: d.given.concat(a) }, o), box, t++, true));

@@ -79,12 +79,12 @@
   const SEEN = n => n === 0 ? 'I know nothing yet. Show me!' : n === 1 ? 'I’ve seen one row.' : `I’ve seen ${W.num(n)} rows.`;
   function because(d, q) {
     const w = weight(q.b), said = `“${cap(tell(q.b))}.”`; if (d.habit === 'accident' && q.shown.some(i => fits(q.b, d.cards[i]) !== goes(d, i))) return `${said} One row said no. An accident!`; if (d.habit === 'deaf') return q.shown.some(i => goes(d, i)) ? `${said} It fits all that went in.` : `${said} No row went in, so I guessed.`;
-    return w < weight(d.rule) ? `${said} It was the simplest that fits.` : `${said} It fits too, and it is as simple as yours.`;
+    return w < weight(d.rule) ? `${said} That fits your rows, and it’s simpler than yours.` : `${said} That fits your rows, too.`;
   }
   const enough = (d, n) => { const p = par(d), few = p ? p.par : n, rows = k => k === 1 ? 'One row' : cap(W.num(k)) + ' rows'; return n > few ? `It has your rule. ${rows(few)} would have done.` : `${rows(n)} ${n === 1 ? 'was' : 'were'} enough. It has your rule.`; };
 
   const P = TR.place({
-    id: 'teach.strings', name: 'Teach the sorter', world: 'beads', version: 1, again: 'Your rows are still there. Tap one to take it back.', HABITS, OWN, STEPS, order, ladder, rivals, belief, taught, par, fits, named: tell, weight, mask, bits, list,
+    id: 'teach.strings', name: 'Teach the sorter', world: 'beads', version: 1, again: 'Swap a row, so that its idea breaks. Tap one to take it back.', HABITS, OWN, STEPS, order, ladder, rivals, belief, taught, par, fits, named: tell, weight, mask, bits, list,
     top: 10,
     how: 'Tap a row to show it, again to take it back. Tick: goes in. Bar: stays out. The Sorter tries its ideas in a fixed order and believes the first that fits all it has seen: which bead is there, how the row begins, whether all are alike, how long it is, how it ends, what is missing. Then how many, where, who stands beside whom. Groups come last. As simple as yours? Then it takes the other one. Only these eight count.',
     levels: ['Where, not only what', 'A Sorter with a habit', 'One too many', 'Almost the same rule', 'Two things at once', 'Groups that grow'],
@@ -123,7 +123,7 @@
     refuted(it, a) { if (this.judge(it, a).right) return null; const q = this.sorting(it, a); return q.wrong === null ? null : { at: 'c' + q.wrong }; },
     why: it => it.data.why,
     words(it, w) { const d = it.data, v = w.given; return `Your rule: ${tell(d.rule)}. ${d.habit ? 'Its habit: ' + HABITS[d.habit].say + ' ' : ''}It tries, in this order: ${order(d).join('; ')}. Rows: ${d.cards.map((c, i) => `${i + 1}, ${W.say(c)}${v.includes(i) ? goes(d, i) ? ', shown, goes in' : ', shown, stays out' : ''}`).join('; ')}. You may show ${W.num(d.budget - v.length)} more.`; },
-    looks(it) { const d = it.data, l = d.cards.map((_, i) => i).slice(0, d.budget), q = ladder(d.kinds).map(x => x.r).sort((a, b) => tell(b).length - tell(a).length)[0]; return [{ given: l }, { given: l, note: 'full' }, { given: l, said: `“${cap(tell(q))}.” It fits too, and it is as simple as yours.` }]; },
+    looks(it) { const d = it.data, l = d.cards.map((_, i) => i).slice(0, d.budget), q = ladder(d.kinds).map(x => x.r).sort((a, b) => tell(b).length - tell(a).length)[0]; return [{ given: l }, { given: l, note: 'full' }, { given: l, said: `“${cap(tell(q))}.” That fits your rows, and it’s simpler than yours.` }]; },
     thumb(it, box) { const d = it.data, l = it.answer.slice(0, 4), h = 68 / Math.max(2, l.length); return `<svg viewBox="0 0 160 72" width="${box.w}" height="${box.h}" aria-hidden="true">${l.map((i, k) => { const p = Math.min(22, h - 1); return W.beads(d.cards[i], { p, d: Math.min(p, h) - 3, x: 14, y: 2 + h * (k + 0.5) }) + `<g class="${ID}-mini" transform="translate(134 ${f1(2 + h * (k + 0.5) - 8)}) scale(.67)">${goes(d, i) ? TICK : BAR}</g>`; }).join('')}</svg>`; }
   });
 

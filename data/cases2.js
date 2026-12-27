@@ -129,7 +129,7 @@
     { id: 'repairshops', idea: 'Three people say little, but four hundred can show for sure that something is bad.', setting: 'repairs', pic: 'broken', law: { id: 'few' },
       rows: [{ w: 2, k: 2, n: 3, K: 120, N: 400, p: { a: [2, 3], b: [120, 400] }, better: 0, impulse: 1, turned: true }, { w: 1, k: 3, n: 4, K: 160, N: 400, p: { a: [3, 4], b: [160, 400] }, better: 0, impulse: 0, turned: true }, { w: 3, k: 2, n: 2, K: 270, N: 300, p: { a: [2, 2], b: [270, 300] }, better: 1, impulse: 0, say: '{K} of {N} is no luck.', why: '{n} people can be happy by luck. {K} of {N} is no luck.', miss: 'The new shop won only {x} of a hundred times.' }],
       text: 'Your phone is broken. One repair shop is new: {k} of {n} people were happy with it. The other is old: {K} of {N} were happy.', ask: 'Which shop gets your phone?', opts: ['The new shop', 'The old shop'], best: ['The new shop', 'The old shop'],
-      world: { model: 'few', view: 'bars', range: [0, 1], of: 100, bar: 'How many of 100 people are happy with it', cap: 'How good is each shop really? A hundred guesses that fit the numbers. Each dot goes to the better one.' },
+      world: { model: 'few', view: 'bars', range: [0, 1], of: 100, bar: 'Happy people of 100', cap: 'How good is each shop really? A hundred guesses that fit the numbers. Each dot goes to the better one.' },
       say: '{K} of {N} is surely bad.', why: '{n} people say little. But {N} people show for sure that the old shop is bad.', miss: 'The old shop won only {x} of a hundred times.' },
 
     /* The option names its cut: “then cut” alone could mean “then cut what is still too long”, and that is never wrong. In half of the rows the wash takes just what is too long; there the cut is the same number again. */
