@@ -316,6 +316,7 @@ The counts of "found" are the numbered points in each report, not single puzzles
 | Final fixes E: engine | builder | Opus | max | 244,326 | 15 points | tokens since the limit stopped it only | |
 | Final fixes W: words, release switch, privacy check | builder | Opus | high | 440,358 | whole app | 503 of 19,002 puzzles changed, words only | |
 | Final fixes C: saves, codes, clocks | builder | Opus | max | 418,074 | save, windows, codes, Daily | 8 points; found three more faults by its own tests | |
+| Final fixes G: what the player saw | builder | Opus | high | 633,397 | Last move, Missing piece, card, map, share texts | 10 points | |
 
 "Last run": a restart of the machine at about 18:04 UTC stopped these six builders after two to three hours. They went on from their saved state, and only the part after the restart has a number.
 
