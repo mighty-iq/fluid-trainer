@@ -109,7 +109,7 @@
       E.line.className = 'line ' + (sign === 'hand' ? 'hint' : kind);
       E.say.innerHTML = (sign ? `<i class="sign">${sign === 'hand' ? HAND : U.icon(sign)}</i>` : '') + html;
       const long = () => E.say.scrollHeight > E.line.clientHeight - (st.phase === 'told' ? 12 : 0), fit = least => { E.say.style.fontSize = ''; for (let k = 0.95; k > least && long(); k -= 0.05) E.say.style.fontSize = k.toFixed(2) + 'em'; return !long(); };      // a long verdict in large text
-      if (st.phase === 'right' && st.asked && st.asked.tap === null && !asking) fit(0.7);
+      if (st.phase === 'right' && st.asked && st.asked.tap === null && !asking && !fit(0.74) && st.asked.idea) { E.say.innerHTML = E.say.innerHTML.replace('<b>What decided it?</b> ', '').replace('Tap what rules that out.', '<b>What rules that out?</b>'); fit(0.7); }
       if (st.phase === 'right' && st.asked && st.asked.tap !== null && st.asked.idea && !asking && !fit(0.84)) E.say.innerHTML = E.say.innerHTML.replace(THERE(TR.esc(st.asked.rest)), 'There it breaks.');      // the ring shows where
       if (!fit(0.74) && st.phase === 'right' && st.asked && st.asked.tap !== null && st.asked.idea && !asking) { E.say.innerHTML = E.say.innerHTML.replace('<b>There it breaks.</b> ', ''); fit(0.59); }
     }
