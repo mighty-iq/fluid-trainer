@@ -311,6 +311,8 @@ The counts of "found" are the numbered points in each report, not single puzzles
 | Final review: engine A | reviewer | Fable | max | 515,589 | engine | 14 found, 4 serious | wait for B |
 | Final review: engine B | reviewer | Opus | max | 622,162 | engine | 15 found, 5 serious | both: standing still said to people who improve, the stuck card names the wrong place; A alone: care that never ends for who misses often, 'the map keeps what you had' after a fall; B alone: a third place that never comes, 'every idea near your height', 'bring most of them back' |
 | Final review: privacy | reviewer | Opus | high | 250,949 | whole history and exports | 6 found, 1 serious | only reader |
+| Final review: playing the first hours | reviewer | Fable | max | 404,307 | whole app by hand, 60 puzzles, Climb, day 2, week 3 | 12 found, 2 serious | tokens since the last restart only; the one who found that a rule text contradicts its game |
+| Final review: code and robustness | reviewer | Fable | max | 409,706 | saves, codes, windows, clocks | 12 found, 4 serious | only reader; tokens since the last restart only |
 
 "Last run": a restart of the machine at about 18:04 UTC stopped these six builders after two to three hours. They went on from their saved state, and only the part after the restart has a number.
 
