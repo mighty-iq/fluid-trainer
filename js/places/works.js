@@ -443,7 +443,7 @@
 
   TR.place({
     id: 'works', name: 'Does it work?', version: 1,
-    how: 'Every little figure stands for one of those the story is about. On top you see how the full and the hollow ones ended. The buttons put them into other rows, one button for everything else that could matter. Tap the two rows that answer the question, say what they show, then “Check”. Where no two rows can tell, it can’t be known. If nobody is named, the question is about all that had it. Chance is left out: what the rows show counts.',
+    how: 'Every little figure is one of those in the story. On top: how the full and the hollow ones ended. The buttons put them into other rows, one button for everything else that could matter. Tap the two rows that answer the question, say what they show, then “Check”. Where no two rows can tell, it can’t be known. If nobody is named, the question is about all that had it. Chance is left out: what the rows show counts.',
     levels: ['With it and without it', 'Rows of other lengths', 'Cut another way', 'Who is in which row?', 'Like and unlike rows', 'One kind, one question'],
     ideas: [], script: {}, controls: () => null,
     start, plate, tools, tap, main, value, fill: fillIn, judge, keys, run, tell, refuted, words, thumb, demo, looks,

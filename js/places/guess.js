@@ -187,7 +187,7 @@
     id: 'guess', name: 'Guess my rule', version: 1, ruleFits: true, G, left, seqOf, told, done, library,
     how: 'The gate has a rule. Build a card with the keys, send it, and see whether it goes in. “Answer” shows four rules. Choose the one that says exactly what goes in. From height 4 on you can look at them at any time and go back to send the cards that are left.',
     /** The question changes: testing first, then choosing. */
-    ask: (it, w) => w.mode === 'ask' ? 'Which one says exactly what goes in?' : D(it).open && !w.sent.length ? `${D(it).mem ? mems(it) : 'What is its rule?'} Tap Answer to see four rules, then come back.` : D(it).mem ? it.ask.replace('This gate remembers.', mems(it)) : it.ask,
+    ask: (it, w) => w.mode === 'ask' ? 'Which one says exactly what goes in?' : D(it).open && !w.sent.length ? `${D(it).mem ? mems(it) : 'What is its rule?'} ${D(it).mem ? 'Answer shows four rules.' : 'Tap Answer to see four rules, then come back.'}` : D(it).mem ? it.ask.replace('This gate remembers.', mems(it)) : it.ask,
     levels: ['One look counts', 'What keeps them out', 'Each look alone', 'How far does it go?', 'Nobody tried that yet', 'It remembers'],
     ideas: [], script: {}, controls: () => null,
 
