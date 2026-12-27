@@ -9,12 +9,12 @@
 - **The loop is complete:** three lessons, *Show me*, Climb, weekly goal, new land, nine visitors, sealed puzzles and the draw (off in test builds), pool file, playtest tools. Contract: `docs/dev/CONTRACTS-LOOP.md`.
 - **Fourth build:** Hide a machine (two reviews, fixes), Make a world (one review, fixes), kept-back ideas (two reviews, fixes) and 24 cases in kept-back settings, 236 everyday cases, About, README, announcement, guide (32 pages, checked against the papers but three; a blind reader got 9 of 10). Cut: coin per place, Glyphs, host kit (until the owner asks), dated types before release.
 - Sealed puzzles, version 5: frozen. Nobody changes `data/sealed.js` any more.
-- Last test build: commit 4f7a92e. `node tools/build.mjs --release` switches the playtest off.
+- Last test build: commit 41284d2. `node tools/build.mjs --release` switches the playtest off.
 
 ## In progress
 After a restart SendMessage to the id; if its settings are lost, start a new one with the same brief. Helpers that wait for a web page stop everything: no web without the owner.
-- **Release candidate: 4f7a92e** (27 December 2026). Reviews r1 and r2, their fixes and the release table (`VERIFICATION.md`) are in.
-- **Full run** on `frozen/r3` (25f8182, before two wording fixes): `fullrun.py FOLDER LOG node|browser` in the private folder, logs `full-r3-node.log`, `full-r3-browser.log`; it goes on where it was after a restart. The one failure (a label in the case `repairshops`) is fixed. Afterwards run what changed since: teach, teach-strings, cases2, cases_side, fit of teach.figures and teach.strings.
+- **Release candidate: 41284d2** (27 December 2026). Reviews r1 and r2, their fixes and the release table (`VERIFICATION.md`) are in.
+- **Full run: finished**, in parts, not as one run on one commit. The node tests and the browser tests ran on 25f8182; the screen fit of all 53 kinds ran on 25f8182 or de3889d. What failed was fixed and checked again on 41284d2 or just before it: hands, setseen, guess.numbers, order.machines and twoways.machines whole; of settle, objection and bet the one idea or case that failed (stormnear, twotests, repairshops). Every kind's last result has 0 complaints. `fullrun.py` in the private folder starts it again.
 - **At the yes:** answers of the check; `brand.address`, `brand.draw`, release date; `python3 guide/build.py` and `--check --release`; announcement with the address; `node tools/build.mjs --release`, commit, privacy `--history`; merge `build` into `main`; Pages from `main`; look at the live page; `--test` again on `build`; build log (`scratch/build/build-log-isoline.md`) and status note into the project.
 - **Guide:** all 37 claims are checked in the papers . Only the interval of Scherer's 0.15 is unsure; it isn't printed. `python3 guide/build.py --check --release` fails until `brand.address` is set.
 - Backlog: more ideas at heights 11 and 12 (the strongest meet tricks again after about 200 rounds); a second question for roles.networks; films with fewer than 40 versions (tunnel 1 and 2, worm 2, diagonal 5, hide 5, ball 3); Make a world: 2 % of the cards after a miss are medium.
