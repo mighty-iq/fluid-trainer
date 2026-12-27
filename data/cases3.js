@@ -707,7 +707,7 @@
     { id: 'twotests', idea: 'Two shares average only when their sizes are the same.', hint: 'How many points could one get in each of the two tests?', setting: 'school', names: 1, stands: 0.34,
       law: { id: 'many', holds: [1, 0, 0, 0], breaks: { 1: 'No trouble here. Points are added up.', 2: 'Nothing is rare here.', 3: 'Nobody is in danger here.' },
              turned: { holds: [1, 0, 0, 0], breaks: { 1: 'No trouble here. Points are added up.', 2: 'Nothing is rare here.', 3: 'Nobody is in danger here.' } } },
-      text: 'On one maths test {A} got 8 points in every 10, on another 7 in every 10.',
+      text: 'On one maths test {A} got 8 points in 10, on another 7 in 10.',
       claim: 'So in all, {A} got 75 points in every 100!', ask: WRONG,
       sink: 'The first test had 10 points, the second had 90.', help: 'Each of the two tests had 50 points.',
       near: [['Every maths test in this class is on a Monday.', 'Mondays. The points stay what they are.'],

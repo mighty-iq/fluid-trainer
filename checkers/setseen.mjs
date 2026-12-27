@@ -37,7 +37,7 @@ export function marks(names, rule, tape, held, seen, shown) {
   return { ways, answers: all.size, m: range(n).filter(i => held[i] === undefined && seen[i] === undefined).map(i => can[i].size === 1 ? [...can[i]][0] : '?') };
 }
 export function question(names, ask) {
-  const held = {}, seen = {}, m = /^(?:A hand holds|Hands hold) ([^,.]+)((?:, the \w+ is (?:up|down))*)\. (?:What|The)/.exec(ask); let wait = []; for (const q of m[1].matchAll(/the (\w+)(?: (up|down))?/g)) { wait.push(q[1]); if (q[2]) { wait.forEach(k => { held[names.indexOf(k)] = q[2] === 'up' ? 1 : 0; }); wait = []; } }
+  const held = {}, seen = {}, m = /^(?:A hand holds|Hands hold) ([^,.]+)((?:, the \w+ is (?:up|down))*)\. (?:What|The|And)/.exec(ask); let wait = []; for (const q of m[1].matchAll(/the (\w+)(?: (up|down))?/g)) { wait.push(q[1]); if (q[2]) { wait.forEach(k => { held[names.indexOf(k)] = q[2] === 'up' ? 1 : 0; }); wait = []; } }
   for (const q of m[2].matchAll(/the (\w+) is (up|down)/g)) seen[names.indexOf(q[1])] = q[2] === 'up' ? 1 : 0; return { held, seen };
 }
 export function check(TR, it) {

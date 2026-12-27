@@ -247,7 +247,7 @@
   const fixed = o => { const part = P.build(Object.assign({ first: true, loose: true, idle: true, look: 1, trap: ['-1'] }, o)); if (!part) throw new Error('a guided puzzle of Do the same, with machines, is broken'); return Object.assign(part, { trap: null, guide: o.guide, level: o.level, sister: o.sister, d: 0.2 }); };
   P.controls = () => fixed({
     answer: ['+1'], tray: TRAY.plain, runs: [[4], [9]], next: [6], level: 1, sister: 'one', why: 'One more comes out than went in.', win: 'The machine works.',
-    guide: [{ say: '4 went in at the top, and 5 came out below. First see what a card does: tap “double”.', at: 'c-double' }, { say: 'The pink 6 is there for trying: now it comes out as 12. Tap the card to take it out.', at: 's-0' }, { say: 'One more came out than went in. Tap “+1”.', at: 'c-+1' }, { say: 'That fits 4 and 5, and 9 and 10. Run it.', at: 'main' }]
+    guide: [{ say: '4 went in at the top, and 5 came out below. See what a card does: tap “double”.', at: 'c-double' }, { say: 'The pink 6 is there for trying: now it comes out as 12. Tap the card to take it out.', at: 's-0' }, { say: 'One more came out than went in. Tap “+1”.', at: 'c-+1' }, { say: 'That fits 4 and 5, and 9 and 10. Run it.', at: 'main' }]
   });
   const loop1 = () => fixed({
     answer: ['double', 'again'], tray: TRAY.loop, runs: [[5], [8], [24]], next: [3], level: 7, sister: 'loop', why: 'Whoever is under 20 goes back to the top and is doubled again.', win: 'Small ones go round, big ones go out.',

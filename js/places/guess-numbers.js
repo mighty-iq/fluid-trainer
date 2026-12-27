@@ -182,7 +182,7 @@
     id: 'guess.numbers', name: 'Guess my rule', world: 'numbers', version: 1, ruleFits: true, G, left, seqOf, told, done, library,
     how: 'The gate has a rule. Type a number from 1 to 99, send it, and see whether it goes in. “Answer” shows four rules. Choose the one that says exactly what goes in. As long as you have numbers left, you can go back and send them.',
     /** The question changes: testing first, then choosing. */
-    ask: (it, w) => w.mode === 'ask' ? 'Which one says exactly what goes in?' : D(it).open && !w.sent.length ? `${D(it).mem ? mems(it) : D(it).dress === 'sweets' ? 'Each number is a group of children.' : 'What is its rule?'} Tap Answer to see four rules, then come back.` : D(it).mem ? it.ask.replace('This gate remembers.', mems(it)) : it.ask,
+    ask: (it, w) => w.mode === 'ask' ? 'Which one says exactly what goes in?' : D(it).open && !w.sent.length ? `${D(it).mem ? mems(it) : D(it).dress === 'sweets' ? 'Each number is a group of children.' : 'What is its rule?'} ${D(it).mem ? 'Answer shows four rules.' : 'Tap Answer to see four rules, then come back.'}` : D(it).mem ? it.ask.replace('This gate remembers.', mems(it)) : it.ask,
     levels: ['Wider than it looks', 'Digits and borders', 'Where do they part?', 'Rules that look alike', 'It remembers', 'What does it remember?'],
     ideas: [], script: {}, controls: () => null,
 
